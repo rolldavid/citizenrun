@@ -49,12 +49,10 @@ const HOME_BAR: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
   justifyContent: 'space-between',
-  paddingRight: space.x1,
 };
 const SCREEN_BAR: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
-  paddingHorizontal: space.x1,
   zIndex: z.sticky,
 };
 // Both slots are drawn even when empty, so a title stays centered.
@@ -67,6 +65,29 @@ const INSET_COVER: ViewStyle = {
   right: 0,
   zIndex: z.sticky,
 };
+
+/**
+ * The bar's own room at a side that holds a control. A plain icon button draws nothing around its
+ * glyph, so the glyph is what lines up with the gutter; a glass disc is drawn to the edge of its
+ * target, so on a hero the target itself stands on the gutter.
+ */
+function sideRoom(onHero: boolean, gutter: number): number {
+  return onHero ? gutter : space.x1;
+}
+
+/**
+ * The bar's height and the room above and under its controls. On a hero the controls stand 8 under
+ * the status bar, and the room the bar keeps around a target is all under them.
+ */
+function barHeight(onHero: boolean, top: number): ViewStyle {
+  return onHero
+    ? {
+        minHeight: top + space.x2 + size.appBar,
+        paddingTop: top + space.x2,
+        paddingBottom: size.appBar - size.target,
+      }
+    : { minHeight: size.appBar + top, paddingTop: top };
+}
 
 /** The bar of Home at compact: the lockup at the gutter and the way to Messages. It scrolls away with the page. */
 function HomeBar({ unreadMessages, onOpenMessages }: HomeBarProps): JSX.Element | null {
@@ -84,11 +105,8 @@ function HomeBar({ unreadMessages, onOpenMessages }: HomeBarProps): JSX.Element 
     <View
       style={[
         HOME_BAR,
-        {
-          minHeight: size.appBar + insets.top,
-          paddingTop: insets.top,
-          paddingLeft: layout.gutter,
-        },
+        barHeight(onHero, insets.top),
+        { paddingLeft: layout.gutter, paddingRight: sideRoom(onHero, layout.gutter) },
         // On a hero the bar has no ground of its own.
         onHero ? null : { backgroundColor: theme.color.bg },
       ]}
@@ -128,16 +146,15 @@ function ScreenBar({ title, onBack, backLabel, action, center }: ScreenBarProps)
   useFocusOnMount(titleRef);
   const hasAction = action !== undefined && action !== null;
   const replaced = center !== undefined && center !== null;
+  const side = sideRoom(onHero, layout.gutter);
   // The rest of the gutter beside the bar's own padding.
-  const toGutter: ViewStyle = { width: Math.max(0, layout.gutter - space.x1) };
+  const toGutter: ViewStyle = { width: Math.max(0, layout.gutter - side) };
   return (
     <View
       style={[
         SCREEN_BAR,
-        {
-          minHeight: size.appBar + insets.top,
-          paddingTop: insets.top,
-        },
+        barHeight(onHero, insets.top),
+        { paddingLeft: side, paddingRight: side },
         // On a hero the bar has no ground of its own.
         onHero ? null : { backgroundColor: theme.color.bg },
       ]}
@@ -179,8 +196,8 @@ function ScreenBar({ title, onBack, backLabel, action, center }: ScreenBarProps)
 
 /**
  * C-AppBar: the bar at the top of a screen. It fills the top inset with its own ground and has no
- * rule under it. On a hero it has no ground: its icons are glass discs and the hero's title line is
- * the screen's heading.
+ * rule under it. On a hero it has no ground: its icons are glass discs on the hero's gutter, 8 under
+ * the status bar, and the hero's title line is the screen's heading.
  */
 export function AppBar(props: AppBarProps): JSX.Element | null {
   switch (props.variant) {

@@ -5,8 +5,9 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
-import { rule, size, space } from '@/ui/tokens';
+import { radius, size, space } from '@/ui/tokens';
 
 import { Icon } from './icon';
 import { Pressable } from './pressable';
@@ -59,7 +60,7 @@ export function miniMapText(
   };
 }
 
-/** The room between the square's edge and the shape, keyline included. */
+/** The room between the square's edge and the shape. */
 const INSET = space.x2;
 /** The side of the shape's box. */
 const SHAPE = size.miniMap - 2 * INSET;
@@ -68,18 +69,17 @@ const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', minHeight: 
 const SQUARE: ViewStyle = {
   width: size.miniMap,
   height: size.miniMap,
-  borderWidth: rule.hairline,
-  // The keyline stands inside the square, so the room takes it back.
-  padding: INSET - rule.hairline,
+  borderRadius: radius.tile,
+  padding: INSET,
 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0, marginLeft: space.x3 };
 const CHEVRON: ViewStyle = { marginLeft: space.x2 };
 
 /**
- * MAP-mini-map: where an office is, as a still. The district as one solid shape in a keylined
- * square, beside its name and its level. It draws our own shape alone: no base map, no map
- * library and no credit (D-207). The row is a target, with its chevron, only where it opens
- * something.
+ * MAP-mini-map: where an office is, as a still. The district as one solid shape in a raised
+ * square with round corners and no edge line, beside its name and its level. It draws our own
+ * shape alone: no base map, no map library and no credit (D-207). The row is a target, with its
+ * chevron, only where it opens something.
  */
 export function MiniMapStill({
   outline,
@@ -100,7 +100,8 @@ export function MiniMapStill({
       <View
         style={[
           SQUARE,
-          { backgroundColor: theme.color.surface, borderColor: theme.color.ruleSoft },
+          elevationStyle(theme.name, 'raised'),
+          { backgroundColor: theme.color.surface },
         ]}
         aria-hidden={true}
         accessibilityElementsHidden={true}

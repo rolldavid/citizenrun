@@ -5,9 +5,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { getI18n } from '@/lib/i18n';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, rule, size, space } from '@/ui/tokens';
+import { color, radius, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
+import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { MiniMapStill, miniMapText } from './mini-map-still';
 import type { MiniMapStillProps } from './mini-map-still';
 import { GROUND, PREVIEW, STATES } from './mini-map-still.fixtures';
@@ -61,7 +62,7 @@ function draw(props: MiniMapStillProps, options: RenderWithProvidersOptions = {}
   return screen.getByTestId(props.testID);
 }
 
-/** The keylined square of a row. */
+/** The square of a row. */
 function squareOf(row: HTMLElement): HTMLElement {
   const square = [...row.querySelectorAll<HTMLElement>('*')].find(
     (part) =>
@@ -89,11 +90,16 @@ describe('MiniMapStill', () => {
           const props = ALL[state];
           const row = draw(props, { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
-          // The square on the surface inside its soft keyline: it does not grow with the text.
+          // The square on the surface, raised, with a tile's corners: it does not grow with the text.
           const square = squareOf(row);
           expect(square.style.backgroundColor, name).toBe(written(color[theme].surface));
-          expect(square.style.borderWidth, name).toBe(`${String(rule.hairline)}px`);
-          expect(square.style.borderColor, name).toBe(written(color[theme].ruleSoft));
+          expect(square.style.borderRadius, name).toBe(`${String(radius.tile)}px`);
+          expect(square.style.boxShadow, name).toBe(drawnShadow(theme, 'raised'));
+          expect(square.style.boxShadow, name).not.toBe('');
+          // Its shadow is its only edge: no line is drawn around it.
+          expect(square.style.borderWidth, name).toBe('');
+          expect(square.style.borderColor, name).toBe('');
+          expect(square.style.borderStyle, name).toBe('');
           // The place in `label`, the level in `caption`, both in the text color.
           const place = within(row).getByText(props.placeName);
           expect(parseFloat(place.style.fontSize), name).toBeCloseTo(
@@ -192,13 +198,10 @@ describe('MiniMapStill', () => {
       const square = squareOf(row);
       expect(square.style.width).toBe(`${String(size.miniMap)}px`);
       expect(square.style.height).toBe(`${String(size.miniMap)}px`);
-      expect(square.style.borderColor).toBe(written(color[theme].ruleSoft));
-      expect(square.style.borderWidth).toBe(`${String(rule.hairline)}px`);
-      // The keyline and the room inside it leave the shape its 80 points.
-      expect(
-        size.miniMap -
-          2 * (parseFloat(square.style.borderWidth) + parseFloat(square.style.padding)),
-      ).toBe(SHAPE);
+      expect(square.style.borderWidth).toBe('');
+      // The room inside the square, 8 at every side, leaves the shape its 80 points.
+      expect(square.style.padding).toBe(`${String(space.x2)}px`);
+      expect(size.miniMap - 2 * parseFloat(square.style.padding)).toBe(SHAPE);
       expect(square.getAttribute('aria-hidden')).toBe('true');
       const shapes = square.querySelectorAll('svg');
       expect(shapes).toHaveLength(1);

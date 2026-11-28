@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { OnGradientSurface } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
 import { color, gutter, radius, size, space, z } from '@/ui/tokens';
 
@@ -363,6 +364,82 @@ describe('AppBar', () => {
       );
       expect(bar.style.backgroundColor, state.variant).toBe(written(color.light.bg));
     }
+  });
+
+  it('on a hero the glass discs stand on the gutter, 8 under the status bar', () => {
+    const onHero = (props: AppBarProps): ReactElement => (
+      <OnGradientSurface>
+        <AppBar {...props} />
+      </OnGradientSurface>
+    );
+    /** How far a control stands from the bar's left, right and top edges, from the bar's own room. */
+    const roomOf = (bar: HTMLElement): { left: number; right: number; top: number } => ({
+      left: parseFloat(bar.style.paddingLeft),
+      right: parseFloat(bar.style.paddingRight),
+      top: parseFloat(bar.style.paddingTop),
+    });
+    for (const [[width, height], least] of [
+      [SMALL, gutter.narrow],
+      [COMPACT, gutter.regular],
+      [MEDIUM, gutter.regular],
+      [EXPANDED, gutter.regular],
+    ] as const) {
+      setViewport(width, height);
+      const name = String(width);
+      // With no inset, as on the web, and under a phone's status bar.
+      for (const top of [0, PHONE_INSETS.top]) {
+        const drawBar = (props: AppBarProps): HTMLElement =>
+          barOf(top === 0 ? draw(onHero(props)) : drawOnPhone(onHero(props)));
+        const bar = drawBar(STATES.screenAction);
+        // Both controls are glass discs as wide as their slots, the first and the last thing in the
+        // bar: the bar's own room is all that stands between a disc and the hero's edge.
+        const [left, , right] = [...bar.children] as HTMLElement[];
+        expect(left?.style.width, name).toBe(`${String(size.target)}px`);
+        expect(right?.style.width, name).toBe(`${String(size.target)}px`);
+        for (const id of ['shell.app-bar-back', 'gallery.app-bar-action']) {
+          const disc = screen.getByTestId(id).querySelector<HTMLElement>('[style*="background"]');
+          expect(disc?.style.backgroundColor, name).toBe(written(color.light.heroGlass));
+          expect(disc?.style.width, name).toBe(`${String(size.target)}px`);
+        }
+        // The discs start where the hero's pill and title start, and stand clear of the top.
+        expect(roomOf(bar), name).toEqual({ left: least, right: least, top: top + space.x2 });
+        // The bar keeps its height under that room, with the disc at its top.
+        expect(bar.style.minHeight, name).toBe(`${String(top + space.x2 + size.appBar)}px`);
+        expect(bar.style.paddingBottom, name).toBe(`${String(size.appBar - size.target)}px`);
+        expect(bar.style.backgroundColor, name).toBe('');
+
+        // What stands in the title's place already starts at the gutter: no slot is added to it.
+        const stepped = drawBar({
+          variant: 'screen',
+          title: null,
+          onBack: null,
+          center: <Text role="body">Step 2 of 4</Text>,
+        });
+        expect(roomOf(stepped), name).toEqual({ left: least, right: least, top: top + space.x2 });
+        expect(
+          [...stepped.children].map((part) =>
+            part instanceof HTMLElement ? part.style.width : '',
+          ),
+          name,
+        ).toEqual(['0px', '', '0px']);
+      }
+    }
+
+    // Home's bar on a hero, at compact: the Messages disc on the gutter, as the lockup is.
+    setViewport(...COMPACT);
+    const home = barOf(draw(onHero(STATES.homeUnread)));
+    expect(roomOf(home)).toEqual({
+      left: gutter.regular,
+      right: gutter.regular,
+      top: space.x2,
+    });
+    expect(home.style.minHeight).toBe(`${String(space.x2 + size.appBar)}px`);
+
+    // Off a hero nothing has moved: a plain button's glyph lines up with the gutter from 4 in.
+    const plain = barOf(drawState('screenAction'));
+    expect(roomOf(plain)).toEqual({ left: space.x1, right: space.x1, top: 0 });
+    expect(plain.style.minHeight).toBe(`${String(size.appBar)}px`);
+    expect(plain.style.paddingBottom).toBe('');
   });
 
   it('the inset cover draws nothing without an inset', () => {

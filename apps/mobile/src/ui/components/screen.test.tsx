@@ -1038,9 +1038,10 @@ describe('a hero at the top of a screen (C-Hero)', () => {
       );
       return screen.getByTestId(HERO);
     };
+    // The bar's controls stand 8 under the status bar: the inset, then that room.
     const padded = (hero: HTMLElement): HTMLElement[] =>
       [...hero.querySelectorAll<HTMLElement>('div')].filter(
-        (element) => element.style.paddingTop === '47px',
+        (element) => element.style.paddingTop === `${String(INSETS.top + space.x2)}px`,
       );
     setViewport(...COMPACT);
     expect(padded(withBar())).toHaveLength(1);
