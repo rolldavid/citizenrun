@@ -296,25 +296,9 @@ async function exportWaitAtFixtureTime(page: Page): Promise<void> {
 }
 
 export const SCREENS: ScreenEntry[] = [
-  // The whole gallery, at either text size, is taller on a phone than one capture takes, so it is
-  // captured whole at the two wide viewports only; on the two phones its section entries are the
-  // record.
-  {
-    id: 'dev-gallery',
-    path: '/dev/gallery',
-    auth: 'none',
-    viewports: ['820x1180', '1440x900'],
-    prepare: waitForGallery,
-  },
-  {
-    id: 'dev-gallery-text-130',
-    path: '/dev/gallery?textScale=1.3',
-    auth: 'none',
-    viewports: ['820x1180', '1440x900'],
-    prepare: waitForGallery,
-  },
-  // The gallery grows with every component, so the design review captures it one section at a
-  // time, in the gallery's order.
+  // The whole gallery, at either text size, is taller than one capture takes at every viewport, so
+  // it has no entry of its own: the design review captures it one section at a time, in the
+  // gallery's order, and the section entries are its record.
   {
     id: 'dev-gallery-section-shells',
     path: '/dev/gallery?only=shells',

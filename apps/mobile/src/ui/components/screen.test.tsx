@@ -6,7 +6,8 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
-import { ambientTouch, clearOncePerItem } from '@/ui/motion';
+import { setScreenFocused } from '@/test/router';
+import { ambientTouch, clearOncePerItem, useScreenFocused } from '@/ui/motion';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { ShellLayout } from '@/ui/shells/app-shell';
 import type { ShellLayoutProps } from '@/ui/shells/app-shell';
@@ -903,6 +904,46 @@ describe('Screen', () => {
     fireEvent.touchEnd(inside, { touches: [], changedTouches: [finger] });
     expect(released).toHaveBeenCalledTimes(1);
     Object.assign(ambientTouch, { onTouchStart, onTouchEnd });
+  });
+
+  it('tells what is under it whether its navigator has it in front, so ambient motion stops on a covered screen', () => {
+    setViewport(...COMPACT);
+    /** Reads what a gradient surface reads. */
+    function Probe(): JSX.Element {
+      return <View testID={PROBE} aria-label={useScreenFocused() ? 'in front' : 'covered'} />;
+    }
+    const standing = (): string | null => screen.getByTestId(PROBE).getAttribute('aria-label');
+    for (const scroll of [true, false]) {
+      draw(
+        <Screen testID="probe.screen" appBar={null} scroll={scroll}>
+          <Probe />
+        </Screen>,
+      );
+      expect(standing(), String(scroll)).toBe('in front');
+      // Another screen is pushed over it: on a phone this one stays mounted under it.
+      act(() => {
+        setScreenFocused(false);
+      });
+      expect(standing(), String(scroll)).toBe('covered');
+      // And back to it.
+      act(() => {
+        setScreenFocused(true);
+      });
+      expect(standing(), String(scroll)).toBe('in front');
+    }
+    // A screen first drawn under another one starts covered.
+    act(() => {
+      setScreenFocused(false);
+    });
+    draw(
+      <Screen testID="probe.screen" appBar={null}>
+        <Probe />
+      </Screen>,
+    );
+    expect(standing()).toBe('covered');
+    // Outside any screen nothing is covered.
+    draw(<Probe />);
+    expect(standing()).toBe('in front');
   });
 });
 

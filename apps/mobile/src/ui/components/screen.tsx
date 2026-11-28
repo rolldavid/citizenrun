@@ -1,4 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
+import { useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
   Children,
@@ -24,7 +25,14 @@ import type {
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EntranceScope, ambientTouch, motion, useEntrance, useReducedMotion } from '@/ui/motion';
+import {
+  EntranceScope,
+  ScreenFocusScope,
+  ambientTouch,
+  motion,
+  useEntrance,
+  useReducedMotion,
+} from '@/ui/motion';
 import { AppBar, AppBarInset, AppBarInsetCover } from '@/ui/shells/app-bar';
 import type { AppBarProps } from '@/ui/shells/app-bar';
 import { useMainLandmark, useShell } from '@/ui/shells/app-shell';
@@ -283,7 +291,8 @@ function barBoxFor(frame: Frame, layout: Layout): ViewStyle | null {
  * where no shell above marks one. It gives the side insets it reads to the layout of everything
  * under it. The first time it is shown in a visit, the top-level blocks of a screen that scrolls
  * enter in turn (MO-entrance); a screen whose child fills it marks the visit and leaves the
- * entrance to that child's own blocks.
+ * entrance to that child's own blocks. It tells what is under it whether its navigator has it in
+ * front, so the ambient motion of a screen that another one covers stops (MO-drift).
  */
 export function Screen({
   appBar,
@@ -302,6 +311,8 @@ export function Screen({
   const shell = useShell();
   const { t } = useTranslation('common');
   const reducedMotion = useReducedMotion();
+  // False while another screen of the navigator covers this one, which stays mounted on a phone.
+  const focused = useIsFocused();
   const visit = useVisit();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const contentRef = useRef<HostInstance>(null);
@@ -423,53 +434,55 @@ export function Screen({
       <StatusBar style={onHero || theme.name === 'dark' ? 'light' : 'dark'} />
       {barScrolls ? null : bar}
       <SideInsetsProvider left={insets.left} right={insets.right}>
-        <EntranceScope visitKey={visit}>
-          <HeroTopContext.Provider value={heroTop}>
-            <ScreenScrollContext.Provider value={scrollProps}>
-              <KeyboardAvoidingView behavior="padding" style={FILL}>
-                <View ref={contentRef} style={FILL}>
-                  <View style={frame.row}>
-                    {scroll ? (
-                      <ScrollView
-                        ref={scrollRef}
-                        style={frame.column}
-                        contentContainerStyle={GROW}
-                        keyboardShouldPersistTaps="handled"
-                        testID={`${testID}-scroll`}
-                        onScroll={watchesScroll ? onScroll : undefined}
-                        scrollEventThrottle={SCROLL_EVENTS_MS}
-                      >
-                        {barScrolls ? bar : null}
-                        {shell.banner}
-                        {offlineLine}
-                        <View style={[frame.box, GROW]}>
-                          {/* The panes of a split screen fill their row, so they enter by themselves. */}
-                          {width === 'split' ? children : entering(children)}
+        <ScreenFocusScope focused={focused}>
+          <EntranceScope visitKey={visit}>
+            <HeroTopContext.Provider value={heroTop}>
+              <ScreenScrollContext.Provider value={scrollProps}>
+                <KeyboardAvoidingView behavior="padding" style={FILL}>
+                  <View ref={contentRef} style={FILL}>
+                    <View style={frame.row}>
+                      {scroll ? (
+                        <ScrollView
+                          ref={scrollRef}
+                          style={frame.column}
+                          contentContainerStyle={GROW}
+                          keyboardShouldPersistTaps="handled"
+                          testID={`${testID}-scroll`}
+                          onScroll={watchesScroll ? onScroll : undefined}
+                          scrollEventThrottle={SCROLL_EVENTS_MS}
+                        >
+                          {barScrolls ? bar : null}
+                          {shell.banner}
+                          {offlineLine}
+                          <View style={[frame.box, GROW]}>
+                            {/* The panes of a split screen fill their row, so they enter by themselves. */}
+                            {width === 'split' ? children : entering(children)}
+                          </View>
+                        </ScrollView>
+                      ) : (
+                        <View style={frame.column}>
+                          {shell.banner}
+                          {offlineLine}
+                          <View style={[frame.box, FILL]}>{children}</View>
                         </View>
-                      </ScrollView>
-                    ) : (
-                      <View style={frame.column}>
-                        {shell.banner}
-                        {offlineLine}
-                        <View style={[frame.box, FILL]}>{children}</View>
+                      )}
+                      {showsAside ? <RightColumn>{aside}</RightColumn> : null}
+                    </View>
+                    {footer === undefined || footer === null ? null : (
+                      <View
+                        onLayout={(event) => {
+                          setFooterHeight(event.nativeEvent.layout.height);
+                        }}
+                      >
+                        {footerBox === null ? footer : <View style={footerBox}>{footer}</View>}
                       </View>
                     )}
-                    {showsAside ? <RightColumn>{aside}</RightColumn> : null}
                   </View>
-                  {footer === undefined || footer === null ? null : (
-                    <View
-                      onLayout={(event) => {
-                        setFooterHeight(event.nativeEvent.layout.height);
-                      }}
-                    >
-                      {footerBox === null ? footer : <View style={footerBox}>{footer}</View>}
-                    </View>
-                  )}
-                </View>
-              </KeyboardAvoidingView>
-            </ScreenScrollContext.Provider>
-          </HeroTopContext.Provider>
-        </EntranceScope>
+                </KeyboardAvoidingView>
+              </ScreenScrollContext.Provider>
+            </HeroTopContext.Provider>
+          </EntranceScope>
+        </ScreenFocusScope>
       </SideInsetsProvider>
       {barScrolls || (heroOnTop && heroGone) ? <AppBarInsetCover /> : null}
     </View>

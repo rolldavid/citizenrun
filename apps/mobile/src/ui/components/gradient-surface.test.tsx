@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { motion } from '@/ui/motion';
+import { ScreenFocusScope, motion } from '@/ui/motion';
 import { color, glow, gradient, radius } from '@/ui/tokens';
 
 import source from './gradient-surface.tsx?raw';
@@ -751,5 +751,117 @@ describe('GradientSurface in motion', () => {
     expect(floated.filter((scale) => scale === 1)).toHaveLength(1);
     // The one that waits is the same surface in both: its layers move together or not at all.
     expect(drifted.findIndex((x) => x === 0)).toBe(floated.findIndex((scale) => scale === 1));
+  });
+
+  it('a surface on a screen that another screen covers holds its frame until the screen is in front again', () => {
+    cleanup();
+    views.props = [];
+    // A covered screen of a phone's stack stays mounted where it stood: its box is still inside
+    // the window, so only the screen's focus says it is not shown.
+    const screenWith = (focused: boolean): ReactElement => (
+      <ScreenFocusScope focused={focused}>
+        <GradientSurface gradient="hero" glows={['coral', 'sky']} radius="hero" testID={PROBE}>
+          {words}
+        </GradientSurface>
+      </ScreenFocusScope>
+    );
+    const view = renderWithProviders(screenWith(true));
+    layOut(PROBE);
+    const [layer, coral, sky] = layersOf(screen.getByTestId(PROBE));
+    const frame = (): number[] => [
+      moved(layer, 'translateX'),
+      moved(coral, 'scale'),
+      moved(sky, 'scale'),
+    ];
+    run(A_LOOK_MS);
+    run(3000);
+    expect(moved(layer, 'translateX')).toBeLessThan(0);
+
+    view.rerender(screenWith(false));
+    const held = frame();
+    run(A_LOOK_MS);
+    run(motion.duration.drift);
+    expect(frame()).toEqual(held);
+
+    // In front again, it goes on from where it stood.
+    view.rerender(screenWith(true));
+    run(A_LOOK_MS);
+    expect(Math.abs(moved(layer, 'translateX') - (held[0] ?? 0))).toBeLessThan(40);
+    run(2000);
+    expect(moved(layer, 'translateX')).not.toBe(held[0]);
+    expect(moved(coral, 'scale')).not.toBe(held[1]);
+  });
+
+  it('a surface on a covered screen gives its place to a third, and a covered screen never starts one', () => {
+    cleanup();
+    views.props = [];
+    const ids = ['probe.first', 'probe.second', 'probe.third'] as const;
+    const surface = (testID: string): ReactElement => (
+      <GradientSurface gradient="featured" glows={['coral']} radius="card" testID={testID}>
+        {words}
+      </GradientSurface>
+    );
+    // The first stands on one screen and the other two on the screen pushed over it.
+    const stack = (firstInFront: boolean): ReactElement => (
+      <>
+        <ScreenFocusScope focused={firstInFront}>{surface(ids[0])}</ScreenFocusScope>
+        {surface(ids[1])}
+        {surface(ids[2])}
+      </>
+    );
+    const drift = (testID: string): number =>
+      moved(layersOf(screen.getByTestId(testID))[0], 'translateX');
+    const float = (testID: string): number =>
+      moved(layersOf(screen.getByTestId(testID))[1], 'scale');
+
+    const view = renderWithProviders(stack(true));
+    for (const testID of ids) layOut(testID);
+    run(A_LOOK_MS);
+    run(3000);
+    // The first two to ask hold the two places, and the third waits at its first frame.
+    expect(drift(ids[0])).toBeLessThan(0);
+    expect(drift(ids[1])).toBeLessThan(0);
+    expect(drift(ids[2])).toBe(0);
+    expect(float(ids[2])).toBe(1);
+
+    // The first screen is covered: its surface stops where it is, and the third starts.
+    view.rerender(stack(false));
+    const held = [drift(ids[0]), float(ids[0])];
+    run(A_LOOK_MS);
+    run(3000);
+    expect([drift(ids[0]), float(ids[0])]).toEqual(held);
+    expect(drift(ids[2])).toBeLessThan(0);
+    expect(float(ids[2])).toBeGreaterThan(1);
+
+    // A surface first drawn on a covered screen never moves, and takes no place from the others.
+    cleanup();
+    views.props = [];
+    renderWithProviders(stack(false));
+    for (const testID of ids) layOut(testID);
+    run(A_LOOK_MS);
+    run(3000);
+    expect(drift(ids[0])).toBe(0);
+    expect(float(ids[0])).toBe(1);
+    expect(drift(ids[1])).toBeLessThan(0);
+    expect(drift(ids[2])).toBeLessThan(0);
+  });
+
+  it('a scope under a covered screen is covered too', () => {
+    cleanup();
+    views.props = [];
+    renderWithProviders(
+      <ScreenFocusScope focused={false}>
+        <ScreenFocusScope focused={true}>
+          <GradientSurface gradient="hero" glows={['coral', 'sky']} radius="hero" testID={PROBE}>
+            {words}
+          </GradientSurface>
+        </ScreenFocusScope>
+      </ScreenFocusScope>,
+    );
+    layOut(PROBE);
+    const [layer] = layersOf(screen.getByTestId(PROBE));
+    run(A_LOOK_MS);
+    run(3000);
+    expect(moved(layer, 'translateX')).toBe(0);
   });
 });

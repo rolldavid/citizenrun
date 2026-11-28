@@ -532,6 +532,97 @@ describe('OfficeScreenView', () => {
     expect(screen.getByTestId('office.hero-deadline-live').style.flexBasis).toBe('100%');
   });
 
+  it('the holder on the hero is whole: its name and its line wrap, and its tag goes under them where the row is narrow', () => {
+    const name = 'Carolina Wynn-Abernathy Featherstonehaugh de las Montgomerie';
+    const cases = [
+      { viewport: [360, 740], textScale: 1 },
+      { viewport: [360, 740], textScale: 1.3 },
+      { viewport: [430, 932], textScale: 1.3 },
+      { viewport: EXPANDED, textScale: 1 },
+    ] as const;
+    for (const { viewport, textScale } of cases) {
+      const where = `${String(viewport[0])} at ${String(textScale)}`;
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeLongName, { textScale });
+      const holder = within(screen.getByTestId('office.hero')).getByTestId('office.hero-holder');
+      // One link to the person, which says what the row prints in the order it is drawn.
+      expect(holder.getAttribute('role'), where).toBe('link');
+      expect(holder.getAttribute('href'), where).toMatch(/^\/c\//u);
+      expect(nameOf(holder), where).toBe(`${name}. Holder since 2019. Democratic`);
+      const [title, line, tag] = [name, 'Holder since 2019', 'Democratic'].map((words) =>
+        within(holder).getByText(words),
+      );
+      if (title === undefined || line === undefined || tag === undefined) {
+        throw new Error('the holder row prints its name, its line and its tag');
+      }
+      // Neither the name nor the line is held to a number of lines or cut with an ellipsis.
+      for (const words of [title, line]) {
+        const drawn = window.getComputedStyle(words);
+        expect(drawn.webkitLineClamp, where).toBeFalsy();
+        expect(drawn.textOverflow, where).not.toBe('ellipsis');
+        expect(drawn.whiteSpace, where).not.toBe('nowrap');
+        expect(drawn.overflow, where).not.toBe('hidden');
+      }
+      // The words and the tag stand in one row that wraps: the words give way and take the whole
+      // measure, and the tag goes under them when both do not fit on a line.
+      const words = title.parentElement;
+      const parts = words?.parentElement;
+      expect(line.parentElement, where).toBe(words);
+      expect(parts?.contains(tag), where).toBe(true);
+      expect(words?.contains(tag), where).toBe(false);
+      expect(parts?.style.flexDirection, where).toBe('row');
+      expect(parts?.style.flexWrap, where).toBe('wrap');
+      expect(words?.style.flexShrink, where).toBe('1');
+      expect(words?.style.minWidth, where).toBe('0px');
+      // Nothing holds the card to a height: it grows with its words.
+      for (let box: HTMLElement | null = title; box !== null && box !== holder.parentElement;) {
+        expect(box.style.height, where).toBe('');
+        expect(box.style.maxHeight, where).toBe('');
+        box = box.parentElement;
+      }
+      // The name is read before the line, and the line before the tag.
+      expect(follows(title, line), where).toBe(true);
+      expect(follows(line, tag), where).toBe(true);
+    }
+
+    // A holder the page has no person row for is the same card with no avatar and no link, and its
+    // words wrap too.
+    setViewport(360, 740);
+    draw(
+      {
+        status: 'ready',
+        refreshing: false,
+        stale: false,
+        data: { ...dataOf(fixtures.officeLongName), officeholders: [] },
+      },
+      { textScale: 1.3 },
+    );
+    const plain = within(screen.getByTestId('office.hero')).getByTestId('office.hero-holder');
+    expect(plain.getAttribute('role')).toBeNull();
+    expect(plain.getAttribute('href')).toBeNull();
+    for (const words of [name, 'Holder since 2019'].map((each) => within(plain).getByText(each))) {
+      const drawn = window.getComputedStyle(words);
+      expect(drawn.webkitLineClamp).toBeFalsy();
+      expect(drawn.textOverflow).not.toBe('ellipsis');
+      expect(drawn.whiteSpace).not.toBe('nowrap');
+    }
+  });
+
+  it('the pay figure steps down a size at large text, so it stands whole in its panel on a narrow phone', () => {
+    setViewport(360, 740);
+    const figure = (): HTMLElement =>
+      within(screen.getByTestId('office.field-payAmountCents')).getByText('$52,900');
+    draw(fixtures.officeTextScale);
+    expect(Number.parseFloat(figure().style.fontSize)).toBe(typeRoles.numeralHero.size);
+    draw(fixtures.officeTextScale, { textScale: 1.3 });
+    const large = Number.parseFloat(figure().style.fontSize);
+    expect(large).toBeCloseTo(typeRoles.numeralDisplay.size * 1.3, 5);
+    // No larger than the figure at the default size, which the panel holds at this width.
+    expect(large).toBeLessThanOrEqual(typeRoles.numeralHero.size);
+    // The sentence a screen reader hears does not change with the size.
+    expect(nameOf(screen.getByTestId('office.field-payAmountCents'))).toBe('Pays $52,900 a year.');
+  });
+
   it('the notices stand under the hero', () => {
     setViewport(...COMPACT);
     const onOpenSource = vi.fn();

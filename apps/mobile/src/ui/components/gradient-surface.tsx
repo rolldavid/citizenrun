@@ -5,7 +5,13 @@ import type { LayoutChangeEvent, ViewInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Circle, Defs, LinearGradient, RadialGradient, Rect, Stop, Svg } from 'react-native-svg';
 
-import { ambientTouch, useDrift, useGlowFloat, useReducedMotion } from '@/ui/motion';
+import {
+  ambientTouch,
+  useDrift,
+  useGlowFloat,
+  useReducedMotion,
+  useScreenFocused,
+} from '@/ui/motion';
 import type { AnimatedStyle } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { glow, radius } from '@/ui/tokens';
@@ -85,7 +91,9 @@ function glowPlace(token: GlowToken, box: Box): { x: number; y: number; reach: n
 
 /**
  * True while any part of the view stands inside the window. A view the screen has scrolled away, or
- * one the web has stopped drawing, is not. It looks only while `watching`.
+ * one the web has stopped drawing, is not. A view on a screen that another screen covers on a phone
+ * still stands inside the window: the caller knows that from the screen's focus, and does not watch.
+ * It looks only while `watching`.
  */
 function useOnScreen(target: RefObject<ViewInstance | null>, watching: boolean): boolean {
   const [onScreen, setOnScreen] = useState(false);
@@ -153,8 +161,8 @@ function GlowLayer(props: {
  * featured card. The gradient is drawn larger than the box, at the token's size, so it can drift,
  * and each glow is a round fade at its token's place; both are clipped to the surface's corners and
  * hidden from a screen reader. With `drift` the gradient moves from one end to the other and back
- * and the glows float (MO-drift) while the surface is on the screen; under reduced motion they
- * stand at their first frame.
+ * and the glows float (MO-drift) while the surface is on the screen and its screen is the one in
+ * front; under reduced motion they stand at their first frame.
  */
 export function GradientSurface({
   gradient,
@@ -167,6 +175,7 @@ export function GradientSurface({
   const theme = useTheme();
   const token = theme.gradient[gradient];
   const reduced = useReducedMotion();
+  const focused = useScreenFocused();
   const id = useId().replace(/[^A-Za-z0-9]/g, '');
   const root = useRef<ViewInstance>(null);
   // What the drift and the two floats share: together they are one of the surfaces that move.
@@ -179,7 +188,8 @@ export function GradientSurface({
     throw new Error('The sky glow belongs to a hero.');
   }
 
-  const moves = useOnScreen(root, drift && !reduced && box !== null);
+  // A surface on a covered screen stops, and gives its place among those that move to another.
+  const moves = useOnScreen(root, drift && !reduced && focused && box !== null);
   // The gradient is left-aligned and travels until its right end meets the box's.
   const overhang = box === null ? 0 : (token.size - 1) * box.width;
   const drifting = useDrift(moves, { x: -overhang, y: 0 }, surface);

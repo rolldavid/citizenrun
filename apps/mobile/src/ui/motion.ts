@@ -645,6 +645,28 @@ export const ambientTouch: Pick<
   },
 };
 
+const ScreenFocusContext = createContext(true);
+
+/**
+ * Says whether the screen under it is the one in front. A screen renders it with its navigator's
+ * focus: on a phone a screen that another one covers stays mounted and keeps its place in the
+ * window, so only this tells its gradient surfaces to stop (MO-drift). A scope under one that is
+ * not in front is not in front either.
+ */
+export function ScreenFocusScope(props: { focused: boolean; children: ReactNode }): JSX.Element {
+  const around = useContext(ScreenFocusContext);
+  return createElement(
+    ScreenFocusContext.Provider,
+    { value: around && props.focused },
+    props.children,
+  );
+}
+
+/** False under a screen that another screen covers; true in front, and outside any screen. */
+export function useScreenFocused(): boolean {
+  return useContext(ScreenFocusContext);
+}
+
 /**
  * The clock of one layer of a gradient surface: a leg forward from 0 to 1 and a leg back from 1 to
  * 2, each `legMs` long, without end. It runs while `active`, unless reduced motion is on, the app is

@@ -609,19 +609,16 @@ describe('the real tree', () => {
     expect(badViewportLists(lists, viewports)).toEqual([]);
   });
 
-  it('the whole gallery, at either text size, is captured at the two wide viewports only', () => {
-    const whole = ['dev-gallery', 'dev-gallery-text-130'];
-    expect(viewportLists(source).filter((list) => whole.includes(list.id))).toEqual([
-      { id: 'dev-gallery', viewports: ['820x1180', '1440x900'] },
-      { id: 'dev-gallery-text-130', viewports: ['820x1180', '1440x900'] },
-    ]);
-  });
-
-  it('holds the gallery and its text-scale entry', () => {
-    expect(entries).toContainEqual({ id: 'dev-gallery', path: '/dev/gallery' });
-    expect(entries).toContainEqual({
-      id: 'dev-gallery-text-130',
-      path: '/dev/gallery?textScale=1.3',
-    });
+  it('the whole gallery has no entry at either text size: its sections are the record', () => {
+    // Taller than a capture holds at every viewport, so no run could take it.
+    const whole = entries.filter((entry) => /^\/dev\/gallery(\?textScale=1\.3)?$/.test(entry.path));
+    expect(whole).toEqual([]);
+    expect(entries.map((entry) => entry.id)).not.toContain('dev-gallery');
+    expect(entries.map((entry) => entry.id)).not.toContain('dev-gallery-text-130');
+    // Every section is captured in its place, at both text sizes and at every viewport.
+    const sections = entries.filter((entry) => entry.id.startsWith(GALLERY_SECTION_ID));
+    expect(sections.length).toBe(gallerySlugs.length * 2);
+    const listed = viewportLists(source).map((list) => list.id);
+    expect(sections.filter((entry) => listed.includes(entry.id))).toEqual([]);
   });
 });
