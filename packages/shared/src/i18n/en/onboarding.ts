@@ -42,9 +42,18 @@ export const onboarding = {
     needMore: 'Pick 3 or more',
   },
   location: {
-    titleSoon: 'Your districts come next',
-    bodySoon:
-      'Soon you can add where you live to see your own offices. For now your feed covers the whole country.',
+    title: 'Where do you live?',
+    body: 'We use it to find your districts and the offices on your ballot.',
+    useDevice: 'Use my location',
+    or: 'or',
+    addressLabel: 'Address or ZIP',
+    find: 'Find my districts',
+    skip: 'Skip',
     continue: 'Continue',
+    notCovered: "We don't cover {{territory}} yet. Your feed covers the whole country for now.",
+    needStreet: 'Add a street address.',
+    notFound: 'We could not find that address. Check it, or use your location.',
+    usOnly: 'United States only.',
+    lookupDown: "We can't look up addresses right now. Try again, or use your location.",
   },
 } as const;

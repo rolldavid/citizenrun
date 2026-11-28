@@ -38,5 +38,7 @@ export {
   OnboardingLocationScreen,
   OnboardingLocationScreenView,
 } from './screens/onboarding-location-screen';
+export { LocationControlsView } from './screens/location-controls-view';
+export type { LocationControlsViewProps } from './screens/location-controls-view';
 export { IssuesStepView } from './screens/issues-step-view';
 export type { IssuesStepViewProps, IssuesStepVm } from './screens/issues-step-view';

@@ -1,0 +1,367 @@
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import * as fixtures from '@/features/onboarding/view-models/location.fixtures';
+import type { OnboardingLocationViewModel } from '@/features/onboarding/view-models/location.types';
+import { renderWithProviders, setViewport } from '@/test/render';
+import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
+import { size } from '@/ui/tokens';
+
+import { OnboardingLocationScreenView } from './onboarding-location-screen';
+
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
+// that build, and it loads the phone's React Native; the module build is the one that runs on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+// A drawing of the app loads no asset, so a call fails the test.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+
+// The layout the screen reads: the window's own, made tight when a case asks for it. The page
+// never reports a text size above the default, so no window makes a layout tight by itself.
+const layout = vi.hoisted(() => {
+  const state: { isTight: boolean } = { isTight: false };
+  return state;
+});
+
+vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
+  const actual = await importOriginal<typeof UseBreakpoint>();
+  return {
+    ...actual,
+    useBreakpoint: (): UseBreakpoint.Layout => {
+      const own = actual.useBreakpoint();
+      return layout.isTight ? { ...own, isTight: true } : own;
+    },
+  };
+});
+
+const FIXTURES: Readonly<Record<string, OnboardingLocationViewModel>> = fixtures;
+
+const NAMES = [
+  'locationIdle',
+  'locationNoDevice',
+  'locationAsking',
+  'locationLocating',
+  'locationDenied',
+  'locationBlocked',
+  'locationBlockedWeb',
+  'locationServicesOff',
+  'locationFailed',
+  'locationSuggestionsLoading',
+  'locationSuggestions',
+  'locationSuggestionsNone',
+  'locationSending',
+  'locationNeedStreet',
+  'locationNotFound',
+  'locationUsOnly',
+  'locationLookupDown',
+  'locationNotCovered',
+  'locationSkipping',
+  'locationAgeSignal',
+  'locationRateLimited',
+  'locationStateUnavailable',
+  'locationOffline',
+  'locationSkipError',
+];
+
+const VIEWPORTS = [
+  [360, 740],
+  [430, 932],
+  [820, 1180],
+  [1440, 900],
+] as const;
+
+const TITLE = 'Where do you live?';
+const HELPER = 'We use it to find your districts and the offices on your ballot.';
+const UNAVAILABLE = 'system.state-unavailable';
+
+/** Renders the screen from one view-model, in place of whatever was drawn before. */
+function draw(vm: OnboardingLocationViewModel): HTMLElement {
+  cleanup();
+  renderWithProviders(<OnboardingLocationScreenView vm={vm} />);
+  return screen.getByTestId(
+    vm.result?.kind === 'stateUnavailable' ? UNAVAILABLE : 'onboarding.location',
+  );
+}
+
+function isDisabled(element: HTMLElement): boolean {
+  return element.getAttribute('aria-disabled') === 'true';
+}
+
+function isBusy(element: HTMLElement): boolean {
+  return element.getAttribute('aria-busy') === 'true';
+}
+
+/** The empty chair, found by the size it is drawn at. */
+function chairOf(root: HTMLElement): HTMLElement | undefined {
+  return [...root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].find(
+    (hidden) =>
+      hidden.style.width === `${String(size.drawingEmpty)}px` &&
+      hidden.querySelector('svg') !== null,
+  );
+}
+
+/** The notices drawn, by role: every status and alert but a live region nobody sees. */
+function notices(role: 'status' | 'alert'): string[] {
+  return screen
+    .queryAllByRole(role)
+    .filter((notice) => !notice.hasAttribute('aria-live') && notice.textContent !== '')
+    .map((notice) => notice.textContent);
+}
+
+describe('OnboardingLocationScreenView', () => {
+  it('has a fixture for every state', () => {
+    expect(Object.keys(FIXTURES).sort()).toEqual([...NAMES].sort());
+  });
+
+  it.each(VIEWPORTS)('renders every state at %i by %i', (width, height) => {
+    setViewport(width, height);
+    for (const [name, vm] of Object.entries(FIXTURES)) {
+      const root = draw(vm);
+      expect(root.textContent, name).not.toContain('{{');
+      if (name === 'locationStateUnavailable') {
+        continue;
+      }
+      expect(within(root).getByText(HELPER), name).toBeTruthy();
+      // The step bar says where the person is.
+      expect(within(root).getByRole('progressbar', { name: 'Step 5 of 5' }), name).toBeTruthy();
+      expect(root.textContent, name).toContain(
+        'Your location is used once to find your districts, then discarded.',
+      );
+    }
+    setViewport(390, 844);
+  });
+
+  it('one level 1 heading', () => {
+    setViewport(390, 844);
+    for (const [name, vm] of Object.entries(FIXTURES)) {
+      draw(vm);
+      const headings = screen.getAllByRole('heading', { level: 1 });
+      expect(headings, name).toHaveLength(1);
+      if (name !== 'locationStateUnavailable') {
+        expect(headings[0]?.textContent, name).toBe(TITLE);
+      }
+    }
+  });
+
+  it('draws the chair unless tight', () => {
+    const root = draw(fixtures.locationIdle);
+    const chair = chairOf(root);
+    expect(chair).toBeDefined();
+    // It stands before the step's control, and a screen reader skips it.
+    const device = screen.getByTestId('onboarding.location-device');
+    expect(chair?.compareDocumentPosition(device)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+    layout.isTight = true;
+    try {
+      const tight = draw(fixtures.locationIdle);
+      expect(chairOf(tight)).toBeUndefined();
+      // The control is all there.
+      expect(screen.getByTestId('onboarding.location-device')).toBeTruthy();
+      expect(screen.getByTestId('onboarding.location-address')).toBeTruthy();
+    } finally {
+      layout.isTight = false;
+    }
+  });
+
+  it('shows the field messages', () => {
+    const cases = [
+      [fixtures.locationNeedStreet, 'Add a street address.'],
+      [
+        fixtures.locationNotFound,
+        'We could not find that address. Check it, or use your location.',
+      ],
+      [fixtures.locationUsOnly, 'United States only.'],
+      [
+        fixtures.locationLookupDown,
+        "We can't look up addresses right now. Try again, or use your location.",
+      ],
+    ] as const;
+    for (const [vm, sentence] of cases) {
+      draw(vm);
+      // The sentence is the field's own: its input is described by it, and no notice repeats it.
+      const described =
+        screen.getByTestId('onboarding.location-address').getAttribute('aria-describedby') ?? '';
+      const said = described
+        .split(' ')
+        .map((id) => document.getElementById(id)?.textContent ?? '')
+        .join(' ');
+      expect(said, sentence).toContain(sentence);
+      expect(screen.getAllByText(sentence), sentence).toHaveLength(1);
+    }
+  });
+
+  it('turns Skip into Continue for an uncovered territory', () => {
+    const onContinueWithoutDistricts = vi.fn<() => void>();
+    const onSkip = vi.fn<() => void>();
+    draw({ ...fixtures.locationNotCovered, onContinueWithoutDistricts, onSkip });
+
+    expect(screen.queryByTestId('onboarding.location-skip')).toBeNull();
+    const next = screen.getByTestId('onboarding.location-continue');
+    expect(screen.getByRole('button', { name: 'Continue' })).toBe(next);
+    fireEvent.click(next);
+    expect(onContinueWithoutDistricts).toHaveBeenCalledTimes(1);
+    expect(onSkip).not.toHaveBeenCalled();
+
+    // The territory by its name, and nothing promised.
+    expect(notices('status')).toEqual([
+      "We don't cover Guam yet. Your feed covers the whole country for now.",
+    ]);
+
+    draw({ ...fixtures.locationNotCovered, result: { kind: 'notCoveredYet', territory: 'PR' } });
+    expect(notices('status')).toEqual([
+      "We don't cover Puerto Rico yet. Your feed covers the whole country for now.",
+    ]);
+  });
+
+  it('shows the unavailable screen', () => {
+    const root = draw(fixtures.locationStateUnavailable);
+    expect(root.getAttribute('data-testid')).toBe(UNAVAILABLE);
+    // In place of the step: none of its parts is drawn.
+    expect(screen.queryByTestId('onboarding.location')).toBeNull();
+    expect(screen.queryByTestId('onboarding.location-device')).toBeNull();
+    expect(screen.queryByTestId('onboarding.location-address')).toBeNull();
+    expect(screen.queryByTestId('onboarding.location-skip')).toBeNull();
+    expect(screen.queryByText(TITLE)).toBeNull();
+    expect(screen.getByTestId('system.state-unavailable-browse')).toBeTruthy();
+    expect(screen.getByTestId('system.state-unavailable-delete')).toBeTruthy();
+  });
+
+  it('disables writes offline', () => {
+    const onSkip = vi.fn<() => void>();
+    const onUseDevice = vi.fn<() => void>();
+    const root = draw({ ...fixtures.locationOffline, onSkip, onUseDevice });
+
+    expect(root.textContent).toContain('No connection. This may be out of date.');
+    const skip = screen.getByTestId('onboarding.location-skip');
+    expect(skip.textContent).toBe('Needs a connection');
+    expect(isDisabled(skip)).toBe(true);
+    fireEvent.click(skip);
+    expect(onSkip).not.toHaveBeenCalled();
+
+    const device = screen.getByTestId('onboarding.location-device');
+    expect(isDisabled(device)).toBe(true);
+    fireEvent.click(device);
+    expect(onUseDevice).not.toHaveBeenCalled();
+    expect(isDisabled(screen.getByTestId('onboarding.location-address'))).toBe(true);
+  });
+
+  it('skips', () => {
+    const onSkip = vi.fn<() => void>();
+    draw({ ...fixtures.locationIdle, onSkip });
+    const skip = screen.getByTestId('onboarding.location-skip');
+    expect(screen.getByRole('button', { name: 'Skip' })).toBe(skip);
+    expect(isDisabled(skip)).toBe(false);
+    expect(isBusy(skip)).toBe(false);
+    // The quiet way past: it is not drawn as the step's main action is.
+    const device = screen.getByTestId('onboarding.location-device');
+    const boxOf = (button: HTMLElement): string =>
+      button.querySelector<HTMLElement>('[style*="min-height"]')?.style.backgroundColor ?? '';
+    expect(boxOf(device)).not.toBe('');
+    expect(boxOf(skip)).not.toBe(boxOf(device));
+    fireEvent.click(skip);
+    expect(onSkip).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('onboarding.location-continue')).toBeNull();
+  });
+
+  it('waits while the skip is saved', () => {
+    const onSkip = vi.fn<() => void>();
+    const onUseDevice = vi.fn<() => void>();
+    draw({ ...fixtures.locationSkipping, onSkip, onUseDevice });
+    const skip = screen.getByTestId('onboarding.location-skip');
+    expect(isBusy(skip)).toBe(true);
+    fireEvent.click(skip);
+    expect(onSkip).not.toHaveBeenCalled();
+    // Nothing else starts meanwhile.
+    const device = screen.getByTestId('onboarding.location-device');
+    expect(isDisabled(device)).toBe(true);
+    fireEvent.click(device);
+    expect(onUseDevice).not.toHaveBeenCalled();
+  });
+
+  it('takes no skip while a location request runs', () => {
+    for (const vm of [
+      fixtures.locationAsking,
+      fixtures.locationLocating,
+      fixtures.locationSending,
+    ]) {
+      const onSkip = vi.fn<() => void>();
+      draw({ ...vm, onSkip });
+      const skip = screen.getByTestId('onboarding.location-skip');
+      expect(skip.textContent).toBe('Skip');
+      expect(isDisabled(skip)).toBe(true);
+      expect(isBusy(skip)).toBe(false);
+      fireEvent.click(skip);
+      expect(onSkip).not.toHaveBeenCalled();
+    }
+  });
+
+  it('draws info notices as status', () => {
+    draw(fixtures.locationNotCovered);
+    expect(notices('status')).toHaveLength(1);
+    expect(notices('alert')).toEqual([]);
+
+    draw(fixtures.locationAgeSignal);
+    expect(notices('status')).toEqual(['Confirm your age in the phone app to continue.']);
+    expect(notices('alert')).toEqual([]);
+
+    draw(fixtures.locationRateLimited);
+    expect(notices('alert')).toEqual([
+      'Too many tries in a short time. Wait a moment and try again.',
+    ]);
+    expect(notices('status')).toEqual([]);
+
+    // A skip that was refused is said the same way.
+    draw(fixtures.locationSkipError);
+    expect(notices('alert')).toEqual([
+      'Too many tries in a short time. Wait a moment and try again.',
+    ]);
+
+    draw({
+      ...fixtures.locationIdle,
+      submit: { status: 'idle', errorCode: 'generic', retryAfterSeconds: null },
+    });
+    expect(notices('alert')).toEqual(['Something went wrong. Try again.']);
+
+    // Nothing refused: nothing said.
+    draw(fixtures.locationIdle);
+    expect(notices('alert')).toEqual([]);
+    expect(notices('status')).toEqual([]);
+  });
+
+  it('says one thing at a time above the footer', () => {
+    // An uncovered territory is said before a refusal that came with it.
+    draw({
+      ...fixtures.locationNotCovered,
+      submit: { status: 'idle', errorCode: 'generic', retryAfterSeconds: null },
+      skipErrorCode: 'rate_limited',
+    });
+    expect(notices('status')).toHaveLength(1);
+    expect(notices('alert')).toEqual([]);
+
+    // A refused lookup before a refused skip.
+    draw({
+      ...fixtures.locationIdle,
+      submit: { status: 'idle', errorCode: 'generic', retryAfterSeconds: null },
+      skipErrorCode: 'rate_limited',
+    });
+    expect(notices('alert')).toEqual(['Something went wrong. Try again.']);
+  });
+
+  it('goes back', () => {
+    const onBack = vi.fn<() => void>();
+    draw({ ...fixtures.locationIdle, onBack });
+    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+});
