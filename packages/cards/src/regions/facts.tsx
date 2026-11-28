@@ -5,34 +5,48 @@ import type { CanvasColors } from '../colors.ts';
 import { clipText, fitOneLine, measureText } from '../layout-text.ts';
 import type { FactModel } from '../model/region-models.ts';
 import { CanvasText } from './canvas-text.tsx';
-import { fitCapitals } from './kicker.tsx';
 import type { Ground } from './kicker.tsx';
 
-// CARD-region-facts: the two ruled facts under the big number. A fact is a figure or a phrase above
-// its label; a days-to-file fact has its closing date under the label, and its label on the volt
-// flag when seven days or fewer remain.
+// CARD-region-facts: the two fact tiles under the figure tile. A tile holds a label in sentence
+// case, then a figure or the unknown phrase, then, under a day count, its closing date. A deadline
+// of seven days or fewer puts the label on a coral pill inside the tile. Nothing is ruled.
 
-const RULE_Y = 946;
-const DIVIDER_X = 538.5;
-const DIVIDER_HEIGHT = 236;
-const FIGURE_BASELINE = 1062;
-const PHRASE_BASELINE = 1054;
-const LABEL_BASELINE = 1122;
-const DATE_BASELINE = 1172;
+/** A tile: its top, its size, the gap to the next and the room inside its left and right edges. */
+const TILE = { y: 936, width: 462, height: 240, gap: 24, padding: 34 } as const;
+const LABEL_BASELINE = 996;
+const FIGURE_BASELINE = 1094;
+const PHRASE_BASELINE = 1088;
+const DATE_BASELINE = 1144;
 /** The units between the estimate word and the figure after it. */
-const ABOUT_GAP = 16;
-/** The flag under a label: it starts this far left of the column and the label this far inside it. */
-const FLAG = { top: 1082, height: 52, outset: 2, labelInset: 12, padding: 28 } as const;
+const ABOUT_GAP = 14;
+/**
+ * The flag pill: its top and height, how far it starts left of the label, the label's baseline on
+ * it, the room it adds to the label's width, and how far it may run past the tile's inner width.
+ */
+const FLAG = { top: 956, height: 56, outset: 12, baseline: 997, room: 40, overhang: 16 } as const;
+/** Where a flagged label starts, right of the tile's inner edge. */
+const FLAG_LABEL_INSET = 8;
 
-/** The x and the width of each fact column. */
+const LABEL_STYLE = { face: 'medium', size: CANVAS.type.small } as const;
+
+/** The x of each tile. */
+const TILE_X = [CANVAS.margin, CANVAS.margin + TILE.width + TILE.gap] as const;
+const INNER_WIDTH = TILE.width - 2 * TILE.padding;
+
+/** The x and the width of each fact's column: its tile inside the padding. */
 export const FACT_COLUMNS = [
-  { x: CANVAS.margin, width: 448 },
-  { x: 576, width: 438 },
+  { x: TILE_X[0] + TILE.padding, width: INNER_WIDTH },
+  { x: TILE_X[1] + TILE.padding, width: INNER_WIDTH },
 ] as const;
 
+type Box = { x: number; y: number; width: number; height: number };
+
 export type FactLayout = {
+  /** The tile's box. */
+  tile: Box;
+  /** The left edge of the tile's lines. */
   x: number;
-  /** The column's width. */
+  /** The width inside the tile's padding. */
   width: number;
   figure: {
     text: string;
@@ -47,10 +61,11 @@ export type FactLayout = {
   label: {
     text: string;
     x: number;
+    baseline: number;
     width: number;
     cut: boolean;
-    /** The volt block the label sits on. */
-    flag: { x: number; y: number; width: number; height: number } | null;
+    /** The coral pill the label sits on. */
+    flag: Box | null;
   };
   dateLine: { text: string; width: number; cut: boolean } | null;
 };
@@ -84,18 +99,24 @@ function layoutLabel(
   flagged: boolean,
   column: { x: number; width: number },
 ): FactLayout['label'] {
+  // On its pill a label may run a little past the inner width, less the room the pill adds.
+  const maxWidth = flagged ? column.width + FLAG.overhang - FLAG.room : column.width;
+  const text = clipText(label, LABEL_STYLE, maxWidth);
+  const width = measureText(text, LABEL_STYLE);
+  const cut = measureText(label, LABEL_STYLE) > maxWidth;
   if (!flagged) {
-    return { ...fitCapitals(label, column.width), x: column.x, flag: null };
+    return { text, x: column.x, baseline: LABEL_BASELINE, width, cut, flag: null };
   }
-  // The block ends inside the column: its padding less its outset is what the label gives up.
-  const fitted = fitCapitals(label, column.width - (FLAG.padding - FLAG.outset));
   return {
-    ...fitted,
-    x: column.x + FLAG.labelInset,
+    text,
+    x: column.x + FLAG_LABEL_INSET,
+    baseline: FLAG.baseline,
+    width,
+    cut,
     flag: {
       x: column.x - FLAG.outset,
       y: FLAG.top,
-      width: fitted.width + FLAG.padding,
+      width: width + FLAG.room,
       height: FLAG.height,
     },
   };
@@ -107,9 +128,13 @@ function layoutDateLine(dateLine: string, width: number): NonNullable<FactLayout
   return { text, width: measureText(text, style), cut: measureText(dateLine, style) > width };
 }
 
-/** One fact in its column: every size and position, with the measured width of each line. */
+/** One fact in its tile: every size and position, with the measured width of each line. */
 export function layoutFact(fact: FactModel, column: { x: number; width: number }): FactLayout {
-  const base = { x: column.x, width: column.width };
+  const base = {
+    tile: { x: column.x - TILE.padding, y: TILE.y, width: TILE.width, height: TILE.height },
+    x: column.x,
+    width: column.width,
+  };
   const dateLine = fact.dateLine === null ? null : layoutDateLine(fact.dateLine, column.width);
   if (fact.kind === 'phrase') {
     const size = fitOneLine(fact.phrase, 'medium', CANVAS.type.unknown, column.width);
@@ -131,7 +156,7 @@ export function layoutFact(fact: FactModel, column: { x: number; width: number }
   };
 }
 
-/** The two facts, each in its column. */
+/** The two facts, each in its tile. */
 export function layoutFacts(facts: readonly [FactModel, FactModel]): [FactLayout, FactLayout] {
   return [layoutFact(facts[0], FACT_COLUMNS[0]), layoutFact(facts[1], FACT_COLUMNS[1])];
 }
@@ -142,17 +167,49 @@ export type FactsRegionProps = {
   ground: Ground;
 };
 
-function drawFact(fact: FactLayout, ink: string, colors: CanvasColors): JSX.Element {
-  const { figure, phrase, label, dateLine } = fact;
+/** A tile's ground and the two colors of its lines. */
+type TileColors = { fill: string; ink: string; secondary: string };
+
+function drawFact(fact: FactLayout, tone: TileColors, colors: CanvasColors): JSX.Element {
+  const { tile, figure, phrase, label, dateLine } = fact;
   return (
     <>
+      <Rect
+        x={tile.x}
+        y={tile.y}
+        width={tile.width}
+        height={tile.height}
+        fill={tone.fill}
+        rx={CANVAS.radius.stat}
+      />
+      {label.flag === null ? null : (
+        <Rect
+          x={label.flag.x}
+          y={label.flag.y}
+          width={round1(label.flag.width)}
+          height={label.flag.height}
+          fill={colors.highlight}
+          rx={label.flag.height / 2}
+        />
+      )}
+      {label.text === '' ? null : (
+        <CanvasText
+          x={label.x}
+          y={label.baseline}
+          face="medium"
+          size={CANVAS.type.small}
+          fill={label.flag === null ? tone.secondary : colors.onHighlight}
+        >
+          {label.text}
+        </CanvasText>
+      )}
       {figure?.about == null ? null : (
         <CanvasText
           x={figure.about.x}
           y={FIGURE_BASELINE}
           face="medium"
           size={CANVAS.type.caption}
-          fill={ink}
+          fill={tone.ink}
         >
           {figure.about.text}
         </CanvasText>
@@ -164,41 +221,24 @@ function drawFact(fact: FactLayout, ink: string, colors: CanvasColors): JSX.Elem
           face="bold"
           size={figure.size}
           tracking={CANVAS.track.number}
-          fill={ink}
+          fill={tone.ink}
         >
           {figure.text}
         </CanvasText>
       )}
       {phrase === null ? null : (
-        <CanvasText x={fact.x} y={PHRASE_BASELINE} face="medium" size={phrase.size} fill={ink}>
+        <CanvasText x={fact.x} y={PHRASE_BASELINE} face="medium" size={phrase.size} fill={tone.ink}>
           {phrase.text}
         </CanvasText>
       )}
-      {label.flag === null ? null : (
-        <Rect
-          x={label.flag.x}
-          y={label.flag.y}
-          width={round1(label.flag.width)}
-          height={label.flag.height}
-          fill={colors.highlight}
-          stroke={colors.onHighlight}
-          strokeWidth={CANVAS.stroke.keyline}
-        />
-      )}
-      {label.text === '' ? null : (
-        <CanvasText
-          x={label.x}
-          y={LABEL_BASELINE}
-          face="label"
-          size={CANVAS.type.small}
-          tracking={CANVAS.track.caps}
-          fill={label.flag === null ? ink : colors.onHighlight}
-        >
-          {label.text}
-        </CanvasText>
-      )}
       {dateLine === null ? null : (
-        <CanvasText x={fact.x} y={DATE_BASELINE} face="regular" size={CANVAS.type.text} fill={ink}>
+        <CanvasText
+          x={fact.x}
+          y={DATE_BASELINE}
+          face="regular"
+          size={CANVAS.type.text}
+          fill={tone.ink}
+        >
           {dateLine.text}
         </CanvasText>
       )}
@@ -206,28 +246,21 @@ function drawFact(fact: FactLayout, ink: string, colors: CanvasColors): JSX.Elem
   );
 }
 
+/**
+ * The two tiles. On paper a tile is the blue tint; on a poster it is white and its lines take the
+ * light theme's text colors in both themes.
+ */
 export function FactsRegion(props: FactsRegionProps): JSX.Element {
   const { facts, colors, ground } = props;
-  const ink = ground === 'poster' ? colors.posterText : colors.text;
+  const tone: TileColors =
+    ground === 'poster'
+      ? { fill: colors.onHero, ink: colors.lightText, secondary: colors.lightTextSecondary }
+      : { fill: colors.tintBlue, ink: colors.text, secondary: colors.textSecondary };
   const [first, second] = layoutFacts(facts);
   return (
     <>
-      <Rect
-        x={CANVAS.margin}
-        y={RULE_Y}
-        width={CANVAS.measure}
-        height={CANVAS.stroke.mainRule}
-        fill={ink}
-      />
-      <Rect
-        x={DIVIDER_X}
-        y={RULE_Y}
-        width={CANVAS.stroke.divider}
-        height={DIVIDER_HEIGHT}
-        fill={ink}
-      />
-      {drawFact(first, ink, colors)}
-      {drawFact(second, ink, colors)}
+      {drawFact(first, tone, colors)}
+      {drawFact(second, tone, colors)}
     </>
   );
 }

@@ -5,7 +5,10 @@ import type { GlyphProps } from '../types.ts';
 export function Schools(props: GlyphProps) {
   return (
     <G>
-      <Path fill={props.fill} fillRule="evenodd" d="m2 5 9 2v14l-9-2zm20 0-9 2v14l9-2z" />
+      <Path
+        fill={props.fill}
+        d="M2 6.99a1.6 1.6 0 0 1 1.95-1.56l6.58 1.47a.6.6 0 0 1 .47.58v12.37a.6.6 0 0 1-.73.59l-7.02-1.56A1.6 1.6 0 0 1 2 17.32Zm18.05-1.56A1.6 1.6 0 0 1 22 6.99v10.33a1.6 1.6 0 0 1-1.25 1.56l-7.02 1.56a.6.6 0 0 1-.73-.59V7.48a.6.6 0 0 1 .47-.58Z"
+      />
     </G>
   );
 }

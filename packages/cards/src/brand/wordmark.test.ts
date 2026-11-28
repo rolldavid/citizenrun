@@ -25,24 +25,24 @@ describe('wordmark', () => {
   });
 
   it('the outlines have the sizes they were typeset at', () => {
-    expect(WORDMARK.width).toBe(6249);
-    expect(WORDMARK.height).toBe(710);
-    expect(MONOGRAM.width).toBe(1685);
-    expect(MONOGRAM.height).toBe(710);
+    expect(WORDMARK.width).toBe(5100);
+    expect(WORDMARK.height).toBe(745);
+    expect(MONOGRAM.width).toBe(1409);
+    expect(MONOGRAM.height).toBe(745);
   });
 
   it('the outlines are the ones that were typeset', () => {
-    expect(WORDMARK.d.startsWith('M471 723Q343 723')).toBe(true);
-    expect(WORDMARK.d).toHaveLength(2124);
-    expect(MONOGRAM.d.startsWith('M471 723Q343 723')).toBe(true);
-    expect(MONOGRAM.d).toHaveLength(625);
-    expect(WORDMARK.d.endsWith('V710Z')).toBe(true);
+    expect(WORDMARK.d.startsWith('M420 757Q340 757')).toBe(true);
+    expect(WORDMARK.d).toHaveLength(2467);
+    expect(MONOGRAM.d.startsWith('M420 757Q340 757')).toBe(true);
+    expect(MONOGRAM.d).toHaveLength(704);
+    expect(WORDMARK.d.endsWith('V745Z')).toBe(true);
   });
 
   it('the outlines hold absolute commands only, one closed shape after another', () => {
     expect(WORDMARK.d).toMatch(OUTLINE);
     expect(MONOGRAM.d).toMatch(OUTLINE);
-    expect(WORDMARK.d.split('M')).toHaveLength(15);
+    expect(WORDMARK.d.split('M')).toHaveLength(14);
     expect(MONOGRAM.d.split('M')).toHaveLength(4);
   });
 
@@ -56,12 +56,12 @@ describe('WordmarkSvg', () => {
   it('draws the name at a cap height, its width rounded to one decimal place', () => {
     const mark: Node = WordmarkSvg({ variant: 'wordmark', capHeight: 17, fill: '#141412' });
     expect(mark.type).toBe(Svg);
-    expect(mark.props).toMatchObject({ width: 149.6, height: 17, viewBox: '0 0 6249 710' });
+    expect(mark.props).toMatchObject({ width: 116.4, height: 17, viewBox: '0 0 5100 745' });
   });
 
   it('draws the two letters at a cap height', () => {
     const mark: Node = WordmarkSvg({ variant: 'monogram', capHeight: 20, fill: '#141412' });
-    expect(mark.props).toMatchObject({ width: 47.5, height: 20, viewBox: '0 0 1685 710' });
+    expect(mark.props).toMatchObject({ width: 37.8, height: 20, viewBox: '0 0 1409 745' });
   });
 
   it('draws one path in the fill it is given and hides it from screen readers', () => {

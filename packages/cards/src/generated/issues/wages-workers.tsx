@@ -8,7 +8,11 @@ export function WagesWorkers(props: GlyphProps) {
       <Path
         fill={props.fill}
         fillRule="evenodd"
-        d="M4 15.5a8 8 0 0 1 16 0zm6.75-7.2V13h2.5V8.3zM1.5 17h21v3.5h-21z"
+        d="M4.5 15.4a7.5 7.5 0 0 1 15 0zM12 9.6a1 1 0 0 1 1 1v2.2a1 1 0 0 1-1 1 1 1 0 0 1-1-1v-2.2a1 1 0 0 1 1-1"
+      />
+      <Path
+        fill={props.fill}
+        d="M3.9 16.8h16.2a1.9 1.9 0 0 1 1.9 1.9 1.9 1.9 0 0 1-1.9 1.9H3.9A1.9 1.9 0 0 1 2 18.7a1.9 1.9 0 0 1 1.9-1.9"
       />
     </G>
   );

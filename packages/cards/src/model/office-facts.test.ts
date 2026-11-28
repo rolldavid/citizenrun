@@ -166,8 +166,13 @@ describe('officeFigures', () => {
 
   it('compact only when too wide', () => {
     // Too wide after the estimate word at the smallest size: the one place a big figure is compact.
+    expect(big({ payAnnualCents: 1234567800, fieldMeta: { payAnnualCents: LOW } })).toMatchObject({
+      value: '$12.3M',
+      aboutWord: 'about',
+    });
+    // The same figure a digit shorter still fits its tile beside the word.
     expect(big({ payAnnualCents: 123456700, fieldMeta: { payAnnualCents: LOW } })).toMatchObject({
-      value: '$1.2M',
+      value: '$1,234,567',
       aboutWord: 'about',
     });
     expect(big({ payAnnualCents: 13100000 })).toMatchObject({ value: '$131,000' });

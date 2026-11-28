@@ -13,6 +13,7 @@ vi.mock('react-native-svg', () =>
       'LinearGradient',
       'Mask',
       'Path',
+      'RadialGradient',
       'Rect',
       'Stop',
       'Svg',

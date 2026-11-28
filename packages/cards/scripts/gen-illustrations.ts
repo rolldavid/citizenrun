@@ -252,10 +252,9 @@ function rootAttribute(text: string, name: string): string | null {
 }
 
 function officeMeta(source: Source): string {
-  const crop = rootAttribute(source.text, 'data-crop') ?? '';
   const [width, height] = (rootAttribute(source.text, 'data-spot') ?? '').trim().split(/\s+/);
   const placeholderOf = rootAttribute(source.text, 'data-placeholder-of');
-  return `'${source.id}': { crop: ${String(Number(crop))}, spot: [${String(Number(width))}, ${String(Number(height))}], placeholderOf: ${placeholderOf === null ? 'null' : `'${placeholderOf}'`} },`;
+  return `'${source.id}': { spot: [${String(Number(width))}, ${String(Number(height))}], placeholderOf: ${placeholderOf === null ? 'null' : `'${placeholderOf}'`} },`;
 }
 
 /**
@@ -287,7 +286,7 @@ function officeMaps(offices: readonly Source[], pins: readonly Source[]): string
     'export type OfficeArtId = (typeof OFFICE_ART_IDS)[number];',
     `export const ${officeRules.mapName} = {\n${entries(offices, 'offices')}\n} as const satisfies Readonly<Record<OfficeArtId, ComponentType<${officeRules.propsType}>>>;`,
     `export const ${pinRules.mapName} = {\n${entries(pins, 'pins')}\n} as const satisfies Readonly<Record<OfficeArtId, ComponentType<${pinRules.propsType}>>>;`,
-    `export const OFFICE_ART_META = {\n${offices.map(officeMeta).join('\n')}\n} as const satisfies Readonly<Record<OfficeArtId, { crop: number; spot: readonly [number, number]; placeholderOf: string | null }>>;`,
+    `export const OFFICE_ART_META = {\n${offices.map(officeMeta).join('\n')}\n} as const satisfies Readonly<Record<OfficeArtId, { spot: readonly [number, number]; placeholderOf: string | null }>>;`,
   ];
 }
 

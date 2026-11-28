@@ -12,6 +12,7 @@ const TAGS = {
   Circle: 'circle',
   Defs: 'defs',
   LinearGradient: 'linearGradient',
+  RadialGradient: 'radialGradient',
   Stop: 'stop',
   ClipPath: 'clipPath',
   Mask: 'mask',
@@ -24,11 +25,11 @@ const TAGS = {
 type Takes<C> = C extends JSXElementConstructor<infer P> ? P : C;
 
 describe('primitives', () => {
-  it('dom.ts exports the thirteen primitives and the two helpers, and nothing else', () => {
+  it('dom.ts exports the fourteen primitives and the two helpers, and nothing else', () => {
     expect(Object.keys(dom).sort()).toEqual(
       [...Object.keys(TAGS), 'fontAttrs', 'svgRootProps'].sort(),
     );
-    expect(Object.keys(TAGS)).toHaveLength(13);
+    expect(Object.keys(TAGS)).toHaveLength(14);
   });
 
   it('native.ts exports the same names with the same props as dom.ts', () => {
@@ -41,6 +42,9 @@ describe('primitives', () => {
     expectTypeOf<Takes<typeof native.Defs>>().toEqualTypeOf<Takes<typeof dom.Defs>>();
     expectTypeOf<Takes<typeof native.LinearGradient>>().toEqualTypeOf<
       Takes<typeof dom.LinearGradient>
+    >();
+    expectTypeOf<Takes<typeof native.RadialGradient>>().toEqualTypeOf<
+      Takes<typeof dom.RadialGradient>
     >();
     expectTypeOf<Takes<typeof native.Stop>>().toEqualTypeOf<Takes<typeof dom.Stop>>();
     expectTypeOf<Takes<typeof native.ClipPath>>().toEqualTypeOf<Takes<typeof dom.ClipPath>>();
@@ -62,7 +66,23 @@ describe('primitives', () => {
       Rect: dom.Rect({ x: 0, y: 0, width: 1, height: 1, fill: 'none' }),
       Circle: dom.Circle({ cx: 0, cy: 0, r: 1, fill: 'none' }),
       Defs: dom.Defs({ children: null }),
-      LinearGradient: dom.LinearGradient({ id: 'a', x1: 0, y1: 0, x2: 1, y2: 0, children: null }),
+      LinearGradient: dom.LinearGradient({
+        id: 'a',
+        gradientUnits: 'userSpaceOnUse',
+        x1: 0,
+        y1: 0,
+        x2: 1,
+        y2: 0,
+        children: null,
+      }),
+      RadialGradient: dom.RadialGradient({
+        id: 'a',
+        gradientUnits: 'userSpaceOnUse',
+        cx: 0,
+        cy: 0,
+        r: 1,
+        children: null,
+      }),
       Stop: dom.Stop({ offset: 0, stopColor: 'none' }),
       ClipPath: dom.ClipPath({ id: 'a', children: null }),
       Mask: dom.Mask({ id: 'a', children: null }),
@@ -88,7 +108,25 @@ describe('primitives', () => {
       Object.fromEntries(Object.entries(drawn).map(([name, made]) => [name, made.type])),
     ).toEqual(TAGS);
     expect(drawn.LinearGradient.type).toBe('linearGradient');
+    expect(drawn.RadialGradient.type).toBe('radialGradient');
     expect(drawn.ClipPath.type).toBe('clipPath');
+  });
+
+  it('a tile keeps its corner radius, an arc its round ends and a glow stop its alpha', () => {
+    const tile = { x: 66, y: 620, width: 948, height: 292, fill: 'url(#a)', rx: 56 };
+    expect(dom.Rect(tile).props).toEqual(tile);
+    const arc = {
+      d: 'M176 81A93 93 0 0 1 264.4 202.7',
+      fill: 'none',
+      stroke: 'url(#b)',
+      strokeWidth: 34,
+      strokeLinecap: 'round',
+    } as const;
+    expect(dom.Path(arc).props).toEqual(arc);
+    const track = { cx: 176, cy: 174, r: 93, fill: 'none', stroke: '#E4E8F6', strokeWidth: 34 };
+    expect(dom.Circle(track).props).toEqual(track);
+    const stop = { offset: 0, stopColor: '#FF6A5C', stopOpacity: 0.9 };
+    expect(dom.Stop(stop).props).toEqual(stop);
   });
 
   it('a primitive passes its props to the element unchanged', () => {

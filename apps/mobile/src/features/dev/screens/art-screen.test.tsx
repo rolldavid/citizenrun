@@ -36,18 +36,18 @@ const ICON_SIZES = [
 ] as const;
 const MARKS = ['wordmark-minimum', 'wordmark-app-bar', 'wordmark-rail', 'monogram-rail'] as const;
 
-/** The six drawn offices, with the line the sheet prints over each. */
+/** The six drawn offices, with the line the sheet prints for each. */
 const DRAWN = {
-  'county-treasurer': 'county-treasurer · crop 80 · spot 8 by 24',
-  'school-board': 'school-board · crop 84 · spot 12 by 6',
-  'water-district-board': 'water-district-board · crop 80 · spot 10 by 10',
-  'city-council': 'city-council · crop 73.5 · spot 14 by 16',
-  sheriff: 'sheriff · crop 84 · spot 16 by 7',
-  'utility-commission': 'utility-commission · crop 84 · spot 10 by 12',
+  'county-treasurer': 'county-treasurer · spot 7 by 23',
+  'school-board': 'school-board · spot 12 by 6',
+  'water-district-board': 'water-district-board · spot 24 by 8',
+  'city-council': 'city-council · spot 12 by 21',
+  sheriff: 'sheriff · spot 14 by 8',
+  'utility-commission': 'utility-commission · spot 14 by 24',
 } as const;
 const DRAWN_IDS = Object.keys(DRAWN);
-/** The 20 tones a drawing is shown on, in order: the 19 issues, then the neutral tone. */
-const TONES = [...ISSUE_IDS, 'neutral'] as const;
+/** The three grounds a drawing is shown on: a card's surface, the page, and a white plate on a gradient. */
+const GROUNDS = ['surface', 'page', 'plate'] as const;
 
 /**
  * The page's ids read once. The sheet holds some hundreds of drawings, and a search of the whole
@@ -99,18 +99,28 @@ function fillsOf(drawing: SVGSVGElement): string[] {
 }
 
 /**
- * Checks the colors of an office drawing: its ink, its tone and its spot are all there, and it
- * holds nothing but those three and the paper of its ground (a drawing may need no paper cut).
+ * Checks the colors of an office drawing: its body is the one gradient it declares, from the art
+ * start to the art end; its second surface and its spot are there; and it holds nothing but those
+ * and the paper of its ground (a drawing may need no paper cut).
  */
 function expectRoles(
   drawing: SVGSVGElement,
-  roles: { ink: string; paper: string; tone: string; spot: string },
+  roles: { body: readonly [string, string]; paper: string; tone: string; spot: string },
   name: string,
 ): void {
-  const fills = fillsOf(drawing);
-  expect(fills, name).toEqual(expect.arrayContaining([roles.ink, roles.tone, roles.spot]));
+  const gradients = drawing.querySelectorAll('linearGradient');
+  expect(gradients, name).toHaveLength(1);
+  const gradient = gradients[0];
+  expect(gradient?.getAttribute('gradientUnits'), name).toBe('userSpaceOnUse');
   expect(
-    fills.filter((fill) => !Object.values(roles).includes(fill)),
+    [...(gradient?.querySelectorAll('stop') ?? [])].map((stop) => stop.getAttribute('stop-color')),
+    name,
+  ).toEqual([...roles.body]);
+  const body = `url(#${gradient?.getAttribute('id') ?? ''})`;
+  const fills = fillsOf(drawing);
+  expect(fills, name).toEqual(expect.arrayContaining([body, roles.tone, roles.spot]));
+  expect(
+    fills.filter((fill) => ![body, roles.paper, roles.tone, roles.spot].includes(fill)),
     name,
   ).toEqual([]);
 }
@@ -390,100 +400,91 @@ describe('ArtScreen', () => {
     expect(inset instanceof HTMLElement ? inset.style.height : '').toBe('47px');
   });
 
-  it('every drawing on every tone and on the poster ground', () => {
+  it('every drawing whole on the surface, on the page and on a white plate over a gradient', () => {
     draw();
     press('art.theme-light');
     const light = color.light;
     let { at, drawingAt } = indexed();
-    // 240 specimens: each of the six drawings on 20 tones, on paper and on the poster ground.
-    expect(document.querySelectorAll('[data-testid^="art.office-"]')).toHaveLength(240);
+    // 18 specimens: each of the six drawings on three grounds.
+    expect(document.querySelectorAll('[data-testid^="art.office-"]')).toHaveLength(18);
     expect(
       [...document.querySelectorAll('[data-testid^="art.drawn-"]')].map((block) =>
         (block.getAttribute('data-testid') ?? '').slice('art.drawn-'.length),
       ),
     ).toEqual(DRAWN_IDS);
-    let onPoster = 0;
+    expect(at('art.ground-surface').style.backgroundColor).toBe(written(light.surface));
+    expect(at('art.ground-page').style.backgroundColor).toBe(written(light.bg));
+    const papers = { surface: light.surface, page: light.bg, plate: light.surface };
     for (const [id, line] of Object.entries(DRAWN)) {
-      // The id, the crop line and the spot, before the specimens.
-      expect(at(`art.drawn-${id}`).textContent.startsWith(line), id).toBe(true);
-      const paper = at(`art.ground-paper-${id}`);
-      const poster = at(`art.ground-poster-${id}`);
-      expect(paper.style.backgroundColor, id).toBe(written(light.surface));
-      expect(poster.style.backgroundColor, id).toBe(written(light.posterBg));
-      expect(paper.querySelectorAll('[data-testid^="art.office-"]'), id).toHaveLength(20);
-      onPoster += poster.querySelectorAll('[data-testid^="art.office-"]').length;
-      for (const tone of TONES) {
-        const name = `${id} on ${tone}`;
-        const label = tone === 'neutral' ? 'neutral' : null;
-        const onPaper = at(`art.office-${id}-paper-${tone}`);
-        const onInk = at(`art.office-${id}-poster-${tone}`);
-        expect(paper.contains(onPaper), name).toBe(true);
-        expect(poster.contains(onInk), name).toBe(true);
-        // An issue color always has its name beside it, and the same name on both grounds.
-        expect(onPaper.textContent.length, name).toBeGreaterThan(0);
-        expect(onInk.textContent, name).toBe(onPaper.textContent);
-        if (label !== null) {
-          expect(onPaper.textContent, name).toBe(label);
-        }
-        const drawnOnPaper = drawingAt(`art.office-${id}-paper-${tone}`);
-        const drawnOnInk = drawingAt(`art.office-${id}-poster-${tone}`);
-        expect(drawnOnPaper.getAttribute('width'), name).toBe('96');
-        expect(drawnOnPaper.getAttribute('height'), name).toBe('96');
-        expect(drawnOnInk.getAttribute('width'), name).toBe('96');
-        expect(drawnOnPaper.getAttribute('viewBox'), name).toBe('0 0 96 96');
-        // The roles of each ground and no other color.
+      // The id and the size of its spot: a drawing has no crop line.
+      expect(at(`art.drawn-${id}`).textContent, id).toBe(line);
+      for (const ground of GROUNDS) {
+        const name = `${id} on ${ground}`;
+        const specimen = at(`art.office-${id}-${ground}`);
+        const within = ground === 'plate' ? 'art.ground-gradient' : `art.ground-${ground}`;
+        expect(at(within).contains(specimen), name).toBe(true);
+        const drawing = drawingAt(`art.office-${id}-${ground}`);
+        // Whole: the full square grid at 96 points.
+        expect(drawing.getAttribute('width'), name).toBe('96');
+        expect(drawing.getAttribute('height'), name).toBe('96');
+        expect(drawing.getAttribute('viewBox'), name).toBe('0 0 96 96');
+        // No issue color enters a drawing: its second surface is the art tint on every ground.
         expectRoles(
-          drawnOnPaper,
+          drawing,
           {
-            ink: light.text,
-            paper: light.surface,
-            tone: tone === 'neutral' ? light.textSecondary : issue[tone].light,
+            body: [light.artStart, light.artEnd],
+            paper: papers[ground],
+            tone: light.artTint,
             spot: light.accent,
           },
           name,
         );
-        expectRoles(
-          drawnOnInk,
-          {
-            ink: light.posterText,
-            paper: light.posterBg,
-            tone: tone === 'neutral' ? light.posterTextSecondary : issue[tone].dark,
-            spot: light.accent,
-          },
-          name,
-        );
-        // One drawing on every tone and ground.
-        expect(outlineOf(drawnOnInk), name).toBe(outlineOf(drawnOnPaper));
-        expect(outlineOf(drawnOnPaper), name).toBe(
-          outlineOf(drawingAt(`art.office-${id}-paper-neutral`)),
-        );
+        expect(outlineOf(drawing), name).toBe(outlineOf(drawingAt(`art.office-${id}-surface`)));
       }
+      // On the gradient the drawing stands on a white plate.
+      expect(at(`art.office-${id}-plate`).style.backgroundColor, id).toBe(written(light.surface));
+      expect(at(`art.office-${id}-surface`).textContent, id).toBe(id);
     }
-    expect(onPoster).toBe(120);
-    // The 19 issue names are 19 different labels.
+    // No two of the six share a drawing, and no two drawings on the page share a gradient id.
     expect(
-      new Set(ISSUE_IDS.map((issueId) => at(`art.office-sheriff-paper-${issueId}`).textContent))
-        .size,
-    ).toBe(19);
-    // No two of the six share a drawing.
-    expect(
-      new Set(DRAWN_IDS.map((id) => outlineOf(drawingAt(`art.office-${id}-paper-neutral`)))).size,
+      new Set(DRAWN_IDS.map((id) => outlineOf(drawingAt(`art.office-${id}-surface`)))).size,
     ).toBe(6);
+    const gradientIds = [...document.querySelectorAll('svg linearGradient')].map((gradient) =>
+      gradient.getAttribute('id'),
+    );
+    expect(new Set(gradientIds).size).toBe(gradientIds.length);
 
-    // In the dark theme the paper tones follow the theme, and the poster keeps the dark values.
+    // In the dark theme the two grounds follow the theme, and the plate keeps its light-theme roles.
     press('art.theme-dark');
     const dark = color.dark;
     ({ at, drawingAt } = indexed());
-    expect(at('art.ground-paper-sheriff').style.backgroundColor).toBe(written(dark.surface));
-    expect(at('art.ground-poster-sheriff').style.backgroundColor).toBe(written(dark.posterBg));
-    expect(fillsOf(drawingAt('art.office-sheriff-paper-schools'))).toEqual(
-      [dark.text, dark.surface, dark.accent, issue.schools.dark].sort(),
+    expect(at('art.ground-surface').style.backgroundColor).toBe(written(dark.surface));
+    expect(at('art.ground-page').style.backgroundColor).toBe(written(dark.bg));
+    expectRoles(
+      drawingAt('art.office-sheriff-surface'),
+      {
+        body: [dark.artStart, dark.artEnd],
+        paper: dark.surface,
+        tone: dark.artTint,
+        spot: dark.accent,
+      },
+      'sheriff on the dark surface',
     );
-    expect(fillsOf(drawingAt('art.office-sheriff-poster-schools'))).toEqual(
-      [dark.posterText, dark.posterBg, dark.accent, issue.schools.dark].sort(),
+    expectRoles(
+      drawingAt('art.office-sheriff-page'),
+      { body: [dark.artStart, dark.artEnd], paper: dark.bg, tone: dark.artTint, spot: dark.accent },
+      'sheriff on the dark page',
     );
-    expect(fillsOf(drawingAt('art.office-sheriff-poster-neutral'))).toEqual(
-      [dark.posterText, dark.posterBg, dark.accent, dark.posterTextSecondary].sort(),
+    expect(at('art.office-sheriff-plate').style.backgroundColor).toBe(written(light.surface));
+    expectRoles(
+      drawingAt('art.office-sheriff-plate'),
+      {
+        body: [light.artStart, light.artEnd],
+        paper: light.surface,
+        tone: light.artTint,
+        spot: light.accent,
+      },
+      'sheriff on its plate in the dark theme',
     );
   });
 
@@ -505,15 +506,20 @@ describe('ArtScreen', () => {
       expect(relative, label).toBeDefined();
       const drawing = drawingAt(`art.placeholder-${id}`);
       expect(drawing.getAttribute('width'), id).toBe('96');
-      // Handed an issue tone, it still draws grey: the relative's drawing in the neutral tone.
+      // Its relative's drawing in the same roles: the art tint, never a grey of its own.
       expectRoles(
         drawing,
-        { ink: light.text, paper: light.surface, tone: light.textSecondary, spot: light.accent },
+        {
+          body: [light.artStart, light.artEnd],
+          paper: light.surface,
+          tone: light.artTint,
+          spot: light.accent,
+        },
         id,
       );
-      expect(fillsOf(drawing), id).not.toContain(issue['property-taxes'].light);
+      expect(fillsOf(drawing), id).not.toContain(light.textSecondary);
       expect(outlineOf(drawing), id).toBe(
-        outlineOf(drawingAt(`art.office-${relative ?? ''}-paper-neutral`)),
+        outlineOf(drawingAt(`art.office-${relative ?? ''}-surface`)),
       );
     }
     // The patrol car stands in for nothing.

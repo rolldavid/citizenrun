@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
 import type { IssueId } from '@citizenrun/shared';
 import { G, Svg, svgRootProps } from '@citizenrun/cards/primitives';
+import { round1 } from '../canvas.ts';
 import { ISSUE_ICONS } from '../generated/index.ts';
 
 // CARD-art-gen wrappers for the issue icons. The view box and the divisor 24 are the icons' source
@@ -11,9 +12,11 @@ export type IssueIconProps = { id: IssueId; x: number; y: number; size: number; 
 /** Inside a canvas: the icon placed at (x, y), `size` units square. */
 export function IssueIcon(props: IssueIconProps): JSX.Element {
   const Icon = ISSUE_ICONS[props.id];
+  // At most three decimals, as an office drawing's scale is written.
+  const scale = Math.round((props.size / 24) * 1000) / 1000;
   return (
     <G
-      transform={`translate(${String(props.x)} ${String(props.y)}) scale(${String(props.size / 24)})`}
+      transform={`translate(${String(round1(props.x))} ${String(round1(props.y))}) scale(${String(scale)})`}
     >
       <Icon fill={props.fill} />
     </G>

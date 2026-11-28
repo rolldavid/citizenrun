@@ -319,8 +319,12 @@ describe('buildConfig', () => {
     expect(config.android?.adaptiveIcon).toEqual({
       foregroundImage: './assets/images/adaptive-icon.png',
       monochromeImage: './assets/images/adaptive-icon-monochrome.png',
-      backgroundColor: color.light.posterBg,
+      backgroundImage: './assets/images/adaptive-icon-background.png',
     });
+    // The three layers are files of the app: the letters, the letters alone, and the gradient under them.
+    for (const layer of Object.values(config.android?.adaptiveIcon ?? {})) {
+      expect(existsSync(resolve(MOBILE_DIR, layer)), layer).toBe(true);
+    }
     expect(plugin(config, 'expo-splash-screen')).toEqual([
       'expo-splash-screen',
       {

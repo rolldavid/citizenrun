@@ -8,7 +8,7 @@ import {
 import { setStrictGlyphs } from '../layout-text.ts';
 import { buildOfficeHeroModel } from '../model/office-hero.ts';
 import type { RunAgainstModel } from '../model/run-against.ts';
-import { officeTopFitProblems, runAgainstFitProblems } from './fit.ts';
+import { kickerFitProblems, officeTopFitProblems, runAgainstFitProblems } from './fit.ts';
 import { modelOf, t } from './testing/support.ts';
 
 beforeAll(() => {
@@ -43,7 +43,7 @@ describe('fit problems', () => {
       facts: [{ ...known.facts[0], label }, known.facts[1]],
     };
     expect(runAgainstFitProblems(longLabel)).toEqual([
-      'fact label "VOTES LEFT TO WIN." is over 17 characters',
+      'fact label "Votes left to win." is over 17 characters',
     ]);
 
     const line = 'Pay: fixture-county-records.example, Nov';
@@ -73,12 +73,38 @@ describe('fit problems', () => {
     });
     expect(problems).toEqual([
       `kicker label "${'X'.repeat(31)}" is over 30 characters`,
-      'big number "$123,456,789,012" does not fit the measure',
+      'big number "$123,456,789,012" does not fit its tile',
       'estimate word "roughly" is over 6 characters',
       'fact phrase "not known as of yet" is over 18 characters',
-      'fact figure "1,234,567,890" does not fit its column',
-      'fact label "DAYS LEFT TO FILE" is over 16 characters',
+      'fact figure "1,234,567,890" does not fit its tile',
+      'fact label "Days left to file" is over 16 characters',
       'date line "closes Wednesday, Nov 25" is over 20 characters',
+    ]);
+  });
+
+  it('a kicker has less room on a poster, where it stops short of the glow', () => {
+    const label = 'x'.repeat(27);
+    expect(kickerFitProblems({ issueId: null, label }, 'paper')).toEqual([]);
+    expect(kickerFitProblems({ issueId: null, label }, 'poster')).toEqual([
+      `kicker label "${'X'.repeat(27)}" is over 26 characters`,
+    ]);
+    // Within its budget and still too wide for the pill: the label is cut, and the cut is named.
+    const wide = { issueId: 'property-taxes', label: 'W'.repeat(26) };
+    expect(kickerFitProblems(wide, 'poster')).toEqual([`kicker label "${'W'.repeat(26)}" is cut`]);
+  });
+
+  it('a sticker keeps to its budget and to the holder column', () => {
+    const withSticker = (sticker: string): RunAgainstModel => ({
+      ...known,
+      top: { ...known.top, sticker },
+    });
+    expect(runAgainstFitProblems(withSticker('Open seat'))).toEqual([]);
+    expect(runAgainstFitProblems(withSticker('Nobody ran in 2022'))).toEqual([]);
+    expect(runAgainstFitProblems(withSticker('Nobody ran in 2022.'))).toEqual([
+      'sticker "NOBODY RAN IN 2022." is over 18 characters',
+    ]);
+    expect(runAgainstFitProblems(withSticker('W'.repeat(18)))).toEqual([
+      `sticker "${'W'.repeat(18)}" is wider than the holder column`,
     ]);
   });
 });

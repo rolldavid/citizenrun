@@ -1,7 +1,6 @@
 import { ISSUE_IDS } from '@citizenrun/shared';
 import {
   ART_RULES,
-  CROP_RANGE,
   FORBIDDEN_ATTRIBUTE_PREFIXES,
   FORBIDDEN_ATTRIBUTES,
   SPOT_SIZE,
@@ -26,7 +25,6 @@ export type ArtRule =
   | 'element-limit'
   | 'number'
   | 'extent'
-  | 'crop'
   | 'spot'
   | 'id';
 export type ArtViolation = { file: string; rule: ArtRule; message: string };
@@ -445,25 +443,7 @@ export function lintArtSource(
   );
 
   if (group === 'offices') {
-    // 12. crop
-    const crop = attributeOf(rootAttributes, 'data-crop');
-    if (crop !== undefined) {
-      const value = PLAIN_NUMBER.test(crop) ? Number(crop) : Number.NaN;
-      const fits =
-        value >= CROP_RANGE.min &&
-        value <= CROP_RANGE.max &&
-        Number.isInteger((value - CROP_RANGE.min) / CROP_RANGE.step);
-      report(
-        'crop',
-        fits
-          ? []
-          : [
-              `data-crop "${crop}" is not from ${String(CROP_RANGE.min)} to ${String(CROP_RANGE.max)} in steps of ${String(CROP_RANGE.step)}`,
-            ],
-      );
-    }
-
-    // 13. spot
+    // 12. spot
     report('spot', spotProblems(rules, rootAttributes, children));
   }
 

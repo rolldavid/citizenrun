@@ -3,6 +3,7 @@ import { Rect, Svg, svgRootProps } from '@citizenrun/cards/primitives';
 import { CANVAS, round1 } from '../canvas.ts';
 import type { CanvasColors } from '../colors.ts';
 import type { OfficeTopModel } from '../model/region-models.ts';
+import { useCanvasId } from '../primitives/gradients.tsx';
 import { layoutOfficeTop, OfficeTopRegion } from '../regions/office-top.tsx';
 
 // CARD-office-hero: the hero of the office page is the top zone of the office's canvas with nothing
@@ -24,6 +25,7 @@ export type OfficeHeroCanvasProps = { model: OfficeTopModel; colors: CanvasColor
 export function OfficeHeroCanvas(props: OfficeHeroCanvasProps): JSX.Element {
   const { model, colors, width } = props;
   const height = officeHeroHeight(model);
+  const id = useCanvasId();
   return (
     <Svg
       width={width}
@@ -32,7 +34,7 @@ export function OfficeHeroCanvas(props: OfficeHeroCanvasProps): JSX.Element {
       {...svgRootProps()}
     >
       <Rect x={0} y={0} width={CANVAS.width} height={height} fill={colors.surface} />
-      <OfficeTopRegion model={model} capTop={Infinity} colors={colors} />
+      <OfficeTopRegion model={model} capTop={Infinity} colors={colors} gradientId={`${id}a`} />
     </Svg>
   );
 }

@@ -5,7 +5,10 @@ import type { GlyphProps } from '../types.ts';
 export function UtilityBills(props: GlyphProps) {
   return (
     <G>
-      <Path fill={props.fill} fillRule="evenodd" d="M13.5 2 5 13.5h6L9.5 22 19 10h-6z" />
+      <Path
+        fill={props.fill}
+        d="M13.49 5.56a1.1 1.1 0 0 0-1.97-.76l-5.18 6.84a1.1 1.1 0 0 0 .88 1.76h2.23a1.1 1.1 0 0 1 1.1 1.24l-.46 3.68a1.1 1.1 0 0 0 1.95.82l5.54-6.95a1.1 1.1 0 0 0-.86-1.79h-2.43a1.1 1.1 0 0 1-1.09-1.19Z"
+      />
     </G>
   );
 }

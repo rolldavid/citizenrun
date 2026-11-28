@@ -1,6 +1,9 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { lintArtSource } from './art-lint.ts';
 import type { ArtRule } from './art-lint.ts';
+import { ART_GROUPS } from './art-rules.ts';
 
 // Each hostile fixture differs from a valid one in one way and must fail exactly one rule.
 
@@ -24,8 +27,7 @@ const OFFICE_SHAPES: readonly string[] = [
 
 function office(options: { root?: string; shapes?: readonly string[] } = {}): string {
   const root =
-    options.root ??
-    'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-crop="80" data-spot="8 24"';
+    options.root ?? 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-spot="8 24"';
   return `<svg ${root}>\n  ${(options.shapes ?? OFFICE_SHAPES).join('\n  ')}\n</svg>\n`;
 }
 
@@ -92,14 +94,12 @@ describe('lintArtSource', () => {
         ? '<rect x="60" y="50" width="4" height="20" fill="#D93A1E"/>'
         : shape,
     );
-    const root =
-      'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-crop="80" data-spot="4 20"';
+    const root = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-spot="4 20"';
     expect(rulesOf('offices', 'county-treasurer.svg', office({ root, shapes }))).toEqual(['spot']);
   });
 
   it('a declared spot size that is not the spot rect fails', () => {
-    const root =
-      'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-crop="80" data-spot="24 8"';
+    const root = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-spot="24 8"';
     expect(rulesOf('offices', 'county-treasurer.svg', office({ root }))).toEqual(['spot']);
   });
 
@@ -107,26 +107,22 @@ describe('lintArtSource', () => {
     const shapes = OFFICE_SHAPES.map((shape) =>
       shape.includes('#D93A1E') ? '<circle cx="70" cy="60" r="6" fill="#D93A1E"/>' : shape,
     );
-    const good =
-      'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-crop="80" data-spot="12 12"';
+    const good = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-spot="12 12"';
     expect(rulesOf('offices', 'county-treasurer.svg', office({ root: good, shapes }))).toEqual([]);
-    const bad =
-      'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-crop="80" data-spot="12 10"';
+    const bad = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-spot="12 10"';
     expect(rulesOf('offices', 'county-treasurer.svg', office({ root: bad, shapes }))).toEqual([
       'spot',
     ]);
   });
 
-  it('a crop line of 60 fails', () => {
+  it('a crop line fails as an attribute the root does not allow', () => {
     const root =
-      'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-crop="60" data-spot="8 24"';
-    expect(rulesOf('offices', 'county-treasurer.svg', office({ root }))).toEqual(['crop']);
-  });
-
-  it('a crop line between half units fails', () => {
-    const root =
-      'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-crop="80.25" data-spot="8 24"';
-    expect(rulesOf('offices', 'county-treasurer.svg', office({ root }))).toEqual(['crop']);
+      'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-crop="80" data-spot="8 24"';
+    const violations = lintArtSource('offices', 'county-treasurer.svg', office({ root }));
+    expect(violations.map((violation) => violation.rule)).toEqual(['root-attribute']);
+    expect(violations[0]?.message).toBe(
+      'the root attribute data-crop is not allowed in the offices group',
+    );
   });
 
   it('a transform fails', () => {
@@ -219,12 +215,12 @@ describe('lintArtSource', () => {
   });
 
   it('a root data attribute fails for an issue', () => {
-    const root = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" data-crop="80"';
+    const root = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" data-spot="8 24"';
     expect(rulesOf('issues', 'climate.svg', issue({ root }))).toEqual(['root-attribute']);
   });
 
-  it('an office without its crop line fails', () => {
-    const root = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-spot="8 24"';
+  it('an office without its spot size fails', () => {
+    const root = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"';
     expect(rulesOf('offices', 'county-treasurer.svg', office({ root }))).toEqual([
       'root-attribute',
     ]);
@@ -323,8 +319,7 @@ describe('lintArtSource with the illustration ids', () => {
   ]);
   const PIN =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">\n  <path d="M4 4h16v16H4z" fill="#111111"/>\n</svg>\n';
-  const OFFICE_ROOT =
-    'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-crop="80" data-spot="8 24"';
+  const OFFICE_ROOT = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-spot="8 24"';
   const placeholderPin = (relative: string): string =>
     PIN.replace('viewBox="0 0 24 24"', `viewBox="0 0 24 24" data-placeholder-of="${relative}"`);
   const rules = (group: 'offices' | 'pins', fileName: string, text: string): ArtRule[] =>
@@ -382,5 +377,79 @@ describe('lintArtSource with the illustration ids', () => {
       ),
     ).toEqual(['id']);
     expect(lintArtSource('issues', 'climate.svg', issue(), { illustrationIds })).toEqual([]);
+  });
+});
+
+describe('the art sources', () => {
+  const ART_DIR = join(import.meta.dirname, '../art');
+  const sourcesOf = (group: (typeof ART_GROUPS)[number]): [string, string][] =>
+    readdirSync(join(ART_DIR, group))
+      .filter((name) => name.endsWith('.svg'))
+      .sort()
+      .map((name) => [name, readFileSync(join(ART_DIR, group, name), 'utf8')]);
+
+  /** The six drawings that are drawn: the size of their spot, then how many elements they have. */
+  const DRAWN: Readonly<Record<string, readonly [spot: string, elements: number]>> = {
+    'county-treasurer': ['7 23', 7],
+    'school-board': ['12 6', 7],
+    'water-district-board': ['24 8', 4],
+    'city-council': ['12 21', 4],
+    sheriff: ['14 8', 7],
+    'utility-commission': ['14 24', 4],
+  };
+
+  it('every source passes the lint', () => {
+    for (const group of ART_GROUPS) {
+      const sources = sourcesOf(group);
+      expect(sources.length, group).toBeGreaterThan(0);
+      for (const [name, text] of sources) {
+        expect(lintArtSource(group, name, text), `${group}/${name}`).toEqual([]);
+      }
+    }
+  });
+
+  it('a source carries its spot and its relative and no other data attribute, and no gradient, id or corner radius', () => {
+    for (const group of ART_GROUPS) {
+      for (const [name, text] of sourcesOf(group)) {
+        const others = [...text.matchAll(/\bdata-[a-z-]+/g)]
+          .map((match) => match[0])
+          .filter((attribute) => attribute !== 'data-spot' && attribute !== 'data-placeholder-of');
+        expect(others, `${group}/${name}`).toEqual([]);
+        expect(text, `${group}/${name}`).not.toMatch(/Gradient|\bid=|\brx=|url\(/);
+      }
+    }
+  });
+
+  it('the six drawn offices carry their spot size and their count of elements', () => {
+    const offices = new Map(sourcesOf('offices'));
+    const drawn = [...offices].filter(([, text]) => !text.includes('data-placeholder-of='));
+    expect(drawn.map(([name]) => name).sort()).toEqual(
+      Object.keys(DRAWN)
+        .map((id) => `${id}.svg`)
+        .sort(),
+    );
+    for (const [id, [spot, elements]] of Object.entries(DRAWN)) {
+      const text = offices.get(`${id}.svg`) ?? '';
+      expect(text, id).toContain(` data-spot="${spot}"`);
+      expect(text.match(/<(path|circle|rect) /g) ?? [], id).toHaveLength(elements);
+    }
+  });
+
+  it("every placeholder is its relative's source with its relative named on the root", () => {
+    for (const group of ['offices', 'pins'] as const) {
+      const sources = new Map(sourcesOf(group));
+      let placeholders = 0;
+      for (const [name, text] of sources) {
+        const relative = / data-placeholder-of="([a-z-]+)"/.exec(text)?.[1];
+        if (relative !== undefined) {
+          placeholders += 1;
+          expect(Object.keys(DRAWN), `${group}/${name}`).toContain(relative);
+          expect(text.replace(` data-placeholder-of="${relative}"`, ''), `${group}/${name}`).toBe(
+            sources.get(`${relative}.svg`),
+          );
+        }
+      }
+      expect(placeholders, group).toBe(33);
+    }
   });
 });

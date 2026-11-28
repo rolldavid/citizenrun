@@ -169,7 +169,8 @@ export function buildConfig(input: BuildInput): ExpoConfig {
       adaptiveIcon: {
         foregroundImage: './assets/images/adaptive-icon.png',
         monochromeImage: './assets/images/adaptive-icon-monochrome.png',
-        backgroundColor: '#2747F5', // color.light.posterBg, the flat stand-in for gradient.hero
+        // The background layer is fixed.appIconField, the stops of gradient.hero, drawn with no glow.
+        backgroundImage: './assets/images/adaptive-icon-background.png',
       },
       ...(linkHost === null
         ? {}

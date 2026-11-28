@@ -23,13 +23,13 @@ function heroModel(name: keyof typeof OFFICE_HERO_FIXTURES): OfficeTopModel {
 describe('OfficeHeroCanvas', () => {
   it('the hero frame', () => {
     const model = heroModel('growsWithHolder');
-    expect(officeHeroHeight(model)).toBe(676);
+    expect(officeHeroHeight(model)).toBe(678);
     const [root] = draw(<OfficeHeroCanvas model={model} colors={COLORS} width={540} />);
     expect(root?.type).toBe(Svg);
     expect(root?.props).toEqual({
       width: 540,
-      height: 338,
-      viewBox: '0 0 1080 676',
+      height: 339,
+      viewBox: '0 0 1080 678',
       xmlns: 'http://www.w3.org/2000/svg',
       'aria-hidden': true,
       focusable: 'false',
@@ -39,7 +39,7 @@ describe('OfficeHeroCanvas', () => {
       x: 0,
       y: 0,
       width: 1080,
-      height: 676,
+      height: 678,
       fill: 'c-surface',
     });
     // The whole holder block, since nothing below makes it give way; and no number.

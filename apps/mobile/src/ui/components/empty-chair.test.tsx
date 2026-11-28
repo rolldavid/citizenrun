@@ -72,9 +72,13 @@ describe('EmptyChair', () => {
           { theme },
         );
         expect(view.container.querySelectorAll('svg'), state).toHaveLength(1);
-        // The disc, the three bars of the chair, the seat and the ground line.
-        expect(view.container.querySelectorAll('svg circle'), state).toHaveLength(1);
-        expect(view.container.querySelectorAll('svg rect'), state).toHaveLength(5);
+        // The sunrise, the chair, the cushion and the ground, and the one gradient of the body.
+        expect(view.container.querySelectorAll('svg path'), state).toHaveLength(4);
+        expect(view.container.querySelectorAll('svg linearGradient'), state).toHaveLength(1);
+        expect(
+          view.container.querySelectorAll('svg circle, svg rect, svg line'),
+          state,
+        ).toHaveLength(0);
       }
     }
     expect(errors).not.toHaveBeenCalled();
@@ -160,46 +164,64 @@ describe('EmptyChair', () => {
     expect(draw({ size: 148 }).svg.getAttribute('width')).toBe('148');
   });
 
-  it('is trimmed to the drawing, so the text under it starts close to the ground line', () => {
-    // The 96-unit grid without the empty rows above and below: 84 units high.
+  it('is drawn whole: the full square grid, never trimmed', () => {
     const chair = draw(STATES.default);
-    expect(chair.svg.getAttribute('viewBox')).toBe('0 8 96 84');
-    expect(chair.svg.getAttribute('height')).toBe('175');
-    expect(draw(STATES.small).svg.getAttribute('height')).toBe('87.5');
+    expect(chair.svg.getAttribute('viewBox')).toBe('0 0 96 96');
+    expect(chair.svg.getAttribute('height')).toBe('200');
+    expect(draw(STATES.small).svg.getAttribute('height')).toBe('100');
   });
 
-  it('uses the accent only for the seat', () => {
+  it('uses the accent only for the cushion', () => {
     for (const theme of ['light', 'dark'] as const) {
       const { svg } = draw(STATES.default, { theme });
       const accented = [...svg.querySelectorAll('[fill]')].filter(
         (shape) => shape.getAttribute('fill') === color[theme].accent,
       );
       expect(accented, theme).toHaveLength(1);
-      // The seat: the 20 by 9 block on the seat rail.
-      const seat = accented[0];
-      expect(seat?.tagName, theme).toBe('rect');
-      expect(seat?.getAttribute('width'), theme).toBe('20');
-      expect(seat?.getAttribute('height'), theme).toBe('9');
+      // The cushion: the pill above the seat rail.
+      const cushion = accented[0];
+      expect(cushion?.tagName, theme).toBe('path');
+      expect(cushion?.getAttribute('d')?.startsWith('M40 43H58'), theme).toBe(true);
       expect(svg.querySelectorAll('[stroke]'), theme).toHaveLength(0);
     }
   });
 
-  it('is ink on the ground with one gray disc, in light and dark', () => {
+  it('has its body in the art gradient and its sunrise in the art tint, in light and dark', () => {
     for (const theme of ['light', 'dark'] as const) {
-      const { hidden, fills } = draw(STATES.default, { theme });
-      const { text, textSecondary, accent } = color[theme];
-      expect(fills, theme).toEqual([textSecondary, text, text, text, accent, text]);
+      const { hidden, svg, fills } = draw(STATES.default, { theme });
+      const { artStart, artEnd, artTint, accent } = color[theme];
+      const gradient = svg.querySelector('linearGradient');
+      const body = `url(#${gradient?.getAttribute('id') ?? ''})`;
+      expect(fills, theme).toEqual([artTint, body, accent, body]);
+      expect(gradient?.getAttribute('gradientUnits'), theme).toBe('userSpaceOnUse');
+      expect(
+        [...svg.querySelectorAll('stop')].map((stop) => stop.getAttribute('stop-color')),
+        theme,
+      ).toEqual([artStart, artEnd]);
       // The box paints nothing: the chair stands on whatever ground it is put on.
       expect(hidden.style.backgroundColor, theme).toBe('');
     }
-    expect(draw(STATES.default).fills).toEqual([
-      '#565B7A',
-      '#111433',
-      '#111433',
-      '#111433',
-      '#D92D3A',
-      '#111433',
-    ]);
+    const light = draw(STATES.default);
+    expect(light.fills[0]).toBe('#C9D2FA');
+    expect(light.fills[2]).toBe('#D92D3A');
+    expect(
+      [...light.svg.querySelectorAll('stop')].map((stop) => stop.getAttribute('stop-color')),
+    ).toEqual(['#2747F5', '#6B3DF2']);
+  });
+
+  it('two chairs on one page name different gradients', () => {
+    cleanup();
+    const view = renderWithProviders(
+      <>
+        <EmptyChair />
+        <EmptyChair size={100} />
+      </>,
+    );
+    const ids = [...view.container.querySelectorAll('linearGradient')].map((gradient) =>
+      gradient.getAttribute('id'),
+    );
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
   });
 
   it('does not grow with the text size', () => {

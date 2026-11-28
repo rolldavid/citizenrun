@@ -5,7 +5,11 @@ import type { GlyphProps } from '../types.ts';
 export function RentHousing(props: GlyphProps) {
   return (
     <G>
-      <Path fill={props.fill} fillRule="evenodd" d="M12 2.5 22 12h-3v9.5h-5V15h-4v6.5H5V12H2z" />
+      <Path
+        fill={props.fill}
+        fillRule="evenodd"
+        d="M10.58 3.39a2.2 2.2 0 0 1 2.84 0l7.37 6.21a2 2 0 0 1 .71 1.53v7.47a2.6 2.6 0 0 1-2.6 2.6H5.1a2.6 2.6 0 0 1-2.6-2.6v-7.47a2 2 0 0 1 .71-1.53ZM12 13.4a2.4 2.4 0 0 1 2.4 2.4v5.4H9.6v-5.4a2.4 2.4 0 0 1 2.4-2.4"
+      />
     </G>
   );
 }

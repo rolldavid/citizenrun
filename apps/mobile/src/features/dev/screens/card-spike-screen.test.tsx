@@ -218,6 +218,36 @@ describe('CardSpikeScreen', () => {
     expect(screen.queryByTestId('dev.spike-ground')).toBeNull();
   });
 
+  it('the card draws three linear gradients, one glow and a ring with round ends', () => {
+    draw();
+    const svg = canvas();
+    const linear = [...svg.querySelectorAll('linearGradient')];
+    const radial = [...svg.querySelectorAll('radialGradient')];
+    expect(linear).toHaveLength(3);
+    expect(radial).toHaveLength(1);
+    const ids = [...linear, ...radial].map((gradient) => gradient.getAttribute('id'));
+    expect(new Set(ids).size).toBe(4);
+    for (const gradient of [...linear, ...radial]) {
+      expect(gradient.getAttribute('gradientUnits')).toBe('userSpaceOnUse');
+    }
+    // The body of the drawing runs from the art start to the art end of the theme.
+    const stops = [...(linear.at(-1)?.querySelectorAll('stop') ?? [])].map((stop) =>
+      stop.getAttribute('stop-color'),
+    );
+    expect(stops).toEqual([color.light.artStart, color.light.artEnd]);
+    // The ring's arc is a path with round ends; no dash pattern stands for it.
+    const arcs = svg.querySelectorAll('path[stroke-linecap="round"]');
+    expect(arcs).toHaveLength(1);
+    expect(arcs[0]?.getAttribute('stroke')).toMatch(/^url\(#/);
+    expect(svg.querySelectorAll('[stroke-dasharray]')).toHaveLength(0);
+    // Nothing is tilted.
+    expect(
+      [...svg.querySelectorAll('[transform]')].filter((node) =>
+        (node.getAttribute('transform') ?? '').includes('rotate'),
+      ),
+    ).toHaveLength(0);
+  });
+
   it('the photo is the fixture JPEG', () => {
     draw();
     const images = [...canvas().querySelectorAll('image')];

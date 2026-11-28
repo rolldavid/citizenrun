@@ -108,8 +108,8 @@ describe('ThemeProvider', () => {
   });
 
   it('issue colors by theme', () => {
-    expect(themeFor('light').issue('climate')).toEqual({ fill: '#2C9038', on: '#111433' });
-    expect(themeFor('dark').issue('climate')).toEqual({ fill: '#56B65D', on: '#111433' });
+    expect(themeFor('light').issue('climate')).toEqual({ fill: '#2C9038' });
+    expect(themeFor('dark').issue('climate')).toEqual({ fill: '#56B65D' });
     expect(themeFor('light').issue('nope')).toBeNull();
   });
 

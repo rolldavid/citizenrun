@@ -5,10 +5,13 @@ import type { GlyphProps } from '../types.ts';
 export function PublicPowerBoard(props: GlyphProps) {
   return (
     <G>
-      <Path fill={props.fill} d="M10.25 2h3.5L18 22h-2.5L12 8.5 8.5 22H6z" />
       <Path
         fill={props.fill}
-        d="M4.5 5h15v2h-15zm0 2h1.75v3H4.5zm13.25 0h1.75v3h-1.75zM2 11.5h20v2H2zm0 2h1.75v3H2zm18.25 0H22v3h-1.75z"
+        d="M10.26 2.62a.8.8 0 0 1 .78-.62h1.92a.8.8 0 0 1 .78.62L18.2 22h-2.6L12.39 9.15a.4.4 0 0 0-.78 0L8.4 22H5.8ZM5.6 4.8h12.8a1 1 0 0 1 1 1 1 1 0 0 1-1 1H5.6a1 1 0 0 1-1-1 1 1 0 0 1 1-1m-2.2 5.6h17.2a1 1 0 0 1 1 1 1 1 0 0 1-1 1H3.4a1 1 0 0 1-1-1 1 1 0 0 1 1-1"
+      />
+      <Path
+        fill={props.fill}
+        d="M4.8 6.4h1.6v1.8a.8.8 0 0 1-.8.8.8.8 0 0 1-.8-.8zm12.8 0h1.6v1.8a.8.8 0 0 1-.8.8.8.8 0 0 1-.8-.8zM2.6 12h1.6v1.8a.8.8 0 0 1-.8.8.8.8 0 0 1-.8-.8zm17.2 0h1.6v1.8a.8.8 0 0 1-.8.8.8.8 0 0 1-.8-.8z"
       />
     </G>
   );

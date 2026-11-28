@@ -8,6 +8,7 @@ import type { ViewStyle } from 'react-native';
 // the chunk every page loads, and the index carries every component (D-164).
 import { Button } from '@/ui/components/button';
 import { EmptyChair } from '@/ui/components/empty-chair';
+import { GradientSurface } from '@/ui/components/gradient-surface';
 import { IssueChip } from '@/ui/components/issue-chip';
 import { IssueTile } from '@/ui/components/issue-tile';
 import { Rule } from '@/ui/components/rule';
@@ -18,7 +19,7 @@ import { AppBarInset } from '@/ui/shells/app-bar';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ThemeProvider, useTheme } from '@/ui/theme';
 import type { ThemeChoice } from '@/ui/theme';
-import { ISSUE_IDS, issue, mapStyle, radius, rule, size, space } from '@/ui/tokens';
+import { ISSUE_IDS, color, mapStyle, radius, rule, size, space } from '@/ui/tokens';
 import type { IssueId } from '@/ui/tokens';
 
 type TextScale = 1 | 1.3;
@@ -63,15 +64,18 @@ const MARKS: readonly (Pick<WordmarkProps, 'variant' | 'capHeight'> & { name: st
  */
 const ART_GRID = 96;
 
-/** The six office drawings that are drawn, with the crop line and the spot each source declares. */
+/** The six office drawings that are drawn, with the size of the spot each source declares. */
 const DRAWN_OFFICES = [
-  { id: 'county-treasurer', crop: 80, spot: [8, 24] },
-  { id: 'school-board', crop: 84, spot: [12, 6] },
-  { id: 'water-district-board', crop: 80, spot: [10, 10] },
-  { id: 'city-council', crop: 73.5, spot: [14, 16] },
-  { id: 'sheriff', crop: 84, spot: [16, 7] },
-  { id: 'utility-commission', crop: 84, spot: [10, 12] },
+  { id: 'county-treasurer', spot: [7, 23] },
+  { id: 'school-board', spot: [12, 6] },
+  { id: 'water-district-board', spot: [24, 8] },
+  { id: 'city-council', spot: [12, 21] },
+  { id: 'sheriff', spot: [14, 8] },
+  { id: 'utility-commission', spot: [14, 24] },
 ] as const;
+
+/** The grounds a drawing is shown on in the theme: a card's surface and the page. */
+const GROUNDS = ['surface', 'page'] as const;
 
 /** Every other drawing of the set is a copy of one of the six until its own is drawn. */
 const PLACEHOLDERS: readonly { relative: string; ids: readonly string[] }[] = [
@@ -114,9 +118,6 @@ const PLACEHOLDERS: readonly { relative: string; ids: readonly string[] }[] = [
     ],
   },
 ];
-
-/** The issue a placeholder is handed, to show that it draws in the neutral tone all the same. */
-const PLACEHOLDER_ISSUE: IssueId = 'property-taxes';
 
 /** The two pins that carry a glyph, largest first. */
 const PIN_SIZES = ['large', 'medium'] as const;
@@ -183,7 +184,16 @@ const MARKS_ROW: ViewStyle = {
   padding: space.x6,
 };
 
-const OFFICE_BLOCK: ViewStyle = { marginBottom: space.x6 };
+const OFFICE_LINES: ViewStyle = { gap: space.x1 };
+// A drawing on a gradient stands on a white plate, with room round it on every side.
+const PLATES: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  gap: space.x3,
+  padding: space.x4,
+};
+const PLATE: ViewStyle = { padding: space.x2, borderRadius: radius.card };
+const GRADIENT_PANEL: ViewStyle = { marginTop: space.x2 };
 // Three specimens stand side by side on the narrowest phone.
 const SPECIMEN_PANEL: ViewStyle = {
   flexDirection: 'row',
@@ -311,64 +321,76 @@ function IssueRow({ id }: { id: IssueId }): JSX.Element {
   );
 }
 
-/** One office drawing on the 19 issue tones and the neutral tone, on the paper or the poster ground. */
-function OfficeSpecimens({ id, ground }: { id: string; ground: 'paper' | 'poster' }): JSX.Element {
-  const theme = useTheme();
-  const colors = theme.color;
-  const poster = ground === 'poster';
-  const roles = poster
-    ? {
-        ink: colors.posterText,
-        paper: colors.posterBg,
-        spot: colors.accent,
-        neutral: colors.posterTextSecondary,
-      }
-    : {
-        ink: colors.text,
-        paper: colors.surface,
-        spot: colors.accent,
-        neutral: colors.textSecondary,
-      };
-  // On a poster the tone is the issue's dark value in both themes.
-  const tones = [
-    ...ISSUE_IDS.map((issueId) => ({
-      name: issueId,
-      label: SHORT_NAMES[issueId],
-      tone: poster ? issue[issueId].dark : issue[issueId][theme.name],
-    })),
-    { name: 'neutral' as const, label: 'neutral', tone: roles.neutral },
-  ];
-  // The poster ground is ink in the light theme and the canvas ground in the dark one, so the
-  // label takes the tone that is the poster's text color in each.
-  const labelTone = !poster || theme.name === 'dark' ? 'primary' : 'inverse';
+/** The roles a drawing takes on a ground: no issue color enters a drawing. */
+function rolesOn(
+  colors: (typeof color)['light' | 'dark'],
+  paper: string,
+): {
+  ink: string;
+  paper: string;
+  tone: string;
+  spot: string;
+  body: readonly [string, string];
+} {
+  return {
+    ink: colors.artStart,
+    paper,
+    tone: colors.artTint,
+    spot: colors.accent,
+    body: [colors.artStart, colors.artEnd],
+  };
+}
+
+/** The six drawings, whole, on one ground of the theme. */
+function OfficeSpecimens({ ground }: { ground: (typeof GROUNDS)[number] }): JSX.Element {
+  const colors = useTheme().color;
+  const paper = ground === 'surface' ? colors.surface : colors.bg;
+  const roles = rolesOn(colors, paper);
   return (
-    <View
-      style={[SPECIMEN_PANEL, { backgroundColor: roles.paper }]}
-      testID={`art.ground-${ground}-${id}`}
-    >
-      {tones.map(({ name, label, tone }) => (
-        <View key={name} style={SPECIMEN} testID={`art.office-${id}-${ground}-${name}`}>
-          <OfficeArtSvg id={id} size={ART_GRID} roles={{ ...roles, tone }} />
-          <Text role="caption" tone={labelTone}>
-            {label}
-          </Text>
+    <View style={[SPECIMEN_PANEL, { backgroundColor: paper }]} testID={`art.ground-${ground}`}>
+      {DRAWN_OFFICES.map(({ id }) => (
+        <View key={id} style={SPECIMEN} testID={`art.office-${id}-${ground}`}>
+          <OfficeArtSvg id={id} size={ART_GRID} roles={roles} />
+          <Text role="caption">{id}</Text>
         </View>
       ))}
     </View>
   );
 }
 
-/** Every copy once, handed an issue tone: each must draw grey. */
+/** The six drawings on a gradient: each on a white plate with its light-theme roles, in both themes. */
+function OfficePlates(): JSX.Element {
+  const light = color.light;
+  const roles = rolesOn(light, light.surface);
+  return (
+    <View style={GRADIENT_PANEL}>
+      <GradientSurface
+        gradient="featured"
+        glows={[]}
+        radius="card"
+        drift={false}
+        testID="art.ground-gradient"
+      >
+        <View style={PLATES}>
+          {DRAWN_OFFICES.map(({ id }) => (
+            <View
+              key={id}
+              style={[PLATE, { backgroundColor: light.surface }]}
+              testID={`art.office-${id}-plate`}
+            >
+              <OfficeArtSvg id={id} size={ART_GRID} roles={roles} />
+            </View>
+          ))}
+        </View>
+      </GradientSurface>
+    </View>
+  );
+}
+
+/** Every copy once: each draws its relative's drawing, in the same roles. */
 function Placeholders(): JSX.Element {
-  const theme = useTheme();
-  const colors = theme.color;
-  const roles = {
-    ink: colors.text,
-    paper: colors.surface,
-    tone: issue[PLACEHOLDER_ISSUE][theme.name],
-    spot: colors.accent,
-    neutral: colors.textSecondary,
-  };
+  const colors = useTheme().color;
+  const roles = rolesOn(colors, colors.surface);
   return (
     <View style={[SPECIMEN_PANEL, { backgroundColor: colors.surface }]}>
       {PLACEHOLDERS.flatMap(({ relative, ids }) =>
@@ -536,21 +558,23 @@ function ArtPage({ theme, textScale, onTheme, onTextScale }: ArtPageProps): JSX.
           </Section>
           <Section
             title="Office illustrations"
-            note="Each of the 6 drawn offices at 96 points on the 19 issue tones and the neutral tone: on paper in this theme, then on the poster ground."
+            note="Each of the 6 drawn offices at 96 points, whole: on the surface and on the page ground in this theme, then on a gradient, where each stands on a white plate with its light-theme roles."
           >
-            {DRAWN_OFFICES.map(({ id, crop, spot }) => (
-              <View key={id} style={OFFICE_BLOCK} testID={`art.drawn-${id}`}>
-                <Text role="meta">
-                  {`${id} · crop ${String(crop)} · spot ${String(spot[0])} by ${String(spot[1])}`}
-                </Text>
-                <OfficeSpecimens id={id} ground="paper" />
-                <OfficeSpecimens id={id} ground="poster" />
-              </View>
+            <View style={OFFICE_LINES}>
+              {DRAWN_OFFICES.map(({ id, spot }) => (
+                <View key={id} testID={`art.drawn-${id}`}>
+                  <Text role="meta">{`${id} · spot ${String(spot[0])} by ${String(spot[1])}`}</Text>
+                </View>
+              ))}
+            </View>
+            {GROUNDS.map((ground) => (
+              <OfficeSpecimens key={ground} ground={ground} />
             ))}
+            <OfficePlates />
           </Section>
           <Section
             title="Placeholders"
-            note="The 33 offices with no drawing of their own yet. Each is handed the property taxes tone and must still draw grey."
+            note="The 33 offices with no drawing of their own yet. Each draws its relative's drawing in the same roles."
           >
             <Placeholders />
           </Section>

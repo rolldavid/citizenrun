@@ -13,7 +13,7 @@ import { useFontsReady } from '@/ui/fonts';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { ThemeProvider, useTheme } from '@/ui/theme';
 import type { ThemeChoice } from '@/ui/theme';
-import { issue, space } from '@/ui/tokens';
+import { color, issue, space } from '@/ui/tokens';
 
 import { HELLO_PHOTO_DATA_URI } from './hello-photo';
 import { SpikeGround } from './spike-ground';
@@ -26,7 +26,7 @@ const NEXT_THEME: Readonly<Record<ThemeChoice, ThemeChoice>> = {
 
 /** What a screen reader says in place of the canvas, which hides itself (D-277). */
 const CARD_LABEL =
-  'Hello card: four faces, tracked and tilted text, a hand-broken paragraph, the treasurer drawing, a photo, a gradient and a clipped photo';
+  'Hello card: four faces, a tracked label, a pill, a hand-broken paragraph, a photo with round corners, a ring, a gradient with a glow, a clipped photo and the treasurer drawing';
 
 // The header is text on the page ground and nothing else, so the card is the first block of its own
 // ground from the top of the screen.
@@ -57,7 +57,10 @@ function CardSpikeBody({
   const theme = useTheme();
   const layout = useBreakpoint();
   const fontsReady = useFontsReady();
-  const colors = useMemo(() => canvasColorsFrom(theme.name, theme.color, issue), [theme]);
+  const colors = useMemo(
+    () => canvasColorsFrom(theme.name, theme.color, issue, color.light),
+    [theme],
+  );
   const width = layout.canvasWidth;
   const compact = layout.breakpoint === 'compact';
 

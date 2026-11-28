@@ -9,6 +9,7 @@ import {
   LinearGradient as NativeLinearGradient,
   Mask as NativeMask,
   Path as NativePath,
+  RadialGradient as NativeRadialGradient,
   Rect as NativeRect,
   Stop as NativeStop,
   Svg as NativeSvg,
@@ -28,6 +29,7 @@ import type {
   LinearGradientProps,
   MaskProps,
   PathProps,
+  RadialGradientProps,
   RectProps,
   StopProps,
   SvgProps,
@@ -48,6 +50,9 @@ const AttributeCheckedGradient: JSXElementConstructor<Omit<LinearGradientProps, 
   NativeLinearGradient;
 export const LinearGradient =
   AttributeCheckedGradient as JSXElementConstructor<LinearGradientProps>; // its typings ask for an array of elements, yet it draws whatever Stop children it is given
+const AttributeCheckedGlow: JSXElementConstructor<Omit<RadialGradientProps, 'children'>> =
+  NativeRadialGradient;
+export const RadialGradient = AttributeCheckedGlow as JSXElementConstructor<RadialGradientProps>; // the same typings, the same drawing
 export const Stop: JSXElementConstructor<StopProps> = NativeStop;
 export const ClipPath: JSXElementConstructor<ClipPathProps> = NativeClipPath;
 export const Mask: JSXElementConstructor<MaskProps> = NativeMask;

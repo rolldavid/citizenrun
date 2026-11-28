@@ -3,46 +3,81 @@
 
 export type CardTheme = 'light' | 'dark';
 
+/** The colors of one issue: its tile's tint and its glyph's color for the theme, and the light theme's pair. */
+export type IssueCanvasColors = {
+  color: string;
+  tint: string;
+  /** On a gradient or a white plate a tile takes the light theme's pair in both themes. */
+  colorLight: string;
+  tintLight: string;
+};
+
 export type CanvasColors = {
   theme: CardTheme;
   bg: string;
   surface: string;
   text: string;
   textSecondary: string;
+  rule: string;
   ruleSoft: string;
+  track: string;
+  brand: string;
+  onBrand: string;
+  brandText: string;
   accent: string;
   highlight: string;
   onHighlight: string;
+  /** The two ends of a wash tile, and the words on its first. */
+  tintBlue: string;
+  onTintBlue: string;
+  tintViolet: string;
+  /** The two ends of a ring's arc. */
+  ringStart: string;
+  ringEnd: string;
+  /** The two ends of a drawing's body, and its second surface. */
+  artStart: string;
+  artEnd: string;
+  artTint: string;
+  /** On a gradient: text, secondary text, and the words on a white pill. */
+  onHero: string;
+  onHeroSecondary: string;
+  heroInk: string;
   posterBg: string;
   posterText: string;
   posterTextSecondary: string;
-  /** Per issue id: fill is the theme's value, poster the dark-theme value in both themes, on the glyph color on a tile. */
-  issue: Readonly<Record<string, { fill: string; poster: string; on: string }>>;
+  /** The light theme's text pair: a poster's white tiles take it in both themes. */
+  lightText: string;
+  lightTextSecondary: string;
+  issue: Readonly<Record<string, IssueCanvasColors>>;
 };
 
-type CoreColorName =
-  | 'bg'
-  | 'surface'
-  | 'text'
-  | 'textSecondary'
-  | 'ruleSoft'
-  | 'accent'
-  | 'highlight'
-  | 'onHighlight'
-  | 'posterBg'
-  | 'posterText'
-  | 'posterTextSecondary';
+type CoreColorName = Exclude<
+  keyof CanvasColors,
+  'theme' | 'issue' | 'lightText' | 'lightTextSecondary'
+>;
 
-/** Builds the colors of one theme from the token module's values. Pure. */
+/**
+ * Builds the colors of one theme from the token module's values. Pure. `light` is the light
+ * theme's text pair, which a poster needs in both themes; left out, it is the pair of `core`, which
+ * is right for the light theme and for a caller that draws no poster.
+ */
 export function canvasColorsFrom(
   theme: CardTheme,
   core: Readonly<Record<CoreColorName, string>>,
-  issues: Readonly<Record<string, { light: string; dark: string; on: string }>>,
+  issues: Readonly<
+    Record<string, { light: string; dark: string; tintLight: string; tintDark: string }>
+  >,
+  light: Readonly<Record<'text' | 'textSecondary', string>> = core,
 ): CanvasColors {
   const issue = Object.fromEntries(
-    Object.entries(issues).map(([id, value]) => [
+    Object.entries(issues).map(([id, value]): [string, IssueCanvasColors] => [
       id,
-      { fill: value[theme], poster: value.dark, on: value.on },
+      {
+        color: value[theme],
+        tint: theme === 'light' ? value.tintLight : value.tintDark,
+        colorLight: value.light,
+        tintLight: value.tintLight,
+      },
     ]),
   );
   return {
@@ -51,43 +86,57 @@ export function canvasColorsFrom(
     surface: core.surface,
     text: core.text,
     textSecondary: core.textSecondary,
+    rule: core.rule,
     ruleSoft: core.ruleSoft,
+    track: core.track,
+    brand: core.brand,
+    onBrand: core.onBrand,
+    brandText: core.brandText,
     accent: core.accent,
     highlight: core.highlight,
     onHighlight: core.onHighlight,
+    tintBlue: core.tintBlue,
+    onTintBlue: core.onTintBlue,
+    tintViolet: core.tintViolet,
+    ringStart: core.ringStart,
+    ringEnd: core.ringEnd,
+    artStart: core.artStart,
+    artEnd: core.artEnd,
+    artTint: core.artTint,
+    onHero: core.onHero,
+    onHeroSecondary: core.onHeroSecondary,
+    heroInk: core.heroInk,
     posterBg: core.posterBg,
     posterText: core.posterText,
     posterTextSecondary: core.posterTextSecondary,
+    lightText: light.text,
+    lightTextSecondary: light.textSecondary,
     issue,
   };
 }
 
-/** The four color roles of a drawing. */
-export type ArtRoles = { ink: string; paper: string; tone: string; spot: string };
+/**
+ * The roles of a drawing. `ink` is the flat body, for a renderer that cannot draw a gradient;
+ * `body` is the two ends of the gradient that paints it.
+ */
+export type ArtRoles = {
+  ink: string;
+  paper: string;
+  tone: string;
+  spot: string;
+  body: readonly [start: string, end: string];
+};
 
 /**
- * The colors a drawing takes on a paper or a poster ground. The tone is the issue's color; with a
- * null issue id, or one the colors do not hold, it is the ground's secondary text color.
+ * The colors a drawing takes on a paper canvas. Its second surface is the art tint whatever issue
+ * the card is about: no issue color enters a drawing.
  */
-export function artRoles(
-  colors: CanvasColors,
-  issueId: string | null,
-  ground: 'paper' | 'poster',
-): ArtRoles {
-  const issue =
-    issueId !== null && Object.hasOwn(colors.issue, issueId) ? colors.issue[issueId] : undefined;
-  if (ground === 'poster') {
-    return {
-      ink: colors.posterText,
-      paper: colors.posterBg,
-      tone: issue === undefined ? colors.posterTextSecondary : issue.poster,
-      spot: colors.accent,
-    };
-  }
+export function artRoles(colors: CanvasColors): ArtRoles {
   return {
-    ink: colors.text,
+    ink: colors.artStart,
     paper: colors.surface,
-    tone: issue === undefined ? colors.textSecondary : issue.fill,
+    tone: colors.artTint,
     spot: colors.accent,
+    body: [colors.artStart, colors.artEnd],
   };
 }

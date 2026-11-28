@@ -35,7 +35,7 @@ export const ART_RULES: Readonly<Record<ArtGroup, ArtGroupRules>> = {
   offices: {
     folder: 'art/offices',
     viewBox: '0 0 96 96',
-    rootAttributes: { required: ['data-crop', 'data-spot'], optional: ['data-placeholder-of'] },
+    rootAttributes: { required: ['data-spot'], optional: ['data-placeholder-of'] },
     elements: {
       rect: ['x', 'y', 'width', 'height', 'fill'],
       circle: ['cx', 'cy', 'r', 'fill'],
@@ -88,7 +88,5 @@ export const FORBIDDEN_ATTRIBUTES: readonly string[] = [
   'mask',
   'filter',
 ];
-/** `data-crop` of an office drawing: the grid x where a canvas's right edge falls. */
-export const CROP_RANGE = { min: 72, max: 88, step: 0.5 } as const;
 /** `data-spot` of an office drawing: the spot's longer and shorter sides. */
 export const SPOT_SIZE = { longMin: 10, longMax: 24, shortMin: 6 } as const;

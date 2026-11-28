@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { Rect } from '@citizenrun/cards/primitives';
 import { RUN_AGAINST_FIXTURES } from '../__fixtures__/office.fixtures.ts';
-import { round1 } from '../canvas.ts';
+import { CANVAS, round1 } from '../canvas.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
 import type { FactModel } from '../model/region-models.ts';
 import { FACT_COLUMNS, FactsRegion, layoutFact, layoutFacts } from './facts.tsx';
@@ -12,7 +12,6 @@ import {
   deadlineOn,
   MEDIUM,
   modelOf,
-  LABEL,
   officeWith,
   REGULAR,
 } from './testing/support.ts';
@@ -25,55 +24,71 @@ beforeAll(() => {
 const known = modelOf(RUN_AGAINST_FIXTURES.known).facts;
 
 describe('the facts', () => {
-  it('steps and the flag', () => {
+  it('two tiles, each with its label over its figure', () => {
     const [votes, days] = layoutFacts(known);
-    // "about 2,100" fits its column at the first step.
-    expect(votes.figure).toMatchObject({ text: '2,100', size: 100, fits: true });
-    expect(round1(votes.figure?.x ?? 0)).toBe(209.2);
-    expect(days.figure).toMatchObject({ text: '12', size: 100, x: 576, about: null });
+    // "about 2,100" steps down once to fit the tile beside its estimate word.
+    expect(votes.figure).toMatchObject({ text: '2,100', size: 88, fits: true });
+    expect(round1(votes.figure?.x ?? 0)).toBe(241.2);
+    expect(days.figure).toMatchObject({ text: '12', size: 100, x: 586, about: null });
 
     const drawn = draw(FactsRegion({ facts: known, colors: COLORS, ground: 'paper' }));
-    // The rule over both facts, then the divider between them.
-    expect(drawn[0]?.type).toBe(Rect);
-    expect(drawn[0]?.props).toEqual({ x: 66, y: 946, width: 948, height: 4, fill: 'c-text' });
-    expect(drawn[1]?.props).toEqual({ x: 538.5, y: 946, width: 3, height: 236, fill: 'c-text' });
-    expect(drawn.filter((node) => node.type === Rect)).toHaveLength(2);
+    // Two soft tiles side by side, and no rule between them or over them.
+    expect(drawn.filter((node) => node.type === Rect).map((rect) => rect.props)).toEqual([
+      { x: 66, y: 936, width: 462, height: 240, fill: 'c-tint-blue', rx: 40 },
+      { x: 552, y: 936, width: 462, height: 240, fill: 'c-tint-blue', rx: 40 },
+    ]);
     expect(linesOf(drawn).map((line) => line.text)).toEqual([
+      'Votes to win',
       'about',
       '2,100',
-      'VOTES TO WIN',
+      'Days to file',
       '12',
-      'DAYS TO FILE',
       'closes Fri, Nov 27',
     ]);
+    expect(lineWith(drawn, 'Votes to win').props).toEqual({
+      x: 100,
+      y: 996,
+      ...MEDIUM,
+      fontSize: 40,
+      fill: 'c-text-secondary',
+    });
     expect(lineWith(drawn, 'about').props).toEqual({
-      x: 66,
-      y: 1062,
+      x: 100,
+      y: 1094,
       ...MEDIUM,
       fontSize: 44,
       fill: 'c-text',
     });
     expect(lineWith(drawn, '2,100').props).toEqual({
-      x: 209.2,
-      y: 1062,
+      x: 241.2,
+      y: 1094,
       ...BOLD,
-      fontSize: 100,
-      fill: 'c-text',
-    });
-    expect(lineWith(drawn, 'VOTES TO WIN').props).toEqual({
-      x: 66,
-      y: 1122,
-      ...LABEL,
-      fontSize: 40,
+      fontSize: 88,
       fill: 'c-text',
     });
     expect(lineWith(drawn, 'closes Fri, Nov 27').props).toEqual({
-      x: 576,
-      y: 1172,
+      x: 586,
+      y: 1144,
       ...REGULAR,
       fontSize: 42,
       fill: 'c-text',
     });
+  });
+
+  it("on a poster the tiles are white and take the light theme's text", () => {
+    const drawn = draw(FactsRegion({ facts: known, colors: COLORS, ground: 'poster' }));
+    expect(drawn.filter((node) => node.type === Rect).map((rect) => rect.props.fill)).toEqual([
+      'c-on-hero',
+      'c-on-hero',
+    ]);
+    expect(linesOf(drawn).map((line) => line.props.fill)).toEqual([
+      'c-light-text-secondary',
+      'c-light-text',
+      'c-light-text',
+      'c-light-text-secondary',
+      'c-light-text',
+      'c-light-text',
+    ]);
   });
 
   it('seven days or fewer put the label on the flag', () => {
@@ -82,18 +97,19 @@ describe('the facts', () => {
 
     const drawn = draw(FactsRegion({ facts, colors: COLORS, ground: 'paper' }));
     const [, , flag] = drawn.filter((node) => node.type === Rect);
-    const label = lineWith(drawn, 'DAYS TO FILE');
+    const label = lineWith(drawn, 'Days to file');
     const labelWidth = layoutFacts(facts)[1].label.width;
+    // A coral pill with no outline, inside the tile.
     expect(flag?.props).toEqual({
       x: 574,
-      y: 1082,
-      width: round1(labelWidth + 28),
-      height: 52,
+      y: 956,
+      width: round1(labelWidth + 40),
+      height: 56,
       fill: 'c-highlight',
-      stroke: 'c-on-highlight',
-      strokeWidth: 3,
+      rx: 28,
     });
-    expect(label.props).toMatchObject({ x: 588, y: 1122, fill: 'c-on-highlight' });
+    expect(574 + labelWidth + 40).toBeLessThanOrEqual(552 + 462);
+    expect(label.props).toMatchObject({ x: 594, y: 997, fill: 'c-on-highlight' });
     // The block is drawn before the label that sits on it.
     expect(drawn.indexOf(flag ?? label)).toBeLessThan(drawn.indexOf(label));
     expect(lineWith(drawn, 'closes Fri, Nov 20').props).toMatchObject({
@@ -113,19 +129,53 @@ describe('the facts', () => {
       dateLine: null,
     };
     const stepped = layoutFact(wide, FACT_COLUMNS[0]);
-    expect(stepped.figure?.size).toBeLessThan(100);
+    expect(stepped.figure?.size).toBe(64);
     expect(stepped.figure?.fits).toBe(true);
 
     const never = layoutFact({ ...wide, value: '1,234,567,890' }, FACT_COLUMNS[1]);
-    expect(never.figure).toMatchObject({ size: 72, fits: false });
+    expect(never.figure).toMatchObject({ size: 64, fits: false });
 
     const unknown = modelOf(RUN_AGAINST_FIXTURES.allUnknown).facts;
     const drawn = draw(FactsRegion({ facts: unknown, colors: COLORS, ground: 'paper' }));
     expect(linesOf(drawn).filter((line) => line.props.fontWeight === BOLD.fontWeight)).toEqual([]);
     const phrases = linesOf(drawn).filter((line) => line.text === 'not known yet');
     expect(phrases.map((line) => line.props)).toEqual([
-      { x: 66, y: 1054, ...MEDIUM, fontSize: 56, fill: 'c-text' },
-      { x: 576, y: 1054, ...MEDIUM, fontSize: 56, fill: 'c-text' },
+      { x: 100, y: 1088, ...MEDIUM, fontSize: 56, fill: 'c-text' },
+      { x: 586, y: 1088, ...MEDIUM, fontSize: 56, fill: 'c-text' },
     ]);
+  });
+
+  it('the longest unknown phrase steps down to the last size and still fits its tile', () => {
+    const fact: FactModel = {
+      kind: 'phrase',
+      phrase: 'todavía no se sabe',
+      label: 'Sueldo',
+      dateLine: null,
+    };
+    const { phrase } = layoutFact(fact, FACT_COLUMNS[0]);
+    expect(phrase).toMatchObject({ size: 44, fits: true });
+    expect(phrase?.width).toBeLessThanOrEqual(FACT_COLUMNS[0].width);
+    // The last step is there for a phrase a little wider still.
+    expect(CANVAS.type.unknown.at(-1)).toBe(40);
+  });
+
+  it('every line of a tile keeps inside its padding', () => {
+    for (const fixture of Object.values(RUN_AGAINST_FIXTURES)) {
+      for (const layout of layoutFacts(modelOf(fixture).facts)) {
+        const right = layout.tile.x + layout.tile.width - 34;
+        expect(layout.x).toBe(layout.tile.x + 34);
+        expect(layout.label.x + layout.label.width).toBeLessThanOrEqual(right);
+        if (layout.figure !== null) {
+          // The width of a figure is its estimate word, the gap and the number together.
+          expect(layout.figure.width).toBeLessThanOrEqual(layout.width);
+        }
+        if (layout.phrase !== null) {
+          expect(layout.phrase.width).toBeLessThanOrEqual(layout.width);
+        }
+        if (layout.dateLine !== null) {
+          expect(layout.dateLine.width).toBeLessThanOrEqual(layout.width);
+        }
+      }
+    }
   });
 });

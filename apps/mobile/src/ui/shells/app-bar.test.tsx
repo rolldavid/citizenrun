@@ -144,10 +144,10 @@ describe('AppBar', () => {
     const mark = screen.getByRole('img', { name: BRAND.displayName });
     const [tile, name] = [...mark.children] as HTMLElement[];
     expect(tile?.style.borderRadius).toBe(`${String(radius.small)}px`);
-    expect(tile?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1685 710');
+    expect(tile?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1409 745');
     expect(tile?.querySelector('svg path')?.getAttribute('fill')).toBe(color.light.onHero);
     expect(name?.style.height).toBe(`${String(size.wordmarkCap.appBar)}px`);
-    expect(name?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 6249 710');
+    expect(name?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 5100 745');
     expect(mark.style.columnGap).toBe(`${String(space.x2)}px`);
     expect(screen.queryByTestId('shell.app-bar-messages')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();

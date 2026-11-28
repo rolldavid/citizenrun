@@ -64,9 +64,7 @@ const REFERENCE_ONLY = {
  * Retired names still defined because a component reads them, with what replaces their last reader
  * and removes the name. The reference lacks each.
  */
-const TRANSITIONAL = {
-  'issue.*.on': { removedWith: 'the tint tile and kicker' },
-} as const;
+const TRANSITIONAL: Readonly<Record<string, { removedWith: string }>> = {};
 
 /** The transitional names inside one table, as keys of that table, for the comparisons that leave them out. */
 function transitionalKeys(prefix: string): Set<string> {
@@ -360,22 +358,15 @@ describe('design tokens equal the reference', () => {
 });
 
 describe('retired tokens', () => {
-  it('the transitional table names exactly what is left in place', () => {
-    for (const name of Object.keys(TRANSITIONAL)) {
-      if (name === 'issue.*.on') {
-        for (const id of ISSUE_IDS) {
-          expect(typeof issue[id].on, `${id}.on`).toBe('string');
-        }
-        expect(TOKENS_REFERENCE.issues.some((entry) => 'on' in entry)).toBe(false);
-        continue;
-      }
-      expect(valueAt(CODE_TABLES, name), name).toBeDefined();
-      expect(
-        valueAt({ motion: TOKENS_REFERENCE.motion, size: TOKENS_REFERENCE.size }, name),
-        name,
-      ).toBeUndefined();
+  it('the transitional table is empty: no retired name is left in place', () => {
+    expect(Object.keys(TRANSITIONAL)).toEqual([]);
+    // The last of them was an issue's glyph color: a tile is the tint with the glyph in the issue's color.
+    for (const id of ISSUE_IDS) {
+      expect(Object.keys(issue[id]).sort(), id).toEqual(
+        ['dark', 'light', 'pigment', 'tintDark', 'tintLight', 'tone'].sort(),
+      );
     }
-    expect(Object.keys(TRANSITIONAL)).toHaveLength(1);
+    expect(TOKENS_REFERENCE.issues.some((entry) => 'on' in entry)).toBe(false);
   });
 
   it('the dial of a ring and the counted scale of a meter are gone', () => {

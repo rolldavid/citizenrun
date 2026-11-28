@@ -8,7 +8,7 @@ export function WaterLand(props: GlyphProps) {
       <Path
         fill={props.fill}
         fillRule="evenodd"
-        d="M12 2s-7 8-7 12.8a7 7 0 0 0 14 0C19 10 12 2 12 2"
+        d="M12 2.2S5 9.8 5 14.8a7 7 0 0 0 14 0c0-5-7-12.6-7-12.6M8.2 14.4a.9.9 0 0 1 1.8 0 2.4 2.4 0 0 0 2.4 2.4.9.9 0 0 1 0 1.8 4.2 4.2 0 0 1-4.2-4.2"
       />
     </G>
   );

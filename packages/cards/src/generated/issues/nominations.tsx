@@ -5,11 +5,18 @@ import type { GlyphProps } from '../types.ts';
 export function Nominations(props: GlyphProps) {
   return (
     <G>
-      <Path fill={props.fill} d="M12 1.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-.75 4h1.5V8h-1.5z" />
+      <Path
+        fill={props.fill}
+        d="M10.1 3.4a1.9 1.9 0 1 1 3.8 0 1.9 1.9 0 1 1-3.8 0m1.1 1.2h1.6v3.6h-1.6zM4.8 8h14.4a1.3 1.3 0 0 1 1.3 1.3v.5a1.3 1.3 0 0 1-1.3 1.3H4.8a1.3 1.3 0 0 1-1.3-1.3v-.5A1.3 1.3 0 0 1 4.8 8"
+      />
       <Path
         fill={props.fill}
         fillRule="evenodd"
-        d="M3.5 8h17v3h-17zM6 12h12v7.5H6zm3 2v2h6v-2zm-4.5 6.5h15v2h-15z"
+        d="M6 12.2h12l-1.13 6.6a1.2 1.2 0 0 1-1.18 1H8.31a1.2 1.2 0 0 1-1.18-1Zm4.3 2.1h3.4a1 1 0 0 1 1 1 1 1 0 0 1-1 1h-3.4a1 1 0 0 1-1-1 1 1 0 0 1 1-1"
+      />
+      <Path
+        fill={props.fill}
+        d="M6.05 20.4h11.9A1.05 1.05 0 0 1 19 21.45a1.05 1.05 0 0 1-1.05 1.05H6.05A1.05 1.05 0 0 1 5 21.45a1.05 1.05 0 0 1 1.05-1.05"
       />
     </G>
   );

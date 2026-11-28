@@ -1,12 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { G, Rect, Svg, Text } from '@citizenrun/cards/primitives';
 import { FIXTURE_CTX, RUN_AGAINST_FIXTURES } from '../__fixtures__/office.fixtures.ts';
+import { OfficeArt } from '../art/office-art.tsx';
 import type { CanvasPage } from '../feed.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
 import { altText } from '../model/run-against.ts';
 import type { RunAgainstData } from '../model/run-against.ts';
 import { BOLD, COLORS, modelOf, t } from '../regions/testing/support.ts';
-import { draw, linesOf, walk } from '../regions/testing/tree.ts';
+import { draw, elementsOf, linesOf, marginProblems, walk } from '../regions/testing/tree.ts';
 import type { Drawn } from '../regions/testing/tree.ts';
 import { CardCanvas } from './card-canvas.tsx';
 
@@ -72,11 +73,11 @@ describe('CardCanvas', () => {
       'holder since 2019',
       '$52,900',
       'a year · about 20 hours a week',
+      'Votes to win',
       'about',
       '2,100',
-      'VOTES TO WIN',
+      'Days to file',
       '12',
-      'DAYS TO FILE',
       'closes Fri, Nov 27',
       'Pay: wrencounty.example, Nov 9.',
       'Filing: wrencounty.example, Nov 9.',
@@ -85,7 +86,7 @@ describe('CardCanvas', () => {
     expect(sources.map((line) => line.props)).toEqual([
       {
         x: 66,
-        y: 1240,
+        y: 1234,
         fontFamily: 'Plus Jakarta Sans',
         fontWeight: '400',
         fontSize: 40,
@@ -93,7 +94,7 @@ describe('CardCanvas', () => {
       },
       {
         x: 66,
-        y: 1288,
+        y: 1282,
         fontFamily: 'Plus Jakarta Sans',
         fontWeight: '400',
         fontSize: 40,
@@ -113,10 +114,10 @@ describe('CardCanvas', () => {
       'Election Apr 6, 2027',
       'not known yet',
       'pay',
+      'Votes to win',
       'not known yet',
-      'VOTES TO WIN',
+      'Days to file',
       'not known yet',
-      'DAYS TO FILE',
     ]);
     expect(lines.filter((line) => line.props.fontWeight === BOLD.fontWeight)).toEqual([]);
   });
@@ -140,6 +141,65 @@ describe('CardCanvas', () => {
         }
       }
     }
+  });
+
+  it('declares the wash and the body of the drawing, each under an id of its own', () => {
+    for (const data of Object.values(RUN_AGAINST_FIXTURES)) {
+      const root = canvasOf(data);
+      const ids = elementsOf([root], 'linearGradient').map((gradient) => String(gradient.props.id));
+      expect(ids).toHaveLength(2);
+      expect(new Set(ids).size).toBe(2);
+      const fills = walk([root]).map((node) => node.props.fill);
+      for (const id of ids) {
+        expect(fills).toContain(`url(#${id})`);
+      }
+    }
+    // Two canvases drawn on one page share no id.
+    const page = draw(
+      <>
+        <CardCanvas page={pageOf(RUN_AGAINST_FIXTURES.known)} colors={COLORS} width={540} />
+        <CardCanvas page={pageOf(RUN_AGAINST_FIXTURES.known)} colors={COLORS} width={540} />
+      </>,
+    );
+    const ids = elementsOf(page, 'linearGradient').map((gradient) => gradient.props.id);
+    expect(ids).toHaveLength(4);
+    expect(new Set(ids).size).toBe(4);
+  });
+
+  it('keeps every tile, drawing and glyph inside the margin, and draws no rule', () => {
+    for (const data of Object.values(RUN_AGAINST_FIXTURES)) {
+      const root = canvasOf(data);
+      expect(marginProblems([root])).toEqual([]);
+      // A filled rectangle is a tile: nothing thin enough to be a rule or a divider.
+      const tiles = elementsOf([root], Rect).filter((rect) => rect.props.fill !== 'none');
+      for (const tile of tiles) {
+        expect(
+          Math.min(Number(tile.props.width), Number(tile.props.height)),
+        ).toBeGreaterThanOrEqual(56);
+      }
+    }
+  });
+
+  it('the margin check names a shape that leaves the margin box', () => {
+    const outside = draw(
+      <>
+        <Rect x={40} y={936} width={462} height={240} fill="tile" />
+        <OfficeArt
+          id="sheriff"
+          x={700}
+          y={86}
+          size={400}
+          roles={{ ink: 'i', paper: 'p', tone: 't', spot: 's', body: ['a', 'b'] }}
+          gradientId="a"
+        />
+        <G transform="translate(1060 73.5) scale(1.707)">{null}</G>
+      </>,
+    );
+    expect(marginProblems(outside)).toEqual([
+      'a box at 40, 936, 462 by 240',
+      'a group at 700, 86, 400.032 square',
+      'a group at 1060, 73.5, 40.968 square',
+    ]);
   });
 
   it('draws the same tree twice', () => {

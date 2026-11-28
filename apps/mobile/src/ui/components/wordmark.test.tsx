@@ -192,21 +192,21 @@ describe('Wordmark', () => {
   });
 
   it('draws the capitals at the cap height, as wide as the outlines', () => {
-    // The name is 6249 font units wide and the two letters 1685, on capitals 710 units high.
+    // The name is 5100 units wide and the two letters 1409, on capitals 745 units high.
     const appBar = draw(STATES.wordmarkAppBar);
     expect(appBar.svg.getAttribute('height')).toBe('17');
-    expect(appBar.svg.getAttribute('width')).toBe('149.6');
-    expect(appBar.svg.getAttribute('viewBox')).toBe('0 0 6249 710');
+    expect(appBar.svg.getAttribute('width')).toBe('116.4');
+    expect(appBar.svg.getAttribute('viewBox')).toBe('0 0 5100 745');
     const rail = draw(STATES.wordmarkRail);
     expect(rail.svg.getAttribute('height')).toBe('20');
-    expect(rail.svg.getAttribute('width')).toBe('176');
+    expect(rail.svg.getAttribute('width')).toBe('136.9');
     const minimum = draw(STATES.wordmarkMinimum);
     expect(minimum.svg.getAttribute('height')).toBe('14');
-    expect(minimum.svg.getAttribute('width')).toBe('123.2');
+    expect(minimum.svg.getAttribute('width')).toBe('95.8');
     const monogram = draw(STATES.monogramRail);
     expect(monogram.svg.getAttribute('height')).toBe('20');
-    expect(monogram.svg.getAttribute('width')).toBe('47.5');
-    expect(monogram.svg.getAttribute('viewBox')).toBe('0 0 1685 710');
+    expect(monogram.svg.getAttribute('width')).toBe('37.8');
+    expect(monogram.svg.getAttribute('viewBox')).toBe('0 0 1409 745');
     // The two variants are different outlines.
     expect(monogram.svg.querySelector('path')?.getAttribute('d')).not.toBe(
       rail.svg.querySelector('path')?.getAttribute('d'),
@@ -216,10 +216,10 @@ describe('Wordmark', () => {
   it("is a box of the drawing's own size, with no room around it", () => {
     const rail = draw(STATES.wordmarkRail).image;
     expect(rail.style.height).toBe('20px');
-    expect(Number.parseFloat(rail.style.width)).toBeCloseTo(176.03, 2);
+    expect(Number.parseFloat(rail.style.width)).toBeCloseTo(136.91, 2);
     const monogram = draw(STATES.monogramRail).image;
     expect(monogram.style.height).toBe('20px');
-    expect(Number.parseFloat(monogram.style.width)).toBeCloseTo(47.46, 2);
+    expect(Number.parseFloat(monogram.style.width)).toBeCloseTo(37.83, 2);
     // The clear space is the caller's: the mark adds none of its own.
     for (const side of ['Top', 'Right', 'Bottom', 'Left'] as const) {
       expect(rail.style[`padding${side}`], side).toBe('');

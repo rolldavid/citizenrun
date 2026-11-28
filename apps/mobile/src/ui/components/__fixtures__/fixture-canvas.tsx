@@ -14,7 +14,7 @@ import { Skeleton } from '@/ui/components/skeleton';
 import { useFontsReady } from '@/ui/fonts';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { issue } from '@/ui/tokens';
+import { color, issue } from '@/ui/tokens';
 
 // The canvas the card fixtures draw. Every person and place here is invented: place names start
 // with "Fixture", and ZZ is no state.
@@ -188,7 +188,8 @@ export function FixtureRunAgainstCanvas({
   const canvas = useMemo(() => {
     // The typed t accepts catalog keys only; the builders pass each key as a plain string.
     const translate = t as unknown as TFunction;
-    const colors = canvasColorsFrom(theme.name, theme.color, issue);
+    // A poster's white tiles take the light theme's text in both themes.
+    const colors = canvasColorsFrom(theme.name, theme.color, issue, color.light);
     const ctx = { locale, now: FIXTURE_NOW };
     const data = fixtureRunAgainstData(variant);
     const model = buildRunAgainstModel(data, translate, ctx, {

@@ -24,6 +24,15 @@ Android and the web, so a card looks the same wherever it appears.
 - The renderer never fetches anything and never reads system fonts. It loads only the four TTF
   files under `assets/fonts/`, and refuses markup that could reach outside the canvas.
 
+- A canvas is plain SVG built from soft tiles: rectangles with rounded corners, circles, paths, text,
+  an image for a photo, and gradients. Each gradient is declared in the canvas's own `defs`, in user
+  space, under an id made for that one drawn canvas (`useCanvasId`), so two canvases on a page never
+  share one. A canvas holds at most one radial gradient. No canvas draws a ruled line, and only the
+  hello card, which exists to test the renderers, uses a clip path.
+- A drawing is always shown whole. Its source under `art/` carries flat sentinel colors and no
+  gradient: the wrapper paints the body with the art gradient, in the drawing's own 96-unit space.
+  `pnpm cards:gen` checks every source and writes `src/generated/`.
+
 ## Tests
 
 ```sh

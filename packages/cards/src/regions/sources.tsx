@@ -10,7 +10,7 @@ import type { Ground } from './kicker.tsx';
 // in sentence case. Each line says what it covers.
 
 /** The baselines a canvas has for source lines. */
-const BASELINES = [1240, 1288] as const;
+const BASELINES = [1234, 1282] as const;
 
 export type SourceLineLayout = { text: string; x: number; baseline: number; width: number };
 
@@ -35,7 +35,7 @@ export type SourcesRegionProps = { lines: SourceLines; colors: CanvasColors; gro
 
 export function SourcesRegion(props: SourcesRegionProps): JSX.Element {
   const { lines, colors, ground } = props;
-  const secondary = ground === 'poster' ? colors.posterTextSecondary : colors.textSecondary;
+  const secondary = ground === 'poster' ? colors.onHeroSecondary : colors.textSecondary;
   return (
     <>
       {layoutSources(lines).map((line) => (

@@ -7,10 +7,13 @@ export function StateEducationBoard(props: GlyphProps) {
     <G>
       <Path
         fill={props.fill}
-        fillRule="evenodd"
-        d="M8.5 3 12 .75 15.5 3v1.5h-1.25v2.2L22 10.25V12H2v-1.75L9.75 6.7V4.5H8.5zm2.75 1.5V6h1.5V4.5z"
+        d="M11.4 1.2h1.2a1.2 1.2 0 0 1 1.2 1.2v2.4h-3.6V2.4a1.2 1.2 0 0 1 1.2-1.2m-.14 3.58a1.2 1.2 0 0 1 1.48 0l6.39 5.03a1 1 0 0 1-.62 1.79H5.49a1 1 0 0 1-.62-1.79Z"
       />
-      <Path fill={props.fill} d="M4 13.5h16V22h-5.5v-5.25h-5V22H4z" />
+      <Path
+        fill={props.fill}
+        fillRule="evenodd"
+        d="M4.6 11.6h14.8V20a1.6 1.6 0 0 1-1.6 1.6H6.2A1.6 1.6 0 0 1 4.6 20zm7.4 3.6a2.1 2.1 0 0 1 2.1 2.1v4.3H9.9v-4.3a2.1 2.1 0 0 1 2.1-2.1"
+      />
     </G>
   );
 }

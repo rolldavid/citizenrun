@@ -28,18 +28,22 @@ export function compactMoneyText(cents: number, t: TFunction, ctx: CardContext):
   });
 }
 
-/** The units between the estimate word and the big number after it. */
-const BIG_ABOUT_GAP = 22;
+/** The units between the estimate word and the figure after it, in the figure tile. */
+const HERO_ABOUT_GAP = 20;
+/** The room inside the figure tile's left and right edges. */
+export const HERO_PADDING = 44;
+/** The figure tile's width inside its padding. */
+export const HERO_INNER_WIDTH = CANVAS.measure - 2 * HERO_PADDING;
 
-/** The width the estimate word takes before a big number, with its gap; 0 without a word. */
+/** The width the estimate word takes before the figure in its tile, with its gap; 0 without a word. */
 export function bigNumberPrefix(aboutWord: string | null): number {
   return aboutWord === null
     ? 0
-    : measureText(aboutWord, { face: 'medium', size: CANVAS.type.bigAbout }) + BIG_ABOUT_GAP;
+    : measureText(aboutWord, { face: 'medium', size: CANVAS.type.heroAbout }) + HERO_ABOUT_GAP;
 }
 
-/** True when a figure after its estimate word is wider than the measure at the big number's smallest size. */
+/** True when a figure after its estimate word is wider than the figure tile's inner width at the figure's smallest size. */
 export function overflowsBigSlot(value: string, aboutWord: string | null): boolean {
-  const width = measureText(value, { face: 'bold', size: CANVAS.type.bigNumber.min });
-  return bigNumberPrefix(aboutWord) + width > CANVAS.measure;
+  const width = measureText(value, { face: 'bold', size: CANVAS.type.hero.min });
+  return bigNumberPrefix(aboutWord) + width > HERO_INNER_WIDTH;
 }

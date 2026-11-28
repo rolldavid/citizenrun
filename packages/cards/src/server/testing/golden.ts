@@ -102,28 +102,86 @@ export function scanTags(markup: string): ScannedTag[] {
   });
 }
 
-const PLAIN_ELEMENTS = ['svg', 'g', 'rect', 'circle', 'path', 'text', 'image'];
-const SPIKE_ELEMENTS = ['defs', 'linearGradient', 'stop', 'clipPath'];
-const FORBIDDEN_ATTRIBUTES = ['style', 'class', 'opacity', 'filter', 'mask'];
+const PLAIN_ELEMENTS = [
+  'svg',
+  'g',
+  'rect',
+  'circle',
+  'path',
+  'text',
+  'image',
+  'defs',
+  'linearGradient',
+  'radialGradient',
+  'stop',
+];
+const SPIKE_ELEMENTS = ['clipPath'];
+const GRADIENT_ELEMENTS = ['linearGradient', 'radialGradient'];
+const FORBIDDEN_ATTRIBUTES = [
+  'style',
+  'class',
+  'opacity',
+  'fill-opacity',
+  'stroke-opacity',
+  'stroke-dasharray',
+  'filter',
+  'mask',
+];
 const PAINT_ATTRIBUTES = ['fill', 'stroke', 'stop-color'];
-const SPIKE_PAINTS = ['url(#hello-gradient)'];
+const REFERENCE = /^url\(#([^)]+)\)$/;
 
 function canvasColorValues(colors: CanvasColors): Set<string> {
   const { theme: _theme, issue: issues, ...core } = colors;
   const values = new Set<string>(Object.values(core));
   for (const value of Object.values(issues)) {
-    values.add(value.fill);
-    values.add(value.poster);
-    values.add(value.on);
+    values.add(value.color);
+    values.add(value.tint);
+    values.add(value.colorLight);
+    values.add(value.tintLight);
   }
   return values;
+}
+
+/** The ids a canvas's own gradients declare, and what is wrong with how it declares them. */
+function gradientsOf(tags: readonly ScannedTag[]): { ids: Set<string>; problems: string[] } {
+  const ids = new Set<string>();
+  const problems: string[] = [];
+  let radials = 0;
+  let inRadial = false;
+  for (const tag of tags) {
+    if (tag.name === 'stop') {
+      if (tag.attributes.has('stop-opacity') && !inRadial) {
+        problems.push('attribute: <stop> stop-opacity outside a glow');
+      }
+      continue;
+    }
+    if (!GRADIENT_ELEMENTS.includes(tag.name)) {
+      continue;
+    }
+    inRadial = tag.name === 'radialGradient';
+    radials += inRadial ? 1 : 0;
+    const id = tag.attributes.get('id') ?? '';
+    if (id === '' || ids.has(id)) {
+      problems.push(`gradient: <${tag.name}> id "${id}" is missing or declared twice`);
+    }
+    ids.add(id);
+    if (tag.attributes.get('gradientUnits') !== 'userSpaceOnUse') {
+      problems.push(`gradient: <${tag.name}> ${id} is not in user space`);
+    }
+  }
+  if (radials > 1) {
+    problems.push(`gradient: ${String(radials)} radial gradients; a canvas has one at most`);
+  }
+  return { ids, problems };
 }
 
 /**
  * Every way `markup` breaks the plain-canvas rules, one line each, prefixed by the rule it breaks:
  * `element:` (an element that is not plain, or no element at all), `attribute:` (a forbidden
- * attribute) and `paint:` (a color that is not a value of `colors`, or no paint at all). The spike
- * card (`spike`) is admitted its gradient, its clip path and their elements.
+ * attribute, a line end that is not round, an alpha outside a glow), `gradient:` (a gradient with
+ * no id of its own, or not in user space, or a second glow) and `paint:` (a color that is not a
+ * value of `colors` or a gradient of the same canvas, or no paint at all). The spike card
+ * (`spike`) is admitted its clip path.
  */
 export function plainCanvasProblems(
   markup: string,
@@ -145,14 +203,20 @@ export function plainCanvasProblems(
 
   const forbidden = new Set([...FORBIDDEN_ATTRIBUTES, ...(spike ? [] : ['clip-path'])]);
   for (const tag of tags) {
-    for (const name of tag.attributes.keys()) {
+    for (const [name, value] of tag.attributes) {
       if (forbidden.has(name)) {
         problems.push(`attribute: <${tag.name}> ${name}`);
+      }
+      if (name === 'stroke-linecap' && value !== 'round') {
+        problems.push(`attribute: <${tag.name}> stroke-linecap=${value}`);
       }
     }
   }
 
-  const paints = new Set(['none', ...canvasColorValues(colors), ...(spike ? SPIKE_PAINTS : [])]);
+  const gradients = gradientsOf(tags);
+  problems.push(...gradients.problems);
+
+  const paints = new Set(['none', ...canvasColorValues(colors)]);
   let painted = 0;
   for (const tag of tags) {
     for (const name of PAINT_ATTRIBUTES) {
@@ -161,7 +225,12 @@ export function plainCanvasProblems(
         continue;
       }
       painted += 1;
-      if (!paints.has(value)) {
+      const referenced = REFERENCE.exec(value)?.[1];
+      const known =
+        referenced === undefined
+          ? paints.has(value)
+          : name !== 'stop-color' && gradients.ids.has(referenced);
+      if (!known) {
         problems.push(`paint: <${tag.name}> ${name}=${value}`);
       }
     }
@@ -172,10 +241,42 @@ export function plainCanvasProblems(
   return problems;
 }
 
+/** The ids of the gradients a canvas's markup declares, in the order it declares them, by kind. */
+export function gradientIds(markup: string): { linear: string[]; radial: string[] } {
+  const idsOf = (name: string): string[] =>
+    scanTags(markup)
+      .filter((tag) => tag.name === name)
+      .map((tag) => tag.attributes.get('id') ?? '');
+  return { linear: idsOf('linearGradient'), radial: idsOf('radialGradient') };
+}
+
+/** The least a filled rectangle's shorter side may be: anything thinner is a ruled line. */
+const RULE_THICKNESS = 16;
+
+/**
+ * Every ruled line in `markup`, one line each: a line element, a dash pattern, or a filled
+ * rectangle thin enough to be a rule or a divider. A canvas is built from tiles and draws none.
+ */
+export function ruleProblems(markup: string): string[] {
+  return scanTags(markup).flatMap((tag): string[] => {
+    if (tag.name === 'line' || tag.name === 'polyline') {
+      return [`<${tag.name}>`];
+    }
+    if (tag.name !== 'rect' || tag.attributes.get('fill') === 'none') {
+      return [];
+    }
+    const width = Number(tag.attributes.get('width'));
+    const height = Number(tag.attributes.get('height'));
+    return Math.min(width, height) < RULE_THICKNESS
+      ? [`<rect> ${String(width)} by ${String(height)}`]
+      : [];
+  });
+}
+
 /** The canvas colors of each theme. */
 export const CARD_COLORS: Readonly<Record<CardTheme, CanvasColors>> = {
-  light: canvasColorsFrom('light', color.light, issue),
-  dark: canvasColorsFrom('dark', color.dark, issue),
+  light: canvasColorsFrom('light', color.light, issue, color.light),
+  dark: canvasColorsFrom('dark', color.dark, issue, color.light),
 };
 
 const THEMES: readonly CardTheme[] = ['light', 'dark'];

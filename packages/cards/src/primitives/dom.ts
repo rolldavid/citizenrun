@@ -13,6 +13,7 @@ import type {
   LinearGradientProps,
   MaskProps,
   PathProps,
+  RadialGradientProps,
   RectProps,
   StopProps,
   SvgProps,
@@ -49,6 +50,10 @@ export function Defs(props: DefsProps): JSX.Element {
 
 export function LinearGradient(props: LinearGradientProps): JSX.Element {
   return createElement('linearGradient', props);
+}
+
+export function RadialGradient(props: RadialGradientProps): JSX.Element {
+  return createElement('radialGradient', props);
 }
 
 export function Stop(props: StopProps): JSX.Element {

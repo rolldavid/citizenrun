@@ -1,72 +1,127 @@
-import { color, issue } from '@citizenrun/shared';
+import { color, glow, gradient, issue } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { CANVAS, GLOW_CLEAR, glowClear } from './canvas.ts';
 import { artRoles, canvasColorsFrom } from './colors.ts';
+import type { CanvasColors } from './colors.ts';
 
-const light = canvasColorsFrom('light', color.light, issue);
-const dark = canvasColorsFrom('dark', color.dark, issue);
+const light = canvasColorsFrom('light', color.light, issue, color.light);
+const dark = canvasColorsFrom('dark', color.dark, issue, color.light);
+
+/** The keys of the canvas colors that are a token of the same name. */
+const TOKEN_KEYS = [
+  'bg',
+  'surface',
+  'text',
+  'textSecondary',
+  'rule',
+  'ruleSoft',
+  'track',
+  'brand',
+  'onBrand',
+  'brandText',
+  'accent',
+  'highlight',
+  'onHighlight',
+  'tintBlue',
+  'onTintBlue',
+  'tintViolet',
+  'ringStart',
+  'ringEnd',
+  'artStart',
+  'artEnd',
+  'artTint',
+  'onHero',
+  'onHeroSecondary',
+  'heroInk',
+  'posterBg',
+  'posterText',
+  'posterTextSecondary',
+] as const satisfies readonly (keyof CanvasColors)[];
 
 describe('canvasColorsFrom', () => {
-  it('copies the eleven core colors of the light theme', () => {
-    const { issue: issues, ...core } = light;
-    expect(core).toEqual({
-      theme: 'light',
-      bg: '#F6F7FC',
+  it.each([
+    ['light', light, color.light],
+    ['dark', dark, color.dark],
+  ] as const)(
+    'every key of the %s colors comes from the tokens of its theme',
+    (theme, colors, tokens) => {
+      expect(Object.keys(colors).sort()).toEqual(
+        [...TOKEN_KEYS, 'theme', 'issue', 'lightText', 'lightTextSecondary'].sort(),
+      );
+      expect(colors.theme).toBe(theme);
+      for (const key of TOKEN_KEYS) {
+        expect(colors[key], key).toBe(tokens[key]);
+      }
+      expect(colors.lightText).toBe(color.light.text);
+      expect(colors.lightTextSecondary).toBe(color.light.textSecondary);
+      expect(Object.keys(colors.issue).sort()).toEqual(Object.keys(issue).sort());
+    },
+  );
+
+  it('copies the values the canvases are drawn with in the light theme', () => {
+    expect(light).toMatchObject({
       surface: '#FFFFFF',
       text: '#111433',
       textSecondary: '#565B7A',
-      ruleSoft: '#E0E4F0',
+      brandText: '#2747F5',
       accent: '#D92D3A',
       highlight: '#FF6A5C',
       onHighlight: '#111433',
-      posterBg: '#2747F5',
-      posterText: '#FFFFFF',
-      posterTextSecondary: '#E4E8FF',
+      tintBlue: '#E6EBFF',
+      tintViolet: '#EEE8FF',
+      artStart: '#2747F5',
+      artEnd: '#6B3DF2',
+      artTint: '#C9D2FA',
+      heroInk: '#1D2FBF',
     });
-    expect(Object.keys(issues).sort()).toEqual(Object.keys(issue).sort());
-  });
-
-  it('copies the eleven core colors of the dark theme from the dark tokens', () => {
-    const { issue: issues, ...core } = dark;
-    expect(core).toEqual({
-      theme: 'dark',
-      bg: color.dark.bg,
-      surface: color.dark.surface,
-      text: color.dark.text,
-      textSecondary: color.dark.textSecondary,
-      ruleSoft: color.dark.ruleSoft,
-      accent: color.dark.accent,
-      highlight: color.dark.highlight,
-      onHighlight: color.dark.onHighlight,
-      posterBg: color.dark.posterBg,
-      posterText: color.dark.posterText,
-      posterTextSecondary: color.dark.posterTextSecondary,
+    expect(dark).toMatchObject({
+      surface: '#171B38',
+      text: '#F2F4FF',
+      brandText: '#9CACFF',
+      tintBlue: '#1E2757',
+      tintViolet: '#2A2158',
+      artStart: '#6F86FF',
+      artEnd: '#A48BFF',
+      artTint: '#343C78',
     });
-    expect(Object.keys(issues).sort()).toEqual(Object.keys(issue).sort());
   });
 
-  it('holds only the eleven core colors, the theme and the issues', () => {
-    expect(Object.keys(light).sort()).toEqual(
-      [
-        'accent',
-        'bg',
-        'highlight',
-        'issue',
-        'onHighlight',
-        'posterBg',
-        'posterText',
-        'posterTextSecondary',
-        'ruleSoft',
-        'surface',
-        'text',
-        'textSecondary',
-        'theme',
-      ].sort(),
-    );
+  it("a poster's colors are the same in both themes", () => {
+    const POSTER_KEYS = [
+      'posterBg',
+      'posterText',
+      'posterTextSecondary',
+      'onHero',
+      'onHeroSecondary',
+      'heroInk',
+      'highlight',
+      'onHighlight',
+      'lightText',
+      'lightTextSecondary',
+    ] as const;
+    for (const key of POSTER_KEYS) {
+      expect(dark[key], key).toBe(light[key]);
+    }
+    for (const id of Object.keys(issue)) {
+      expect(dark.issue[id]?.colorLight, id).toBe(light.issue[id]?.colorLight);
+      expect(dark.issue[id]?.tintLight, id).toBe(light.issue[id]?.tintLight);
+    }
   });
 
-  it("gives an issue the theme's fill and the dark value as its poster color", () => {
-    expect(light.issue.climate).toEqual({ fill: '#2C9038', poster: '#56B65D', on: '#111433' });
-    expect(dark.issue.climate).toEqual({ fill: '#56B65D', poster: '#56B65D', on: '#111433' });
+  it("gives an issue the theme's pair, and the light theme's pair for a tile on a gradient", () => {
+    const tokens = issue.climate;
+    expect(light.issue.climate).toEqual({
+      color: tokens.light,
+      tint: tokens.tintLight,
+      colorLight: tokens.light,
+      tintLight: tokens.tintLight,
+    });
+    expect(dark.issue.climate).toEqual({
+      color: tokens.dark,
+      tint: tokens.tintDark,
+      colorLight: tokens.light,
+      tintLight: tokens.tintLight,
+    });
   });
 
   it('holds no entry for an issue id the tokens do not have', () => {
@@ -76,47 +131,87 @@ describe('canvasColorsFrom', () => {
   });
 
   it('reads the issues it is given and no token module of its own', () => {
-    const colors = canvasColorsFrom('dark', color.light, {
-      one: { light: 'one-light', dark: 'one-dark', on: 'one-on' },
-    });
+    const one = {
+      light: 'one-light',
+      dark: 'one-dark',
+      tintLight: 'one-tint',
+      tintDark: 'one-dim',
+    };
+    const colors = canvasColorsFrom('dark', color.light, { one });
     expect(colors.theme).toBe('dark');
     expect(colors.text).toBe('#111433');
-    expect(colors.issue).toEqual({ one: { fill: 'one-dark', poster: 'one-dark', on: 'one-on' } });
+    expect(colors.issue).toEqual({
+      one: { color: 'one-dark', tint: 'one-dim', colorLight: 'one-light', tintLight: 'one-tint' },
+    });
+  });
+
+  it("takes the text pair it is given as the light pair, or the core's own when it is given none", () => {
+    expect(canvasColorsFrom('dark', color.dark, issue).lightText).toBe(color.dark.text);
+    expect(canvasColorsFrom('dark', color.dark, issue, color.light).lightText).toBe(
+      color.light.text,
+    );
   });
 });
 
 describe('artRoles', () => {
-  it('on paper with no issue takes the secondary text color as its tone', () => {
-    expect(artRoles(light, null, 'paper')).toEqual({
-      ink: '#111433',
+  it('takes the art colors of the theme and the surface as its paper', () => {
+    expect(artRoles(light)).toEqual({
+      ink: '#2747F5',
       paper: '#FFFFFF',
-      tone: '#565B7A',
+      tone: '#C9D2FA',
       spot: '#D92D3A',
+      body: ['#2747F5', '#6B3DF2'],
+    });
+    expect(artRoles(dark)).toEqual({
+      ink: color.dark.artStart,
+      paper: color.dark.surface,
+      tone: color.dark.artTint,
+      spot: color.dark.accent,
+      body: [color.dark.artStart, color.dark.artEnd],
     });
   });
 
-  it("on a poster takes the poster colors and the issue's dark value", () => {
-    expect(artRoles(light, 'climate', 'poster')).toEqual({
-      ink: '#FFFFFF',
-      paper: '#2747F5',
-      tone: '#56B65D',
-      spot: '#D92D3A',
-    });
+  it('holds no issue color: the second surface is the art tint in every theme', () => {
+    const issueValues = new Set(
+      Object.values(issue).flatMap((value) => [
+        value.light,
+        value.dark,
+        value.tintLight,
+        value.tintDark,
+      ]),
+    );
+    for (const colors of [light, dark]) {
+      const roles = artRoles(colors);
+      for (const value of [roles.ink, roles.paper, roles.tone, roles.spot, ...roles.body]) {
+        expect(issueValues.has(value), value).toBe(false);
+      }
+    }
+  });
+});
+
+describe('the canvas constants that restate a token', () => {
+  it('the gradient angles are the tokens of both themes', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      expect(gradient[theme].wash.angle).toBe(CANVAS.gradient.wash);
+      expect(gradient[theme].ring.angle).toBe(CANVAS.gradient.ring);
+      expect(gradient[theme].featured.angle).toBe(CANVAS.gradient.featured);
+    }
   });
 
-  it("on paper takes the issue's fill of the theme", () => {
-    expect(artRoles(light, 'climate', 'paper').tone).toBe('#2C9038');
-    expect(artRoles(dark, 'climate', 'paper').tone).toBe('#56B65D');
+  it('the glow is the canvas glow of the tokens, on the canvas width', () => {
+    expect(CANVAS.glow.radius).toBe(glow.canvasCoral.radius * CANVAS.width);
+    expect(CANVAS.glow.peak).toBe(glow.canvasCoral.peak);
+    expect(CANVAS.glow.fadeAt).toBe(glow.canvasCoral.fadeAt);
+    expect(CANVAS.glow.textLimit).toBe(glow.canvasCoral.textLimit);
+    expect(glow.canvasCoral.color).toBe(color.light.highlight);
   });
 
-  it('falls back to the secondary text color for an issue id it does not hold', () => {
-    expect(artRoles(light, 'unknown-id', 'paper').tone).toBe(light.textSecondary);
-    expect(artRoles(light, 'unknown-id', 'poster').tone).toBe(light.posterTextSecondary);
-    expect(artRoles(light, null, 'poster').tone).toBe(light.posterTextSecondary);
-  });
-
-  it('does not read a name an object inherits as an issue', () => {
-    expect(artRoles(light, 'toString', 'paper').tone).toBe(light.textSecondary);
-    expect(artRoles(light, 'constructor', 'poster').tone).toBe(light.posterTextSecondary);
+  it('text keeps clear of the glow where its alpha is over the limit', () => {
+    expect(GLOW_CLEAR).toBe(178);
+    expect(glowClear(CANVAS.width - 178, 0)).toBe(true);
+    expect(glowClear(CANVAS.width - 177, 0)).toBe(false);
+    expect(glowClear(CANVAS.width, 178)).toBe(true);
+    expect(glowClear(CANVAS.width - 120, 120)).toBe(false);
+    expect(glowClear(CANVAS.margin, 62)).toBe(true);
   });
 });

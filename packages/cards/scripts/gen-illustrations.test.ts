@@ -35,7 +35,7 @@ const SOURCE_COUNT = ART_GROUPS.reduce((count, group) => count + svgFiles(group)
 
 /** The County Treasurer of the reference, in the four sentinels. */
 const TREASURER = [
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-crop="80" data-spot="8 24">',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-spot="8 24">',
   '  <rect x="10" y="12" width="76" height="70" fill="#111111"/>',
   '  <path d="M18 82h12v6H18zM66 82h12v6H66z" fill="#111111"/>',
   '  <rect x="16" y="18" width="64" height="58" fill="#FFFFFF"/>',
@@ -293,9 +293,7 @@ describe('generateIllustrations', () => {
       "export const PIN_GLYPHS = {\n  'county-treasurer': PinsCountyTreasurer,\n} as const satisfies Readonly<Record<OfficeArtId, ComponentType<GlyphProps>>>;",
     );
     expect(index).toContain('export const OFFICE_ART_META = {');
-    expect(index).toContain(
-      "'county-treasurer': { crop: 80, spot: [8, 24], placeholderOf: null },",
-    );
+    expect(index).toContain("'county-treasurer': { spot: [8, 24], placeholderOf: null },");
     expect(index).toContain("import type { ComponentType } from 'react';");
     expect(index).not.toContain('ISSUE_ICONS');
     expect(index).not.toContain('IssueId');
@@ -325,7 +323,7 @@ describe('generateIllustrations', () => {
     expect(result.violations).toEqual([]);
     const index = await readFile(join(root, 'src', 'generated', 'index.ts'), 'utf8');
     expect(index).toContain(
-      "'state-treasurer': { crop: 80, spot: [8, 24], placeholderOf: 'county-treasurer' },",
+      "'state-treasurer': { spot: [8, 24], placeholderOf: 'county-treasurer' },",
     );
     expect(index).toContain(
       "export const OFFICE_ART_IDS = ['county-treasurer', 'state-treasurer'] as const;",

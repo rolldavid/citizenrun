@@ -13,24 +13,26 @@ export const CANVAS = {
   preview: { width: 1200, height: 630, canvasWidth: 504 }, // D-274; 504 = 630 x 1080 / 1350
   minType: 40,
   thumbnailMinType: 72, // smallest type on a feed canvas and on a thumbnail
-  // Each is false only when a phone draws tracked text, or a tilted group, unlike the server.
+  // False only when a phone draws tracked text unlike the server.
   trackingEnabled: false, // D-837: Android shifts tracked text by half its spacing
-  stickerTiltEnabled: true,
   photoSlotEnabled: false, // the photo variant: off until the ten-portrait test passes
-  track: { number: -0.03, title: -0.015, statement: -0.02, headline: -0.02, caps: 0.04 }, // em
-  stroke: {
-    mainRule: 4,
-    divider: 3,
-    keyline: 3,
-    ringUnlit: 3,
-    pager: 4,
-    thumbRule: 5,
-    previewRule: 2,
-  },
+  track: { number: -0.03, title: -0.02, statement: -0.025, headline: -0.02, caps: 0.04 }, // em
+  stroke: { keyline: 3, pager: 4, thumbRule: 5, previewRule: 2 },
+  // The rx of each rounded rectangle; a pill of another height takes half its height.
+  radius: { tile: 18, thumbTile: 36, pill: 32, plate: 28, stat: 40, panel: 56, thumbPanel: 96 },
+  ring: { stroke: 34 }, // the Deadline ring's track and arc
+  // The angle of each gradient a canvas declares, in degrees, as CSS counts them.
+  gradient: { wash: 120, ring: 135, featured: 120 },
+  // The coral glow of a poster: its radius in units, its alpha at the centre, the share of the
+  // radius where it reaches 0, and the alpha text keeps out of.
+  glow: { radius: 320, peak: 0.9, fadeAt: 1, textLimit: 0.4 },
   type: {
-    bigNumber: { min: 168, max: 330 }, // fitted, not stepped
-    bigAbout: 72, // the estimate word before the big number
-    bigUnknown: [112, 96, 84], // the unknown phrase in the big slot, one line (PC7A-12)
+    hero: { min: 110, max: 184 }, // the figure in its tile: fitted, not stepped
+    heroThumb: { min: 164, max: 264 },
+    heroAbout: 64, // the estimate word before the figure
+    heroUnknown: [112, 96, 84], // the unknown phrase in the figure's place, one line (PC7A-12)
+    titleNumber: { min: 150, max: 280 }, // a title page's figure
+    ringNumber: [170, 136, 104], // the day count in the ring
     // [size, max lines]; line step size + 4
     title: [
       [92, 2],
@@ -70,8 +72,8 @@ export const CANVAS = {
       [84, 3],
       [72, 4],
     ],
-    fact: [100, 84, 72], // the two lower steps are PC7A-10
-    unknown: [56, 48],
+    fact: [100, 88, 76, 64],
+    unknown: [56, 48, 44, 40],
     caption: 44,
     text: 42,
     holderSecond: 40,
@@ -122,8 +124,8 @@ export const CANVAS = {
     },
   },
   art: {
-    box: 540,
-    cropDefault: 88,
+    box: 400, // a drawing is whole, inside the margin
+    bigTile: 400, // a title page's issue tile
     filing: 340,
     story: 400,
     thumb: 320,
@@ -131,12 +133,37 @@ export const CANVAS = {
     thumbIcon: 520,
     chairPreview: 400,
   },
-  tile: { size: 56, icon: 38 },
+  tile: { size: 64, poster: 56 }, // the kicker's issue tile, on paper and in a poster's pill
+  // The most code points each catalog string of a canvas may have.
+  budget: {
+    kicker: 30,
+    kickerPoster: 26,
+    factLabel: 17,
+    factLabelFlag: 16,
+    dateLine: 20,
+    source: 39,
+    sticker: 18,
+    aboutWord: 6,
+    unknown: 18,
+    caption: 40,
+    districtLabelLine: 22,
+    link: 22,
+  },
   district: { posterMax: 450, posterMin: 300, posterOverhang: 0.14, location: 250, thumb: 420 },
 } as const;
 
-/** The photo slot of a canvas, in units; also the pixel size the server embeds. */
-export const PHOTO_BOX = { x: 614, y: 86, width: 400, height: 500 } as const;
+/** The photo slot of a canvas, in units: a 4:5 rectangle inside the margin. */
+export const PHOTO_BOX = { x: 630, y: 86, width: 384, height: 480 } as const;
+
+/** Nothing on a poster is set within this many units of its top right corner: there the glow is stronger than its text limit. */
+export const GLOW_CLEAR = Math.ceil(
+  CANVAS.glow.radius * (1 - CANVAS.glow.textLimit / CANVAS.glow.peak),
+);
+
+/** True when the point (x, y) of a poster keeps clear of the glow in its top right corner. */
+export function glowClear(x: number, y: number): boolean {
+  return Math.hypot(CANVAS.width - x, y) >= GLOW_CLEAR;
+}
 
 /** A number rounded to one decimal place, so the app and the server write the same markup. */
 export function round1(n: number): number {

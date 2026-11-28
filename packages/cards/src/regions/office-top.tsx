@@ -1,73 +1,96 @@
 import type { JSX } from 'react';
-import { Image, Rect } from '@citizenrun/cards/primitives';
+import { Image, Path, Rect } from '@citizenrun/cards/primitives';
 import { OfficeArt } from '../art/office-art.tsx';
-import { CANVAS, PHOTO_BOX } from '../canvas.ts';
+import { CANVAS, PHOTO_BOX, round1 } from '../canvas.ts';
 import { artRoles } from '../colors.ts';
 import type { CanvasColors } from '../colors.ts';
-import { OFFICE_ART_META } from '../generated/index.ts';
 import { baselineFromCapTop, clipText, fitWrapped, layoutText } from '../layout-text.ts';
 import type { OfficeTopModel } from '../model/region-models.ts';
 import { CanvasText } from './canvas-text.tsx';
-import { KickerRegion } from './kicker.tsx';
+import { capitals, capitalsWidth, KickerRegion } from './kicker.tsx';
 
-// CARD-region-office-top: the top zone of an office canvas (kicker, title, place, election line,
-// holder block, and the drawing or the photo), and the whole of the office page hero. The holder
-// block gives way to the big number below it, never the other way round.
+// CARD-region-office-top: the top zone of an office canvas: the kicker, the title in its column,
+// the place, the election line, the holder block, and the drawing or the photo. The drawing is
+// always whole, inside the margin. The holder block gives way to the figure tile below it, never
+// the other way round; a sticker stands in the holder slot in place of the name.
 
 /** The text column beside the art, from the margin. */
 const COLUMN = 484;
 /** Where the holder lines stop: a little wider than the column. */
 const HOLDER_COLUMN = 508;
-const TITLE_CAP_TOP = 150;
+const TITLE_CAP_TOP = 154;
 /** Added to the title's size for its line step. */
 const TITLE_LEADING = 4;
 /** The title lines at which the holder block is left off. */
 const TITLE_LINES_NO_HOLDER = 4;
-const PLACE_UNDER_TITLE = 66;
+const PLACE_UNDER_TITLE = 64;
 const PLACE_STEP = 48;
 const PLACE_LINES = 2;
 const ELECTION_UNDER_PLACE = 50;
-const HOLDER = { top: 480, underElection: 34, line1: 36, line2: 84, clearance: 40 } as const;
-const ART_TOP = 66;
-/** The grid the office drawings are made on. */
-const ART_GRID = 96;
-const FALLBACK_ART = 'city-council';
+const HOLDER = { top: 476, underElection: 34, line1: 36, line2: 84, clearance: 40 } as const;
+/**
+ * The sticker in the holder slot: its top under the holder top, its height, the room its label has
+ * at each side, its label's baseline under its top, the line it must clear the figure tile at, and
+ * where the second holder line moves to.
+ */
+const STICKER = {
+  top: 2,
+  height: 64,
+  padding: 22,
+  baseline: 46,
+  clearLine: 55,
+  bottom: 66,
+  line2: 116,
+} as const;
+const ART_TOP = 86;
 
 type Line = { text: string; baseline: number };
+type Box = { x: number; y: number; width: number; height: number };
 
 export type OfficeTopLayout = {
   title: { size: number; lines: string[]; baselines: number[]; cut: boolean };
   place: { lines: string[]; baselines: number[] };
   election: Line;
-  /** The holder lines that are drawn; a line the number leaves no room for is null. */
+  /** The holder lines that are drawn; a line the figure tile leaves no room for is null. */
   holder: { line1: Line | null; line2: Line | null };
+  /** The coral pill in the holder slot, with its label in capitals; null when none is drawn. */
+  sticker: { text: string; box: Box; textX: number; baseline: number } | null;
   /** The drawing's box; null when the photo is drawn. */
   art: { id: string; x: number; y: number; size: number } | null;
-  /** The photo and its keyline; null when the drawing is drawn. */
-  photo: {
-    href: string;
-    box: { x: number; y: number; width: number; height: number };
-    keyline: { x: number; y: number; width: number; height: number };
-  } | null;
-  /** The last baseline drawn in the text column. */
+  /** The photo, the four pieces that round its corners, and its keyline; null when the drawing is drawn. */
+  photo: { href: string; box: Box; corners: string; keyline: Box & { rx: number } } | null;
+  /** The last baseline, or the sticker's foot, drawn in the text column. */
   bottom: number;
 };
 
-/** The crop line of a drawing on its grid; the fallback drawing's for an id the set lacks. */
-function cropOf(illustrationId: string): number {
-  const meta: Readonly<Record<string, { crop: number } | undefined>> = OFFICE_ART_META;
+/** The four corner pieces of a box: what lies outside a corner of radius `r`, as one path. */
+export function cornerPieces(box: Box, r: number): string {
+  const piece = (x: number, y: number, alongX: number, alongY: number): string =>
+    `M${String(x)} ${String(y)}h${String(alongX * r)}a${String(r)} ${String(r)} 0 0 ${alongX * alongY > 0 ? '0' : '1'} ${String(-alongX * r)} ${String(alongY * r)}z`;
+  const right = box.x + box.width;
+  const foot = box.y + box.height;
   return (
-    (Object.hasOwn(meta, illustrationId) ? meta[illustrationId] : undefined)?.crop ??
-    OFFICE_ART_META[FALLBACK_ART].crop
+    piece(box.x, box.y, 1, 1) +
+    piece(right, box.y, -1, 1) +
+    piece(right, foot, -1, -1) +
+    piece(box.x, foot, 1, -1)
   );
 }
 
+/** The width of a sticker's pill round its label. */
+export function stickerWidth(sticker: string): number {
+  return capitalsWidth(capitals(sticker)) + 2 * STICKER.padding;
+}
+
+/** The widest a sticker's pill may be: the holder column. */
+export const STICKER_MAX_WIDTH = HOLDER_COLUMN;
+
 /**
- * Every line of the top zone, top to bottom. `capTop` is the top of the big number below, or
- * infinity when nothing is below: a holder line is drawn only when it clears it.
+ * Every line of the top zone, top to bottom. `capTop` is the top of the figure tile below, or
+ * infinity when nothing is below: a holder line or a sticker is drawn only when it clears it.
  */
 export function layoutOfficeTop(model: OfficeTopModel, capTop: number): OfficeTopLayout {
-  const fitted = fitWrapped(model.title, 'medium', CANVAS.type.title, COLUMN);
+  const fitted = fitWrapped(model.title, 'title', CANVAS.type.title, COLUMN);
   const titleStep = fitted.size + TITLE_LEADING;
   const firstTitle = baselineFromCapTop(TITLE_CAP_TOP, fitted.size);
   const titleBaselines = fitted.lines.map((_line, index) => firstTitle + index * titleStep);
@@ -92,10 +115,40 @@ export function layoutOfficeTop(model: OfficeTopModel, capTop: number): OfficeTo
   let bottom = election.baseline;
   let line1: Line | null = null;
   let line2: Line | null = null;
+  let sticker: OfficeTopLayout['sticker'] = null;
   if (model.holder !== null && fitted.lines.length < TITLE_LINES_NO_HOLDER) {
     const top = Math.max(HOLDER.top, election.baseline + HOLDER.underElection);
     const clear = (baseline: number): boolean => baseline + HOLDER.clearance <= capTop;
-    if (model.holder.line1 !== null && clear(top + HOLDER.line1)) {
+    const second = (baseline: number): Line | null =>
+      model.holder?.line2 == null || !clear(baseline)
+        ? null
+        : {
+            text: clipText(
+              model.holder.line2,
+              { face: 'regular', size: CANVAS.type.holderSecond },
+              HOLDER_COLUMN,
+            ),
+            baseline,
+          };
+    // One coral block a canvas: a photo card has no sticker, and a caller leaves it out beside a flag.
+    if (model.sticker !== null && model.photoHref === null) {
+      if (clear(top + STICKER.clearLine)) {
+        sticker = {
+          text: capitals(model.sticker),
+          box: {
+            x: CANVAS.margin,
+            y: top + STICKER.top,
+            width: stickerWidth(model.sticker),
+            height: STICKER.height,
+          },
+          textX: CANVAS.margin + STICKER.padding,
+          baseline: top + STICKER.top + STICKER.baseline,
+        };
+        bottom = top + STICKER.bottom;
+        line2 = second(top + STICKER.line2);
+        bottom = line2?.baseline ?? bottom;
+      }
+    } else if (model.holder.line1 !== null && clear(top + HOLDER.line1)) {
       line1 = {
         text: clipText(
           model.holder.line1,
@@ -105,17 +158,8 @@ export function layoutOfficeTop(model: OfficeTopModel, capTop: number): OfficeTo
         baseline: top + HOLDER.line1,
       };
       bottom = line1.baseline;
-      if (model.holder.line2 !== null && clear(top + HOLDER.line2)) {
-        line2 = {
-          text: clipText(
-            model.holder.line2,
-            { face: 'regular', size: CANVAS.type.holderSecond },
-            HOLDER_COLUMN,
-          ),
-          baseline: top + HOLDER.line2,
-        };
-        bottom = line2.baseline;
-      }
+      line2 = second(top + HOLDER.line2);
+      bottom = line2?.baseline ?? bottom;
     }
   }
 
@@ -130,12 +174,13 @@ export function layoutOfficeTop(model: OfficeTopModel, capTop: number): OfficeTo
     place: { lines: place.lines, baselines: placeBaselines },
     election,
     holder: { line1, line2 },
+    sticker,
     art:
       model.photoHref === null
         ? {
             id: model.illustrationId,
-            // The drawing's crop line sits on the canvas's right edge.
-            x: CANVAS.width - (CANVAS.art.box / ART_GRID) * cropOf(model.illustrationId),
+            // The box ends at the right margin: nothing is cut by the canvas's edge.
+            x: CANVAS.width - CANVAS.margin - CANVAS.art.box,
             y: ART_TOP,
             size: CANVAS.art.box,
           }
@@ -146,24 +191,32 @@ export function layoutOfficeTop(model: OfficeTopModel, capTop: number): OfficeTo
         : {
             href: model.photoHref,
             box: PHOTO_BOX,
+            corners: cornerPieces(PHOTO_BOX, CANVAS.radius.stat),
             keyline: {
               x: PHOTO_BOX.x + half,
               y: PHOTO_BOX.y + half,
               width: PHOTO_BOX.width - CANVAS.stroke.keyline,
               height: PHOTO_BOX.height - CANVAS.stroke.keyline,
+              rx: CANVAS.radius.stat - half,
             },
           },
     bottom,
   };
 }
 
-export type OfficeTopRegionProps = { model: OfficeTopModel; capTop: number; colors: CanvasColors };
+export type OfficeTopRegionProps = {
+  model: OfficeTopModel;
+  capTop: number;
+  colors: CanvasColors;
+  /** The id of the gradient of the drawing's body: one no other gradient of the canvas has. */
+  gradientId: string;
+};
 
-/** The top zone on paper: the art or the photo first, then the text column over nothing. */
+/** The top zone on paper: the art or the photo first, then the text column beside it. */
 export function OfficeTopRegion(props: OfficeTopRegionProps): JSX.Element {
-  const { model, capTop, colors } = props;
+  const { model, capTop, colors, gradientId } = props;
   const layout = layoutOfficeTop(model, capTop);
-  const { art, photo, title, place, election, holder } = layout;
+  const { art, photo, title, place, election, holder, sticker } = layout;
   return (
     <>
       {art === null ? null : (
@@ -172,10 +225,8 @@ export function OfficeTopRegion(props: OfficeTopRegionProps): JSX.Element {
           x={art.x}
           y={art.y}
           size={art.size}
-          roles={{
-            ...artRoles(colors, model.kicker.issueId, 'paper'),
-            neutral: colors.textSecondary,
-          }}
+          roles={artRoles(colors)}
+          gradientId={gradientId}
         />
       )}
       {photo === null ? null : (
@@ -188,12 +239,14 @@ export function OfficeTopRegion(props: OfficeTopRegionProps): JSX.Element {
             href={photo.href}
             preserveAspectRatio="xMidYMid slice"
           />
+          <Path d={photo.corners} fill={colors.surface} />
           <Rect
             x={photo.keyline.x}
             y={photo.keyline.y}
             width={photo.keyline.width}
             height={photo.keyline.height}
             fill="none"
+            rx={photo.keyline.rx}
             stroke={colors.ruleSoft}
             strokeWidth={CANVAS.stroke.keyline}
           />
@@ -205,7 +258,7 @@ export function OfficeTopRegion(props: OfficeTopRegionProps): JSX.Element {
           key={`title-${String(index)}`}
           x={CANVAS.margin}
           y={title.baselines[index] ?? 0}
-          face="medium"
+          face="title"
           size={title.size}
           tracking={CANVAS.track.title}
           fill={colors.text}
@@ -235,6 +288,28 @@ export function OfficeTopRegion(props: OfficeTopRegionProps): JSX.Element {
         >
           {election.text}
         </CanvasText>
+      )}
+      {sticker === null ? null : (
+        <>
+          <Rect
+            x={sticker.box.x}
+            y={sticker.box.y}
+            width={round1(sticker.box.width)}
+            height={sticker.box.height}
+            fill={colors.highlight}
+            rx={CANVAS.radius.pill}
+          />
+          <CanvasText
+            x={sticker.textX}
+            y={sticker.baseline}
+            face="label"
+            size={CANVAS.type.small}
+            tracking={CANVAS.track.caps}
+            fill={colors.onHighlight}
+          >
+            {sticker.text}
+          </CanvasText>
+        </>
       )}
       {holder.line1 === null ? null : (
         <CanvasText

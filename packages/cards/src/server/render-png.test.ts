@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { color, issue } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { createElement } from 'react';
+import { createElement, Fragment } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import sharp from 'sharp';
@@ -35,8 +35,10 @@ import {
   FONT_DIR,
   goldenBytes,
   goldenText,
+  gradientIds,
   pixelDiffRatio,
   plainCanvasProblems,
+  ruleProblems,
   scanTags,
 } from './testing/golden.ts';
 
@@ -462,10 +464,48 @@ describe('hello card', () => {
     }
   });
 
-  it('hello card tracks and tilts', () => {
+  it('hello card is level and untracked', () => {
     const markup = renderToStaticMarkup(helloElement());
     expect(markup).not.toContain('letter-spacing');
-    expect(countOf(markup, 'transform="rotate(-3 236 726)"')).toBe(1);
+    expect(markup).not.toContain('rotate(');
+  });
+
+  it('hello card holds three linear gradients and one radial, each under an id of its own', () => {
+    const markup = renderToStaticMarkup(helloElement());
+    const { linear, radial } = gradientIds(markup);
+    expect(linear).toHaveLength(3);
+    expect(radial).toHaveLength(1);
+    expect(new Set([...linear, ...radial]).size).toBe(4);
+    for (const id of [...linear, ...radial]) {
+      expect(countOf(markup, `url(#${id})`), id).toBeGreaterThanOrEqual(1);
+    }
+    // The glow fades from its peak to nothing in the one color.
+    const stops = scanTags(markup).filter((tag) => tag.attributes.has('stop-opacity'));
+    expect(stops.map((tag) => Object.fromEntries(tag.attributes))).toEqual([
+      { offset: '0', 'stop-color': LIGHT.highlight, 'stop-opacity': '0.9' },
+      { offset: '1', 'stop-color': LIGHT.highlight, 'stop-opacity': '0' },
+    ]);
+  });
+
+  it("hello card's ring arc is a path with round ends, never a dash pattern", () => {
+    const markup = renderToStaticMarkup(helloElement());
+    expect(markup).not.toContain('stroke-dasharray');
+    expect(markup).not.toContain('stroke-dashoffset');
+    const arcs = scanTags(markup).filter((tag) => tag.attributes.has('stroke-linecap'));
+    expect(arcs).toHaveLength(1);
+    const [arc] = arcs;
+    expect(arc?.name).toBe('path');
+    expect(arc?.attributes.get('stroke-linecap')).toBe('round');
+    expect(arc?.attributes.get('fill')).toBe('none');
+    expect(arc?.attributes.get('stroke')).toMatch(/^url\(#cv[A-Za-z0-9]+r\)$/);
+    expect(arc?.attributes.get('stroke-width')).toBe('34');
+    // Twelve days of thirty, from twelve o'clock, clockwise: under half the circle.
+    expect(arc?.attributes.get('d')).toMatch(/^M176 1081A93 93 0 0 1 [\d.]+ [\d.]+$/);
+    // The track under it is a whole circle in the track color.
+    const track = scanTags(markup).find(
+      (tag) => tag.name === 'circle' && tag.attributes.get('stroke') === LIGHT.track,
+    );
+    expect(track?.attributes.get('stroke-width')).toBe('34');
   });
 });
 
@@ -475,7 +515,7 @@ describe('plain canvas markup', () => {
     /** The fixture's markup, drawn once the glyph check is on and the catalog is loaded. */
     markup: () => string;
     colors: CanvasColors;
-    /** The spike card: the four spike elements, `clip-path` and its gradient fill are admitted. */
+    /** The spike card: it alone is admitted a clip path. */
     spike: boolean;
   };
 
@@ -546,7 +586,10 @@ describe('plain canvas markup', () => {
   ];
 
   /** The problems of one rule of the plain-canvas scan. */
-  function problemsOf(fixture: CardFixture, rule: 'element' | 'attribute' | 'paint'): string[] {
+  function problemsOf(
+    fixture: CardFixture,
+    rule: 'element' | 'attribute' | 'gradient' | 'paint',
+  ): string[] {
     return plainCanvasProblems(fixture.markup(), fixture.colors, fixture.spike).filter((problem) =>
       problem.startsWith(`${rule}: `),
     );
@@ -578,6 +621,14 @@ describe('plain canvas markup', () => {
       expect(problemsOf(fixture, 'paint')).toEqual([]);
     });
 
+    it(`the ${fixture.name} fixture declares each gradient in user space under its own id`, () => {
+      expect(problemsOf(fixture, 'gradient')).toEqual([]);
+    });
+
+    it(`the ${fixture.name} fixture draws no line and no rule`, () => {
+      expect(ruleProblems(fixture.markup())).toEqual([]);
+    });
+
     it(`the ${fixture.name} fixture writes every line of text without pair kerning`, () => {
       const lines = scanTags(fixture.markup()).filter((tag) => tag.name === 'text');
       expect(lines.length).toBeGreaterThan(0);
@@ -585,11 +636,59 @@ describe('plain canvas markup', () => {
     });
   }
 
+  it('a canvas with a wash tile and a drawing declares two linear gradients with different ids', () => {
+    for (const name of Object.keys(RUN_AGAINST_FIXTURES) as (keyof typeof RUN_AGAINST_FIXTURES)[]) {
+      const { linear, radial } = gradientIds(runAgainstMarkup(name));
+      expect(linear, name).toHaveLength(2);
+      expect(new Set(linear).size, name).toBe(2);
+      expect(radial, name).toEqual([]);
+    }
+    // The hero has the drawing and no wash tile.
+    expect(gradientIds(heroMarkup('twoLineTitle')).linear).toHaveLength(1);
+  });
+
+  it('the gradient ids of two canvases on one page differ', () => {
+    const t = english();
+    const pageOf = (name: keyof typeof RUN_AGAINST_FIXTURES) => {
+      const data = RUN_AGAINST_FIXTURES[name];
+      return {
+        key: name,
+        officeId: data.office.id,
+        template: 'run_against' as const,
+        model: buildRunAgainstModel(data, t, FIXTURE_CTX, NO_PHOTO_OPTIONS),
+        alt: altText(data, t, FIXTURE_CTX),
+      };
+    };
+    const page = renderToStaticMarkup(
+      createElement(
+        Fragment,
+        null,
+        createElement(CardCanvas, { page: pageOf('known'), colors: LIGHT, width: 540 }),
+        createElement(CardCanvas, { page: pageOf('known'), colors: LIGHT, width: 540 }),
+        createElement(HelloCard, { colors: LIGHT, photoHref: photoDataUri() }),
+      ),
+    );
+    const { linear, radial } = gradientIds(page);
+    expect(linear).toHaveLength(7);
+    expect(radial).toHaveLength(1);
+    expect(new Set([...linear, ...radial]).size).toBe(8);
+    // Every reference names a gradient the page declares.
+    const declared = new Set([...linear, ...radial]);
+    const referenced = [...page.matchAll(/url\(#([^)]+)\)/g)].map((match) => match[1] ?? '');
+    const clip = scanTags(page)
+      .filter((tag) => tag.name === 'clipPath')
+      .map((tag) => tag.attributes.get('id') ?? '');
+    expect(clip).toHaveLength(1);
+    for (const id of referenced) {
+      expect(declared.has(id) || clip.includes(id), id).toBe(true);
+    }
+  });
+
   it('the scan names each break of the rules', () => {
     const markup =
-      '<svg viewBox="0 0 10 10"><defs></defs><rect style="x" clip-path="url(#a)" fill="#123456"></rect></svg>';
+      '<svg viewBox="0 0 10 10"><mask></mask><rect style="x" clip-path="url(#a)" fill="#123456"></rect></svg>';
     expect(plainCanvasProblems(markup, LIGHT, false)).toEqual([
-      'element: <defs>',
+      'element: <mask>',
       'attribute: <rect> style',
       'attribute: <rect> clip-path',
       'paint: <rect> fill=#123456',
@@ -598,6 +697,52 @@ describe('plain canvas markup', () => {
       'element: the markup has no element',
       'paint: the markup paints nothing',
     ]);
+  });
+
+  it('the scan names a gradient that is not a canvas gradient', () => {
+    const stops = `<stop offset="0" stop-color="${LIGHT.artStart}"></stop>`;
+    const canvas = (defs: string, fill: string): string =>
+      `<svg viewBox="0 0 10 10"><defs>${defs}</defs><rect fill="${fill}"></rect></svg>`;
+    const good = `<linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient>`;
+    expect(plainCanvasProblems(canvas(good, 'url(#a)'), LIGHT, false)).toEqual([]);
+    // A reference to a gradient the canvas does not declare.
+    expect(plainCanvasProblems(canvas(good, 'url(#b)'), LIGHT, false)).toEqual([
+      'paint: <rect> fill=url(#b)',
+    ]);
+    // Two gradients under one id, and a gradient in the units of its box.
+    expect(plainCanvasProblems(canvas(good + good, 'url(#a)'), LIGHT, false)).toEqual([
+      'gradient: <linearGradient> id "a" is missing or declared twice',
+    ]);
+    const boxed = good.replace(' gradientUnits="userSpaceOnUse"', '');
+    expect(plainCanvasProblems(canvas(boxed, 'url(#a)'), LIGHT, false)).toEqual([
+      'gradient: <linearGradient> a is not in user space',
+    ]);
+    // An alpha outside a glow, a second glow, a dash pattern and a line end that is not round.
+    const faded = good.replace('<stop ', '<stop stop-opacity="0.5" ');
+    expect(plainCanvasProblems(canvas(faded, 'url(#a)'), LIGHT, false)).toEqual([
+      'attribute: <stop> stop-opacity outside a glow',
+    ]);
+    const glow = (id: string): string =>
+      `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"><stop offset="0" stop-color="${LIGHT.highlight}" stop-opacity="0.9"></stop></radialGradient>`;
+    expect(plainCanvasProblems(canvas(glow('a'), 'url(#a)'), LIGHT, false)).toEqual([]);
+    expect(plainCanvasProblems(canvas(glow('a') + glow('b'), 'url(#a)'), LIGHT, false)).toEqual([
+      'gradient: 2 radial gradients; a canvas has one at most',
+    ]);
+    expect(
+      plainCanvasProblems(
+        `<svg viewBox="0 0 10 10"><path d="M0 0h1" fill="none" stroke="${LIGHT.text}" stroke-dasharray="1 2" stroke-linecap="butt"></path></svg>`,
+        LIGHT,
+        false,
+      ),
+    ).toEqual(['attribute: <path> stroke-dasharray', 'attribute: <path> stroke-linecap=butt']);
+  });
+
+  it('the rule scan names a line, and a rectangle thin enough to be a rule', () => {
+    expect(
+      ruleProblems(
+        '<svg><line x1="0" y1="0" x2="1" y2="1"></line><rect x="66" y="946" width="948" height="4" fill="#111433"></rect><rect x="66" y="936" width="462" height="240" fill="#E6EBFF"></rect><rect x="1" y="1" width="3" height="300" fill="none"></rect></svg>',
+      ),
+    ).toEqual(['<line>', '<rect> 948 by 4']);
   });
 });
 

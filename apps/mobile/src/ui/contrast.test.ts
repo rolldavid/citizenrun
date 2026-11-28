@@ -10,18 +10,7 @@ import {
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
-import {
-  color,
-  fixed,
-  glow,
-  gradient,
-  INK,
-  issue,
-  ISSUE_IDS,
-  mapRamp,
-  opacity,
-  WHITE,
-} from './tokens';
+import { color, fixed, glow, gradient, issue, ISSUE_IDS, mapRamp, opacity, WHITE } from './tokens';
 import type { ColorToken, IssueId, ThemeName } from './tokens';
 
 const THEMES: readonly ThemeName[] = ['light', 'dark'];
@@ -539,12 +528,11 @@ describe('the issue colors', () => {
     }
   });
 
-  it('there are 19 issues and each has a tone and a glyph color', () => {
+  it('there are 19 issues and each has a tone', () => {
     expect(ISSUE_IDS).toHaveLength(19);
     expect(new Set(ISSUE_IDS).size).toBe(19);
     for (const id of ISSUE_IDS) {
       expect(['bright', 'mid', 'deep'], id).toContain(issue[id].tone);
-      expect(issue[id].on, id).toBe(issue[id].tone === 'bright' ? INK : WHITE);
     }
   });
 });

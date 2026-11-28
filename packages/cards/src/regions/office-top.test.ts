@@ -1,19 +1,30 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { G, Image, Rect } from '@citizenrun/cards/primitives';
+import { G, Image, Path, Rect } from '@citizenrun/cards/primitives';
 import {
   FIXTURE_CTX,
   NO_PHOTO_OPTIONS,
   OFFICE_HERO_FIXTURES,
   RUN_AGAINST_FIXTURES,
 } from '../__fixtures__/office.fixtures.ts';
-import { PHOTO_BOX, round1 } from '../canvas.ts';
+import { CANVAS, PHOTO_BOX } from '../canvas.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
 import { buildOfficeHeroModel } from '../model/office-hero.ts';
 import { officeHeroHeight } from '../templates/office-hero.tsx';
+import { runAgainstTop } from '../templates/run-against.tsx';
 import { layoutBigNumber } from './big-number.tsx';
-import { layoutOfficeTop, OfficeTopRegion } from './office-top.tsx';
-import { COLORS, MEDIUM, modelOf, REGULAR, t } from './testing/support.ts';
-import { draw, lineWith, linesOf } from './testing/tree.ts';
+import { layoutOfficeTop, OfficeTopRegion, stickerWidth } from './office-top.tsx';
+import {
+  COLORS,
+  dataOf,
+  deadlineOn,
+  LABEL,
+  MEDIUM,
+  modelOf,
+  officeWith,
+  REGULAR,
+  t,
+} from './testing/support.ts';
+import { draw, elementsOf, lineWith, linesOf } from './testing/tree.ts';
 
 beforeAll(() => {
   setStrictGlyphs(true);
@@ -24,28 +35,45 @@ const knownCapTop = layoutBigNumber(known.big).capTop;
 
 describe('the office top', () => {
   it('the known top', () => {
-    expect(round1(knownCapTop)).toBe(669.9);
+    expect(knownCapTop).toBe(620);
     const layout = layoutOfficeTop(known.top, knownCapTop);
     expect(layout.title).toEqual({
       size: 92,
       lines: ['County', 'Treasurer'],
-      baselines: [218.5, 314.5],
+      baselines: [222.5, 318.5],
       cut: false,
     });
-    expect(layout.place).toEqual({ lines: ['Fixture Wren County, ZZ'], baselines: [380.5] });
-    expect(layout.election).toEqual({ text: 'Election Apr 6, 2027', baseline: 430.5 });
+    expect(layout.place).toEqual({ lines: ['Fixture Wren County, ZZ'], baselines: [382.5] });
+    expect(layout.election).toEqual({ text: 'Election Apr 6, 2027', baseline: 432.5 });
     expect(layout.holder).toEqual({
-      line1: { text: 'Carol Wynn', baseline: 516 },
-      line2: { text: 'holder since 2019', baseline: 564 },
+      line1: { text: 'Carol Wynn', baseline: 512 },
+      line2: { text: 'holder since 2019', baseline: 560 },
     });
-    expect(layout.art).toEqual({ id: 'county-treasurer', x: 630, y: 66, size: 540 });
+    expect(layout.sticker).toBeNull();
+    // The whole drawing, 400 units square, ending at the right margin.
+    expect(layout.art).toEqual({ id: 'county-treasurer', x: 614, y: 86, size: 400 });
+    expect((layout.art?.x ?? 0) + (layout.art?.size ?? 0)).toBe(CANVAS.width - CANVAS.margin);
     expect(layout.photo).toBeNull();
-    expect(layout.bottom).toBe(564);
+    expect(layout.bottom).toBe(560);
 
-    const drawn = draw(OfficeTopRegion({ model: known.top, capTop: knownCapTop, colors: COLORS }));
+    const drawn = draw(
+      OfficeTopRegion({
+        model: known.top,
+        capTop: knownCapTop,
+        colors: COLORS,
+        gradientId: 'body',
+      }),
+    );
     // The art is first, so the text column is drawn over nothing.
     expect(drawn[0]?.type).toBe(G);
-    expect(drawn[0]?.props.transform).toBe('translate(630 66) scale(5.625)');
+    expect(drawn[0]?.props.transform).toBe('translate(614 86) scale(4.167)');
+    // Its body is the art gradient, declared inside it under the id the canvas gave.
+    expect(elementsOf(drawn, 'linearGradient').map((gradient) => gradient.props.id)).toEqual([
+      'body',
+    ]);
+    const fills = elementsOf(drawn[0]?.children ?? [], Path).map((path) => path.props.fill);
+    expect(fills).toContain('url(#body)');
+    expect(fills).toContain('c-art-tint');
     expect(linesOf(drawn).map((line) => line.text)).toEqual([
       'PROPERTY TAXES',
       'County',
@@ -57,36 +85,36 @@ describe('the office top', () => {
     ]);
     expect(lineWith(drawn, 'County').props).toEqual({
       x: 66,
-      y: 218.5,
-      ...MEDIUM,
+      y: 222.5,
+      ...LABEL,
       fontSize: 92,
       fill: 'c-text',
     });
-    expect(lineWith(drawn, 'Treasurer').props).toMatchObject({ x: 66, y: 314.5, fontSize: 92 });
+    expect(lineWith(drawn, 'Treasurer').props).toMatchObject({ x: 66, y: 318.5, fontSize: 92 });
     expect(lineWith(drawn, 'Fixture Wren County, ZZ').props).toEqual({
       x: 66,
-      y: 380.5,
+      y: 382.5,
       ...MEDIUM,
       fontSize: 42,
       fill: 'c-text',
     });
     expect(lineWith(drawn, 'Election Apr 6, 2027').props).toEqual({
       x: 66,
-      y: 430.5,
+      y: 432.5,
       ...REGULAR,
       fontSize: 42,
       fill: 'c-text-secondary',
     });
     expect(lineWith(drawn, 'Carol Wynn').props).toEqual({
       x: 66,
-      y: 516,
+      y: 512,
       ...MEDIUM,
       fontSize: 44,
       fill: 'c-text',
     });
     expect(lineWith(drawn, 'holder since 2019').props).toEqual({
       x: 66,
-      y: 564,
+      y: 560,
       ...REGULAR,
       fontSize: 40,
       fill: 'c-text-secondary',
@@ -94,16 +122,18 @@ describe('the office top', () => {
   });
 
   it('the holder gives way', () => {
-    // Line 2 at 564 needs 40 units over the number: it is left off, line 1 stays.
+    // Line 2 at 560 needs 40 units over the figure tile: it is left off, line 1 stays.
     const tight = layoutOfficeTop(known.top, 590);
-    expect(tight.holder).toEqual({ line1: { text: 'Carol Wynn', baseline: 516 }, line2: null });
-    expect(tight.bottom).toBe(516);
+    expect(tight.holder).toEqual({ line1: { text: 'Carol Wynn', baseline: 512 }, line2: null });
+    expect(tight.bottom).toBe(512);
 
     const tighter = layoutOfficeTop(known.top, 540);
     expect(tighter.holder).toEqual({ line1: null, line2: null });
-    expect(tighter.bottom).toBe(430.5);
+    expect(tighter.bottom).toBe(432.5);
 
-    const drawn = draw(OfficeTopRegion({ model: known.top, capTop: 540, colors: COLORS }));
+    const drawn = draw(
+      OfficeTopRegion({ model: known.top, capTop: 540, colors: COLORS, gradientId: 'g' }),
+    );
     expect(linesOf(drawn).map((line) => line.text)).not.toContain('Carol Wynn');
   });
 
@@ -116,8 +146,73 @@ describe('the office top', () => {
     expect(layout.title.lines.at(-1)?.endsWith('…')).toBe(true);
     expect(layout.title.cut).toBe(true);
     expect(layout.holder).toEqual({ line1: null, line2: null });
+    // The election line still clears the figure tile.
+    expect(layout.bottom).toBeLessThanOrEqual(620 - 40);
     // With nothing below to give way to, four lines still drop it.
     expect(layoutOfficeTop(model.top, Infinity).holder).toEqual({ line1: null, line2: null });
+  });
+
+  it('a sticker stands in the holder slot as a coral pill', () => {
+    const model = { ...known.top, sticker: 'Open seat' };
+    const layout = layoutOfficeTop(model, knownCapTop);
+    expect(layout.sticker).toEqual({
+      text: 'OPEN SEAT',
+      box: { x: 66, y: 478, width: stickerWidth('Open seat'), height: 64 },
+      textX: 88,
+      baseline: 524,
+    });
+    // The name gives its slot to the sticker; the second line has no room over the tile.
+    expect(layout.holder).toEqual({ line1: null, line2: null });
+    expect(layout.bottom).toBe(542);
+
+    const drawn = draw(
+      OfficeTopRegion({ model, capTop: knownCapTop, colors: COLORS, gradientId: 'g' }),
+    );
+    const pill = drawn.find((node) => node.type === Rect && node.props.fill === 'c-highlight');
+    expect(pill?.props).toEqual({
+      x: 66,
+      y: 478,
+      width: Math.round(stickerWidth('Open seat') * 10) / 10,
+      height: 64,
+      fill: 'c-highlight',
+      rx: 32,
+    });
+    // Level, with no outline.
+    expect(pill?.props.transform).toBeUndefined();
+    expect(lineWith(drawn, 'OPEN SEAT').props).toEqual({
+      x: 88,
+      y: 524,
+      ...LABEL,
+      fontSize: 40,
+      fill: 'c-on-highlight',
+    });
+    expect(linesOf(drawn).map((line) => line.text)).not.toContain('Carol Wynn');
+
+    // With room below, the second holder line moves under the pill.
+    const roomy = layoutOfficeTop(model, Infinity);
+    expect(roomy.holder).toEqual({
+      line1: null,
+      line2: { text: 'holder since 2019', baseline: 592 },
+    });
+    expect(roomy.bottom).toBe(592);
+  });
+
+  it('a sticker gives way to the figure tile, to a photo and to a flag', () => {
+    const model = { ...known.top, sticker: 'Open seat' };
+    // The pill needs its clear line 40 units over the tile.
+    expect(layoutOfficeTop(model, 570).sticker).toBeNull();
+    expect(layoutOfficeTop(model, 571).sticker).not.toBeNull();
+    // A photo card draws the holder's name, never the sticker.
+    const withPhoto = layoutOfficeTop({ ...model, photoHref: 'https://media.example/p.jpg' }, 620);
+    expect(withPhoto.sticker).toBeNull();
+    expect(withPhoto.holder.line1).toEqual({ text: 'Carol Wynn', baseline: 512 });
+    // One coral block a canvas: beside the deadline flag the canvas leaves the sticker out.
+    const flagged = modelOf(dataOf(officeWith({ filingDeadline: deadlineOn('2026-11-20') })));
+    expect(flagged.facts[1]).toMatchObject({ flag: true });
+    expect(
+      runAgainstTop({ ...flagged, top: { ...flagged.top, sticker: 'Open seat' } }).sticker,
+    ).toBe(null);
+    expect(runAgainstTop({ ...known, top: model }).sticker).toBe('Open seat');
   });
 
   it('the hero grows', () => {
@@ -126,39 +221,52 @@ describe('the office top', () => {
         buildOfficeHeroModel(OFFICE_HERO_FIXTURES[name], t, FIXTURE_CTX, NO_PHOTO_OPTIONS),
       );
     expect(heroOf('twoLineTitle')).toBe(640);
-    expect(heroOf('growsWithHolder')).toBe(676);
+    expect(heroOf('growsWithHolder')).toBe(678);
   });
 
   it('a place that folds to nothing leaves no line', () => {
     const layout = layoutOfficeTop({ ...known.top, place: '' }, Infinity);
     expect(layout.place).toEqual({ lines: [], baselines: [] });
-    expect(layout.election.baseline).toBe(380.5);
+    expect(layout.election.baseline).toBe(382.5);
   });
 
-  it('a photo replaces the art', () => {
+  it('a photo replaces the art, with round corners and a keyline', () => {
     const model = { ...known.top, photoHref: 'https://media.example/p.jpg' };
     const layout = layoutOfficeTop(model, knownCapTop);
     expect(layout.art).toBeNull();
     expect(layout.photo?.box).toEqual(PHOTO_BOX);
+    expect(PHOTO_BOX).toEqual({ x: 630, y: 86, width: 384, height: 480 });
 
-    const drawn = draw(OfficeTopRegion({ model, capTop: knownCapTop, colors: COLORS }));
-    expect(drawn.filter((node) => node.type === G && node.props.transform !== undefined)).toEqual(
-      // The one group left is the issue icon of the kicker.
-      drawn.filter((node) => String(node.props.transform).startsWith('translate(75 75)')),
+    const drawn = draw(
+      OfficeTopRegion({ model, capTop: knownCapTop, colors: COLORS, gradientId: 'g' }),
     );
+    // No drawing, so no gradient; the one group left is the issue glyph of the kicker.
+    expect(elementsOf(drawn, 'linearGradient')).toEqual([]);
+    expect(
+      drawn
+        .filter((node) => node.type === G && node.props.transform !== undefined)
+        .map((node) => node.props.transform),
+    ).toEqual(['translate(77.5 73.5) scale(1.707)']);
     expect(drawn[0]?.type).toBe(Image);
     expect(drawn[0]?.props).toEqual({
       ...PHOTO_BOX,
       href: 'https://media.example/p.jpg',
       preserveAspectRatio: 'xMidYMid slice',
     });
-    expect(drawn[1]?.type).toBe(Rect);
+    // The corners are covered by four pieces in the ground's color: no clip path.
+    expect(drawn[1]?.type).toBe(Path);
     expect(drawn[1]?.props).toEqual({
-      x: 615.5,
+      d: 'M630 86h40a40 40 0 0 0 -40 40zM1014 86h-40a40 40 0 0 1 40 40zM1014 566h-40a40 40 0 0 0 40 -40zM630 566h40a40 40 0 0 1 -40 -40z',
+      fill: 'c-surface',
+    });
+    expect(drawn[2]?.type).toBe(Rect);
+    expect(drawn[2]?.props).toEqual({
+      x: 631.5,
       y: 87.5,
-      width: 397,
-      height: 497,
+      width: 381,
+      height: 477,
       fill: 'none',
+      rx: 38.5,
       stroke: 'c-rule-soft',
       strokeWidth: 3,
     });

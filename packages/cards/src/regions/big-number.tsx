@@ -1,25 +1,32 @@
 import type { JSX } from 'react';
-import { CANVAS, CAP_HEIGHT } from '../canvas.ts';
+import { Rect } from '@citizenrun/cards/primitives';
+import { CANVAS } from '../canvas.ts';
 import type { CanvasColors } from '../colors.ts';
 import { clipText, fitNumber, fitOneLine, measureText } from '../layout-text.ts';
-import { bigNumberPrefix } from '../model/figures.ts';
+import { bigNumberPrefix, HERO_INNER_WIDTH, HERO_PADDING } from '../model/figures.ts';
 import type { BigNumberModel } from '../model/region-models.ts';
+import { gradientLine, LinearGradientDef, paintOf, twoStops } from '../primitives/gradients.tsx';
 import { CanvasText } from './canvas-text.tsx';
-import type { Ground } from './kicker.tsx';
 
-// CARD-region-big-number: the one heavy thing on a card. The figure is fitted to the measure, not
-// stepped, and every fit is measured at zero tracking, so it is the same on every target.
+// CARD-region-big-number: the one heavy thing on a card, in a wash tile across the measure with its
+// caption under it. The figure is fitted to the tile's inner width, not stepped, and every fit is
+// measured at zero tracking, so it is the same on every target.
 
-const BASELINE = 836;
-const CAPTION_BASELINE = 916;
-/** The share of its size a figure moves left, so its left side bearing meets the margin. */
+/** The figure tile: its top and its height. */
+const TILE = { y: 620, height: 292 } as const;
+const BASELINE = 798;
+const CAPTION_BASELINE = 872;
+/** The share of its size a figure moves left, so its left side bearing meets the tile's padding. */
 const BEARING = 0.02;
+const INNER_X = CANVAS.margin + HERO_PADDING;
 
 export type BigNumberLayout = {
-  /** The top of the figure's capitals: what the holder block above gives way to. */
+  /** The figure tile's box. */
+  tile: { x: number; y: number; width: number; height: number };
+  /** The top of the tile: what the holder block above gives way to. */
   capTop: number;
   baseline: number;
-  /** The fitted figure; null when the slot holds the unknown phrase. */
+  /** The fitted figure; null when the tile holds the unknown phrase. */
   figure: { text: string; x: number; size: number; width: number } | null;
   /** The estimate word before the figure. */
   about: { text: string; x: number; size: number; width: number } | null;
@@ -32,44 +39,46 @@ export type BigNumberLayout = {
 
 function layoutCaption(caption: string): BigNumberLayout['caption'] {
   const style = { face: 'medium', size: CANVAS.type.caption } as const;
-  const text = clipText(caption, style, CANVAS.measure);
+  const text = clipText(caption, style, HERO_INNER_WIDTH);
   return {
     text,
-    x: CANVAS.margin,
+    x: INNER_X,
     baseline: CAPTION_BASELINE,
     width: measureText(text, style),
-    cut: measureText(caption, style) > CANVAS.measure,
+    cut: measureText(caption, style) > HERO_INNER_WIDTH,
   };
 }
 
-/** The sizes and positions of the big slot, with the measured width of each line. */
+/** The sizes and positions of the figure tile's lines, with the measured width of each. */
 export function layoutBigNumber(model: BigNumberModel): BigNumberLayout {
-  const caption = layoutCaption(model.caption);
+  const base = {
+    tile: { x: CANVAS.margin, y: TILE.y, width: CANVAS.measure, height: TILE.height },
+    capTop: TILE.y,
+    baseline: BASELINE,
+    caption: layoutCaption(model.caption),
+  };
   if (model.kind === 'unknown') {
-    const size = fitOneLine(model.phrase, 'medium', CANVAS.type.bigUnknown, CANVAS.measure);
+    const size = fitOneLine(model.phrase, 'medium', CANVAS.type.heroUnknown, HERO_INNER_WIDTH);
     return {
-      capTop: BASELINE - CAP_HEIGHT * size,
-      baseline: BASELINE,
+      ...base,
       figure: null,
       about: null,
       prefix: 0,
       phrase: {
         text: model.phrase,
-        x: CANVAS.margin,
+        x: INNER_X,
         size,
         width: measureText(model.phrase, { face: 'medium', size }),
       },
-      caption,
     };
   }
   const prefix = bigNumberPrefix(model.aboutWord);
-  const size = fitNumber(model.value, CANVAS.measure - prefix, CANVAS.type.bigNumber);
+  const size = fitNumber(model.value, HERO_INNER_WIDTH - prefix, CANVAS.type.hero);
   return {
-    capTop: BASELINE - CAP_HEIGHT * size,
-    baseline: BASELINE,
+    ...base,
     figure: {
       text: model.value,
-      x: model.aboutWord === null ? CANVAS.margin - BEARING * size : CANVAS.margin + prefix,
+      x: model.aboutWord === null ? INNER_X - BEARING * size : INNER_X + prefix,
       size,
       width: measureText(model.value, { face: 'bold', size }),
     },
@@ -78,25 +87,43 @@ export function layoutBigNumber(model: BigNumberModel): BigNumberLayout {
         ? null
         : {
             text: model.aboutWord,
-            x: CANVAS.margin,
-            size: CANVAS.type.bigAbout,
-            width: measureText(model.aboutWord, { face: 'medium', size: CANVAS.type.bigAbout }),
+            x: INNER_X,
+            size: CANVAS.type.heroAbout,
+            width: measureText(model.aboutWord, { face: 'medium', size: CANVAS.type.heroAbout }),
           },
     prefix,
     phrase: null,
-    caption,
   };
 }
 
-export type BigNumberRegionProps = { model: BigNumberModel; colors: CanvasColors; ground: Ground };
+export type BigNumberRegionProps = {
+  model: BigNumberModel;
+  colors: CanvasColors;
+  /** The id of the wash's gradient: one no other gradient of the canvas has. */
+  gradientId: string;
+};
 
+/** The figure tile on paper: the wash, then the figure or the unknown phrase, then the caption. */
 export function BigNumberRegion(props: BigNumberRegionProps): JSX.Element {
-  const { model, colors, ground } = props;
+  const { model, colors, gradientId } = props;
   const layout = layoutBigNumber(model);
-  const ink = ground === 'poster' ? colors.posterText : colors.text;
-  const { about, figure, phrase, caption } = layout;
+  const { tile, about, figure, phrase, caption } = layout;
+  const ink = colors.text;
   return (
     <>
+      <LinearGradientDef
+        id={gradientId}
+        line={gradientLine(CANVAS.gradient.wash, tile)}
+        stops={twoStops(colors.tintBlue, colors.tintViolet)}
+      />
+      <Rect
+        x={tile.x}
+        y={tile.y}
+        width={tile.width}
+        height={tile.height}
+        fill={paintOf(gradientId)}
+        rx={CANVAS.radius.panel}
+      />
       {about === null ? null : (
         <CanvasText x={about.x} y={layout.baseline} face="medium" size={about.size} fill={ink}>
           {about.text}

@@ -5,8 +5,8 @@ import type { GlyphProps } from '../types.ts';
 export function PublicMoney(props: GlyphProps) {
   return (
     <G>
-      <Path fill={props.fill} d="M10.5 5.1a8.5 8.5 0 1 0 8.4 8.4h-8.4z" />
-      <Path fill={props.fill} d="M13 2.5a8.5 8.5 0 0 1 8.5 8.5H13z" />
+      <Path fill={props.fill} d="M10.6 5.2a8.4 8.4 0 1 0 8.4 8.4h-7.4a1 1 0 0 1-1-1z" />
+      <Path fill={props.fill} d="M13 2.4a8.4 8.4 0 0 1 8.4 8.4H14a1 1 0 0 1-1-1z" />
     </G>
   );
 }

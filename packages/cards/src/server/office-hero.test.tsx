@@ -25,7 +25,7 @@ const FIXTURE_NAMES = Object.keys(OFFICE_HERO_FIXTURES) as FixtureName[];
 const THEMES: readonly CardTheme[] = ['light', 'dark'];
 const WIDTH = 540;
 /** The hero's height in units on each fixture: its least height, and one grown by its text column. */
-const HEIGHTS: Readonly<Record<FixtureName, number>> = { twoLineTitle: 640, growsWithHolder: 676 };
+const HEIGHTS: Readonly<Record<FixtureName, number>> = { twoLineTitle: 640, growsWithHolder: 678 };
 
 let tEn: TFunction;
 let tPseudo: TFunction;

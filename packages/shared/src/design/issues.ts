@@ -1,5 +1,3 @@
-import { INK, WHITE } from './tokens.ts';
-
 /** Issue ids, in the order of data/issues.yaml `sort`. They must equal the ids in that file. */
 export const ISSUE_IDS = [
   'rent-housing',
@@ -31,8 +29,6 @@ export type IssueColor = {
   dark: string; // issues.color_dark
   tintLight: string; // the ground of the issue's tile in the light theme
   tintDark: string; // the ground of the issue's tile in the dark theme
-  /** Retired with the solid tile; C-IssueTile and the canvas kicker still read it until they draw the tint tile. */
-  on: string;
 };
 
 /**
@@ -47,7 +43,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#ED7CB9',
     tintLight: '#FFE3F0',
     tintDark: '#3E1F2F',
-    on: INK,
   },
   'utility-bills': {
     pigment: 'sky',
@@ -56,7 +51,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#45AECE',
     tintLight: '#CDF0FC',
     tintDark: '#002E3A',
-    on: INK,
   },
   'data-centers-ai': {
     pigment: 'violet',
@@ -65,7 +59,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#9C95FE',
     tintLight: '#E8E8FE',
     tintDark: '#272544',
-    on: INK,
   },
   climate: {
     pigment: 'green',
@@ -74,7 +67,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#56B65D',
     tintLight: '#D8F0D8',
     tintDark: '#142E16',
-    on: INK,
   },
   'corporate-subsidies': {
     pigment: 'berry',
@@ -83,7 +75,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#CA69B7',
     tintLight: '#FEE2F6',
     tintDark: '#3B2035',
-    on: WHITE,
   },
   'property-taxes': {
     pigment: 'iris',
@@ -92,7 +83,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#7966CE',
     tintLight: '#E9E8FF',
     tintDark: '#292544',
-    on: WHITE,
   },
   'wages-workers': {
     pigment: 'indigo',
@@ -101,7 +91,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#7084EC',
     tintLight: '#E4E9FE',
     tintDark: '#212745',
-    on: WHITE,
   },
   'policing-justice': {
     pigment: 'navy',
@@ -110,7 +99,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#3674D0',
     tintLight: '#DDEAFF',
     tintDark: '#172944',
-    on: WHITE,
   },
   healthcare: {
     pigment: 'teal',
@@ -119,7 +107,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#41B499',
     tintLight: '#CEF2E7',
     tintDark: '#003026',
-    on: INK,
   },
   'medicare-for-all': {
     pigment: 'magenta',
@@ -128,7 +115,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#CF85E6',
     tintLight: '#F7E3FD',
     tintDark: '#36213C',
-    on: INK,
   },
   schools: {
     pigment: 'blue',
@@ -137,7 +123,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#4BA6FE',
     tintLight: '#D9ECFF',
     tintDark: '#122A43',
-    on: INK,
   },
   'water-land': {
     pigment: 'azure',
@@ -146,7 +131,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#3D92CD',
     tintLight: '#D6EDFE',
     tintDark: '#0B2B41',
-    on: WHITE,
   },
   transit: {
     pigment: 'cyan',
@@ -155,7 +139,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#3E989B',
     tintLight: '#CAF1F2',
     tintDark: '#002F30',
-    on: WHITE,
   },
   'voting-access': {
     pigment: 'raspberry',
@@ -164,7 +147,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#BC4E89',
     tintLight: '#FFE2EF',
     tintDark: '#3F1E2E',
-    on: WHITE,
   },
   'money-in-politics': {
     pigment: 'orchid',
@@ -173,7 +155,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#A476DD',
     tintLight: '#EFE6FF',
     tintDark: '#2F2340',
-    on: WHITE,
   },
   nominations: {
     pigment: 'jade',
@@ -182,7 +163,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#3E9D5F',
     tintLight: '#D6F1DB',
     tintDark: '#0E2F19',
-    on: WHITE,
   },
   'public-money': {
     pigment: 'forest',
@@ -191,7 +171,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#3F8259',
     tintLight: '#D4F0DD',
     tintDark: '#0C301B',
-    on: WHITE,
   },
   'defund-israel': {
     pigment: 'plum',
@@ -200,7 +179,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#A259B5',
     tintLight: '#F8E3FD',
     tintDark: '#37213C',
-    on: WHITE,
   },
   'foreign-wars': {
     pigment: 'ocean',
@@ -209,7 +187,6 @@ export const issue: Readonly<Record<IssueId, IssueColor>> = {
     dark: '#377DA2',
     tintLight: '#D2EDFE',
     tintDark: '#042C40',
-    on: WHITE,
   },
 };
 

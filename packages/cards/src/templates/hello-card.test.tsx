@@ -1,5 +1,3 @@
-import { Children, isValidElement } from 'react';
-import type { ReactElement, ReactNode } from 'react';
 import { color, issue } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
@@ -9,68 +7,43 @@ import {
   G,
   Image,
   LinearGradient,
-  Mask,
   Path,
+  RadialGradient,
   Rect,
   Stop,
   Svg,
   Text,
-  TSpan,
 } from '@citizenrun/cards/primitives';
-import { HELLO_TEXT, HELLO_TREASURER } from '../__fixtures__/hello.fixtures.ts';
+import { HELLO_RING, HELLO_TEXT, HELLO_TREASURER } from '../__fixtures__/hello.fixtures.ts';
+import { glowClear } from '../canvas.ts';
 import { canvasColorsFrom } from '../colors.ts';
-import type { CanvasColors } from '../colors.ts';
+import { BOLD, COLORS, LABEL, MEDIUM, REGULAR } from '../regions/testing/support.ts';
+import { draw, elementsOf, lineWith, marginProblems, walk } from '../regions/testing/tree.ts';
+import type { Drawn } from '../regions/testing/tree.ts';
 import { HelloCard } from './hello-card.tsx';
 
-type Node = ReactElement<{ children?: ReactNode } & Record<string, unknown>>;
-
-function childrenOf(element: Node): Node[] {
-  return Children.toArray(element.props.children).filter((child): child is Node =>
-    isValidElement(child),
-  );
-}
-
-/** The element and everything under it, in drawing order. */
-function walk(element: Node): Node[] {
-  return [element, ...childrenOf(element).flatMap(walk)];
-}
-
-/** An element's own attributes, without what it holds. */
-function attrs(element: Node): Record<string, unknown> {
-  const { children: _children, ...rest } = element.props;
-  return rest;
-}
-
-/** Colors that name their own role, so a test reads which role an element took. */
-const COLORS: CanvasColors = {
-  theme: 'light',
-  bg: 'c-bg',
-  surface: 'c-surface',
-  text: 'c-text',
-  textSecondary: 'c-text-secondary',
-  ruleSoft: 'c-rule-soft',
-  accent: 'c-accent',
-  highlight: 'c-highlight',
-  onHighlight: 'c-on-highlight',
-  posterBg: 'c-poster-bg',
-  posterText: 'c-poster-text',
-  posterTextSecondary: 'c-poster-text-secondary',
-  issue: {},
-};
 const PHOTO = 'data:image/jpeg;base64,AAAA';
 
-const LABEL = { fontFamily: 'Plus Jakarta Sans', fontWeight: '700' };
-const REGULAR = { fontFamily: 'Plus Jakarta Sans', fontWeight: '400' };
-const MEDIUM = { fontFamily: 'Plus Jakarta Sans', fontWeight: '600' };
-const BOLD = { fontFamily: 'Plus Jakarta Sans', fontWeight: '800' };
+function cardOf(props: Partial<Parameters<typeof HelloCard>[0]> = {}): Drawn {
+  const [root] = draw(<HelloCard colors={COLORS} photoHref={PHOTO} {...props} />);
+  if (root === undefined) {
+    throw new Error('The card drew nothing.');
+  }
+  return root;
+}
 
-const card: Node = HelloCard({ colors: COLORS, photoHref: PHOTO });
-const parts = childrenOf(card);
+const card = cardOf();
+const parts = card.children;
+
+/** The id a declared gradient or clip path has. */
+function idOf(node: Drawn | undefined): string {
+  return String(node?.props.id);
+}
 
 describe('HelloCard', () => {
   it('is the 4:5 canvas at its reference width by default', () => {
     expect(card.type).toBe(Svg);
-    expect(attrs(card)).toEqual({
+    expect(card.props).toEqual({
       width: 1080,
       height: 1350,
       viewBox: '0 0 1080 1350',
@@ -81,263 +54,309 @@ describe('HelloCard', () => {
   });
 
   it('scales to the width it is given and keeps the canvas units', () => {
-    const half: Node = HelloCard({ colors: COLORS, photoHref: PHOTO, width: 540 });
+    const half = cardOf({ width: 540 });
     expect(half.props).toMatchObject({ width: 540, height: 675, viewBox: '0 0 1080 1350' });
-    const odd: Node = HelloCard({ colors: COLORS, photoHref: PHOTO, width: 333 });
-    expect(odd.props).toMatchObject({ width: 333, height: 416.3, viewBox: '0 0 1080 1350' });
-    expect(childrenOf(half).map(attrs)).toEqual(parts.map(attrs));
+    expect(cardOf({ width: 333 }).props).toMatchObject({ width: 333, height: 416.3 });
+    expect(half.children).toEqual(parts);
   });
 
-  it('holds the twelve elements in drawing order', () => {
+  it('holds its hard cases in drawing order', () => {
     expect(parts.map((part) => part.type)).toEqual([
-      Rect, // 1 ground
-      Text, // 2 mono label
-      Text, // 3 title
-      Image, // 4 photo
+      Rect, // the ground
+      Text, // the tracked label
+      Text, // the title
+      Image, // the photo,
+      Path, //   the four pieces that round its corners
       Rect, //   and its keyline
-      Text, // 5 big number
-      Text, // 6 caption
-      G, // 7 volt block
-      Text, // 8 fact line
-      Text, // 9 paragraph, three lines
-      Text,
-      Text,
-      G, // 10 drawing
-      Defs, // 11 gradient
-      Rect,
-      Defs, // 12 clipped photo
-      G,
+      Text, // the figure
+      Text, // its caption
+      Rect, // the coral pill
+      Text, //   and its label
+      Text, // the fact line
+      Text, // the paragraph,
+      Text, //   three
+      Text, //   lines
+      Defs, // the ring's gradient,
+      Circle, //   its track
+      Path, //   and its arc
+      Defs, // the band's gradient
+      Rect, //   and the band
+      Defs, // the glow
+      Rect, //   and the corner it lights
+      Defs, // the clip path
+      G, //   and the photo under it
+      G, // the drawing, with the gradient of its body
     ]);
   });
 
-  it('1: the ground covers the canvas in the surface color', () => {
+  it('the ground covers the canvas in the surface color', () => {
     expect(parts[0]?.props).toEqual({ x: 0, y: 0, width: 1080, height: 1350, fill: 'c-surface' });
   });
 
-  it('2: the mono label is caps in the mono face', () => {
-    expect(parts[1]?.props).toEqual({
+  it('uses the four faces: label, title, figure and reading text', () => {
+    expect(lineWith(parts, HELLO_TEXT.eyebrow).props).toEqual({
       x: 66,
       y: 110,
       ...LABEL,
       fontSize: 40,
-      fill: 'c-text-secondary',
-      children: 'SPIKE 7 · FOUR FACES',
+      fill: 'c-brand-text',
     });
-  });
-
-  it('3: the title is the medium face', () => {
-    expect(parts[2]?.props).toEqual({
+    expect(lineWith(parts, HELLO_TEXT.title).props).toEqual({
       x: 66,
-      y: 200,
-      ...MEDIUM,
+      y: 214,
+      ...LABEL,
       fontSize: 92,
       fill: 'c-text',
-      children: 'Treasurer',
     });
+    expect(lineWith(parts, HELLO_TEXT.bigNumber).props).toEqual({
+      x: 66,
+      y: 400,
+      ...BOLD,
+      fontSize: 184,
+      fill: 'c-text',
+    });
+    expect(lineWith(parts, HELLO_TEXT.caption).props).toEqual({
+      x: 66,
+      y: 470,
+      ...REGULAR,
+      fontSize: 44,
+      fill: 'c-text-secondary',
+    });
+    expect(lineWith(parts, HELLO_TEXT.fact).props).toEqual({
+      x: 66,
+      y: 720,
+      ...MEDIUM,
+      fontSize: 100,
+      fill: 'c-text',
+    });
+    expect(HELLO_TEXT.paragraph.map((line) => lineWith(parts, line).props)).toEqual(
+      [800, 856, 912].map((y) => ({ x: 66, y, ...REGULAR, fontSize: 44, fill: 'c-text' })),
+    );
   });
 
-  it('4: the photo fills its box under a keyline', () => {
+  it('the photo fills its box, with round corners and a soft keyline', () => {
     expect(parts[3]?.props).toEqual({
-      x: 614,
+      x: 630,
       y: 86,
-      width: 400,
-      height: 500,
+      width: 384,
+      height: 480,
       href: PHOTO,
       preserveAspectRatio: 'xMidYMid slice',
     });
-    expect(parts[4]?.props).toEqual({
-      x: 614,
-      y: 86,
-      width: 400,
-      height: 500,
+    expect(parts[4]?.props.fill).toBe('c-surface');
+    expect(
+      String(parts[4]?.props.d)
+        .split('z')
+        .filter((piece) => piece !== ''),
+    ).toHaveLength(4);
+    expect(parts[5]?.props).toEqual({
+      x: 631.5,
+      y: 87.5,
+      width: 381,
+      height: 477,
       fill: 'none',
+      rx: 38.5,
       stroke: 'c-rule-soft',
       strokeWidth: 3,
     });
   });
 
-  it('5: the big number is the bold face at its largest size', () => {
-    expect(parts[5]?.props).toEqual({
-      x: 66,
-      y: 560,
-      ...BOLD,
-      fontSize: 330,
-      fill: 'c-text',
-      children: '14',
-    });
-  });
-
-  it('6: the caption is the regular face, untracked', () => {
-    expect(parts[6]?.props).toEqual({
-      x: 66,
-      y: 640,
-      ...REGULAR,
-      fontSize: 44,
-      fill: 'c-text-secondary',
-      children: 'days to file, regular face',
-    });
-  });
-
-  it('7: the volt block is a tilted group of a keylined block and its label', () => {
-    const sticker = parts[7];
-    expect(sticker === undefined ? undefined : attrs(sticker)).toEqual({
-      transform: 'rotate(-3 236 726)',
-    });
-    const inside = sticker === undefined ? [] : childrenOf(sticker);
-    expect(inside.map((part) => part.type)).toEqual([Rect, Text]);
-    expect(inside[0]?.props).toEqual({
-      x: 66,
-      y: 690,
-      width: 340,
-      height: 72,
-      fill: 'c-highlight',
-      stroke: 'c-on-highlight',
-      strokeWidth: 3,
-    });
-    expect(inside[1]?.props).toEqual({
-      x: 86,
-      y: 740,
-      ...LABEL,
-      fontSize: 40,
-      fill: 'c-on-highlight',
-      children: 'OPEN SEAT',
-    });
-  });
-
-  it('the volt block turns about the middle of its block', () => {
-    expect([66 + 340 / 2, 690 + 72 / 2]).toEqual([236, 726]);
-  });
-
-  it('8: the fact line is the medium face at the fact size', () => {
-    expect(parts[8]?.props).toEqual({
-      x: 66,
-      y: 880,
-      ...MEDIUM,
-      fontSize: 100,
-      fill: 'c-text',
-      children: 'Alder',
-    });
-  });
-
-  it('9: the paragraph is three lines, each on its own baseline', () => {
-    expect(parts.slice(9, 12).map((part) => part.props)).toEqual([
-      { x: 66, y: 960, ...REGULAR, fontSize: 44, fill: 'c-text', children: 'Three lines broken' },
-      {
-        x: 66,
-        y: 1016,
-        ...REGULAR,
-        fontSize: 44,
-        fill: 'c-text',
-        children: 'by hand, each on its',
-      },
-      { x: 66, y: 1072, ...REGULAR, fontSize: 44, fill: 'c-text', children: 'own baseline.' },
+  it('the coral pill is level, with no outline, under its label', () => {
+    const pill = parts[8];
+    expect(pill?.props).toMatchObject({ x: 66, y: 520, height: 64, fill: 'c-highlight', rx: 32 });
+    expect(Object.keys(pill?.props ?? {}).sort()).toEqual([
+      'fill',
+      'height',
+      'rx',
+      'width',
+      'x',
+      'y',
     ]);
-    expect(HELLO_TEXT.paragraph).toHaveLength(3);
+    const label = lineWith(parts, HELLO_TEXT.sticker);
+    expect(label.props).toEqual({ x: 88, y: 566, ...LABEL, fontSize: 40, fill: 'c-on-highlight' });
+    // The label has the same room at both sides.
+    expect(Number(pill?.props.width)).toBeGreaterThan(2 * 22);
+    expect(walk(parts).filter((node) => String(node.props.transform).includes('rotate'))).toEqual(
+      [],
+    );
   });
 
-  it('10: the drawing is nine shapes in the paper roles, cut by the right edge alone', () => {
-    const drawing = parts[12];
-    expect(drawing === undefined ? undefined : attrs(drawing)).toEqual({
-      transform: 'translate(630 790) scale(5.625)',
+  it('the ring is a track and an arc with round ends, painted by the ring gradient', () => {
+    const [defs, track, arc] = parts.slice(14, 17);
+    const [gradient] = elementsOf(defs?.children ?? [], LinearGradient);
+    expect(gradient?.props).toMatchObject({ gradientUnits: 'userSpaceOnUse' });
+    expect(elementsOf(gradient?.children ?? [], Stop).map((stop) => stop.props)).toEqual([
+      { offset: 0, stopColor: 'c-ring-start' },
+      { offset: 1, stopColor: 'c-ring-end' },
+    ]);
+    expect(track?.props).toEqual({
+      cx: 176,
+      cy: 1174,
+      r: 93,
+      fill: 'none',
+      stroke: 'c-track',
+      strokeWidth: 34,
     });
-    const shapes = drawing === undefined ? [] : childrenOf(drawing);
-    expect(shapes).toHaveLength(9);
-    expect(HELLO_TREASURER.shapes).toHaveLength(9);
-    expect(shapes.map((shape) => shape.type)).toEqual([
-      Rect,
-      Path,
-      Rect,
-      Rect,
-      Circle,
-      Circle,
-      Circle,
-      Rect,
-      Rect,
-    ]);
-    expect(shapes.map((shape) => shape.props)).toEqual([
-      { x: 10, y: 12, width: 76, height: 70, fill: 'c-text' },
-      { d: 'M18 82h12v6H18zM66 82h12v6H66z', fill: 'c-text' },
-      { x: 16, y: 18, width: 64, height: 58, fill: 'c-surface' },
-      { x: 20, y: 22, width: 56, height: 50, fill: 'c-text-secondary' },
-      { cx: 40, cy: 47, r: 12, fill: 'c-surface' },
-      { cx: 40, cy: 47, r: 8, fill: 'c-text' },
-      { cx: 40, cy: 47, r: 3, fill: 'c-surface' },
-      { x: 58, y: 32, width: 13, height: 30, fill: 'c-surface' },
-      { x: 60.5, y: 35, width: 8, height: 24, fill: 'c-accent' },
-    ]);
-    // The crop line of the drawing falls on the canvas edge, and the drawing is 540 units wide.
-    expect(630 + HELLO_TREASURER.crop * 5.625).toBe(1080);
-    expect(96 * 5.625).toBe(540);
+    expect(arc?.props).toMatchObject({
+      fill: 'none',
+      stroke: `url(#${idOf(gradient)})`,
+      strokeWidth: 34,
+      strokeLinecap: 'round',
+    });
+    // A path from twelve o'clock, clockwise: no dash pattern stands for the arc.
+    expect(HELLO_RING).toEqual({ days: 12, of: 30 });
+    expect(String(arc?.props.d).startsWith('M176 1081A93 93 0 0 1 ')).toBe(true);
+    expect(walk(parts).filter((node) => 'strokeDasharray' in node.props)).toEqual([]);
   });
 
-  it('11: the gradient runs from the text color to the highlight across its block', () => {
-    const defs = parts[13];
-    const gradients = defs === undefined ? [] : childrenOf(defs);
-    expect(gradients.map((part) => part.type)).toEqual([LinearGradient]);
-    const gradient = gradients[0];
-    expect(gradient === undefined ? undefined : attrs(gradient)).toEqual({
-      id: 'hello-gradient',
-      x1: 0,
-      y1: 0,
-      x2: 1,
-      y2: 0,
-    });
-    const stops = gradient === undefined ? [] : childrenOf(gradient);
-    expect(stops.map((stop) => stop.type)).toEqual([Stop, Stop]);
-    expect(stops.map((stop) => stop.props)).toEqual([
-      { offset: 0, stopColor: 'c-text' },
-      { offset: 1, stopColor: 'c-highlight' },
+  it('the band is a linear gradient, and a glow lights its corner', () => {
+    const [bandDefs, band, glowDefs, lit] = parts.slice(17, 21);
+    const [gradient] = elementsOf(bandDefs?.children ?? [], LinearGradient);
+    expect(elementsOf(gradient?.children ?? [], Stop).map((stop) => stop.props)).toEqual([
+      { offset: 0, stopColor: 'c-poster-bg' },
+      { offset: 1, stopColor: 'c-art-end' },
     ]);
-    expect(parts[14]?.props).toEqual({
-      x: 66,
-      y: 1130,
+    expect(band?.props).toEqual({
+      x: 330,
+      y: 1064,
       width: 200,
       height: 60,
-      fill: 'url(#hello-gradient)',
+      fill: `url(#${idOf(gradient)})`,
+    });
+    const [glow] = elementsOf(glowDefs?.children ?? [], RadialGradient);
+    expect(glow?.props).toEqual({
+      id: idOf(glow),
+      gradientUnits: 'userSpaceOnUse',
+      cx: 530,
+      cy: 1064,
+      r: 100,
+    });
+    // One color, from its peak to nothing.
+    expect(elementsOf(glow?.children ?? [], Stop).map((stop) => stop.props)).toEqual([
+      { offset: 0, stopColor: 'c-highlight', stopOpacity: 0.9 },
+      { offset: 1, stopColor: 'c-highlight', stopOpacity: 0 },
+    ]);
+    expect(lit?.props).toEqual({
+      x: 430,
+      y: 1064,
+      width: 100,
+      height: 60,
+      fill: `url(#${idOf(glow)})`,
     });
   });
 
-  it('12: the second photo is cut to a circle by a clip path', () => {
-    const defs = parts[15];
-    const clips = defs === undefined ? [] : childrenOf(defs);
-    expect(clips.map((part) => part.type)).toEqual([ClipPath]);
-    const clip = clips[0];
-    expect(clip === undefined ? undefined : attrs(clip)).toEqual({ id: 'hello-clip' });
-    const cut = clip === undefined ? [] : childrenOf(clip);
-    expect(cut.map((part) => part.type)).toEqual([Circle]);
-    expect(cut[0]?.props).toEqual({ cx: 360, cy: 1185, r: 60, fill: 'c-text' });
+  it('the second photo is cut to a circle by a clip path', () => {
+    const [defs, group] = parts.slice(21, 23);
+    const [clip] = elementsOf(defs?.children ?? [], ClipPath);
+    expect(elementsOf(clip?.children ?? [], Circle).map((circle) => circle.props)).toEqual([
+      { cx: 390, cy: 1209, r: 60, fill: 'c-text' },
+    ]);
+    expect(group?.props).toEqual({ clipPath: `url(#${idOf(clip)})` });
+    expect(group?.children.map((child) => [child.type, child.props])).toEqual([
+      [
+        Image,
+        {
+          x: 330,
+          y: 1134,
+          width: 120,
+          height: 150,
+          href: PHOTO,
+          preserveAspectRatio: 'xMidYMid slice',
+        },
+      ],
+    ]);
+    // The clip path is drawn once, and only here.
+    expect(elementsOf(parts, ClipPath)).toHaveLength(1);
+  });
 
-    const group = parts[16];
-    expect(group === undefined ? undefined : attrs(group)).toEqual({
-      clipPath: 'url(#hello-clip)',
+  it('the drawing is whole, 400 units square, with its body in the art gradient', () => {
+    const drawing = parts[23];
+    expect(drawing?.props).toEqual({ transform: 'translate(614 884) scale(4.167)' });
+    const [gradient] = elementsOf(drawing?.children ?? [], LinearGradient);
+    expect(gradient?.props).toEqual({
+      id: idOf(gradient),
+      gradientUnits: 'userSpaceOnUse',
+      x1: 0,
+      y1: 0,
+      x2: 96,
+      y2: 96,
     });
-    const clipped = group === undefined ? [] : childrenOf(group);
-    expect(clipped.map((part) => part.type)).toEqual([Image]);
-    expect(clipped[0]?.props).toEqual({
-      x: 300,
-      y: 1110,
-      width: 120,
-      height: 150,
-      href: PHOTO,
-      preserveAspectRatio: 'xMidYMid slice',
-    });
+    expect(elementsOf(gradient?.children ?? [], Stop).map((stop) => stop.props)).toEqual([
+      { offset: 0, stopColor: 'c-art-start' },
+      { offset: 1, stopColor: 'c-art-end' },
+    ]);
+    const shapes = (drawing?.children ?? []).filter((child) => child.type !== Defs);
+    const body = `url(#${idOf(gradient)})`;
+    expect(shapes.map((shape) => shape.type)).toEqual([
+      Path,
+      Path,
+      Circle,
+      Circle,
+      Circle,
+      Path,
+      Path,
+    ]);
+    expect(shapes.map((shape) => shape.props.fill)).toEqual([
+      body,
+      'c-art-tint',
+      'c-surface',
+      body,
+      'c-surface',
+      'c-surface',
+      'c-accent',
+    ]);
+    expect(shapes).toHaveLength(HELLO_TREASURER.shapes.length);
+    // One spot, and it is the accent.
+    expect(HELLO_TREASURER.shapes.filter((shape) => shape.role === 'spot')).toHaveLength(1);
+  });
+
+  it('declares three linear gradients and one radial, each under an id of its own', () => {
+    const linear = elementsOf(parts, LinearGradient).map(idOf);
+    const radial = elementsOf(parts, RadialGradient).map(idOf);
+    const clips = elementsOf(parts, ClipPath).map(idOf);
+    expect(linear).toHaveLength(3);
+    expect(radial).toHaveLength(1);
+    expect(new Set([...linear, ...radial, ...clips]).size).toBe(5);
+    for (const gradient of [
+      ...elementsOf(parts, LinearGradient),
+      ...elementsOf(parts, RadialGradient),
+    ]) {
+      expect(gradient.props.gradientUnits).toBe('userSpaceOnUse');
+    }
+    // Two cards on one page share none of them.
+    const page = draw(
+      <>
+        <HelloCard colors={COLORS} photoHref={PHOTO} />
+        <HelloCard colors={COLORS} photoHref={PHOTO} />
+      </>,
+    );
+    const ids = [
+      ...elementsOf(page, LinearGradient),
+      ...elementsOf(page, RadialGradient),
+      ...elementsOf(page, ClipPath),
+    ].map(idOf);
+    expect(ids).toHaveLength(10);
+    expect(new Set(ids).size).toBe(10);
+  });
+
+  it('nothing is cut by an edge of the canvas, and no text stands in the glow of a poster corner', () => {
+    expect(marginProblems([card])).toEqual([]);
+    for (const line of elementsOf(parts, Text)) {
+      expect(glowClear(Number(line.props.x), Number(line.props.y)), String(line.text)).toBe(true);
+    }
   });
 
   it('draws the photo twice, from the one href it is given', () => {
-    const images = walk(card).filter((element) => element.type === Image);
-    expect(images.map((image) => image.props.href)).toEqual([PHOTO, PHOTO]);
-    const hrefs = walk(card).filter((element) => 'href' in element.props);
-    expect(hrefs).toHaveLength(2);
+    expect(elementsOf(parts, Image).map((image) => image.props.href)).toEqual([PHOTO, PHOTO]);
   });
 
   it('tracks no line while tracked text is switched off', () => {
-    const tracked = walk(card).filter((element) => 'letterSpacing' in element.props);
-    expect(tracked).toEqual([]);
+    expect(walk(parts).filter((node) => 'letterSpacing' in node.props)).toEqual([]);
   });
 
-  it('writes every number with at most one decimal place, the two transforms aside', () => {
-    for (const element of walk(card)) {
-      for (const [name, value] of Object.entries(element.props)) {
+  it('writes every number with at most one decimal place', () => {
+    for (const node of walk([card])) {
+      for (const [name, value] of Object.entries(node.props)) {
         if (typeof value === 'number') {
           expect(Math.round(value * 10) / 10, name).toBe(value);
         }
@@ -346,45 +365,39 @@ describe('HelloCard', () => {
   });
 
   it('has no style, no opacity and no handler anywhere in the tree', () => {
-    const names = walk(card).flatMap((element) => Object.keys(element.props));
-    expect(names.filter((name) => name === 'style')).toEqual([]);
-    expect(names.filter((name) => /opacity/i.test(name))).toEqual([]);
-    expect(names.filter((name) => /^on[A-Z]/.test(name))).toEqual([]);
-  });
-
-  it('draws no text span and no mask', () => {
-    const types = walk(card).map((element) => element.type);
-    expect(types.filter((type) => type === TSpan || type === Mask)).toEqual([]);
-    // The root, its seventeen parts, and the eighteen elements the groups and definitions hold.
-    expect(walk(card)).toHaveLength(1 + 17 + 2 + 9 + 3 + 2 + 1);
+    for (const node of walk([card])) {
+      for (const name of Object.keys(node.props)) {
+        expect(['style', 'opacity', 'fillOpacity', 'strokeOpacity', 'className']).not.toContain(
+          name,
+        );
+        expect(name.startsWith('on')).toBe(false);
+      }
+    }
+    // The one alpha is the glow's.
+    expect(walk(parts).filter((node) => 'stopOpacity' in node.props)).toHaveLength(2);
   });
 
   it('takes every color from the colors it is given', () => {
-    const given = new Set<unknown>(
-      Object.values(COLORS).filter((value) => typeof value === 'string'),
+    const given = new Set<string>(
+      Object.values(COLORS).filter((value): value is string => typeof value === 'string'),
     );
-    const painted = walk(card).flatMap((element) =>
-      (['fill', 'stroke', 'stopColor'] as const)
-        .filter((name) => name in element.props)
-        .map((name) => element.props[name]),
-    );
-    const others = painted.filter((value) => !given.has(value));
-    expect([...new Set(others)]).toEqual(['none', 'url(#hello-gradient)']);
+    for (const node of walk([card])) {
+      for (const name of ['fill', 'stroke', 'stopColor']) {
+        const value = node.props[name];
+        if (typeof value === 'string' && value !== 'none' && !value.startsWith('url(#')) {
+          expect(given.has(value), `${name}=${value}`).toBe(true);
+        }
+      }
+    }
   });
 
   it('follows the theme of the colors it is given', () => {
-    const light: Node = HelloCard({
-      colors: canvasColorsFrom('light', color.light, issue),
-      photoHref: PHOTO,
-    });
-    const dark: Node = HelloCard({
-      colors: canvasColorsFrom('dark', color.dark, issue),
-      photoHref: PHOTO,
-    });
-    expect(childrenOf(light)[0]?.props.fill).toBe('#FFFFFF');
-    expect(childrenOf(light)[2]?.props.fill).toBe('#111433');
-    expect(childrenOf(dark)[0]?.props.fill).toBe(color.dark.surface);
-    expect(childrenOf(dark)[2]?.props.fill).toBe(color.dark.text);
-    expect(childrenOf(dark)[0]?.props.fill).not.toBe('#FFFFFF');
+    const dark = canvasColorsFrom('dark', color.dark, issue, color.light);
+    const [root] = draw(<HelloCard colors={dark} photoHref={PHOTO} />);
+    expect(root?.children[0]?.props.fill).toBe(color.dark.surface);
+    const stops = elementsOf(root?.children.at(-1)?.children ?? [], Stop).map(
+      (stop) => stop.props.stopColor,
+    );
+    expect(stops).toEqual([color.dark.artStart, color.dark.artEnd]);
   });
 });

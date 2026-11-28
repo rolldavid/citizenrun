@@ -59,11 +59,12 @@ function draw(vm: WelcomeViewModel, options: RenderWithProvidersOptions = {}): H
   return screen.getByTestId('auth.welcome');
 }
 
-/** The chair, where it stands: the one drawing with a disc behind it, skipped by a screen reader. */
+/** The chair, where it stands: the one drawing whose body is a gradient, skipped by a screen reader. */
 function chairs(root: HTMLElement): Element[] {
   return [...root.querySelectorAll('svg')].filter(
     (drawing) =>
-      drawing.querySelector('circle') !== null && drawing.closest('[aria-hidden="true"]') !== null,
+      drawing.querySelector('linearGradient') !== null &&
+      drawing.closest('[aria-hidden="true"]') !== null,
   );
 }
 

@@ -8,7 +8,16 @@ export function CorporateSubsidies(props: GlyphProps) {
       <Path
         fill={props.fill}
         fillRule="evenodd"
-        d="M2 21.5V10l6 3.5V10l6 3.5v-10h5.5v18zM5 16v2.5h2.5V16zm5.25 0v2.5h2.5V16zm5.25 0v2.5H18V16z"
+        d="M10.4 3.2h3.2a2.2 2.2 0 0 1 2.2 2.2v2a2.2 2.2 0 0 1-2.2 2.2h-3.2a2.2 2.2 0 0 1-2.2-2.2v-2a2.2 2.2 0 0 1 2.2-2.2m.3 1.8h2.6a.7.7 0 0 1 .7.7v3.2a.7.7 0 0 1-.7.7h-2.6a.7.7 0 0 1-.7-.7V5.7a.7.7 0 0 1 .7-.7"
+      />
+      <Path
+        fill={props.fill}
+        fillRule="evenodd"
+        d="M5.5 7.4h13a3 3 0 0 1 3 3v7.4a3 3 0 0 1-3 3h-13a3 3 0 0 1-3-3v-7.4a3 3 0 0 1 3-3m-3 5.2h19v1.6h-19z"
+      />
+      <Path
+        fill={props.fill}
+        d="M11.2 11.3h1.6a1.1 1.1 0 0 1 1.1 1.1v2a1.1 1.1 0 0 1-1.1 1.1h-1.6a1.1 1.1 0 0 1-1.1-1.1v-2a1.1 1.1 0 0 1 1.1-1.1"
       />
     </G>
   );

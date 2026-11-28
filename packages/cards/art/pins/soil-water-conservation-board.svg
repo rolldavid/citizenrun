@@ -1,3 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" data-placeholder-of="water-district-board">
-  <path fill-rule="nonzero" d="M12 2l8 4H4zM5 7.500h14v6H5zM3 15h18v2H3zM6 17h2.500l-1.500 5H4.500zM18 17h-2.500l1.500 5h2.500zM10.750 17h2.500v5h-2.500z" fill="#111111"/>
+  <path fill-rule="nonzero" d="M21.500 7.600V11.800H10A.800.800 0 0 0 9.200 12.600V14.600H5V12.200A4.600 4.600 0 0 1 9.600 7.600ZM12 2.4H17A1.2 1.2 0 0 1 18.2 3.6V3.6A1.2 1.2 0 0 1 17 4.8H12A1.2 1.2 0 0 1 10.8 3.6V3.6A1.2 1.2 0 0 1 12 2.4ZM13.6 4.6H15.4V7.8H13.6V4.6Z" fill="#111111"/>
+  <path fill-rule="nonzero" d="M7.100 16.200c0 0-2.700 3-2.700 4.500a2.700 2.700 0 0 0 5.400 0c0-1.500-2.700-4.500-2.700-4.500z" fill="#111111"/>
 </svg>

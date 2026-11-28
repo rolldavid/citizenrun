@@ -11,6 +11,7 @@ import {
   setStrictGlyphs,
   UndrawableTextError,
 } from './layout-text.ts';
+import { HERO_INNER_WIDTH } from './model/figures.ts';
 
 beforeAll(() => {
   setStrictGlyphs(true);
@@ -20,7 +21,9 @@ afterEach(() => {
   setStrictGlyphs(true);
 });
 
-const BIG = CANVAS.type.bigNumber;
+const BIG = CANVAS.type.hero;
+/** The width a figure has inside its tile's padding. */
+const SLOT = HERO_INNER_WIDTH;
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u;
 
 /** True when the string holds no lone surrogate. */
@@ -30,18 +33,20 @@ function wellFormed(text: string): boolean {
 
 describe('layout text', () => {
   it('fits the worked numbers', () => {
-    expect(fitNumber('$52,900', CANVAS.measure, BIG)).toBe(223);
-    expect(round1(measureText('$52,900', { face: 'bold', size: 223 }))).toBe(947.1);
-    expect(fitNumber('$131,000', CANVAS.measure, BIG)).toBe(207);
-    expect(fitNumber('$1,250,000', CANVAS.measure, BIG)).toBe(168);
-    // Still wider than the measure at the minimum: a builder passes its compact form.
-    expect(round1(measureText('$1,250,000', { face: 'bold', size: 168 }))).toBe(981.5);
-    expect(fitNumber('$0', CANVAS.measure, BIG)).toBe(330);
-    expect(fitNumber('$100', CANVAS.measure, BIG)).toBe(330);
+    expect(SLOT).toBe(860);
+    expect(fitNumber('$52,900', SLOT, BIG)).toBe(184);
+    expect(round1(measureText('$52,900', { face: 'bold', size: 184 }))).toBe(781.4);
+    expect(fitNumber('$131,000', SLOT, BIG)).toBe(184);
+    // The largest size at which the figure is no wider than its slot.
+    expect(fitNumber('$1,250,000', SLOT, BIG)).toBe(147);
+    expect(measureText('$1,250,000', { face: 'bold', size: 147 })).toBeLessThanOrEqual(SLOT);
+    expect(measureText('$1,250,000', { face: 'bold', size: 148 })).toBeGreaterThan(SLOT);
+    expect(fitNumber('$0', SLOT, BIG)).toBe(184);
+    expect(fitNumber('$100', SLOT, BIG)).toBe(184);
   });
 
   it('never fits a figure under its minimum', () => {
-    expect(fitNumber('$1,250,000,000,000', CANVAS.measure, BIG)).toBe(BIG.min);
+    expect(fitNumber('$1,250,000,000,000', SLOT, BIG)).toBe(BIG.min);
   });
 
   it('wraps the long title', () => {
@@ -131,8 +136,8 @@ describe('layout text', () => {
       expect(fitWrapped(text, 'medium', CANVAS.type.title, 484, tracking), text).toEqual(
         fitWrapped(text, 'medium', CANVAS.type.title, 484, 0),
       );
-      expect(fitOneLine(text, 'medium', CANVAS.type.bigUnknown, 600, tracking), text).toBe(
-        fitOneLine(text, 'medium', CANVAS.type.bigUnknown, 600, 0),
+      expect(fitOneLine(text, 'medium', CANVAS.type.heroUnknown, 600, tracking), text).toBe(
+        fitOneLine(text, 'medium', CANVAS.type.heroUnknown, 600, 0),
       );
       expect(layoutText(text, { face: 'bold', size: 100, tracking }, 484, 3), text).toEqual(
         layoutText(text, { face: 'bold', size: 100, tracking: 0 }, 484, 3),

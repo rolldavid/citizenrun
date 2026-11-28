@@ -7,7 +7,7 @@ export function SoilWaterConservationBoard(props: GlyphProps) {
     <G>
       <Path
         fill={props.fill}
-        d="m12 2 8 4H4zM5 7.5h14v6H5zM3 15h18v2H3zm3 2h2.5L7 22H4.5zm12 0h-2.5l1.5 5h2.5zm-7.25 0h2.5v5h-2.5z"
+        d="M21.5 7.6v4.2H10a.8.8 0 0 0-.8.8v2H5v-2.4a4.6 4.6 0 0 1 4.6-4.6ZM12 2.4h5a1.2 1.2 0 0 1 1.2 1.2A1.2 1.2 0 0 1 17 4.8h-5a1.2 1.2 0 0 1-1.2-1.2A1.2 1.2 0 0 1 12 2.4m1.6 2.2h1.8v3.2h-1.8zM7.1 16.2s-2.7 3-2.7 4.5a2.7 2.7 0 0 0 5.4 0c0-1.5-2.7-4.5-2.7-4.5"
       />
     </G>
   );
