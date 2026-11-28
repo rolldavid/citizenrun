@@ -173,6 +173,28 @@ describe('FactTile', () => {
     expect(screen.getByRole('button', { name: 'Term: not known yet' })).toBeDefined();
   });
 
+  it('a pressable tile with no line reads its label and value as separate words, in the order of its name', () => {
+    // The words of a text: letters and digits, apart at anything else.
+    const words = (text: string | null): string[] =>
+      (text ?? '')
+        .toLowerCase()
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter((word) => word !== '');
+    for (const scale of [1, 1.3]) {
+      draw({ ...STATES.pressable, line: null }, { textScale: scale });
+      const button = screen.getByRole('button');
+      expect(words(button.getAttribute('aria-label')), String(scale)).toEqual(
+        words(button.textContent),
+      );
+      // The space is out of the tile's layout and hidden from a screen reader.
+      const spaces = [...button.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].filter(
+        (part) => part.textContent === ' ',
+      );
+      expect(spaces, String(scale)).toHaveLength(1);
+      expect(spaces[0]?.parentElement?.style.position, String(scale)).toBe('absolute');
+    }
+  });
+
   it('has a testID', () => {
     draw(STATES.pressable);
     expect(screen.getByTestId('gallery.fact-tile-pressable').getAttribute('role')).toBe('button');

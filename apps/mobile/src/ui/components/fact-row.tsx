@@ -49,7 +49,7 @@ const WORD_SPACE: ViewStyle = { position: 'absolute' };
  * them in the page's text, where the label's last word would run into the value's first word and
  * the row's text would not read as its name does. It draws nothing and no screen reader meets it.
  */
-function WordSpace(): JSX.Element {
+export function WordSpace(): JSX.Element {
   return (
     <View style={WORD_SPACE}>
       <Text role="caption" hidden={true}>

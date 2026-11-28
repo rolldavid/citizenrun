@@ -10,6 +10,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space, textScale } from '@/ui/tokens';
 
+import { WordSpace } from './fact-row';
 import { GradientFill } from './gradient-fill';
 import { Icon } from './icon';
 import { Pressable } from './pressable';
@@ -137,6 +138,7 @@ export function FactTile({
           </Text>
         </View>
       </View>
+      <WordSpace />
       <View style={VALUE}>
         {drawn === null ? (
           <Tag variant="unknown" />
