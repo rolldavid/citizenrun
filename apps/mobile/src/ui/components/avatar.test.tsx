@@ -228,7 +228,7 @@ describe('Avatar', () => {
       url: 'https://media.example.test/fixture-avatar.jpg',
     });
     expect(STATES.decorative.decorative).toBe(true);
-    expect(STATES.notDrawable.name).toBe('Nguyễn An');
+    expect(STATES.notDrawable.name).toBe('Noʻe Akana');
     // A photo at each of the five sizes: the same picture, held in the fixture itself.
     for (const [state, size] of [
       ['photoXs', 'xs'],
@@ -337,11 +337,11 @@ describe('Avatar', () => {
 
   it('is a flat well disc with nothing round it', () => {
     const disc = draw(STATES.md);
-    expect(disc.style.backgroundColor).toBe(written('#E3E0D5'));
+    expect(disc.style.backgroundColor).toBe(written('#E4E8F6'));
     expect(disc.style.borderWidth).toBe('');
     expect(disc.style.outlineStyle).toBe('');
     expect(disc.childElementCount).toBe(1);
-    expect(draw(STATES.md, { theme: 'dark' }).style.backgroundColor).toBe(written('#2A2A26'));
+    expect(draw(STATES.md, { theme: 'dark' }).style.backgroundColor).toBe(written('#272C52'));
   });
 
   it('the initials use the role of the size, in capitals, in text', () => {
@@ -350,11 +350,11 @@ describe('Avatar', () => {
       const initials = initialsOf(draw(STATES[size as keyof typeof sizes]));
       expect(initials?.textContent, size).toBe('CW');
       expect(initials?.style.fontSize, size).toBe(fontSize);
-      expect(initials?.style.fontFamily, size).toBe('SpecialGothic-Medium');
+      expect(initials?.style.fontFamily, size).toBe('PlusJakartaSans-Bold');
       expect(initials?.style.textTransform, size).toBe('uppercase');
-      expect(initials?.style.color, size).toBe(written('#141412'));
+      expect(initials?.style.color, size).toBe(written('#111433'));
     }
-    expect(initialsOf(draw(STATES.md, { theme: 'dark' }))?.style.color).toBe(written('#F3F1EA'));
+    expect(initialsOf(draw(STATES.md, { theme: 'dark' }))?.style.color).toBe(written('#F2F4FF'));
   });
 
   it('the initials grow with the text size, and stop at half their disc', () => {
@@ -394,7 +394,7 @@ describe('Avatar', () => {
     draw(STATES.xs);
     expect(initialsLimit()).toBe(1);
     // Initials the face cannot draw are held the same way.
-    draw({ size: 'xs', image: null, name: 'Ễn Ước', handle: null });
+    draw({ size: 'xs', image: null, name: 'Ωρα Ψηλή', handle: null });
     expect(initialsLimit()).toBe(1);
   });
 
@@ -412,7 +412,7 @@ describe('Avatar', () => {
     expect(disc.childElementCount).toBe(1);
     expect(photoWrapper(disc).style.opacity).toBe('0');
     expect(disc.textContent).toBe('');
-    expect(disc.style.backgroundColor).toBe(written('#E3E0D5'));
+    expect(disc.style.backgroundColor).toBe(written('#E4E8F6'));
     expect(texts.props).toHaveLength(0);
     // It is still that person's picture.
     expect(disc.getAttribute('aria-label')).toBe('Photo of Carol Wynn');
@@ -434,7 +434,7 @@ describe('Avatar', () => {
     expect(disc.style.overflow).toBe('hidden');
     expect(disc.style.width).toBe('48px');
     expect(disc.style.height).toBe('48px');
-    expect(disc.style.backgroundColor).toBe(written('#E3E0D5'));
+    expect(disc.style.backgroundColor).toBe(written('#E4E8F6'));
     expect(disc.style.borderWidth).toBe('');
     // The photo fills the disc.
     const wrapper = photoWrapper(disc);
@@ -513,7 +513,7 @@ describe('Avatar', () => {
     });
     // The flat disc remains, round, with nothing drawn in it and nothing put in the photo's place.
     expect(photoWrapper(disc).style.opacity).toBe('0');
-    expect(disc.style.backgroundColor).toBe(written('#E3E0D5'));
+    expect(disc.style.backgroundColor).toBe(written('#E4E8F6'));
     expect(disc.style.borderRadius).toBe('9999px');
     expect(disc.textContent).toBe('');
     expect(disc.querySelectorAll('svg')).toHaveLength(0);
@@ -555,13 +555,13 @@ describe('Avatar', () => {
     // The fixture's own initials are plain letters, which the face draws.
     const drawable = initialsOf(draw(STATES.notDrawable));
     expect(drawable?.textContent).toBe('NA');
-    expect(fontCovers('medium', 'NA')).toBe(true);
-    expect(drawable?.style.fontFamily).toBe('SpecialGothic-Medium');
+    expect(fontCovers('bold', 'NA')).toBe(true);
+    expect(drawable?.style.fontFamily).toBe('PlusJakartaSans-Bold');
 
-    const missing = initialsOf(draw({ size: 'lg', image: null, name: 'Ễn Ước', handle: null }));
-    expect(fontCovers('medium', 'ỄƯ')).toBe(false);
-    expect(missing?.textContent).toBe('ỄƯ');
-    expect(missing?.style.fontFamily).not.toMatch(/SpecialGothic/);
+    const missing = initialsOf(draw({ size: 'lg', image: null, name: 'Ωρα Ψηλή', handle: null }));
+    expect(fontCovers('bold', 'ΩΨ')).toBe(false);
+    expect(missing?.textContent).toBe('ΩΨ');
+    expect(missing?.style.fontFamily).not.toMatch(/PlusJakartaSans/);
     expect(missing?.style.textTransform).toBe('uppercase');
   });
 });

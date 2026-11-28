@@ -52,10 +52,10 @@ const VARIANTS: readonly VariantName[] = ['development', 'staging', 'production'
 
 // The four bundled faces, by their FONT_FILES names (D-271, D-293).
 const FONT_NAMES = [
-  'SpecialGothic-Regular',
-  'SpecialGothic-Medium',
-  'SpecialGothic-Bold',
-  'ChivoMono-Medium',
+  'PlusJakartaSans-Regular',
+  'PlusJakartaSans-SemiBold',
+  'PlusJakartaSans-Bold',
+  'PlusJakartaSans-ExtraBold',
 ] as const;
 
 // The link paths a variant's host opens in the app (D-166).
@@ -169,7 +169,7 @@ export function buildConfig(input: BuildInput): ExpoConfig {
       adaptiveIcon: {
         foregroundImage: './assets/images/adaptive-icon.png',
         monochromeImage: './assets/images/adaptive-icon-monochrome.png',
-        backgroundColor: '#141412', // fixed.appIconField
+        backgroundColor: '#2747F5', // color.light.posterBg, the flat stand-in for gradient.hero
       },
       ...(linkHost === null
         ? {}
@@ -222,10 +222,10 @@ export function buildConfig(input: BuildInput): ExpoConfig {
           image: './assets/images/splash-icon.png',
           imageWidth: 176,
           resizeMode: 'contain',
-          backgroundColor: '#F1EFE7', // color.light.bg
+          backgroundColor: '#F6F7FC', // color.light.bg
           dark: {
             image: './assets/images/splash-icon-dark.png',
-            backgroundColor: '#121210', // color.dark.bg
+            backgroundColor: '#0C0F24', // color.dark.bg
           },
         },
       ],
@@ -239,7 +239,7 @@ export function buildConfig(input: BuildInput): ExpoConfig {
         'expo-notifications',
         {
           icon: './assets/images/notification-icon.png',
-          color: '#7C7A72', // fixed.notificationTint
+          color: '#3F5BFF', // fixed.notificationTint
           defaultChannel: 'default',
           enableBackgroundRemoteNotifications: false,
         },

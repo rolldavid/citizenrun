@@ -41,7 +41,7 @@ describe('PhotoCredit', () => {
           const name = `${state} ${theme} ${String(scale)}`;
           expect(words.textContent, name).toBe(ALL[state].text);
           expect(parseFloat(words.style.fontSize), name).toBeCloseTo(
-            (typography.mono.style.fontSize ?? 0) * scale,
+            (typography.meta.style.fontSize ?? 0) * scale,
           );
           // 4 points under the photo, and never laid over it.
           expect(words.parentElement?.style.marginTop, name).toBe(`${String(space.x1)}px`);
@@ -96,10 +96,10 @@ describe('PhotoCredit', () => {
     }
   });
 
-  it('mono and grey', () => {
+  it('meta and grey', () => {
     for (const theme of ['light', 'dark'] as const) {
       const words = draw(STATES.ccBy, { theme });
-      expect(words.style.fontFamily).toContain('ChivoMono');
+      expect(words.style.fontFamily).toBe('PlusJakartaSans-SemiBold');
       expect(words.style.textTransform).toBe('');
       expect(words.style.color).toBe(written(color[theme].textSecondary));
     }

@@ -544,7 +544,7 @@ describe('the spike sources and camera boxes', () => {
       '--spike-attrib-text': LIGHT.textSecondary,
       '--spike-attrib-rule': LIGHT.rule,
       '--spike-attrib-line': '1px',
-      '--spike-attrib-font': 'ChivoMono-Medium',
+      '--spike-attrib-font': 'PlusJakartaSans-SemiBold',
       '--spike-attrib-size': '12px',
     });
     // Every custom property the stylesheet reads has a value, and none is set that it does not read.

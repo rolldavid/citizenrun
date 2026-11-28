@@ -28,7 +28,7 @@ export const STATES = {
     decorative: true,
   },
   // A name the bundled face cannot draw whole.
-  notDrawable: { size: 'lg', image: null, name: 'Nguyễn An', handle: null },
+  notDrawable: { size: 'lg', image: null, name: 'Noʻe Akana', handle: null },
   // A photo at each size: it fades in over the flat disc.
   photoXs: { size: 'xs', image: AVATAR_PHOTO_FIXTURE, name: 'Carol Wynn', handle: 'carol_wynn' },
   photoSm: { size: 'sm', image: AVATAR_PHOTO_FIXTURE, name: 'Carol Wynn', handle: 'carol_wynn' },

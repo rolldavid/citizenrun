@@ -23,13 +23,13 @@ function heroModel(name: keyof typeof OFFICE_HERO_FIXTURES): OfficeTopModel {
 describe('OfficeHeroCanvas', () => {
   it('the hero frame', () => {
     const model = heroModel('growsWithHolder');
-    expect(officeHeroHeight(model)).toBe(706);
+    expect(officeHeroHeight(model)).toBe(676);
     const [root] = draw(<OfficeHeroCanvas model={model} colors={COLORS} width={540} />);
     expect(root?.type).toBe(Svg);
     expect(root?.props).toEqual({
       width: 540,
-      height: 353,
-      viewBox: '0 0 1080 706',
+      height: 338,
+      viewBox: '0 0 1080 676',
       xmlns: 'http://www.w3.org/2000/svg',
       'aria-hidden': true,
       focusable: 'false',
@@ -39,7 +39,7 @@ describe('OfficeHeroCanvas', () => {
       x: 0,
       y: 0,
       width: 1080,
-      height: 706,
+      height: 676,
       fill: 'c-surface',
     });
     // The whole holder block, since nothing below makes it give way; and no number.
@@ -49,8 +49,8 @@ describe('OfficeHeroCanvas', () => {
       'Fixture Public',
       'Utility District',
       'Commissioner',
-      'Fixture Alder Public Utility',
-      'District, ZZ',
+      'Fixture Alder Public',
+      'Utility District, ZZ',
       'Election Apr 6, 2027',
       'Dana Okafor',
       'holder since 2021',

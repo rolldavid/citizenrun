@@ -93,7 +93,7 @@ export function ProfileHeader({
             <>
               {laidOut ? (
                 <MeasureRuns
-                  role="mono"
+                  role="meta"
                   runs={creditWords}
                   onRun={(index, width) => {
                     const word = creditWords[index];
@@ -119,7 +119,7 @@ export function ProfileHeader({
             {tag}
           </View>
           {name === null || handle === null ? null : (
-            <Text role="mono" tone="secondary">
+            <Text role="meta" tone="secondary">
               {handle}
             </Text>
           )}

@@ -52,7 +52,7 @@ const EXPANDED = [1440, 900] as const;
 const PHONE_INSETS = { top: 47, right: 0, bottom: 34, left: 0 };
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
-const MOVED = 'translateY(1px) scale(0.98)';
+const MOVED = 'translateY(0px) scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'translateY(0px) scale(1)'];
 

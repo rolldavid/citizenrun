@@ -186,7 +186,7 @@ describe('OfficeTile', () => {
       const tile = draw(STATES.md, { theme });
       expect(tile.style.width).toBe('36px');
       expect(tile.style.height).toBe('36px');
-      expect(tile.style.borderRadius).toBe('4px');
+      expect(tile.style.borderRadius).toBe('16px');
       expect(tile.style.backgroundColor).toBe(written(color[theme].inverseBg));
       const glyphs = tile.querySelectorAll('svg');
       expect(glyphs).toHaveLength(1);

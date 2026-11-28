@@ -70,7 +70,7 @@ const STATE_NAMES = [
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PROBE = 'probe.icon-button';
-const MOVED = 'translateY(1px) scale(0.98)';
+const MOVED = 'translateY(0px) scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'translateY(0px) scale(1)'];
 
@@ -239,11 +239,11 @@ describe('IconButton', () => {
       fireEvent.click(target);
       expect(target.getAttribute('aria-disabled'), variant).toBe('true');
       expect(target.getAttribute('tabindex'), variant).toBe('-1');
-      expect(path.getAttribute('stroke'), variant).toBe('#535148');
+      expect(path.getAttribute('stroke'), variant).toBe('#565B7A');
     }
     expect(onPress).not.toHaveBeenCalled();
     expect(drawState('plainDisabled', { theme: 'dark' }).path.getAttribute('stroke')).toBe(
-      '#A9A69B',
+      '#A9AFD0',
     );
   });
 
@@ -251,15 +251,15 @@ describe('IconButton', () => {
     const off = draw({ selectedIcon: 'bookmarkFilled', selected: false });
     expect(off.path.getAttribute('d')).toBe(BOOKMARK);
     expect(off.path.getAttribute('fill')).toBe('none');
-    expect(off.path.getAttribute('stroke')).toBe('#141412');
+    expect(off.path.getAttribute('stroke')).toBe('#111433');
     expect(off.target.getAttribute('aria-pressed')).toBe('false');
     expect(off.target.hasAttribute('aria-selected')).toBe(false);
 
     const on = drawState('selected');
     // The filled form is the same shape, filled, in the same color.
     expect(on.path.getAttribute('d')).toBe(BOOKMARK);
-    expect(on.path.getAttribute('fill')).toBe('#141412');
-    expect(on.path.getAttribute('stroke')).toBe('#141412');
+    expect(on.path.getAttribute('fill')).toBe('#111433');
+    expect(on.path.getAttribute('stroke')).toBe('#111433');
     // A toggle button is pressed: a button may not carry aria-selected.
     expect(on.target.getAttribute('aria-pressed')).toBe('true');
     expect(on.target.hasAttribute('aria-selected')).toBe(false);
@@ -278,13 +278,13 @@ describe('IconButton', () => {
     expect(square.style.borderWidth).toBe('');
     expect(square.style.backgroundColor).toBe('');
     expect(target.style.backgroundColor).toBe('');
-    expect(path.getAttribute('stroke')).toBe('#141412');
+    expect(path.getAttribute('stroke')).toBe('#111433');
     const hovered = drawState('plainHover');
-    expect(hovered.mover?.style.backgroundColor).toBe(written('#E3E0D5'));
-    expect(hovered.mover?.style.borderRadius).toBe('4px');
+    expect(hovered.mover?.style.backgroundColor).toBe(written('#E4E8F6'));
+    expect(hovered.mover?.style.borderRadius).toBe('16px');
     expect(hovered.target.style.backgroundColor).toBe('');
     expect(drawState('plainHover', { theme: 'dark' }).mover?.style.backgroundColor).toBe(
-      written('#2A2A26'),
+      written('#272C52'),
     );
     // A press moves it and paints nothing.
     const pressed = drawState('plainPressed');
@@ -296,18 +296,18 @@ describe('IconButton', () => {
   it('framed is a hairline of rule at the control radius, filled under a pointer and a press', () => {
     const { target, square } = drawState('framed');
     expect(square.style.borderWidth).toBe('1px');
-    expect(square.style.borderColor).toBe(written('#141412'));
-    expect(square.style.borderRadius).toBe('4px');
+    expect(square.style.borderColor).toBe(written('#747BA0'));
+    expect(square.style.borderRadius).toBe('16px');
     expect(square.style.backgroundColor).toBe('');
     expect(target.style.backgroundColor).toBe('');
-    expect(target.style.borderRadius).toBe('4px');
+    expect(target.style.borderRadius).toBe('16px');
     expect(drawState('framed', { theme: 'dark' }).square.style.borderColor).toBe(
-      written('#A9A69B'),
+      written('#737BAB'),
     );
     // The fill moves with the outline, and stays inside it.
-    expect(drawState('framedHover').mover?.style.backgroundColor).toBe(written('#E3E0D5'));
+    expect(drawState('framedHover').mover?.style.backgroundColor).toBe(written('#E4E8F6'));
     const pressed = drawState('framedPressed');
-    expect(pressed.mover?.style.backgroundColor).toBe(written('#E3E0D5'));
+    expect(pressed.mover?.style.backgroundColor).toBe(written('#E4E8F6'));
     expect(pressed.mover?.style.transform).toBe(MOVED);
     expect(pressed.mover?.contains(pressed.square)).toBe(true);
     expect(pressed.target.style.backgroundColor).toBe('');
@@ -317,9 +317,9 @@ describe('IconButton', () => {
     const { square, path, target, mover } = drawState('framedDisabled');
     expect(square.style.borderWidth).toBe('');
     expect(square.style.borderColor).toBe('');
-    expect(square.style.backgroundColor).toBe(written('#E3E0D5'));
-    expect(square.style.borderRadius).toBe('4px');
-    expect(path.getAttribute('stroke')).toBe('#535148');
+    expect(square.style.backgroundColor).toBe(written('#E4E8F6'));
+    expect(square.style.borderRadius).toBe('16px');
+    expect(path.getAttribute('stroke')).toBe('#565B7A');
     // The fill is the button's own: nothing else is painted, and the button keeps its size.
     expect(target.style.backgroundColor).toBe('');
     expect(mover?.style.backgroundColor).toBe('');
@@ -328,8 +328,8 @@ describe('IconButton', () => {
 
     const dark = drawState('framedDisabled', { theme: 'dark' });
     expect(dark.square.style.borderWidth).toBe('');
-    expect(dark.square.style.backgroundColor).toBe(written('#2A2A26'));
-    expect(dark.path.getAttribute('stroke')).toBe('#A9A69B');
+    expect(dark.square.style.backgroundColor).toBe(written('#272C52'));
+    expect(dark.path.getAttribute('stroke')).toBe('#A9AFD0');
 
     // A plain button has no outline to drop and gains no fill: its icon alone turns.
     const plain = drawState('plainDisabled');
@@ -339,36 +339,36 @@ describe('IconButton', () => {
 
   it('primary is the ink fill with an inverse icon', () => {
     const { square, path, target } = drawState('primary');
-    expect(square.style.backgroundColor).toBe(written('#141412'));
-    expect(square.style.borderRadius).toBe('4px');
+    expect(square.style.backgroundColor).toBe(written('#111433'));
+    expect(square.style.borderRadius).toBe('16px');
     expect(square.style.borderWidth).toBe('');
-    expect(path.getAttribute('stroke')).toBe('#F3F1EA');
+    expect(path.getAttribute('stroke')).toBe('#F2F4FF');
     expect(target.style.backgroundColor).toBe('');
     const dark = drawState('primary', { theme: 'dark' });
-    expect(dark.square.style.backgroundColor).toBe(written('#F3F1EA'));
-    expect(dark.path.getAttribute('stroke')).toBe('#141412');
+    expect(dark.square.style.backgroundColor).toBe(written('#F2F4FF'));
+    expect(dark.path.getAttribute('stroke')).toBe('#111433');
 
-    expect(drawState('primaryHover').square.style.backgroundColor).toBe(written('#2A2A26'));
+    expect(drawState('primaryHover').square.style.backgroundColor).toBe(written('#23274D'));
     expect(drawState('primaryHover', { theme: 'dark' }).square.style.backgroundColor).toBe(
-      written('#E3E0D5'),
+      written('#E0E4F0'),
     );
     // A press moves it and keeps the fill.
-    expect(drawState('primaryPressed').square.style.backgroundColor).toBe(written('#141412'));
+    expect(drawState('primaryPressed').square.style.backgroundColor).toBe(written('#111433'));
     const disabled = drawState('primaryDisabled');
-    expect(disabled.square.style.backgroundColor).toBe(written('#E3E0D5'));
-    expect(disabled.path.getAttribute('stroke')).toBe('#535148');
+    expect(disabled.square.style.backgroundColor).toBe(written('#E4E8F6'));
+    expect(disabled.path.getAttribute('stroke')).toBe('#565B7A');
   });
 
   it('under reduced motion a press swaps the fill instead of moving', () => {
     const reduced = { reducedMotion: true };
     expect(drawState('primaryPressed', reduced).square.style.backgroundColor).toBe(
-      written('#2A2A26'),
+      written('#23274D'),
     );
     expect(drawState('plainPressed', reduced).square.style.backgroundColor).toBe(
-      written('#E3E0D5'),
+      written('#E4E8F6'),
     );
     expect(drawState('framedPressed', reduced).mover?.style.backgroundColor).toBe(
-      written('#E3E0D5'),
+      written('#E4E8F6'),
     );
   });
 
@@ -376,10 +376,10 @@ describe('IconButton', () => {
     for (const state of ['plainFocus', 'framedFocus', 'primaryFocus'] as const) {
       const { target } = drawState(state);
       expect(target.style.outlineStyle, state).toBe('solid');
-      expect(target.style.outlineWidth, state).toBe('2px');
+      expect(target.style.outlineWidth, state).toBe('3px');
       expect(target.style.outlineOffset, state).toBe('2px');
-      expect(target.style.outlineColor, state).toBe(written('#141412'));
-      expect(target.style.borderRadius, state).toBe('4px');
+      expect(target.style.outlineColor, state).toBe(written('#7A3FF2'));
+      expect(target.style.borderRadius, state).toBe('16px');
     }
   });
 

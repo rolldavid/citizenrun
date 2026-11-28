@@ -217,7 +217,7 @@ describe('ProfileHeader', () => {
     expect(precedes(avatarOf(header), name)).toBe(true);
     expect(precedes(name, line)).toBe(true);
     // No handle, no stats row, nothing to press.
-    expect(header.querySelector('[style*="ChivoMono"]')).toBeNull();
+    expect(header.querySelector('[style*="PlusJakartaSans-SemiBold"]')).toBeNull();
     expect(header.querySelectorAll('[role="button"], [role="link"], a')).toHaveLength(0);
     expect(header.children).toHaveLength(1);
 
@@ -229,11 +229,11 @@ describe('ProfileHeader', () => {
     expect(within(counted).queryByText('31 followers')).toBeNull();
     expect(counted.querySelectorAll('a')).toHaveLength(0);
 
-    // An account: the handle in mono under the name, the bio at full contrast, then the action
+    // An account: the handle in meta under the name, the bio at full contrast, then the action
     // under the row.
     const account = draw(STATES.withActions);
     const handle = within(account).getByText('dana_okafor');
-    expect(handle.style.fontFamily).toContain('ChivoMono');
+    expect(handle.style.fontFamily).toBe('PlusJakartaSans-SemiBold');
     expect(handle.style.color).toBe(written(color.light.textSecondary));
     expect(precedes(within(account).getByRole('heading', { level: 1 }), handle)).toBe(true);
     const bio = within(account).getByText(BIO);
@@ -265,8 +265,8 @@ describe('ProfileHeader', () => {
     const header = draw(STATES.personWithPhoto);
     const avatar = avatarOf(header);
     const credit = within(header).getByText(CREDIT);
-    // In mono, after the avatar, in the avatar's own column: under the photo, never over it.
-    expect(credit.style.fontFamily).toContain('ChivoMono');
+    // In meta, after the avatar, in the avatar's own column: under the photo, never over it.
+    expect(credit.style.fontFamily).toBe('PlusJakartaSans-SemiBold');
     expect(precedes(avatar, credit)).toBe(true);
     const column = credit.closest<HTMLElement>(`[style*="width: ${String(size.avatar.xl)}px"]`);
     expect(column?.contains(avatar)).toBe(true);

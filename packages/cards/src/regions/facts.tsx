@@ -189,8 +189,8 @@ function drawFact(fact: FactLayout, ink: string, colors: CanvasColors): JSX.Elem
         <CanvasText
           x={label.x}
           y={LABEL_BASELINE}
-          face="mono"
-          size={CANVAS.type.mono}
+          face="label"
+          size={CANVAS.type.small}
           tracking={CANVAS.track.caps}
           fill={label.flag === null ? ink : colors.onHighlight}
         >

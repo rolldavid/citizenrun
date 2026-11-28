@@ -77,7 +77,7 @@ describe('primitives', () => {
       Text: dom.Text({
         x: 0,
         y: 0,
-        fontFamily: 'Chivo Mono',
+        fontFamily: 'Plus Jakarta Sans',
         fontSize: 40,
         fill: 'none',
         children: 'a',
@@ -124,8 +124,8 @@ describe('primitives', () => {
     const line = dom.Text({
       x: 66,
       y: 207.8,
-      fontFamily: 'Special Gothic',
-      fontWeight: '500',
+      fontFamily: 'Plus Jakarta Sans',
+      fontWeight: '600',
       fontSize: 92,
       fill: 'none',
       children: 'Treasurer',
@@ -138,8 +138,8 @@ describe('primitives', () => {
     expect(written).toEqual({
       x: 66,
       y: 207.8,
-      fontFamily: 'Special Gothic',
-      fontWeight: '500',
+      fontFamily: 'Plus Jakarta Sans',
+      fontWeight: '600',
       fontSize: 92,
       fill: 'none',
       children: 'Treasurer',
@@ -162,10 +162,11 @@ describe('primitives', () => {
 
   it('fontAttrs names each face by its family and weight', () => {
     const faces: Record<FontFace, { fontFamily: string; fontWeight: string }> = {
-      regular: { fontFamily: 'Special Gothic', fontWeight: '400' },
-      medium: { fontFamily: 'Special Gothic', fontWeight: '500' },
-      bold: { fontFamily: 'Special Gothic', fontWeight: '700' },
-      mono: { fontFamily: 'Chivo Mono', fontWeight: '500' },
+      regular: { fontFamily: 'Plus Jakarta Sans', fontWeight: '400' },
+      medium: { fontFamily: 'Plus Jakarta Sans', fontWeight: '600' },
+      title: { fontFamily: 'Plus Jakarta Sans', fontWeight: '700' },
+      label: { fontFamily: 'Plus Jakarta Sans', fontWeight: '700' },
+      bold: { fontFamily: 'Plus Jakarta Sans', fontWeight: '800' },
     };
     for (const [face, attrs] of Object.entries(faces)) {
       expect(dom.fontAttrs(face as FontFace), face).toEqual(attrs); // Object.entries widens the keys to string

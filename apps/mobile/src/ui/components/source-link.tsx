@@ -75,7 +75,7 @@ function useWords(confidence: SourceLinkProps['confidence'], text: string): stri
 
 /**
  * C-SourceLink: the source of a figure, one tap from it. One row that is one target: the
- * confidence mark, the source line in grey mono, and a chevron. The mark and the words are one line
+ * confidence mark, the source line in grey meta, and a chevron. The mark and the words are one line
  * of text, so the line wraps where a word ends and never cuts the date; the words are underlined
  * under a pointer and on keyboard focus. It only calls `onPress`; it opens no address itself.
  */
@@ -103,7 +103,7 @@ export function SourceLink({ confidence, text, onPress, testID }: SourceLinkProp
           <View style={LINE}>
             <View style={WORDS}>
               {/* No line limit: a source line never loses the date at its end. */}
-              <Text role="mono" tone="secondary" selectable={true}>
+              <Text role="meta" tone="secondary" selectable={true}>
                 {confidence === null ? null : (
                   <View style={MARK}>
                     <ConfidencePips level={confidence} />

@@ -127,7 +127,7 @@ function SpikeMarker({ liftKey }: { liftKey: number | null }): JSX.Element {
 /** One line of what the spike is doing, in a fixed form: the capture run waits on the first. */
 function Line({ testID, children }: { testID: string; children: string }): JSX.Element {
   return (
-    <Text role="mono" tone="secondary" testID={testID}>
+    <Text role="meta" tone="secondary" testID={testID}>
       {children}
     </Text>
   );

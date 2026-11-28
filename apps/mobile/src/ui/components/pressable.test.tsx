@@ -67,7 +67,7 @@ const STATE_NAMES = [
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PROBE = 'probe.pressable';
-const MOVED = 'translateY(1px) scale(0.98)';
+const MOVED = 'translateY(0px) scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'translateY(0px) scale(1)'];
 
@@ -466,7 +466,7 @@ describe('Pressable', () => {
     // The reach is inside the target, so the target hears the pointer that enters it.
     expect(element.contains(reach)).toBe(true);
     movePointer(element, 'pointerenter');
-    expect(element.style.backgroundColor).toBe(written('#E3E0D5'));
+    expect(element.style.backgroundColor).toBe(written('#E4E8F6'));
     // The fill stays on the drawing: the reach paints nothing.
     expect(reach?.style.backgroundColor).toBe('');
     movePointer(element, 'pointerleave');
@@ -474,9 +474,9 @@ describe('Pressable', () => {
   });
 
   it('a pressed fill paints pressedBg', () => {
-    expect(drawState('fillPressed').style.backgroundColor).toBe(written('#E3E0D5'));
+    expect(drawState('fillPressed').style.backgroundColor).toBe(written('#E4E8F6'));
     expect(drawState('fillPressed', { theme: 'dark' }).style.backgroundColor).toBe(
-      written('#2A2A26'),
+      written('#272C52'),
     );
     // Without a press, and for a control that only moves, nothing is painted.
     expect(drawState('fill').style.backgroundColor).toBe('');
@@ -488,35 +488,35 @@ describe('Pressable', () => {
 
   it('content that moves carries the fill, so the fill stays inside the outline', () => {
     const pressed = draw({ feedback: 'moveAndFill', preview: { pressed: true } });
-    expect(mover(pressed)?.style.backgroundColor).toBe(written('#E3E0D5'));
-    expect(mover(pressed)?.style.borderRadius).toBe('4px');
+    expect(mover(pressed)?.style.backgroundColor).toBe(written('#E4E8F6'));
+    expect(mover(pressed)?.style.borderRadius).toBe('16px');
     expect(mover(pressed)?.style.transform).toBe(MOVED);
     expect(pressed.style.backgroundColor).toBe('');
 
     for (const feedback of ['move', 'moveAndFill'] as const) {
       const hovered = draw({ feedback, hover: 'fill', preview: { hovered: true } });
-      expect(mover(hovered)?.style.backgroundColor, feedback).toBe(written('#E3E0D5'));
+      expect(mover(hovered)?.style.backgroundColor, feedback).toBe(written('#E4E8F6'));
       expect(hovered.style.backgroundColor, feedback).toBe('');
     }
     const dark = draw(
       { feedback: 'moveAndFill', radius: 0, preview: { pressed: true } },
       { theme: 'dark' },
     );
-    expect(mover(dark)?.style.backgroundColor).toBe(written('#2A2A26'));
+    expect(mover(dark)?.style.backgroundColor).toBe(written('#272C52'));
     expect(mover(dark)?.style.borderRadius).toBe('0px');
     // At rest the moving view paints nothing.
     expect(mover(draw({ feedback: 'moveAndFill', hover: 'fill' }))?.style.backgroundColor).toBe('');
   });
 
   it('a hover fill paints hoverBg under a pointer', () => {
-    expect(drawState('fillHovered').style.backgroundColor).toBe(written('#E3E0D5'));
+    expect(drawState('fillHovered').style.backgroundColor).toBe(written('#E4E8F6'));
     expect(drawState('fillHovered', { theme: 'dark' }).style.backgroundColor).toBe(
-      written('#2A2A26'),
+      written('#272C52'),
     );
     // A real pointer does the same, and the fill goes when it leaves.
     const element = drawState('fill');
     movePointer(element, 'pointerenter');
-    expect(element.style.backgroundColor).toBe(written('#E3E0D5'));
+    expect(element.style.backgroundColor).toBe(written('#E4E8F6'));
     movePointer(element, 'pointerleave');
     expect(element.style.backgroundColor).toBe('');
     // hover is 'none' unless asked.
@@ -526,11 +526,11 @@ describe('Pressable', () => {
   it('focus draws the ring outside the control, following its radius', () => {
     const forced = drawState('focused');
     expect(forced.style.outlineStyle).toBe('solid');
-    expect(forced.style.outlineWidth).toBe('2px');
-    expect(forced.style.outlineColor).toBe(written('#141412'));
+    expect(forced.style.outlineWidth).toBe('3px');
+    expect(forced.style.outlineColor).toBe(written('#7A3FF2'));
     expect(forced.style.outlineOffset).toBe('2px');
-    expect(forced.style.borderRadius).toBe('4px');
-    expect(drawState('focused', { theme: 'dark' }).style.outlineColor).toBe(written('#F3F1EA'));
+    expect(forced.style.borderRadius).toBe('16px');
+    expect(drawState('focused', { theme: 'dark' }).style.outlineColor).toBe(written('#A48BFF'));
 
     // Real focus draws the same ring, and it goes with the focus.
     const element = drawState('idle');
@@ -539,7 +539,7 @@ describe('Pressable', () => {
       element.focus();
     });
     expect(element.style.outlineStyle).toBe('solid');
-    expect(element.style.outlineWidth).toBe('2px');
+    expect(element.style.outlineWidth).toBe('3px');
     expect(element.style.outlineOffset).toBe('2px');
     act(() => {
       element.blur();
@@ -548,7 +548,7 @@ describe('Pressable', () => {
   });
 
   it('the radius is the corner of the box, the fills and the ring', () => {
-    expect(draw().style.borderRadius).toBe('4px');
+    expect(draw().style.borderRadius).toBe('16px');
     const square = draw({ radius: 0, preview: { focused: true } });
     expect(square.style.borderRadius).toBe('0px');
     expect(square.style.outlineStyle).toBe('solid');

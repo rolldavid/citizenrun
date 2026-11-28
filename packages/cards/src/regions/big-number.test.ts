@@ -14,11 +14,11 @@ describe('the big number', () => {
   it('fitted figure', () => {
     const known = modelOf(RUN_AGAINST_FIXTURES.known).big;
     const layout = layoutBigNumber(known);
-    expect(layout.figure?.size).toBe(237);
+    expect(layout.figure?.size).toBe(223);
     // The figure moves left by its bearing, so its edge meets the margin.
-    expect(layout.figure?.x).toBeCloseTo(66 - 4.74, 6);
+    expect(layout.figure?.x).toBeCloseTo(66 - 4.46, 6);
     expect(layout.prefix).toBe(0);
-    expect(round1(layout.capTop)).toBe(667.7);
+    expect(round1(layout.capTop)).toBe(669.9);
 
     const drawn = draw(BigNumberRegion({ model: known, colors: COLORS, ground: 'paper' }));
     expect(linesOf(drawn).map((line) => line.text)).toEqual([
@@ -26,10 +26,10 @@ describe('the big number', () => {
       'a year · about 20 hours a week',
     ]);
     expect(lineWith(drawn, '$52,900').props).toEqual({
-      x: 61.3,
+      x: 61.5,
       y: 836,
       ...BOLD,
-      fontSize: 237,
+      fontSize: 223,
       fill: 'c-text',
     });
     expect(lineWith(drawn, 'a year · about 20 hours a week').props).toEqual({
@@ -44,9 +44,9 @@ describe('the big number', () => {
   it('the estimate word leads the figure', () => {
     const low = modelOf(RUN_AGAINST_FIXTURES.lowConfidence).big;
     const layout = layoutBigNumber(low);
-    expect(round1(layout.prefix)).toBe(206.5);
-    expect(layout.figure?.size).toBe(185);
-    expect(round1(layout.capTop)).toBe(704.7);
+    expect(round1(layout.prefix)).toBe(230.2);
+    expect(layout.figure?.size).toBe(169);
+    expect(round1(layout.capTop)).toBe(710.1);
 
     const drawn = draw(BigNumberRegion({ model: low, colors: COLORS, ground: 'paper' }));
     expect(linesOf(drawn).map((line) => line.text)).toEqual([
@@ -61,7 +61,7 @@ describe('the big number', () => {
       fontSize: 72,
       fill: 'c-text',
     });
-    expect(lineWith(drawn, '$52,900').props).toMatchObject({ x: 272.5, y: 836, fontSize: 185 });
+    expect(lineWith(drawn, '$52,900').props).toMatchObject({ x: 296.2, y: 836, fontSize: 169 });
   });
 
   it('the unknown phrase is never heavy', () => {
@@ -69,7 +69,7 @@ describe('the big number', () => {
     const layout = layoutBigNumber(unknown);
     expect(layout.figure).toBeNull();
     expect(layout.phrase?.size).toBe(112);
-    expect(round1(layout.capTop)).toBe(756.5);
+    expect(round1(layout.capTop)).toBe(752.6);
 
     const drawn = draw(BigNumberRegion({ model: unknown, colors: COLORS, ground: 'paper' }));
     expect(linesOf(drawn).filter((line) => line.props.fontWeight === BOLD.fontWeight)).toEqual([]);

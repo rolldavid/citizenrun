@@ -172,11 +172,11 @@ describe('Wordmark', () => {
       }
     }
     expect(draw(STATES.wordmarkRail).filled.map((part) => part.getAttribute('fill'))).toEqual([
-      '#141412',
+      '#111433',
     ]);
     expect(
       draw(STATES.inverse, { theme: 'dark' }).filled.map((part) => part.getAttribute('fill')),
-    ).toEqual(['#141412']);
+    ).toEqual(['#111433']);
   });
 
   it('never draws in the accent, and nothing but the outlines takes a color', () => {

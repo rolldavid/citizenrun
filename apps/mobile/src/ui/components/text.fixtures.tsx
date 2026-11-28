@@ -14,8 +14,8 @@ export const STATES = {
   label: { role: 'label', children: 'Filing closes Fri, Nov 27' },
   caption: { role: 'caption', children: 'Updated Mon, Nov 23' },
   captionStrong: { role: 'captionStrong', children: 'Alder city council' },
-  monoLabel: { role: 'monoLabel', children: 'Cost to run' },
-  mono: { role: 'mono', children: 'dana_okafor' },
+  eyebrow: { role: 'eyebrow', children: 'Cost to run' },
+  meta: { role: 'meta', children: 'dana_okafor' },
   numeralHero: { role: 'numeralHero', children: '4' },
   numeralDisplay: { role: 'numeralDisplay', children: '1,204' },
   numeralTitle: { role: 'numeralTitle', children: '37' },
@@ -42,13 +42,13 @@ export const STATES = {
       'Filing for the Wren County clerk opens on the first Monday of March and closes at 5 p.m. on the last Wednesday of April.',
   },
   // A name the bundled face cannot draw: the whole string is set in the system font.
-  fallback: { role: 'body', children: 'Nguyễn Văn An' },
-  // A handle in the mono at the start of a caption.
+  fallback: { role: 'body', children: 'Kaʻū district' },
+  // A handle in meta at the start of a caption.
   nested: {
     role: 'body',
     children: (
       <>
-        <Text role="mono">dana_okafor</Text> Filed for the Alder city council this morning.
+        <Text role="meta">dana_okafor</Text> Filed for the Alder city council this morning.
       </>
     ),
   },

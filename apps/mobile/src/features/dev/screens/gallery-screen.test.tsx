@@ -251,7 +251,7 @@ const DEFAULTS: GalleryScreenProps = {
   only: null,
 };
 
-const MOVED = 'translateY(1px) scale(0.98)';
+const MOVED = 'translateY(0px) scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'translateY(0px) scale(1)'];
 
@@ -494,19 +494,19 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   it('shows an interaction state forced and a state on the ground it is made for', () => {
     draw({ initialTheme: 'light' });
     // Hover, press and focus are forced from outside: no pointer is over the specimen.
-    expect(fillOf('gallery.button-run')).toBe(written('#F04E14'));
-    expect(fillOf('gallery.button-run-hover')).toBe(written('#E84603'));
+    expect(fillOf('gallery.button-run')).toBe(written('#D92D3A'));
+    expect(fillOf('gallery.button-run-hover')).toBe(written('#C42532'));
     expect(transformsOf('gallery.button-run-pressed')).toContain(MOVED);
     expect(screen.getByTestId('gallery.button-run-focus').style.outlineStyle).toBe('solid');
     expect(screen.getByTestId('gallery.button-run').style.outlineStyle).toBe('');
     // A state with a ground of its own sits on it; every other state sits on the page's ground.
-    expect(boxOf('gallery.cell-text-inverse').style.backgroundColor).toBe(written('#141412'));
-    expect(boxOf('gallery.cell-text-on-accent').style.backgroundColor).toBe(written('#F04E14'));
-    expect(boxOf('gallery.cell-icon-inverse').style.backgroundColor).toBe(written('#141412'));
-    expect(boxOf('gallery.cell-text-body').style.backgroundColor).toBe(written('#F1EFE7'));
+    expect(boxOf('gallery.cell-text-inverse').style.backgroundColor).toBe(written('#111433'));
+    expect(boxOf('gallery.cell-text-on-accent').style.backgroundColor).toBe(written('#D92D3A'));
+    expect(boxOf('gallery.cell-icon-inverse').style.backgroundColor).toBe(written('#111433'));
+    expect(boxOf('gallery.cell-text-body').style.backgroundColor).toBe(written('#F6F7FC'));
     for (const state of Object.keys(buttonFixtures.STATES)) {
       expect(boxOf(`gallery.cell-button-${kebab(state)}`).style.backgroundColor, state).toBe(
-        written('#F1EFE7'),
+        written('#F6F7FC'),
       );
     }
   });
@@ -562,7 +562,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       expect(name.length).toBeGreaterThan(0);
     }
     // The keylined tile stands on the ground its keyline is for.
-    expect(boxOf('gallery.cell-issue-tile-keyline').style.backgroundColor).toBe(written('#E3E0D5'));
+    expect(boxOf('gallery.cell-issue-tile-keyline').style.backgroundColor).toBe(written('#E4E8F6'));
   });
 
   it('the issue grid stands in a phone frame, and once in the column of a wide window', () => {
@@ -680,7 +680,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       throw new Error('nothing stands above the page');
     }
     expect(strip.style.height).toBe('47px');
-    expect(strip.style.backgroundColor).toBe(written('#F1EFE7'));
+    expect(strip.style.backgroundColor).toBe(written('#F6F7FC'));
     expect(strip.contains(screen.getByRole('heading', { level: 1 }))).toBe(false);
 
     // With no inset, as on the web, the page is the first thing drawn.
@@ -690,27 +690,27 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
 
   it('the theme control switches the theme', () => {
     draw({ initialTheme: 'light' });
-    expect(ground()).toBe(written('#F1EFE7'));
+    expect(ground()).toBe(written('#F6F7FC'));
     // The chosen value is the ink button; the others are outlines with no fill.
-    expect(fillOf('gallery.theme-light')).toBe(written('#141412'));
+    expect(fillOf('gallery.theme-light')).toBe(written('#111433'));
     expect(fillOf('gallery.theme-dark')).toBe('');
     expect(fillOf('gallery.theme-system')).toBe('');
 
     press('gallery.theme-dark');
-    expect(ground()).toBe(written('#121210'));
-    expect(boxOf('gallery.cell-text-body').style.backgroundColor).toBe(written('#121210'));
-    expect(fillOf('gallery.theme-dark')).toBe(written('#F3F1EA'));
+    expect(ground()).toBe(written('#0C0F24'));
+    expect(boxOf('gallery.cell-text-body').style.backgroundColor).toBe(written('#0C0F24'));
+    expect(fillOf('gallery.theme-dark')).toBe(written('#F2F4FF'));
     expect(fillOf('gallery.theme-light')).toBe('');
 
     press('gallery.theme-light');
-    expect(ground()).toBe(written('#F1EFE7'));
-    expect(boxOf('gallery.cell-text-body').style.backgroundColor).toBe(written('#F1EFE7'));
+    expect(ground()).toBe(written('#F6F7FC'));
+    expect(boxOf('gallery.cell-text-body').style.backgroundColor).toBe(written('#F6F7FC'));
   });
 
   it('opens in the theme it is given', () => {
     draw({ initialTheme: 'dark' });
-    expect(ground()).toBe(written('#121210'));
-    expect(fillOf('gallery.theme-dark')).toBe(written('#F3F1EA'));
+    expect(ground()).toBe(written('#0C0F24'));
+    expect(fillOf('gallery.theme-dark')).toBe(written('#F2F4FF'));
   });
 
   it('the text control scales text', () => {
@@ -758,7 +758,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     const toast = screen.getByTestId('toast');
     const words = within(toast).getByText(toastFixtures.STATES.success.text);
     expect(screen.getAllByTestId('toast')).toHaveLength(1);
-    expect(toast.style.backgroundColor).toBe(written('#F3F1EA'));
+    expect(toast.style.backgroundColor).toBe(written('#F2F4FF'));
     expect(words.style.fontSize).toBe('18.2px');
 
     // The gallery's controls reach the toast that is showing.
@@ -768,7 +768,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
         .fontSize,
     ).toBe('14px');
     press('gallery.theme-light');
-    expect(screen.getByTestId('toast').style.backgroundColor).toBe(written('#141412'));
+    expect(screen.getByTestId('toast').style.backgroundColor).toBe(written('#111433'));
   });
 
   it('the motion control forces reduced motion', () => {

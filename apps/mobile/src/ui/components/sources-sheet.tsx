@@ -106,7 +106,7 @@ export function SourcesSheet({
             <View style={PROOF}>
               <ConfidenceBadge kind="confidence" level={source.confidence} />
               <View style={LINE}>
-                <Text role="mono" tone="secondary" selectable={true}>
+                <Text role="meta" tone="secondary" selectable={true}>
                   {source.line}
                 </Text>
               </View>
@@ -139,7 +139,7 @@ export function SourcesSheet({
         )}
         {credit === undefined ? null : (
           <View style={CREDIT}>
-            <Text role="mono" tone="secondary" selectable={true}>
+            <Text role="meta" tone="secondary" selectable={true}>
               {credit}
             </Text>
           </View>

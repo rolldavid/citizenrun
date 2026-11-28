@@ -58,7 +58,7 @@ export const STATES = {
     ),
     title: 'Carol Wynn',
     titleSuffix: (
-      <Text role="mono" tone="secondary">
+      <Text role="meta" tone="secondary">
         @carol_wynn
       </Text>
     ),

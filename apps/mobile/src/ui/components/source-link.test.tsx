@@ -111,9 +111,9 @@ describe('SourceLink', () => {
           const target = draw(ALL[state], { theme, textScale: scale }, PREVIEWS[state]);
           const name = `${state} ${theme} ${String(scale)}`;
           const line = lineOf(target, saidOf(ALL[state]));
-          // The source line: grey mono, with nothing cut from its end.
+          // The source line: grey meta, with nothing cut from its end.
           expect(line.style.color, name).toBe(written(color[theme].textSecondary));
-          expect(line.style.fontFamily, name).toContain('ChivoMono');
+          expect(line.style.fontFamily, name).toBe('PlusJakartaSans-SemiBold');
           expect(window.getComputedStyle(line).whiteSpace, name).not.toBe('nowrap');
           expect(line.style.webkitLineClamp, name).toBeFalsy();
           // A chevron at the end of the row.

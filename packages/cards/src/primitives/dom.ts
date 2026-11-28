@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import type { JSX } from 'react';
 import { FONT_CSS } from '@citizenrun/shared';
+import { canvasFaceFile } from './faces.ts';
 import type {
   CircleProps,
   ClipPathProps,
@@ -82,7 +83,7 @@ export function TSpan(props: TSpanProps): JSX.Element {
 
 /** The family and weight that name a face in SVG markup: the one place a face becomes a font name. */
 export function fontAttrs(face: FontFace): FontAttrs {
-  const { family, weight } = FONT_CSS[face];
+  const { family, weight } = FONT_CSS[canvasFaceFile(face)];
   return { fontFamily: family, fontWeight: String(weight) };
 }
 

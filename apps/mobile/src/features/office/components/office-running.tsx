@@ -22,7 +22,7 @@ export function OfficeRunning({ data, t, ctx }: OfficeBlockProps): JSX.Element {
       <SectionHeader
         label={t('office:section.running')}
         trailing={
-          <Text role="mono" tone="secondary">
+          <Text role="meta" tone="secondary" tabular={true}>
             {running.count}
           </Text>
         }

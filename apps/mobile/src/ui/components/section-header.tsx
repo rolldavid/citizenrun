@@ -11,7 +11,7 @@ import { Text } from './text';
 export type SectionHeaderProps = {
   /** Four words at most, and never the product's name. */
   label: string;
-  /** At the right of the label's line: a count in mono, a small quiet button. */
+  /** At the right of the label's line: a count in meta, a small quiet button. */
   trailing?: ReactNode;
   /** The heading level; default 2. */
   level?: 2 | 3;
@@ -30,7 +30,7 @@ const LINE: ViewStyle = {
 };
 const LABEL: ViewStyle = { flexShrink: 1 };
 
-/** Throws for a label that breaks the rules of a mono label. Development only. */
+/** Throws for a label that breaks the rules of an eyebrow. Development only. */
 function checkLabel(label: string): void {
   const words = label.trim().split(/\s+/).filter(Boolean);
   if (words.length > MOST_WORDS) {
@@ -54,7 +54,7 @@ export function SectionHeader({ label, trailing, level = 2 }: SectionHeaderProps
   return (
     <View style={[LINE, { borderTopColor: theme.color.rule }]}>
       <View style={LABEL}>
-        <Text role="monoLabel" heading={level}>
+        <Text role="eyebrow" heading={level}>
           {label}
         </Text>
       </View>

@@ -232,7 +232,7 @@ function ControlRow<T>({
   return (
     <View style={CONTROL_ROW}>
       <View style={CONTROL_LABEL}>
-        <Text role="monoLabel">{label}</Text>
+        <Text role="eyebrow">{label}</Text>
       </View>
       <View style={CONTROL_BUTTONS}>
         {options.map((option) => (
@@ -292,7 +292,7 @@ function IssueRow({ id }: { id: IssueId }): JSX.Element {
     >
       <View style={DRAWN_ALONE}>
         <View style={ID_COLUMN}>
-          <Text role="mono">{id}</Text>
+          <Text role="meta">{id}</Text>
         </View>
         {ICON_SIZES.map((name) => (
           <View key={name} testID={`art.icon-${id}-${name}`}>
@@ -437,7 +437,7 @@ function GlyphRow({ id }: { id: string }): JSX.Element {
         );
       })}
       <View style={GLYPH_ID}>
-        <Text role="mono">{id}</Text>
+        <Text role="meta">{id}</Text>
       </View>
     </View>
   );
@@ -517,7 +517,7 @@ function ArtPage({ theme, textScale, onTheme, onTextScale }: ArtPageProps): JSX.
               {ISSUE_IDS.map((id) => (
                 <View key={id} style={TILE_WITH_ID} testID={`art.keyline-tile-${id}`}>
                   <IssueTile issueId={id} keyline={true} />
-                  <Text role="mono">{id}</Text>
+                  <Text role="meta">{id}</Text>
                 </View>
               ))}
             </View>
@@ -540,7 +540,7 @@ function ArtPage({ theme, textScale, onTheme, onTextScale }: ArtPageProps): JSX.
           >
             {DRAWN_OFFICES.map(({ id, crop, spot }) => (
               <View key={id} style={OFFICE_BLOCK} testID={`art.drawn-${id}`}>
-                <Text role="mono">
+                <Text role="meta">
                   {`${id} · crop ${String(crop)} · spot ${String(spot[0])} by ${String(spot[1])}`}
                 </Text>
                 <OfficeSpecimens id={id} ground="paper" />

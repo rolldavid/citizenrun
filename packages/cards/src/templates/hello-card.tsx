@@ -74,7 +74,7 @@ function drawShape(shape: HelloShape, roles: ArtRoles, key: number): JSX.Element
 export function HelloCard(props: HelloCardProps): JSX.Element {
   const { colors, photoHref, width = CANVAS.width } = props;
   const roles = artRoles(colors, null, 'paper');
-  const mono = CANVAS.type.mono;
+  const label = CANVAS.type.small;
   const title = CANVAS.type.title[0][0];
   const bigNumber = CANVAS.type.bigNumber.max;
   return (
@@ -88,12 +88,12 @@ export function HelloCard(props: HelloCardProps): JSX.Element {
       <Text
         x={66}
         y={110}
-        {...fontAttrs('mono')}
-        fontSize={mono}
-        {...tracking(mono, CANVAS.track.caps)}
+        {...fontAttrs('label')}
+        fontSize={label}
+        {...tracking(label, CANVAS.track.caps)}
         fill={colors.textSecondary}
       >
-        {HELLO_TEXT.monoLabel}
+        {HELLO_TEXT.eyebrow}
       </Text>
       <Text
         x={66}
@@ -154,9 +154,9 @@ export function HelloCard(props: HelloCardProps): JSX.Element {
         <Text
           x={86}
           y={740}
-          {...fontAttrs('mono')}
-          fontSize={mono}
-          {...tracking(mono, CANVAS.track.caps)}
+          {...fontAttrs('label')}
+          fontSize={label}
+          {...tracking(label, CANVAS.track.caps)}
           fill={colors.onHighlight}
         >
           {HELLO_TEXT.sticker}

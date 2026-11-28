@@ -157,7 +157,7 @@ export function Meter({
         <View style={FEED}>
           <View style={FEED_NAME_ROW}>
             <View style={FEED_NAME}>
-              <Text role="monoLabel">{name}</Text>
+              <Text role="eyebrow">{name}</Text>
             </View>
             <Icon name="chevronRight" size="small" tone="secondary" />
           </View>
@@ -184,7 +184,7 @@ export function Meter({
     >
       <View style={PAGE}>
         <View style={PAGE_ROW}>
-          <Text role="monoLabel">{name}</Text>
+          <Text role="eyebrow">{name}</Text>
           <WordSpace />
           <View style={PAGE_PHRASE}>
             <Text role="label" align="end">

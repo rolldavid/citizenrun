@@ -17,9 +17,10 @@ export type NavigatorTheme = {
 };
 
 /**
- * Pure. The navigation library's theme `base` with the app's ground, ink and rule in place of the
- * library's own colors: a navigator's scene and card are `bg`, so a route that paints no ground of
- * its own shows the page ground and never the library's gray. Everything else of `base` is kept.
+ * Pure. The navigation library's theme `base` with the app's ground, ink, surface and hairline in
+ * place of the library's own colors: a navigator's scene is `bg`, so a route that paints no ground
+ * of its own shows the page ground and never the library's gray; its card is `surface` and its
+ * border `ruleSoft`. Everything else of `base` is kept.
  */
 export function navigatorThemeFor<Base extends { dark: boolean; colors: object }>(
   base: Base,
@@ -32,9 +33,9 @@ export function navigatorThemeFor<Base extends { dark: boolean; colors: object }
       ...base.colors,
       primary: theme.color.text,
       background: theme.color.bg,
-      card: theme.color.bg,
+      card: theme.color.surface,
       text: theme.color.text,
-      border: theme.color.rule,
+      border: theme.color.ruleSoft,
       notification: theme.color.inverseBg,
     },
   };

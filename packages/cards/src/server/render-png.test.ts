@@ -58,15 +58,17 @@ function helloElement(width?: number): ReactElement {
 }
 
 const FONT_FILES = [
-  'SpecialGothic-Regular.ttf',
-  'SpecialGothic-Medium.ttf',
-  'SpecialGothic-Bold.ttf',
-  'ChivoMono-Medium.ttf',
-  'SpecialGothic-Regular.woff2',
-  'SpecialGothic-Medium.woff2',
-  'SpecialGothic-Bold.woff2',
-  'ChivoMono-Medium.woff2',
+  'PlusJakartaSans-Regular.ttf',
+  'PlusJakartaSans-SemiBold.ttf',
+  'PlusJakartaSans-Bold.ttf',
+  'PlusJakartaSans-ExtraBold.ttf',
+  'PlusJakartaSans-Regular.woff2',
+  'PlusJakartaSans-SemiBold.woff2',
+  'PlusJakartaSans-Bold.woff2',
+  'PlusJakartaSans-ExtraBold.woff2',
 ];
+/** The licence text, which SHA256SUMS lists beside the eight font files. */
+const LICENCE = 'OFL-PlusJakartaSans.txt';
 const OPTIONS = { width: 540, height: 675, fontDir: FONT_DIR };
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
@@ -96,7 +98,7 @@ function card(children: ReactNode[], props: Record<string, unknown> = {}): React
   );
 }
 
-function fixtureText(fontWeight: number, fontFamily = 'Special Gothic'): ReactElement {
+function fixtureText(fontWeight: number, fontFamily = 'Plus Jakarta Sans'): ReactElement {
   return createElement(
     'text',
     { key: 'text', x: 96, y: 400, fontFamily, fontWeight, fontSize: 160, fill: '#151515' },
@@ -213,26 +215,30 @@ describe('renderCardPng', () => {
       expect(sha256(readFileSync(join(FONT_DIR, name))), name).toBe(sum);
       listed.push(name);
     }
-    expect([...listed].sort()).toEqual([...FONT_FILES].sort());
+    expect([...listed].sort()).toEqual([...FONT_FILES, LICENCE].sort());
+    // Nothing in the folder is a font that SHA256SUMS does not list.
+    expect([...present].filter((name) => /\.(ttf|woff2|otf)$/.test(name)).sort()).toEqual(
+      [...FONT_FILES].sort(),
+    );
 
     expect(() => {
       assertFontFiles(FONT_DIR);
     }).not.toThrow();
 
     const changed = fontDirCopy();
-    const medium = join(changed, 'SpecialGothic-Medium.ttf');
+    const medium = join(changed, 'PlusJakartaSans-SemiBold.ttf');
     const bytes = readFileSync(medium);
     bytes[bytes.length >> 1] = (bytes[bytes.length >> 1] ?? 0) ^ 0xff;
     writeFileSync(medium, bytes);
     expect(() => {
       assertFontFiles(changed);
-    }).toThrow(/SpecialGothic-Medium\.ttf/);
+    }).toThrow(/PlusJakartaSans-SemiBold\.ttf/);
 
     const missing = fontDirCopy();
-    rmSync(join(missing, 'ChivoMono-Medium.ttf'));
+    rmSync(join(missing, 'PlusJakartaSans-ExtraBold.ttf'));
     expect(() => {
       assertFontFiles(missing);
-    }).toThrow(/ChivoMono-Medium\.ttf/);
+    }).toThrow(/PlusJakartaSans-ExtraBold\.ttf/);
   });
 
   it('no glyph of a canvas face carries the overlap flag', () => {
@@ -244,33 +250,35 @@ describe('renderCardPng', () => {
   });
 
   it('renders an svg element to a PNG of the requested size', async () => {
-    const png = await renderCardPng(card([fixtureText(500)]), OPTIONS);
+    const png = await renderCardPng(card([fixtureText(600)]), OPTIONS);
     expect([...png.subarray(0, 8)]).toEqual(PNG_SIGNATURE);
     expect(ihdrSize(png)).toEqual({ width: 540, height: 675 });
   });
 
   it('adds the namespace resvg needs', async () => {
-    const element = card([fixtureText(500)]);
+    const element = card([fixtureText(600)]);
     expect(element.props).not.toHaveProperty('xmlns');
     const withoutProp = await renderCardPng(element, OPTIONS);
     expect(ihdrSize(withoutProp)).toEqual({ width: 540, height: 675 });
 
     // A root that already names the namespace is not given a second xmlns attribute.
     const withProp = await renderCardPng(
-      card([fixtureText(500)], { xmlns: 'http://www.w3.org/2000/svg' }),
+      card([fixtureText(600)], { xmlns: 'http://www.w3.org/2000/svg' }),
       OPTIONS,
     );
     expect(sameBytes(withProp, withoutProp)).toBe(true);
   });
 
   it('draws the text with the committed faces', async () => {
-    const medium = await renderCardPng(card([fixtureText(500)]), OPTIONS);
+    const medium = await renderCardPng(card([fixtureText(600)]), OPTIONS);
     const blank = await renderCardPng(card([]), OPTIONS);
+    const regular = await renderCardPng(card([fixtureText(400)]), OPTIONS);
     const bold = await renderCardPng(card([fixtureText(700)]), OPTIONS);
-    const mono = await renderCardPng(card([fixtureText(500, 'Chivo Mono')]), OPTIONS);
+    const extraBold = await renderCardPng(card([fixtureText(800)]), OPTIONS);
     expect(sameBytes(medium, blank)).toBe(false);
+    expect(sameBytes(medium, regular)).toBe(false);
     expect(sameBytes(medium, bold)).toBe(false);
-    expect(sameBytes(medium, mono)).toBe(false);
+    expect(sameBytes(bold, extraBold)).toBe(false);
   });
 
   it('draws a line of the primitive without pair kerning, as wide as its advances', async () => {
@@ -281,7 +289,7 @@ describe('renderCardPng', () => {
       ...fontAttrs('medium'),
       fontSize: 92,
       fill: '#151515',
-      children: 'Treasurer',
+      children: 'Tax Year',
     };
     const unkerned = await inkRight(
       await renderCardPng(card([createElement(Text, line)]), OPTIONS),
@@ -289,7 +297,7 @@ describe('renderCardPng', () => {
     const kerned = await inkRight(
       await renderCardPng(card([createElement('text', line)]), OPTIONS),
     );
-    // The canvas is drawn at half size. The font kerns "Tr" and other pairs of this word by 14 units in all.
+    // The canvas is drawn at half size. The font kerns the pairs of these words by 160 units in all.
     const measured = (line.x + measureText(line.children, { face: 'medium', size: 92 })) / 2;
     expect(Math.abs(unkerned - measured)).toBeLessThanOrEqual(2);
     expect(unkerned - kerned).toBeGreaterThanOrEqual(5);
@@ -326,7 +334,7 @@ describe('renderCardPng', () => {
 
   it('refuses a size that does not match the view box', async () => {
     await expect(
-      renderCardPng(card([fixtureText(500)]), { ...OPTIONS, height: 700 }),
+      renderCardPng(card([fixtureText(600)]), { ...OPTIONS, height: 700 }),
     ).rejects.toBeInstanceOf(CardRenderSizeError);
   });
 
@@ -428,22 +436,27 @@ describe('hello card', () => {
         ),
     );
     expect([...faces].sort()).toEqual([
-      'Chivo Mono 500',
-      'Special Gothic 400',
-      'Special Gothic 500',
-      'Special Gothic 700',
+      'Plus Jakarta Sans 400',
+      'Plus Jakarta Sans 600',
+      'Plus Jakarta Sans 700',
+      'Plus Jakarta Sans 800',
     ]);
-    expect(markup).toContain('font-family="Special Gothic" font-weight="400"');
-    expect(markup).toContain('font-family="Special Gothic" font-weight="500"');
-    expect(markup).toContain('font-family="Special Gothic" font-weight="700"');
-    expect(markup).toContain('font-family="Chivo Mono" font-weight="500"');
+    expect(markup).toContain('font-family="Plus Jakarta Sans" font-weight="400"');
+    expect(markup).toContain('font-family="Plus Jakarta Sans" font-weight="600"');
+    expect(markup).toContain('font-family="Plus Jakarta Sans" font-weight="700"');
+    expect(markup).toContain('font-family="Plus Jakarta Sans" font-weight="800"');
     for (const forbidden of ['Inter', 'font-feature-settings', 'font-variant', 'tnum']) {
       expect(markup, forbidden).not.toContain(forbidden);
     }
   });
 
   it('hello card holds no sentinel color', () => {
-    const markup = renderToStaticMarkup(helloElement()).toUpperCase();
+    // The light surface is white, which is also the paper sentinel of the drawings, so the card is
+    // drawn here with a surface no sentinel equals: then any sentinel in the markup is a leak.
+    const colors: CanvasColors = { ...LIGHT, surface: '#FEFEFE' };
+    const markup = renderToStaticMarkup(
+      createElement(HelloCard, { colors, photoHref: photoDataUri() }),
+    ).toUpperCase();
     for (const sentinel of ['#111111', '#FFFFFF', '#7A7A7A', '#D93A1E']) {
       expect(markup, sentinel).not.toContain(sentinel);
     }

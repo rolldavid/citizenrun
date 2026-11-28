@@ -7,8 +7,8 @@ import { repoRoot } from './lib/repo-root.ts';
 /** The two markers the API replaces on every response (D-165). */
 export const SHELL_MARKERS: readonly string[] = ['<!--os:head-->', '<!--os:body-->'];
 
-/** The faces the shell preloads: Medium and Bold. */
-const PRELOADED_FACES = [FONT_FILES.medium, FONT_FILES.bold] as const;
+/** The faces the shell preloads: Bold and ExtraBold. */
+const PRELOADED_FACES = [FONT_FILES.bold, FONT_FILES.extrabold] as const;
 
 const STYLE_OPEN = /<style\b([^>]*)>/gi;
 const LINK_TAG = /<link\b([^>]*)>/gi;

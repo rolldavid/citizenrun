@@ -3,7 +3,7 @@ import { G, Rect } from '@citizenrun/cards/primitives';
 import { CANVAS } from '../canvas.ts';
 import { measureText, setStrictGlyphs } from '../layout-text.ts';
 import { KickerRegion, layoutKicker } from './kicker.tsx';
-import { COLORS, MONO } from './testing/support.ts';
+import { COLORS, LABEL } from './testing/support.ts';
 import { draw, lineWith, linesOf, walk } from './testing/tree.ts';
 
 beforeAll(() => {
@@ -27,7 +27,7 @@ describe('the kicker', () => {
     expect(lineWith(tiled, 'PROPERTY TAXES').props).toEqual({
       x: 140,
       y: 108,
-      ...MONO,
+      ...LABEL,
       fontSize: 40,
       fill: 'c-text',
     });
@@ -40,13 +40,13 @@ describe('the kicker', () => {
     const label = layoutKicker(ISSUE, true).label;
     expect(label.width).toBe(
       measureText('PROPERTY TAXES', {
-        face: 'mono',
-        size: CANVAS.type.mono,
+        face: 'label',
+        size: CANVAS.type.small,
         tracking: CANVAS.track.caps,
       }),
     );
     expect(label.width).toBeGreaterThan(
-      measureText('PROPERTY TAXES', { face: 'mono', size: CANVAS.type.mono }),
+      measureText('PROPERTY TAXES', { face: 'label', size: CANVAS.type.small }),
     );
   });
 

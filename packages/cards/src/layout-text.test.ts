@@ -30,10 +30,12 @@ function wellFormed(text: string): boolean {
 
 describe('layout text', () => {
   it('fits the worked numbers', () => {
-    expect(fitNumber('$52,900', CANVAS.measure, BIG)).toBe(237);
-    expect(round1(measureText('$52,900', { face: 'bold', size: 237 }))).toBe(947.3);
-    expect(fitNumber('$131,000', CANVAS.measure, BIG)).toBe(224);
-    expect(fitNumber('$1,250,000', CANVAS.measure, BIG)).toBe(177);
+    expect(fitNumber('$52,900', CANVAS.measure, BIG)).toBe(223);
+    expect(round1(measureText('$52,900', { face: 'bold', size: 223 }))).toBe(947.1);
+    expect(fitNumber('$131,000', CANVAS.measure, BIG)).toBe(207);
+    expect(fitNumber('$1,250,000', CANVAS.measure, BIG)).toBe(168);
+    // Still wider than the measure at the minimum: a builder passes its compact form.
+    expect(round1(measureText('$1,250,000', { face: 'bold', size: 168 }))).toBe(981.5);
     expect(fitNumber('$0', CANVAS.measure, BIG)).toBe(330);
     expect(fitNumber('$100', CANVAS.measure, BIG)).toBe(330);
   });
@@ -46,7 +48,7 @@ describe('layout text', () => {
     expect(
       fitWrapped(
         'Soil and Water Conservation District Supervisor',
-        'medium',
+        'title',
         CANVAS.type.title,
         484,
       ),
@@ -62,21 +64,21 @@ describe('layout text', () => {
     expect(fitted).toEqual({ size: 92, lines: ['County Treasurer'], cut: false });
   });
 
-  it('measures the mono', () => {
-    expect(measureText('x'.repeat(39), { face: 'mono', size: 40 })).toBe(936);
+  it('measures the regular face', () => {
+    expect(round1(measureText('x'.repeat(39), { face: 'regular', size: 40 }))).toBe(759.7);
   });
 
   it('adds tracking between code points only', () => {
-    const plain = measureText('ABC', { face: 'mono', size: 40 });
-    expect(measureText('ABC', { face: 'mono', size: 40, tracking: 0.04 })).toBeCloseTo(
+    const plain = measureText('ABC', { face: 'label', size: 40 });
+    expect(measureText('ABC', { face: 'label', size: 40, tracking: 0.04 })).toBeCloseTo(
       plain + 2 * 0.04 * 40,
       9,
     );
-    expect(measureText('ABC', { face: 'mono', size: 40, tracking: -0.03 })).toBeCloseTo(
+    expect(measureText('ABC', { face: 'label', size: 40, tracking: -0.03 })).toBeCloseTo(
       plain - 2 * 0.03 * 40,
       9,
     );
-    expect(measureText('', { face: 'mono', size: 40, tracking: 0.04 })).toBe(0);
+    expect(measureText('', { face: 'label', size: 40, tracking: 0.04 })).toBe(0);
   });
 
   it('cuts a word wider than the measure', () => {
@@ -140,8 +142,9 @@ describe('layout text', () => {
 
   it('counts positive tracking in a fit', () => {
     const text = 'x'.repeat(39);
-    expect(fitOneLine(text, 'mono', [40, 36], 936)).toBe(40);
-    expect(fitOneLine(text, 'mono', [40, 36], 936, CANVAS.track.caps)).toBe(36);
+    const width = measureText(text, { face: 'label', size: 40 });
+    expect(fitOneLine(text, 'label', [40, 36], width)).toBe(40);
+    expect(fitOneLine(text, 'label', [40, 36], width, CANVAS.track.caps)).toBe(36);
   });
 
   it('normalizes white space', () => {
@@ -164,15 +167,17 @@ describe('layout text', () => {
   });
 
   it('undrawable text throws in tests', () => {
-    expect(() => measureText('Nguyễn', { face: 'medium', size: 40 })).toThrow(UndrawableTextError);
-    expect(() => measureText('Nguyễn', { face: 'medium', size: 40 })).toThrow('U+1EC5');
+    expect(() => measureText('Kaʻū', { face: 'medium', size: 40 })).toThrow(UndrawableTextError);
+    expect(() => measureText('Kaʻū', { face: 'medium', size: 40 })).toThrow('U+02BB');
+    // Vietnamese is in the faces.
+    expect(() => measureText('Nguyễn', { face: 'medium', size: 40 })).not.toThrow();
     setStrictGlyphs(false);
-    expect(measureText('Nguyễn', { face: 'medium', size: 40 })).toBe(
-      measureText('Nguynn', { face: 'medium', size: 40 }),
+    expect(measureText('Kaʻū', { face: 'medium', size: 40 })).toBe(
+      measureText('Kanū', { face: 'medium', size: 40 }),
     );
   });
 
   it('places the first baseline from the cap top', () => {
-    expect(baselineFromCapTop(100, 92)).toBe(165.3);
+    expect(baselineFromCapTop(100, 92)).toBe(168.5);
   });
 });

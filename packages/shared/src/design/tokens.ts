@@ -1,69 +1,116 @@
 // Design tokens: the single source of every visual value.
-// Lint rule citizenrun/tokens-only is off in this file.
+// Lint rule citizenrun/tokens-only is off in this file. Do not add a value here without changing the contract.
 
-/** The two fixed values, ink and bone. */
-export const INK = '#141412';
-export const BONE = '#F3F1EA';
+/** The fixed values: ink, cloud and white. */
+export const INK = '#111433';
+export const CLOUD = '#F6F7FC';
+export const WHITE = '#FFFFFF';
 
 export type ThemeName = 'light' | 'dark';
 
 /** Core color tokens. */
 const CORE = {
   light: {
-    bg: '#F1EFE7', // page ground, bars, rails, map land
-    surface: '#FDFCF9', // canvases, sheets, dialogs, inputs, panels, incoming message bubbles
-    well: '#E3E0D5', // skeleton blocks, letterbox, hover and pressed fills, disabled fills, notices, map water
-    text: INK, // primary text, filled icons, lit pips and ticks
-    textSecondary: '#535148', // the only gray: context lines, sources, captions, unlit outlines, disabled labels
-    rule: INK, // 1 px structural rules and control outlines
-    ruleSoft: '#D5D2C7', // row dividers, the media keyline, map roads; never the only boundary
-    accent: '#F04E14', // the Run button, and the spot in a drawing; nothing else
-    accentHover: '#E84603', // Run under a mouse pointer
-    onAccent: INK, // the label on Run
-    highlight: '#D9F23E', // volt: the fill of a flag or a sticker, always under ink words
-    onHighlight: INK, // text on volt and the 1 px keyline around every volt block
-    success: '#17683A', // success text and icon; the border of a valid field
-    danger: '#B3202A', // error text and icon; invalid field border; destructive button outline and label
-    inverseBg: INK, // selected and done states, ink buttons, toasts, office tiles, own message bubbles
-    inverseText: BONE,
-    inverseTextSecondary: '#A9A69B',
-    inverseHover: '#2A2A26', // an ink button under a mouse pointer
-    posterBg: INK, // the ground of a poster canvas
-    posterText: BONE,
-    posterTextSecondary: '#A9A69B',
-    scrim: 'rgba(20,20,18,0.48)', // the flat layer behind sheets and dialogs
-    mediaControlBg: 'rgba(20,20,18,0.80)', // page counter and mute control: the only things ever drawn over media
-    onMediaControl: BONE,
-    mapNoData: '#FDFCF9', // fill of a district with no data; always outlined with mapNoDataLine
-    mapPark: '#EAE7DE', // parks, from zoom 11
+    bg: CLOUD, // page ground, bars, rails, map land
+    surface: WHITE, // cards, rows, sheets, dialogs, inputs, panels, canvases, incoming message bubbles
+    well: '#E4E8F6', // skeleton blocks, letterbox, hover and pressed fills, disabled fills, notices, segmented ground, map water
+    track: '#E4E8F6', // the unfilled part of a ring, a meter bar or a progress bar
+    text: INK, // primary text, filled icons
+    textSecondary: '#565B7A', // context lines, sources, captions, placeholders, idle tabs, disabled labels
+    rule: '#747BA0', // the outline of a field and of a selection control, unlit confidence dots
+    ruleSoft: '#E0E4F0', // hairlines: secondary button and chip edges, the tab bar's top edge, map roads
+    brand: '#2747F5', // primary buttons, selected and done states, the unread badge, the ring's start
+    brandHover: '#1E3AD6', // a primary button under a mouse pointer
+    onBrand: WHITE, // label and icon on brand
+    brandText: '#2747F5', // links, the active tab, the active rail item, section eyebrows, check icons in a list
+    accent: '#D92D3A', // Run, the current step of a run plan and its meter, the spot in a drawing; nothing else
+    accentHover: '#C42532', // Run under a mouse pointer
+    onAccent: WHITE, // the label on Run, the number of the current step
+    accentSoft: 'rgba(217,45,58,0.18)', // the halo round the current step
+    highlight: '#FF6A5C', // coral: the fill of a flag or a sticker, always under ink words
+    onHighlight: INK, // words on coral
+    success: '#0B7A4B', // success text and icon; the border of a valid field
+    danger: '#AA1466', // error text and icon; invalid field border; the label of a destructive button
+    focus: '#7A3FF2', // the focus ring
+    inverseBg: INK, // toasts, tooltips, the You tag on the map
+    inverseText: '#F2F4FF',
+    inverseTextSecondary: '#A9AFD0',
+    inverseHover: '#23274D', // an inverse surface under a pointer
+    tintBlue: '#E6EBFF', // office tiles, check rows, the solid tag, the active rail item, the progress card's far end
+    onTintBlue: '#2747F5',
+    tintCoral: '#FFE7E4', // the days-left block, office tiles
+    onTintCoral: '#C4242F',
+    tintViolet: '#EEE8FF', // office tiles
+    onTintViolet: '#5B34D6',
+    onHero: WHITE, // text and icons on a gradient surface
+    onHeroSecondary: '#E4E8FF', // secondary text on a gradient surface
+    heroInk: '#1D2FBF', // words on a white pill or a white button that sits on a gradient
+    heroGlass: 'rgba(17,20,51,0.24)', // the disc behind an icon button on a gradient
+    ringStart: '#2747F5', // the start of gradient.ring
+    ringEnd: '#E24A3E', // the end of gradient.ring: coral deepened to hold 3:1 on the track
+    artStart: '#2747F5', // the start of gradient.art, the body of a drawing
+    artEnd: '#6B3DF2', // the end of gradient.art
+    artTint: '#C9D2FA', // the second surface of every drawing
+    posterBg: '#2747F5', // the flat stand-in for the featured gradient where a gradient cannot be drawn
+    posterText: WHITE,
+    posterTextSecondary: '#E4E8FF',
+    scrim: 'rgba(17,20,51,0.48)', // the layer behind sheets and dialogs
+    mediaControlBg: 'rgba(17,20,51,0.80)', // page counter and mute control: the only things ever drawn over media
+    onMediaControl: WHITE,
+    tabBarBg: 'rgba(255,255,255,0.92)', // the tab bar, over blur.tabBar where the platform has a backdrop blur
+    mapNoData: WHITE, // fill of a district with no data; always outlined with mapNoDataLine
+    mapPark: '#EDEFF9', // parks, from zoom 11
   },
   dark: {
-    bg: '#121210',
-    surface: '#1F1F1C',
-    well: '#2A2A26',
-    text: BONE,
-    textSecondary: '#A9A69B',
-    rule: '#A9A69B', // one step under text: light hairlines on dark look heavier
-    ruleSoft: '#33332E',
-    accent: '#F04E14',
-    accentHover: '#FA5824',
-    onAccent: INK,
-    highlight: '#D9F23E',
+    bg: '#0C0F24',
+    surface: '#171B38',
+    well: '#272C52',
+    track: '#1F2447', // one step darker than well, so Run red holds 3:1 on it
+    text: '#F2F4FF',
+    textSecondary: '#A9AFD0',
+    rule: '#737BAB',
+    ruleSoft: '#2B3058',
+    brand: '#3F5BFF',
+    brandHover: '#4A64FF',
+    onBrand: WHITE,
+    brandText: '#9CACFF',
+    accent: '#D92D3A',
+    accentHover: '#CB2734',
+    onAccent: WHITE,
+    accentSoft: 'rgba(217,45,58,0.18)',
+    highlight: '#FF6A5C',
     onHighlight: INK,
-    success: '#6FD08C',
-    danger: '#FD8692',
-    inverseBg: BONE,
+    success: '#5FD6A2',
+    danger: '#F68CBC',
+    focus: '#A48BFF',
+    inverseBg: '#F2F4FF',
     inverseText: INK,
-    inverseTextSecondary: '#535148',
-    inverseHover: '#E3E0D5',
-    posterBg: '#1F1F1C', // in the dark theme a poster sits on the same ground as every other canvas
-    posterText: BONE,
-    posterTextSecondary: '#A9A69B',
+    inverseTextSecondary: '#565B7A',
+    inverseHover: '#E0E4F0',
+    tintBlue: '#1E2757',
+    onTintBlue: '#9CACFF',
+    tintCoral: '#3A1A28',
+    onTintCoral: '#FF9A96',
+    tintViolet: '#2A2158',
+    onTintViolet: '#BDA6FF',
+    onHero: WHITE,
+    onHeroSecondary: '#E4E8FF',
+    heroInk: '#1D2FBF',
+    heroGlass: 'rgba(17,20,51,0.24)',
+    ringStart: '#6F86FF',
+    ringEnd: '#FF6A5C',
+    artStart: '#6F86FF',
+    artEnd: '#A48BFF',
+    artTint: '#343C78',
+    posterBg: '#2747F5', // a poster is the same gradient in both themes
+    posterText: WHITE,
+    posterTextSecondary: '#E4E8FF',
     scrim: 'rgba(0,0,0,0.60)',
-    mediaControlBg: 'rgba(20,20,18,0.80)',
-    onMediaControl: BONE,
-    mapNoData: '#121210',
-    mapPark: '#1E1E1B',
+    mediaControlBg: 'rgba(17,20,51,0.80)',
+    onMediaControl: WHITE,
+    tabBarBg: 'rgba(12,15,36,0.92)',
+    mapNoData: '#0C0F24',
+    mapPark: '#191D3A',
   },
 } as const;
 
@@ -76,12 +123,13 @@ const ALIASES = {
   disabledBg: 'well',
   disabledText: 'textSecondary',
   skeleton: 'well',
-  selectedBg: 'inverseBg',
-  selectedText: 'inverseText',
-  focusRing: 'text',
+  selectedBg: 'brand',
+  selectedText: 'onBrand',
+  focusRing: 'focus',
+  focusRingOnHero: 'onHero',
   noticeBg: 'well',
   noticeText: 'text',
-  linkText: 'text',
+  linkText: 'brandText',
   posterRule: 'posterText',
   mapLand: 'bg',
   mapMask: 'bg',
@@ -128,18 +176,277 @@ export const colorAliases: Readonly<Record<AliasColorToken, CoreColorToken>> = A
 /** Colors that do not change with the theme and belong to no theme key. */
 export const fixed = {
   ink: INK,
-  bone: BONE,
-  doubleTapHeartFill: BONE, // the heart stamped on media by a double tap
+  cloud: CLOUD,
+  white: WHITE,
+  cobalt: '#2747F5',
+  violet: '#6B3DF2',
+  coral: '#FF6A5C',
+  runRed: '#D92D3A',
+  doubleTapHeartFill: WHITE, // the heart stamped on media by a double tap
   doubleTapHeartKeyline: INK,
-  cropFrame: BONE, // the 1 px crop frame in the cropper
-  notificationTint: '#7C7A72', // the Android notification icon tint
-  emailBg: '#FFFFFF', // the ground of an email: ink on white (D-525)
-  appIconField: INK,
-  appIconLetters: BONE,
-  deviceCalendar: INK, // the app-owned calendar on Android (PM-calendar); equals color.light.inverseBg
+  cropFrame: WHITE, // the 1 px crop frame in the cropper
+  notificationTint: '#3F5BFF', // the Android notification icon tint
+  emailBg: WHITE, // the ground of an email: ink on white (D-525)
+  appIconField: ['#1E44F0', '#6B3DF2', '#2A49F3'], // the stops of gradient.hero, at 0, 0.5 and 1, with no glow
+  appIconLetters: WHITE,
+  deviceCalendar: '#2747F5', // the app-owned calendar on Android (PM-calendar); equals color.light.brand
 } as const;
 
-/** Named opacities. Nothing else in the product is drawn at partial strength. */
+/** One stop of a linear gradient: a color and its offset from 0 to 1. */
+export type GradientStop = readonly [color: string, offset: number];
+export type LinearGradientToken = {
+  kind: 'linear';
+  angle: number; // degrees, CSS convention
+  stops: readonly GradientStop[];
+  size: number; // painted at this multiple of its box, so it can drift; 1 is the box
+};
+export type RadialGlowToken = {
+  kind: 'radial';
+  color: string;
+  peak: number; // alpha at the centre
+  fadeAt: number; // share of the radius where the alpha reaches 0
+  box: { widthShare: number; height: number; offsetY: number }; // under a button: share of its width, height and drop below its lower edge
+};
+export type GradientName =
+  'hero' | 'featured' | 'avatar' | 'ring' | 'art' | 'progressCard' | 'meter' | 'wash';
+export type ThemeGradients = Readonly<
+  Record<GradientName, LinearGradientToken> & { runGlow: RadialGlowToken }
+>;
+
+const HERO_STOPS = [
+  ['#1E44F0', 0],
+  ['#6B3DF2', 0.5],
+  ['#2A49F3', 1],
+] as const;
+const RUN_GLOW = {
+  kind: 'radial',
+  color: '#D92D3A',
+  peak: 0.6,
+  fadeAt: 1,
+  box: { widthShare: 0.86, height: 26, offsetY: 14 },
+} as const;
+
+/** Gradients, per theme. Stops named for a theme token (ringStart, artStart, surface) are written as that theme's value. */
+export const gradient: Readonly<Record<ThemeName, ThemeGradients>> = {
+  light: {
+    hero: { kind: 'linear', angle: 120, stops: HERO_STOPS, size: 2.2 }, // the top of sign-up and the office page
+    featured: { kind: 'linear', angle: 120, stops: HERO_STOPS, size: 2.2 }, // the featured card; the ground of a poster canvas
+    avatar: {
+      kind: 'linear',
+      angle: 135,
+      stops: [
+        ['#2747F5', 0],
+        ['#7A3FF2', 1],
+      ],
+      size: 1,
+    }, // an avatar with no photo
+    ring: {
+      kind: 'linear',
+      angle: 135,
+      stops: [
+        ['#2747F5', 0],
+        ['#E24A3E', 1],
+      ],
+      size: 1,
+    }, // ring strokes, the amount bar
+    art: {
+      kind: 'linear',
+      angle: 135,
+      stops: [
+        ['#2747F5', 0],
+        ['#6B3DF2', 1],
+      ],
+      size: 1,
+    }, // the body of a drawing
+    progressCard: {
+      kind: 'linear',
+      angle: 135,
+      stops: [
+        ['#FFFFFF', 0.4],
+        ['#E6EBFF', 1],
+      ],
+      size: 1,
+    }, // the card behind a ring
+    meter: {
+      kind: 'linear',
+      angle: 90,
+      stops: [
+        ['#2747F5', 0],
+        ['#6B3DF2', 1],
+      ],
+      size: 1,
+    }, // the fill of a meter bar
+    wash: {
+      kind: 'linear',
+      angle: 120,
+      stops: [
+        ['#E6EBFF', 0],
+        ['#EEE8FF', 1],
+      ],
+      size: 1,
+    }, // a figure tile
+    runGlow: RUN_GLOW, // the red light under Run on the phones, where a colored shadow cannot be relied on
+  },
+  dark: {
+    hero: { kind: 'linear', angle: 120, stops: HERO_STOPS, size: 2.2 },
+    featured: { kind: 'linear', angle: 120, stops: HERO_STOPS, size: 2.2 },
+    avatar: {
+      kind: 'linear',
+      angle: 135,
+      stops: [
+        ['#2747F5', 0],
+        ['#7A3FF2', 1],
+      ],
+      size: 1,
+    },
+    ring: {
+      kind: 'linear',
+      angle: 135,
+      stops: [
+        ['#6F86FF', 0],
+        ['#FF6A5C', 1],
+      ],
+      size: 1,
+    },
+    art: {
+      kind: 'linear',
+      angle: 135,
+      stops: [
+        ['#6F86FF', 0],
+        ['#A48BFF', 1],
+      ],
+      size: 1,
+    },
+    progressCard: {
+      kind: 'linear',
+      angle: 135,
+      stops: [
+        ['#171B38', 0.4],
+        ['#1E2757', 1],
+      ],
+      size: 1,
+    },
+    meter: {
+      kind: 'linear',
+      angle: 90,
+      stops: [
+        ['#6F86FF', 0],
+        ['#A48BFF', 1],
+      ],
+      size: 1,
+    },
+    wash: {
+      kind: 'linear',
+      angle: 120,
+      stops: [
+        ['#1E2757', 0],
+        ['#2A2158', 1],
+      ],
+      size: 1,
+    },
+    runGlow: RUN_GLOW,
+  },
+};
+
+export type GlowToken = {
+  color: string;
+  peak: number; // alpha at the centre
+  fadeAt: number; // share of the radius where the alpha reaches 0
+  corner: 'top-right' | 'bottom-left';
+  centre: readonly [x: number, y: number]; // offset of the centre from that corner, as shares of the box's width
+  radius: number; // share of the box's width (of the canvas width for canvasCoral)
+  textLimit: number; // text keeps out of the part whose alpha is above this
+};
+
+/** Glows on gradient surfaces. The same in both themes. */
+export const glow: Readonly<Record<'coral' | 'sky' | 'canvasCoral', GlowToken>> = {
+  coral: {
+    color: '#FF6A5C',
+    peak: 0.9,
+    fadeAt: 0.68,
+    corner: 'top-right',
+    centre: [0.1, 0.1],
+    radius: 0.36,
+    textLimit: 0.4,
+  },
+  sky: {
+    color: '#6ED7FF',
+    peak: 0.45,
+    fadeAt: 0.7,
+    corner: 'bottom-left',
+    centre: [0.05, -0.05],
+    radius: 0.28,
+    textLimit: 0.2,
+  },
+  canvasCoral: {
+    color: '#FF6A5C',
+    peak: 0.9,
+    fadeAt: 1,
+    corner: 'top-right',
+    centre: [0, 0],
+    radius: 320 / 1080,
+    textLimit: 0.4,
+  },
+};
+
+/** One shadow layer: x, y, blur, spread (points) and color. */
+export type ShadowLayer = readonly [
+  x: number,
+  y: number,
+  blur: number,
+  spread: number,
+  color: string,
+];
+export type ShadowName = 'none' | 'row' | 'card' | 'overlay' | 'brand' | 'run' | 'featured';
+
+/** Shadows, per theme. brand, run and featured belong to one component each. */
+export const shadow: Readonly<
+  Record<ThemeName, Readonly<Record<ShadowName, readonly ShadowLayer[]>>>
+> = {
+  light: {
+    none: [],
+    row: [
+      [0, 1, 2, 0, 'rgba(17,20,51,0.05)'],
+      [0, 10, 22, -16, 'rgba(17,20,51,0.30)'],
+    ], // floating rows, chips, secondary buttons
+    card: [
+      [0, 1, 2, 0, 'rgba(17,20,51,0.05)'],
+      [0, 14, 30, -14, 'rgba(39,71,245,0.28)'],
+    ], // fact tiles, the progress card, panels, feed cards
+    overlay: [
+      [0, 2, 6, 0, 'rgba(17,20,51,0.08)'],
+      [0, 24, 48, -16, 'rgba(17,20,51,0.35)'],
+    ], // sheets, dialogs, popovers, menus, toasts
+    brand: [[0, 12, 24, -12, 'rgba(39,71,245,0.80)']], // under a primary button, a selected chip, the Post block
+    run: [[0, 14, 26, -12, 'rgba(217,45,58,0.60)']], // under the Run button
+    featured: [[0, 20, 36, -20, 'rgba(39,71,245,0.75)']], // under the featured card
+  },
+  dark: {
+    none: [],
+    row: [[0, 10, 22, -16, 'rgba(0,0,0,0.80)']],
+    card: [[0, 14, 30, -14, 'rgba(0,0,0,0.70)']],
+    overlay: [[0, 24, 48, -16, 'rgba(0,0,0,0.85)']],
+    brand: [[0, 12, 24, -12, 'rgba(63,91,255,0.70)']],
+    run: [[0, 14, 26, -12, 'rgba(217,45,58,0.60)']],
+    featured: [[0, 20, 36, -20, 'rgba(39,71,245,0.75)']],
+  },
+};
+
+/** The four elevation steps; each names a shadow. On Android the platform elevation stands in for them. */
+export const elevation = {
+  flat: 'none',
+  raised: 'row', // rows and chips
+  card: 'card', // cards and fact tiles
+  overlay: 'overlay', // sheets, dialogs, popovers and toasts
+} as const satisfies Record<string, ShadowName>;
+export type ElevationStep = keyof typeof elevation;
+
+/** Backdrop blur radii. The tab bar's is the only blur in the frame, and the tab bar reads without it. */
+export const blur = {
+  tabBar: 12,
+} as const;
+
+/** Named opacities. Outside these and the gradient, glow and shadow tokens, nothing is drawn at partial opacity. */
 export const opacity = {
   mapDim: 0.4, // districts other than the selected one
   skeletonLow: 0.55, // the low point of the loading pulse
@@ -147,24 +454,30 @@ export const opacity = {
   scrimLight: 0.48, // inside color.light.scrim
   scrimDark: 0.6, // inside color.dark.scrim
   mediaControl: 0.8, // inside mediaControlBg
+  tabBar: 0.92, // inside tabBarBg
+  heroGlass: 0.24, // inside heroGlass
+  accentSoft: 0.18, // inside accentSoft
 } as const;
 
 export const radius = {
-  none: 0, // canvases, photos, video, sheets, dialogs, panels, bars, rails, meters, pips, skeleton blocks, flags
-  tag: 2, // tags, the checkbox, the switch thumb, the media counter and mute control
-  control: 4, // buttons, inputs, chips, segmented control, switch track, office tiles, toasts, notices, bubbles, share cards
-  full: 9999, // avatars, pins, count bubbles, unread badges, the radio button
+  none: 0, // photos and video inside a card, the canvas inside a phone card, bars, rails, the map panel's inner map
+  small: 8, // office tiles at 36 and under, issue tiles in chips, the checkbox, skeleton blocks, the media counter, menu rows, tooltips
+  tile: 14, // office tiles at 48, the Post block in the tab bar, issue tiles at 28 and over, swatches, the days-left block
+  control: 16, // buttons, inputs, chips, the segmented control, toasts, notices, rail items, the address suggestion list
+  row: 20, // floating list rows, row cards in messages, message bubbles, the nudge
+  card: 28, // cards, fact tiles, the progress card, the featured card, panels, dialogs, a sheet's top corners
+  hero: 36, // the lower corners of a hero
+  full: 9999, // avatars, pins, count bubbles, unread badges, the radio, the switch, pills, tags, flags, small buttons and chips, bars
 } as const;
 
 /** Rule and outline widths, in points. */
 export const rule = {
-  hairline: 1, // every rule and outline
+  hairline: 1, // ruleSoft hairlines, the tab bar's top edge, a secondary button's or chip's edge
+  control: 1.5, // rule around a field, a checkbox, a radio and the switch track; an issue tile's keyline on hoverBg
   tab: 2, // the underline of the active tab
-  focus: 2, // the focus ring
+  focus: 3, // the focus ring
   focusGap: 2, // the gap between a control and its focus ring
-  active: 4, // the bar beside the active rail item; the height of a sheet grabber
-  dottedSquare: 2, // the feed rule: 2 pt squares
-  dottedPitch: 6, // the feed rule: on a 6 pt pitch
+  active: 4, // the height of a sheet grabber
   panel: 2, // the rule down the left edge of a meter's inputs panel
   fieldState: 2, // the border of an invalid or a valid field
   heartKeyline: 3, // the keyline of the double-tap heart
@@ -172,7 +485,7 @@ export const rule = {
   underlineHover: 2, // the same under a pointer or keyboard focus
 } as const;
 
-/** The 4-point grid plus the one 2-point gap between pips and ticks. */
+/** The 4-point grid plus the one 2-point gap between pips. */
 export const space = {
   pip: 2,
   x1: 4,
@@ -182,6 +495,11 @@ export const space = {
   x6: 24,
   x8: 32,
   x12: 48,
+  feedGap: 12, // the band of bg between feed items
+  cardPadding: 20, // inside a fact tile, a panel, the progress card and the featured card
+  rowPadding: 12, // inside a floating list row
+  tagPadding: [4, 10] as const, // a tag or pill: above and below, at the sides
+  issueGridGap: [8, 8] as const, // the sign-up issue grid: between columns, between rows
 } as const;
 
 export const gutter = {
@@ -202,8 +520,9 @@ export const size = {
   listRowMin: 56,
   listRowCompact: 44, // menu rows, address suggestions, table rows, tagged-office rows
   button: 44,
+  buttonLarge: 52, // form actions, sticky footers, the office page's Run
   buttonSmall: 36,
-  input: 48,
+  input: 52,
   chip: 44,
   chipSmall: 32,
   segmented: 36,
@@ -214,26 +533,31 @@ export const size = {
   officeGlyph: { sm: 17, md: 22, lg: 29 }, // 60% of the tile, rounded
   issueTile: 28,
   icon: { small: 16, medium: 20, standard: 24 },
-  iconStroke: 2,
+  iconStroke: 1.8, // interface icons: round caps and joins
   postTabBlock: { width: 44, height: 36 }, // the Post item in the tab bar
   badge: 16, // an unread count on an icon's corner
   badgeRow: 20, // an unread count at the right end of an expanded rail row
   unreadDot: 8,
   wordmarkCap: { appBar: 17, rail: 20, splash: 20, minimum: 14 },
   monogramRail: 20, // cap height of the letters CR at the top of the medium rail
-  sheetGrabber: { width: 32, height: 4 },
-  switchTrack: { width: 44, height: 24 },
-  switchThumb: 16,
+  sheetGrabber: { width: 36, height: 4 },
+  switchTrack: { width: 44, height: 26 },
+  switchThumb: 17,
   checkbox: 20,
   radio: 20,
   radioDot: 10,
   codeBox: { width: 48, height: 56 },
-  meterPipFeed: 10, // pip height under a feed card
-  meterPipPage: 12, // pip height on a page
-  confidencePip: { width: 4, height: 10 },
-  progress: 4,
+  meter: { feed: 8, page: 10 }, // a meter bar's height under a feed card and on a page
+  // Retired with the pips; C-Meter still reads them until it draws the bar.
+  meterPipFeed: 10,
+  meterPipPage: 12,
+  confidenceDot: 6, // a dot of the confidence badge
+  confidencePip: { width: 4, height: 10, radius: 2 },
+  progress: 8, // the height of a step bar and an amount bar
   timelineNode: 12,
-  listMarker: 4,
+  stepDot: 28, // a run-plan checklist step disc
+  stepHalo: 5, // the accentSoft halo round the current step
+  listMarker: 6, // the round brand marker of a list on a long-form page
   pullIndicator: 24,
   pullThreshold: 64,
   pullMax: 96,
@@ -242,18 +566,27 @@ export const size = {
   playControl: 56, // the play block when autoplay is off
   mediaControlInset: 12,
   deadlineRingMin: 96,
-  ring: { ticks: 30, innerShare: 0.34, outerShare: 0.48, tickShare: 0.04 }, // deadline ring geometry, as shares of its size
-  meterPips: 10,
+  ring: {
+    strokeShare: 0.097, // a ring's stroke as a share of its diameter
+    feature: 124, // the feature size
+    // Retired with the ticks; C-DeadlineRing still reads them until it draws the arc.
+    ticks: 30,
+    innerShare: 0.34,
+    outerShare: 0.48,
+    tickShare: 0.04,
+  },
+  heroOverlap: 22, // how far tiles ride up over a hero's lower edge
+  meterPips: 10, // retired with the pips; C-Meter still reads it until it draws the bar
   confidencePips: 3,
   burstShape: 4, // each of the four shapes that leave a like
-  repostBlock: 28, // the ink block behind the repost icon when reposted
+  repostBlock: 28, // the brand block behind the repost icon when reposted
   bubbleMaxShare: 0.78, // a message bubble's widest share of the thread
   shareCardMaxShare: 0.86, // a shared-item card's widest share of the thread
   attachmentPreview: 56,
   dayColumn: 48, // the day-count column of a ledger or calendar row
   canvasMinCell: 179, // a grid cell narrower than this never holds a canvas
   swipeAction: 88,
-  heldBlur: 40, // blur radius of a held image on the admin item pages (C-HeldMedia); the only blur in the product
+  heldBlur: 40, // blur radius of a held image on the admin item pages (C-HeldMedia); the only blur besides blur.tabBar
   drawingEmpty: 200, // the empty chair
   miniMap: 96,
   qrCode: 160,
@@ -291,7 +624,7 @@ export const breakpoints = {
   expanded: 1024, // medium is 600 to 1023 (icon rail); expanded is this and up (labeled rail and right column)
 } as const;
 
-/** Stacking order. There is no elevation and no shadow anywhere. */
+/** Stacking order: paint order only. Shadows are the elevation steps above. */
 export const z = {
   base: 0,
   sticky: 10, // app bars, sticky footers, the tab bar, the rail
@@ -305,7 +638,7 @@ export const z = {
 
 /** Text scaling limits. */
 export const textScale = {
-  maxLargeRoles: 1.3, // display, title and the numeral roles stop growing here
+  maxLargeRoles: 1.3, // display, title and the capped numeral roles stop growing here
   tightFrom: 1.15, // with a width under gutter.narrowBelow, the four "tight" changes apply from this font scale
 } as const;
 
@@ -359,3 +692,75 @@ export const mapStyle = {
   legendBar: 12,
   noticeMaxWidth: 280,
 } as const;
+
+/** The eleven glyph families of the office drawings. */
+export type OfficeFamily =
+  | 'seats'
+  | 'bench'
+  | 'desk'
+  | 'records'
+  | 'money'
+  | 'law'
+  | 'school'
+  | 'waterAndLand'
+  | 'power'
+  | 'service'
+  | 'party';
+
+/** The tint an office tile takes, by the family of its drawing. An office with no drawing takes tintBlue. */
+export const OFFICE_FAMILY_TINT = {
+  seats: 'tintBlue',
+  bench: 'tintBlue',
+  desk: 'tintBlue',
+  records: 'tintBlue',
+  money: 'tintViolet',
+  law: 'tintBlue',
+  school: 'tintCoral',
+  waterAndLand: 'tintViolet',
+  power: 'tintViolet',
+  service: 'tintBlue',
+  party: 'tintBlue',
+} as const satisfies Record<OfficeFamily, 'tintBlue' | 'tintCoral' | 'tintViolet'>;
+
+/** The family of each office illustration id. */
+export const OFFICE_ILLUSTRATION_FAMILY: Readonly<Record<string, OfficeFamily>> = {
+  'city-council': 'seats',
+  congress: 'seats',
+  legislature: 'seats',
+  'county-commission': 'seats',
+  'township-board': 'seats',
+  'trial-judge': 'bench',
+  'state-appellate-judge': 'bench',
+  governor: 'desk',
+  'county-executive': 'desk',
+  mayor: 'desk',
+  'statewide-executive-other': 'desk',
+  'attorney-general': 'records',
+  'district-attorney': 'records',
+  'secretary-of-state': 'records',
+  'county-clerk': 'records',
+  'city-officer': 'records',
+  'county-row-other': 'records',
+  'insurance-commissioner': 'records',
+  'labor-commissioner': 'records',
+  'county-treasurer': 'money',
+  'state-treasurer': 'money',
+  'county-assessor': 'money',
+  'board-of-review': 'money',
+  'pension-board': 'money',
+  sheriff: 'law',
+  'school-board': 'school',
+  'state-education-board': 'school',
+  'community-college-board': 'school',
+  'water-district-board': 'waterAndLand',
+  'soil-water-conservation-board': 'waterAndLand',
+  'utility-commission': 'power',
+  'public-power-board': 'power',
+  'coop-board': 'power',
+  'oil-gas-land-commission': 'power',
+  'hospital-district-board': 'service',
+  'transit-board': 'service',
+  'fire-district-board': 'service',
+  'special-district-other': 'service',
+  'party-committee': 'party',
+};

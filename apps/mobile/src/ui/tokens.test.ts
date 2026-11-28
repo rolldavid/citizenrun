@@ -1,21 +1,29 @@
-import { motion, typeRoles } from '@citizenrun/shared';
+import { FONT_FILES, FONT_STACKS, motion, typeRoles } from '@citizenrun/shared';
 import { TOKENS_REFERENCE } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 
+import * as tokens from './tokens';
 import {
+  blur,
   breakpoints,
   color,
   colorAliases,
+  elevation,
   fixed,
+  glow,
+  gradient,
   gutter,
   issue,
   ISSUE_IDS,
   MAP_NEUTRAL_STOPS,
   MAP_RAMP_STOPS,
   mapRamp,
+  OFFICE_FAMILY_TINT,
+  OFFICE_ILLUSTRATION_FAMILY,
   opacity,
   radius,
   rule,
+  shadow,
   size,
   space,
 } from './tokens';
@@ -28,21 +36,71 @@ function valueOf(table: object, key: string): unknown {
   return Object.hasOwn(table, key) ? (table as Record<string, unknown>)[key] : undefined;
 }
 
+/** Reads a dotted path, such as `size.ring.ticks`, from a table of tables. */
+function valueAt(root: object, path: string): unknown {
+  let current: unknown = root;
+  for (const key of path.split('.')) {
+    if (typeof current !== 'object' || current === null) return undefined;
+    current = valueOf(current, key);
+  }
+  return current;
+}
+
+/** The token tables by the group names the reference uses. */
+const CODE_TABLES = { size, motion, rule, radius, space } as const;
+
 /**
  * Names the reference holds and the app's token tables do not (D-818), with the value each must have:
- * the two canvas strokes of the cards package, and four spacings components build from the space steps.
+ * the two canvas strokes of the cards package, and two spacings components build from the space steps.
  */
 const REFERENCE_ONLY = {
-  'rule.canvasMain': 4,
+  'rule.canvasMain': 3,
   'rule.canvasDivider': 3,
   'space.sectionGap': space.x6,
   'space.dialogPadding': space.x6,
-  'space.tagPadding': [space.x1, space.x2],
-  'space.issueGridGap': [space.x2, space.x1],
 } as const;
+
+/**
+ * Retired names still defined because a component reads them, with what replaces their last reader
+ * and removes the name. The reference lacks each, or carries it at 0 where it says so.
+ */
+const TRANSITIONAL = {
+  'motion.distance.press': { removedWith: 'the scale press', reference: 0 },
+  'motion.rotate.run': { removedWith: 'the scale press', reference: 0 },
+  'size.ring.ticks': { removedWith: 'the arc ring', reference: null },
+  'size.ring.innerShare': { removedWith: 'the arc ring', reference: null },
+  'size.ring.outerShare': { removedWith: 'the arc ring', reference: null },
+  'size.ring.tickShare': { removedWith: 'the arc ring', reference: null },
+  'motion.duration.ringStagger': { removedWith: 'the arc ring', reference: null },
+  'size.meterPipFeed': { removedWith: 'the bar meter', reference: null },
+  'size.meterPipPage': { removedWith: 'the bar meter', reference: null },
+  'size.meterPips': { removedWith: 'the bar meter', reference: null },
+  'motion.duration.pipStagger': { removedWith: 'the bar meter', reference: null },
+  'issue.*.on': { removedWith: 'the tint tile and kicker', reference: null },
+} as const;
+
+/** The transitional names inside one table, as keys of that table, for the comparisons that leave them out. */
+function transitionalKeys(prefix: string): Set<string> {
+  return new Set(
+    Object.keys(TRANSITIONAL)
+      .filter(
+        (name) => name.startsWith(`${prefix}.`) && !name.slice(prefix.length + 1).includes('.'),
+      )
+      .map((name) => name.slice(prefix.length + 1)),
+  );
+}
+
+/** A table without its transitional keys. */
+function withoutTransitional(table: object, prefix: string): Record<string, unknown> {
+  const left = transitionalKeys(prefix);
+  return Object.fromEntries(Object.entries(table).filter(([key]) => !left.has(key)));
+}
 
 /** The reference `space` keys compared by "space steps are the grid". */
 const SPACE_COMPARED = ['step', 'gutter', 'gutterNarrow', 'narrowBelow', 'columnGap'];
+
+/** The reference `space` keys compared with a token of the same name. */
+const SPACE_NAMED = ['tagPadding', 'issueGridGap', 'cardPadding', 'rowPadding', 'feedGap'];
 
 /** The reference arrays of sizes, as the named sizes they stand for. */
 const SIZE_ARRAYS: Readonly<Record<string, readonly number[]>> = {
@@ -56,22 +114,48 @@ function sizeKeysCompared(): string[] {
   return Object.keys(TOKENS_REFERENCE.size).filter((key) => valueOf(size, key) !== undefined);
 }
 
+const FACE_BY_WEIGHT: Readonly<Record<number, string>> = {
+  400: 'regular',
+  600: 'semibold',
+  700: 'bold',
+  800: 'extrabold',
+};
+
 function faceFor(family: string, weight: number): string {
-  if (family === 'mono') return 'mono';
-  if (weight === 400) return 'regular';
-  if (weight === 500) return 'medium';
-  if (weight === 700) return 'bold';
-  throw new Error(`no face for ${family} ${String(weight)}`);
+  const face = FACE_BY_WEIGHT[weight];
+  if (family !== 'sans' || face === undefined) {
+    throw new Error(`no face for ${family} ${String(weight)}`);
+  }
+  return face;
+}
+
+/** A reference gradient without its `on` field, which names the text token the code keeps in the components. */
+function gradientsWithoutOn(table: object): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(table).map(([name, value]) => {
+      if (typeof value !== 'object' || value === null) return [name, value];
+      const { on: _on, ...rest } = value as Record<string, unknown>;
+      return [name, rest];
+    }),
+  );
 }
 
 describe('design tokens equal the reference', () => {
   it('colors equal the reference', () => {
     for (const theme of THEMES) {
       const reference: Readonly<Record<string, string>> = TOKENS_REFERENCE.themes[theme];
-      expect(Object.keys(reference)).toHaveLength(58);
+      expect(Object.keys(reference)).toHaveLength(82);
       expect(Object.keys(color[theme]).sort()).toEqual(Object.keys(reference).sort());
       for (const [key, value] of Object.entries(reference)) {
         expect(valueOf(color[theme], key), `${theme}.${key}`).toBe(value);
+      }
+    }
+  });
+
+  it('the art colors are defined for both themes', () => {
+    for (const theme of THEMES) {
+      for (const key of ['artStart', 'artEnd', 'artTint'] as const) {
+        expect(color[theme][key], `${theme}.${key}`).toBe(TOKENS_REFERENCE.themes[theme][key]);
       }
     }
   });
@@ -85,6 +169,32 @@ describe('design tokens equal the reference', () => {
         );
       }
     }
+  });
+
+  it('the fixed values equal the reference', () => {
+    for (const [key, value] of Object.entries(TOKENS_REFERENCE.fixed)) {
+      expect(valueOf(fixed, key), `fixed.${key}`).toBe(value);
+    }
+    expect(tokens.INK).toBe(TOKENS_REFERENCE.fixed.ink);
+    expect(tokens.CLOUD).toBe(TOKENS_REFERENCE.fixed.cloud);
+    expect(tokens.WHITE).toBe(TOKENS_REFERENCE.fixed.white);
+    expect(fixed.doubleTapHeartFill).toBe(tokens.WHITE);
+    expect(fixed.cropFrame).toBe(tokens.WHITE);
+    expect(fixed.appIconField).toEqual(TOKENS_REFERENCE.gradient.light.hero.stops.map(([c]) => c));
+    expect(fixed.deviceCalendar).toBe(color.light.brand);
+  });
+
+  it('gradients, glows, shadows, elevation and blur equal the reference', () => {
+    for (const theme of THEMES) {
+      expect(gradient[theme], theme).toEqual(gradientsWithoutOn(TOKENS_REFERENCE.gradient[theme]));
+      expect(shadow[theme], theme).toEqual(TOKENS_REFERENCE.shadow[theme]);
+    }
+    expect(Object.keys(gradient.light)).toEqual(
+      expect.arrayContaining(['art', 'meter', 'wash', 'ring', 'hero', 'featured']),
+    );
+    expect(glow).toEqual(TOKENS_REFERENCE.glow);
+    expect(elevation).toEqual(TOKENS_REFERENCE.elevation);
+    expect(blur).toEqual(TOKENS_REFERENCE.blur);
   });
 
   it('opacity and radius equal the reference', () => {
@@ -108,6 +218,7 @@ describe('design tokens equal the reference', () => {
         .filter((key) => valueOf(rule, key) !== undefined)
         .map((key) => `rule.${key}`),
       ...SPACE_COMPARED.map((key) => `space.${key}`),
+      ...SPACE_NAMED.map((key) => `space.${key}`),
       ...sizeKeysCompared().map((key) => `size.${key}`),
       ...Object.keys(REFERENCE_ONLY),
     ]);
@@ -118,17 +229,12 @@ describe('design tokens equal the reference', () => {
     ];
     expect(referenceNames.filter((name) => !mapped.has(name))).toEqual([]);
     // A name in the table is one the app does not define, so it is never compared twice.
-    expect(valueOf(rule, 'canvasMain')).toBeUndefined();
-    expect(valueOf(rule, 'canvasDivider')).toBeUndefined();
-
-    expect(TOKENS_REFERENCE.rule.canvasMain).toBe(REFERENCE_ONLY['rule.canvasMain']);
-    expect(TOKENS_REFERENCE.rule.canvasDivider).toBe(REFERENCE_ONLY['rule.canvasDivider']);
-    expect(REFERENCE_ONLY['rule.canvasMain']).toBe(4);
-    expect(REFERENCE_ONLY['rule.canvasDivider']).toBe(3);
-    expect(TOKENS_REFERENCE.space.sectionGap).toBe(space.x6);
-    expect(TOKENS_REFERENCE.space.dialogPadding).toBe(space.x6);
-    expect(TOKENS_REFERENCE.space.tagPadding).toEqual([space.x1, space.x2]);
-    expect(TOKENS_REFERENCE.space.issueGridGap).toEqual([space.x2, space.x1]);
+    for (const name of Object.keys(REFERENCE_ONLY)) {
+      expect(valueAt(CODE_TABLES, name), name).toBeUndefined();
+      expect(valueAt(TOKENS_REFERENCE, name), name).toEqual(
+        REFERENCE_ONLY[name as keyof typeof REFERENCE_ONLY],
+      );
+    }
   });
 
   it('space steps are the grid', () => {
@@ -148,6 +254,9 @@ describe('design tokens equal the reference', () => {
     expect(gutter.narrow).toBe(TOKENS_REFERENCE.space.gutterNarrow);
     expect(gutter.narrowBelow).toBe(TOKENS_REFERENCE.space.narrowBelow);
     expect(size.columnGap).toBe(TOKENS_REFERENCE.space.columnGap);
+    for (const key of SPACE_NAMED) {
+      expect(valueOf(space, key), `space.${key}`).toEqual(valueOf(TOKENS_REFERENCE.space, key));
+    }
   });
 
   it('sizes equal the reference', () => {
@@ -156,12 +265,17 @@ describe('design tokens equal the reference', () => {
     for (const key of compared) {
       const reference = valueOf(TOKENS_REFERENCE.size, key);
       const named = SIZE_ARRAYS[key];
+      const value = valueOf(size, key);
       if (named !== undefined) {
         expect(named, `size.${key}`).toEqual(reference);
+      } else if (typeof value === 'object' && value !== null) {
+        expect(withoutTransitional(value, `size.${key}`), `size.${key}`).toEqual(reference);
       } else {
-        expect(valueOf(size, key), `size.${key}`).toEqual(reference);
+        expect(value, `size.${key}`).toEqual(reference);
       }
     }
+    expect(size.meter).toEqual({ feed: 8, page: 10 });
+    expect(size.confidenceDot).toBe(6);
   });
 
   it('touch targets', () => {
@@ -174,15 +288,16 @@ describe('design tokens equal the reference', () => {
     expect(size.contentMax).toBe(1280);
   });
 
-  it('issue colors equal the reference', () => {
+  it('issue colors and tints equal the reference', () => {
     expect(TOKENS_REFERENCE.issues).toHaveLength(19);
-    expect([...ISSUE_IDS].sort()).toEqual(TOKENS_REFERENCE.issues.map(({ id }) => id).sort());
+    expect([...ISSUE_IDS]).toEqual(TOKENS_REFERENCE.issues.map(({ id }) => id));
     for (const reference of TOKENS_REFERENCE.issues) {
       const token = valueOf(issue, reference.id);
-      expect(token, reference.id).toEqual({
+      expect(withoutTransitional(token ?? {}, 'issue.*'), reference.id).toEqual({
         light: reference.light,
         dark: reference.dark,
-        on: reference.on,
+        tintLight: reference.tintLight,
+        tintDark: reference.tintDark,
         pigment: reference.pigment,
         tone: reference.tone,
       });
@@ -203,9 +318,14 @@ describe('design tokens equal the reference', () => {
     const reference = TOKENS_REFERENCE.motion;
     expect(motion.spring).toEqual(reference.springs);
     expect(motion.easeOut).toEqual(reference.easeOut);
+    expect(motion.easing).toEqual(reference.easing);
     expect(motion.scale).toEqual(reference.scale);
-    expect(motion.rotate).toEqual(reference.rotate);
-    expect(motion.distance).toEqual(reference.distance);
+    expect(motion.count).toEqual(reference.count);
+    expect(motion.loops).toEqual(reference.loops);
+    expect(motion.reduced).toEqual(reference.reduced);
+    expect(withoutTransitional(motion.distance, 'motion.distance')).toEqual(
+      withoutTransitional(reference.distance, 'motion.distance'),
+    );
     for (const [key, value] of Object.entries(reference.duration)) {
       expect(valueOf(motion.duration, key), `duration.${key}`).toBe(value);
     }
@@ -214,6 +334,7 @@ describe('design tokens equal the reference', () => {
   it('type roles equal the reference', () => {
     const roles = Object.entries(TOKENS_REFERENCE.type.roles);
     expect(roles.length).toBeGreaterThan(0);
+    expect(Object.keys(typeRoles).sort()).toEqual(roles.map(([role]) => role).sort());
     for (const [role, spec] of roles) {
       const [fontSize, lineHeight, weight, tracking, letterCase, family, capped] = spec as [
         number,
@@ -235,7 +356,78 @@ describe('design tokens equal the reference', () => {
     }
   });
 
+  it('the font files and the stack equal the reference', () => {
+    const files: Readonly<Record<string, string>> = TOKENS_REFERENCE.type.files;
+    for (const [weight, file] of Object.entries(files)) {
+      expect(valueOf(FONT_FILES, faceFor('sans', Number(weight))), weight).toBe(file);
+    }
+    expect(FONT_STACKS).toEqual(TOKENS_REFERENCE.type.stacks);
+  });
+
   it('the notification tint equals the reference', () => {
     expect(fixed.notificationTint).toBe(TOKENS_REFERENCE.notificationTint);
+  });
+});
+
+describe('retired tokens', () => {
+  it('the transitional table names exactly what is left in place', () => {
+    for (const [name, { reference }] of Object.entries(TRANSITIONAL)) {
+      if (name === 'issue.*.on') {
+        for (const id of ISSUE_IDS) {
+          expect(typeof issue[id].on, `${id}.on`).toBe('string');
+        }
+        expect(TOKENS_REFERENCE.issues.some((entry) => 'on' in entry)).toBe(false);
+        continue;
+      }
+      expect(valueAt(CODE_TABLES, name), name).toBeDefined();
+      expect(
+        valueAt({ motion: TOKENS_REFERENCE.motion, size: TOKENS_REFERENCE.size }, name),
+        name,
+      ).toBe(reference ?? undefined);
+      if (reference !== null) {
+        expect(valueAt(CODE_TABLES, name), name).toBe(reference);
+      }
+    }
+    expect(Object.keys(TRANSITIONAL)).toHaveLength(12);
+  });
+
+  it('the names this pass retires are gone', () => {
+    // Each name is built from two parts, so a search of the source for a retired name finds none.
+    const retired = (first: string, second: string): string => `${first}${second}`;
+    expect(valueOf(tokens, retired('BO', 'NE'))).toBeUndefined();
+    expect(valueOf(fixed, retired('bo', 'ne'))).toBeUndefined();
+    expect(valueOf(radius, retired('ta', 'g'))).toBeUndefined();
+    expect(valueOf(rule, retired('dotted', 'Square'))).toBeUndefined();
+    expect(valueOf(rule, retired('dotted', 'Pitch'))).toBeUndefined();
+    expect(valueOf(FONT_FILES, retired('mo', 'no'))).toBeUndefined();
+    expect(valueOf(FONT_STACKS, retired('mo', 'no'))).toBeUndefined();
+    expect(valueOf(typeRoles, retired('mo', 'no'))).toBeUndefined();
+    expect(valueOf(typeRoles, retired('monoLa', 'bel'))).toBeUndefined();
+    expect(valueOf(color.light, retired('art', 'Neutral'))).toBeUndefined();
+  });
+});
+
+describe('office tile tints', () => {
+  it('every illustration id has a family, and every family a tint', () => {
+    const families = new Set(Object.values(OFFICE_ILLUSTRATION_FAMILY));
+    expect(Object.keys(OFFICE_ILLUSTRATION_FAMILY)).toHaveLength(39);
+    expect([...families].sort()).toEqual(Object.keys(OFFICE_FAMILY_TINT).sort());
+    expect(Object.keys(OFFICE_FAMILY_TINT)).toHaveLength(11);
+  });
+
+  it('the six drawn offices take the tints of their families', () => {
+    const tintOf = (id: string): string | undefined => {
+      const family = OFFICE_ILLUSTRATION_FAMILY[id];
+      return family === undefined ? undefined : OFFICE_FAMILY_TINT[family];
+    };
+    expect(tintOf('county-treasurer')).toBe('tintViolet');
+    expect(tintOf('water-district-board')).toBe('tintViolet');
+    expect(tintOf('utility-commission')).toBe('tintViolet');
+    expect(tintOf('school-board')).toBe('tintCoral');
+    expect(tintOf('city-council')).toBe('tintBlue');
+    expect(tintOf('sheriff')).toBe('tintBlue');
+    for (const family of ['bench', 'desk', 'records', 'service', 'party'] as const) {
+      expect(OFFICE_FAMILY_TINT[family], family).toBe('tintBlue');
+    }
   });
 });

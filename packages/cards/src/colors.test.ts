@@ -10,17 +10,17 @@ describe('canvasColorsFrom', () => {
     const { issue: issues, ...core } = light;
     expect(core).toEqual({
       theme: 'light',
-      bg: '#F1EFE7',
-      surface: '#FDFCF9',
-      text: '#141412',
-      textSecondary: '#535148',
-      ruleSoft: '#D5D2C7',
-      accent: '#F04E14',
-      highlight: '#D9F23E',
-      onHighlight: '#141412',
-      posterBg: '#141412',
-      posterText: '#F3F1EA',
-      posterTextSecondary: '#A9A69B',
+      bg: '#F6F7FC',
+      surface: '#FFFFFF',
+      text: '#111433',
+      textSecondary: '#565B7A',
+      ruleSoft: '#E0E4F0',
+      accent: '#D92D3A',
+      highlight: '#FF6A5C',
+      onHighlight: '#111433',
+      posterBg: '#2747F5',
+      posterText: '#FFFFFF',
+      posterTextSecondary: '#E4E8FF',
     });
     expect(Object.keys(issues).sort()).toEqual(Object.keys(issue).sort());
   });
@@ -65,8 +65,8 @@ describe('canvasColorsFrom', () => {
   });
 
   it("gives an issue the theme's fill and the dark value as its poster color", () => {
-    expect(light.issue.climate).toEqual({ fill: '#248F41', poster: '#42A859', on: '#141412' });
-    expect(dark.issue.climate).toEqual({ fill: '#42A859', poster: '#42A859', on: '#141412' });
+    expect(light.issue.climate).toEqual({ fill: '#2C9038', poster: '#56B65D', on: '#111433' });
+    expect(dark.issue.climate).toEqual({ fill: '#56B65D', poster: '#56B65D', on: '#111433' });
   });
 
   it('holds no entry for an issue id the tokens do not have', () => {
@@ -80,7 +80,7 @@ describe('canvasColorsFrom', () => {
       one: { light: 'one-light', dark: 'one-dark', on: 'one-on' },
     });
     expect(colors.theme).toBe('dark');
-    expect(colors.text).toBe('#141412');
+    expect(colors.text).toBe('#111433');
     expect(colors.issue).toEqual({ one: { fill: 'one-dark', poster: 'one-dark', on: 'one-on' } });
   });
 });
@@ -88,25 +88,25 @@ describe('canvasColorsFrom', () => {
 describe('artRoles', () => {
   it('on paper with no issue takes the secondary text color as its tone', () => {
     expect(artRoles(light, null, 'paper')).toEqual({
-      ink: '#141412',
-      paper: '#FDFCF9',
-      tone: '#535148',
-      spot: '#F04E14',
+      ink: '#111433',
+      paper: '#FFFFFF',
+      tone: '#565B7A',
+      spot: '#D92D3A',
     });
   });
 
   it("on a poster takes the poster colors and the issue's dark value", () => {
     expect(artRoles(light, 'climate', 'poster')).toEqual({
-      ink: '#F3F1EA',
-      paper: '#141412',
-      tone: '#42A859',
-      spot: '#F04E14',
+      ink: '#FFFFFF',
+      paper: '#2747F5',
+      tone: '#56B65D',
+      spot: '#D92D3A',
     });
   });
 
   it("on paper takes the issue's fill of the theme", () => {
-    expect(artRoles(light, 'climate', 'paper').tone).toBe('#248F41');
-    expect(artRoles(dark, 'climate', 'paper').tone).toBe('#42A859');
+    expect(artRoles(light, 'climate', 'paper').tone).toBe('#2C9038');
+    expect(artRoles(dark, 'climate', 'paper').tone).toBe('#56B65D');
   });
 
   it('falls back to the secondary text color for an issue id it does not hold', () => {

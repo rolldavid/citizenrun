@@ -1164,7 +1164,7 @@ function ControlRow<T>({
   return (
     <View style={CONTROL_ROW}>
       <View style={CONTROL_LABEL}>
-        <Text role="monoLabel">{label}</Text>
+        <Text role="eyebrow">{label}</Text>
       </View>
       <View style={CONTROL_BUTTONS}>
         {options.map((option) => (
@@ -1201,7 +1201,7 @@ function Cell({ entry, state }: { entry: GallerySection; state: string }): JSX.E
       }}
       testID={`gallery.cell-${entry.slug}-${kebab(state)}`}
     >
-      <Text role="mono" tone="secondary">
+      <Text role="meta" tone="secondary">
         {state}
       </Text>
       <View

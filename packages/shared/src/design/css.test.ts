@@ -1,27 +1,28 @@
 import { describe, expect, it } from 'vitest';
 
 import { DOCUMENT_PAGE_CSS, EMAIL_STYLES, FONT_FACE_CSS, SHELL_CSS, tokensCss } from './css.ts';
-import { color, fixed, radius } from './tokens.ts';
+import { color, elevation, fixed, glow, gradient, radius, shadow } from './tokens.ts';
 import type { ThemeName } from './tokens.ts';
 import { FONT_STACKS } from './type.ts';
 
 const FONT_FACE_LINES = [
-  '@font-face{font-family:"Special Gothic";src:url(/fonts/2/SpecialGothic-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}',
-  '@font-face{font-family:"Special Gothic";src:url(/fonts/2/SpecialGothic-Medium.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}',
-  '@font-face{font-family:"Special Gothic";src:url(/fonts/2/SpecialGothic-Bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}',
-  '@font-face{font-family:"Chivo Mono";src:url(/fonts/2/ChivoMono-Medium.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}',
-  '@font-face{font-family:"Special Gothic Fallback";src:local("Arial");font-weight:400;size-adjust:94.5%;ascent-override:106.3%;descent-override:31.2%}',
-  '@font-face{font-family:"Special Gothic Fallback";src:local("Arial");font-weight:500;size-adjust:97.7%;ascent-override:102.9%;descent-override:30.2%}',
-  '@font-face{font-family:"Special Gothic Fallback";src:local("Arial Bold"),local("Arial");font-weight:700;size-adjust:100.8%;ascent-override:99.7%;descent-override:29.3%}',
-  '@font-face{font-family:"SpecialGothic-Regular";src:url(/fonts/2/SpecialGothic-Regular.woff2) format("woff2"),local("Helvetica Neue"),local("Arial");font-display:block}',
-  '@font-face{font-family:"SpecialGothic-Medium";src:url(/fonts/2/SpecialGothic-Medium.woff2) format("woff2"),local("Helvetica Neue Medium"),local("Arial");font-display:block}',
-  '@font-face{font-family:"SpecialGothic-Bold";src:url(/fonts/2/SpecialGothic-Bold.woff2) format("woff2"),local("Helvetica Neue Bold"),local("Arial Bold"),local("Arial");font-display:block}',
-  '@font-face{font-family:"ChivoMono-Medium";src:url(/fonts/2/ChivoMono-Medium.woff2) format("woff2"),local("Menlo"),local("Consolas"),local("Courier New");font-display:block}',
+  '@font-face{font-family:"Plus Jakarta Sans";src:url(/fonts/3/PlusJakartaSans-Regular.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}',
+  '@font-face{font-family:"Plus Jakarta Sans";src:url(/fonts/3/PlusJakartaSans-SemiBold.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}',
+  '@font-face{font-family:"Plus Jakarta Sans";src:url(/fonts/3/PlusJakartaSans-Bold.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}',
+  '@font-face{font-family:"Plus Jakarta Sans";src:url(/fonts/3/PlusJakartaSans-ExtraBold.woff2) format("woff2");font-weight:800;font-style:normal;font-display:swap}',
+  '@font-face{font-family:"Plus Jakarta Sans Fallback";src:local("Arial");font-weight:400;size-adjust:105%;ascent-override:98.8%;descent-override:21.1%}',
+  '@font-face{font-family:"Plus Jakarta Sans Fallback";src:local("Arial");font-weight:600;size-adjust:99%;ascent-override:104.8%;descent-override:22.4%}',
+  '@font-face{font-family:"Plus Jakarta Sans Fallback";src:local("Arial Bold"),local("Arial");font-weight:700;size-adjust:100%;ascent-override:103.8%;descent-override:22.2%}',
+  '@font-face{font-family:"Plus Jakarta Sans Fallback";src:local("Arial Bold"),local("Arial");font-weight:800;size-adjust:100.9%;ascent-override:102.9%;descent-override:22%}',
+  '@font-face{font-family:"PlusJakartaSans-Regular";src:url(/fonts/3/PlusJakartaSans-Regular.woff2) format("woff2"),local("Helvetica Neue"),local("Arial");font-display:block}',
+  '@font-face{font-family:"PlusJakartaSans-SemiBold";src:url(/fonts/3/PlusJakartaSans-SemiBold.woff2) format("woff2"),local("Helvetica Neue Medium"),local("Arial");font-display:block}',
+  '@font-face{font-family:"PlusJakartaSans-Bold";src:url(/fonts/3/PlusJakartaSans-Bold.woff2) format("woff2"),local("Helvetica Neue Bold"),local("Arial Bold"),local("Arial");font-display:block}',
+  '@font-face{font-family:"PlusJakartaSans-ExtraBold";src:url(/fonts/3/PlusJakartaSans-ExtraBold.woff2) format("woff2"),local("Helvetica Neue Bold"),local("Arial Bold"),local("Arial");font-display:block}',
 ];
 
 const TOKENS_CSS_LINES = [
-  ':root{color-scheme:light;--bg:#F1EFE7;--surface:#FDFCF9;--well:#E3E0D5;--text:#141412;--text-secondary:#535148;--rule:#141412;--rule-soft:#D5D2C7;--accent:#F04E14;--on-accent:#141412;--highlight:#D9F23E;--on-highlight:#141412;--success:#17683A;--danger:#B3202A;--inverse-bg:#141412;--inverse-text:#F3F1EA;--inverse-hover:#2A2A26;--focus-ring:#141412;--font-sans:"Special Gothic","Special Gothic Fallback","Helvetica Neue",Arial,sans-serif;--font-mono:"Chivo Mono",ui-monospace,Menlo,Consolas,monospace;--radius-tag:2px;--radius-control:4px}',
-  '@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121210;--surface:#1F1F1C;--well:#2A2A26;--text:#F3F1EA;--text-secondary:#A9A69B;--rule:#A9A69B;--rule-soft:#33332E;--accent:#F04E14;--on-accent:#141412;--highlight:#D9F23E;--on-highlight:#141412;--success:#6FD08C;--danger:#FD8692;--inverse-bg:#F3F1EA;--inverse-text:#141412;--inverse-hover:#E3E0D5;--focus-ring:#F3F1EA}}',
+  ':root{color-scheme:light;--bg:#F6F7FC;--surface:#FFFFFF;--well:#E4E8F6;--track:#E4E8F6;--text:#111433;--text-secondary:#565B7A;--rule:#747BA0;--rule-soft:#E0E4F0;--brand:#2747F5;--brand-hover:#1E3AD6;--on-brand:#FFFFFF;--brand-text:#2747F5;--accent:#D92D3A;--accent-hover:#C42532;--on-accent:#FFFFFF;--highlight:#FF6A5C;--on-highlight:#111433;--success:#0B7A4B;--danger:#AA1466;--focus-ring:#7A3FF2;--inverse-bg:#111433;--inverse-text:#F2F4FF;--inverse-hover:#23274D;--tint-blue:#E6EBFF;--on-tint-blue:#2747F5;--on-hero:#FFFFFF;--on-hero-secondary:#E4E8FF;--hero-ink:#1D2FBF;--gradient-hero:linear-gradient(120deg,#1E44F0 0%,#6B3DF2 50%,#2A49F3 100%);--gradient-featured:linear-gradient(120deg,#1E44F0 0%,#6B3DF2 50%,#2A49F3 100%);--gradient-ring:linear-gradient(135deg,#2747F5 0%,#E24A3E 100%);--gradient-progress-card:linear-gradient(135deg,#FFFFFF 40%,#E6EBFF 100%);--shadow-row:0 1px 2px 0 rgba(17,20,51,0.05),0 10px 22px -16px rgba(17,20,51,0.30);--shadow-card:0 1px 2px 0 rgba(17,20,51,0.05),0 14px 30px -14px rgba(39,71,245,0.28);--shadow-overlay:0 2px 6px 0 rgba(17,20,51,0.08),0 24px 48px -16px rgba(17,20,51,0.35);--shadow-brand:0 12px 24px -12px rgba(39,71,245,0.80);--shadow-run:0 14px 26px -12px rgba(217,45,58,0.60);--shadow-featured:0 20px 36px -20px rgba(39,71,245,0.75);--elevation-flat:none;--elevation-raised:var(--shadow-row);--elevation-card:var(--shadow-card);--elevation-overlay:var(--shadow-overlay);--glow-coral:radial-gradient(circle,rgba(255,106,92,0.9) 0%,rgba(255,106,92,0) 68%);--glow-sky:radial-gradient(circle,rgba(110,215,255,0.45) 0%,rgba(110,215,255,0) 70%);--font-sans:"Plus Jakarta Sans","Plus Jakarta Sans Fallback","Helvetica Neue",Arial,sans-serif;--radius-small:8px;--radius-tile:14px;--radius-control:16px;--radius-row:20px;--radius-card:28px;--radius-hero:36px;--radius-full:9999px}',
+  '@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0C0F24;--surface:#171B38;--well:#272C52;--track:#1F2447;--text:#F2F4FF;--text-secondary:#A9AFD0;--rule:#737BAB;--rule-soft:#2B3058;--brand:#3F5BFF;--brand-hover:#4A64FF;--on-brand:#FFFFFF;--brand-text:#9CACFF;--accent:#D92D3A;--accent-hover:#CB2734;--on-accent:#FFFFFF;--highlight:#FF6A5C;--on-highlight:#111433;--success:#5FD6A2;--danger:#F68CBC;--focus-ring:#A48BFF;--inverse-bg:#F2F4FF;--inverse-text:#111433;--inverse-hover:#E0E4F0;--tint-blue:#1E2757;--on-tint-blue:#9CACFF;--on-hero:#FFFFFF;--on-hero-secondary:#E4E8FF;--hero-ink:#1D2FBF;--gradient-hero:linear-gradient(120deg,#1E44F0 0%,#6B3DF2 50%,#2A49F3 100%);--gradient-featured:linear-gradient(120deg,#1E44F0 0%,#6B3DF2 50%,#2A49F3 100%);--gradient-ring:linear-gradient(135deg,#6F86FF 0%,#FF6A5C 100%);--gradient-progress-card:linear-gradient(135deg,#171B38 40%,#1E2757 100%);--shadow-row:0 10px 22px -16px rgba(0,0,0,0.80);--shadow-card:0 14px 30px -14px rgba(0,0,0,0.70);--shadow-overlay:0 24px 48px -16px rgba(0,0,0,0.85);--shadow-brand:0 12px 24px -12px rgba(63,91,255,0.70);--shadow-run:0 14px 26px -12px rgba(217,45,58,0.60);--shadow-featured:0 20px 36px -20px rgba(39,71,245,0.75)}}',
 ];
 
 const DOCUMENT_PAGE_RULE_LINES = [
@@ -30,40 +31,47 @@ const DOCUMENT_PAGE_RULE_LINES = [
   'body{margin:0;background:var(--bg);color:var(--text);font:400 16px/22px var(--font-sans);overflow-wrap:anywhere}',
   'header,main,footer{max-width:688px;margin:0 auto;padding:0 16px}',
   '@media (min-width:380px){header,main,footer{padding:0 24px}}',
-  'header{display:flex;align-items:center;min-height:48px;border-bottom:1px solid var(--rule)}',
-  'header a{font:500 16px/22px var(--font-sans);color:var(--text);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}',
+  'header{display:flex;align-items:center;min-height:48px;border-bottom:1px solid var(--rule-soft)}',
+  'header a{font:700 16px/22px var(--font-sans);color:var(--text);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}',
   'header a:hover,header a:focus-visible{text-decoration-line:underline}',
   'main{padding-top:32px;padding-bottom:48px}',
-  'h1{font:500 28px/32px var(--font-sans);letter-spacing:-0.015em;margin:0 0 24px}',
-  'h2{font:500 20px/26px var(--font-sans);letter-spacing:-0.01em;margin:32px 0 12px}',
-  'h3{font:500 16px/22px var(--font-sans);margin:24px 0 8px}',
+  'h1{font:700 28px/32px var(--font-sans);letter-spacing:-0.025em;margin:0 0 24px}',
+  'h2{font:700 20px/26px var(--font-sans);letter-spacing:-0.02em;margin:32px 0 12px}',
+  'h3{font:700 16px/22px var(--font-sans);margin:24px 0 8px}',
   'p{margin:0 0 12px}',
   'ul,ol{margin:0 0 12px;padding-left:24px}',
   'ul{list-style:none}',
   'ul>li{position:relative}',
-  'ul>li::before{content:"";position:absolute;left:-16px;top:9px;width:4px;height:4px;background:var(--text)}',
+  'ul>li::before{content:"";position:absolute;left:-16px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--brand)}',
   'li{margin:0 0 4px}',
-  'strong{font-weight:500}',
-  'a{color:var(--text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:0.18em}',
+  'strong{font-weight:700}',
+  'a{color:var(--brand-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:0.18em}',
   'a:hover,a:focus-visible{text-decoration-thickness:2px}',
-  ':focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}',
-  'footer{padding-top:16px;padding-bottom:32px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:8px 24px;font:400 13px/18px var(--font-sans);color:var(--text-secondary)}',
+  ':focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}',
+  'footer{padding-top:16px;padding-bottom:32px;border-top:1px solid var(--rule-soft);display:flex;flex-wrap:wrap;gap:8px 24px;font:400 13px/18px var(--font-sans);color:var(--text-secondary)}',
   'footer a{color:var(--text-secondary);min-height:44px;display:inline-flex;align-items:center}',
   'form{display:grid;gap:16px;margin:24px 0}',
-  'label{display:grid;gap:8px;font:500 14px/18px var(--font-sans)}',
-  'input,textarea,select{width:100%;min-height:48px;padding:12px 16px;border:1px solid var(--rule);border-radius:var(--radius-control);background:var(--surface);color:var(--text);font:400 16px/22px var(--font-sans)}',
+  'label{display:grid;gap:8px;font:600 14px/18px var(--font-sans)}',
+  'input,textarea,select{width:100%;min-height:52px;padding:12px 16px;border:1.5px solid var(--rule);border-radius:var(--radius-control);background:var(--surface);color:var(--text);font:400 16px/22px var(--font-sans)}',
   'textarea{min-height:144px;resize:vertical}',
-  'input[type=checkbox],input[type=radio]{width:20px;min-height:20px;height:20px;padding:0;accent-color:var(--inverse-bg)}',
+  'input[type=checkbox],input[type=radio]{width:20px;min-height:20px;height:20px;padding:0;accent-color:var(--brand)}',
   'label:has(input[type=checkbox]),label:has(input[type=radio]){grid-template-columns:20px 1fr;align-items:center;min-height:44px;font:400 16px/22px var(--font-sans)}',
-  'button{min-height:44px;padding:8px 16px;border:1px solid var(--inverse-bg);border-radius:var(--radius-control);background:var(--inverse-bg);color:var(--inverse-text);font:500 16px/22px var(--font-sans);cursor:pointer;justify-self:start}',
-  'button:hover{background:var(--inverse-hover);border-color:var(--inverse-hover)}',
-  'button:active{transform:translateY(1px) scale(0.98)}',
+  'button{min-height:44px;padding:8px 16px;border:0;border-radius:var(--radius-control);background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-brand);font:700 16px/22px var(--font-sans);cursor:pointer;justify-self:start}',
+  'button:hover{background:var(--brand-hover)}',
+  'button:active{transform:scale(0.96)}',
   '[aria-invalid=true]{border:2px solid var(--danger)}',
   '[role=alert]{color:var(--danger);font:400 13px/18px var(--font-sans)}',
   '[role=status]{background:var(--well);border-radius:var(--radius-control);padding:12px}',
   'input[name=website],label:has(input[name=website]){display:none}',
   '[hidden]{display:none}',
 ];
+
+/** Every stop color of every linear gradient, in both themes. */
+const GRADIENT_STOPS = (['light', 'dark'] as const).flatMap((theme) =>
+  Object.values(gradient[theme]).flatMap((token) =>
+    token.kind === 'linear' ? token.stops.map(([stop]) => stop) : [],
+  ),
+);
 
 /** What the document page stylesheet opens with: the font faces, then the custom properties. */
 const DOCUMENT_PAGE_HEAD = `${FONT_FACE_CSS}\n${tokensCss()}\n`;
@@ -111,18 +119,19 @@ function declarationsOf(text: string, declaration: string): number {
     .filter((_, index, parts) => index > 0 && !(parts[index - 1] ?? '').endsWith('-')).length;
 }
 
-const FONT_PROPERTIES = new Set(['font-sans', 'font-mono', 'radius-tag', 'radius-control']);
+/** The properties that do not change with the theme, written once in the light block. */
+const THEME_FREE = /^(font-|radius-|elevation-|glow-)/;
 
 describe('server CSS from tokens', () => {
-  it('FONT_FACE_CSS is the eleven rules', () => {
+  it('FONT_FACE_CSS is the twelve rules: four faces, four fallback faces, four per-file names', () => {
     expect(FONT_FACE_CSS.split('\n')).toEqual(FONT_FACE_LINES);
   });
 
   it('SHELL_CSS is the fonts, the ground and the focus rule', () => {
     expect(SHELL_CSS.startsWith(FONT_FACE_CSS)).toBe(true);
     expect(SHELL_CSS.slice(FONT_FACE_CSS.length).trim().split('\n')).toEqual([
-      'html,body{background-color:#F1EFE7}',
-      '@media (prefers-color-scheme:dark){html,body{background-color:#121210}}',
+      'html,body{background-color:#F6F7FC}',
+      '@media (prefers-color-scheme:dark){html,body{background-color:#0C0F24}}',
       ':focus:not(:focus-visible){outline:none!important}',
     ]);
   });
@@ -146,8 +155,10 @@ describe('server CSS from tokens', () => {
     ];
     for (const [theme, line] of blocks) {
       const parsed = declarations(line ?? '');
-      const colorNames = [...parsed.keys()].filter((name) => !FONT_PROPERTIES.has(name));
-      expect(colorNames.length).toBe(17);
+      const colorNames = [...parsed.keys()].filter(
+        (name) => !THEME_FREE.test(name) && !/^(gradient|shadow)-/.test(name),
+      );
+      expect(colorNames.length).toBe(28);
       for (const name of colorNames) {
         const key = camelCase(name);
         expect(Object.hasOwn(color[theme], key), `${theme} --${name}`).toBe(true);
@@ -159,9 +170,57 @@ describe('server CSS from tokens', () => {
     const light = declarations(lightLine ?? '');
     // The CSS stack is the token's stack with the spaces after its commas removed.
     expect(light.get('font-sans')?.split(',')).toEqual(FONT_STACKS.sans.split(', '));
-    expect(light.get('font-mono')?.split(',')).toEqual(FONT_STACKS.mono.split(', '));
-    expect(light.get('radius-control')).toBe(`${String(radius.control)}px`);
-    expect(light.get('radius-tag')).toBe(`${String(radius.tag)}px`);
+    expect(light.has('font-mono')).toBe(false);
+    for (const name of ['small', 'tile', 'control', 'row', 'card', 'hero', 'full'] as const) {
+      expect(light.get(`radius-${name}`), name).toBe(`${String(radius[name])}px`);
+    }
+  });
+
+  it('tokensCss emits the gradient, glow, shadow and elevation variables for both themes', () => {
+    const [lightLine, darkLine] = tokensCss().split('\n');
+    const blocks: [ThemeName, string | undefined][] = [
+      ['light', lightLine],
+      ['dark', darkLine],
+    ];
+    for (const [theme, line] of blocks) {
+      const parsed = declarations(line ?? '');
+      for (const name of ['hero', 'featured', 'ring', 'progress-card']) {
+        expect(parsed.get(`gradient-${name}`), `${theme} gradient-${name}`).toMatch(
+          /^linear-gradient\(\d+deg,#[0-9A-F]{6} \d+%(,#[0-9A-F]{6} \d+%)+\)$/,
+        );
+      }
+      for (const name of ['row', 'card', 'overlay', 'brand', 'run', 'featured'] as const) {
+        const layers = shadow[theme][name];
+        expect(parsed.get(`shadow-${name}`), `${theme} shadow-${name}`).toBe(
+          layers
+            .map((layer) =>
+              layer
+                .map((part) =>
+                  typeof part === 'number' ? (part === 0 ? '0' : `${String(part)}px`) : part,
+                )
+                .join(' '),
+            )
+            .join(','),
+        );
+      }
+    }
+    // Elevation and the glows do not change with the theme: the light block holds them for both.
+    const light = declarations(lightLine ?? '');
+    const dark = declarations(darkLine ?? '');
+    for (const [step, name] of Object.entries(elevation)) {
+      expect(light.get(`elevation-${step}`), step).toBe(
+        name === 'none' ? 'none' : `var(--shadow-${name})`,
+      );
+      expect(dark.has(`elevation-${step}`), step).toBe(false);
+    }
+    expect(light.get('glow-coral')).toBe(
+      'radial-gradient(circle,rgba(255,106,92,0.9) 0%,rgba(255,106,92,0) 68%)',
+    );
+    expect(light.get('glow-sky')).toBe(
+      'radial-gradient(circle,rgba(110,215,255,0.45) 0%,rgba(110,215,255,0) 70%)',
+    );
+    expect(light.get('glow-coral')).toContain(String(glow.coral.peak));
+    expect(dark.has('glow-coral')).toBe(false);
   });
 
   it('both themes are present', () => {
@@ -178,7 +237,8 @@ describe('server CSS from tokens', () => {
     const tokenValues = new Set([
       ...Object.values(color.light),
       ...Object.values(color.dark),
-      ...Object.values(fixed),
+      ...Object.values(fixed).flat(),
+      ...GRADIENT_STOPS,
     ]);
     const sources = [tokensCss(), DOCUMENT_PAGE_CSS, ...Object.values(EMAIL_STYLES)];
     let seen = 0;
@@ -205,7 +265,11 @@ describe('server CSS from tokens', () => {
   });
 
   it('document page stylesheet has no stray hex color', () => {
-    const themeValues = new Set([...Object.values(color.light), ...Object.values(color.dark)]);
+    const themeValues = new Set([
+      ...Object.values(color.light),
+      ...Object.values(color.dark),
+      ...GRADIENT_STOPS,
+    ]);
     const found = [...DOCUMENT_PAGE_CSS.matchAll(/#[0-9A-Za-z]+/g)].map((match) => match[0]);
     expect(found.length).toBeGreaterThan(0);
     for (const value of found) {
@@ -226,16 +290,17 @@ describe('server CSS from tokens', () => {
     expect(count(documentPageRules(), 'var(')).toBe(count(documentPageRules(), 'var(--'));
     for (const name of used) {
       expect(light.has(name), `--${name}`).toBe(true);
-      if (!FONT_PROPERTIES.has(name)) {
+      if (!THEME_FREE.test(name)) {
         expect(dark.has(name), `dark --${name}`).toBe(true);
       }
     }
   });
 
-  it('the submit button is ink', () => {
+  it('the submit button is cobalt with a white label, never Run red', () => {
     const button = DOCUMENT_PAGE_CSS.split('\n').find((line) => line.startsWith('button{'));
     expect(button).toBeDefined();
-    expect(declarationValue(button ?? '', 'background')).toBe('var(--inverse-bg)');
+    expect(declarationValue(button ?? '', 'background')).toBe('var(--brand)');
+    expect(declarationValue(button ?? '', 'color')).toBe('var(--on-brand)');
     expect(DOCUMENT_PAGE_CSS).not.toContain('var(--accent)');
   });
 
@@ -255,5 +320,23 @@ describe('server CSS from tokens', () => {
     );
     expect(EMAIL_STYLES.body).toContain(fixed.emailBg);
     expect(EMAIL_STYLES.body).toContain(fixed.ink);
+    // One cobalt button with a white label; no mono anywhere.
+    expect(EMAIL_STYLES.button).toContain(`background:${color.light.brand}`);
+    expect(EMAIL_STYLES.button).toContain(`color:${color.light.onBrand}`);
+    expect(Object.values(EMAIL_STYLES).join(';')).not.toMatch(/monospace|Menlo/);
+    expect(EMAIL_STYLES.code).toContain('font-variant-numeric:tabular-nums');
+  });
+
+  it('FONT_FACE_CSS declares four faces with their fallback faces', () => {
+    const lines = FONT_FACE_CSS.split('\n');
+    expect(lines.filter((line) => line.includes('font-family:"Plus Jakarta Sans";'))).toHaveLength(
+      4,
+    );
+    expect(
+      lines.filter((line) => line.includes('font-family:"Plus Jakarta Sans Fallback";')),
+    ).toHaveLength(4);
+    expect(
+      lines.filter((line) => /font-family:"PlusJakartaSans-[A-Za-z]+";/.test(line)),
+    ).toHaveLength(4);
   });
 });

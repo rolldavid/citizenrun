@@ -23,10 +23,10 @@ describe('the fonts-ready signal', () => {
 
   it('FONT_FACES are the four faces in order', () => {
     expect(FONT_FACES).toEqual([
-      { family: 'Special Gothic', weight: 400 },
-      { family: 'Special Gothic', weight: 500 },
-      { family: 'Special Gothic', weight: 700 },
-      { family: 'Chivo Mono', weight: 500 },
+      { family: 'Plus Jakarta Sans', weight: 400 },
+      { family: 'Plus Jakarta Sans', weight: 600 },
+      { family: 'Plus Jakarta Sans', weight: 700 },
+      { family: 'Plus Jakarta Sans', weight: 800 },
     ]);
   });
 });

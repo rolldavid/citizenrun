@@ -79,31 +79,48 @@ export const TEXT_PAIRS: readonly (readonly [ColorToken, ColorToken])[] = [
   ['text', 'bg'],
   ['text', 'surface'],
   ['text', 'well'],
+  ['text', 'tintBlue'], // the far end of the progress card
+  ['text', 'tintViolet'], // the far end of gradient.wash: a figure tile
   ['noticeText', 'bg'],
   ['noticeText', 'surface'],
   ['noticeText', 'well'],
-  ['linkText', 'bg'],
-  ['linkText', 'surface'],
-  ['linkText', 'well'],
   ['textSecondary', 'bg'],
   ['textSecondary', 'surface'],
   ['textSecondary', 'well'],
+  ['textSecondary', 'tintBlue'],
+  ['textSecondary', 'tintViolet'],
+  // tabBarBg is translucent: the check blends it over white and over black
+  ['textSecondary', 'tabBarBg'], // the idle tab label
   ['disabledText', 'bg'],
   ['disabledText', 'surface'],
   ['disabledText', 'well'],
+  ['brandText', 'bg'],
+  ['brandText', 'surface'],
+  ['brandText', 'well'],
+  ['brandText', 'tintBlue'], // an eyebrow in a tile
+  ['brandText', 'tintViolet'], // the far end of gradient.wash
+  ['brandText', 'tabBarBg'], // the active tab label
+  ['linkText', 'bg'],
+  ['linkText', 'surface'],
+  ['linkText', 'well'],
+  ['onBrand', 'brand'],
+  ['onBrand', 'brandHover'],
+  ['selectedText', 'brand'],
+  ['selectedText', 'brandHover'],
   ['onAccent', 'accent'],
   ['onAccent', 'accentHover'],
   ['onHighlight', 'highlight'],
+  ['onTintBlue', 'tintBlue'],
+  ['onTintCoral', 'tintCoral'],
+  ['onTintViolet', 'tintViolet'],
+  ['heroInk', 'onHero'], // the white pill and the white button on a gradient surface
   ['danger', 'bg'],
   ['danger', 'surface'],
   ['danger', 'well'],
   ['success', 'bg'],
   ['success', 'surface'],
-  ['success', 'well'],
   ['inverseText', 'inverseBg'],
   ['inverseText', 'inverseHover'],
-  ['selectedText', 'inverseBg'],
-  ['selectedText', 'inverseHover'],
   ['inverseTextSecondary', 'inverseBg'],
   ['posterText', 'posterBg'],
   ['posterTextSecondary', 'posterBg'],
@@ -116,36 +133,63 @@ export const TEXT_PAIRS: readonly (readonly [ColorToken, ColorToken])[] = [
 
 /** Marks and control outlines: each must be at least 3:1 in both themes. */
 export const MARK_PAIRS: readonly (readonly [ColorToken, ColorToken])[] = [
+  ['brand', 'bg'],
+  ['brand', 'surface'],
+  ['brandHover', 'bg'],
   ['accent', 'bg'],
   ['accent', 'surface'],
-  ['accentHover', 'bg'],
   ['accent', 'text'], // the spot on ink
-  ['accent', 'posterBg'],
-  ['rule', 'bg'],
+  ['accent', 'track'], // the meter of the current step
+  ['accentHover', 'bg'],
+  ['accentHover', 'surface'],
+  ['ringStart', 'track'],
+  ['ringStart', 'surface'],
+  ['ringStart', 'tintBlue'],
+  ['ringEnd', 'track'],
+  ['ringEnd', 'surface'],
+  ['ringEnd', 'tintBlue'], // the far end of the progress card
+  ['artStart', 'surface'], // the body of a drawing on a canvas
+  ['artStart', 'bg'], // the empty chair
+  ['artStart', 'artTint'], // the body against its second surface
+  ['artStart', 'track'],
+  ['artEnd', 'surface'],
+  ['artEnd', 'bg'],
+  ['artEnd', 'artTint'],
+  ['artEnd', 'track'], // the far end of gradient.meter on its track
+  ['rule', 'bg'], // field and selection-control outlines, unlit confidence dots
   ['rule', 'surface'],
   ['rule', 'hoverBg'],
   ['focusRing', 'bg'],
   ['focusRing', 'surface'],
-  ['textSecondary', 'bg'], // unlit pip and tick outlines
-  ['textSecondary', 'surface'],
+  ['focusRing', 'well'],
   ['danger', 'surface'], // field borders
   ['success', 'surface'],
+  ['onTintBlue', 'tintBlue'], // office-tile glyphs
+  ['onTintCoral', 'tintCoral'],
+  ['onTintViolet', 'tintViolet'],
+  ['pinBg', 'mapLand'],
   ['mapNoDataLine', 'mapNoData'],
 ];
 
 /** For the "every text token is paired" case: each text token and every ground it may sit on. */
 export const TEXT_GROUNDS: Readonly<Partial<Record<ColorToken, readonly ColorToken[]>>> = {
-  text: ['bg', 'surface', 'well'],
+  text: ['bg', 'surface', 'well', 'tintBlue', 'tintViolet'],
   noticeText: ['bg', 'surface', 'well'],
-  linkText: ['bg', 'surface', 'well'],
-  textSecondary: ['bg', 'surface', 'well'],
+  textSecondary: ['bg', 'surface', 'well', 'tintBlue', 'tintViolet', 'tabBarBg'],
   disabledText: ['bg', 'surface', 'well'],
+  brandText: ['bg', 'surface', 'well', 'tintBlue', 'tintViolet', 'tabBarBg'],
+  linkText: ['bg', 'surface', 'well'],
+  onBrand: ['brand', 'brandHover'],
+  selectedText: ['brand', 'brandHover'],
   onAccent: ['accent', 'accentHover'],
   onHighlight: ['highlight'],
+  onTintBlue: ['tintBlue'],
+  onTintCoral: ['tintCoral'],
+  onTintViolet: ['tintViolet'],
+  heroInk: ['onHero'],
   danger: ['bg', 'surface', 'well'],
-  success: ['bg', 'surface', 'well'],
+  success: ['bg', 'surface'],
   inverseText: ['inverseBg', 'inverseHover'],
-  selectedText: ['inverseBg', 'inverseHover'],
   inverseTextSecondary: ['inverseBg'],
   posterText: ['posterBg'],
   posterTextSecondary: ['posterBg'],
@@ -154,3 +198,27 @@ export const TEXT_GROUNDS: Readonly<Partial<Record<ColorToken, readonly ColorTok
   bubbleText: ['bubbleBg'],
   onMediaControl: ['mediaControlBg'],
 };
+
+/**
+ * Pairs reported with no minimum: nothing depends on them alone. `success` on `well` is here, not
+ * among the text pairs: no component sets success text on a well ground.
+ */
+export const REPORTED_PAIRS: readonly (readonly [ColorToken, ColorToken])[] = [
+  ['surface', 'bg'],
+  ['well', 'bg'],
+  ['well', 'surface'],
+  ['track', 'surface'],
+  ['ruleSoft', 'bg'],
+  ['ruleSoft', 'surface'],
+  ['highlight', 'surface'],
+  ['highlight', 'bg'],
+  ['tintBlue', 'surface'],
+  ['tintCoral', 'surface'],
+  ['tintViolet', 'surface'],
+  ['artTint', 'surface'],
+  ['artTint', 'bg'],
+  ['brand', 'well'],
+  ['accent', 'well'],
+  ['danger', 'accent'],
+  ['success', 'well'],
+];

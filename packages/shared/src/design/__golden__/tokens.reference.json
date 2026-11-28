@@ -1,126 +1,184 @@
 {
-  "generated": "2026-11-15",
+  "generated": "2026-11-28",
+  "direction": "Daybreak",
   "note": "Reference token values; aliases are resolved to values.",
+  "fixed": {
+    "ink": "#111433",
+    "cloud": "#F6F7FC",
+    "white": "#FFFFFF",
+    "cobalt": "#2747F5",
+    "violet": "#6B3DF2",
+    "coral": "#FF6A5C",
+    "runRed": "#D92D3A"
+  },
   "themes": {
     "light": {
-      "bg": "#F1EFE7",
-      "surface": "#FDFCF9",
-      "well": "#E3E0D5",
-      "text": "#141412",
-      "textSecondary": "#535148",
-      "rule": "#141412",
-      "ruleSoft": "#D5D2C7",
-      "accent": "#F04E14",
-      "accentHover": "#E84603",
-      "onAccent": "#141412",
-      "highlight": "#D9F23E",
-      "onHighlight": "#141412",
-      "success": "#17683A",
-      "danger": "#B3202A",
-      "inverseBg": "#141412",
-      "inverseText": "#F3F1EA",
-      "inverseTextSecondary": "#A9A69B",
-      "inverseHover": "#2A2A26",
-      "posterBg": "#141412",
-      "posterText": "#F3F1EA",
-      "posterTextSecondary": "#A9A69B",
-      "scrim": "rgba(20,20,18,0.48)",
-      "mediaControlBg": "rgba(20,20,18,0.80)",
-      "onMediaControl": "#F3F1EA",
-      "mapNoData": "#FDFCF9",
-      "hoverBg": "#E3E0D5",
-      "pressedBg": "#E3E0D5",
-      "disabledBg": "#E3E0D5",
-      "disabledText": "#535148",
-      "skeleton": "#E3E0D5",
-      "selectedBg": "#141412",
-      "selectedText": "#F3F1EA",
-      "focusRing": "#141412",
-      "noticeBg": "#E3E0D5",
-      "noticeText": "#141412",
-      "linkText": "#141412",
-      "posterRule": "#F3F1EA",
-      "mapLand": "#F1EFE7",
-      "mapMask": "#F1EFE7",
-      "mapWater": "#E3E0D5",
-      "mapRoad": "#D5D2C7",
-      "mapNoDataLine": "#535148",
-      "mapLabel": "#141412",
-      "mapLabelSecondary": "#535148",
-      "mapLabelHalo": "#F1EFE7",
-      "mapDistrictLine": "#F1EFE7",
-      "mapLevelLine": "#141412",
-      "mapSelection": "#141412",
-      "mapLineCasing": "#F1EFE7",
-      "mapYou": "#141412",
-      "pinBg": "#141412",
-      "pinGlyph": "#F1EFE7",
-      "pinKeyline": "#F1EFE7",
-      "bubbleBg": "#F1EFE7",
-      "bubbleText": "#141412",
-      "bubbleKeyline": "#141412",
-      "mapPulse": "#141412",
-      "mapPark": "#EAE7DE"
+      "bg": "#F6F7FC",
+      "surface": "#FFFFFF",
+      "well": "#E4E8F6",
+      "track": "#E4E8F6",
+      "text": "#111433",
+      "textSecondary": "#565B7A",
+      "rule": "#747BA0",
+      "ruleSoft": "#E0E4F0",
+      "brand": "#2747F5",
+      "brandHover": "#1E3AD6",
+      "onBrand": "#FFFFFF",
+      "brandText": "#2747F5",
+      "accent": "#D92D3A",
+      "accentHover": "#C42532",
+      "onAccent": "#FFFFFF",
+      "accentSoft": "rgba(217,45,58,0.18)",
+      "highlight": "#FF6A5C",
+      "onHighlight": "#111433",
+      "success": "#0B7A4B",
+      "danger": "#AA1466",
+      "focus": "#7A3FF2",
+      "inverseBg": "#111433",
+      "inverseText": "#F2F4FF",
+      "inverseTextSecondary": "#A9AFD0",
+      "inverseHover": "#23274D",
+      "tintBlue": "#E6EBFF",
+      "onTintBlue": "#2747F5",
+      "tintCoral": "#FFE7E4",
+      "onTintCoral": "#C4242F",
+      "tintViolet": "#EEE8FF",
+      "onTintViolet": "#5B34D6",
+      "onHero": "#FFFFFF",
+      "onHeroSecondary": "#E4E8FF",
+      "heroInk": "#1D2FBF",
+      "heroGlass": "rgba(17,20,51,0.24)",
+      "ringStart": "#2747F5",
+      "ringEnd": "#E24A3E",
+      "artStart": "#2747F5",
+      "artEnd": "#6B3DF2",
+      "artTint": "#C9D2FA",
+      "posterBg": "#2747F5",
+      "posterText": "#FFFFFF",
+      "posterTextSecondary": "#E4E8FF",
+      "scrim": "rgba(17,20,51,0.48)",
+      "mediaControlBg": "rgba(17,20,51,0.80)",
+      "onMediaControl": "#FFFFFF",
+      "tabBarBg": "rgba(255,255,255,0.92)",
+      "mapNoData": "#FFFFFF",
+      "hoverBg": "#E4E8F6",
+      "pressedBg": "#E4E8F6",
+      "disabledBg": "#E4E8F6",
+      "disabledText": "#565B7A",
+      "skeleton": "#E4E8F6",
+      "selectedBg": "#2747F5",
+      "selectedText": "#FFFFFF",
+      "focusRing": "#7A3FF2",
+      "focusRingOnHero": "#FFFFFF",
+      "noticeBg": "#E4E8F6",
+      "noticeText": "#111433",
+      "linkText": "#2747F5",
+      "posterRule": "#FFFFFF",
+      "mapLand": "#F6F7FC",
+      "mapMask": "#F6F7FC",
+      "mapWater": "#E4E8F6",
+      "mapRoad": "#E0E4F0",
+      "mapNoDataLine": "#565B7A",
+      "mapLabel": "#111433",
+      "mapLabelSecondary": "#565B7A",
+      "mapLabelHalo": "#F6F7FC",
+      "mapDistrictLine": "#F6F7FC",
+      "mapLevelLine": "#111433",
+      "mapSelection": "#111433",
+      "mapLineCasing": "#F6F7FC",
+      "mapYou": "#111433",
+      "pinBg": "#111433",
+      "pinGlyph": "#F6F7FC",
+      "pinKeyline": "#F6F7FC",
+      "bubbleBg": "#F6F7FC",
+      "bubbleText": "#111433",
+      "bubbleKeyline": "#111433",
+      "mapPulse": "#111433",
+      "mapPark": "#EDEFF9"
     },
     "dark": {
-      "bg": "#121210",
-      "surface": "#1F1F1C",
-      "well": "#2A2A26",
-      "text": "#F3F1EA",
-      "textSecondary": "#A9A69B",
-      "rule": "#A9A69B",
-      "ruleSoft": "#33332E",
-      "accent": "#F04E14",
-      "accentHover": "#FA5824",
-      "onAccent": "#141412",
-      "highlight": "#D9F23E",
-      "onHighlight": "#141412",
-      "success": "#6FD08C",
-      "danger": "#FD8692",
-      "inverseBg": "#F3F1EA",
-      "inverseText": "#141412",
-      "inverseTextSecondary": "#535148",
-      "inverseHover": "#E3E0D5",
-      "posterBg": "#1F1F1C",
-      "posterText": "#F3F1EA",
-      "posterTextSecondary": "#A9A69B",
+      "bg": "#0C0F24",
+      "surface": "#171B38",
+      "well": "#272C52",
+      "track": "#1F2447",
+      "text": "#F2F4FF",
+      "textSecondary": "#A9AFD0",
+      "rule": "#737BAB",
+      "ruleSoft": "#2B3058",
+      "brand": "#3F5BFF",
+      "brandHover": "#4A64FF",
+      "onBrand": "#FFFFFF",
+      "brandText": "#9CACFF",
+      "accent": "#D92D3A",
+      "accentHover": "#CB2734",
+      "onAccent": "#FFFFFF",
+      "accentSoft": "rgba(217,45,58,0.18)",
+      "highlight": "#FF6A5C",
+      "onHighlight": "#111433",
+      "success": "#5FD6A2",
+      "danger": "#F68CBC",
+      "focus": "#A48BFF",
+      "inverseBg": "#F2F4FF",
+      "inverseText": "#111433",
+      "inverseTextSecondary": "#565B7A",
+      "inverseHover": "#E0E4F0",
+      "tintBlue": "#1E2757",
+      "onTintBlue": "#9CACFF",
+      "tintCoral": "#3A1A28",
+      "onTintCoral": "#FF9A96",
+      "tintViolet": "#2A2158",
+      "onTintViolet": "#BDA6FF",
+      "onHero": "#FFFFFF",
+      "onHeroSecondary": "#E4E8FF",
+      "heroInk": "#1D2FBF",
+      "heroGlass": "rgba(17,20,51,0.24)",
+      "ringStart": "#6F86FF",
+      "ringEnd": "#FF6A5C",
+      "artStart": "#6F86FF",
+      "artEnd": "#A48BFF",
+      "artTint": "#343C78",
+      "posterBg": "#2747F5",
+      "posterText": "#FFFFFF",
+      "posterTextSecondary": "#E4E8FF",
       "scrim": "rgba(0,0,0,0.60)",
-      "mediaControlBg": "rgba(20,20,18,0.80)",
-      "onMediaControl": "#F3F1EA",
-      "mapNoData": "#121210",
-      "hoverBg": "#2A2A26",
-      "pressedBg": "#2A2A26",
-      "disabledBg": "#2A2A26",
-      "disabledText": "#A9A69B",
-      "skeleton": "#2A2A26",
-      "selectedBg": "#F3F1EA",
-      "selectedText": "#141412",
-      "focusRing": "#F3F1EA",
-      "noticeBg": "#2A2A26",
-      "noticeText": "#F3F1EA",
-      "linkText": "#F3F1EA",
-      "posterRule": "#F3F1EA",
-      "mapLand": "#121210",
-      "mapMask": "#121210",
-      "mapWater": "#2A2A26",
-      "mapRoad": "#33332E",
-      "mapNoDataLine": "#A9A69B",
-      "mapLabel": "#F3F1EA",
-      "mapLabelSecondary": "#A9A69B",
-      "mapLabelHalo": "#121210",
-      "mapDistrictLine": "#121210",
-      "mapLevelLine": "#F3F1EA",
-      "mapSelection": "#F3F1EA",
-      "mapLineCasing": "#121210",
-      "mapYou": "#F3F1EA",
-      "pinBg": "#F3F1EA",
-      "pinGlyph": "#121210",
-      "pinKeyline": "#121210",
-      "bubbleBg": "#121210",
-      "bubbleText": "#F3F1EA",
-      "bubbleKeyline": "#F3F1EA",
-      "mapPulse": "#F3F1EA",
-      "mapPark": "#1E1E1B"
+      "mediaControlBg": "rgba(17,20,51,0.80)",
+      "onMediaControl": "#FFFFFF",
+      "tabBarBg": "rgba(12,15,36,0.92)",
+      "mapNoData": "#0C0F24",
+      "hoverBg": "#272C52",
+      "pressedBg": "#272C52",
+      "disabledBg": "#272C52",
+      "disabledText": "#A9AFD0",
+      "skeleton": "#272C52",
+      "selectedBg": "#3F5BFF",
+      "selectedText": "#FFFFFF",
+      "focusRing": "#A48BFF",
+      "focusRingOnHero": "#FFFFFF",
+      "noticeBg": "#272C52",
+      "noticeText": "#F2F4FF",
+      "linkText": "#9CACFF",
+      "posterRule": "#FFFFFF",
+      "mapLand": "#0C0F24",
+      "mapMask": "#0C0F24",
+      "mapWater": "#272C52",
+      "mapRoad": "#2B3058",
+      "mapNoDataLine": "#A9AFD0",
+      "mapLabel": "#F2F4FF",
+      "mapLabelSecondary": "#A9AFD0",
+      "mapLabelHalo": "#0C0F24",
+      "mapDistrictLine": "#0C0F24",
+      "mapLevelLine": "#F2F4FF",
+      "mapSelection": "#F2F4FF",
+      "mapLineCasing": "#0C0F24",
+      "mapYou": "#F2F4FF",
+      "pinBg": "#F2F4FF",
+      "pinGlyph": "#0C0F24",
+      "pinKeyline": "#0C0F24",
+      "bubbleBg": "#0C0F24",
+      "bubbleText": "#F2F4FF",
+      "bubbleKeyline": "#F2F4FF",
+      "mapPulse": "#F2F4FF",
+      "mapPark": "#191D3A"
     }
   },
   "aliases": {
@@ -129,12 +187,13 @@
     "disabledBg": "well",
     "disabledText": "textSecondary",
     "skeleton": "well",
-    "selectedBg": "inverseBg",
-    "selectedText": "inverseText",
-    "focusRing": "text",
+    "selectedBg": "brand",
+    "selectedText": "onBrand",
+    "focusRing": "focus",
+    "focusRingOnHero": "onHero",
     "noticeBg": "well",
     "noticeText": "text",
-    "linkText": "text",
+    "linkText": "brandText",
     "posterRule": "posterText",
     "mapLand": "bg",
     "mapMask": "bg",
@@ -163,30 +222,514 @@
     "pulseLow": 0.25,
     "scrimLight": 0.48,
     "scrimDark": 0.6,
-    "mediaControl": 0.8
+    "mediaControl": 0.8,
+    "tabBar": 0.92,
+    "heroGlass": 0.24,
+    "accentSoft": 0.18
+  },
+  "gradient": {
+    "light": {
+      "hero": {
+        "kind": "linear",
+        "angle": 120,
+        "stops": [
+          [
+            "#1E44F0",
+            0
+          ],
+          [
+            "#6B3DF2",
+            0.5
+          ],
+          [
+            "#2A49F3",
+            1
+          ]
+        ],
+        "size": 2.2,
+        "on": "onHero"
+      },
+      "featured": {
+        "kind": "linear",
+        "angle": 120,
+        "stops": [
+          [
+            "#1E44F0",
+            0
+          ],
+          [
+            "#6B3DF2",
+            0.5
+          ],
+          [
+            "#2A49F3",
+            1
+          ]
+        ],
+        "size": 2.2,
+        "on": "onHero"
+      },
+      "avatar": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          [
+            "#2747F5",
+            0
+          ],
+          [
+            "#7A3FF2",
+            1
+          ]
+        ],
+        "size": 1,
+        "on": "onHero"
+      },
+      "ring": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          [
+            "#2747F5",
+            0
+          ],
+          [
+            "#E24A3E",
+            1
+          ]
+        ],
+        "size": 1
+      },
+      "art": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          [
+            "#2747F5",
+            0
+          ],
+          [
+            "#6B3DF2",
+            1
+          ]
+        ],
+        "size": 1
+      },
+      "progressCard": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          [
+            "#FFFFFF",
+            0.4
+          ],
+          [
+            "#E6EBFF",
+            1
+          ]
+        ],
+        "size": 1
+      },
+      "meter": {
+        "kind": "linear",
+        "angle": 90,
+        "stops": [
+          [
+            "#2747F5",
+            0
+          ],
+          [
+            "#6B3DF2",
+            1
+          ]
+        ],
+        "size": 1
+      },
+      "wash": {
+        "kind": "linear",
+        "angle": 120,
+        "stops": [
+          [
+            "#E6EBFF",
+            0
+          ],
+          [
+            "#EEE8FF",
+            1
+          ]
+        ],
+        "size": 1
+      },
+      "runGlow": {
+        "kind": "radial",
+        "color": "#D92D3A",
+        "peak": 0.6,
+        "fadeAt": 1,
+        "box": {
+          "widthShare": 0.86,
+          "height": 26,
+          "offsetY": 14
+        }
+      }
+    },
+    "dark": {
+      "hero": {
+        "kind": "linear",
+        "angle": 120,
+        "stops": [
+          [
+            "#1E44F0",
+            0
+          ],
+          [
+            "#6B3DF2",
+            0.5
+          ],
+          [
+            "#2A49F3",
+            1
+          ]
+        ],
+        "size": 2.2,
+        "on": "onHero"
+      },
+      "featured": {
+        "kind": "linear",
+        "angle": 120,
+        "stops": [
+          [
+            "#1E44F0",
+            0
+          ],
+          [
+            "#6B3DF2",
+            0.5
+          ],
+          [
+            "#2A49F3",
+            1
+          ]
+        ],
+        "size": 2.2,
+        "on": "onHero"
+      },
+      "avatar": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          [
+            "#2747F5",
+            0
+          ],
+          [
+            "#7A3FF2",
+            1
+          ]
+        ],
+        "size": 1,
+        "on": "onHero"
+      },
+      "ring": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          [
+            "#6F86FF",
+            0
+          ],
+          [
+            "#FF6A5C",
+            1
+          ]
+        ],
+        "size": 1
+      },
+      "art": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          [
+            "#6F86FF",
+            0
+          ],
+          [
+            "#A48BFF",
+            1
+          ]
+        ],
+        "size": 1
+      },
+      "progressCard": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          [
+            "#171B38",
+            0.4
+          ],
+          [
+            "#1E2757",
+            1
+          ]
+        ],
+        "size": 1
+      },
+      "meter": {
+        "kind": "linear",
+        "angle": 90,
+        "stops": [
+          [
+            "#6F86FF",
+            0
+          ],
+          [
+            "#A48BFF",
+            1
+          ]
+        ],
+        "size": 1
+      },
+      "wash": {
+        "kind": "linear",
+        "angle": 120,
+        "stops": [
+          [
+            "#1E2757",
+            0
+          ],
+          [
+            "#2A2158",
+            1
+          ]
+        ],
+        "size": 1
+      },
+      "runGlow": {
+        "kind": "radial",
+        "color": "#D92D3A",
+        "peak": 0.6,
+        "fadeAt": 1,
+        "box": {
+          "widthShare": 0.86,
+          "height": 26,
+          "offsetY": 14
+        }
+      }
+    }
+  },
+  "glow": {
+    "coral": {
+      "color": "#FF6A5C",
+      "peak": 0.9,
+      "fadeAt": 0.68,
+      "corner": "top-right",
+      "centre": [
+        0.1,
+        0.1
+      ],
+      "radius": 0.36,
+      "textLimit": 0.4
+    },
+    "sky": {
+      "color": "#6ED7FF",
+      "peak": 0.45,
+      "fadeAt": 0.7,
+      "corner": "bottom-left",
+      "centre": [
+        0.05,
+        -0.05
+      ],
+      "radius": 0.28,
+      "textLimit": 0.2
+    },
+    "canvasCoral": {
+      "color": "#FF6A5C",
+      "peak": 0.9,
+      "fadeAt": 1,
+      "corner": "top-right",
+      "centre": [
+        0,
+        0
+      ],
+      "radius": 0.2962962962962963,
+      "textLimit": 0.4
+    }
+  },
+  "shadow": {
+    "light": {
+      "none": [],
+      "row": [
+        [
+          0,
+          1,
+          2,
+          0,
+          "rgba(17,20,51,0.05)"
+        ],
+        [
+          0,
+          10,
+          22,
+          -16,
+          "rgba(17,20,51,0.30)"
+        ]
+      ],
+      "card": [
+        [
+          0,
+          1,
+          2,
+          0,
+          "rgba(17,20,51,0.05)"
+        ],
+        [
+          0,
+          14,
+          30,
+          -14,
+          "rgba(39,71,245,0.28)"
+        ]
+      ],
+      "overlay": [
+        [
+          0,
+          2,
+          6,
+          0,
+          "rgba(17,20,51,0.08)"
+        ],
+        [
+          0,
+          24,
+          48,
+          -16,
+          "rgba(17,20,51,0.35)"
+        ]
+      ],
+      "brand": [
+        [
+          0,
+          12,
+          24,
+          -12,
+          "rgba(39,71,245,0.80)"
+        ]
+      ],
+      "run": [
+        [
+          0,
+          14,
+          26,
+          -12,
+          "rgba(217,45,58,0.60)"
+        ]
+      ],
+      "featured": [
+        [
+          0,
+          20,
+          36,
+          -20,
+          "rgba(39,71,245,0.75)"
+        ]
+      ]
+    },
+    "dark": {
+      "none": [],
+      "row": [
+        [
+          0,
+          10,
+          22,
+          -16,
+          "rgba(0,0,0,0.80)"
+        ]
+      ],
+      "card": [
+        [
+          0,
+          14,
+          30,
+          -14,
+          "rgba(0,0,0,0.70)"
+        ]
+      ],
+      "overlay": [
+        [
+          0,
+          24,
+          48,
+          -16,
+          "rgba(0,0,0,0.85)"
+        ]
+      ],
+      "brand": [
+        [
+          0,
+          12,
+          24,
+          -12,
+          "rgba(63,91,255,0.70)"
+        ]
+      ],
+      "run": [
+        [
+          0,
+          14,
+          26,
+          -12,
+          "rgba(217,45,58,0.60)"
+        ]
+      ],
+      "featured": [
+        [
+          0,
+          20,
+          36,
+          -20,
+          "rgba(39,71,245,0.75)"
+        ]
+      ]
+    }
+  },
+  "elevation": {
+    "flat": "none",
+    "raised": "row",
+    "card": "card",
+    "overlay": "overlay"
+  },
+  "blur": {
+    "tabBar": 12
   },
   "issueTones": {
     "bright": {
       "y": [
         0.205,
-        0.3
-      ],
-      "on": "#141412"
+        0.36
+      ]
     },
     "mid": {
       "y": [
         0.13,
-        0.225
-      ],
-      "on": "#F3F1EA"
+        0.26
+      ]
     },
     "deep": {
       "y": [
         0.07,
-        0.16
-      ],
-      "on": "#F3F1EA"
+        0.18
+      ]
     }
+  },
+  "issueTileTint": {
+    "y": [
+      0.82,
+      0.022
+    ],
+    "chroma": [
+      0.04,
+      0.055
+    ]
   },
   "issues": [
     {
@@ -195,50 +738,52 @@
       "short": "Rent",
       "pigment": "rose",
       "tone": "bright",
-      "chroma": 0.16,
-      "hue": 2,
-      "light": "#CD527C",
-      "dark": "#E96B94",
-      "on": "#141412",
+      "chroma": 0.155,
+      "hue": 348,
+      "light": "#C35693",
+      "dark": "#ED7CB9",
+      "tintLight": "#FFE3F0",
+      "tintDark": "#3E1F2F",
       "rampLight": [
-        "#EDCDCE",
-        "#E8B2BB",
-        "#E193A5",
-        "#D87490",
-        "#CD527C"
+        "#EED4E4",
+        "#E6B7D1",
+        "#DC98BC",
+        "#D078A7",
+        "#C35693"
       ],
       "rampDark": [
-        "#3B2529",
-        "#603540",
-        "#8B465A",
-        "#B95877",
-        "#E96B94"
+        "#372542",
+        "#5D385B",
+        "#8A4E79",
+        "#BB6599",
+        "#ED7CB9"
       ]
     },
     {
       "id": "utility-bills",
       "name": "Power and utility bills",
       "short": "Utility bills",
-      "pigment": "ochre",
+      "pigment": "sky",
       "tone": "bright",
-      "chroma": 0.13,
-      "hue": 86,
-      "light": "#9D7806",
-      "dark": "#B98E1C",
-      "on": "#141412",
+      "chroma": 0.105,
+      "hue": 221,
+      "light": "#0A89A7",
+      "dark": "#45AECE",
+      "tintLight": "#CDF0FC",
+      "tintDark": "#002E3A",
       "rampLight": [
-        "#DED4BC",
-        "#CFBF99",
-        "#BEA771",
-        "#AE8F48",
-        "#9D7806"
+        "#CADFE9",
+        "#A6CBDA",
+        "#7DB5C9",
+        "#519FB8",
+        "#0A89A7"
       ],
       "rampDark": [
-        "#322A18",
-        "#4E3F1D",
-        "#705820",
-        "#947320",
-        "#B98E1C"
+        "#192D45",
+        "#244862",
+        "#2F6985",
+        "#3A8BA9",
+        "#45AECE"
       ]
     },
     {
@@ -247,24 +792,25 @@
       "short": "Data centers",
       "pigment": "violet",
       "tone": "bright",
-      "chroma": 0.16,
-      "hue": 296,
-      "light": "#8C6AD5",
-      "dark": "#A382F0",
-      "on": "#141412",
+      "chroma": 0.15,
+      "hue": 285,
+      "light": "#7970D6",
+      "dark": "#9C95FE",
+      "tintLight": "#E8E8FE",
+      "tintDark": "#272544",
       "rampLight": [
-        "#D9D2E5",
-        "#C6BBE3",
-        "#B2A0DF",
-        "#9E86DB",
-        "#8C6AD5"
+        "#D8D9F5",
+        "#C1C1EF",
+        "#A8A6E8",
+        "#908BDF",
+        "#7970D6"
       ],
       "rampDark": [
-        "#2D293A",
-        "#463C60",
-        "#63528D",
-        "#826ABE",
-        "#A382F0"
+        "#27284E",
+        "#403F73",
+        "#5D5B9F",
+        "#7C77CD",
+        "#9C95FE"
       ]
     },
     {
@@ -273,102 +819,106 @@
       "short": "Climate",
       "pigment": "green",
       "tone": "bright",
-      "chroma": 0.15,
-      "hue": 148,
-      "light": "#248F41",
-      "dark": "#42A859",
-      "on": "#141412",
+      "chroma": 0.155,
+      "hue": 145,
+      "light": "#2C9038",
+      "dark": "#56B65D",
+      "tintLight": "#D8F0D8",
+      "tintDark": "#142E16",
       "rampLight": [
-        "#C8DAC2",
-        "#A6C9A4",
-        "#80B683",
-        "#58A262",
-        "#248F41"
+        "#CCE1D1",
+        "#AACEAE",
+        "#84BA87",
+        "#5CA561",
+        "#2C9038"
       ],
       "rampDark": [
-        "#1F2F1F",
-        "#28482C",
-        "#32673B",
-        "#3A874A",
-        "#42A859"
+        "#1A3034",
+        "#274D3F",
+        "#366E4A",
+        "#459154",
+        "#56B65D"
       ]
     },
     {
       "id": "corporate-subsidies",
       "name": "Corporate tax breaks and subsidies",
       "short": "Corporate subsidies",
-      "pigment": "maroon",
-      "tone": "deep",
-      "chroma": 0.13,
-      "hue": 14,
-      "light": "#882739",
-      "dark": "#B34F5D",
-      "on": "#F3F1EA",
+      "pigment": "berry",
+      "tone": "mid",
+      "chroma": 0.155,
+      "hue": 335,
+      "light": "#9E418D",
+      "dark": "#CA69B7",
+      "tintLight": "#FEE2F6",
+      "tintDark": "#3B2035",
       "rampLight": [
-        "#DDC2BE",
-        "#CC9F9D",
-        "#B7787A",
-        "#A05159",
-        "#882739"
+        "#E5CFE3",
+        "#D6AECF",
+        "#C48AB9",
+        "#B266A3",
+        "#9E418D"
       ],
       "rampDark": [
-        "#321F1F",
-        "#4D2A2D",
-        "#6E373C",
-        "#90434C",
-        "#B34F5D"
+        "#312241",
+        "#51315A",
+        "#774378",
+        "#A05697",
+        "#CA69B7"
       ]
     },
     {
       "id": "property-taxes",
       "name": "Property taxes and fair assessment",
       "short": "Property taxes",
-      "pigment": "olive",
-      "tone": "mid",
-      "chroma": 0.115,
-      "hue": 104,
-      "light": "#6F6601",
-      "dark": "#8D8522",
-      "on": "#F3F1EA",
+      "pigment": "iris",
+      "tone": "deep",
+      "chroma": 0.155,
+      "hue": 289,
+      "light": "#50389D",
+      "dark": "#7966CE",
+      "tintLight": "#E9E8FF",
+      "tintDark": "#292544",
       "rampLight": [
-        "#D3D0B8",
-        "#BAB793",
-        "#A09B6A",
-        "#878040",
-        "#6F6601"
+        "#CDCCE9",
+        "#AEAAD9",
+        "#8C84C6",
+        "#6C5FB2",
+        "#50389D"
       ],
       "rampDark": [
-        "#2A2818",
-        "#3F3C1D",
-        "#575320",
-        "#726C22",
-        "#8D8522"
+        "#212045",
+        "#342F62",
+        "#4A4184",
+        "#6153A9",
+        "#7966CE"
       ]
     },
     {
       "id": "wages-workers",
       "name": "Wages and worker power",
       "short": "Wages",
-      "pigment": "cobalt",
-      "tone": "bright",
-      "chroma": 0.16,
-      "hue": 264,
-      "light": "#4D79DD",
-      "dark": "#6392F8",
-      "on": "#141412",
+      "pigment": "indigo",
+      "tone": "mid",
+      "chroma": 0.155,
+      "hue": 273,
+      "light": "#4D5CBF",
+      "dark": "#7084EC",
+      "tintLight": "#E4E9FE",
+      "tintDark": "#212745",
       "rampLight": [
-        "#CBD6E8",
-        "#ADC1E7",
-        "#8CAAE5",
-        "#6C92E1",
-        "#4D79DD"
+        "#CDD5F1",
+        "#ADB9E6",
+        "#8B9ADA",
+        "#6B7CCD",
+        "#4D5CBF"
       ],
       "rampDark": [
-        "#222B3C",
-        "#304163",
-        "#415B92",
-        "#5276C4",
-        "#6392F8"
+        "#1F254A",
+        "#30396D",
+        "#455195",
+        "#5A6AC0",
+        "#7084EC"
       ]
     },
     {
@@ -377,24 +927,25 @@
       "short": "Policing",
       "pigment": "navy",
       "tone": "deep",
-      "chroma": 0.14,
-      "hue": 272,
-      "light": "#354298",
-      "dark": "#5669C2",
-      "on": "#F3F1EA",
+      "chroma": 0.155,
+      "hue": 258,
+      "light": "#00479F",
+      "dark": "#3674D0",
+      "tintLight": "#DDEAFF",
+      "tintDark": "#172944",
       "rampLight": [
-        "#C3C8D8",
-        "#9FA9CB",
-        "#7987BB",
-        "#5565AA",
-        "#354298"
+        "#C1D0E9",
+        "#96B0DA",
+        "#688EC7",
+        "#3B6BB3",
+        "#00479F"
       ],
       "rampDark": [
-        "#1F2432",
-        "#2B3351",
-        "#394575",
-        "#47579A",
-        "#5669C2"
+        "#162345",
+        "#1E3463",
+        "#264886",
+        "#2E5EAA",
+        "#3674D0"
       ]
     },
     {
@@ -403,180 +954,187 @@
       "short": "Healthcare",
       "pigment": "teal",
       "tone": "bright",
-      "chroma": 0.115,
-      "hue": 192,
-      "light": "#098B88",
-      "dark": "#11A6A2",
-      "on": "#141412",
+      "chroma": 0.11,
+      "hue": 175,
+      "light": "#118E76",
+      "dark": "#41B499",
+      "tintLight": "#CEF2E7",
+      "tintDark": "#003026",
       "rampLight": [
-        "#C7D9D1",
-        "#A4C7C0",
-        "#7CB3AD",
-        "#519F9A",
-        "#098B88"
+        "#CBE0DD",
+        "#A7CDC4",
+        "#7FB8A9",
+        "#53A38F",
+        "#118E76"
       ],
       "rampDark": [
-        "#1C2E2C",
-        "#214845",
-        "#236662",
-        "#208581",
-        "#11A6A2"
+        "#182F3C",
+        "#224B51",
+        "#2C6C68",
+        "#378F80",
+        "#41B499"
       ]
     },
     {
       "id": "medicare-for-all",
       "name": "Medicare for All",
       "short": "Medicare for All",
-      "pigment": "mulberry",
-      "tone": "mid",
-      "chroma": 0.15,
-      "hue": 322,
-      "light": "#91489D",
-      "dark": "#B166BD",
-      "on": "#F3F1EA",
+      "pigment": "magenta",
+      "tone": "bright",
+      "chroma": 0.155,
+      "hue": 318,
+      "light": "#A860BE",
+      "dark": "#CF85E6",
+      "tintLight": "#F7E3FD",
+      "tintDark": "#36213C",
       "rampLight": [
-        "#DCCAD8",
-        "#CBACCB",
-        "#B88BBC",
-        "#A56AAD",
-        "#91489D"
+        "#E5D6EF",
+        "#D8BBE4",
+        "#C89DD8",
+        "#B87FCB",
+        "#A860BE"
       ],
       "rampDark": [
-        "#312431",
-        "#4C324E",
-        "#6C4371",
-        "#8E5496",
-        "#B166BD"
+        "#312649",
+        "#523A6B",
+        "#7A5292",
+        "#A36BBB",
+        "#CF85E6"
       ]
     },
     {
       "id": "schools",
       "name": "Schools",
       "short": "Schools",
-      "pigment": "azure",
+      "pigment": "blue",
       "tone": "bright",
-      "chroma": 0.14,
-      "hue": 236,
-      "light": "#0985BB",
-      "dark": "#0F9EDD",
-      "on": "#141412",
+      "chroma": 0.155,
+      "hue": 250,
+      "light": "#1D80D5",
+      "dark": "#4BA6FE",
+      "tintLight": "#D9ECFF",
+      "tintDark": "#122A43",
       "rampLight": [
-        "#C6D8DF",
-        "#A3C5D7",
-        "#7BB0CE",
-        "#4F9BC5",
-        "#0985BB"
+        "#CADDF5",
+        "#A6C8EF",
+        "#7EB1E7",
+        "#5499DE",
+        "#1D80D5"
       ],
       "rampDark": [
-        "#1B2D37",
-        "#204559",
-        "#226283",
-        "#1E7FAF",
-        "#0F9EDD"
+        "#1A2C4E",
+        "#264573",
+        "#32649F",
+        "#3F84CD",
+        "#4BA6FE"
       ]
     },
     {
       "id": "water-land",
       "name": "Water, land and environment",
       "short": "Water and land",
-      "pigment": "lake",
+      "pigment": "azure",
       "tone": "mid",
       "chroma": 0.12,
-      "hue": 250,
-      "light": "#2368A6",
-      "dark": "#4486C7",
-      "on": "#F3F1EA",
+      "hue": 242,
+      "light": "#006AA2",
+      "dark": "#3D92CD",
+      "tintLight": "#D6EDFE",
+      "tintDark": "#0B2B41",
       "rampLight": [
-        "#C4D1DA",
-        "#A0B9CF",
-        "#789EC2",
-        "#5083B4",
-        "#2368A6"
+        "#C6D7E9",
+        "#9FBED9",
+        "#74A2C7",
+        "#4786B5",
+        "#006AA2"
       ],
       "rampDark": [
-        "#1E2933",
-        "#273D52",
-        "#315477",
-        "#3B6D9E",
-        "#4486C7"
+        "#182845",
+        "#213F62",
+        "#2A5984",
+        "#3475A8",
+        "#3D92CD"
       ]
     },
     {
       "id": "transit",
       "name": "Transit",
       "short": "Transit",
-      "pigment": "walnut",
-      "tone": "deep",
+      "pigment": "cyan",
+      "tone": "mid",
       "chroma": 0.085,
-      "hue": 58,
-      "light": "#6F4016",
-      "dark": "#97643D",
-      "on": "#F3F1EA",
+      "hue": 198,
+      "light": "#007174",
+      "dark": "#3E989B",
+      "tintLight": "#CAF1F2",
+      "tintDark": "#002F30",
       "rampLight": [
-        "#D4C6B7",
-        "#BDA691",
-        "#A38368",
-        "#896140",
-        "#6F4016"
+        "#C6D9DD",
+        "#A0C0C3",
+        "#75A5A8",
+        "#488B8E",
+        "#007174"
       ],
       "rampDark": [
-        "#2C231A",
-        "#433122",
-        "#5E412B",
-        "#7A5234",
-        "#97643D"
+        "#172A3C",
+        "#204151",
+        "#2A5D69",
+        "#347A81",
+        "#3E989B"
       ]
     },
     {
       "id": "voting-access",
       "name": "Elections and voting access",
       "short": "Voting access",
-      "pigment": "bronze",
-      "tone": "mid",
-      "chroma": 0.12,
-      "hue": 66,
-      "light": "#915809",
-      "dark": "#B57528",
-      "on": "#F3F1EA",
+      "pigment": "raspberry",
+      "tone": "deep",
+      "chroma": 0.155,
+      "hue": 350,
+      "light": "#891D5C",
+      "dark": "#BC4E89",
+      "tintLight": "#FFE2EF",
+      "tintDark": "#3F1E2E",
       "rampLight": [
-        "#DDCDB9",
-        "#CCB194",
-        "#B8936B",
-        "#A57542",
-        "#915809"
+        "#E2C7D7",
+        "#CFA1B9",
+        "#BA7799",
+        "#A24D7A",
+        "#891D5C"
       ],
       "rampDark": [
-        "#312618",
-        "#4D371E",
-        "#6E4B23",
-        "#916026",
-        "#B57528"
+        "#2F1D39",
+        "#4D294A",
+        "#70355F",
+        "#954273",
+        "#BC4E89"
       ]
     },
     {
       "id": "money-in-politics",
       "name": "Money in politics",
       "short": "Money in politics",
-      "pigment": "petrol",
-      "tone": "deep",
-      "chroma": 0.09,
-      "hue": 218,
-      "light": "#005264",
-      "dark": "#187A90",
-      "on": "#F3F1EA",
+      "pigment": "orchid",
+      "tone": "mid",
+      "chroma": 0.155,
+      "hue": 303,
+      "light": "#7D4EB2",
+      "dark": "#A476DD",
+      "tintLight": "#EFE6FF",
+      "tintDark": "#2F2340",
       "rampLight": [
-        "#BFCBC9",
-        "#96AEB1",
-        "#6B8E97",
-        "#3E707D",
-        "#005264"
+        "#DAD1ED",
+        "#C4B3E0",
+        "#AB92D2",
+        "#9470C2",
+        "#7D4EB2"
       ],
       "rampDark": [
-        "#192729",
-        "#1D383F",
-        "#1F4D59",
-        "#1E6374",
-        "#187A90"
+        "#292348",
+        "#433567",
+        "#624A8D",
+        "#825FB4",
+        "#A476DD"
       ]
     },
     {
@@ -585,24 +1143,25 @@
       "short": "Nominations",
       "pigment": "jade",
       "tone": "mid",
-      "chroma": 0.12,
-      "hue": 174,
-      "light": "#00735D",
-      "dark": "#0E9479",
-      "on": "#F3F1EA",
+      "chroma": 0.13,
+      "hue": 152,
+      "light": "#007539",
+      "dark": "#3E9D5F",
+      "tintLight": "#D6F1DB",
+      "tintDark": "#0E2F19",
       "rampLight": [
-        "#C3D3C7",
-        "#9EBCAD",
-        "#74A491",
-        "#488B77",
-        "#00735D"
+        "#C6DACF",
+        "#A0C2AB",
+        "#75A884",
+        "#488F5E",
+        "#007539"
       ],
       "rampDark": [
-        "#1A2B24",
-        "#1F4136",
-        "#205C4C",
-        "#1C7762",
-        "#0E9479"
+        "#162B33",
+        "#1F443E",
+        "#29604A",
+        "#337E55",
+        "#3E9D5F"
       ]
     },
     {
@@ -611,24 +1170,25 @@
       "short": "Public money",
       "pigment": "forest",
       "tone": "deep",
-      "chroma": 0.12,
-      "hue": 160,
-      "light": "#025637",
-      "dark": "#008053",
-      "on": "#F3F1EA",
+      "chroma": 0.095,
+      "hue": 155,
+      "light": "#095730",
+      "dark": "#3F8259",
+      "tintLight": "#D4F0DD",
+      "tintDark": "#0C301B",
       "rampLight": [
-        "#BFCCBD",
-        "#97AF9C",
-        "#6B9179",
-        "#3F7357",
-        "#025637"
+        "#C3D2CC",
+        "#9AB5A5",
+        "#6E957C",
+        "#417555",
+        "#095730"
       ],
       "rampDark": [
-        "#18281E",
-        "#1B3B29",
-        "#1B5137",
-        "#156845",
-        "#008053"
+        "#162631",
+        "#1F3A3B",
+        "#295145",
+        "#34694F",
+        "#3F8259"
       ]
     },
     {
@@ -637,67 +1197,69 @@
       "short": "Defunding Israel",
       "pigment": "plum",
       "tone": "deep",
-      "chroma": 0.13,
-      "hue": 339,
-      "light": "#7B2C67",
-      "dark": "#A4538D",
-      "on": "#F3F1EA",
+      "chroma": 0.155,
+      "hue": 319,
+      "light": "#732B85",
+      "dark": "#A259B5",
+      "tintLight": "#F8E3FD",
+      "tintDark": "#37213C",
       "rampLight": [
-        "#D8C3CA",
-        "#C49FB2",
-        "#AC7999",
-        "#945380",
-        "#7B2C67"
+        "#D9C9E2",
+        "#C2A5CD",
+        "#A87DB5",
+        "#8D559D",
+        "#732B85"
       ],
       "rampDark": [
-        "#2F2028",
-        "#482B3E",
-        "#653857",
-        "#844671",
-        "#A4538D"
+        "#2A1E40",
+        "#432B59",
+        "#613A77",
+        "#814995",
+        "#A259B5"
       ]
     },
     {
       "id": "foreign-wars",
       "name": "Foreign wars and military spending",
       "short": "Foreign wars",
-      "pigment": "drab",
+      "pigment": "ocean",
       "tone": "deep",
-      "chroma": 0.075,
-      "hue": 112,
-      "light": "#4B4E17",
-      "dark": "#70733E",
-      "on": "#F3F1EA",
+      "chroma": 0.09,
+      "hue": 235,
+      "light": "#015072",
+      "dark": "#377DA2",
+      "tintLight": "#D2EDFE",
+      "tintDark": "#042C40",
       "rampLight": [
-        "#CAC9B7",
-        "#AAAB91",
-        "#898B68",
-        "#696C41",
-        "#4B4E17"
+        "#C2D0DD",
+        "#99B1C4",
+        "#6C90A8",
+        "#3F708D",
+        "#015072"
       ],
       "rampDark": [
-        "#24251A",
-        "#353622",
-        "#47492C",
-        "#5B5E35",
-        "#70733E"
+        "#16243D",
+        "#1E3753",
+        "#264E6C",
+        "#2F6587",
+        "#377DA2"
       ]
     }
   ],
   "neutralRamp": {
     "light": [
-      "#D3D1CA",
-      "#B5B4AD",
-      "#94938D",
-      "#706F6A",
-      "#4D4D49"
+      "#D6D8E2",
+      "#B8BBC8",
+      "#9599AB",
+      "#6F748A",
+      "#4B506B"
     ],
     "dark": [
-      "#282825",
-      "#403F3C",
-      "#5D5D59",
-      "#81807C",
-      "#A7A6A1"
+      "#22263B",
+      "#3A3E53",
+      "#585C70",
+      "#7D8193",
+      "#A4A7B7"
     ]
   },
   "mapRampStops": [
@@ -714,22 +1276,26 @@
     0.54,
     0.7
   ],
-  "notificationTint": "#7C7A72",
+  "notificationTint": "#3F5BFF",
   "type": {
     "families": {
-      "sans": "Special Gothic",
-      "mono": "Chivo Mono"
+      "sans": "Plus Jakarta Sans"
+    },
+    "files": {
+      "400": "PlusJakartaSans-Regular",
+      "600": "PlusJakartaSans-SemiBold",
+      "700": "PlusJakartaSans-Bold",
+      "800": "PlusJakartaSans-ExtraBold"
     },
     "stacks": {
-      "sans": "\"Special Gothic\", \"Special Gothic Fallback\", \"Helvetica Neue\", Arial, sans-serif",
-      "mono": "\"Chivo Mono\", ui-monospace, Menlo, Consolas, monospace"
+      "sans": "\"Plus Jakarta Sans\", \"Plus Jakarta Sans Fallback\", \"Helvetica Neue\", Arial, sans-serif"
     },
     "roles": {
       "display": [
+        36,
         40,
-        44,
-        500,
-        -0.02,
+        700,
+        -0.025,
         "sentence",
         "sans",
         true
@@ -737,8 +1303,8 @@
       "title": [
         28,
         32,
-        500,
-        -0.015,
+        700,
+        -0.025,
         "sentence",
         "sans",
         true
@@ -746,8 +1312,8 @@
       "heading": [
         20,
         26,
-        500,
-        -0.01,
+        700,
+        -0.02,
         "sentence",
         "sans",
         false
@@ -764,7 +1330,7 @@
       "bodyStrong": [
         16,
         22,
-        500,
+        700,
         0,
         "sentence",
         "sans",
@@ -773,7 +1339,7 @@
       "label": [
         14,
         18,
-        500,
+        600,
         0,
         "sentence",
         "sans",
@@ -788,28 +1354,37 @@
         "sans",
         false
       ],
-      "monoLabel": [
-        12,
-        16,
-        500,
-        0.04,
-        "capitals",
-        "mono",
-        false
-      ],
-      "mono": [
-        12,
-        16,
-        500,
+      "captionStrong": [
+        13,
+        18,
+        600,
         0,
         "sentence",
-        "mono",
+        "sans",
+        false
+      ],
+      "eyebrow": [
+        12,
+        16,
+        700,
+        0.06,
+        "capitals",
+        "sans",
+        false
+      ],
+      "meta": [
+        12,
+        16,
+        600,
+        0,
+        "sentence",
+        "sans",
         false
       ],
       "numeralHero": [
         56,
         56,
-        700,
+        800,
         -0.03,
         "figures",
         "sans",
@@ -818,7 +1393,7 @@
       "numeralDisplay": [
         40,
         44,
-        700,
+        800,
         -0.03,
         "figures",
         "sans",
@@ -827,7 +1402,7 @@
       "numeralTitle": [
         28,
         32,
-        700,
+        800,
         -0.03,
         "figures",
         "sans",
@@ -836,7 +1411,7 @@
       "numeralHeading": [
         20,
         26,
-        700,
+        800,
         -0.03,
         "figures",
         "sans",
@@ -845,7 +1420,7 @@
       "initialsSm": [
         14,
         18,
-        500,
+        700,
         0,
         "capitals",
         "sans",
@@ -854,7 +1429,7 @@
       "initialsMd": [
         20,
         26,
-        500,
+        700,
         0,
         "capitals",
         "sans",
@@ -863,30 +1438,57 @@
       "initialsLg": [
         28,
         32,
-        500,
+        700,
         0,
         "capitals",
         "sans",
         false
       ]
     },
-    "maxFontSizeMultiplier": 1.3
+    "maxFontSizeMultiplier": 1.3,
+    "fallback": {
+      "400": [
+        105,
+        98.8,
+        21.1
+      ],
+      "600": [
+        99,
+        104.8,
+        22.4
+      ],
+      "700": [
+        100,
+        103.8,
+        22.2
+      ],
+      "800": [
+        100.9,
+        102.9,
+        22
+      ]
+    }
   },
   "radius": {
     "none": 0,
-    "tag": 2,
-    "control": 4,
+    "small": 8,
+    "tile": 14,
+    "control": 16,
+    "row": 20,
+    "card": 28,
+    "hero": 36,
     "full": 9999
   },
   "rule": {
     "hairline": 1,
+    "control": 1.5,
     "tab": 2,
-    "focus": 2,
+    "focus": 3,
     "focusGap": 2,
     "active": 4,
-    "dottedSquare": 2,
-    "dottedPitch": 6,
-    "canvasMain": 4,
+    "panel": 2,
+    "fieldState": 2,
+    "canvasMain": 3,
     "canvasDivider": 3
   },
   "space": {
@@ -908,12 +1510,15 @@
     "dialogPadding": 24,
     "tagPadding": [
       4,
-      8
+      10
     ],
     "issueGridGap": [
       8,
-      4
-    ]
+      8
+    ],
+    "cardPadding": 20,
+    "rowPadding": 12,
+    "feedGap": 12
   },
   "size": {
     "appBar": 48,
@@ -923,8 +1528,9 @@
     "tabBar": 56,
     "getAppBar": 44,
     "button": 44,
+    "buttonLarge": 52,
     "buttonSmall": 36,
-    "input": 48,
+    "input": 52,
     "chip": 44,
     "chipSmall": 32,
     "segmented": 36,
@@ -946,7 +1552,7 @@
       "medium": 20,
       "standard": 24
     },
-    "iconStroke": 2,
+    "iconStroke": 1.8,
     "pin": [
       36,
       28,
@@ -963,7 +1569,20 @@
     "contentMax": 1280,
     "exploreResults": 488,
     "drawingEmpty": 200,
-    "deadlineRingMin": 96
+    "deadlineRingMin": 96,
+    "ring": {
+      "strokeShare": 0.097,
+      "feature": 124
+    },
+    "meter": {
+      "feed": 8,
+      "page": 10
+    },
+    "confidenceDot": 6,
+    "progress": 8,
+    "stepDot": 28,
+    "stepHalo": 5,
+    "heroOverlap": 22
   },
   "breakpoints": {
     "medium": 600,
@@ -993,16 +1612,34 @@
       0,
       1
     ],
+    "easing": {
+      "out": [
+        0.2,
+        0,
+        0,
+        1
+      ],
+      "entrance": [
+        0.2,
+        0.8,
+        0.2,
+        1
+      ],
+      "drift": [
+        0.45,
+        0,
+        0.55,
+        1
+      ]
+    },
     "duration": {
-      "press": 90,
+      "press": 180,
       "rise": 180,
       "burst": 240,
       "sheet": 240,
       "cardToPage": 280,
       "fade": 120,
       "photoFade": 150,
-      "pipStagger": 40,
-      "ringStagger": 20,
       "pinStagger": 30,
       "pulse": 1200,
       "mapPulse": 1400,
@@ -1011,39 +1648,96 @@
       "heartHold": 400,
       "flagDip": 600,
       "toastHold": 4000,
-      "revealStep": 240
+      "revealStep": 240,
+      "entrance": 600,
+      "entranceStagger": 60,
+      "entranceDelay": 80,
+      "ringFill": 1200,
+      "ringFillDelay": 400,
+      "meterFill": 900,
+      "meterFillDelay": 500,
+      "drift": 9000,
+      "glowFloat": 7000,
+      "glowFloatSlow": 9000
+    },
+    "count": {
+      "entranceSteps": 6
     },
     "scale": {
-      "press": 0.98,
+      "press": 0.96,
+      "pressIcon": 0.9,
       "like": 1.15,
       "done": 1.06,
-      "run": 1.08
+      "run": 1.08,
+      "glowFloat": 1.1
     },
     "rotate": {
-      "run": 2
+      "run": 0
     },
     "distance": {
-      "press": 1,
+      "press": 0,
+      "entrance": 16,
       "riseNumber": 6,
       "risePin": 6,
       "riseSent": 12,
       "riseIncoming": 8,
-      "burst": 12
+      "burst": 12,
+      "glowFloat": [
+        -16,
+        14
+      ]
+    },
+    "loops": [
+      "pulse",
+      "mapPulse",
+      "drift",
+      "glowFloat"
+    ],
+    "reduced": {
+      "fade": 120,
+      "loops": false,
+      "drift": false,
+      "glowFloat": false,
+      "entrance": "fade",
+      "ringFill": "none",
+      "meterFill": "none",
+      "pressScale": 1
     }
   },
   "canvas": {
     "width": 1080,
     "height": 1350,
     "margin": 66,
+    "radius": {
+      "tile": 18,
+      "thumbTile": 36,
+      "pill": 32,
+      "plate": 28,
+      "stat": 40,
+      "panel": 56,
+      "thumbPanel": 96
+    },
+    "ring": {
+      "stroke": 34
+    },
     "type": {
       "hero": {
-        "min": 168,
-        "max": 330
+        "min": 110,
+        "max": 184
       },
       "heroThumb": {
         "min": 164,
         "max": 264
       },
+      "titleNumber": {
+        "min": 150,
+        "max": 280
+      },
+      "ringNumber": [
+        170,
+        136,
+        104
+      ],
       "statement": [
         [
           150,
@@ -1104,25 +1798,34 @@
           4
         ]
       ],
-      "fact": 100,
+      "fact": [
+        100,
+        88,
+        76,
+        64
+      ],
       "unknown": [
         56,
-        48
+        48,
+        44,
+        40
       ],
       "caption": 44,
       "text": 42,
-      "mono": 40,
+      "small": 40,
       "trackNum": -0.03,
-      "trackTitle": -0.015,
-      "trackStatement": -0.02,
+      "trackTitle": -0.02,
+      "trackStatement": -0.025,
       "trackCaps": 0.04,
-      "art": 540,
+      "art": 400,
+      "bigTile": 400,
       "wordmarkCap": 44,
       "minimum": 40,
       "thumbnailMinimum": 72
     },
     "budget": {
       "kicker": 30,
+      "kickerPoster": 26,
       "factLabel": 17,
       "factLabelFlag": 16,
       "dateLine": 20,

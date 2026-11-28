@@ -24,16 +24,16 @@ const knownCapTop = layoutBigNumber(known.big).capTop;
 
 describe('the office top', () => {
   it('the known top', () => {
-    expect(round1(knownCapTop)).toBe(667.7);
+    expect(round1(knownCapTop)).toBe(669.9);
     const layout = layoutOfficeTop(known.top, knownCapTop);
     expect(layout.title).toEqual({
       size: 92,
       lines: ['County', 'Treasurer'],
-      baselines: [215.3, 311.3],
+      baselines: [218.5, 314.5],
       cut: false,
     });
-    expect(layout.place).toEqual({ lines: ['Fixture Wren County, ZZ'], baselines: [377.3] });
-    expect(layout.election).toEqual({ text: 'Election Apr 6, 2027', baseline: 427.3 });
+    expect(layout.place).toEqual({ lines: ['Fixture Wren County, ZZ'], baselines: [380.5] });
+    expect(layout.election).toEqual({ text: 'Election Apr 6, 2027', baseline: 430.5 });
     expect(layout.holder).toEqual({
       line1: { text: 'Carol Wynn', baseline: 516 },
       line2: { text: 'holder since 2019', baseline: 564 },
@@ -57,22 +57,22 @@ describe('the office top', () => {
     ]);
     expect(lineWith(drawn, 'County').props).toEqual({
       x: 66,
-      y: 215.3,
+      y: 218.5,
       ...MEDIUM,
       fontSize: 92,
       fill: 'c-text',
     });
-    expect(lineWith(drawn, 'Treasurer').props).toMatchObject({ x: 66, y: 311.3, fontSize: 92 });
+    expect(lineWith(drawn, 'Treasurer').props).toMatchObject({ x: 66, y: 314.5, fontSize: 92 });
     expect(lineWith(drawn, 'Fixture Wren County, ZZ').props).toEqual({
       x: 66,
-      y: 377.3,
+      y: 380.5,
       ...MEDIUM,
       fontSize: 42,
       fill: 'c-text',
     });
     expect(lineWith(drawn, 'Election Apr 6, 2027').props).toEqual({
       x: 66,
-      y: 427.3,
+      y: 430.5,
       ...REGULAR,
       fontSize: 42,
       fill: 'c-text-secondary',
@@ -101,7 +101,7 @@ describe('the office top', () => {
 
     const tighter = layoutOfficeTop(known.top, 540);
     expect(tighter.holder).toEqual({ line1: null, line2: null });
-    expect(tighter.bottom).toBe(427.3);
+    expect(tighter.bottom).toBe(430.5);
 
     const drawn = draw(OfficeTopRegion({ model: known.top, capTop: 540, colors: COLORS }));
     expect(linesOf(drawn).map((line) => line.text)).not.toContain('Carol Wynn');
@@ -126,13 +126,13 @@ describe('the office top', () => {
         buildOfficeHeroModel(OFFICE_HERO_FIXTURES[name], t, FIXTURE_CTX, NO_PHOTO_OPTIONS),
       );
     expect(heroOf('twoLineTitle')).toBe(640);
-    expect(heroOf('growsWithHolder')).toBe(706);
+    expect(heroOf('growsWithHolder')).toBe(676);
   });
 
   it('a place that folds to nothing leaves no line', () => {
     const layout = layoutOfficeTop({ ...known.top, place: '' }, Infinity);
     expect(layout.place).toEqual({ lines: [], baselines: [] });
-    expect(layout.election.baseline).toBe(377.3);
+    expect(layout.election.baseline).toBe(380.5);
   });
 
   it('a photo replaces the art', () => {

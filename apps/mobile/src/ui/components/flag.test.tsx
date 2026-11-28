@@ -52,9 +52,9 @@ describe('Flag', () => {
           expect(block.style.paddingTop, name).toBe(`${String(space.x1)}px`);
           expect(block.style.paddingLeft, name).toBe(`${String(space.x2)}px`);
           expect(words.style.textTransform, name).toBe('uppercase');
-          expect(words.style.fontFamily, name).toContain('ChivoMono');
+          expect(words.style.fontFamily, name).toBe('PlusJakartaSans-Bold');
           expect(parseFloat(words.style.fontSize), name).toBeCloseTo(
-            (typography.monoLabel.style.fontSize ?? 0) * scale,
+            (typography.eyebrow.style.fontSize ?? 0) * scale,
           );
         }
       }

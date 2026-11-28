@@ -53,9 +53,9 @@ async function faceMetrics(fontDir: string, name: string): Promise<FaceMetrics> 
 export async function buildFontMetrics(fontDir: string): Promise<FontMetrics> {
   return {
     [FONT_FILES.regular]: await faceMetrics(fontDir, FONT_FILES.regular),
-    [FONT_FILES.medium]: await faceMetrics(fontDir, FONT_FILES.medium),
+    [FONT_FILES.semibold]: await faceMetrics(fontDir, FONT_FILES.semibold),
     [FONT_FILES.bold]: await faceMetrics(fontDir, FONT_FILES.bold),
-    [FONT_FILES.mono]: await faceMetrics(fontDir, FONT_FILES.mono),
+    [FONT_FILES.extrabold]: await faceMetrics(fontDir, FONT_FILES.extrabold),
   };
 }
 

@@ -10,10 +10,17 @@ import { renderWithProviders } from '@/test/render';
 import { setPageLoad } from './first-screen';
 import { focusRingStyle, useFocusOnMount } from './focus';
 import type { Theme } from './theme';
-import { color, radius } from './tokens';
+import { color, gradient, radius, shadow } from './tokens';
 
 function themeOf(name: 'light' | 'dark'): Theme {
-  return { name, color: color[name], issue: () => null, textScale: 1 };
+  return {
+    name,
+    color: color[name],
+    gradient: gradient[name],
+    shadow: shadow[name],
+    issue: () => null,
+    textScale: 1,
+  };
 }
 
 function Heading(): ReactElement {
@@ -31,12 +38,12 @@ describe('focus', () => {
   it('focusRingStyle draws the ring in focusRing', () => {
     expect(focusRingStyle(themeOf('light'), radius.control)).toEqual({
       outlineStyle: 'solid',
-      outlineWidth: 2,
-      outlineColor: '#141412',
+      outlineWidth: 3,
+      outlineColor: '#7A3FF2',
       outlineOffset: 2,
-      borderRadius: 4,
+      borderRadius: 16,
     });
-    expect(focusRingStyle(themeOf('dark'), radius.control).outlineColor).toBe('#F3F1EA');
+    expect(focusRingStyle(themeOf('dark'), radius.control).outlineColor).toBe('#A48BFF');
   });
 
   it('useFocusOnMount focuses its target after mount', () => {

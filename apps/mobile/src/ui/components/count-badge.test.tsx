@@ -217,17 +217,17 @@ describe('CountBadge', () => {
     expect(row?.style.minWidth).toBe('32px');
   });
 
-  it('is a round ink pill with mono digits in fixed-width figures', () => {
+  it('is a round ink pill with meta digits in fixed-width figures', () => {
     const { pill, digits } = draw(STATES.ninetyNine);
     expect(pill?.style.borderRadius).toBe('9999px');
-    expect(pill?.style.backgroundColor).toBe(written('#141412'));
-    expect(digits?.style.color).toBe(written('#F3F1EA'));
-    expect(digits?.style.fontFamily).toBe('ChivoMono-Medium');
+    expect(pill?.style.backgroundColor).toBe(written('#111433'));
+    expect(digits?.style.color).toBe(written('#F2F4FF'));
+    expect(digits?.style.fontFamily).toBe('PlusJakartaSans-SemiBold');
     expect(digits?.style.fontVariant).toBe('tabular-nums');
 
     const dark = draw(STATES.ninetyNine, { theme: 'dark' });
-    expect(dark.pill?.style.backgroundColor).toBe(written('#F3F1EA'));
-    expect(dark.digits?.style.color).toBe(written('#141412'));
+    expect(dark.pill?.style.backgroundColor).toBe(written('#F2F4FF'));
+    expect(dark.digits?.style.color).toBe(written('#111433'));
   });
 
   it('is hidden from screen readers', () => {

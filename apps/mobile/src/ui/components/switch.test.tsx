@@ -30,7 +30,7 @@ const ALL: Readonly<Record<StateName, SwitchProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PROBE = 'probe.switch';
-const MOVED = 'translateY(1px) scale(0.98)';
+const MOVED = 'translateY(0px) scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'translateY(0px) scale(1)'];
 
@@ -127,7 +127,7 @@ describe('Switch', () => {
           const off = fixture.disabled === true;
           // The track: 44 by 24 with the control radius, whatever the text size.
           const track = trackOf(target);
-          expect(track.style.borderRadius, name).toBe('4px');
+          expect(track.style.borderRadius, name).toBe('16px');
           expect(track.style.borderWidth, name).toBe('1px');
           const fill = off
             ? color[theme].disabledBg
@@ -143,7 +143,7 @@ describe('Switch', () => {
           const thumb = thumbOf(target);
           expect(thumb.style.width, name).toBe(`${String(size.switchThumb)}px`);
           expect(thumb.style.height, name).toBe(`${String(size.switchThumb)}px`);
-          expect(thumb.style.borderRadius, name).toBe('2px');
+          expect(thumb.style.borderRadius, name).toBe('9999px');
           expect(thumb.style.top, name).toBe('3px');
           expect(thumb.style.left, name).toBe(fixture.value ? '' : '3px');
           expect(thumb.style.right, name).toBe(fixture.value ? '3px' : '');

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { Theme } from '@/ui/theme';
-import { color } from '@/ui/tokens';
+import { color, gradient, shadow } from '@/ui/tokens';
 
 import { navigatorThemeFor, useNavigatorTheme } from './navigator-theme';
 import type { NavigatorTheme } from './navigator-theme';
@@ -23,7 +23,14 @@ const LIBRARY = {
 } as const;
 
 function themeOf(name: 'light' | 'dark'): Theme {
-  return { name, color: color[name], issue: () => null, textScale: 1 };
+  return {
+    name,
+    color: color[name],
+    gradient: gradient[name],
+    shadow: shadow[name],
+    issue: () => null,
+    textScale: 1,
+  };
 }
 
 afterEach(cleanup);
@@ -36,9 +43,9 @@ describe('the navigators stand on the ground of the theme', () => {
       expect(made.colors, name).toEqual({
         primary: color[name].text,
         background: color[name].bg,
-        card: color[name].bg,
+        card: color[name].surface,
         text: color[name].text,
-        border: color[name].rule,
+        border: color[name].ruleSoft,
         notification: color[name].inverseBg,
       });
       // Nothing of the library's own palette is left: a route that paints no ground is not gray.

@@ -253,12 +253,12 @@ describe('Prose', () => {
       }
       for (const item of within(list).getAllByRole('listitem')) {
         const square = item.firstElementChild?.firstElementChild as HTMLElement;
-        expect(square.style.width).toBe('4px');
-        expect(square.style.height).toBe('4px');
+        expect(square.style.width).toBe('6px');
+        expect(square.style.height).toBe('6px');
         expect(square.style.borderRadius).toBe('0px');
         expect(square.style.backgroundColor).toBe(written(color.light.text));
         // At the middle of the item's first line, at the text size in use.
-        expect(parseFloat(square.style.marginTop)).toBeCloseTo((22 * scale - 4) / 2);
+        expect(parseFloat(square.style.marginTop)).toBeCloseTo((22 * scale - 6) / 2);
         expect(square.textContent).toBe('');
       }
     }

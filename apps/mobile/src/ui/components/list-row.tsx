@@ -16,7 +16,7 @@ export type ListRowProps = {
   /** C-Avatar, C-OfficeTile, C-IssueTile, C-Icon or C-Checkbox. */
   leading?: ReactNode;
   title: string;
-  /** After the title on its line: a handle in mono after a name. */
+  /** After the title on its line: a handle in meta after a name. */
   titleSuffix?: ReactNode;
   /** A caption line: a string, cut at one line, or C-Text nodes, drawn as given. */
   subtitle?: ReactNode;

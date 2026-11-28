@@ -42,7 +42,7 @@ export function SignUpStepBar(): JSX.Element {
         />
       </View>
       {/* The bar's name says the same. */}
-      <Text role="mono" tone="secondary" hidden={true}>
+      <Text role="meta" tone="secondary" tabular={true} hidden={true}>
         {t('onboarding:progress.count', { step: STEP, total: TOTAL })}
       </Text>
     </View>

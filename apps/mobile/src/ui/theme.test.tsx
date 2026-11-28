@@ -88,10 +88,10 @@ describe('ThemeProvider', () => {
   it('light and dark choices', () => {
     const dark = themeFor('dark');
     expect(dark.name).toBe('dark');
-    expect(dark.color.bg).toBe('#121210');
+    expect(dark.color.bg).toBe('#0C0F24');
     const light = themeFor('light');
     expect(light.name).toBe('light');
-    expect(light.color.bg).toBe('#F1EFE7');
+    expect(light.color.bg).toBe('#F6F7FC');
   });
 
   it('system follows the device', () => {
@@ -108,8 +108,8 @@ describe('ThemeProvider', () => {
   });
 
   it('issue colors by theme', () => {
-    expect(themeFor('light').issue('climate')).toEqual({ fill: '#248F41', on: '#141412' });
-    expect(themeFor('dark').issue('climate')).toEqual({ fill: '#42A859', on: '#141412' });
+    expect(themeFor('light').issue('climate')).toEqual({ fill: '#2C9038', on: '#111433' });
+    expect(themeFor('dark').issue('climate')).toEqual({ fill: '#56B65D', on: '#111433' });
     expect(themeFor('light').issue('nope')).toBeNull();
   });
 
@@ -119,8 +119,8 @@ describe('ThemeProvider', () => {
   });
 
   it('the root view takes the ground', () => {
-    expect(groundOf('light')).toBe(rgb('#F1EFE7'));
-    expect(groundOf('dark')).toBe(rgb('#121210'));
+    expect(groundOf('light')).toBe(rgb('#F6F7FC'));
+    expect(groundOf('dark')).toBe(rgb('#0C0F24'));
   });
 
   it('the theme-color meta tag follows the ground on the web and is absent on phones', () => {
@@ -129,10 +129,10 @@ describe('ThemeProvider', () => {
       headForm.current = 'web';
       const web = render(<ThemeProvider choice="light">{null}</ThemeProvider>);
       expect(meta()?.getAttribute('content')).toBe(color.light.bg);
-      expect(meta()?.getAttribute('content')).toBe('#F1EFE7');
+      expect(meta()?.getAttribute('content')).toBe('#F6F7FC');
       web.rerender(<ThemeProvider choice="dark">{null}</ThemeProvider>);
       expect(meta()?.getAttribute('content')).toBe(color.dark.bg);
-      expect(meta()?.getAttribute('content')).toBe('#121210');
+      expect(meta()?.getAttribute('content')).toBe('#0C0F24');
       web.unmount();
       expect(meta()).toBeNull();
 

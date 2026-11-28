@@ -1,4 +1,4 @@
-import { BONE, INK } from './tokens.ts';
+import { INK, WHITE } from './tokens.ts';
 
 /** Issue ids, in the order of data/issues.yaml `sort`. They must equal the ids in that file. */
 export const ISSUE_IDS = [
@@ -29,66 +29,188 @@ export type IssueColor = {
   tone: IssueTone;
   light: string; // issues.color_light
   dark: string; // issues.color_dark
-  on: string; // the glyph color on the tile: ink on bright tones, bone on mid and deep
+  tintLight: string; // the ground of the issue's tile in the light theme
+  tintDark: string; // the ground of the issue's tile in the dark theme
+  /** Retired with the solid tile; C-IssueTile and the canvas kicker still read it until they draw the tint tile. */
+  on: string;
 };
 
-/** Token shape: issue[id].light, issue[id].dark, issue[id].on. */
+/**
+ * Token shape: issue[id].light, issue[id].dark, issue[id].tintLight, issue[id].tintDark. A tile is
+ * the tint with the glyph in the issue's color.
+ */
 export const issue: Readonly<Record<IssueId, IssueColor>> = {
-  'rent-housing': { pigment: 'rose', tone: 'bright', light: '#CD527C', dark: '#E96B94', on: INK },
-  'utility-bills': { pigment: 'ochre', tone: 'bright', light: '#9D7806', dark: '#B98E1C', on: INK },
+  'rent-housing': {
+    pigment: 'rose',
+    tone: 'bright',
+    light: '#C35693',
+    dark: '#ED7CB9',
+    tintLight: '#FFE3F0',
+    tintDark: '#3E1F2F',
+    on: INK,
+  },
+  'utility-bills': {
+    pigment: 'sky',
+    tone: 'bright',
+    light: '#0A89A7',
+    dark: '#45AECE',
+    tintLight: '#CDF0FC',
+    tintDark: '#002E3A',
+    on: INK,
+  },
   'data-centers-ai': {
     pigment: 'violet',
     tone: 'bright',
-    light: '#8C6AD5',
-    dark: '#A382F0',
+    light: '#7970D6',
+    dark: '#9C95FE',
+    tintLight: '#E8E8FE',
+    tintDark: '#272544',
     on: INK,
   },
-  climate: { pigment: 'green', tone: 'bright', light: '#248F41', dark: '#42A859', on: INK },
-  'corporate-subsidies': {
-    pigment: 'maroon',
-    tone: 'deep',
-    light: '#882739',
-    dark: '#B34F5D',
-    on: BONE,
-  },
-  'property-taxes': { pigment: 'olive', tone: 'mid', light: '#6F6601', dark: '#8D8522', on: BONE },
-  'wages-workers': {
-    pigment: 'cobalt',
+  climate: {
+    pigment: 'green',
     tone: 'bright',
-    light: '#4D79DD',
-    dark: '#6392F8',
+    light: '#2C9038',
+    dark: '#56B65D',
+    tintLight: '#D8F0D8',
+    tintDark: '#142E16',
     on: INK,
+  },
+  'corporate-subsidies': {
+    pigment: 'berry',
+    tone: 'mid',
+    light: '#9E418D',
+    dark: '#CA69B7',
+    tintLight: '#FEE2F6',
+    tintDark: '#3B2035',
+    on: WHITE,
+  },
+  'property-taxes': {
+    pigment: 'iris',
+    tone: 'deep',
+    light: '#50389D',
+    dark: '#7966CE',
+    tintLight: '#E9E8FF',
+    tintDark: '#292544',
+    on: WHITE,
+  },
+  'wages-workers': {
+    pigment: 'indigo',
+    tone: 'mid',
+    light: '#4D5CBF',
+    dark: '#7084EC',
+    tintLight: '#E4E9FE',
+    tintDark: '#212745',
+    on: WHITE,
   },
   'policing-justice': {
     pigment: 'navy',
     tone: 'deep',
-    light: '#354298',
-    dark: '#5669C2',
-    on: BONE,
+    light: '#00479F',
+    dark: '#3674D0',
+    tintLight: '#DDEAFF',
+    tintDark: '#172944',
+    on: WHITE,
   },
-  healthcare: { pigment: 'teal', tone: 'bright', light: '#098B88', dark: '#11A6A2', on: INK },
+  healthcare: {
+    pigment: 'teal',
+    tone: 'bright',
+    light: '#118E76',
+    dark: '#41B499',
+    tintLight: '#CEF2E7',
+    tintDark: '#003026',
+    on: INK,
+  },
   'medicare-for-all': {
-    pigment: 'mulberry',
+    pigment: 'magenta',
+    tone: 'bright',
+    light: '#A860BE',
+    dark: '#CF85E6',
+    tintLight: '#F7E3FD',
+    tintDark: '#36213C',
+    on: INK,
+  },
+  schools: {
+    pigment: 'blue',
+    tone: 'bright',
+    light: '#1D80D5',
+    dark: '#4BA6FE',
+    tintLight: '#D9ECFF',
+    tintDark: '#122A43',
+    on: INK,
+  },
+  'water-land': {
+    pigment: 'azure',
     tone: 'mid',
-    light: '#91489D',
-    dark: '#B166BD',
-    on: BONE,
+    light: '#006AA2',
+    dark: '#3D92CD',
+    tintLight: '#D6EDFE',
+    tintDark: '#0B2B41',
+    on: WHITE,
   },
-  schools: { pigment: 'azure', tone: 'bright', light: '#0985BB', dark: '#0F9EDD', on: INK },
-  'water-land': { pigment: 'lake', tone: 'mid', light: '#2368A6', dark: '#4486C7', on: BONE },
-  transit: { pigment: 'walnut', tone: 'deep', light: '#6F4016', dark: '#97643D', on: BONE },
-  'voting-access': { pigment: 'bronze', tone: 'mid', light: '#915809', dark: '#B57528', on: BONE },
-  'money-in-politics': {
-    pigment: 'petrol',
+  transit: {
+    pigment: 'cyan',
+    tone: 'mid',
+    light: '#007174',
+    dark: '#3E989B',
+    tintLight: '#CAF1F2',
+    tintDark: '#002F30',
+    on: WHITE,
+  },
+  'voting-access': {
+    pigment: 'raspberry',
     tone: 'deep',
-    light: '#005264',
-    dark: '#187A90',
-    on: BONE,
+    light: '#891D5C',
+    dark: '#BC4E89',
+    tintLight: '#FFE2EF',
+    tintDark: '#3F1E2E',
+    on: WHITE,
   },
-  nominations: { pigment: 'jade', tone: 'mid', light: '#00735D', dark: '#0E9479', on: BONE },
-  'public-money': { pigment: 'forest', tone: 'deep', light: '#025637', dark: '#008053', on: BONE },
-  'defund-israel': { pigment: 'plum', tone: 'deep', light: '#7B2C67', dark: '#A4538D', on: BONE },
-  'foreign-wars': { pigment: 'drab', tone: 'deep', light: '#4B4E17', dark: '#70733E', on: BONE },
+  'money-in-politics': {
+    pigment: 'orchid',
+    tone: 'mid',
+    light: '#7D4EB2',
+    dark: '#A476DD',
+    tintLight: '#EFE6FF',
+    tintDark: '#2F2340',
+    on: WHITE,
+  },
+  nominations: {
+    pigment: 'jade',
+    tone: 'mid',
+    light: '#007539',
+    dark: '#3E9D5F',
+    tintLight: '#D6F1DB',
+    tintDark: '#0E2F19',
+    on: WHITE,
+  },
+  'public-money': {
+    pigment: 'forest',
+    tone: 'deep',
+    light: '#095730',
+    dark: '#3F8259',
+    tintLight: '#D4F0DD',
+    tintDark: '#0C301B',
+    on: WHITE,
+  },
+  'defund-israel': {
+    pigment: 'plum',
+    tone: 'deep',
+    light: '#732B85',
+    dark: '#A259B5',
+    tintLight: '#F8E3FD',
+    tintDark: '#37213C',
+    on: WHITE,
+  },
+  'foreign-wars': {
+    pigment: 'ocean',
+    tone: 'deep',
+    light: '#015072',
+    dark: '#377DA2',
+    tintLight: '#D2EDFE',
+    tintDark: '#042C40',
+    on: WHITE,
+  },
 };
 
 /** Type guard for an id that came from the API: the server may know an issue this build does not. */
@@ -107,83 +229,83 @@ type RampPair = { light: Ramp; dark: Ramp };
 /** The 200 district fill values: map.ramp[issue][0..4] per theme, and the neutral ramp. */
 export const mapRamp: Readonly<Record<IssueId | 'neutral', RampPair>> = {
   'rent-housing': {
-    light: ['#EDCDCE', '#E8B2BB', '#E193A5', '#D87490', '#CD527C'],
-    dark: ['#3B2529', '#603540', '#8B465A', '#B95877', '#E96B94'],
+    light: ['#EED4E4', '#E6B7D1', '#DC98BC', '#D078A7', '#C35693'],
+    dark: ['#372542', '#5D385B', '#8A4E79', '#BB6599', '#ED7CB9'],
   },
   'utility-bills': {
-    light: ['#DED4BC', '#CFBF99', '#BEA771', '#AE8F48', '#9D7806'],
-    dark: ['#322A18', '#4E3F1D', '#705820', '#947320', '#B98E1C'],
+    light: ['#CADFE9', '#A6CBDA', '#7DB5C9', '#519FB8', '#0A89A7'],
+    dark: ['#192D45', '#244862', '#2F6985', '#3A8BA9', '#45AECE'],
   },
   'data-centers-ai': {
-    light: ['#D9D2E5', '#C6BBE3', '#B2A0DF', '#9E86DB', '#8C6AD5'],
-    dark: ['#2D293A', '#463C60', '#63528D', '#826ABE', '#A382F0'],
+    light: ['#D8D9F5', '#C1C1EF', '#A8A6E8', '#908BDF', '#7970D6'],
+    dark: ['#27284E', '#403F73', '#5D5B9F', '#7C77CD', '#9C95FE'],
   },
   climate: {
-    light: ['#C8DAC2', '#A6C9A4', '#80B683', '#58A262', '#248F41'],
-    dark: ['#1F2F1F', '#28482C', '#32673B', '#3A874A', '#42A859'],
+    light: ['#CCE1D1', '#AACEAE', '#84BA87', '#5CA561', '#2C9038'],
+    dark: ['#1A3034', '#274D3F', '#366E4A', '#459154', '#56B65D'],
   },
   'corporate-subsidies': {
-    light: ['#DDC2BE', '#CC9F9D', '#B7787A', '#A05159', '#882739'],
-    dark: ['#321F1F', '#4D2A2D', '#6E373C', '#90434C', '#B34F5D'],
+    light: ['#E5CFE3', '#D6AECF', '#C48AB9', '#B266A3', '#9E418D'],
+    dark: ['#312241', '#51315A', '#774378', '#A05697', '#CA69B7'],
   },
   'property-taxes': {
-    light: ['#D3D0B8', '#BAB793', '#A09B6A', '#878040', '#6F6601'],
-    dark: ['#2A2818', '#3F3C1D', '#575320', '#726C22', '#8D8522'],
+    light: ['#CDCCE9', '#AEAAD9', '#8C84C6', '#6C5FB2', '#50389D'],
+    dark: ['#212045', '#342F62', '#4A4184', '#6153A9', '#7966CE'],
   },
   'wages-workers': {
-    light: ['#CBD6E8', '#ADC1E7', '#8CAAE5', '#6C92E1', '#4D79DD'],
-    dark: ['#222B3C', '#304163', '#415B92', '#5276C4', '#6392F8'],
+    light: ['#CDD5F1', '#ADB9E6', '#8B9ADA', '#6B7CCD', '#4D5CBF'],
+    dark: ['#1F254A', '#30396D', '#455195', '#5A6AC0', '#7084EC'],
   },
   'policing-justice': {
-    light: ['#C3C8D8', '#9FA9CB', '#7987BB', '#5565AA', '#354298'],
-    dark: ['#1F2432', '#2B3351', '#394575', '#47579A', '#5669C2'],
+    light: ['#C1D0E9', '#96B0DA', '#688EC7', '#3B6BB3', '#00479F'],
+    dark: ['#162345', '#1E3463', '#264886', '#2E5EAA', '#3674D0'],
   },
   healthcare: {
-    light: ['#C7D9D1', '#A4C7C0', '#7CB3AD', '#519F9A', '#098B88'],
-    dark: ['#1C2E2C', '#214845', '#236662', '#208581', '#11A6A2'],
+    light: ['#CBE0DD', '#A7CDC4', '#7FB8A9', '#53A38F', '#118E76'],
+    dark: ['#182F3C', '#224B51', '#2C6C68', '#378F80', '#41B499'],
   },
   'medicare-for-all': {
-    light: ['#DCCAD8', '#CBACCB', '#B88BBC', '#A56AAD', '#91489D'],
-    dark: ['#312431', '#4C324E', '#6C4371', '#8E5496', '#B166BD'],
+    light: ['#E5D6EF', '#D8BBE4', '#C89DD8', '#B87FCB', '#A860BE'],
+    dark: ['#312649', '#523A6B', '#7A5292', '#A36BBB', '#CF85E6'],
   },
   schools: {
-    light: ['#C6D8DF', '#A3C5D7', '#7BB0CE', '#4F9BC5', '#0985BB'],
-    dark: ['#1B2D37', '#204559', '#226283', '#1E7FAF', '#0F9EDD'],
+    light: ['#CADDF5', '#A6C8EF', '#7EB1E7', '#5499DE', '#1D80D5'],
+    dark: ['#1A2C4E', '#264573', '#32649F', '#3F84CD', '#4BA6FE'],
   },
   'water-land': {
-    light: ['#C4D1DA', '#A0B9CF', '#789EC2', '#5083B4', '#2368A6'],
-    dark: ['#1E2933', '#273D52', '#315477', '#3B6D9E', '#4486C7'],
+    light: ['#C6D7E9', '#9FBED9', '#74A2C7', '#4786B5', '#006AA2'],
+    dark: ['#182845', '#213F62', '#2A5984', '#3475A8', '#3D92CD'],
   },
   transit: {
-    light: ['#D4C6B7', '#BDA691', '#A38368', '#896140', '#6F4016'],
-    dark: ['#2C231A', '#433122', '#5E412B', '#7A5234', '#97643D'],
+    light: ['#C6D9DD', '#A0C0C3', '#75A5A8', '#488B8E', '#007174'],
+    dark: ['#172A3C', '#204151', '#2A5D69', '#347A81', '#3E989B'],
   },
   'voting-access': {
-    light: ['#DDCDB9', '#CCB194', '#B8936B', '#A57542', '#915809'],
-    dark: ['#312618', '#4D371E', '#6E4B23', '#916026', '#B57528'],
+    light: ['#E2C7D7', '#CFA1B9', '#BA7799', '#A24D7A', '#891D5C'],
+    dark: ['#2F1D39', '#4D294A', '#70355F', '#954273', '#BC4E89'],
   },
   'money-in-politics': {
-    light: ['#BFCBC9', '#96AEB1', '#6B8E97', '#3E707D', '#005264'],
-    dark: ['#192729', '#1D383F', '#1F4D59', '#1E6374', '#187A90'],
+    light: ['#DAD1ED', '#C4B3E0', '#AB92D2', '#9470C2', '#7D4EB2'],
+    dark: ['#292348', '#433567', '#624A8D', '#825FB4', '#A476DD'],
   },
   nominations: {
-    light: ['#C3D3C7', '#9EBCAD', '#74A491', '#488B77', '#00735D'],
-    dark: ['#1A2B24', '#1F4136', '#205C4C', '#1C7762', '#0E9479'],
+    light: ['#C6DACF', '#A0C2AB', '#75A884', '#488F5E', '#007539'],
+    dark: ['#162B33', '#1F443E', '#29604A', '#337E55', '#3E9D5F'],
   },
   'public-money': {
-    light: ['#BFCCBD', '#97AF9C', '#6B9179', '#3F7357', '#025637'],
-    dark: ['#18281E', '#1B3B29', '#1B5137', '#156845', '#008053'],
+    light: ['#C3D2CC', '#9AB5A5', '#6E957C', '#417555', '#095730'],
+    dark: ['#162631', '#1F3A3B', '#295145', '#34694F', '#3F8259'],
   },
   'defund-israel': {
-    light: ['#D8C3CA', '#C49FB2', '#AC7999', '#945380', '#7B2C67'],
-    dark: ['#2F2028', '#482B3E', '#653857', '#844671', '#A4538D'],
+    light: ['#D9C9E2', '#C2A5CD', '#A87DB5', '#8D559D', '#732B85'],
+    dark: ['#2A1E40', '#432B59', '#613A77', '#814995', '#A259B5'],
   },
   'foreign-wars': {
-    light: ['#CAC9B7', '#AAAB91', '#898B68', '#696C41', '#4B4E17'],
-    dark: ['#24251A', '#353622', '#47492C', '#5B5E35', '#70733E'],
+    light: ['#C2D0DD', '#99B1C4', '#6C90A8', '#3F708D', '#015072'],
+    dark: ['#16243D', '#1E3753', '#264E6C', '#2F6587', '#377DA2'],
   },
   neutral: {
-    light: ['#D3D1CA', '#B5B4AD', '#94938D', '#706F6A', '#4D4D49'],
-    dark: ['#282825', '#403F3C', '#5D5D59', '#81807C', '#A7A6A1'],
+    light: ['#D6D8E2', '#B8BBC8', '#9599AB', '#6F748A', '#4B506B'],
+    dark: ['#22263B', '#3A3E53', '#585C70', '#7D8193', '#A4A7B7'],
   },
 };

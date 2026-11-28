@@ -30,7 +30,7 @@ export function OfficeDeal({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const chips = presentIssueChips(data.office, data.issues, data.singleIssue, t);
   return (
     <View>
-      <Text role="monoLabel" heading={2}>
+      <Text role="eyebrow" heading={2}>
         {t('office:section.deal')}
       </Text>
       <View style={LINE}>

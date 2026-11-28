@@ -59,10 +59,10 @@ const COLORS: CanvasColors = {
 };
 const PHOTO = 'data:image/jpeg;base64,AAAA';
 
-const MONO = { fontFamily: 'Chivo Mono', fontWeight: '500' };
-const REGULAR = { fontFamily: 'Special Gothic', fontWeight: '400' };
-const MEDIUM = { fontFamily: 'Special Gothic', fontWeight: '500' };
-const BOLD = { fontFamily: 'Special Gothic', fontWeight: '700' };
+const LABEL = { fontFamily: 'Plus Jakarta Sans', fontWeight: '700' };
+const REGULAR = { fontFamily: 'Plus Jakarta Sans', fontWeight: '400' };
+const MEDIUM = { fontFamily: 'Plus Jakarta Sans', fontWeight: '600' };
+const BOLD = { fontFamily: 'Plus Jakarta Sans', fontWeight: '800' };
 
 const card: Node = HelloCard({ colors: COLORS, photoHref: PHOTO });
 const parts = childrenOf(card);
@@ -118,7 +118,7 @@ describe('HelloCard', () => {
     expect(parts[1]?.props).toEqual({
       x: 66,
       y: 110,
-      ...MONO,
+      ...LABEL,
       fontSize: 40,
       fill: 'c-text-secondary',
       children: 'SPIKE 7 · FOUR FACES',
@@ -197,7 +197,7 @@ describe('HelloCard', () => {
     expect(inside[1]?.props).toEqual({
       x: 86,
       y: 740,
-      ...MONO,
+      ...LABEL,
       fontSize: 40,
       fill: 'c-on-highlight',
       children: 'OPEN SEAT',
@@ -381,10 +381,10 @@ describe('HelloCard', () => {
       colors: canvasColorsFrom('dark', color.dark, issue),
       photoHref: PHOTO,
     });
-    expect(childrenOf(light)[0]?.props.fill).toBe('#FDFCF9');
-    expect(childrenOf(light)[2]?.props.fill).toBe('#141412');
+    expect(childrenOf(light)[0]?.props.fill).toBe('#FFFFFF');
+    expect(childrenOf(light)[2]?.props.fill).toBe('#111433');
     expect(childrenOf(dark)[0]?.props.fill).toBe(color.dark.surface);
     expect(childrenOf(dark)[2]?.props.fill).toBe(color.dark.text);
-    expect(childrenOf(dark)[0]?.props.fill).not.toBe('#FDFCF9');
+    expect(childrenOf(dark)[0]?.props.fill).not.toBe('#FFFFFF');
   });
 });

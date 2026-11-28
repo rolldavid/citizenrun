@@ -127,7 +127,7 @@ describe('TextField', () => {
           expect(frame.style.backgroundColor, name).toBe(
             written(off ? color[theme].disabledBg : color[theme].surface),
           );
-          expect(frame.style.borderRadius, name).toBe('4px');
+          expect(frame.style.borderRadius, name).toBe('16px');
           expect(frame.style.outlineStyle, name).toBe(state === 'focused' ? 'solid' : '');
           if (fixture.labelHidden !== true) {
             expect(screen.getByText(fixture.label), name).toBeDefined();
@@ -299,7 +299,7 @@ describe('TextField', () => {
     expect(lineOf(below)?.contains(count)).toBe(true);
     expect(count.closest('[aria-live]')).toBeNull();
     expect(below.getAttribute('maxlength')).toBe('160');
-    // Mono, tabular, secondary, at the end of the line.
+    // Meta, tabular, secondary, at the end of the line.
     expect(count.style.fontSize).toBe('12px');
     expect(count.style.fontVariant).toContain('tabular-nums');
     expect(count.style.color).toBe(written(color.light.textSecondary));

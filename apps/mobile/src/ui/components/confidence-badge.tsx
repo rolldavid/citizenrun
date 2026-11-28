@@ -107,7 +107,7 @@ export function ConfidenceBadge({ level }: ConfidenceBadgeProps): JSX.Element {
   return (
     <View style={LINE}>
       <ConfidencePips level={level} />
-      <Text role="mono" tone="secondary">
+      <Text role="meta" tone="secondary">
         {words}
       </Text>
     </View>

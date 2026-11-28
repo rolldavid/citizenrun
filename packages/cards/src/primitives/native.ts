@@ -16,6 +16,7 @@ import {
   TSpan as NativeTSpan,
 } from 'react-native-svg';
 import { FONT_CSS, FONT_FILES } from '@citizenrun/shared';
+import { canvasFaceFile } from './faces.ts';
 import type {
   CircleProps,
   ClipPathProps,
@@ -59,11 +60,12 @@ export const TSpan: JSXElementConstructor<TSpanProps> = NativeTSpan;
 
 /**
  * The per-file name and the weight that name a face in a canvas on a phone: the one place a face becomes a
- * font name. Android finds a face only by its file name, and iOS draws Medium and Bold only with the weight
- * (D-823 item 5).
+ * font name. Android finds a face only by its file name, and iOS draws the heavier faces only with the
+ * weight (D-823 item 5).
  */
 export function fontAttrs(face: FontFace): FontAttrs {
-  return { fontFamily: FONT_FILES[face], fontWeight: String(FONT_CSS[face].weight) };
+  const file = canvasFaceFile(face);
+  return { fontFamily: FONT_FILES[file], fontWeight: String(FONT_CSS[file].weight) };
 }
 
 /** What every root `Svg` spreads: the props that hide a canvas from screen readers (D-277). */

@@ -499,7 +499,11 @@ describe('List', () => {
     const dotted = separatorsOf(drawState('dotted'));
     expect(dotted).toHaveLength(11);
     for (const line of dotted) {
-      expect(line.querySelectorAll('svg line')).toHaveLength(1);
+      // The feed's separator is a band of ground the height of the feed gap, with nothing drawn on it.
+      expect(line instanceof HTMLElement ? line.style.height : null).toBe(
+        `${String(space.feedGap)}px`,
+      );
+      expect(line.querySelectorAll('svg')).toHaveLength(0);
     }
     const { separator: dropped, ...plain } = STATES.ready;
     expect(dropped).toBe('soft');

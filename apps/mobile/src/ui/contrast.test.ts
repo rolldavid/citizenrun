@@ -4,13 +4,25 @@ import {
   MARK_PAIRS,
   oklab,
   oklabDistance,
+  REPORTED_PAIRS,
   TEXT_GROUNDS,
   TEXT_PAIRS,
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
-import { BONE, color, fixed, INK, issue, ISSUE_IDS, opacity } from './tokens';
-import type { ColorToken, ThemeName } from './tokens';
+import {
+  color,
+  fixed,
+  glow,
+  gradient,
+  INK,
+  issue,
+  ISSUE_IDS,
+  mapRamp,
+  opacity,
+  WHITE,
+} from './tokens';
+import type { ColorToken, IssueId, ThemeName } from './tokens';
 
 const THEMES: readonly ThemeName[] = ['light', 'dark'];
 
@@ -26,6 +38,12 @@ function parseRgba(value: string): { hex: string; alpha: number } | null {
   return { hex: `#${hex}`, alpha: Number(a) };
 }
 
+/** A translucent token laid over an opaque ground. */
+function over(value: string, ground: string): string {
+  const rgba = parseRgba(value);
+  return rgba === null ? value : blend(rgba.hex, rgba.alpha, ground);
+}
+
 /** The opaque grounds a token stands for: itself, or a translucent one over white and over black. */
 function groundsOf(value: string): string[] {
   const rgba = parseRgba(value);
@@ -33,12 +51,13 @@ function groundsOf(value: string): string[] {
   return [blend(rgba.hex, rgba.alpha, '#FFFFFF'), blend(rgba.hex, rgba.alpha, '#000000')];
 }
 
-function ratio(theme: ThemeName, text: ColorToken, ground: ColorToken): number {
-  return contrastRatio(color[theme][text], color[theme][ground]);
+function ratio(theme: ThemeName, fg: ColorToken, ground: ColorToken): number {
+  return contrastRatio(color[theme][fg], color[theme][ground]);
 }
 
+/** Two decimal places, rounded as the published table rounds them. */
 function round2(value: number): number {
-  return Math.round(value * 100) / 100;
+  return Number(value.toFixed(2));
 }
 
 function failingPairs(
@@ -59,21 +78,44 @@ function failingPairs(
   return failures;
 }
 
+/** Points along a gradient: 21 per segment between two stops, mixed as a renderer mixes them. */
+function along(stops: readonly (readonly [string, number])[]): string[] {
+  const points: string[] = [];
+  for (const [index, [from]] of stops.entries()) {
+    const next = stops[index + 1];
+    if (next === undefined) break;
+    for (let step = 0; step <= 20; step += 1) points.push(blend(next[0], step / 20, from));
+  }
+  return points;
+}
+
+/** The points of a theme's hero gradient, its worst point among them (the featured gradient has the same). */
+function heroStops(theme: ThemeName): string[] {
+  return along(gradient[theme].hero.stops);
+}
+
+/** The lowest ratio of `fg` over every ground, rounded to two places. */
+function worst(fg: string, grounds: readonly string[]): number {
+  return round2(Math.min(...grounds.map((ground) => contrastRatio(fg, ground))));
+}
+
 describe('contrast functions', () => {
   it('contrastRatio is the WCAG ratio', () => {
     expect(contrastRatio('#FFFFFF', '#000000')).toBe(21);
     expect(contrastRatio('#000000', '#FFFFFF')).toBe(21);
-    expect(contrastRatio('#F04E14', '#141412')).toBe(contrastRatio('#141412', '#F04E14'));
-    expect(contrastRatio('#F04E14', '#F04E14')).toBe(1);
+    expect(contrastRatio('#D92D3A', '#111433')).toBe(contrastRatio('#111433', '#D92D3A'));
+    expect(contrastRatio('#D92D3A', '#D92D3A')).toBe(1);
     expect(contrastRatio('#abcdef', '#ABCDEF')).toBe(1);
     expect(() => contrastRatio('#FFF', '#000000')).toThrow('Expected #RRGGBB, got #FFF');
   });
 
   it('blend mixes channel by channel', () => {
     expect(blend('#000000', 0.5, '#FFFFFF')).toBe('#808080');
-    expect(blend('#141412', 0.8, '#FFFFFF')).toBe('#434341');
-    expect(blend('#141412', 1, '#FFFFFF')).toBe('#141412');
-    expect(blend('#141412', 0, '#ffffff')).toBe('#FFFFFF');
+    expect(blend('#111433', 0.8, '#FFFFFF')).toBe('#41435C');
+    expect(blend('#111433', 1, '#FFFFFF')).toBe('#111433');
+    expect(blend('#111433', 0, '#ffffff')).toBe('#FFFFFF');
+    // The coral glow at its text limit over the gradient's worst point.
+    expect(blend('#FF6A5C', 0.4, '#6B3DF2')).toBe('#A64FB6');
   });
 
   it('oklab of white and black', () => {
@@ -87,10 +129,9 @@ describe('contrast functions', () => {
   });
 
   it('oklab hue is in degrees from 0 to 360', () => {
-    // The accent is an orange: a hue between red (about 29) and yellow (about 110).
-    const accent = oklab('#F04E14');
-    expect(accent.hue).toBeGreaterThan(29);
-    expect(accent.hue).toBeLessThan(110);
+    // Run red is a red: a hue a little above 0 and well below yellow (about 110).
+    expect(round1(oklab(color.light.accent).hue)).toBe(23.2);
+    expect(round1(oklab(color.light.highlight).hue)).toBe(28);
     // A blue has a negative b, so its atan2 is negative before it is brought into [0, 360).
     const blue = oklab('#0000FF');
     expect(blue.hue).toBeGreaterThan(180);
@@ -98,15 +139,23 @@ describe('contrast functions', () => {
   });
 });
 
+function round1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
 describe('the contrast rules', () => {
   it('the published figures', () => {
     const figures: [ColorToken, ColorToken, number, number][] = [
-      ['text', 'bg', 16.02, 16.59],
-      ['textSecondary', 'well', 6.02, 5.91],
-      ['onAccent', 'accent', 5.1, 5.1],
-      ['accent', 'bg', 3.14, 5.18],
-      ['success', 'well', 5.16, 7.6],
-      ['danger', 'well', 5.03, 6.18],
+      ['text', 'bg', 16.75, 17.27],
+      ['textSecondary', 'well', 5.41, 6.2],
+      ['onAccent', 'accent', 4.79, 4.79],
+      ['onBrand', 'brandHover', 7.98, 4.61],
+      ['accent', 'bg', 4.47, 3.95],
+      ['accent', 'track', 3.91, 3.13],
+      ['accentHover', 'surface', 5.74, 3.1],
+      ['ringEnd', 'track', 3.25, 5.33],
+      ['artStart', 'artTint', 4.26, 3.16],
+      ['danger', 'well', 5.72, 5.99],
     ];
     for (const [fg, ground, light, dark] of figures) {
       expect(round2(ratio('light', fg, ground)), `light ${fg} on ${ground}`).toBe(light);
@@ -117,9 +166,68 @@ describe('the contrast rules', () => {
   it('every text pair is at least 4.5:1', () => {
     expect(TEXT_PAIRS.length).toBeGreaterThan(0);
     expect(failingPairs(TEXT_PAIRS, 4.5)).toEqual([]);
-    // The one translucent ground is checked over both extremes of a photo.
+    // The translucent grounds are checked over both extremes of what is under them.
     for (const theme of THEMES) {
       expect(groundsOf(color[theme].mediaControlBg)).toHaveLength(2);
+      expect(groundsOf(color[theme].tabBarBg)).toHaveLength(2);
+    }
+  });
+
+  it('text on the gradient at its worst point and at the glows’ text limits', () => {
+    for (const theme of THEMES) {
+      const stops = heroStops(theme);
+      expect(gradient[theme].featured.stops).toEqual(gradient[theme].hero.stops);
+      const onHero = color[theme].onHero;
+      expect(worst(onHero, stops), theme).toBe(5.87);
+      expect(worst(color[theme].onHeroSecondary, stops), theme).toBe(4.84);
+      const coralLimit = stops.map((stop) => blend(glow.coral.color, glow.coral.textLimit, stop));
+      const skyLimit = stops.map((stop) => blend(glow.sky.color, glow.sky.textLimit, stop));
+      expect(worst(onHero, coralLimit), theme).toBe(4.76);
+      expect(worst(onHero, skyLimit), theme).toBe(4.68);
+      const avatar = along(gradient[theme].avatar.stops);
+      expect(worst(onHero, avatar), theme).toBe(5.5);
+      for (const value of [
+        worst(onHero, stops),
+        worst(color[theme].onHeroSecondary, stops),
+        worst(onHero, coralLimit),
+        worst(onHero, skyLimit),
+        worst(onHero, avatar),
+      ]) {
+        expect(value, theme).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(contrastRatio(color[theme].heroInk, WHITE), theme).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('marks on the gradient: the focus ring, icons at the glows’ peaks and on heroGlass', () => {
+    for (const theme of THEMES) {
+      const stops = heroStops(theme);
+      const onHero = color[theme].onHero;
+      const coralPeak = stops.map((stop) => blend(glow.coral.color, glow.coral.peak, stop));
+      const skyPeak = stops.map((stop) => blend(glow.sky.color, glow.sky.peak, stop));
+      const glassOnStop = stops.map((stop) => over(color[theme].heroGlass, stop));
+      const glassOnCoral = coralPeak.map((ground) => over(color[theme].heroGlass, ground));
+      expect(worst(color[theme].focusRingOnHero, stops), theme).toBe(5.87);
+      expect(worst(onHero, coralPeak), theme).toBe(3.08);
+      expect(worst(onHero, skyPeak), theme).toBe(3.37);
+      expect(worst(onHero, glassOnStop), theme).toBe(7.9);
+      expect(worst(onHero, glassOnCoral), theme).toBe(4.71);
+      for (const grounds of [stops, coralPeak, skyPeak, glassOnStop, glassOnCoral]) {
+        expect(worst(onHero, grounds), theme).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it('tab labels are at least 4.5:1 on the tab bar over white and over black', () => {
+    for (const theme of THEMES) {
+      for (const label of ['textSecondary', 'brandText'] as const) {
+        for (const ground of groundsOf(color[theme].tabBarBg)) {
+          expect(
+            contrastRatio(color[theme][label], ground),
+            `${theme} ${label} on ${ground}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
     }
   });
 
@@ -140,6 +248,9 @@ describe('the contrast rules', () => {
       'scrimLight',
       'scrimDark',
       'mediaControl',
+      'tabBar',
+      'heroGlass',
+      'accentSoft',
     ]);
   });
 
@@ -154,15 +265,21 @@ describe('the contrast rules', () => {
     expect(Object.keys(TEXT_GROUNDS)).toEqual([
       'text',
       'noticeText',
-      'linkText',
       'textSecondary',
       'disabledText',
+      'brandText',
+      'linkText',
+      'onBrand',
+      'selectedText',
       'onAccent',
       'onHighlight',
+      'onTintBlue',
+      'onTintCoral',
+      'onTintViolet',
+      'heroInk',
       'danger',
       'success',
       'inverseText',
-      'selectedText',
       'inverseTextSecondary',
       'posterText',
       'posterTextSecondary',
@@ -188,15 +305,107 @@ describe('the contrast rules', () => {
     expect(failingPairs(MARK_PAIRS, 3)).toEqual([]);
   });
 
+  it('the two ends of the ring and of the art gradient are marks on their grounds', () => {
+    const declared = new Set(MARK_PAIRS.map(([fg, ground]) => `${fg} on ${ground}`));
+    for (const end of ['ringStart', 'ringEnd'] as const) {
+      for (const ground of ['track', 'surface', 'tintBlue']) {
+        expect(declared.has(`${end} on ${ground}`), `${end} on ${ground}`).toBe(true);
+      }
+    }
+    for (const end of ['artStart', 'artEnd'] as const) {
+      for (const ground of ['surface', 'bg', 'artTint', 'track']) {
+        expect(declared.has(`${end} on ${ground}`), `${end} on ${ground}`).toBe(true);
+      }
+    }
+    expect(declared.has('accent on track')).toBe(true);
+    // The two ends of gradient.wash are the tints a figure's words sit on.
+    for (const theme of THEMES) {
+      expect(gradient[theme].wash.stops.map(([stop]) => stop)).toEqual([
+        color[theme].tintBlue,
+        color[theme].tintViolet,
+      ]);
+    }
+  });
+
+  it('the pairs reported with no minimum', () => {
+    const figures: Readonly<Record<string, readonly [number, number]>> = {
+      'surface on bg': [1.07, 1.13],
+      'ruleSoft on bg': [1.19, 1.5],
+      'highlight on surface': [2.81, 5.97],
+      'brand on well': [5.19, 2.65],
+      'accent on well': [3.91, 2.8],
+      'success on well': [4.4, 7.41],
+    };
+    const reported = new Set(REPORTED_PAIRS.map(([fg, ground]) => `${fg} on ${ground}`));
+    for (const [name, [light, dark]] of Object.entries(figures)) {
+      expect(reported.has(name), name).toBe(true);
+      const [fg, ground] = name.split(' on ') as [ColorToken, ColorToken];
+      expect(round2(ratio('light', fg, ground)), `light ${name}`).toBe(light);
+      expect(round2(ratio('dark', fg, ground)), `dark ${name}`).toBe(dark);
+    }
+    // A reported pair is not also a tested pair.
+    const tested = new Set(
+      [...TEXT_PAIRS, ...MARK_PAIRS].map(([fg, ground]) => `${fg} on ${ground}`),
+    );
+    expect([...reported].filter((name) => tested.has(name))).toEqual([]);
+  });
+
   it('email pairs are at least 4.5:1', () => {
     expect(contrastRatio(fixed.ink, fixed.emailBg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(color.light.textSecondary, fixed.emailBg)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(fixed.bone, fixed.ink)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(color.light.onBrand, color.light.brand)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('the notification tint is at least 3:1', () => {
     expect(contrastRatio(fixed.notificationTint, color.light.bg)).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(fixed.notificationTint, color.dark.bg)).toBeGreaterThanOrEqual(3);
+    expect(round2(contrastRatio(fixed.notificationTint, '#FFFFFF'))).toBe(5.06);
+    expect(round2(contrastRatio(fixed.notificationTint, '#1F1F1F'))).toBe(3.26);
+  });
+
+  it('danger is not Run', () => {
+    for (const theme of THEMES) {
+      expect(oklabDistance(color[theme].danger, color[theme].accent), theme).toBeGreaterThanOrEqual(
+        0.11,
+      );
+    }
+    const nearer = Math.min(
+      ...THEMES.map((theme) => oklabDistance(color[theme].danger, color[theme].accent)),
+    );
+    expect(Math.round(nearer * 1000) / 1000).toBe(0.133);
+  });
+});
+
+// Read as text: the components and features that could set success words on a well ground.
+const SOURCES = import.meta.glob(['./components/*.tsx', '../features/**/*.tsx'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+/** Success words in a file: a C-Text with the success tone, or the success color as a text color. */
+const SUCCESS_TEXT =
+  /tone=\{?[^}\n]*['"]success['"]|tone:\s*['"]success['"]|color:\s*theme\.color\.success/;
+/** A well ground in a file: one of the tokens that are well's value, as a background. */
+const WELL_GROUND =
+  /backgroundColor:\s*(?:theme\.)?color(?:\[[^\]]+\])?\.(?:well|hoverBg|pressedBg|disabledBg|noticeBg|skeleton)\b/;
+
+describe('success words and well grounds', () => {
+  it('the two patterns find what they look for', () => {
+    expect(SUCCESS_TEXT.test(`<Text role="caption" tone={ok ? 'danger' : 'success'}>`)).toBe(true);
+    expect(SUCCESS_TEXT.test(`<Text tone="success">`)).toBe(true);
+    expect(SUCCESS_TEXT.test(`<Text tone="danger">`)).toBe(false);
+    expect(WELL_GROUND.test('backgroundColor: theme.color.noticeBg,')).toBe(true);
+    expect(WELL_GROUND.test('backgroundColor: theme.color.surface,')).toBe(false);
+  });
+
+  it('no component or screen sets success words on a well ground', () => {
+    const files = Object.entries(SOURCES).filter(([file]) => !/\.(test|fixtures)\.tsx$/.test(file));
+    expect(files.length).toBeGreaterThan(20);
+    const both = files
+      .filter(([, source]) => SUCCESS_TEXT.test(source) && WELL_GROUND.test(source))
+      .map(([file]) => file);
+    expect(both).toEqual([]);
   });
 });
 
@@ -207,99 +416,127 @@ function hueDistance(a: number, b: number): number {
 }
 
 /** Every issue color, light and dark: 38 values, each named for its failure message. */
-function issueValues(): { name: string; value: string }[] {
-  return ISSUE_IDS.flatMap((id) => [
-    { name: `${id} light`, value: issue[id].light },
-    { name: `${id} dark`, value: issue[id].dark },
-  ]);
+function issueValues(): { id: IssueId; theme: ThemeName; name: string; value: string }[] {
+  return ISSUE_IDS.flatMap((id) =>
+    THEMES.map((theme) => ({ id, theme, name: `${id} ${theme}`, value: issue[id][theme] })),
+  );
+}
+
+/** The tile ground of an issue in a theme. */
+function tintOf(id: IssueId, theme: ThemeName): string {
+  return theme === 'light' ? issue[id].tintLight : issue[id].tintDark;
 }
 
 describe('the issue colors', () => {
   it('every issue color is at least 3:1 on bg and on surface', () => {
     const failures: string[] = [];
-    for (const id of ISSUE_IDS) {
-      for (const theme of THEMES) {
-        for (const ground of ['bg', 'surface'] as const) {
-          const value = contrastRatio(issue[id][theme], color[theme][ground]);
-          if (value < 3) failures.push(`${id} ${theme} on ${ground} is ${value.toFixed(2)}`);
-        }
+    for (const { id, theme, value } of issueValues()) {
+      for (const ground of ['bg', 'surface'] as const) {
+        const measured = contrastRatio(value, color[theme][ground]);
+        if (measured < 3) failures.push(`${id} ${theme} on ${ground} is ${measured.toFixed(2)}`);
       }
     }
     expect(failures).toEqual([]);
-  });
-
-  it('every glyph is at least 3:1 on its tile', () => {
-    const failures: string[] = [];
-    for (const id of ISSUE_IDS) {
-      for (const theme of THEMES) {
-        const value = contrastRatio(issue[id].on, issue[id][theme]);
-        if (value < 3) failures.push(`${id} glyph on ${theme} is ${value.toFixed(2)}`);
-      }
-    }
-    expect(failures).toEqual([]);
-  });
-
-  it('every issue color is at least 3:1 on the poster ground', () => {
-    const failures: string[] = [];
-    for (const id of ISSUE_IDS) {
-      for (const theme of THEMES) {
-        const value = contrastRatio(issue[id].dark, color[theme].posterBg);
-        if (value < 3) failures.push(`${id} dark on ${theme} posterBg is ${value.toFixed(2)}`);
-      }
-    }
-    expect(failures).toEqual([]);
-  });
-
-  it('no issue color passes the chroma cap', () => {
-    const values = issueValues();
-    expect(values).toHaveLength(38);
-    const failures = values
-      .filter(({ value }) => oklab(value).chroma > 0.166)
-      .map(({ name, value }) => `${name} has chroma ${oklab(value).chroma.toFixed(4)}`);
-    expect(failures).toEqual([]);
-  });
-
-  it('issue hues stay clear of orange', () => {
-    const accentHue = oklab(color.light.accent).hue;
-    const failures = issueValues()
-      .filter(({ value }) => hueDistance(oklab(value).hue, accentHue) <= 20)
-      .map(
-        ({ name, value }) =>
-          `${name} hue is ${hueDistance(oklab(value).hue, accentHue).toFixed(1)} from the accent`,
-      );
-    expect(failures).toEqual([]);
-  });
-
-  it('bright issue hues stay clear of volt', () => {
-    const voltHue = oklab(color.light.highlight).hue;
-    const bright = ISSUE_IDS.filter((id) => issue[id].tone === 'bright');
-    expect(bright.length).toBeGreaterThan(0);
-    const failures = bright.flatMap((id) =>
-      THEMES.filter((theme) => hueDistance(oklab(issue[id][theme]).hue, voltHue) <= 20).map(
-        (theme) => `${id} ${theme} hue is within 20 degrees of volt`,
+    const lowest = Math.min(
+      ...issueValues().flatMap(({ theme, value }) =>
+        (['bg', 'surface'] as const).map((ground) => contrastRatio(value, color[theme][ground])),
       ),
     );
+    expect(lowest).toBeGreaterThanOrEqual(3);
+  });
+
+  it('every glyph is at least 3:1 on its own tint', () => {
+    const failures: string[] = [];
+    for (const { id, theme, value } of issueValues()) {
+      const measured = contrastRatio(value, tintOf(id, theme));
+      if (measured < 3) failures.push(`${id} glyph on its ${theme} tint is ${measured.toFixed(2)}`);
+    }
     expect(failures).toEqual([]);
+  });
+
+  it('on a gradient the light pair is used, and it holds 3:1', () => {
+    const lowest = Math.min(
+      ...ISSUE_IDS.map((id) => contrastRatio(issue[id].light, issue[id].tintLight)),
+    );
+    expect(round2(lowest)).toBe(3.37);
+  });
+
+  it('chroma stays between the floor and the cap', () => {
+    const values = issueValues();
+    expect(values).toHaveLength(38);
+    const tooStrong = values
+      .filter(({ value }) => oklab(value).chroma > 0.166)
+      .map(({ name, value }) => `${name} has chroma ${oklab(value).chroma.toFixed(4)}`);
+    expect(tooStrong).toEqual([]);
+    const tooWeak = values
+      .filter(({ value }) => oklab(value).chroma < 0.074)
+      .map(({ name, value }) => `${name} has chroma ${oklab(value).chroma.toFixed(4)}`);
+    expect(tooWeak).toEqual([]);
+  });
+
+  it('no issue hue lies between 3 and 140 degrees', () => {
+    const warm = issueValues()
+      .filter(({ value }) => oklab(value).hue > 3 && oklab(value).hue < 140)
+      .map(({ name, value }) => `${name} hue is ${oklab(value).hue.toFixed(1)}`);
+    expect(warm).toEqual([]);
+  });
+
+  it('issue hues stay clear of Run red', () => {
+    const accentHue = oklab(color.light.accent).hue;
+    const gaps = issueValues().map(({ name, value }) => ({
+      name,
+      gap: hueDistance(oklab(value).hue, accentHue),
+    }));
+    expect(gaps.filter(({ gap }) => gap < 20).map(({ name }) => name)).toEqual([]);
+    expect(round1(Math.min(...gaps.map(({ gap }) => gap)))).toBe(33.2);
+  });
+
+  it('bright issue hues stay clear of coral', () => {
+    const coralHue = oklab(color.light.highlight).hue;
+    const bright = issueValues().filter(({ id }) => issue[id].tone === 'bright');
+    expect(bright.length).toBeGreaterThan(0);
+    const gaps = bright.map(({ name, value }) => ({
+      name,
+      gap: hueDistance(oklab(value).hue, coralHue),
+    }));
+    expect(gaps.filter(({ gap }) => gap < 20).map(({ name }) => name)).toEqual([]);
+    expect(round1(Math.min(...gaps.map(({ gap }) => gap)))).toBe(40);
   });
 
   it('the spot stays a spot', () => {
-    const failures = issueValues()
-      .filter(({ value }) => oklabDistance(value, color.light.accent) < 0.11)
-      .map(
-        ({ name, value }) =>
-          `${name} is ${oklabDistance(value, color.light.accent).toFixed(3)} from the accent`,
-      );
-    expect(failures).toEqual([]);
+    const distances = issueValues().map(({ name, value }) => ({
+      name,
+      distance: oklabDistance(value, fixed.runRed),
+    }));
+    expect(distances.filter(({ distance }) => distance < 0.11).map(({ name }) => name)).toEqual([]);
+    expect(Math.round(Math.min(...distances.map(({ distance }) => distance)) * 1000) / 1000).toBe(
+      0.115,
+    );
   });
 
-  it('issue colors stay away from volt', () => {
-    const failures = issueValues()
-      .filter(({ value }) => oklabDistance(value, color.light.highlight) < 0.25)
-      .map(
-        ({ name, value }) =>
-          `${name} is ${oklabDistance(value, color.light.highlight).toFixed(3)} from volt`,
-      );
-    expect(failures).toEqual([]);
+  it('issue colors stay away from coral', () => {
+    const distances = issueValues().map(({ name, value }) => ({
+      name,
+      distance: oklabDistance(value, fixed.coral),
+    }));
+    expect(distances.filter(({ distance }) => distance < 0.11).map(({ name }) => name)).toEqual([]);
+    expect(Math.round(Math.min(...distances.map(({ distance }) => distance)) * 1000) / 1000).toBe(
+      0.122,
+    );
+  });
+
+  it('every two issue colors are at least 0.075 apart in each theme', () => {
+    for (const theme of THEMES) {
+      let smallest = Number.POSITIVE_INFINITY;
+      for (const [index, first] of ISSUE_IDS.entries()) {
+        for (const second of ISSUE_IDS.slice(index + 1)) {
+          const distance = oklabDistance(issue[first][theme], issue[second][theme]);
+          expect(distance, `${theme} ${first} and ${second}`).toBeGreaterThanOrEqual(0.075);
+          smallest = Math.min(smallest, distance);
+        }
+      }
+      expect(Math.round(smallest * 1000) / 1000, theme).toBe(0.08);
+    }
   });
 
   it('there are 19 issues and each has a tone and a glyph color', () => {
@@ -307,7 +544,37 @@ describe('the issue colors', () => {
     expect(new Set(ISSUE_IDS).size).toBe(19);
     for (const id of ISSUE_IDS) {
       expect(['bright', 'mid', 'deep'], id).toContain(issue[id].tone);
-      expect(issue[id].on, id).toBe(issue[id].tone === 'bright' ? INK : BONE);
+      expect(issue[id].on, id).toBe(issue[id].tone === 'bright' ? INK : WHITE);
     }
+  });
+});
+
+describe('the map ramps', () => {
+  it('an ink line or its casing holds 3:1 on every ramp step', () => {
+    const failures: string[] = [];
+    for (const theme of THEMES) {
+      for (const [id, ramp] of Object.entries(mapRamp)) {
+        for (const step of ramp[theme]) {
+          const better = Math.max(
+            contrastRatio(color[theme].mapSelection, step),
+            contrastRatio(color[theme].mapLineCasing, step),
+          );
+          if (better < 3) failures.push(`${theme} ${id} ${step} is ${better.toFixed(2)}`);
+        }
+      }
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it('the no-data outline holds 3:1 against the lowest step of every ramp', () => {
+    const failures: string[] = [];
+    for (const theme of THEMES) {
+      for (const [id, ramp] of Object.entries(mapRamp)) {
+        const lowest = ramp[theme][0];
+        const measured = contrastRatio(color[theme].mapNoDataLine, lowest);
+        if (measured < 3) failures.push(`${theme} ${id} is ${measured.toFixed(2)}`);
+      }
+    }
+    expect(failures).toEqual([]);
   });
 });

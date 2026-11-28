@@ -15,10 +15,10 @@ type FontFileName = (typeof FONT_FILES)[FontFace];
 
 // CARD-fonts
 const TTF_SHA256: Readonly<Record<FontFileName, string>> = {
-  [FONT_FILES.regular]: '5f778c05b05d2fa4ea23b6e90813fb8696da464b96ae6c6a0ad1bb91b300c517',
-  [FONT_FILES.medium]: '7947c5aaa66aed1d9a8fbabbbb4bd0989bdb88ddbca20f6a0ed7b6c64039ad5f',
-  [FONT_FILES.bold]: 'd0bd7ff2c3ff28c95a4536c1f9e9b16ffe32b3a34750101c999ee0ed9ca721bf',
-  [FONT_FILES.mono]: 'b44520d1438626dee18115faab0df6ab0ea75408fb227f135e25a7ee73677dda',
+  [FONT_FILES.regular]: 'ce312019f4cc35d8665e86416885ee6616580a5fc1dcd451efd4310a1f517538',
+  [FONT_FILES.semibold]: '754f1f5115ef75b424301cc4e3e76d65af68c7427d4868622736f10e376c0243',
+  [FONT_FILES.bold]: '79eea4878b18940c189a6ad83533db367724f9dc8660e70c4f8e6aa7b36e6a7f',
+  [FONT_FILES.extrabold]: 'dfa7928eda2afc7e8a9bc5f0b8bac0c675241218bd7aa0c17acb8927c47775c0',
 };
 
 const FONT_FILE_NAMES: readonly FontFileName[] = Object.values(FONT_FILES);

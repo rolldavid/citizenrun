@@ -119,7 +119,7 @@ function Specimen({ vm, pairing, name, label, width }: SpecimenProps): JSX.Eleme
   };
   return (
     <View style={SPECIMEN}>
-      <Text role="monoLabel">{label}</Text>
+      <Text role="eyebrow">{label}</Text>
       <Apple
         appearance={appearance}
         testID={`auth-buttons.${pairing.id}-apple-${name}`}
@@ -215,8 +215,8 @@ function AuthButtonsPage({ vm }: { vm: AuthButtonsViewModel }): JSX.Element {
             note="What the module answers here. A provider that is not offered may draw nothing below."
           >
             <View testID="auth-buttons.availability">
-              <Text role="mono">{`apple: ${offered(availability?.apple ?? null)}`}</Text>
-              <Text role="mono">{`google: ${offered(availability?.google ?? null)}`}</Text>
+              <Text role="meta">{`apple: ${offered(availability?.apple ?? null)}`}</Text>
+              <Text role="meta">{`google: ${offered(availability?.google ?? null)}`}</Text>
             </View>
           </Section>
           {PAIRINGS.map((pairing) => (

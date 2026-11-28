@@ -44,7 +44,7 @@ const BOX: ViewStyle = {
   alignItems: 'center',
   justifyContent: 'center',
   borderWidth: rule.hairline,
-  borderRadius: radius.tag,
+  borderRadius: radius.small,
 };
 
 // A label with a link in it: the row holds the press target and the label side by side.

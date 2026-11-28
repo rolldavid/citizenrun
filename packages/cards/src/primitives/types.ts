@@ -42,7 +42,7 @@ export type ImageProps = {
   href: string;
   preserveAspectRatio: 'xMidYMid slice' | 'xMidYMid meet';
 };
-export type FontFace = 'regular' | 'medium' | 'bold' | 'mono';
+export type FontFace = 'regular' | 'medium' | 'title' | 'label' | 'bold'; // 400, 600, 700, 700 (capital labels), 800
 export type FontAttrs = { fontFamily: string; fontWeight?: string };
 
 // The six names no card uses. A gradient takes exact numbers, never percentages (D-270).

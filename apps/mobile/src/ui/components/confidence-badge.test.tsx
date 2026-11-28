@@ -91,13 +91,13 @@ describe('ConfidenceBadge', () => {
             expect(pip.style.borderRadius, name).toBe('0px');
           }
           expect(pips[0]?.parentElement?.style.columnGap, name).toBe(`${String(space.pip)}px`);
-          // The words: mono, sentence case, in the secondary color, 8 points after the pips.
+          // The words: meta, sentence case, in the secondary color, 8 points after the pips.
           const words = line.lastElementChild as HTMLElement;
           expect(words.textContent, name).toBe(WORDS[state]);
-          expect(words.style.fontFamily, name).toContain('ChivoMono');
+          expect(words.style.fontFamily, name).toBe('PlusJakartaSans-SemiBold');
           expect(words.style.textTransform, name).toBe('');
           expect(parseFloat(words.style.fontSize), name).toBeCloseTo(
-            (typography.mono.style.fontSize ?? 0) * scale,
+            (typography.meta.style.fontSize ?? 0) * scale,
           );
           expect(words.style.color, name).toBe(ink);
           expect(line.style.columnGap, name).toBe(`${String(space.x2)}px`);

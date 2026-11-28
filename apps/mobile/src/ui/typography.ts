@@ -30,11 +30,12 @@ export const typography = Object.fromEntries(ROLES.map((role) => [role, build(ro
 /** Added to a role for numbers that change in place or sit in a column. */
 export const tabularNums: TextStyle = { fontVariant: ['tabular-nums'] };
 
+const SYSTEM_WEIGHT = { regular: '400', semibold: '600', bold: '700', extrabold: '800' } as const;
+
 /** The style of a string its face cannot draw: the system font at the role's size and weight. */
 export function systemFallback(role: TypeRole): TextStyle {
   const spec = typeRoles[role];
-  const weight = spec.face === 'bold' ? '700' : spec.face === 'regular' ? '400' : '500';
-  return { fontSize: spec.size, lineHeight: spec.lineHeight, fontWeight: weight };
+  return { fontSize: spec.size, lineHeight: spec.lineHeight, fontWeight: SYSTEM_WEIGHT[spec.face] };
 }
 
 export type { TypeRole } from '@citizenrun/shared';

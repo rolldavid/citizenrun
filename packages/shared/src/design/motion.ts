@@ -2,13 +2,19 @@
 export const motion = {
   spring: {
     standard: { damping: 18, stiffness: 220, mass: 1 }, // sheets, the card-to-page transition, the selected pin
-    snap: { damping: 26, stiffness: 420, mass: 1 }, // presses returning, chrome, rows, pins rising; replaces "playful"
+    snap: { damping: 26, stiffness: 420, mass: 1 }, // presses returning, chrome, rows, pins rising, the segmented control's cell; replaces "playful"
     stamp: { damping: 44, stiffness: 1000, mass: 1 }, // commitments only: Run, Follow, Bookmark, Like
   },
-  /** cubic-bezier control points: fades and rises. */
+  /** cubic-bezier control points: fades and short rises. Equal to easing.out. */
   easeOut: [0.2, 0, 0, 1],
+  /** cubic-bezier control points. */
+  easing: {
+    out: [0.2, 0, 0, 1], // fades and short rises
+    entrance: [0.2, 0.8, 0.2, 1], // the entrance rise, the press, the ring and meter fills, the dialog's scale
+    drift: [0.45, 0, 0.55, 1], // the gradient drift and the glow float, played forward then back
+  },
   duration: {
-    press: 90,
+    press: 180,
     rise: 180,
     burst: 240,
     sheet: 240,
@@ -17,7 +23,7 @@ export const motion = {
     fade: 120, // also the whole of every animation under reduced motion
     photoFade: 150,
     pipStagger: 40,
-    ringStagger: 20,
+    ringStagger: 20, // retired with the ticks; C-DeadlineRing still reads it until it draws the arc
     pinStagger: 30,
     revealStep: 240,
     heartHold: 400,
@@ -27,16 +33,50 @@ export const motion = {
     mapPulse: 1400,
     levelCrossfade: 300,
     cameraFly: 1200,
+    entrance: 600,
+    entranceStagger: 60,
+    entranceDelay: 80,
+    ringFill: 1200,
+    ringFillDelay: 400,
+    meterFill: 900,
+    meterFillDelay: 500,
+    drift: 9000,
+    glowFloat: 7000,
+    glowFloatSlow: 9000,
   },
-  scale: { press: 0.98, like: 1.15, done: 1.06, run: 1.08 },
-  rotate: { run: 2 }, // degrees, counter-clockwise
-  distance: { press: 1, riseNumber: 6, risePin: 6, riseSent: 12, riseIncoming: 8, burst: 12 },
+  count: { entranceSteps: 6 }, // the sixth block of an entrance and everything after it arrive together
+  scale: { press: 0.96, pressIcon: 0.9, like: 1.15, done: 1.06, run: 1.08, glowFloat: 1.1 },
+  rotate: { run: 0 }, // retired: the press no longer turns; still read by the press until it is a scale alone
+  distance: {
+    press: 0, // retired: the press no longer moves; still read by the press until it is a scale alone
+    entrance: 16,
+    riseNumber: 6,
+    risePin: 6,
+    riseSent: 12,
+    riseIncoming: 8,
+    burst: 12,
+    glowFloat: [-16, 14], // x and y of the coral glow's float; the sky glow floats the other way
+  },
+  /** The only presets that repeat. */
+  loops: ['pulse', 'mapPulse', 'drift', 'glowFloat'],
+  /** What reduced motion leaves. */
+  reduced: {
+    fade: 120,
+    loops: false,
+    drift: false,
+    glowFloat: false,
+    entrance: 'fade',
+    ringFill: 'none', // drawn at its value at once
+    meterFill: 'none',
+    pressScale: 1,
+  },
 } as const;
 
 export type SpringName = keyof (typeof motion)['spring'];
-export type AnimatedProperty = 'transform' | 'opacity';
+export type EasingName = keyof (typeof motion)['easing'];
+export type AnimatedProperty = 'transform' | 'opacity' | 'strokeDashoffset';
 
-/** The presets: every MO- entry that animates. MO-cut, MO-feed-enter and MO-tab-restore animate nothing and have no preset. */
+/** The presets: every MO- entry that animates. MO-feed-enter and MO-tab-restore animate nothing and have no preset. */
 export type MotionId =
   | 'press'
   | 'like'
@@ -45,46 +85,70 @@ export type MotionId =
   | 'cardToPage'
   | 'gridToPost'
   | 'meters'
+  | 'meterFill'
   | 'deadlineRing'
+  | 'ringFill'
   | 'loading'
   | 'pullToRefresh'
   | 'sheet'
+  | 'cut'
   | 'carousel'
   | 'map'
   | 'districtReveal'
   | 'messages'
-  | 'toast';
+  | 'toast'
+  | 'entrance'
+  | 'drift'
+  | 'glowFloat';
 
 export type MotionSpec = {
-  animates: readonly AnimatedProperty[]; // always a subset of transform and opacity
+  animates: readonly AnimatedProperty[]; // transform and opacity, and the ring arc's stroke offset
   spring: SpringName | null; // the spring it lands on, where it has one
   durationMs: number | null; // its timed part; also its length where CSS transitions stand in for the spring
   staggerMs: number | null;
-  loops: boolean;
+  delayMs: number | null; // the wait before it starts, where it has one
+  loops: boolean; // true only when the preset itself repeats: `loading`, `drift`, `glowFloat`
 };
 
 export const MOTION_SPECS: Readonly<Record<MotionId, MotionSpec>> = {
-  press: { animates: ['transform'], spring: 'snap', durationMs: 90, staggerMs: null, loops: false },
+  press: {
+    animates: ['transform'],
+    spring: 'snap',
+    durationMs: 180,
+    staggerMs: null,
+    delayMs: null,
+    loops: false,
+  },
   like: {
     animates: ['transform', 'opacity'],
     spring: 'stamp',
     durationMs: 240,
     staggerMs: null,
+    delayMs: null,
     loops: false,
   },
   follow: {
-    animates: ['transform'],
+    animates: ['transform', 'opacity'],
     spring: 'stamp',
-    durationMs: 180,
+    durationMs: 120,
     staggerMs: null,
+    delayMs: null,
     loops: false,
   },
-  run: { animates: ['transform'], spring: 'stamp', durationMs: 180, staggerMs: null, loops: false },
+  run: {
+    animates: ['transform', 'opacity'],
+    spring: 'stamp',
+    durationMs: 120,
+    staggerMs: null,
+    delayMs: null,
+    loops: false,
+  },
   cardToPage: {
     animates: ['transform', 'opacity'],
     spring: null,
     durationMs: 280,
     staggerMs: null,
+    delayMs: null,
     loops: false,
   },
   gridToPost: {
@@ -92,6 +156,7 @@ export const MOTION_SPECS: Readonly<Record<MotionId, MotionSpec>> = {
     spring: null,
     durationMs: 280,
     staggerMs: null,
+    delayMs: null,
     loops: false,
   },
   meters: {
@@ -99,21 +164,47 @@ export const MOTION_SPECS: Readonly<Record<MotionId, MotionSpec>> = {
     spring: null,
     durationMs: 180,
     staggerMs: 40,
+    delayMs: null,
+    loops: false,
+  },
+  meterFill: {
+    animates: ['transform'],
+    spring: null,
+    durationMs: 900,
+    staggerMs: null,
+    delayMs: 500,
     loops: false,
   },
   deadlineRing: {
     animates: ['opacity'],
     spring: null,
     durationMs: 600,
-    staggerMs: 20,
+    staggerMs: null,
+    delayMs: null,
     loops: false,
   },
-  loading: { animates: ['opacity'], spring: null, durationMs: 1200, staggerMs: null, loops: true },
+  ringFill: {
+    animates: ['strokeDashoffset'],
+    spring: null,
+    durationMs: 1200,
+    staggerMs: null,
+    delayMs: 400,
+    loops: false,
+  },
+  loading: {
+    animates: ['opacity'],
+    spring: null,
+    durationMs: 1200,
+    staggerMs: null,
+    delayMs: null,
+    loops: true,
+  },
   pullToRefresh: {
     animates: ['transform', 'opacity'],
     spring: 'stamp',
     durationMs: null,
     staggerMs: null,
+    delayMs: null,
     loops: false,
   },
   sheet: {
@@ -121,6 +212,15 @@ export const MOTION_SPECS: Readonly<Record<MotionId, MotionSpec>> = {
     spring: 'standard',
     durationMs: 240,
     staggerMs: null,
+    delayMs: null,
+    loops: false,
+  },
+  cut: {
+    animates: ['transform', 'opacity'],
+    spring: 'snap',
+    durationMs: 120,
+    staggerMs: null,
+    delayMs: null,
     loops: false,
   },
   carousel: {
@@ -128,6 +228,7 @@ export const MOTION_SPECS: Readonly<Record<MotionId, MotionSpec>> = {
     spring: null,
     durationMs: null,
     staggerMs: null,
+    delayMs: null,
     loops: false,
   },
   map: {
@@ -135,6 +236,7 @@ export const MOTION_SPECS: Readonly<Record<MotionId, MotionSpec>> = {
     spring: 'snap',
     durationMs: 300,
     staggerMs: 30,
+    delayMs: null,
     loops: false,
   },
   districtReveal: {
@@ -142,6 +244,7 @@ export const MOTION_SPECS: Readonly<Record<MotionId, MotionSpec>> = {
     spring: 'standard',
     durationMs: 240,
     staggerMs: 240,
+    delayMs: null,
     loops: false,
   },
   messages: {
@@ -149,9 +252,41 @@ export const MOTION_SPECS: Readonly<Record<MotionId, MotionSpec>> = {
     spring: null,
     durationMs: 180,
     staggerMs: null,
+    delayMs: null,
     loops: false,
   },
-  toast: { animates: ['opacity'], spring: null, durationMs: 120, staggerMs: null, loops: false },
+  toast: {
+    animates: ['transform', 'opacity'],
+    spring: null,
+    durationMs: 120,
+    staggerMs: null,
+    delayMs: null,
+    loops: false,
+  },
+  entrance: {
+    animates: ['transform', 'opacity'],
+    spring: null,
+    durationMs: 600,
+    staggerMs: 60,
+    delayMs: 80,
+    loops: false,
+  },
+  drift: {
+    animates: ['transform'],
+    spring: null,
+    durationMs: 9000,
+    staggerMs: null,
+    delayMs: null,
+    loops: true,
+  },
+  glowFloat: {
+    animates: ['transform'],
+    spring: null,
+    durationMs: 7000,
+    staggerMs: null,
+    delayMs: null,
+    loops: true,
+  },
 };
 
 /** What every preset becomes when the system asks for reduced motion. */
@@ -160,6 +295,7 @@ export const REDUCED_MOTION_SPEC: MotionSpec = {
   spring: null,
   durationMs: 120,
   staggerMs: null,
+  delayMs: null,
   loops: false,
 };
 

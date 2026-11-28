@@ -12,7 +12,7 @@ import {
   deadlineOn,
   MEDIUM,
   modelOf,
-  MONO,
+  LABEL,
   officeWith,
   REGULAR,
 } from './testing/support.ts';
@@ -29,7 +29,7 @@ describe('the facts', () => {
     const [votes, days] = layoutFacts(known);
     // "about 2,100" fits its column at the first step.
     expect(votes.figure).toMatchObject({ text: '2,100', size: 100, fits: true });
-    expect(round1(votes.figure?.x ?? 0)).toBe(194.8);
+    expect(round1(votes.figure?.x ?? 0)).toBe(209.2);
     expect(days.figure).toMatchObject({ text: '12', size: 100, x: 576, about: null });
 
     const drawn = draw(FactsRegion({ facts: known, colors: COLORS, ground: 'paper' }));
@@ -54,7 +54,7 @@ describe('the facts', () => {
       fill: 'c-text',
     });
     expect(lineWith(drawn, '2,100').props).toEqual({
-      x: 194.8,
+      x: 209.2,
       y: 1062,
       ...BOLD,
       fontSize: 100,
@@ -63,7 +63,7 @@ describe('the facts', () => {
     expect(lineWith(drawn, 'VOTES TO WIN').props).toEqual({
       x: 66,
       y: 1122,
-      ...MONO,
+      ...LABEL,
       fontSize: 40,
       fill: 'c-text',
     });

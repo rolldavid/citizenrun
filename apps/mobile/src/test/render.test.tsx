@@ -20,7 +20,7 @@ const PROBE = 'probe.breakpoint';
 function BreakpointProbe(): JSX.Element {
   const layout = useBreakpoint();
   return (
-    <Text role="mono" testID={PROBE}>
+    <Text role="meta" testID={PROBE}>
       {`${layout.breakpoint} ${String(layout.width)} ${String(layout.height)}`}
     </Text>
   );
@@ -30,7 +30,7 @@ function BreakpointProbe(): JSX.Element {
 function InsetsProbe(): JSX.Element {
   const insets = useSafeAreaInsets();
   return (
-    <Text role="mono" testID="probe.insets">
+    <Text role="meta" testID="probe.insets">
       {[insets.top, insets.right, insets.bottom, insets.left].join(' ')}
     </Text>
   );

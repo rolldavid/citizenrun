@@ -10,30 +10,36 @@ const MOTION_IDS: readonly MotionId[] = [
   'cardToPage',
   'gridToPost',
   'meters',
+  'meterFill',
   'deadlineRing',
+  'ringFill',
   'loading',
   'pullToRefresh',
   'sheet',
+  'cut',
   'carousel',
   'map',
   'districtReveal',
   'messages',
   'toast',
+  'entrance',
+  'drift',
+  'glowFloat',
 ];
 
 describe('motion presets', () => {
   it('every motion id has a preset', () => {
-    expect(MOTION_IDS).toHaveLength(16);
+    expect(MOTION_IDS).toHaveLength(22);
     expect(Object.keys(MOTION_SPECS).sort()).toEqual([...MOTION_IDS].sort());
   });
 
   it('motion presets use names', () => {
-    expect(MOTION_SPECS.press.durationMs).toBe(90);
-    expect(MOTION_SPECS.follow.durationMs).toBe(180);
+    expect(MOTION_SPECS.press.durationMs).toBe(180);
+    expect(MOTION_SPECS.follow.durationMs).toBe(120);
     expect(MOTION_SPECS.sheet.durationMs).toBe(240);
     expect(MOTION_SPECS.cardToPage.durationMs).toBe(280);
     expect(MOTION_SPECS.loading.durationMs).toBe(1200);
-    expect(motion.duration.press).toBe(90);
+    expect(motion.duration.press).toBe(180);
     expect(motion.duration.pulse).toBe(1200);
     expect(motion.spring).toEqual({
       standard: { damping: 18, stiffness: 220, mass: 1 },
@@ -49,21 +55,31 @@ describe('motion presets', () => {
         spring: null,
         durationMs: 120,
         staggerMs: null,
+        delayMs: null,
         loops: false,
       });
       expect(resolveMotion(id, false), id).toBe(MOTION_SPECS[id]);
     }
   });
 
-  it('animations touch only transform and opacity', () => {
+  it('animations touch only transform and opacity, and the ring fill only its stroke offset', () => {
     for (const id of MOTION_IDS) {
+      if (id === 'ringFill') {
+        expect(MOTION_SPECS[id].animates).toEqual(['strokeDashoffset']);
+        continue;
+      }
       for (const property of MOTION_SPECS[id].animates) {
         expect(['transform', 'opacity'], id).toContain(property);
       }
     }
   });
 
-  it('only the loading pulse loops', () => {
-    expect(MOTION_IDS.filter((id) => MOTION_SPECS[id].loops)).toEqual(['loading']);
+  it('only the loading pulse, the drift and the glow float loop', () => {
+    expect(MOTION_IDS.filter((id) => MOTION_SPECS[id].loops)).toEqual([
+      'loading',
+      'drift',
+      'glowFloat',
+    ]);
+    expect(motion.loops).toEqual(['pulse', 'mapPulse', 'drift', 'glowFloat']);
   });
 });

@@ -70,8 +70,10 @@ describe('DeadlineLine', () => {
           expectRole(words, props.variant === 'card' ? 'label' : 'caption', scale, name);
           expect(words.style.color, name).toBe(written(color[theme].text));
           expect(line.textContent, name).toBe(`${props.flagLabel ?? ''}${props.text}`);
-          // Never mono.
-          expect(words.style.fontFamily, name).not.toContain('Mono');
+          // Never meta.
+          expect(words.style.fontSize, name).not.toBe(
+            `${String((typography.meta.style.fontSize ?? 0) * scale)}px`,
+          );
         }
       }
     }

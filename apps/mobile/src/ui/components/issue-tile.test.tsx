@@ -159,8 +159,8 @@ describe('IssueTile', () => {
   });
 
   it('fill and glyph', () => {
-    expect(issue['rent-housing'].light).toBe('#CD527C');
-    expect(issue['rent-housing'].dark).toBe('#E96B94');
+    expect(issue['rent-housing'].light).toBe('#C35693');
+    expect(issue['rent-housing'].dark).toBe('#ED7CB9');
     for (const theme of ['light', 'dark'] as const) {
       const square = draw(STATES.tile, { theme });
       expect(square.style.backgroundColor, theme).toBe(written(issue['rent-housing'][theme]));

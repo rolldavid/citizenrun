@@ -155,13 +155,13 @@ describe('Rule', () => {
   it('strong is one point of rule and soft one point of ruleSoft', () => {
     const strong = draw(STATES.strong);
     expect(strong.style.height).toBe('1px');
-    expect(strong.style.backgroundColor).toBe(written('#141412'));
-    expect(draw(STATES.strong, { theme: 'dark' }).style.backgroundColor).toBe(written('#A9A69B'));
+    expect(strong.style.backgroundColor).toBe(written('#747BA0'));
+    expect(draw(STATES.strong, { theme: 'dark' }).style.backgroundColor).toBe(written('#737BAB'));
 
     const soft = draw(STATES.soft);
     expect(soft.style.height).toBe('1px');
-    expect(soft.style.backgroundColor).toBe(written('#D5D2C7'));
-    expect(draw(STATES.soft, { theme: 'dark' }).style.backgroundColor).toBe(written('#33332E'));
+    expect(soft.style.backgroundColor).toBe(written('#E0E4F0'));
+    expect(draw(STATES.soft, { theme: 'dark' }).style.backgroundColor).toBe(written('#2B3058'));
   });
 
   it('is hidden from screen readers', () => {

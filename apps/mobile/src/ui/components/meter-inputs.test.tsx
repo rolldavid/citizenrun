@@ -107,7 +107,7 @@ describe('MeterInputs', () => {
               expect(sentence.style.color, name).toBe(written(color[theme].text));
               if (input.source !== null) {
                 const source = within(block).getByText(input.source);
-                expectRole(source, 'mono', scale, name);
+                expectRole(source, 'meta', scale, name);
                 expect(source.style.color, name).toBe(written(color[theme].textSecondary));
                 expect(block.textContent, name).toBe(`${input.sentence}${input.source}`);
               }

@@ -8,7 +8,7 @@ export type HelloShape =
   | { kind: 'path'; d: string; role: keyof ArtRoles };
 
 export const HELLO_TEXT = {
-  monoLabel: 'SPIKE 7 · FOUR FACES',
+  eyebrow: 'SPIKE 7 · FOUR FACES',
   title: 'Treasurer',
   bigNumber: '14',
   caption: 'days to file, regular face',

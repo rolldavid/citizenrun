@@ -165,7 +165,7 @@ export function SettingsScreenView({ vm }: { vm: SettingsViewModel }): JSX.Eleme
             />
           </View>
           <View style={VERSION}>
-            <Text role="mono" tone="secondary">
+            <Text role="meta" tone="secondary">
               {t('settings:version', { version: data.appVersion })}
             </Text>
           </View>

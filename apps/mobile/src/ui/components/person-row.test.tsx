@@ -196,8 +196,8 @@ describe('PersonRow', () => {
     const title = within(named).getByText('Dana Okafor');
     const handle = within(named).getByText('dana_okafor');
     expect(title.style.fontFamily).toBe(typography.label.style.fontFamily);
-    // The handle in mono, after the name on its line, and the first of the two to be cut short.
-    expect(handle.style.fontFamily).toContain('ChivoMono');
+    // The handle in meta, after the name on its line, and the first of the two to be cut short.
+    expect(handle.style.fontFamily).toBe('PlusJakartaSans-SemiBold');
     expect(precedes(title, handle)).toBe(true);
     expect(window.getComputedStyle(handle).whiteSpace).toBe('nowrap');
     expect(window.getComputedStyle(handle).textOverflow).toBe('ellipsis');

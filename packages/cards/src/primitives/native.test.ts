@@ -28,10 +28,11 @@ const svg = await import('react-native-svg');
 describe('native primitives', () => {
   it('fontAttrs names each face by its file name and keeps its weight', () => {
     const faces: Record<FontFace, { fontFamily: string; fontWeight: string }> = {
-      regular: { fontFamily: 'SpecialGothic-Regular', fontWeight: '400' },
-      medium: { fontFamily: 'SpecialGothic-Medium', fontWeight: '500' },
-      bold: { fontFamily: 'SpecialGothic-Bold', fontWeight: '700' },
-      mono: { fontFamily: 'ChivoMono-Medium', fontWeight: '500' },
+      regular: { fontFamily: 'PlusJakartaSans-Regular', fontWeight: '400' },
+      medium: { fontFamily: 'PlusJakartaSans-SemiBold', fontWeight: '600' },
+      title: { fontFamily: 'PlusJakartaSans-Bold', fontWeight: '700' },
+      label: { fontFamily: 'PlusJakartaSans-Bold', fontWeight: '700' },
+      bold: { fontFamily: 'PlusJakartaSans-ExtraBold', fontWeight: '800' },
     };
     for (const [face, attrs] of Object.entries(faces)) {
       expect(native.fontAttrs(face as FontFace), face).toEqual(attrs); // Object.entries widens the keys to string

@@ -300,9 +300,9 @@ describe('Link', () => {
 
   it('the underline is linkText and never another color', () => {
     for (const state of ['inline', 'inlineHovered', 'inlineFocused', 'external'] as const) {
-      expect(underlineOf(drawState(state)).style.borderBottomColor, state).toBe(written('#141412'));
+      expect(underlineOf(drawState(state)).style.borderBottomColor, state).toBe(written('#2747F5'));
       expect(underlineOf(drawState(state, { theme: 'dark' })).style.borderBottomColor, state).toBe(
-        written('#F3F1EA'),
+        written('#9CACFF'),
       );
     }
   });
@@ -328,7 +328,7 @@ describe('Link', () => {
     expect(anchor.style.backgroundColor).toBe('');
     expect(anchor.style.borderRadius).toBe('0px');
     expect(anchor.style.outlineStyle).toBe('solid');
-    expect(anchor.style.outlineWidth).toBe('2px');
+    expect(anchor.style.outlineWidth).toBe('3px');
   });
 
   it('inside a line of text the link is text in that line and holds no box', () => {
@@ -356,9 +356,9 @@ describe('Link', () => {
     expect(link.style.textUnderlineOffset).toBe('0.18em');
     // A space the line breaks at inside the link is not underlined.
     expect(link.style.whiteSpace).toBe('normal');
-    expect(link.style.textDecorationColor).toBe(written('#141412'));
+    expect(link.style.textDecorationColor).toBe(written('#2747F5'));
     expect(drawInSentence({}, { theme: 'dark' }).link.style.textDecorationColor).toBe(
-      written('#F3F1EA'),
+      written('#9CACFF'),
     );
 
     const hovered = drawInSentence().link;
@@ -374,7 +374,7 @@ describe('Link', () => {
     });
     expect(focused.style.textDecorationThickness).toBe('2px');
     expect(focused.style.outlineStyle).toBe('solid');
-    expect(focused.style.outlineWidth).toBe('2px');
+    expect(focused.style.outlineWidth).toBe('3px');
     expect(focused.style.borderRadius).toBe('0px');
     act(() => {
       focused.blur();
@@ -430,7 +430,7 @@ describe('Link', () => {
     // Words given as a string are the name, and are drawn as body text.
     const plain = draw({ children: 'Filing rules' });
     expect(plain.getAttribute('aria-label')).toBe('Filing rules');
-    expect(screen.getByText('Filing rules').style.fontFamily).toBe('SpecialGothic-Regular');
+    expect(screen.getByText('Filing rules').style.fontFamily).toBe('PlusJakartaSans-Regular');
     expect(screen.getByText('Filing rules').style.fontSize).toBe('16px');
     const outside = draw({
       href: 'https://www.example.test/a',

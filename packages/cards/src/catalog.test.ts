@@ -4,7 +4,7 @@ import type { FontFace } from './primitives/types.ts';
 import { canDraw } from './text/fold.ts';
 
 // CARD-tests: the catalog strings a canvas draws keep to their budgets and can be drawn in their
-// faces, and none drawn as a mono label carries the product's name.
+// faces, and none drawn as a capital label carries the product's name.
 
 type Namespace = 'common' | 'cards';
 /** Every value of the two catalogs a canvas reads, by `<namespace>:<dotted key>`. */
@@ -150,8 +150,8 @@ function budgetProblems(catalog: Catalog): string[] {
 
 type FaceRow = { keys: KeySet; faces: readonly FontFace[]; upper: boolean };
 
-/** The first row: the strings drawn as mono labels, in capitals. */
-const MONO_LABELS: FaceRow = {
+/** The first row: the strings drawn as capital labels. */
+const CAPITAL_LABELS: FaceRow = {
   keys: [
     'common:issueShort.*',
     'cards:kicker.*',
@@ -162,13 +162,13 @@ const MONO_LABELS: FaceRow = {
     'cards:fact.filing',
     'cards:fact.nextElection',
   ],
-  faces: ['mono'],
+  faces: ['label'],
   upper: true,
 };
 
 const FACES: readonly FaceRow[] = [
-  MONO_LABELS,
-  { keys: ['cards:source.*'], faces: ['mono'], upper: false },
+  CAPITAL_LABELS,
+  { keys: ['cards:source.*'], faces: ['regular'], upper: false },
   {
     keys: [
       'cards:run.*',
@@ -230,10 +230,10 @@ function drawableProblems(catalog: Catalog): string[] {
   return problems;
 }
 
-/** One sentence per mono label that carries the product's name. */
+/** One sentence per capital label that carries the product's name. */
 function capitalNameProblems(catalog: Catalog): string[] {
   const problems: string[] = [];
-  for (const key of keysOf(catalog, MONO_LABELS.keys, problems)) {
+  for (const key of keysOf(catalog, CAPITAL_LABELS.keys, problems)) {
     if (/\{\{\s*appName\b/.test(catalog.get(key) ?? '')) {
       problems.push(`${key} is drawn in capitals and holds {{appName}}`);
     }

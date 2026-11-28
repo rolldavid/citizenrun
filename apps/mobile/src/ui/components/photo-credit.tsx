@@ -17,7 +17,7 @@ const UNDER_PHOTO: ViewStyle = { marginTop: space.x1 };
 export function PhotoCredit({ text }: PhotoCreditProps): JSX.Element {
   return (
     <View style={UNDER_PHOTO}>
-      <Text role="mono" tone="secondary" selectable={true}>
+      <Text role="meta" tone="secondary" selectable={true}>
         {text}
       </Text>
     </View>

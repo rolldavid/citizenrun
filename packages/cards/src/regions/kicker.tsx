@@ -23,8 +23,8 @@ const ICON_INSET = (CANVAS.tile.size - CANVAS.tile.icon) / 2;
 const LABEL_X_TILED = 140;
 
 const LABEL_STYLE: TextStyle = {
-  face: 'mono',
-  size: CANVAS.type.mono,
+  face: 'label',
+  size: CANVAS.type.small,
   tracking: CANVAS.track.caps,
 };
 
@@ -99,8 +99,8 @@ export function KickerRegion(props: KickerRegionProps): JSX.Element {
         <CanvasText
           x={label.x}
           y={label.baseline}
-          face="mono"
-          size={CANVAS.type.mono}
+          face="label"
+          size={CANVAS.type.small}
           tracking={CANVAS.track.caps}
           fill={ink}
         >

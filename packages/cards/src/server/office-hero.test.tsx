@@ -25,7 +25,7 @@ const FIXTURE_NAMES = Object.keys(OFFICE_HERO_FIXTURES) as FixtureName[];
 const THEMES: readonly CardTheme[] = ['light', 'dark'];
 const WIDTH = 540;
 /** The hero's height in units on each fixture: its least height, and one grown by its text column. */
-const HEIGHTS: Readonly<Record<FixtureName, number>> = { twoLineTitle: 640, growsWithHolder: 706 };
+const HEIGHTS: Readonly<Record<FixtureName, number>> = { twoLineTitle: 640, growsWithHolder: 676 };
 
 let tEn: TFunction;
 let tPseudo: TFunction;
@@ -81,7 +81,7 @@ describe('office hero', () => {
           renderOf(OFFICE_HERO_FIXTURES[name])(CARD_COLORS[theme]),
         );
         expect(markup, `${name} ${theme}`).toContain('<text');
-        expect(markup, `${name} ${theme}`).not.toMatch(/<text\b[^>]*font-weight="700"/);
+        expect(markup, `${name} ${theme}`).not.toMatch(/<text\b[^>]*font-weight="800"/);
       }
     }
   });

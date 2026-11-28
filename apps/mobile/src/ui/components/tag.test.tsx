@@ -53,16 +53,16 @@ describe('Tag', () => {
           // A hairline box as wide as its words, with the tag radius and the tag padding.
           expect(box.style.alignSelf, name).toBe('flex-start');
           expect(box.style.borderWidth, name).toBe(`${String(rule.hairline)}px`);
-          expect(box.style.borderRadius, name).toBe(`${String(radius.tag)}px`);
+          expect(box.style.borderRadius, name).toBe(`${String(radius.full)}px`);
           expect(box.style.paddingTop, name).toBe(`${String(space.x1)}px`);
           expect(box.style.paddingLeft, name).toBe(`${String(space.x2)}px`);
           // Never tilted.
           expect(box.style.transform, name).toBe('');
-          // The mono label: capitals are a style, and the text grows with the text size.
+          // The eyebrow: capitals are a style, and the text grows with the text size.
           expect(words.style.textTransform, name).toBe('uppercase');
-          expect(words.style.fontFamily, name).toContain('ChivoMono');
+          expect(words.style.fontFamily, name).toBe('PlusJakartaSans-Bold');
           expect(parseFloat(words.style.fontSize), name).toBeCloseTo(
-            (typography.monoLabel.style.fontSize ?? 0) * scale,
+            (typography.eyebrow.style.fontSize ?? 0) * scale,
           );
         }
       }

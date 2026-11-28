@@ -1,6 +1,7 @@
 import { FONT_FILES } from '@citizenrun/shared';
 import { CAP_HEIGHT, round1 } from './canvas.ts';
 import fontMetrics from './font-metrics.json' with { type: 'json' };
+import { canvasFaceFile } from './primitives/faces.ts';
 import type { FontFace } from './primitives/types.ts';
 
 // CARD-layout-text (D-272): pure measuring, wrapping, fitting and cutting over the committed advance
@@ -17,7 +18,10 @@ export type FaceMetrics = {
   advances: Record<string, number>;
 };
 export type FontMetrics = Record<
-  'SpecialGothic-Regular' | 'SpecialGothic-Medium' | 'SpecialGothic-Bold' | 'ChivoMono-Medium',
+  | 'PlusJakartaSans-Regular'
+  | 'PlusJakartaSans-SemiBold'
+  | 'PlusJakartaSans-Bold'
+  | 'PlusJakartaSans-ExtraBold',
   FaceMetrics
 >;
 
@@ -45,7 +49,7 @@ export function setStrictGlyphs(on: boolean): void {
 
 /** The advance widths of a face in font units, keyed by the character. */
 export function faceAdvances(face: FontFace): Readonly<Record<string, number>> {
-  return METRICS[FONT_FILES[face]].advances;
+  return METRICS[FONT_FILES[canvasFaceFile(face)]].advances;
 }
 
 /** NFC, every run of white space as one space, the ends trimmed. */
@@ -191,7 +195,7 @@ export function fitWrapped(
 }
 
 /**
- * The largest whole size from min to max (units) at which a Bold figure is no wider than maxWidth
+ * The largest whole size from min to max (units) at which a figure in the bold face (ExtraBold) is no wider than maxWidth
  * units; never under min, and max for an empty string.
  */
 export function fitNumber(

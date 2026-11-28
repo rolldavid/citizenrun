@@ -43,7 +43,7 @@ const THUMB: ViewStyle = {
   top: THUMB_INSET,
   width: size.switchThumb,
   height: size.switchThumb,
-  borderRadius: radius.tag,
+  borderRadius: radius.full,
 };
 const THUMB_OFF: ViewStyle = { ...THUMB, left: THUMB_INSET };
 const THUMB_ON: ViewStyle = { ...THUMB, right: THUMB_INSET };

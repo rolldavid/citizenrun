@@ -287,7 +287,7 @@ describe('ArtScreen', () => {
     const names = new Set<string>();
     for (const id of ISSUE_IDS) {
       const row = at(`art.issue-${id}`);
-      // The id, in the mono face, before the drawings.
+      // The id, in the meta role, before the drawings.
       expect(row.textContent.startsWith(id), id).toBe(true);
       const small = at(`art.chip-sm-${id}`);
       const medium = at(`art.chip-md-${id}`);

@@ -1,10 +1,8 @@
 // CARD-canvas: every number a canvas uses for a font size, a stroke width or a step table.
 // Lint rule citizenrun/tokens-only is off in this file.
 
-/** Special Gothic cap height in em: 710 of 1000 units. */
-export const CAP_HEIGHT = 0.71;
-/** The advance of every Chivo Mono glyph in em: 600 of 1000 units. */
-export const MONO_ADVANCE = 0.6;
+/** Plus Jakarta Sans cap height in em: 745 of 1000 units, the same in the four files. */
+export const CAP_HEIGHT = 0.745;
 
 export const CANVAS = {
   width: 1080,
@@ -77,7 +75,7 @@ export const CANVAS = {
     caption: 44,
     text: 42,
     holderSecond: 40,
-    mono: 40,
+    small: 40, // capital labels and source lines
     posterSecond: 52,
     posterOffice: [64, 52, 44],
     deadlineCount: { min: 168, max: 330 },

@@ -102,10 +102,10 @@ describe('BigNumber', () => {
               : `${props.value.about ? 'about' : ''}${props.value.text}`;
           expect(root.textContent, name).toBe(`${shown}${props.label}`);
           const label = screen.getByText(props.label);
-          expect(label.style.fontFamily, name).toContain('ChivoMono');
+          expect(label.style.fontFamily, name).toBe('PlusJakartaSans-Bold');
           expect(label.style.textTransform, name).toBe('uppercase');
           expect(parseFloat(label.style.fontSize), name).toBeCloseTo(
-            (typography.monoLabel.style.fontSize ?? 0) * scale,
+            (typography.eyebrow.style.fontSize ?? 0) * scale,
           );
           expect(label.style.color, name).toBe(written(color[theme].text));
           if (props.value.text !== null) {

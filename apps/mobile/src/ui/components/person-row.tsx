@@ -14,7 +14,7 @@ export type PersonRowProps = {
   /** The person's photo; null draws the initials. */
   image: { key: string; url: string } | null;
   name: string | null;
-  /** In mono after the name; null for a person from public records. */
+  /** In meta after the name; null for a person from public records. */
   handle: string | null;
   /** One caption line: an office and place, a filing, a reason. */
   line: string | null;
@@ -105,7 +105,7 @@ export function PersonRow({
           : {
               titleSuffix: (
                 <View style={HANDLE}>
-                  <Text role="mono" tone="secondary" numberOfLines={1}>
+                  <Text role="meta" tone="secondary" numberOfLines={1}>
                     {handle}
                   </Text>
                 </View>

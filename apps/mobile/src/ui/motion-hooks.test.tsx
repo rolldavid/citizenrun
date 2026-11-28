@@ -54,8 +54,8 @@ describe('motion hooks', () => {
     });
     expect(result.current.isPressed).toBe(true);
     const pressed = fields(result.current.style);
-    expect(pressed.transform).toEqual([{ translateY: 1 }, { scale: 0.98 }]);
-    expect(pressed.transitionDuration).toBe(90);
+    expect(pressed.transform).toEqual([{ translateY: 0 }, { scale: 0.96 }]);
+    expect(pressed.transitionDuration).toBe(180);
     expect(pressed.transitionProperty).toBe('transform');
     expect(result.current.swapsFill).toBe(false);
     act(() => {
@@ -82,8 +82,8 @@ describe('motion hooks', () => {
     expect(forcedMoving.result.current.isPressed).toBe(true);
     expect(forcedMoving.result.current.swapsFill).toBe(false);
     expect(fields(forcedMoving.result.current.style).transform).toEqual([
-      { translateY: 1 },
-      { scale: 0.98 },
+      { translateY: 0 },
+      { scale: 0.96 },
     ]);
   });
 

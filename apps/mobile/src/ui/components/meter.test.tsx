@@ -148,9 +148,9 @@ describe('Meter', () => {
               expect(pip.style.opacity, name).toBe('');
             }
           });
-          // The name in mono capitals, the phrase in words; no numeral anywhere.
+          // The name in eyebrow capitals, the phrase in words; no numeral anywhere.
           const title = within(meter).getByText(props.name);
-          expect(title.style.fontFamily, name).toContain('ChivoMono');
+          expect(title.style.fontFamily, name).toBe('PlusJakartaSans-Bold');
           expect(title.style.textTransform, name).toBe('uppercase');
           const phrase = within(meter).getByText(props.phrase ?? UNKNOWN);
           expect(phrase.style.fontFamily, name).toContain(

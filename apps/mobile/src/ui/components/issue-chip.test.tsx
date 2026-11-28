@@ -186,12 +186,12 @@ describe('IssueChip', () => {
           const side = fixture.size === 'sm' ? '32px' : '44px';
           // The box: at least as high as its tile, with the control radius, on the surface.
           expect(chip.root.style.minHeight, name).toBe(side);
-          expect(chip.root.style.borderRadius, name).toBe('4px');
+          expect(chip.root.style.borderRadius, name).toBe('16px');
           expect(chip.root.style.backgroundColor, name).toBe(
             written(on ? color[theme].selectedBg : color[theme].surface),
           );
           expect(chip.box.style.flexDirection, name).toBe('row');
-          expect(chip.box.style.borderRadius, name).toBe('4px');
+          expect(chip.box.style.borderRadius, name).toBe('16px');
           // The tile, flush at the left: the issue's color, or the well for an id not known.
           expect(chip.tile.style.width, name).toBe(side);
           expect(chip.tile.style.alignSelf, name).toBe('stretch');
@@ -209,12 +209,12 @@ describe('IssueChip', () => {
           expect(chip.name.contains(words), name).toBe(true);
           expect(parseFloat(words.style.fontSize), name).toBeCloseTo(14 * scale);
           expect(words.style.color, name).toBe(
-            written(on ? color[theme].selectedText : color[theme].text),
+            written(on ? color[theme].inverseText : color[theme].text),
           );
           expect(chip.name.style.paddingLeft, name).toBe('12px');
           // The outline: a hairline round the whole chip.
           expect(chip.outline.style.borderWidth, name).toBe('1px');
-          expect(chip.outline.style.borderRadius, name).toBe('4px');
+          expect(chip.outline.style.borderRadius, name).toBe('16px');
           expect(chip.outline.style.borderColor, name).toBe(
             written(on ? color[theme].selectedBg : color[theme].rule),
           );
@@ -487,7 +487,7 @@ describe('IssueChip', () => {
       expect(chip.root.style.backgroundColor, theme).toBe(written(color[theme].selectedBg));
       expect(chip.name.style.backgroundColor, theme).toBe(written(color[theme].selectedBg));
       expect(screen.getByText('Rent').style.color, theme).toBe(written(color[theme].inverseText));
-      expect(color[theme].selectedText, theme).toBe(color[theme].inverseText);
+      expect(color[theme].selectedText, theme).toBe(color[theme].onBrand);
       // The tile keeps its color, inside a keyline in the selected text color.
       expect(chip.tile.style.backgroundColor, theme).toBe(written(issue['rent-housing'][theme]));
       const keyline = [...chip.tile.querySelectorAll<HTMLElement>('*')].find(
@@ -533,7 +533,7 @@ describe('IssueChip', () => {
     );
     const on = partsOf(STATES.selected.testID);
     expect(on.name.style.backgroundColor).toBe(written(color.light.selectedBg));
-    expect(screen.getByText('Rent').style.color).toBe(written(color.light.selectedText));
+    expect(screen.getByText('Rent').style.color).toBe(written(color.light.inverseText));
   });
 
   it('the drawing lets a press through to the target under it', () => {
@@ -690,7 +690,7 @@ describe('IssueChip', () => {
     for (const state of STATE_NAMES) {
       const chip = drawState(state);
       for (const part of [chip.root, ...chip.root.querySelectorAll<HTMLElement>('*')]) {
-        expect(['', '0px', '4px'], state).toContain(part.style.borderRadius);
+        expect(['', '0px', '16px'], state).toContain(part.style.borderRadius);
       }
     }
   });

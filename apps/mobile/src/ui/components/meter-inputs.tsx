@@ -65,7 +65,7 @@ export function MeterInputs({ inputs, sourceLink, testID }: MeterInputsProps): J
               {/* An input whose proof has no source address shows its sentence alone. */}
               {input.source === null ? null : (
                 <View style={SOURCE}>
-                  <Text role="mono" tone="secondary" selectable={true}>
+                  <Text role="meta" tone="secondary" selectable={true}>
                     {input.source}
                   </Text>
                 </View>

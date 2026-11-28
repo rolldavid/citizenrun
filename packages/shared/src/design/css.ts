@@ -1,9 +1,29 @@
 // Plain CSS for the web shell, for the pages the server writes and for email (DS-css). Every color,
-// size and family is read from the token modules, so these strings cannot drift from the app.
-// Lint rule citizenrun/tokens-only is off in this file; it still states no color of its own.
+// gradient, shadow, size and family is read from the token modules, so these strings cannot drift
+// from the app. Lint rule citizenrun/tokens-only is off in this file; it still states no color of its own.
 import { motion } from './motion.ts';
-import { color, fixed, gutter, radius, rule, size, space } from './tokens.ts';
-import type { ColorToken, ThemeName } from './tokens.ts';
+import {
+  color,
+  elevation,
+  fixed,
+  glow,
+  gradient,
+  gutter,
+  radius,
+  rule,
+  shadow,
+  size,
+  space,
+} from './tokens.ts';
+import type {
+  ColorToken,
+  GlowToken,
+  GradientName,
+  LinearGradientToken,
+  ShadowLayer,
+  ShadowName,
+  ThemeName,
+} from './tokens.ts';
 import {
   FONT_CSS,
   FONT_FALLBACK_METRICS,
@@ -14,27 +34,25 @@ import {
 } from './type.ts';
 import type { FontFace, TypeRole } from './type.ts';
 
-type FallbackFace = keyof typeof FONT_FALLBACK_METRICS;
-
-const FACES = ['regular', 'medium', 'bold', 'mono'] as const satisfies readonly FontFace[];
-const FALLBACK_FACES = ['regular', 'medium', 'bold'] as const satisfies readonly FallbackFace[];
+const FACES = ['regular', 'semibold', 'bold', 'extrabold'] as const satisfies readonly FontFace[];
 
 /** The family of the metric-matched fallback: the second name in the sans stack. */
 const FALLBACK_FAMILY = `${FONT_CSS.regular.family} Fallback`;
 
-/** The local faces the metric overrides are measured against; bold asks for the bold cut first. */
-const FALLBACK_LOCALS: Readonly<Record<FallbackFace, readonly string[]>> = {
+/** The local faces the metric overrides are measured against; the two heavy faces ask for the bold cut first. */
+const FALLBACK_LOCALS: Readonly<Record<FontFace, readonly string[]>> = {
   regular: ['Arial'],
-  medium: ['Arial'],
+  semibold: ['Arial'],
   bold: ['Arial Bold', 'Arial'],
+  extrabold: ['Arial Bold', 'Arial'],
 };
 
 /** What a per-file family falls to when its file fails to load, so text never drops to a serif. */
 const FILE_LOCALS: Readonly<Record<FontFace, readonly string[]>> = {
   regular: ['Helvetica Neue', 'Arial'],
-  medium: ['Helvetica Neue Medium', 'Arial'],
+  semibold: ['Helvetica Neue Medium', 'Arial'],
   bold: ['Helvetica Neue Bold', 'Arial Bold', 'Arial'],
-  mono: ['Menlo', 'Consolas', 'Courier New'],
+  extrabold: ['Helvetica Neue Bold', 'Arial Bold', 'Arial'],
 };
 
 function fileSource(face: FontFace): string {
@@ -52,7 +70,7 @@ function familyRule(face: FontFace): string {
 }
 
 /** Local Arial with metric overrides, so the swap to the real face does not move the layout. */
-function fallbackRule(face: FallbackFace): string {
+function fallbackRule(face: FontFace): string {
   const { sizeAdjust, ascentOverride, descentOverride } = FONT_FALLBACK_METRICS[face];
   return `@font-face{font-family:"${FALLBACK_FAMILY}";src:${localSources(FALLBACK_LOCALS[face])};font-weight:${String(FONT_CSS[face].weight)};size-adjust:${String(sizeAdjust)}%;ascent-override:${String(ascentOverride)}%;descent-override:${String(descentOverride)}%}`;
 }
@@ -63,13 +81,13 @@ function fileRule(face: FontFace): string {
 }
 
 /**
- * The eleven @font-face rules of the web, one per line: the four faces by family and weight, the
- * three metric-matched fallbacks, and the four faces by file name. Both sets of names point at the
+ * The twelve @font-face rules of the web, one per line: the four faces by family and weight, the
+ * four metric-matched fallbacks, and the four faces by file name. Both sets of names point at the
  * same four files.
  */
 export const FONT_FACE_CSS = [
   ...FACES.map(familyRule),
-  ...FALLBACK_FACES.map(fallbackRule),
+  ...FACES.map(fallbackRule),
   ...FACES.map(fileRule),
 ].join('\n');
 
@@ -98,29 +116,111 @@ const CSS_COLOR_TOKENS = [
   'bg',
   'surface',
   'well',
+  'track',
   'text',
   'textSecondary',
   'rule',
   'ruleSoft',
+  'brand',
+  'brandHover',
+  'onBrand',
+  'brandText',
   'accent',
+  'accentHover',
   'onAccent',
   'highlight',
   'onHighlight',
   'success',
   'danger',
+  'focusRing',
   'inverseBg',
   'inverseText',
   'inverseHover',
-  'focusRing',
+  'tintBlue',
+  'onTintBlue',
+  'onHero',
+  'onHeroSecondary',
+  'heroInk',
 ] as const satisfies readonly ColorToken[];
+
+/** The gradients a server page uses, in the order their custom properties are written. */
+const CSS_GRADIENTS = [
+  'hero',
+  'featured',
+  'ring',
+  'progressCard',
+] as const satisfies readonly GradientName[];
+
+/** The shadows a server page uses, in the order their custom properties are written. */
+const CSS_SHADOWS = [
+  'row',
+  'card',
+  'overlay',
+  'brand',
+  'run',
+  'featured',
+] as const satisfies readonly ShadowName[];
+
+/** The two glows of a hero, in the order their custom properties are written. */
+const CSS_GLOWS = ['coral', 'sky'] as const;
+
+/** The radii a server page uses, in the order their custom properties are written. */
+const CSS_RADII = [
+  'small',
+  'tile',
+  'control',
+  'row',
+  'card',
+  'hero',
+  'full',
+] as const satisfies readonly (keyof typeof radius)[];
 
 /** A camelCase token name as a kebab-case custom property name, without the two dashes. */
 function kebabCase(name: string): string {
   return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 }
 
-function colorProperties(theme: ThemeName): string {
-  return CSS_COLOR_TOKENS.map((token) => `--${kebabCase(token)}:${color[theme][token]}`).join(';');
+const px = (n: number): string => `${String(n)}px`;
+
+/** A length in a shadow: a zero is written `0`. */
+const length = (n: number): string => (n === 0 ? '0' : px(n));
+
+/** A share from 0 to 1 as a percentage. */
+const percent = (share: number): string => `${String(Math.round(share * 1000) / 10)}%`;
+
+function linearGradientCss(token: LinearGradientToken): string {
+  const stops = token.stops.map(([stop, offset]) => `${stop} ${percent(offset)}`);
+  return `linear-gradient(${String(token.angle)}deg,${stops.join(',')})`;
+}
+
+function shadowCss(layers: readonly ShadowLayer[]): string {
+  if (layers.length === 0) return 'none';
+  return layers
+    .map(([x, y, blurRadius, spread, layerColor]) =>
+      [length(x), length(y), length(blurRadius), length(spread), layerColor].join(' '),
+    )
+    .join(',');
+}
+
+/** A #RRGGBB color at an alpha, as `rgba(r,g,b,a)`. */
+function rgba(hex: string, alpha: number): string {
+  const channels = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
+  return `rgba(${channels.join(',')},${String(alpha)})`;
+}
+
+function glowCss(token: GlowToken): string {
+  return `radial-gradient(circle,${rgba(token.color, token.peak)} 0%,${rgba(token.color, 0)} ${percent(token.fadeAt)})`;
+}
+
+/** The properties that change with the theme: colors, gradients and shadows. */
+function themeProperties(theme: ThemeName): string[] {
+  return [
+    ...CSS_COLOR_TOKENS.map((token) => `--${kebabCase(token)}:${color[theme][token]}`),
+    ...CSS_GRADIENTS.map(
+      (name) => `--gradient-${kebabCase(name)}:${linearGradientCss(gradient[theme][name])}`,
+    ),
+    ...CSS_SHADOWS.map((name) => `--shadow-${name}:${shadowCss(shadow[theme][name])}`),
+  ];
 }
 
 /** A font stack with no space after its commas. */
@@ -129,29 +229,30 @@ function compactStack(stack: string): string {
 }
 
 /**
- * The custom properties of a page the server writes, as two lines: the light values with the two
- * font stacks and the two radii, then the dark values for a system in its dark theme. Such a page
- * follows the system theme and carries no map or issue value.
+ * The custom properties of a page the server writes, as two lines: the light values with the
+ * elevation steps, the two glows, the font stack and the radii, which do not change with the
+ * theme, then the dark values for a system in its dark theme. Such a page follows the system theme
+ * and carries no map or issue value.
  */
 export function tokensCss(): string {
   const light = [
     'color-scheme:light',
-    colorProperties('light'),
+    ...themeProperties('light'),
+    ...Object.entries(elevation).map(([step, name]) =>
+      name === 'none' ? `--elevation-${step}:none` : `--elevation-${step}:var(--shadow-${name})`,
+    ),
+    ...CSS_GLOWS.map((name) => `--glow-${name}:${glowCss(glow[name])}`),
     `--font-sans:${compactStack(FONT_STACKS.sans)}`,
-    `--font-mono:${compactStack(FONT_STACKS.mono)}`,
-    `--radius-tag:${String(radius.tag)}px`,
-    `--radius-control:${String(radius.control)}px`,
+    ...CSS_RADII.map((name) => `--radius-${name}:${px(radius[name])}`),
   ].join(';');
-  const dark = ['color-scheme:dark', colorProperties('dark')].join(';');
+  const dark = ['color-scheme:dark', ...themeProperties('dark')].join(';');
   return [`:root{${light}}`, `@media (prefers-color-scheme:dark){:root{${dark}}}`].join('\n');
 }
 
-const px = (n: number): string => `${String(n)}px`;
-
-/** `font` shorthand for a type role: weight, size/line height, and the sans or mono stack's custom property. */
+/** `font` shorthand for a type role: weight, size/line height, and the sans stack's custom property. */
 function cssFont(role: TypeRole): string {
   const r = typeRoles[role];
-  return `${String(FONT_CSS[r.face].weight)} ${px(r.size)}/${px(r.lineHeight)} var(--font-${r.face === 'mono' ? 'mono' : 'sans'})`;
+  return `${String(FONT_CSS[r.face].weight)} ${px(r.size)}/${px(r.lineHeight)} var(--font-sans)`;
 }
 
 /** How far a link's underline sits under the baseline: the one size here that no token holds. */
@@ -174,7 +275,7 @@ function documentPageRules(): string[] {
     `body{margin:0;background:var(--bg);color:var(--text);font:${body};overflow-wrap:anywhere}`,
     `header,main,footer{max-width:${px(size.longForm + 2 * gutter.regular)};margin:0 auto;padding:0 ${px(gutter.narrow)}}`,
     `@media (min-width:${px(gutter.narrowBelow)}){header,main,footer{padding:0 ${px(gutter.regular)}}}`,
-    `header{display:flex;align-items:center;min-height:${px(size.appBar)};border-bottom:${hairline} solid var(--rule)}`,
+    `header{display:flex;align-items:center;min-height:${px(size.appBar)};border-bottom:${hairline} solid var(--rule-soft)}`,
     `header a{font:${strong};color:var(--text);text-decoration:none;min-height:${px(size.target)};display:inline-flex;align-items:center}`,
     'header a:hover,header a:focus-visible{text-decoration-line:underline}',
     `main{padding-top:${px(space.x8)};padding-bottom:${px(space.x12)}}`,
@@ -185,23 +286,23 @@ function documentPageRules(): string[] {
     `ul,ol{margin:0 0 ${px(space.x3)};padding-left:${px(space.x6)}}`,
     'ul{list-style:none}',
     'ul>li{position:relative}',
-    `ul>li::before{content:"";position:absolute;left:${px(-space.x4)};top:${px((typeRoles.body.lineHeight - size.listMarker) / 2)};width:${marker};height:${marker};background:var(--text)}`,
+    `ul>li::before{content:"";position:absolute;left:${px(-space.x4)};top:${px((typeRoles.body.lineHeight - size.listMarker) / 2)};width:${marker};height:${marker};border-radius:50%;background:var(--brand)}`,
     `li{margin:0 0 ${px(space.x1)}}`,
-    `strong{font-weight:${String(FONT_CSS.medium.weight)}}`,
-    `a{color:var(--text);text-decoration:underline;text-decoration-thickness:${px(rule.underline)};text-underline-offset:${LINK_UNDERLINE_OFFSET}}`,
+    `strong{font-weight:${String(FONT_CSS.bold.weight)}}`,
+    `a{color:var(--brand-text);text-decoration:underline;text-decoration-thickness:${px(rule.underline)};text-underline-offset:${LINK_UNDERLINE_OFFSET}}`,
     `a:hover,a:focus-visible{text-decoration-thickness:${px(rule.underlineHover)}}`,
     `:focus-visible{outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(rule.focusGap)}}`,
-    `footer{padding-top:${px(space.x4)};padding-bottom:${px(space.x8)};border-top:${hairline} solid var(--rule);display:flex;flex-wrap:wrap;gap:${px(space.x2)} ${px(space.x6)};font:${caption};color:var(--text-secondary)}`,
+    `footer{padding-top:${px(space.x4)};padding-bottom:${px(space.x8)};border-top:${hairline} solid var(--rule-soft);display:flex;flex-wrap:wrap;gap:${px(space.x2)} ${px(space.x6)};font:${caption};color:var(--text-secondary)}`,
     `footer a{color:var(--text-secondary);min-height:${px(size.target)};display:inline-flex;align-items:center}`,
     `form{display:grid;gap:${px(space.x4)};margin:${px(space.x6)} 0}`,
     `label{display:grid;gap:${px(space.x2)};font:${cssFont('label')}}`,
-    `input,textarea,select{width:100%;min-height:${px(size.input)};padding:${px(space.x3)} ${px(space.x4)};border:${hairline} solid var(--rule);border-radius:var(--radius-control);background:var(--surface);color:var(--text);font:${body}}`,
-    `textarea{min-height:${px(size.input * 3)};resize:vertical}`,
-    `input[type=checkbox],input[type=radio]{width:${checkbox};min-height:${checkbox};height:${checkbox};padding:0;accent-color:var(--inverse-bg)}`,
+    `input,textarea,select{width:100%;min-height:${px(size.input)};padding:${px(space.x3)} ${px(space.x4)};border:${px(rule.control)} solid var(--rule);border-radius:var(--radius-control);background:var(--surface);color:var(--text);font:${body}}`,
+    `textarea{min-height:${px(space.x12 * 3)};resize:vertical}`,
+    `input[type=checkbox],input[type=radio]{width:${checkbox};min-height:${checkbox};height:${checkbox};padding:0;accent-color:var(--brand)}`,
     `label:has(input[type=checkbox]),label:has(input[type=radio]){grid-template-columns:${checkbox} 1fr;align-items:center;min-height:${px(size.target)};font:${body}}`,
-    `button{min-height:${px(size.button)};padding:${px(space.x2)} ${px(space.x4)};border:${hairline} solid var(--inverse-bg);border-radius:var(--radius-control);background:var(--inverse-bg);color:var(--inverse-text);font:${strong};cursor:pointer;justify-self:start}`,
-    'button:hover{background:var(--inverse-hover);border-color:var(--inverse-hover)}',
-    `button:active{transform:translateY(${px(motion.distance.press)}) scale(${String(motion.scale.press)})}`,
+    `button{min-height:${px(size.button)};padding:${px(space.x2)} ${px(space.x4)};border:0;border-radius:var(--radius-control);background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-brand);font:${strong};cursor:pointer;justify-self:start}`,
+    'button:hover{background:var(--brand-hover)}',
+    `button:active{transform:scale(${String(motion.scale.press)})}`,
     `[aria-invalid=true]{border:${px(rule.fieldState)} solid var(--danger)}`,
     `[role=alert]{color:var(--danger);font:${caption}}`,
     `[role=status]{background:var(--well);border-radius:var(--radius-control);padding:${px(space.x3)}}`,
@@ -215,20 +316,20 @@ export const DOCUMENT_PAGE_CSS: string =
   FONT_FACE_CSS + '\n' + tokensCss() + '\n' + documentPageRules().join('\n');
 
 const EMAIL_SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-const EMAIL_MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 
 /**
  * The inline style values of the one email layout. Email clients load no web font and no
- * stylesheet, so each value is a complete declaration list: ink on white, no image and no accent.
+ * stylesheet, so each value is a complete declaration list: ink on white with one cobalt button,
+ * no image, no gradient and no Run red.
  */
 export const EMAIL_STYLES = {
   body: `margin:0;padding:0;background:${fixed.emailBg};color:${fixed.ink};font-family:${EMAIL_SANS};font-size:16px;line-height:24px`,
   container: 'max-width:480px;margin:0 auto;padding:32px 16px',
-  heading: 'margin:0 0 16px;font-size:20px;line-height:28px;font-weight:500',
+  heading: 'margin:0 0 16px;font-size:20px;line-height:28px;font-weight:700',
   paragraph: 'margin:0 0 16px',
-  code: `margin:0 0 16px;font-family:${EMAIL_MONO};font-size:28px;line-height:36px;font-weight:700;letter-spacing:2px`,
-  button: `display:inline-block;padding:12px 20px;background:${fixed.ink};color:${fixed.bone};text-decoration:none;font-weight:500;border-radius:${String(radius.control)}px`,
+  code: `margin:0 0 16px;font-family:${EMAIL_SANS};font-size:28px;line-height:36px;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums`,
+  button: `display:inline-block;padding:12px 20px;background:${color.light.brand};color:${color.light.onBrand};text-decoration:none;font-weight:700;border-radius:${String(radius.control)}px`,
   link: `color:${fixed.ink};text-decoration:underline`,
-  rule: `border:0;border-top:1px solid ${color.light.rule};margin:24px 0`,
+  rule: `border:0;border-top:1px solid ${color.light.ruleSoft};margin:24px 0`,
   footer: `margin:0;font-size:13px;line-height:20px;color:${color.light.textSecondary}`,
 } as const;

@@ -312,7 +312,7 @@ describe('StickyFooter', () => {
     }
     expect(slotOf(bar, button).style.flexGrow).toBe('');
     expect(button.parentElement?.style.alignSelf).toBe('flex-start');
-    expect(faceOf(button).style.borderColor).toBe(written(color.light.text));
+    expect(faceOf(button).style.borderColor).toBe(written(color.light.rule));
     expect(faceOf(button).style.backgroundColor).toBe('');
   });
 

@@ -115,7 +115,7 @@ export function BigNumber({
           <View style={FIGURE_ROW}>{figure}</View>
         )}
         <View style={LABEL}>
-          <Text role="monoLabel">{label}</Text>
+          <Text role="eyebrow">{label}</Text>
         </View>
       </View>
     </View>

@@ -319,7 +319,7 @@ describe('buildConfig', () => {
     expect(config.android?.adaptiveIcon).toEqual({
       foregroundImage: './assets/images/adaptive-icon.png',
       monochromeImage: './assets/images/adaptive-icon-monochrome.png',
-      backgroundColor: fixed.appIconField,
+      backgroundColor: color.light.posterBg,
     });
     expect(plugin(config, 'expo-splash-screen')).toEqual([
       'expo-splash-screen',

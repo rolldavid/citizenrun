@@ -45,7 +45,7 @@ const ALL: Readonly<Record<StateName, CheckboxProps>> = STATES;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PROBE = 'probe.checkbox';
 const LINK = 'gallery.checkbox-with-link-terms';
-const MOVED = 'translateY(1px) scale(0.98)';
+const MOVED = 'translateY(0px) scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'translateY(0px) scale(1)'];
 const CHECK = 'M5 12.500 10 17.500 19 7';
@@ -130,7 +130,7 @@ describe('Checkbox', () => {
           const off = fixture.disabled === true;
           const box = boxOf(target);
           // The box: a square with the tag radius and a hairline, whatever the text size.
-          expect(box.style.borderRadius, name).toBe('2px');
+          expect(box.style.borderRadius, name).toBe('8px');
           expect(box.style.borderWidth, name).toBe('1px');
           const fill = off
             ? color[theme].disabledBg

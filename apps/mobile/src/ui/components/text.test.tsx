@@ -43,8 +43,8 @@ const ROLES = [
   'label',
   'caption',
   'captionStrong',
-  'monoLabel',
-  'mono',
+  'eyebrow',
+  'meta',
   'numeralHero',
   'numeralDisplay',
   'numeralTitle',
@@ -215,30 +215,30 @@ describe('Text', () => {
 
   it('roles draw their face, size and line height', () => {
     const title = draw(STATES.title);
-    expect(title.style.fontFamily).toBe('SpecialGothic-Medium');
+    expect(title.style.fontFamily).toBe('PlusJakartaSans-Bold');
     expect(title.style.fontSize).toBe('28px');
     expect(title.style.lineHeight).toBe('32px');
 
     const body = draw(STATES.body);
-    expect(body.style.fontFamily).toBe('SpecialGothic-Regular');
+    expect(body.style.fontFamily).toBe('PlusJakartaSans-Regular');
     expect(body.style.fontSize).toBe('16px');
     expect(body.style.lineHeight).toBe('22px');
 
-    const monoLabel = draw(STATES.monoLabel);
-    expect(monoLabel.style.fontFamily).toBe('ChivoMono-Medium');
-    expect(monoLabel.style.textTransform).toBe('uppercase');
+    const eyebrow = draw(STATES.eyebrow);
+    expect(eyebrow.style.fontFamily).toBe('PlusJakartaSans-Bold');
+    expect(eyebrow.style.textTransform).toBe('uppercase');
     // The capitals are a style: the words stay as they were written.
-    expect(monoLabel.textContent).toBe('Cost to run');
+    expect(eyebrow.textContent).toBe('Cost to run');
 
     const numeral = draw(STATES.numeralHero);
-    expect(numeral.style.fontFamily).toBe('SpecialGothic-Bold');
+    expect(numeral.style.fontFamily).toBe('PlusJakartaSans-ExtraBold');
     expect(numeral.style.fontSize).toBe('56px');
   });
 
   it('no role but the fallback sets a weight', () => {
     for (const role of ROLES) {
       const element = draw(STATES[role]);
-      expect(element.style.fontFamily, role).toMatch(/^(SpecialGothic|ChivoMono)-/);
+      expect(element.style.fontFamily, role).toMatch(/^PlusJakartaSans-/);
       expect(element.style.fontWeight, role).toBe('');
     }
   });
@@ -253,13 +253,13 @@ describe('Text', () => {
         expect(element.style.color, `${tone} in ${theme}`).toBe(written(color[theme][token]));
       }
     }
-    expect(draw(STATES.secondary).style.color).toBe(written('#535148'));
-    expect(draw(STATES.secondary, { theme: 'dark' }).style.color).toBe(written('#A9A69B'));
-    expect(draw(STATES.danger).style.color).toBe(written('#B3202A'));
-    expect(draw(STATES.danger, { theme: 'dark' }).style.color).toBe(written('#FD8692'));
+    expect(draw(STATES.secondary).style.color).toBe(written('#565B7A'));
+    expect(draw(STATES.secondary, { theme: 'dark' }).style.color).toBe(written('#A9AFD0'));
+    expect(draw(STATES.danger).style.color).toBe(written('#AA1466'));
+    expect(draw(STATES.danger, { theme: 'dark' }).style.color).toBe(written('#F68CBC'));
     // With no tone and no C-Text around it, text is primary.
-    expect(draw(STATES.body).style.color).toBe(written('#141412'));
-    expect(draw(STATES.body, { theme: 'dark' }).style.color).toBe(written('#F3F1EA'));
+    expect(draw(STATES.body).style.color).toBe(written('#111433'));
+    expect(draw(STATES.body, { theme: 'dark' }).style.color).toBe(written('#F2F4FF'));
   });
 
   it('the text scale multiplies size and line height', () => {
@@ -273,7 +273,7 @@ describe('Text', () => {
 
   it('a capped role stops at 130% and the others keep growing', () => {
     expect(draw(STATES.title, { textScale: 2 }).style.fontSize).toBe('36.4px');
-    expect(draw(STATES.display, { textScale: 2 }).style.fontSize).toBe('52px');
+    expect(draw(STATES.display, { textScale: 2 }).style.fontSize).toBe('46.8px');
     expect(draw(STATES.body, { textScale: 2 }).style.fontSize).toBe('32px');
     // On a phone the system scales the text; the same limit goes to the native Text.
     draw(STATES.title);
@@ -294,9 +294,9 @@ describe('Text', () => {
     expect(drawHeld(1.25, STATES.body).style.fontSize).toBe('16px');
     expect(drawHeld(2, STATES.body, { textScale: 1.3 }).style.fontSize).toBe('20.8px');
     // The tracking stops with the size.
-    const tracked = drawHeld(1.25, STATES.monoLabel, { textScale: 2 });
+    const tracked = drawHeld(1.25, STATES.eyebrow, { textScale: 2 });
     expect(tracked.style.fontSize).toBe('15px');
-    expect(Number.parseFloat(tracked.style.letterSpacing)).toBeCloseTo(0.6, 5);
+    expect(Number.parseFloat(tracked.style.letterSpacing)).toBeCloseTo(0.9, 5);
   });
 
   it('a capped role in a holder takes the lower of the two limits', () => {
@@ -321,7 +321,7 @@ describe('Text', () => {
       <>
         <TextScaleLimit max={1}>
           <Text role="body" testID={PROBE}>
-            <Text role="mono" testID="probe.text-nested">
+            <Text role="meta" testID="probe.text-nested">
               dana_okafor
             </Text>
           </Text>
@@ -339,39 +339,40 @@ describe('Text', () => {
 
   it('the tracking scales with the size', () => {
     const title = draw(STATES.title);
-    expect(Number.parseFloat(title.style.letterSpacing)).toBeCloseTo(-0.42, 5);
+    expect(Number.parseFloat(title.style.letterSpacing)).toBeCloseTo(-0.7, 5);
     const scaled = draw(STATES.title, { textScale: 1.3 });
-    expect(Number.parseFloat(scaled.style.letterSpacing)).toBeCloseTo(-0.546, 5);
+    expect(Number.parseFloat(scaled.style.letterSpacing)).toBeCloseTo(-0.91, 5);
   });
 
   it('a string its face cannot draw is set whole in the system font', () => {
     const fallback = draw(STATES.fallback);
-    expect(fallback.style.fontFamily).not.toMatch(/SpecialGothic|ChivoMono/);
+    expect(fallback.style.fontFamily).not.toMatch(/PlusJakartaSans/);
     expect(fallback.style.fontWeight).toBe('400');
     expect(fallback.style.fontSize).toBe('16px');
     expect(fallback.style.lineHeight).toBe('22px');
     expect(fallback.style.letterSpacing).toBe('');
     // It keeps its color, and scales as the role does.
-    expect(fallback.style.color).toBe(written('#141412'));
+    expect(fallback.style.color).toBe(written('#111433'));
     expect(draw(STATES.fallback, { textScale: 1.3 }).style.fontSize).toBe('20.8px');
 
     const drawable = draw({ role: 'body', children: 'Niño' });
-    expect(drawable.style.fontFamily).toBe('SpecialGothic-Regular');
+    expect(drawable.style.fontFamily).toBe('PlusJakartaSans-Regular');
     expect(drawable.style.fontWeight).toBe('');
 
     // The weight follows the role's face, and a role that draws capitals keeps them.
-    expect(draw({ role: 'title', children: 'Nguyễn Văn An' }).style.fontWeight).toBe('500');
-    expect(draw({ role: 'numeralTitle', children: 'Nguyễn' }).style.fontWeight).toBe('700');
-    const initials = draw({ role: 'initialsMd', children: 'Ễn' });
-    expect(fontCovers('medium', 'Ễn')).toBe(false);
-    expect(initials.style.fontFamily).not.toMatch(/SpecialGothic/);
+    expect(draw({ role: 'title', children: 'Kaʻū district' }).style.fontWeight).toBe('700');
+    expect(draw({ role: 'numeralTitle', children: 'Kaʻū' }).style.fontWeight).toBe('800');
+    expect(draw({ role: 'label', children: 'Kaʻū' }).style.fontWeight).toBe('600');
+    const initials = draw({ role: 'initialsMd', children: 'Ωn' });
+    expect(fontCovers('bold', 'Ωn')).toBe(false);
+    expect(initials.style.fontFamily).not.toMatch(/PlusJakartaSans/);
     expect(initials.style.textTransform).toBe('uppercase');
   });
 
   it('only a single string is checked, so nothing is drawn in two faces', () => {
     // Two children are not one string: the role's face stays.
-    const mixed = draw({ role: 'body', children: ['Nguyễn', ' An'] });
-    expect(mixed.style.fontFamily).toBe('SpecialGothic-Regular');
+    const mixed = draw({ role: 'body', children: ['Kaʻū', ' district'] });
+    expect(mixed.style.fontFamily).toBe('PlusJakartaSans-Regular');
   });
 
   it('a heading has the role and its level', () => {
@@ -465,15 +466,15 @@ describe('Text', () => {
   it('a nested C-Text inherits the tone and may change role', () => {
     renderWithProviders(
       <Text role="body" tone="danger">
-        <Text role="mono" testID="probe.inner">
+        <Text role="meta" testID="probe.inner">
           dana_okafor
         </Text>
         {' filed late.'}
       </Text>,
     );
     const inner = screen.getByTestId('probe.inner');
-    expect(inner.style.color).toBe(written('#B3202A'));
-    expect(inner.style.fontFamily).toBe('ChivoMono-Medium');
+    expect(inner.style.color).toBe(written('#AA1466'));
+    expect(inner.style.fontFamily).toBe('PlusJakartaSans-SemiBold');
 
     // A tone of its own wins over the parent's.
     cleanup();
@@ -484,14 +485,14 @@ describe('Text', () => {
         </Text>
       </Text>,
     );
-    expect(screen.getByTestId('probe.own').style.color).toBe(written('#535148'));
+    expect(screen.getByTestId('probe.own').style.color).toBe(written('#565B7A'));
 
-    // The fixture: a handle in the mono inside a body line.
+    // The fixture: a handle in meta inside a body line.
     const nested = draw(STATES.nested);
-    expect(nested.style.fontFamily).toBe('SpecialGothic-Regular');
+    expect(nested.style.fontFamily).toBe('PlusJakartaSans-Regular');
     const handle = nested.querySelector('span');
     expect(handle?.textContent).toBe('dana_okafor');
-    expect(handle?.style.fontFamily).toBe('ChivoMono-Medium');
+    expect(handle?.style.fontFamily).toBe('PlusJakartaSans-SemiBold');
     expect(handle?.style.color).toBe(nested.style.color);
   });
 

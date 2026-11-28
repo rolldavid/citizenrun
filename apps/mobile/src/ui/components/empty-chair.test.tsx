@@ -193,12 +193,12 @@ describe('EmptyChair', () => {
       expect(hidden.style.backgroundColor, theme).toBe('');
     }
     expect(draw(STATES.default).fills).toEqual([
-      '#535148',
-      '#141412',
-      '#141412',
-      '#141412',
-      '#F04E14',
-      '#141412',
+      '#565B7A',
+      '#111433',
+      '#111433',
+      '#111433',
+      '#D92D3A',
+      '#111433',
     ]);
   });
 

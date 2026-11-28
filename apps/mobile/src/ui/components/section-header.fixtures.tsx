@@ -10,7 +10,7 @@ export const STATES = {
   withCount: {
     label: 'Open offices',
     trailing: (
-      <Text role="mono" tone="secondary">
+      <Text role="meta" tone="secondary" tabular={true}>
         38
       </Text>
     ),

@@ -4,21 +4,14 @@ This file lists third-party material in this repository that is not an npm depen
 
 ## Fonts
 
-The font files in `packages/cards/assets/fonts/` are instanced and subset copies of two font families. Both are licensed under the SIL Open Font License 1.1 with no Reserved Font Name, so the modified files keep their family names.
+The font files in `packages/cards/assets/fonts/` are instanced and subset copies of one font family. It is licensed under the SIL Open Font License 1.1 with no Reserved Font Name, so the modified files keep their family name.
 
-### Special Gothic
+### Plus Jakarta Sans
 
-- Author: Alistair McCready
-- Source: https://github.com/AlistairMcCready/Special-Gothic
-- Licence: SIL Open Font License 1.1, text in `packages/cards/assets/fonts/OFL-SpecialGothic.txt`
-- Files: `SpecialGothic-Regular.ttf`, `SpecialGothic-Medium.ttf`, `SpecialGothic-Bold.ttf` and their `.woff2` copies
-
-### Chivo Mono
-
-- Author: Omnibus-Type
-- Source: https://github.com/Omnibus-Type/Chivo
-- Licence: SIL Open Font License 1.1, text in `packages/cards/assets/fonts/OFL-ChivoMono.txt`
-- Files: `ChivoMono-Medium.ttf` and its `.woff2` copy
+- Author: Tokotype
+- Source: https://github.com/tokotype/PlusJakartaSans, as distributed in https://github.com/google/fonts (`ofl/plusjakartasans`)
+- Licence: SIL Open Font License 1.1, text in `packages/cards/assets/fonts/OFL-PlusJakartaSans.txt`
+- Files: `PlusJakartaSans-Regular.ttf`, `PlusJakartaSans-SemiBold.ttf`, `PlusJakartaSans-Bold.ttf`, `PlusJakartaSans-ExtraBold.ttf` and their `.woff2` copies
 
 ## Data
 

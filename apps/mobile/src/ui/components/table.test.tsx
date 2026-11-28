@@ -79,7 +79,7 @@ describe('Table', () => {
           const name = `${state} ${theme} ${String(scale)}`;
           const rows = within(table).getAllByRole('row');
           expect(rows, name).toHaveLength(ALL[state].rows.length + 1);
-          // The column heads: mono capitals over a rule of the text's own weight.
+          // The column heads: eyebrow capitals over a rule of the text's own weight.
           const heads = within(table).getAllByRole('columnheader');
           expect(
             heads.map((head) => head.textContent),
@@ -88,7 +88,7 @@ describe('Table', () => {
           for (const head of heads) {
             const words = head.querySelector<HTMLElement>('[dir]');
             expect(words?.style.textTransform, name).toBe('uppercase');
-            expect(words?.style.fontFamily, name).toContain('ChivoMono');
+            expect(words?.style.fontFamily, name).toBe('PlusJakartaSans-Bold');
             expect(head.style.paddingLeft, name).toBe(`${String(space.x2)}px`);
           }
           const [head, ...body] = rows;

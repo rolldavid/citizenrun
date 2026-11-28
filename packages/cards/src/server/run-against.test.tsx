@@ -80,7 +80,7 @@ function textsOf(markup: string): { attributes: string; content: string }[] {
 /** The Bold text elements that hold a digit: the numbers of a canvas. */
 function boldNumbers(markup: string): string[] {
   return textsOf(markup)
-    .filter((text) => text.attributes.includes('font-weight="700"') && /\d/.test(text.content))
+    .filter((text) => text.attributes.includes('font-weight="800"') && /\d/.test(text.content))
     .map((text) => text.content);
 }
 
@@ -168,8 +168,8 @@ describe('card checks', () => {
         const markup = markupOf(RUN_AGAINST_FIXTURES[name], theme);
         expect(boldNumbers(markup).length, `${name} ${theme}`).toBeLessThanOrEqual(3);
         if (name === 'allUnknown') {
-          // A canvas with no figure has no Bold at all.
-          expect(markup, `${name} ${theme}`).not.toContain('font-weight="700"');
+          // A canvas with no figure has no ExtraBold at all.
+          expect(markup, `${name} ${theme}`).not.toContain('font-weight="800"');
         }
       }
     }

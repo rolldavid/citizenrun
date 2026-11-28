@@ -33,10 +33,10 @@ export const COLORS: CanvasColors = {
   },
 };
 
-export const MONO = { fontFamily: 'Chivo Mono', fontWeight: '500' };
-export const REGULAR = { fontFamily: 'Special Gothic', fontWeight: '400' };
-export const MEDIUM = { fontFamily: 'Special Gothic', fontWeight: '500' };
-export const BOLD = { fontFamily: 'Special Gothic', fontWeight: '700' };
+export const LABEL = { fontFamily: 'Plus Jakarta Sans', fontWeight: '700' };
+export const REGULAR = { fontFamily: 'Plus Jakarta Sans', fontWeight: '400' };
+export const MEDIUM = { fontFamily: 'Plus Jakarta Sans', fontWeight: '600' };
+export const BOLD = { fontFamily: 'Plus Jakarta Sans', fontWeight: '800' };
 
 /** The fixture office with some of its fields replaced. */
 export function officeWith(overrides: Partial<OfficeSummary>): OfficeSummary {

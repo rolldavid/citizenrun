@@ -127,7 +127,7 @@ export function spikeWebStyle(colors: Theme['color']): {
   css: string;
   cssVariables: Readonly<Record<string, string>>;
 } {
-  const mono = typography.mono.style;
+  const meta = typography.meta.style;
   return {
     css:
       '.maplibregl-ctrl.maplibregl-ctrl-attrib{background:var(--spike-attrib-bg);' +
@@ -143,10 +143,10 @@ export function spikeWebStyle(colors: Theme['color']): {
       '--spike-attrib-text': colors.textSecondary,
       '--spike-attrib-rule': colors.rule,
       '--spike-attrib-line': `${String(rule.hairline)}px`,
-      ...(mono.fontFamily === undefined ? {} : { '--spike-attrib-font': mono.fontFamily }),
-      ...(mono.fontSize === undefined
+      ...(meta.fontFamily === undefined ? {} : { '--spike-attrib-font': meta.fontFamily }),
+      ...(meta.fontSize === undefined
         ? {}
-        : { '--spike-attrib-size': `${String(mono.fontSize)}px` }),
+        : { '--spike-attrib-size': `${String(meta.fontSize)}px` }),
     },
   };
 }

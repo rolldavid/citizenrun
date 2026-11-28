@@ -86,7 +86,7 @@ const DATE: ViewStyle = { flexShrink: 1 };
 /**
  * C-DeadlineLine: the closing line in native text, under every office card and in a row, so the
  * date grows with the text size and survives a crop. A date a person acts on is set in the text
- * color: never grey, never mono, and never a day count without its date.
+ * color: never grey, never meta, and never a day count without its date.
  */
 export function DeadlineLine({
   variant,

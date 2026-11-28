@@ -52,7 +52,7 @@ const EXPANDED: Window = [1440, 900];
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PROBE = 'probe.sort';
 const SORTS = STATES.chosen.options;
-const MOVED = 'translateY(1px) scale(0.98)';
+const MOVED = 'translateY(0px) scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'translateY(0px) scale(1)'];
 const CHEVRON_DOWN = 'M5 9l7 7 7-7';
@@ -215,7 +215,7 @@ describe('Select', () => {
           expect(mover(control)?.style.backgroundColor, name).toBe(
             fill === null ? '' : written(fill),
           );
-          expect(frame.style.borderRadius, name).toBe('4px');
+          expect(frame.style.borderRadius, name).toBe('16px');
           expect(frame.style.borderWidth, name).toBe(
             off ? '0px' : fixture.status === 'error' ? '2px' : '1px',
           );
@@ -378,8 +378,8 @@ describe('Select', () => {
         // The press target paints the fill to the frame's corners, and the frame over it keeps its
         // hairline and gives up its ground.
         expect(mover(control)?.style.backgroundColor, name).toBe(written(token));
-        expect(mover(control)?.style.borderRadius, name).toBe('4px');
-        expect(frame.style.borderRadius, name).toBe('4px');
+        expect(mover(control)?.style.borderRadius, name).toBe('16px');
+        expect(frame.style.borderRadius, name).toBe('16px');
         expect(frame.parentElement, name).toBe(mover(control));
         expect(frame.style.backgroundColor, name).toBe('');
         expect(frame.style.borderWidth, name).toBe('1px');
@@ -435,11 +435,11 @@ describe('Select', () => {
       const forced = drawState('focused', { theme });
       expect(ringed(forced), theme).toEqual([forced]);
       expect(forced.style.outlineStyle, theme).toBe('solid');
-      expect(forced.style.outlineWidth, theme).toBe('2px');
+      expect(forced.style.outlineWidth, theme).toBe('3px');
       expect(forced.style.outlineOffset, theme).toBe('2px');
       expect(forced.style.outlineColor, theme).toBe(written(color[theme].focusRing));
-      expect(forced.style.borderRadius, theme).toBe('4px');
-      expect(frameOf(forced).style.borderRadius, theme).toBe('4px');
+      expect(forced.style.borderRadius, theme).toBe('16px');
+      expect(frameOf(forced).style.borderRadius, theme).toBe('16px');
     }
 
     // Real focus, which a pointer press gives as the keyboard does. The page hides the ring of a
@@ -609,13 +609,13 @@ describe('Select', () => {
       const box = row(each.value).querySelector<HTMLElement>('[style*="min-height"]');
       expect(box?.style.minHeight, each.value).toBe(`${String(size.listRowCompact)}px`);
       // The label stands 16 from the popover's edge: the room of the focus ring, then the row's own.
-      expect(box?.style.paddingLeft, each.value).toBe('12px');
-      expect(box?.style.paddingRight, each.value).toBe('12px');
+      expect(box?.style.paddingLeft, each.value).toBe('11px');
+      expect(box?.style.paddingRight, each.value).toBe('11px');
       expect(within(row(each.value)).getByText(each.label).style.fontSize).toBe('16px');
     }
     expect(
       list.firstElementChild instanceof HTMLElement && list.firstElementChild.style.padding,
-    ).toBe('4px');
+    ).toBe('5px');
     const rules = [...list.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].filter(
       (part) => part.style.height === '1px',
     );

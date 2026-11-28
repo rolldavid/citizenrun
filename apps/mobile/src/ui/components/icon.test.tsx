@@ -189,17 +189,17 @@ describe('Icon', () => {
   it('outline and filled forms', () => {
     const heart = draw({ name: 'heart' }).path;
     expect(heart.getAttribute('fill')).toBe('none');
-    expect(heart.getAttribute('stroke')).toBe('#141412');
+    expect(heart.getAttribute('stroke')).toBe('#111433');
     const filled = draw({ name: 'heartFilled' }).path;
-    expect(filled.getAttribute('fill')).toBe('#141412');
-    expect(filled.getAttribute('stroke')).toBe('#141412');
+    expect(filled.getAttribute('fill')).toBe('#111433');
+    expect(filled.getAttribute('stroke')).toBe('#111433');
     for (const path of [heart, filled]) {
       expect(path.getAttribute('stroke-linecap')).toBe('square');
       expect(path.getAttribute('stroke-linejoin')).toBe('miter');
     }
     const dark = draw({ name: 'heartFilled' }, 'dark').path;
-    expect(dark.getAttribute('fill')).toBe('#F3F1EA');
-    expect(dark.getAttribute('stroke')).toBe('#F3F1EA');
+    expect(dark.getAttribute('fill')).toBe('#F2F4FF');
+    expect(dark.getAttribute('stroke')).toBe('#F2F4FF');
   });
 
   it('only the Filled names are filled, and every shape keeps its cuts', () => {
@@ -214,7 +214,7 @@ describe('Icon', () => {
   it('every icon but more has the 2-unit stroke', () => {
     for (const name of SET) {
       const drawn = draw({ name });
-      expect(drawn.path.getAttribute('stroke-width'), name).toBe(name === 'more' ? '2.6' : '2');
+      expect(drawn.path.getAttribute('stroke-width'), name).toBe(name === 'more' ? '2.6' : '1.8');
       drawn.unmount();
     }
   });
@@ -237,12 +237,12 @@ describe('Icon', () => {
   });
 
   it('tones', () => {
-    expect(draw(STATES.secondary).path.getAttribute('stroke')).toBe('#535148');
-    expect(draw(STATES.secondary, 'dark').path.getAttribute('stroke')).toBe('#A9A69B');
-    expect(draw(STATES.danger).path.getAttribute('stroke')).toBe('#B3202A');
+    expect(draw(STATES.secondary).path.getAttribute('stroke')).toBe('#565B7A');
+    expect(draw(STATES.secondary, 'dark').path.getAttribute('stroke')).toBe('#A9AFD0');
+    expect(draw(STATES.danger).path.getAttribute('stroke')).toBe('#AA1466');
     // The inverse specimen sits on inverseBg, so it draws in the ground's text color.
-    expect(draw(STATES.inverse).path.getAttribute('stroke')).toBe('#F3F1EA');
-    expect(draw(STATES.inverse, 'dark').path.getAttribute('stroke')).toBe('#141412');
+    expect(draw(STATES.inverse).path.getAttribute('stroke')).toBe('#F2F4FF');
+    expect(draw(STATES.inverse, 'dark').path.getAttribute('stroke')).toBe('#111433');
   });
 
   it('inherit takes the tone of the text around it', () => {
@@ -251,17 +251,17 @@ describe('Icon', () => {
         <Icon name="error" />
       </ToneContext.Provider>,
     );
-    expect(inText.path.getAttribute('stroke')).toBe('#B3202A');
+    expect(inText.path.getAttribute('stroke')).toBe('#AA1466');
     // Outside any text the icon draws in `text`.
-    expect(draw({ name: 'error' }).path.getAttribute('stroke')).toBe('#141412');
-    expect(draw({ name: 'error' }, 'dark').path.getAttribute('stroke')).toBe('#F3F1EA');
+    expect(draw({ name: 'error' }).path.getAttribute('stroke')).toBe('#111433');
+    expect(draw({ name: 'error' }, 'dark').path.getAttribute('stroke')).toBe('#F2F4FF');
     // A tone of its own wins over the text's.
     const own = drawElement(
       <ToneContext.Provider value="danger">
         <Icon name="info" tone="secondary" />
       </ToneContext.Provider>,
     );
-    expect(own.path.getAttribute('stroke')).toBe('#535148');
+    expect(own.path.getAttribute('stroke')).toBe('#565B7A');
   });
 
   it('has a label and a role, or is hidden', () => {

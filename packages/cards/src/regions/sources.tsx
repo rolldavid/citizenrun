@@ -6,7 +6,7 @@ import type { SourceLines } from '../model/region-models.ts';
 import { CanvasText } from './canvas-text.tsx';
 import type { Ground } from './kicker.tsx';
 
-// CARD-region-sources, the drawn half (D-568): the source lines at the foot of a canvas, in the mono
+// CARD-region-sources, the drawn half (D-568): the source lines at the foot of a canvas, in the regular face
 // in sentence case. Each line says what it covers.
 
 /** The baselines a canvas has for source lines. */
@@ -25,7 +25,7 @@ export function layoutSources(lines: SourceLines): SourceLineLayout[] {
             text,
             x: CANVAS.margin,
             baseline,
-            width: measureText(text, { face: 'mono', size: CANVAS.type.mono }),
+            width: measureText(text, { face: 'regular', size: CANVAS.type.small }),
           },
         ];
   });
@@ -43,8 +43,8 @@ export function SourcesRegion(props: SourcesRegionProps): JSX.Element {
           key={line.baseline}
           x={line.x}
           y={line.baseline}
-          face="mono"
-          size={CANVAS.type.mono}
+          face="regular"
+          size={CANVAS.type.small}
           fill={secondary}
         >
           {line.text}

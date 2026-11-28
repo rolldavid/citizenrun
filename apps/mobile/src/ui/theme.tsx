@@ -6,14 +6,17 @@ import { useColorScheme, View } from 'react-native';
 
 import { head } from '@/platform/head';
 
-import { color, isIssueId, issue } from './tokens';
-import type { ThemeColors, ThemeName } from './tokens';
+import { color, gradient, isIssueId, issue, shadow } from './tokens';
+import type { ShadowLayer, ShadowName, ThemeColors, ThemeGradients, ThemeName } from './tokens';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
 export type Theme = {
   name: ThemeName;
   color: ThemeColors;
+  /** The gradients and shadows of this theme (gradient[name], shadow[name]); glow and elevation do not change with it. */
+  gradient: ThemeGradients;
+  shadow: Readonly<Record<ShadowName, readonly ShadowLayer[]>>;
   /** The fill and glyph color of an issue in this theme, or null for an id this build does not know. */
   issue(id: string): { fill: string; on: string } | null;
   /** Multiplies type sizes and line heights in C-Text. 1 everywhere except the dev routes. */
@@ -56,6 +59,8 @@ export function ThemeProvider({
     () => ({
       name,
       color: color[name],
+      gradient: gradient[name],
+      shadow: shadow[name],
       issue: (id) => (isIssueId(id) ? { fill: issue[id][name], on: issue[id].on } : null),
       textScale,
     }),

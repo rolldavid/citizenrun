@@ -43,7 +43,7 @@ export function StepBar({ step }: StepBarProps): JSX.Element {
         />
       </View>
       {/* The bar's name says the same. */}
-      <Text role="mono" tone="secondary" hidden={true}>
+      <Text role="meta" tone="secondary" tabular={true} hidden={true}>
         {t('onboarding:progress.count', { step, total: TOTAL })}
       </Text>
     </View>

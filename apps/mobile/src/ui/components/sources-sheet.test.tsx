@@ -87,10 +87,10 @@ describe('SourcesSheet', () => {
               expect(block.style.borderTopWidth, name).toBe(`${String(rule.hairline)}px`);
               expect(block.style.borderTopColor, name).toBe(written(color[theme].ruleSoft));
             }
-            // What it covers, its confidence, and its line in grey mono.
+            // What it covers, its confidence, and its line in grey meta.
             expect(within(block).getByText(WORDS[source.confidence]), name).toBeTruthy();
             const line = within(block).getByText(source.line);
-            expect(line.style.fontFamily, name).toContain('ChivoMono');
+            expect(line.style.fontFamily, name).toBe('PlusJakartaSans-SemiBold');
             expect(line.style.color, name).toBe(written(color[theme].textSecondary));
           }
         }
@@ -255,7 +255,7 @@ describe('SourcesSheet', () => {
 
     const credited = draw(STATES.withCredit, { theme: 'dark' });
     const credit = within(credited).getByText('Photo: Fixture Photographer, CC BY 4.0, cropped');
-    expect(credit.style.fontFamily).toContain('ChivoMono');
+    expect(credit.style.fontFamily).toBe('PlusJakartaSans-SemiBold');
     expect(credit.style.color).toBe(written(color.dark.textSecondary));
     expect(
       blockOf(credited, 'Holder').compareDocumentPosition(credit) &

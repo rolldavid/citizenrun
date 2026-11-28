@@ -18,13 +18,13 @@ export type TagProps = {
 const BOX: ViewStyle = {
   alignSelf: 'flex-start',
   borderWidth: rule.hairline,
-  borderRadius: radius.tag,
+  borderRadius: radius.full,
   paddingVertical: space.x1,
   paddingHorizontal: space.x2,
 };
 
 /**
- * C-Tag: the state of a person or a filing, and "not known yet". A mono label in a hairline box:
+ * C-Tag: the state of a person or a filing, and "not known yet". An eyebrow in a hairline box:
  * an outline, an inverted block for a verified filing, or a dashed outline for a value nobody
  * knows. It is never a target, never tilted and never colored.
  */
@@ -43,7 +43,7 @@ export function Tag({ label, variant }: TagProps): JSX.Element {
       : { borderColor: theme.color.rule };
   return (
     <View style={[BOX, look]}>
-      <Text role="monoLabel" tone={solid ? 'inverse' : 'primary'} numberOfLines={1}>
+      <Text role="eyebrow" tone={solid ? 'inverse' : 'primary'} numberOfLines={1}>
         {words}
       </Text>
     </View>

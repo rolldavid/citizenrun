@@ -39,7 +39,7 @@ export function CountBadge({
   }
   // The line of the count grows with the text size, the app's and the system's, and the badge
   // grows with it. The width keeps up with the height, so a single digit stays a circle.
-  const line = typeRoles.mono.lineHeight * theme.textScale * fontScale;
+  const line = typeRoles.meta.lineHeight * theme.textScale * fontScale;
   const side = Math.max(sizeName === 'row' ? size.badgeRow : size.badge, line);
   return (
     // The row keeps the badge as wide as its digits wherever it is placed.
@@ -61,7 +61,7 @@ export function CountBadge({
           justifyContent: 'center',
         }}
       >
-        <Text role="mono" tone="inverse" tabular>
+        <Text role="meta" tone="inverse" tabular>
           {countBadgeOverflows(count) ? t('ui.badge.overflow') : String(count)}
         </Text>
       </View>

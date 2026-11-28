@@ -35,7 +35,7 @@ export function Flag({ label }: FlagProps): JSX.Element {
         { backgroundColor: theme.color.highlight, borderColor: theme.color.onHighlight },
       ]}
     >
-      <Text role="monoLabel" tone="onHighlight" numberOfLines={1}>
+      <Text role="eyebrow" tone="onHighlight" numberOfLines={1}>
         {label}
       </Text>
     </View>

@@ -64,7 +64,7 @@ describe('SectionHeader', () => {
         for (const state of STATE_NAMES) {
           const heading = draw(ALL[state], { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
-          // The label: the mono label role, in capitals, at the text size in use.
+          // The label: the eyebrow role, in capitals, at the text size in use.
           expect(heading.textContent, name).toBe(ALL[state].label);
           expect(heading.style.textTransform, name).toBe('uppercase');
           expect(parseFloat(heading.style.fontSize), name).toBeCloseTo(12 * scale);

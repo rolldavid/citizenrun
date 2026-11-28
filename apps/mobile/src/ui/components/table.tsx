@@ -97,7 +97,7 @@ function wordsOf(value: DisplayValue, about: (value: string) => string): string 
 }
 
 /**
- * C-Table: results history and every admin table. Mono column heads over a rule, rows on soft
+ * C-Table: results history and every admin table. Eyebrow column heads over a rule, rows on soft
  * rules, numbers right-aligned in fixed-width digits, and the unknown tag where a value is not
  * known. When the columns do not fit, the table scrolls sideways inside its own box and its
  * first column stays. A row that opens something is one target; Up and Down move focus between
@@ -174,7 +174,7 @@ export function Table({ columns, rows, caption, empty, testID }: TableProps): JS
 
   // A column head wraps in a narrow column: it is never cut.
   const headOf = (column: Column): ReactNode => (
-    <Text role="monoLabel" align={endAligned(column) ? 'end' : 'start'}>
+    <Text role="eyebrow" align={endAligned(column) ? 'end' : 'start'}>
       {column.header}
     </Text>
   );

@@ -261,7 +261,7 @@ export function TextField({
                 accessibilityLiveRegion={atLimit ? 'polite' : undefined}
                 aria-live={atLimit ? 'polite' : undefined}
               >
-                <Text role="mono" tone="secondary" tabular={true}>
+                <Text role="meta" tone="secondary" tabular={true}>
                   {t('ui.field.count', { count: value.length, max: maxLength })}
                 </Text>
               </View>
