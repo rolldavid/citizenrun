@@ -45,9 +45,9 @@ const ALL: Readonly<Record<StateName, CheckboxProps>> = STATES;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PROBE = 'probe.checkbox';
 const LINK = 'gallery.checkbox-with-link-terms';
-const MOVED = 'translateY(0px) scale(0.96)';
+const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
-const AT_REST = ['', 'translateY(0px) scale(1)'];
+const AT_REST = ['', 'scale(1)'];
 const CHECK = 'M5 12.500 10 17.500 19 7';
 
 /** A color as the page writes it back, so a token and a rendered color compare. */

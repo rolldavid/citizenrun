@@ -3,6 +3,7 @@
 export { Text } from './text';
 export type { TextProps } from './text';
 export * from './pressable';
+export * from './gradient-surface';
 export * from './icon';
 export * from './link';
 export * from './rule';

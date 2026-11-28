@@ -100,7 +100,7 @@ function lockOf(button: HTMLElement): { hug: HTMLElement; twin: HTMLElement } {
 /** The scale the stamp holds the button at: 1 at rest. */
 function stampScale(button: HTMLElement): number {
   for (let part = button.parentElement; part !== null; part = part.parentElement) {
-    const found = /scale\(([0-9.]+)\) rotate/.exec(part.style.transform);
+    const found = /^scale\(([0-9.]+)\)$/.exec(part.style.transform);
     if (found?.[1] !== undefined) {
       return Number(found[1]);
     }

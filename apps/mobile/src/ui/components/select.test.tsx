@@ -52,9 +52,9 @@ const EXPANDED: Window = [1440, 900];
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PROBE = 'probe.sort';
 const SORTS = STATES.chosen.options;
-const MOVED = 'translateY(0px) scale(0.96)';
+const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
-const AT_REST = ['', 'translateY(0px) scale(1)'];
+const AT_REST = ['', 'scale(1)'];
 const CHEVRON_DOWN = 'M5 9l7 7 7-7';
 const CHECK = 'M5 12.500 10 17.500 19 7';
 

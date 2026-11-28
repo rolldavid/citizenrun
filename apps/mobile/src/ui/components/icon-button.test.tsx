@@ -70,9 +70,9 @@ const STATE_NAMES = [
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PROBE = 'probe.icon-button';
-const MOVED = 'translateY(0px) scale(0.96)';
+const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
-const AT_REST = ['', 'translateY(0px) scale(1)'];
+const AT_REST = ['', 'scale(1)'];
 
 const BOOKMARK = 'M7 4h10v16l-5-4-5 4z';
 

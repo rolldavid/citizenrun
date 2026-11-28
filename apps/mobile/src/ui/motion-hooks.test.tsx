@@ -1,21 +1,32 @@
 import { act, render, renderHook, screen } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
+import type { GestureResponderEvent, PointerEvent } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  ambientTouch,
   clearOncePerItem,
+  EntranceScope,
   motion,
   ReducedMotionOverride,
+  useArcProps,
+  useBarStyle,
+  useDialogEnter,
   useDip,
+  useDrift,
+  useEntrance,
   useFade,
+  useFill,
+  useGlowFloat,
   useOncePerItem,
   usePressMotion,
   usePulse,
   useReducedMotion,
   useRise,
   useSheetRise,
+  useSlide,
   useSpringScale,
   useStagger,
   useStamp,
@@ -46,7 +57,7 @@ describe('motion hooks', () => {
     );
   });
 
-  it('press motion moves and returns', () => {
+  it('the press scales and returns', () => {
     const { result } = renderHook(() => usePressMotion(), { wrapper: under(false) });
     expect(result.current.isPressed).toBe(false);
     act(() => {
@@ -54,37 +65,94 @@ describe('motion hooks', () => {
     });
     expect(result.current.isPressed).toBe(true);
     const pressed = fields(result.current.style);
-    expect(pressed.transform).toEqual([{ translateY: 0 }, { scale: 0.96 }]);
+    expect(pressed.transform).toEqual([{ scale: 0.96 }]);
     expect(pressed.transitionDuration).toBe(180);
+    expect(pressed.transitionDuration).toBe(motion.duration.press);
     expect(pressed.transitionProperty).toBe('transform');
+    // On the entrance curve, in and out.
+    expect(String(pressed.transitionTimingFunction)).toBe('cubicBezier(0.2, 0.8, 0.2, 1)');
     expect(result.current.swapsFill).toBe(false);
     act(() => {
       result.current.handlers.onPressOut();
     });
     expect(result.current.isPressed).toBe(false);
-    expect(fields(result.current.style).transform).toEqual([{ translateY: 0 }, { scale: 1 }]);
+    const released = fields(result.current.style);
+    expect(released.transform).toEqual([{ scale: 1 }]);
+    expect(String(released.transitionTimingFunction)).toBe('cubicBezier(0.2, 0.8, 0.2, 1)');
+    expect(released.transitionDuration).toBe(180);
   });
 
-  it('press motion under reduced motion swaps instead of moving', () => {
+  it('an icon button scales further than a control', () => {
+    const control = renderHook(() => usePressMotion('control', true), { wrapper: under(false) });
+    expect(fields(control.result.current.style).transform).toEqual([{ scale: 0.96 }]);
+    expect(fields(control.result.current.style).transform).toEqual([{ scale: motion.scale.press }]);
+    const icon = renderHook(() => usePressMotion('icon', true), { wrapper: under(false) });
+    expect(fields(icon.result.current.style).transform).toEqual([{ scale: 0.9 }]);
+    expect(fields(icon.result.current.style).transform).toEqual([
+      { scale: motion.scale.pressIcon },
+    ]);
+    // Pressed by hand it is the same scale, and it comes back.
+    const pressed = renderHook(() => usePressMotion('icon'), { wrapper: under(false) });
+    expect(fields(pressed.result.current.style).transform).toEqual([{ scale: 1 }]);
+    act(() => {
+      pressed.result.current.handlers.onPressIn();
+    });
+    expect(fields(pressed.result.current.style).transform).toEqual([{ scale: 0.9 }]);
+  });
+
+  it('the press never translates', () => {
+    for (const reduced of [false, true]) {
+      for (const kind of ['control', 'icon'] as const) {
+        for (const forced of [false, true]) {
+          const { result } = renderHook(() => usePressMotion(kind, forced), {
+            wrapper: under(reduced),
+          });
+          const drawn = [fields(result.current.style)];
+          act(() => {
+            result.current.handlers.onPressIn();
+          });
+          drawn.push(fields(result.current.style));
+          act(() => {
+            result.current.handlers.onPressOut();
+          });
+          drawn.push(fields(result.current.style));
+          for (const style of drawn) {
+            // One entry, a scale: no translate, no rotation.
+            const transform = style.transform as Record<string, number>[]; // the hook's own shape
+            expect(transform).toHaveLength(1);
+            expect(transform.flatMap((entry) => Object.keys(entry))).toEqual(['scale']);
+            expect(style.transitionProperty).toBe('transform');
+          }
+        }
+      }
+    }
+    // The retired tokens are gone with the move.
+    expect('press' in motion.distance).toBe(false);
+    expect('rotate' in motion).toBe(false);
+  });
+
+  it('press motion under reduced motion swaps instead of scaling', () => {
     const { result } = renderHook(() => usePressMotion(), { wrapper: under(true) });
     act(() => {
       result.current.handlers.onPressIn();
     });
     expect(result.current.isPressed).toBe(true);
-    expect(fields(result.current.style).transform).toEqual([{ translateY: 0 }, { scale: 1 }]);
+    expect(fields(result.current.style).transform).toEqual([{ scale: 1 }]);
     expect(result.current.swapsFill).toBe(true);
 
-    const forced = renderHook(() => usePressMotion(true), { wrapper: under(true) });
+    const forced = renderHook(() => usePressMotion('control', true), { wrapper: under(true) });
     expect(forced.result.current.isPressed).toBe(true);
     expect(forced.result.current.swapsFill).toBe(true);
+    const forcedIcon = renderHook(() => usePressMotion('icon', true), { wrapper: under(true) });
+    expect(fields(forcedIcon.result.current.style).transform).toEqual([{ scale: 1 }]);
+    expect(forcedIcon.result.current.swapsFill).toBe(true);
 
-    const forcedMoving = renderHook(() => usePressMotion(true), { wrapper: under(false) });
+    const forcedMoving = renderHook(() => usePressMotion('control', true), {
+      wrapper: under(false),
+    });
     expect(forcedMoving.result.current.isPressed).toBe(true);
     expect(forcedMoving.result.current.swapsFill).toBe(false);
-    expect(fields(forcedMoving.result.current.style).transform).toEqual([
-      { translateY: 0 },
-      { scale: 0.96 },
-    ]);
+    expect(fields(forcedMoving.result.current.style).transform).toEqual([{ scale: 0.96 }]);
   });
 
   it('rise and fade use only transform and opacity', () => {
@@ -170,13 +238,10 @@ describe('motion hooks', () => {
   it('worklet hooks mount', () => {
     const notPlayed: { k: number | null } = { k: null };
     for (const reduced of [false, true]) {
-      const stamp = renderHook(
-        ({ k }: { k: number | null }) => useStamp(k, { scale: 1.08, rotateDeg: 2 }),
-        {
-          wrapper: under(reduced),
-          initialProps: notPlayed,
-        },
-      );
+      const stamp = renderHook(({ k }: { k: number | null }) => useStamp(k, { scale: 1.08 }), {
+        wrapper: under(reduced),
+        initialProps: notPlayed,
+      });
       stamp.rerender({ k: 1 });
       const spring = renderHook(({ k }: { k: number | null }) => useSpringScale(k, 1.15), {
         wrapper: under(reduced),
@@ -358,5 +423,708 @@ describe('the system setting', () => {
     expect(hook.result.current).toBe(false);
     hook.unmount();
     system.restore();
+  });
+});
+
+/** A frame and a little more: what it takes for a block drawn at its start to be told to enter. */
+const ONE_FRAME_MS = 20;
+const ENTRANCE_CURVE = 'cubicBezier(0.2, 0.8, 0.2, 1)';
+
+/** The visit a block is drawn in; a test changes `key` and draws again. */
+type Visit = { key: string | null };
+
+function inVisit(visit: Visit, reduced = false) {
+  return function Wrapper({ children }: { children: ReactNode }) {
+    return (
+      <ReducedMotionOverride value={reduced}>
+        <EntranceScope visitKey={visit.key}>{children}</EntranceScope>
+      </ReducedMotionOverride>
+    );
+  };
+}
+
+/** A block the entrance leaves alone. */
+const RESTING = { opacity: 1, transform: [{ translateY: 0 }] };
+
+function nextFrame(): void {
+  act(() => {
+    vi.advanceTimersByTime(ONE_FRAME_MS);
+  });
+}
+
+describe('the entrance', () => {
+  beforeEach(() => {
+    clearOncePerItem();
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('a block fades in and rises when its visit opens', () => {
+    const { result } = renderHook(() => useEntrance(0), { wrapper: inVisit({ key: 'visit-a' }) });
+    const before = fields(result.current);
+    expect(before.opacity).toBe(0);
+    expect(before.transform).toEqual([{ translateY: 16 }]);
+    expect(before.transform).toEqual([{ translateY: motion.distance.entrance }]);
+    expect(before.transitionProperty).toEqual(['opacity', 'transform']);
+    expect(before.transitionDuration).toBe(600);
+    expect(before.transitionDuration).toBe(motion.duration.entrance);
+    expect(before.transitionDelay).toBe(80);
+    expect(String(before.transitionTimingFunction)).toBe(ENTRANCE_CURVE);
+
+    nextFrame();
+    const entered = fields(result.current);
+    expect(entered.opacity).toBe(1);
+    expect(entered.transform).toEqual([{ translateY: 0 }]);
+    // The same transition carries it there.
+    expect(entered.transitionProperty).toEqual(['opacity', 'transform']);
+    expect(entered.transitionDuration).toBe(600);
+    expect(entered.transitionDelay).toBe(80);
+  });
+
+  it('each block waits one step more, and the sixth and every later one enter together', () => {
+    expect(motion.count.entranceSteps).toBe(6);
+    const delays = [0, 1, 2, 3, 4, 5, 6, 7, 20].map((index) => {
+      const { result } = renderHook(() => useEntrance(index), {
+        wrapper: inVisit({ key: `visit-${String(index)}` }),
+      });
+      return fields(result.current).transitionDelay;
+    });
+    expect(delays).toEqual([80, 140, 200, 260, 320, 380, 380, 380, 380]);
+    // Six steps and no more, whatever the number of blocks.
+    expect(new Set(delays).size).toBe(6);
+    expect(Math.max(...(delays as number[]))).toBe(
+      motion.duration.entranceDelay +
+        (motion.count.entranceSteps - 1) * motion.duration.entranceStagger,
+    );
+  });
+
+  it('plays once per visit', () => {
+    const visit: Visit = { key: 'visit-a' };
+    const first = renderHook(() => useEntrance(0), { wrapper: inVisit(visit) });
+    expect(fields(first.result.current).opacity).toBe(0);
+    nextFrame();
+    expect(fields(first.result.current).opacity).toBe(1);
+
+    // Drawn again in the same visit (a scroll, a refresh): it stays where it arrived.
+    first.rerender();
+    nextFrame();
+    expect(fields(first.result.current).opacity).toBe(1);
+    expect(fields(first.result.current).transform).toEqual([{ translateY: 0 }]);
+
+    // A block mounted later in the same visit is drawn at rest, with nothing to play.
+    const later = renderHook(() => useEntrance(1), { wrapper: inVisit(visit) });
+    expect(later.result.current).toEqual(RESTING);
+    nextFrame();
+    expect(later.result.current).toEqual(RESTING);
+
+    // The screen is left and returned to: the same visit, and nothing enters again.
+    first.unmount();
+    later.unmount();
+    const returned = renderHook(() => useEntrance(0), { wrapper: inVisit(visit) });
+    expect(returned.result.current).toEqual(RESTING);
+    expect(fields(returned.result.current).transitionProperty).toBeUndefined();
+
+    // Opened again, it is a new visit: a block that stayed mounted starts from before its entrance.
+    visit.key = 'visit-b';
+    returned.rerender();
+    expect(fields(returned.result.current).opacity).toBe(0);
+    expect(fields(returned.result.current).transform).toEqual([{ translateY: 16 }]);
+    nextFrame();
+    expect(fields(returned.result.current).opacity).toBe(1);
+    // And only once in that visit too.
+    returned.rerender();
+    nextFrame();
+    expect(fields(returned.result.current).opacity).toBe(1);
+    const again = renderHook(() => useEntrance(0), { wrapper: inVisit(visit) });
+    expect(again.result.current).toEqual(RESTING);
+  });
+
+  it('the end of the session forgets the visits', () => {
+    const visit: Visit = { key: 'visit-a' };
+    renderHook(() => useEntrance(0), { wrapper: inVisit(visit) }).unmount();
+    expect(renderHook(() => useEntrance(0), { wrapper: inVisit(visit) }).result.current).toEqual(
+      RESTING,
+    );
+    clearOncePerItem();
+    const fresh = renderHook(() => useEntrance(0), { wrapper: inVisit(visit) });
+    expect(fields(fresh.result.current).opacity).toBe(0);
+  });
+
+  it('nothing enters with no visit key or outside a scope', () => {
+    const noKey = renderHook(() => useEntrance(0), { wrapper: inVisit({ key: null }) });
+    expect(noKey.result.current).toEqual(RESTING);
+    nextFrame();
+    expect(noKey.result.current).toEqual(RESTING);
+    const outside = renderHook(() => useEntrance(2), { wrapper: under(false) });
+    expect(outside.result.current).toEqual(RESTING);
+    nextFrame();
+    expect(outside.result.current).toEqual(RESTING);
+  });
+
+  it('under reduced motion it is the one short fade: no rise and no stagger', () => {
+    for (const index of [0, 3, 9]) {
+      const { result } = renderHook(() => useEntrance(index), {
+        wrapper: inVisit({ key: `visit-${String(index)}` }, true),
+      });
+      const before = fields(result.current);
+      expect(before.opacity).toBe(0);
+      expect(before.transitionProperty).toBe('opacity');
+      expect(before.transitionDuration).toBe(120);
+      expect(before.transitionDelay).toBeUndefined();
+      expect(before.transform).toBeUndefined();
+      nextFrame();
+      const entered = fields(result.current);
+      expect(entered.opacity).toBe(1);
+      expect(entered.transform).toBeUndefined();
+      expect(entered.transitionDelay).toBeUndefined();
+    }
+  });
+});
+
+/** One number of a view's transform, as the page writes it. */
+function drawn(testID: string, part: 'translateX' | 'translateY' | 'scale' | 'scaleX'): number {
+  const { transform } = screen.getByTestId(testID).style;
+  const found = new RegExp(`${part}\\(([-0-9.e]+)(?:px)?\\)`).exec(transform);
+  if (found?.[1] === undefined) {
+    throw new Error(`no ${part} in "${transform}"`);
+  }
+  return Number(found[1]);
+}
+
+function run(ms: number): void {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+}
+
+/** How far the test gradients travel. */
+const TRAVEL = { x: -120, y: 30 };
+/** What a frame may leave a timed value short of its mark. */
+const NEAR = 0.6;
+
+function Drifter(props: { id: string; active?: boolean; surface?: object }): ReactElement {
+  return (
+    <Animated.View
+      testID={props.id}
+      style={useDrift(props.active ?? true, TRAVEL, props.surface)}
+    />
+  );
+}
+
+function Floater(props: {
+  id: string;
+  slow?: boolean;
+  active?: boolean;
+  surface?: object;
+}): ReactElement {
+  return (
+    <Animated.View
+      testID={props.id}
+      style={useGlowFloat(props.active ?? true, props.slow ?? false, props.surface)}
+    />
+  );
+}
+
+// The events a root view hears, as far as the touch hold reads them.
+function touchEvent(fingersDown: number): GestureResponderEvent {
+  return {
+    nativeEvent: { touches: Array.from({ length: fingersDown }, () => ({})) },
+  } as unknown as GestureResponderEvent; // the handlers read the count of touches and nothing else
+}
+
+function pointerEvent(pointerType: 'mouse' | 'pen' | 'touch'): PointerEvent {
+  return { nativeEvent: { pointerType } } as unknown as PointerEvent; // the handlers read the kind alone
+}
+
+/** Sends the page to the background or brings it back, as a browser does. */
+function setPageHidden(hidden: boolean): void {
+  Object.defineProperty(document, 'visibilityState', {
+    configurable: true,
+    get: () => (hidden ? 'hidden' : 'visible'),
+  });
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+}
+
+describe('the drift and the glow float', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    act(() => {
+      ambientTouch.onTouchCancel?.(touchEvent(0));
+    });
+    setPageHidden(false);
+    vi.useRealTimers();
+  });
+
+  it('the gradient moves to its far end and back, without end', () => {
+    render(<Drifter id="fixture.drift" />, { wrapper: under(false) });
+    expect(drawn('fixture.drift', 'translateX')).toBe(0);
+    expect(drawn('fixture.drift', 'translateY')).toBe(0);
+
+    // A quarter of the way in time is less than a quarter of the way there: it eases out of its end.
+    run(motion.duration.drift / 4);
+    expect(drawn('fixture.drift', 'translateX')).toBeLessThan(0);
+    expect(drawn('fixture.drift', 'translateX')).toBeGreaterThan(TRAVEL.x / 4);
+    run(motion.duration.drift / 4);
+    expect(drawn('fixture.drift', 'translateX')).toBeCloseTo(TRAVEL.x / 2, 0);
+    expect(drawn('fixture.drift', 'translateY')).toBeCloseTo(TRAVEL.y / 2, 0);
+
+    run(motion.duration.drift / 2);
+    expect(Math.abs(drawn('fixture.drift', 'translateX') - TRAVEL.x)).toBeLessThan(NEAR);
+    expect(Math.abs(drawn('fixture.drift', 'translateY') - TRAVEL.y)).toBeLessThan(NEAR);
+    // Back the way it came, in the same time, and out again.
+    run(motion.duration.drift);
+    expect(Math.abs(drawn('fixture.drift', 'translateX'))).toBeLessThan(NEAR);
+    expect(Math.abs(drawn('fixture.drift', 'translateY'))).toBeLessThan(NEAR);
+    run(motion.duration.drift);
+    expect(Math.abs(drawn('fixture.drift', 'translateX') - TRAVEL.x)).toBeLessThan(NEAR);
+    expect(motion.duration.drift).toBe(9000);
+  });
+
+  it('the loop stops when the surface is not active, and goes on from the frame it held', () => {
+    const { rerender } = render(<Drifter id="fixture.drift" />, { wrapper: under(false) });
+    run(3000);
+    const held = drawn('fixture.drift', 'translateX');
+    expect(held).toBeLessThan(0);
+
+    rerender(<Drifter id="fixture.drift" active={false} />);
+    run(5000);
+    expect(drawn('fixture.drift', 'translateX')).toBe(held);
+    run(motion.duration.drift * 2);
+    expect(drawn('fixture.drift', 'translateX')).toBe(held);
+
+    rerender(<Drifter id="fixture.drift" />);
+    run(ONE_FRAME_MS);
+    // No jump back to the start: it goes on from where it stood.
+    expect(Math.abs(drawn('fixture.drift', 'translateX') - held)).toBeLessThan(1);
+    run(2000);
+    expect(drawn('fixture.drift', 'translateX')).toBeLessThan(held - 1);
+  });
+
+  it('a surface that was never active stays at its first frame', () => {
+    render(<Drifter id="fixture.drift" active={false} />, { wrapper: under(false) });
+    run(motion.duration.drift);
+    expect(drawn('fixture.drift', 'translateX')).toBe(0);
+    expect(drawn('fixture.drift', 'translateY')).toBe(0);
+  });
+
+  it('at most two surfaces move at once, and a third starts when one stops', () => {
+    const three = (firstActive: boolean, second: boolean): ReactElement => (
+      <>
+        <Drifter id="fixture.drift-a" active={firstActive} />
+        {second ? <Drifter id="fixture.drift-b" /> : null}
+        <Drifter id="fixture.drift-c" />
+      </>
+    );
+    const { rerender } = render(three(true, true), { wrapper: under(false) });
+    run(3000);
+    expect(drawn('fixture.drift-a', 'translateX')).toBeLessThan(0);
+    expect(drawn('fixture.drift-b', 'translateX')).toBe(drawn('fixture.drift-a', 'translateX'));
+    // The third waits at its first frame.
+    expect(drawn('fixture.drift-c', 'translateX')).toBe(0);
+
+    // The first stops: it holds its frame, and the third takes its place.
+    rerender(three(false, true));
+    const heldA = drawn('fixture.drift-a', 'translateX');
+    const atB = drawn('fixture.drift-b', 'translateX');
+    run(3000);
+    expect(drawn('fixture.drift-a', 'translateX')).toBe(heldA);
+    expect(drawn('fixture.drift-b', 'translateX')).toBeLessThan(atB);
+    expect(drawn('fixture.drift-c', 'translateX')).toBeLessThan(0);
+
+    // Active again, the first waits its turn behind the two that move.
+    rerender(three(true, true));
+    run(3000);
+    expect(drawn('fixture.drift-a', 'translateX')).toBe(heldA);
+    // One of them leaves the screen for good, and the first goes on.
+    rerender(three(true, false));
+    run(2000);
+    expect(drawn('fixture.drift-a', 'translateX')).not.toBe(heldA);
+  });
+
+  it('the layers of one surface count as one of the two', () => {
+    const first = {};
+    const second = {};
+    const third = {};
+    render(
+      <>
+        <Drifter id="fixture.drift-a" surface={first} />
+        <Floater id="fixture.coral-a" surface={first} />
+        <Floater id="fixture.sky-a" surface={first} slow />
+        <Drifter id="fixture.drift-b" surface={second} />
+        <Floater id="fixture.coral-b" surface={second} />
+        <Drifter id="fixture.drift-c" surface={third} />
+        <Floater id="fixture.coral-c" surface={third} />
+      </>,
+      { wrapper: under(false) },
+    );
+    run(3000);
+    for (const moving of [
+      'fixture.drift-a',
+      'fixture.coral-a',
+      'fixture.drift-b',
+      'fixture.coral-b',
+    ]) {
+      expect(drawn(moving, 'translateX'), moving).toBeLessThan(0);
+    }
+    // The sky glow of the first surface moves too, from its far end.
+    expect(drawn('fixture.sky-a', 'scale')).toBeLessThan(motion.scale.glowFloat);
+    expect(drawn('fixture.drift-c', 'translateX')).toBe(0);
+    expect(drawn('fixture.coral-c', 'translateX')).toBe(0);
+    expect(drawn('fixture.coral-c', 'scale')).toBe(1);
+  });
+
+  it('the glows float out and back, the sky glow slower and in the other direction', () => {
+    const [x, y] = motion.distance.glowFloat;
+    render(
+      <>
+        <Floater id="fixture.coral" />
+        <Floater id="fixture.sky" slow />
+      </>,
+      { wrapper: under(false) },
+    );
+    // The coral glow starts at rest, the sky glow at the far end.
+    expect(drawn('fixture.coral', 'translateX')).toBe(0);
+    expect(drawn('fixture.coral', 'translateY')).toBe(0);
+    expect(drawn('fixture.coral', 'scale')).toBe(1);
+    expect(drawn('fixture.sky', 'translateX')).toBe(x);
+    expect(drawn('fixture.sky', 'translateY')).toBe(y);
+    expect(drawn('fixture.sky', 'scale')).toBe(motion.scale.glowFloat);
+
+    run(motion.duration.glowFloat);
+    expect(Math.abs(drawn('fixture.coral', 'translateX') - x)).toBeLessThan(NEAR);
+    expect(Math.abs(drawn('fixture.coral', 'translateY') - y)).toBeLessThan(NEAR);
+    expect(drawn('fixture.coral', 'scale')).toBeCloseTo(motion.scale.glowFloat, 2);
+    // The sky glow is not there yet: its cycle is the slow one.
+    expect(drawn('fixture.sky', 'scale')).toBeGreaterThan(1.001);
+
+    run(motion.duration.glowFloatSlow - motion.duration.glowFloat);
+    expect(Math.abs(drawn('fixture.sky', 'translateX'))).toBeLessThan(NEAR);
+    expect(Math.abs(drawn('fixture.sky', 'translateY'))).toBeLessThan(NEAR);
+    expect(drawn('fixture.sky', 'scale')).toBeCloseTo(1, 2);
+
+    run(motion.duration.glowFloat * 2 - motion.duration.glowFloatSlow);
+    expect(Math.abs(drawn('fixture.coral', 'translateX'))).toBeLessThan(NEAR);
+    expect(drawn('fixture.coral', 'scale')).toBeCloseTo(1, 2);
+    expect([x, y]).toEqual([-16, 14]);
+    expect(motion.duration.glowFloat).toBe(7000);
+    expect(motion.duration.glowFloatSlow).toBe(9000);
+  });
+
+  it('nothing drifts or floats under reduced motion', () => {
+    const [x, y] = motion.distance.glowFloat;
+    render(
+      <>
+        <Drifter id="fixture.drift" />
+        <Floater id="fixture.coral" />
+        <Floater id="fixture.sky" slow />
+      </>,
+      { wrapper: under(true) },
+    );
+    for (const elapsed of [0, 1000, motion.duration.drift, motion.duration.drift * 3]) {
+      run(elapsed);
+      // Each stands at its first frame.
+      expect(drawn('fixture.drift', 'translateX'), String(elapsed)).toBe(0);
+      expect(drawn('fixture.drift', 'translateY'), String(elapsed)).toBe(0);
+      expect(drawn('fixture.coral', 'translateX'), String(elapsed)).toBe(0);
+      expect(drawn('fixture.coral', 'scale'), String(elapsed)).toBe(1);
+      expect(drawn('fixture.sky', 'translateX'), String(elapsed)).toBe(x);
+      expect(drawn('fixture.sky', 'translateY'), String(elapsed)).toBe(y);
+      expect(drawn('fixture.sky', 'scale'), String(elapsed)).toBe(motion.scale.glowFloat);
+    }
+  });
+
+  it('a surface under reduced motion takes no place from one that moves', () => {
+    render(
+      <>
+        <ReducedMotionOverride value>
+          <Drifter id="fixture.still-a" />
+          <Drifter id="fixture.still-b" />
+        </ReducedMotionOverride>
+        <Drifter id="fixture.drift" />
+      </>,
+      { wrapper: under(false) },
+    );
+    run(3000);
+    expect(drawn('fixture.still-a', 'translateX')).toBe(0);
+    expect(drawn('fixture.still-b', 'translateX')).toBe(0);
+    expect(drawn('fixture.drift', 'translateX')).toBeLessThan(0);
+  });
+
+  it('a held touch holds the frame until it is let go', () => {
+    render(<Drifter id="fixture.drift" />, { wrapper: under(false) });
+    run(2000);
+    act(() => {
+      ambientTouch.onTouchStart?.(touchEvent(1));
+    });
+    const held = drawn('fixture.drift', 'translateX');
+    expect(held).toBeLessThan(0);
+    run(4000);
+    expect(drawn('fixture.drift', 'translateX')).toBe(held);
+
+    // A second finger down and up again: one is still held.
+    act(() => {
+      ambientTouch.onTouchStart?.(touchEvent(2));
+      ambientTouch.onTouchEnd?.(touchEvent(1));
+    });
+    run(2000);
+    expect(drawn('fixture.drift', 'translateX')).toBe(held);
+
+    act(() => {
+      ambientTouch.onTouchEnd?.(touchEvent(0));
+    });
+    run(2000);
+    expect(drawn('fixture.drift', 'translateX')).toBeLessThan(held);
+  });
+
+  it('a mouse press holds it too, and a cancelled touch lets it go', () => {
+    render(<Drifter id="fixture.drift" />, { wrapper: under(false) });
+    run(2000);
+    act(() => {
+      ambientTouch.onPointerDown?.(pointerEvent('mouse'));
+    });
+    const held = drawn('fixture.drift', 'translateX');
+    run(3000);
+    expect(drawn('fixture.drift', 'translateX')).toBe(held);
+    // A finger's pointer events say nothing: its touch events have the word.
+    act(() => {
+      ambientTouch.onPointerUp?.(pointerEvent('touch'));
+    });
+    run(1000);
+    expect(drawn('fixture.drift', 'translateX')).toBe(held);
+    act(() => {
+      ambientTouch.onPointerUp?.(pointerEvent('mouse'));
+    });
+    run(2000);
+    const released = drawn('fixture.drift', 'translateX');
+    expect(released).toBeLessThan(held);
+
+    // A pressed pointer that leaves the view is let go: its release would not be heard there.
+    act(() => {
+      ambientTouch.onPointerDown?.(pointerEvent('pen'));
+    });
+    const heldByPen = drawn('fixture.drift', 'translateX');
+    run(1000);
+    expect(drawn('fixture.drift', 'translateX')).toBe(heldByPen);
+    act(() => {
+      ambientTouch.onPointerLeave?.(pointerEvent('pen'));
+    });
+    run(1000);
+    const moved = drawn('fixture.drift', 'translateX');
+    expect(moved).toBeLessThan(heldByPen);
+
+    act(() => {
+      ambientTouch.onPointerDown?.(pointerEvent('touch'));
+    });
+    run(1000);
+    expect(drawn('fixture.drift', 'translateX')).toBeLessThan(moved);
+    act(() => {
+      ambientTouch.onTouchStart?.(touchEvent(1));
+    });
+    const heldAgain = drawn('fixture.drift', 'translateX');
+    run(1000);
+    expect(drawn('fixture.drift', 'translateX')).toBe(heldAgain);
+    act(() => {
+      ambientTouch.onTouchCancel?.(touchEvent(0));
+    });
+    run(1000);
+    expect(drawn('fixture.drift', 'translateX')).not.toBe(heldAgain);
+  });
+
+  it('the loop stops while the app is in the background', () => {
+    render(
+      <>
+        <Drifter id="fixture.drift" />
+        <Floater id="fixture.coral" />
+      </>,
+      { wrapper: under(false) },
+    );
+    run(2000);
+    setPageHidden(true);
+    const held = drawn('fixture.drift', 'translateX');
+    const heldGlow = drawn('fixture.coral', 'scale');
+    expect(held).toBeLessThan(0);
+    run(6000);
+    expect(drawn('fixture.drift', 'translateX')).toBe(held);
+    expect(drawn('fixture.coral', 'scale')).toBe(heldGlow);
+
+    setPageHidden(false);
+    run(2000);
+    expect(drawn('fixture.drift', 'translateX')).toBeLessThan(held);
+    expect(drawn('fixture.coral', 'scale')).toBeGreaterThan(heldGlow);
+  });
+});
+
+function Bar(props: { play: boolean; to: number; kind: 'ring' | 'meter' }): ReactElement {
+  return (
+    <Animated.View
+      testID="fixture.bar"
+      style={useBarStyle(useFill(props.play, props.to, props.kind))}
+    />
+  );
+}
+
+describe('the fills', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('a ring fills from nothing to its value after its delay, fast at first', () => {
+    render(<Bar play to={0.4} kind="ring" />, { wrapper: under(false) });
+    expect(drawn('fixture.bar', 'scaleX')).toBe(0);
+    expect(screen.getByTestId('fixture.bar').style.transformOrigin).toBe('left center');
+    // Nothing until the delay is over.
+    run(motion.duration.ringFillDelay - ONE_FRAME_MS);
+    expect(drawn('fixture.bar', 'scaleX')).toBe(0);
+    // Half the time in, it is most of the way: the entrance curve.
+    run(ONE_FRAME_MS + motion.duration.ringFill / 2);
+    expect(drawn('fixture.bar', 'scaleX')).toBeGreaterThan(0.4 * 0.8);
+    expect(drawn('fixture.bar', 'scaleX')).toBeLessThan(0.4);
+    run(motion.duration.ringFill / 2 + FRAME_SLACK_MS);
+    expect(drawn('fixture.bar', 'scaleX')).toBe(0.4);
+    run(motion.duration.ringFill);
+    expect(drawn('fixture.bar', 'scaleX')).toBe(0.4);
+    expect([motion.duration.ringFill, motion.duration.ringFillDelay]).toEqual([1200, 400]);
+  });
+
+  it('a meter fills over its own time after its own delay', () => {
+    render(<Bar play to={0.75} kind="meter" />, { wrapper: under(false) });
+    expect(drawn('fixture.bar', 'scaleX')).toBe(0);
+    run(motion.duration.meterFillDelay - ONE_FRAME_MS);
+    expect(drawn('fixture.bar', 'scaleX')).toBe(0);
+    run(ONE_FRAME_MS + motion.duration.meterFill - 3 * ONE_FRAME_MS);
+    expect(drawn('fixture.bar', 'scaleX')).toBeLessThan(0.75);
+    expect(drawn('fixture.bar', 'scaleX')).toBeGreaterThan(0.7);
+    run(3 * ONE_FRAME_MS + FRAME_SLACK_MS);
+    expect(drawn('fixture.bar', 'scaleX')).toBe(0.75);
+    expect([motion.duration.meterFill, motion.duration.meterFillDelay]).toEqual([900, 500]);
+  });
+
+  it('under reduced motion the fill draws its value at once', () => {
+    for (const kind of ['ring', 'meter'] as const) {
+      const view = render(<Bar play to={0.4} kind={kind} />, { wrapper: under(true) });
+      expect(drawn('fixture.bar', 'scaleX'), kind).toBe(0.4);
+      for (const elapsed of [ONE_FRAME_MS, 400, 2000]) {
+        run(elapsed);
+        expect(drawn('fixture.bar', 'scaleX'), kind).toBe(0.4);
+      }
+      const { result } = renderHook(() => useFill(true, 0.4, kind), { wrapper: under(true) });
+      expect(result.current.get()).toBe(0.4);
+      view.unmount();
+    }
+  });
+
+  it('a fill that does not play is at its value', () => {
+    render(<Bar play={false} to={0.4} kind="ring" />, { wrapper: under(false) });
+    expect(drawn('fixture.bar', 'scaleX')).toBe(0.4);
+    run(motion.duration.ringFillDelay + motion.duration.ringFill);
+    expect(drawn('fixture.bar', 'scaleX')).toBe(0.4);
+  });
+
+  it('a value that changes after the fill began is set, with no second fill', () => {
+    const { rerender } = render(<Bar play to={0.4} kind="ring" />, { wrapper: under(false) });
+    run(motion.duration.ringFillDelay + motion.duration.ringFill + FRAME_SLACK_MS);
+    expect(drawn('fixture.bar', 'scaleX')).toBe(0.4);
+    rerender(<Bar play to={0.7} kind="ring" />);
+    run(ONE_FRAME_MS);
+    expect(drawn('fixture.bar', 'scaleX')).toBe(0.7);
+    run(motion.duration.ringFill);
+    expect(drawn('fixture.bar', 'scaleX')).toBe(0.7);
+  });
+
+  it('the arc props mount for a ring, moving or still', () => {
+    for (const reduced of [false, true]) {
+      const arc = renderHook(() => useArcProps(useFill(true, 0.4, 'ring'), 100), {
+        wrapper: under(reduced),
+      });
+      expect(arc.result.current).toBeDefined();
+      arc.unmount();
+    }
+  });
+});
+
+function Slid(props: { offset: number; how: 'press' | 'snap' }): ReactElement {
+  return <Animated.View testID="fixture.slide" style={useSlide(props.offset, props.how)} />;
+}
+
+describe('the slides and the dialog', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('a thumb slides to its offset as a timed change', () => {
+    const slid = fields(
+      renderHook(() => useSlide(22, 'press'), { wrapper: under(false) }).result.current,
+    );
+    expect(slid.transform).toEqual([{ translateX: 22 }]);
+    expect(slid.transitionProperty).toBe('transform');
+    expect(slid.transitionDuration).toBe(motion.duration.press);
+    expect(String(slid.transitionTimingFunction)).toBe(ENTRANCE_CURVE);
+    // Under reduced motion it jumps: the offset, and nothing that takes time.
+    const jumped = fields(
+      renderHook(() => useSlide(22, 'press'), { wrapper: under(true) }).result.current,
+    );
+    expect(jumped).toEqual({ transform: [{ translateX: 22 }] });
+  });
+
+  it('a chosen cell springs to its offset, and jumps under reduced motion', () => {
+    vi.useFakeTimers();
+    const moving = render(<Slid offset={0} how="snap" />, { wrapper: under(false) });
+    expect(drawn('fixture.slide', 'translateX')).toBe(0);
+    // Nothing plays on mount.
+    run(200);
+    expect(drawn('fixture.slide', 'translateX')).toBe(0);
+    moving.rerender(<Slid offset={80} how="snap" />);
+    run(2 * ONE_FRAME_MS);
+    expect(drawn('fixture.slide', 'translateX')).toBeGreaterThan(0);
+    expect(drawn('fixture.slide', 'translateX')).toBeLessThan(80);
+    run(1000);
+    expect(drawn('fixture.slide', 'translateX')).toBe(80);
+    moving.unmount();
+
+    const still = render(<Slid offset={0} how="snap" />, { wrapper: under(true) });
+    still.rerender(<Slid offset={80} how="snap" />);
+    run(ONE_FRAME_MS);
+    expect(drawn('fixture.slide', 'translateX')).toBe(80);
+  });
+
+  it('a dialog fades and grows from the press scale, and only fades under reduced motion', () => {
+    const waiting = fields(
+      renderHook(() => useDialogEnter(false), { wrapper: under(false) }).result.current,
+    );
+    expect(waiting.opacity).toBe(0);
+    expect(waiting.transform).toEqual([{ scale: motion.scale.press }]);
+    expect(waiting.transitionProperty).toEqual(['opacity', 'transform']);
+    expect(waiting.transitionDuration).toBe(motion.duration.fade);
+    expect((waiting.transitionTimingFunction as unknown[]).map(String)).toEqual([
+      'cubicBezier(0.2, 0, 0, 1)',
+      ENTRANCE_CURVE,
+    ]);
+    const shown = fields(
+      renderHook(() => useDialogEnter(true), { wrapper: under(false) }).result.current,
+    );
+    expect(shown.opacity).toBe(1);
+    expect(shown.transform).toEqual([{ scale: 1 }]);
+
+    for (const open of [false, true]) {
+      const reduced = fields(
+        renderHook(() => useDialogEnter(open), { wrapper: under(true) }).result.current,
+      );
+      expect(reduced.transitionProperty).toBe('opacity');
+      expect(reduced.transitionDuration).toBe(120);
+      expect(reduced.opacity).toBe(open ? 1 : 0);
+      expect(reduced.transform).toBeUndefined();
+    }
   });
 });

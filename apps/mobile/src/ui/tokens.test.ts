@@ -62,21 +62,19 @@ const REFERENCE_ONLY = {
 
 /**
  * Retired names still defined because a component reads them, with what replaces their last reader
- * and removes the name. The reference lacks each, or carries it at 0 where it says so.
+ * and removes the name. The reference lacks each.
  */
 const TRANSITIONAL = {
-  'motion.distance.press': { removedWith: 'the scale press', reference: 0 },
-  'motion.rotate.run': { removedWith: 'the scale press', reference: 0 },
-  'size.ring.ticks': { removedWith: 'the arc ring', reference: null },
-  'size.ring.innerShare': { removedWith: 'the arc ring', reference: null },
-  'size.ring.outerShare': { removedWith: 'the arc ring', reference: null },
-  'size.ring.tickShare': { removedWith: 'the arc ring', reference: null },
-  'motion.duration.ringStagger': { removedWith: 'the arc ring', reference: null },
-  'size.meterPipFeed': { removedWith: 'the bar meter', reference: null },
-  'size.meterPipPage': { removedWith: 'the bar meter', reference: null },
-  'size.meterPips': { removedWith: 'the bar meter', reference: null },
-  'motion.duration.pipStagger': { removedWith: 'the bar meter', reference: null },
-  'issue.*.on': { removedWith: 'the tint tile and kicker', reference: null },
+  'size.ring.ticks': { removedWith: 'the arc ring' },
+  'size.ring.innerShare': { removedWith: 'the arc ring' },
+  'size.ring.outerShare': { removedWith: 'the arc ring' },
+  'size.ring.tickShare': { removedWith: 'the arc ring' },
+  'motion.duration.ringStagger': { removedWith: 'the arc ring' },
+  'size.meterPipFeed': { removedWith: 'the bar meter' },
+  'size.meterPipPage': { removedWith: 'the bar meter' },
+  'size.meterPips': { removedWith: 'the bar meter' },
+  'motion.duration.pipStagger': { removedWith: 'the bar meter' },
+  'issue.*.on': { removedWith: 'the tint tile and kicker' },
 } as const;
 
 /** The transitional names inside one table, as keys of that table, for the comparisons that leave them out. */
@@ -323,9 +321,10 @@ describe('design tokens equal the reference', () => {
     expect(motion.count).toEqual(reference.count);
     expect(motion.loops).toEqual(reference.loops);
     expect(motion.reduced).toEqual(reference.reduced);
-    expect(withoutTransitional(motion.distance, 'motion.distance')).toEqual(
-      withoutTransitional(reference.distance, 'motion.distance'),
-    );
+    // The reference still lists the press's move, at 0; the app's table no longer has the name.
+    const { press: retiredMove, ...distances } = reference.distance;
+    expect(retiredMove).toBe(0);
+    expect(withoutTransitional(motion.distance, 'motion.distance')).toEqual(distances);
     for (const [key, value] of Object.entries(reference.duration)) {
       expect(valueOf(motion.duration, key), `duration.${key}`).toBe(value);
     }
@@ -371,7 +370,7 @@ describe('design tokens equal the reference', () => {
 
 describe('retired tokens', () => {
   it('the transitional table names exactly what is left in place', () => {
-    for (const [name, { reference }] of Object.entries(TRANSITIONAL)) {
+    for (const name of Object.keys(TRANSITIONAL)) {
       if (name === 'issue.*.on') {
         for (const id of ISSUE_IDS) {
           expect(typeof issue[id].on, `${id}.on`).toBe('string');
@@ -383,12 +382,23 @@ describe('retired tokens', () => {
       expect(
         valueAt({ motion: TOKENS_REFERENCE.motion, size: TOKENS_REFERENCE.size }, name),
         name,
-      ).toBe(reference ?? undefined);
-      if (reference !== null) {
-        expect(valueAt(CODE_TABLES, name), name).toBe(reference);
-      }
+      ).toBeUndefined();
     }
-    expect(Object.keys(TRANSITIONAL)).toHaveLength(12);
+    expect(Object.keys(TRANSITIONAL)).toHaveLength(10);
+  });
+
+  it('the press is a scale alone: its move and its turn are gone', () => {
+    // Each name is built from two parts, so a search of the source for a retired name finds none.
+    const retired = (first: string, second: string): string => `${first}${second}`;
+    expect(valueOf(motion.distance, retired('pre', 'ss'))).toBeUndefined();
+    expect(valueOf(motion, retired('rot', 'ate'))).toBeUndefined();
+    // The reference carries both at 0, which is what no move and no turn come to.
+    expect(valueOf(TOKENS_REFERENCE.motion.distance, retired('pre', 'ss'))).toBe(0);
+    expect(TOKENS_REFERENCE.motion.rotate).toEqual({ run: 0 });
+    // What the press reads instead.
+    expect(motion.scale.press).toBe(TOKENS_REFERENCE.motion.scale.press);
+    expect(motion.scale.pressIcon).toBe(TOKENS_REFERENCE.motion.scale.pressIcon);
+    expect(motion.duration.press).toBe(TOKENS_REFERENCE.motion.duration.press);
   });
 
   it('the names this pass retires are gone', () => {

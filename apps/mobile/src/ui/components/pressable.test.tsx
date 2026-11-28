@@ -7,8 +7,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hapticsFake } from '@/test/platform/haptics';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { motion } from '@/ui/motion';
+import { color } from '@/ui/tokens';
 
-import { hitSlopFor, InteractionPreview, Pressable } from './pressable';
+import { hitSlopFor, InteractionPreview, OnGradientSurface, Pressable } from './pressable';
 import type { InteractionPreviewState, PressableProps } from './pressable';
 import { GROUND, PREVIEW, STATES } from './pressable.fixtures';
 import { Text } from './text';
@@ -54,6 +56,7 @@ type StateName = keyof typeof STATES;
 const STATE_NAMES = [
   'idle',
   'pressed',
+  'pressedIcon',
   'hovered',
   'focused',
   'disabled',
@@ -67,9 +70,12 @@ const STATE_NAMES = [
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PROBE = 'probe.pressable';
-const MOVED = 'translateY(0px) scale(0.96)';
-/** A transform that moves nothing, as the page writes it. */
-const AT_REST = ['', 'translateY(0px) scale(1)'];
+/** A pressed control: the scale alone, and no translate beside it. */
+const MOVED = 'scale(0.96)';
+/** A pressed icon button gives further. */
+const MOVED_ICON = 'scale(0.9)';
+/** A transform that changes nothing, as the page writes it. */
+const AT_REST = ['', 'scale(1)'];
 
 const line = <Text role="body">Open the office</Text>;
 
@@ -190,10 +196,11 @@ describe('Pressable', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the eleven states', () => {
+  it('the fixtures hold the twelve states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(PREVIEW).toEqual({
       pressed: { pressed: true },
+      pressedIcon: { pressed: true },
       hovered: { hovered: true },
       focused: { focused: true },
       fillPressed: { pressed: true },
@@ -560,10 +567,56 @@ describe('Pressable', () => {
     expect(
       mover(draw({ feedback: 'moveAndFill', preview: { pressed: true } }))?.style.transform,
     ).toBe(MOVED);
-    expect(mover(drawState('idle'))?.style.transform).toBe('translateY(0px) scale(1)');
+    expect(mover(drawState('idle'))?.style.transform).toBe('scale(1)');
     // 'fill' and 'none' hold the content still: no moving view is drawn at all.
     expect(mover(drawState('fillPressed'))).toBeNull();
     expect(mover(draw({ feedback: 'none', preview: { pressed: true } }))).toBeNull();
+  });
+
+  it('the press is a scale and never a move, and an icon button scales further', () => {
+    const control = mover(drawState('pressed'));
+    expect(control?.style.transform).toBe(MOVED);
+    expect(control?.style.transform).toBe(`scale(${String(motion.scale.press)})`);
+    const icon = mover(drawState('pressedIcon'));
+    expect(icon?.style.transform).toBe(MOVED_ICON);
+    expect(icon?.style.transform).toBe(`scale(${String(motion.scale.pressIcon)})`);
+    for (const theme of ['light', 'dark'] as const) {
+      for (const state of STATE_NAMES) {
+        const element = drawState(state, { theme }, { pressed: true });
+        for (const part of [element, ...element.querySelectorAll<HTMLElement>('*')]) {
+          expect(part.style.transform, state).not.toContain('translate');
+        }
+      }
+    }
+    // At rest the icon button is at its size.
+    expect(mover(draw({ pressScale: 'icon' }))?.style.transform).toBe('scale(1)');
+    // Under reduced motion neither kind scales.
+    const still = draw({ pressScale: 'icon', preview: { pressed: true } }, { reducedMotion: true });
+    expect(mover(still)?.style.transform).toBe('scale(1)');
+  });
+
+  it('on a gradient surface the ring is drawn in the color that shows there', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      cleanup();
+      renderWithProviders(
+        <OnGradientSurface>
+          <InteractionPreview state={{ focused: true }}>
+            <Pressable role="button" label="Open the office" testID={PROBE}>
+              {line}
+            </Pressable>
+          </InteractionPreview>
+        </OnGradientSurface>,
+        { theme },
+      );
+      const onSurface = screen.getByTestId(PROBE);
+      expect(onSurface.style.outlineStyle, theme).toBe('solid');
+      expect(onSurface.style.outlineWidth, theme).toBe('3px');
+      expect(onSurface.style.outlineOffset, theme).toBe('2px');
+      expect(onSurface.style.outlineColor, theme).toBe(written(color[theme].focusRingOnHero));
+      expect(onSurface.style.outlineColor, theme).toBe(written('#FFFFFF'));
+    }
+    // Off a surface it stays the focus ring's own color.
+    expect(draw({ preview: { focused: true } }).style.outlineColor).toBe(written('#7A3FF2'));
   });
 
   it('under reduced motion a press does not move and tells the control to swap its fill', () => {
@@ -573,7 +626,7 @@ describe('Pressable', () => {
       return line;
     };
     const reduced = draw({ children, preview: { pressed: true } }, { reducedMotion: true });
-    expect(mover(reduced)?.style.transform).toBe('translateY(0px) scale(1)');
+    expect(mover(reduced)?.style.transform).toBe('scale(1)');
     expect(seen.at(-1)).toEqual({ pressed: true, swapsFill: true });
 
     const moving = draw({ children, preview: { pressed: true } });
@@ -598,7 +651,7 @@ describe('Pressable', () => {
     expect(mover(element)?.style.transform).toBe(MOVED);
     expect(seen.at(-1)).toBe(true);
     fireEvent.keyUp(element, { key: 'Enter' });
-    expect(mover(element)?.style.transform).toBe('translateY(0px) scale(1)');
+    expect(mover(element)?.style.transform).toBe('scale(1)');
     expect(seen.at(-1)).toBe(false);
   });
 

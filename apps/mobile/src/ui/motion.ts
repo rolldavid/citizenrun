@@ -1,6 +1,7 @@
 // Motion presets as hooks (DS-motion). Lint rule citizenrun/tokens-only is off here.
 // Timed state changes are CSS transitions on a Reanimated view; springs, sequences and loops are
-// worklets. Both run the same way on every platform, and only transform and opacity move.
+// worklets. Both run the same way on every platform, and only transform and opacity move, with the
+// one exception of a ring's arc, whose stroke offset is drawn to its value.
 import { motion, REDUCED_MOTION_SPEC } from '@citizenrun/shared';
 import {
   createContext,
@@ -12,14 +13,15 @@ import {
   useSyncExternalStore,
 } from 'react';
 import type { ComponentProps, JSX, ReactNode } from 'react';
-import { AccessibilityInfo } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import { AccessibilityInfo, AppState } from 'react-native';
+import type { GestureResponderEvent, PointerEvent, ViewProps, ViewStyle } from 'react-native';
 import {
   cancelAnimation,
   cubicBezier,
   Easing,
   makeMutable,
   ReduceMotion,
+  useAnimatedProps,
   useAnimatedStyle,
   useReducedMotion as useReducedMotionAtStart,
   useSharedValue,
@@ -30,12 +32,13 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import type Animated from 'react-native-reanimated';
+import type { SharedValue } from 'react-native-reanimated';
 import { isWorkletFunction } from 'react-native-worklets';
 
 import { opacity } from './tokens';
 
 export { motion, MOTION_SPECS, resolveMotion } from '@citizenrun/shared';
-export type { MotionId, MotionSpec, SpringName } from '@citizenrun/shared';
+export type { MotionId, MotionSpec, SpringName, EasingName } from '@citizenrun/shared';
 
 /** What a Reanimated view takes as its style: the value every hook here returns. */
 export type AnimatedStyle = ComponentProps<typeof Animated.View>['style'];
@@ -48,12 +51,19 @@ const NEVER = ReduceMotion.Never;
 const EASE_OUT_CSS = cubicBezier(...motion.easeOut);
 /** easeOut for a worklet's timed run. */
 const EASE_OUT = Easing.bezier(...motion.easeOut);
+/** easing.entrance as a CSS transition timing function: the entrance, the press, the dialog's scale. */
+const ENTRANCE_CSS = cubicBezier(...motion.easing.entrance);
+/** easing.entrance for a worklet's timed run: the ring and meter fills. */
+const ENTRANCE = Easing.bezier(...motion.easing.entrance);
+/** easing.drift as a function of a leg's progress, read inside the drift and float worklets. */
+const DRIFT_EASE = Easing.bezierFn(...motion.easing.drift);
 
 /** The length of the one fade every preset becomes under reduced motion. */
 const REDUCED_FADE_MS = REDUCED_MOTION_SPEC.durationMs ?? motion.duration.fade;
 const REDUCED_FADE = { duration: REDUCED_FADE_MS, easing: EASE_OUT, reduceMotion: NEVER };
 
 const STAMP_SPRING = { ...motion.spring.stamp, reduceMotion: NEVER };
+const SNAP_SPRING = { ...motion.spring.snap, reduceMotion: NEVER };
 const STANDARD_SPRING = { ...motion.spring.standard, reduceMotion: NEVER };
 
 const PULSE_HALF = { duration: motion.duration.pulse / 2, easing: EASE_OUT, reduceMotion: NEVER };
@@ -151,30 +161,36 @@ export function useReducedMotion(): boolean {
 
 /**
  * MO-press. Spread `handlers` on the press target and `style` on a Reanimated view holding the content.
- * `forcedPressed` shows the pressed state without a press. Under reduced motion nothing moves and
- * `swapsFill` tells the control to show its pressed fill instead (PC6A-21).
+ * `kind` 'icon' scales to motion.scale.pressIcon (an icon button), 'control' (the default) to
+ * motion.scale.press. A scale only: nothing moves. `forcedPressed` shows the pressed state without a
+ * press. Under reduced motion nothing scales and `swapsFill` tells the control to show its pressed
+ * fill instead (PC6A-21).
  */
-export function usePressMotion(forcedPressed?: boolean): {
+export function usePressMotion(
+  kind: 'control' | 'icon' = 'control',
+  forcedPressed?: boolean,
+): {
   style: AnimatedStyle;
   handlers: { onPressIn: () => void; onPressOut: () => void };
   /** True between onPressIn and onPressOut, or while forcedPressed is true. */
   isPressed: boolean;
-  /** isPressed under reduced motion: the control shows its pressed fill swap instead of moving. */
+  /** isPressed under reduced motion: the control shows its pressed fill swap instead of scaling. */
   swapsFill: boolean;
 } {
   const reduced = useReducedMotion();
   const [pressed, setPressed] = useState(false);
   const isPressed = pressed || forcedPressed === true;
-  const moves = isPressed && !reduced;
+  const pressedScale = reduced
+    ? motion.reduced.pressScale
+    : kind === 'icon'
+      ? motion.scale.pressIcon
+      : motion.scale.press;
   return {
     style: {
       transitionProperty: 'transform',
       transitionDuration: motion.duration.press,
-      transitionTimingFunction: EASE_OUT_CSS,
-      transform: [
-        { translateY: moves ? motion.distance.press : 0 },
-        { scale: moves ? motion.scale.press : 1 },
-      ],
+      transitionTimingFunction: ENTRANCE_CSS,
+      transform: [{ scale: isPressed ? pressedScale : 1 }],
     },
     handlers: {
       onPressIn: () => {
@@ -190,21 +206,16 @@ export function usePressMotion(forcedPressed?: boolean): {
 }
 
 /**
- * Lands on `stamp` from a starting scale (and angle, counter-clockwise, PC6A-39) each time `playKey`
- * changes to a non-null value: MO-like, MO-follow, MO-run. Nothing plays on mount. Under reduced
- * motion the view fades in once at its final transform instead.
+ * Lands on `stamp` from a starting scale each time `playKey` changes to a non-null value: MO-like,
+ * MO-follow, MO-run. Nothing plays on mount. Under reduced motion the view fades in once at its
+ * final size instead.
  */
-export function useStamp(
-  playKey: string | number | null,
-  from: { scale: number; rotateDeg?: number },
-): AnimatedStyle {
+export function useStamp(playKey: string | number | null, from: { scale: number }): AnimatedStyle {
   const reduced = useReducedMotion();
   const scale = useSharedValue(1);
-  const rotate = useSharedValue(0);
   const fade = useSharedValue(1);
   const seenKey = useRef(playKey);
   const fromScale = from.scale;
-  const fromRotate = from.rotateDeg ?? 0;
 
   useEffect(() => {
     if (seenKey.current === playKey) return;
@@ -217,16 +228,12 @@ export function useStamp(
     }
     scale.set(fromScale);
     scale.set(withSpring(1, STAMP_SPRING));
-    rotate.set(fromRotate);
-    rotate.set(withSpring(0, STAMP_SPRING));
-  }, [playKey, reduced, fromScale, fromRotate, scale, rotate, fade]);
+  }, [playKey, reduced, fromScale, scale, fade]);
 
   return useWorkletStyle(() => {
     'worklet';
-    return reduced
-      ? { opacity: fade.value }
-      : { transform: [{ scale: scale.value }, { rotate: `${String(-rotate.value)}deg` }] };
-  }, [reduced, fade, scale, rotate]);
+    return reduced ? { opacity: fade.get() } : { transform: [{ scale: scale.get() }] };
+  }, [reduced, fade, scale]);
 }
 
 /**
@@ -249,7 +256,7 @@ export function useSpringScale(playKey: string | number | null, fromScale: numbe
 
   return useWorkletStyle(() => {
     'worklet';
-    return { transform: [{ scale: scale.value }] };
+    return { transform: [{ scale: scale.get() }] };
   }, [scale]);
 }
 
@@ -393,7 +400,7 @@ export function usePulse(active: boolean, whenReduced: 'still' | 'held' = 'still
 
   return useWorkletStyle(() => {
     'worklet';
-    return { opacity: pulses ? pulseClock.value : resting };
+    return { opacity: pulses ? pulseClock.get() : resting };
   }, [pulseClock, pulses, resting]);
 }
 
@@ -418,11 +425,473 @@ export function useDip(play: boolean): AnimatedStyle {
 
   return useWorkletStyle(() => {
     'worklet';
-    return { opacity: reduced ? 1 : dip.value };
+    return { opacity: reduced ? 1 : dip.get() };
   }, [reduced, dip]);
 }
 
-type OnceKind = 'meters' | 'ring' | 'number' | 'done' | 'enter';
+// The visits that have opened, kept outside any screen: one returned to does not enter again.
+const visitsEntered = new Set<string>();
+
+const EntranceContext = createContext<string | null>(null);
+
+/**
+ * MO-entrance. Marks one screen visit: a screen renders it with the visit's key, a new key each time
+ * the screen is opened and the same key while it is scrolled, refreshed or returned to. With a null
+ * key, or outside a scope, nothing enters.
+ */
+export function EntranceScope(props: {
+  visitKey: string | null;
+  children: ReactNode;
+}): JSX.Element {
+  const { visitKey } = props;
+  // After the blocks drawn with the visit have read it: one mounted later is drawn at rest.
+  useEffect(() => {
+    if (visitKey !== null) visitsEntered.add(visitKey);
+  }, [visitKey]);
+  return createElement(EntranceContext.Provider, { value: visitKey }, props.children);
+}
+
+type EntrancePhase = 'rest' | 'before' | 'entering';
+
+function entrancePhase(visitKey: string | null): EntrancePhase {
+  return visitKey !== null && !visitsEntered.has(visitKey) ? 'before' : 'rest';
+}
+
+/** A block the entrance leaves alone: drawn where it stands, with nothing to play. */
+const AT_REST: AnimatedStyle = { opacity: 1, transform: [{ translateY: 0 }] };
+
+/**
+ * MO-entrance for the screen's top-level block at `index` (0 first): it fades in and rises
+ * motion.distance.entrance over motion.duration.entrance on motion.easing.entrance, after
+ * motion.duration.entranceDelay and one motion.duration.entranceStagger for each block before it, the
+ * block at motion.count.entranceSteps - 1 and every later one together. Once per visit of the nearest
+ * EntranceScope: a block mounted later in the same visit is drawn at rest. Under reduced motion it
+ * is the one short fade, with no rise and no stagger.
+ */
+export function useEntrance(index: number): AnimatedStyle {
+  const reduced = useReducedMotion();
+  const visitKey = useContext(EntranceContext);
+  const [visit, setVisit] = useState(() => ({ key: visitKey, phase: entrancePhase(visitKey) }));
+  // A new visit of a block that stays mounted starts again from before its entrance.
+  const current =
+    visit.key === visitKey ? visit : { key: visitKey, phase: entrancePhase(visitKey) };
+  if (current !== visit) setVisit(current);
+  const { phase } = current;
+
+  useEffect(() => {
+    if (phase !== 'before') return undefined;
+    // The block is drawn at its start first, so the entrance has somewhere to come from.
+    const frame = requestAnimationFrame(() => {
+      setVisit((drawn) =>
+        drawn.key === visitKey && drawn.phase === 'before'
+          ? { key: drawn.key, phase: 'entering' }
+          : drawn,
+      );
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [phase, visitKey]);
+
+  if (phase === 'rest') return AT_REST;
+  const entered = phase === 'entering';
+  if (reduced) {
+    return {
+      transitionProperty: 'opacity',
+      transitionDuration: REDUCED_FADE_MS,
+      transitionTimingFunction: EASE_OUT_CSS,
+      opacity: entered ? 1 : 0,
+    };
+  }
+  const step = Math.min(Math.max(index, 0), motion.count.entranceSteps - 1);
+  return {
+    transitionProperty: ['opacity', 'transform'],
+    transitionDuration: motion.duration.entrance,
+    transitionTimingFunction: ENTRANCE_CSS,
+    transitionDelay: motion.duration.entranceDelay + step * motion.duration.entranceStagger,
+    opacity: entered ? 1 : 0,
+    transform: [{ translateY: entered ? 0 : motion.distance.entrance }],
+  };
+}
+
+/** How many gradient surfaces move at once (MO-drift). */
+const MOVING_SURFACES = 2;
+
+// The surfaces asking to move, in the order they asked, each with the number of its layers that ask.
+// The first two hold a place; a later one waits at its first frame until one of them stops.
+const surfacesAsking = new Map<object, number>();
+const placeListeners = new Set<() => void>();
+
+function tellPlaces(): void {
+  for (const listener of [...placeListeners]) {
+    listener();
+  }
+}
+
+function subscribePlaces(listener: () => void): () => void {
+  placeListeners.add(listener);
+  return () => {
+    placeListeners.delete(listener);
+  };
+}
+
+function askForPlace(surface: object): () => void {
+  surfacesAsking.set(surface, (surfacesAsking.get(surface) ?? 0) + 1);
+  tellPlaces();
+  return () => {
+    const layers = (surfacesAsking.get(surface) ?? 1) - 1;
+    if (layers > 0) {
+      surfacesAsking.set(surface, layers);
+    } else {
+      surfacesAsking.delete(surface);
+    }
+    tellPlaces();
+  };
+}
+
+function holdsPlace(surface: object): boolean {
+  let place = 0;
+  for (const asking of surfacesAsking.keys()) {
+    if (asking === surface) return place < MOVING_SURFACES;
+    place += 1;
+  }
+  return false;
+}
+
+function neverOnServer(): boolean {
+  return false;
+}
+
+// The app is in the foreground. React Native's AppState follows the page's visibility on the web.
+function subscribeAppState(listener: () => void): () => void {
+  const subscription = AppState.addEventListener('change', listener);
+  return () => {
+    subscription.remove();
+  };
+}
+
+function appInForeground(): boolean {
+  return AppState.currentState !== 'background';
+}
+
+function foregroundOnServer(): boolean {
+  return true;
+}
+
+// A touch or a pointer press held anywhere under a view that carries `ambientTouch`.
+let touchHeld = false;
+const touchListeners = new Set<() => void>();
+
+function setTouchHeld(next: boolean): void {
+  if (touchHeld === next) return;
+  touchHeld = next;
+  for (const listener of [...touchListeners]) {
+    listener();
+  }
+}
+
+function subscribeTouch(listener: () => void): () => void {
+  touchListeners.add(listener);
+  return () => {
+    touchListeners.delete(listener);
+  };
+}
+
+function touchIsHeld(): boolean {
+  return touchHeld;
+}
+
+/** A finger reports through the touch events; the pointer events report a mouse or a pen. */
+function isFinger(event: PointerEvent): boolean {
+  return event.nativeEvent.pointerType === 'touch';
+}
+
+/**
+ * Spread on the root view of a screen. It reports a touch or a pointer press held anywhere under
+ * that view, and the gradient drift and the glow float hold their frame until it is released
+ * (MO-drift): ambient motion gives way to the person's hand. A pointer that leaves the view while
+ * it is pressed counts as released, since its release would not be heard there.
+ */
+export const ambientTouch: Pick<
+  ViewProps,
+  | 'onTouchStart'
+  | 'onTouchEnd'
+  | 'onTouchCancel'
+  | 'onPointerDown'
+  | 'onPointerUp'
+  | 'onPointerCancel'
+  | 'onPointerLeave'
+> = {
+  onTouchStart: () => {
+    setTouchHeld(true);
+  },
+  onTouchEnd: (event: GestureResponderEvent) => {
+    if (event.nativeEvent.touches.length === 0) setTouchHeld(false);
+  },
+  onTouchCancel: () => {
+    setTouchHeld(false);
+  },
+  onPointerDown: (event: PointerEvent) => {
+    if (!isFinger(event)) setTouchHeld(true);
+  },
+  onPointerUp: (event: PointerEvent) => {
+    if (!isFinger(event)) setTouchHeld(false);
+  },
+  onPointerCancel: (event: PointerEvent) => {
+    if (!isFinger(event)) setTouchHeld(false);
+  },
+  onPointerLeave: (event: PointerEvent) => {
+    if (!isFinger(event)) setTouchHeld(false);
+  },
+};
+
+/**
+ * The clock of one layer of a gradient surface: a leg forward from 0 to 1 and a leg back from 1 to
+ * 2, each `legMs` long, without end. It runs while `active`, unless reduced motion is on, the app is
+ * in the background, a touch is held or two other surfaces hold the places. While it does not run it
+ * holds the frame it reached, and under reduced motion it stands at its first frame. The layers of
+ * one `surface` count as one of the two.
+ */
+function useLoopClock(
+  active: boolean,
+  legMs: number,
+  surface: object | undefined,
+): SharedValue<number> {
+  const reduced = useReducedMotion();
+  const clock = useSharedValue(0);
+  // A layer that names no surface is one of its own.
+  const [own] = useState<object>(() => ({}));
+  const counted = surface ?? own;
+  const asks = active && !reduced;
+  const foreground = useSyncExternalStore(subscribeAppState, appInForeground, foregroundOnServer);
+  const held = useSyncExternalStore(subscribeTouch, touchIsHeld, neverOnServer);
+  const placed = useSyncExternalStore(subscribePlaces, () => holdsPlace(counted), neverOnServer);
+  const runs = asks && placed && foreground && !held;
+
+  useEffect(() => (asks ? askForPlace(counted) : undefined), [asks, counted]);
+
+  useEffect(() => {
+    if (!reduced) return;
+    cancelAnimation(clock);
+    clock.set(0);
+  }, [reduced, clock]);
+
+  useEffect(() => {
+    if (!runs) return undefined;
+    // From the frame it holds: the two legs again, starting where it stands.
+    const from = clock.get() % 2;
+    clock.set(from);
+    clock.set(
+      withRepeat(
+        withTiming(from + 2, { duration: legMs * 2, easing: Easing.linear, reduceMotion: NEVER }),
+        -1,
+        false,
+        undefined,
+        NEVER,
+      ),
+    );
+    return () => {
+      cancelAnimation(clock);
+    };
+  }, [runs, legMs, clock]);
+
+  return clock;
+}
+
+/** How far along its leg a loop is, from 0 to 1 and back, eased on easing.drift in each direction. */
+function swing(clock: number): number {
+  'worklet';
+  const phase = clock % 2;
+  return DRIFT_EASE(phase <= 1 ? phase : 2 - phase);
+}
+
+/**
+ * MO-drift. The transform of a gradient layer painted larger than its box (C-GradientSurface): it
+ * moves by `travel` (the measured overhang, in points) and back over motion.duration.drift on
+ * motion.easing.drift, without end, while `active` is true and the app is in the foreground. It
+ * holds its frame while a touch is held (`ambientTouch`). At most two surfaces move at once: a third
+ * stays at its first frame until one stops. The layers of one surface pass the same `surface` and
+ * count once. Still at its first frame under reduced motion.
+ */
+export function useDrift(
+  active: boolean,
+  travel: { x: number; y: number },
+  surface?: object,
+): AnimatedStyle {
+  const clock = useLoopClock(active, motion.duration.drift, surface);
+  const { x, y } = travel;
+  return useWorkletStyle(() => {
+    'worklet';
+    const there = swing(clock.get());
+    return { transform: [{ translateX: there * x }, { translateY: there * y }] };
+  }, [clock, x, y]);
+}
+
+/**
+ * MO-drift's glow float: a translate by motion.distance.glowFloat and a scale to
+ * motion.scale.glowFloat, and back, over motion.duration.glowFloat on motion.easing.drift, without
+ * end, on the terms of useDrift. `slow` is the sky glow: motion.duration.glowFloatSlow, played in the
+ * other direction, so it starts from the far end. Counted with the drift of the same `surface`
+ * towards the two that move. Still at its first frame under reduced motion.
+ */
+export function useGlowFloat(active: boolean, slow: boolean, surface?: object): AnimatedStyle {
+  const clock = useLoopClock(
+    active,
+    slow ? motion.duration.glowFloatSlow : motion.duration.glowFloat,
+    surface,
+  );
+  const [x, y] = motion.distance.glowFloat;
+  const grown = motion.scale.glowFloat - 1;
+  return useWorkletStyle(() => {
+    'worklet';
+    const there = slow ? 1 - swing(clock.get()) : swing(clock.get());
+    return {
+      transform: [
+        { translateX: there * x },
+        { translateY: there * y },
+        { scale: 1 + there * grown },
+      ],
+    };
+  }, [clock, slow, x, y, grown]);
+}
+
+/**
+ * MO-ring-fill and MO-meter-fill: a share that runs from 0 to `to` (0 to 1) over
+ * motion.duration.ringFill after motion.duration.ringFillDelay (`kind` 'ring'), or over
+ * motion.duration.meterFill after motion.duration.meterFillDelay (`kind` 'meter'), on
+ * motion.easing.entrance, when `play` turns true. The caller guards it with useOncePerItem. It is
+ * `to` at once under reduced motion and while `play` is false, and a `to` that changes after the
+ * fill began is set with no second fill.
+ */
+export function useFill(play: boolean, to: number, kind: 'ring' | 'meter'): SharedValue<number> {
+  const reduced = useReducedMotion();
+  const fills = play && !reduced;
+  const fill = useSharedValue(fills ? 0 : to);
+  const filledTo = useRef<number | null>(null);
+  const durationMs = kind === 'ring' ? motion.duration.ringFill : motion.duration.meterFill;
+  const delayMs = kind === 'ring' ? motion.duration.ringFillDelay : motion.duration.meterFillDelay;
+
+  useEffect(() => {
+    if (!fills) {
+      filledTo.current = null;
+      cancelAnimation(fill);
+      fill.set(to);
+      return;
+    }
+    if (filledTo.current === to) return;
+    if (filledTo.current !== null) {
+      filledTo.current = to;
+      cancelAnimation(fill);
+      fill.set(to);
+      return;
+    }
+    filledTo.current = to;
+    fill.set(0);
+    fill.set(
+      withDelay(
+        delayMs,
+        withTiming(to, { duration: durationMs, easing: ENTRANCE, reduceMotion: NEVER }),
+        NEVER,
+      ),
+    );
+  }, [fills, to, durationMs, delayMs, fill]);
+
+  return fill;
+}
+
+/** The animated props of a ring's arc, as react-native-svg's shapes take them. */
+export type AnimatedProps = Partial<{
+  strokeDasharray: number;
+  strokeDashoffset: number;
+  strokeOpacity: number;
+}>;
+
+/**
+ * Animated props of a ring's arc (react-native-svg): strokeDasharray `circumference`,
+ * strokeDashoffset `circumference * (1 - fill)`. The arc is not drawn while the fill is 0, so its
+ * round cap leaves no dot.
+ */
+export function useArcProps(fill: SharedValue<number>, circumference: number): AnimatedProps {
+  const updater = (): AnimatedProps => {
+    'worklet';
+    const share = fill.get();
+    return {
+      strokeDasharray: circumference,
+      strokeDashoffset: circumference * (1 - share),
+      strokeOpacity: share > 0 ? 1 : 0,
+    };
+  };
+  return useAnimatedProps(updater, isWorkletFunction(updater) ? undefined : [fill, circumference]);
+}
+
+/** Animated style of an amount bar's fill: scaleX `fill` from its left edge. */
+export function useBarStyle(fill: SharedValue<number>): AnimatedStyle {
+  return useWorkletStyle(() => {
+    'worklet';
+    return { transformOrigin: 'left center', transform: [{ scaleX: fill.get() }] };
+  }, [fill]);
+}
+
+/**
+ * MO-cut's slides: translateX to `offset` points. 'press': a timed change over
+ * motion.duration.press on motion.easing.entrance (a switch's thumb); 'snap': a spring on
+ * motion.spring.snap (the segmented control's chosen cell). Nothing plays on mount, and it jumps
+ * under reduced motion.
+ */
+export function useSlide(offset: number, how: 'press' | 'snap'): AnimatedStyle {
+  const reduced = useReducedMotion();
+  const x = useSharedValue(offset);
+  const springs = how === 'snap' && !reduced;
+
+  useEffect(() => {
+    if (x.get() === offset) return;
+    if (springs) {
+      x.set(withSpring(offset, SNAP_SPRING));
+    } else {
+      cancelAnimation(x);
+      x.set(offset);
+    }
+  }, [offset, springs, x]);
+
+  const sprung = useWorkletStyle(() => {
+    'worklet';
+    return { transform: [{ translateX: x.get() }] };
+  }, [x]);
+  if (how === 'snap') return sprung;
+  if (reduced) return { transform: [{ translateX: offset }] };
+  return {
+    transitionProperty: 'transform',
+    transitionDuration: motion.duration.press,
+    transitionTimingFunction: ENTRANCE_CSS,
+    transform: [{ translateX: offset }],
+  };
+}
+
+/**
+ * MO-sheet for C-Dialog: opacity 0 to 1 over motion.duration.fade on easeOut and scale from
+ * motion.scale.press to 1 on motion.easing.entrance when `shown` turns true, and the reverse when it
+ * turns false. The fade alone under reduced motion.
+ */
+export function useDialogEnter(shown: boolean): AnimatedStyle {
+  const reduced = useReducedMotion();
+  if (reduced) {
+    return {
+      transitionProperty: 'opacity',
+      transitionDuration: REDUCED_FADE_MS,
+      transitionTimingFunction: EASE_OUT_CSS,
+      opacity: shown ? 1 : 0,
+    };
+  }
+  return {
+    transitionProperty: ['opacity', 'transform'],
+    transitionDuration: motion.duration.fade,
+    transitionTimingFunction: [EASE_OUT_CSS, ENTRANCE_CSS],
+    opacity: shown ? 1 : 0,
+    transform: [{ scale: shown ? 1 : motion.scale.press }],
+  };
+}
+
+type OnceKind = 'meters' | 'ring' | 'number' | 'done' | 'enter' | 'fill';
 
 // Kept outside any list cell, so an item scrolled away and back does not replay (D-178).
 const played = new Map<OnceKind, Set<string>>();
@@ -442,9 +911,10 @@ export function useOncePerItem(
   return { shouldPlay, markPlayed };
 }
 
-/** Forgets every item seen: the session ended. */
+/** Forgets every item seen and every visit entered: the session ended. */
 export function clearOncePerItem(): void {
   for (const keys of played.values()) {
     keys.clear();
   }
+  visitsEntered.clear();
 }

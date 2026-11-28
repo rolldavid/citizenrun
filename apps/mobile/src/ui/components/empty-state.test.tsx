@@ -36,9 +36,9 @@ const STATE_NAMES = [
 ] as const;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
-const MOVED = 'translateY(0px) scale(0.96)';
+const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
-const AT_REST = ['', 'translateY(0px) scale(1)'];
+const AT_REST = ['', 'scale(1)'];
 
 type Drawn = {
   container: HTMLElement;

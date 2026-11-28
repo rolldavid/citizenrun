@@ -50,7 +50,7 @@ const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const BIO = 'Bus rider and renter. Running so the council meets when working people can come.';
 const CREDIT = 'Fixture Photographer, CC BY 4.0, cropped';
 /** A transform that moves nothing, as the page writes it. */
-const AT_REST = ['', 'translateY(0px) scale(1)', 'scale(1) rotate(0deg)'];
+const AT_REST = ['', 'scale(1)'];
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
 function written(value: string): string {

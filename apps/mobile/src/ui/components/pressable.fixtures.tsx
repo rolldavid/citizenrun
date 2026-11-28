@@ -20,6 +20,14 @@ export const STATES = {
     onPress: () => undefined,
     children: line,
   },
+  pressedIcon: {
+    role: 'button',
+    label: 'Open the office',
+    testID: 'gallery.pressable-pressed-icon',
+    pressScale: 'icon',
+    onPress: () => undefined,
+    children: line,
+  },
   hovered: {
     role: 'button',
     label: 'Open the office',
@@ -96,6 +104,7 @@ export const STATES = {
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {
   pressed: { pressed: true },
+  pressedIcon: { pressed: true },
   hovered: { hovered: true },
   focused: { focused: true },
   fillPressed: { pressed: true },

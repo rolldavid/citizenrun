@@ -46,9 +46,7 @@ export const motion = {
   },
   count: { entranceSteps: 6 }, // the sixth block of an entrance and everything after it arrive together
   scale: { press: 0.96, pressIcon: 0.9, like: 1.15, done: 1.06, run: 1.08, glowFloat: 1.1 },
-  rotate: { run: 0 }, // retired: the press no longer turns; still read by the press until it is a scale alone
   distance: {
-    press: 0, // retired: the press no longer moves; still read by the press until it is a scale alone
     entrance: 16,
     riseNumber: 6,
     risePin: 6,

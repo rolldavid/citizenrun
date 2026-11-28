@@ -331,7 +331,7 @@ describe('IssueChip', () => {
     // The star is a small target of its own and holds still under reduced motion.
     const still = drawState('selectedStarred', { reducedMotion: true }, { pressed: true });
     for (const part of still.star?.querySelectorAll<HTMLElement>('*') ?? []) {
-      expect(['', 'translateY(0px) scale(1)']).toContain(part.style.transform);
+      expect(['', 'scale(1)']).toContain(part.style.transform);
       expect(part.style.transition).toBe('');
     }
   });

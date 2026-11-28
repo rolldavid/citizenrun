@@ -206,7 +206,7 @@ function stampScale(control: HTMLElement, root: HTMLElement): number {
     part !== null && part !== root;
     part = part.parentElement
   ) {
-    const found = /scale\(([0-9.]+)\) rotate/.exec(part.style.transform);
+    const found = /^scale\(([0-9.]+)\)$/.exec(part.style.transform);
     if (found?.[1] !== undefined) {
       return Number(found[1]);
     }

@@ -454,6 +454,18 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-elevation',
+    path: '/dev/gallery?only=elevation',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-gradient-surface',
+    path: '/dev/gallery?only=gradient-surface',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-sheet',
     path: '/dev/gallery?only=sheet',
     auth: 'none',
@@ -866,6 +878,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-system-screen-x130',
     path: '/dev/gallery?only=system-screen&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-elevation-x130',
+    path: '/dev/gallery?only=elevation&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-gradient-surface-x130',
+    path: '/dev/gallery?only=gradient-surface&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },

@@ -199,7 +199,7 @@ describe('IssueGrid', () => {
         { reducedMotion: true },
       );
       for (const part of view.container.querySelectorAll<HTMLElement>('*')) {
-        expect(['', 'translateY(0px) scale(1)'], state).toContain(part.style.transform);
+        expect(['', 'scale(1)'], state).toContain(part.style.transform);
         expect(part.style.transition, state).toBe('');
       }
     }

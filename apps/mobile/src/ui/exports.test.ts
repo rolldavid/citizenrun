@@ -76,6 +76,37 @@ describe('@/ui', () => {
     expect(ui.ADDRESS_QUIET_MS).toBe(250);
   });
 
+  it('the elevation helper, the gradient surface and the motion hooks are in @/ui', () => {
+    const exported: Readonly<Record<string, unknown>> = ui;
+    for (const name of [
+      'useElevation',
+      'elevationStyle',
+      'GradientSurface',
+      'OnGradientSurface',
+      'useOnGradientSurface',
+      'EntranceScope',
+      'useEntrance',
+      'useDrift',
+      'useGlowFloat',
+      'useFill',
+      'useArcProps',
+      'useBarStyle',
+      'useSlide',
+      'useDialogEnter',
+      'usePressMotion',
+    ]) {
+      expect(exported[name], name).toBeTypeOf('function');
+    }
+    expect(ui.ambientTouch).toBeTypeOf('object');
+    // The helper is the real one: a step in a theme gives that theme's layers.
+    expect(ui.elevationStyle('light', 'flat')).toEqual({});
+    expect(ui.elevationStyle('dark', 'card')).toEqual({
+      boxShadow: [
+        { offsetX: 0, offsetY: 14, blurRadius: 30, spreadDistance: -14, color: 'rgba(0,0,0,0.70)' },
+      ],
+    });
+  });
+
   it('the fixture canvas stays out of @/ui', () => {
     const names = Object.keys(ui);
     expect(names).not.toContain('FixtureRunAgainstCanvas');

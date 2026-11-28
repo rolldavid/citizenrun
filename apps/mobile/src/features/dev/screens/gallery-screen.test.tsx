@@ -30,6 +30,7 @@ import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
 import * as flagFixtures from '@/ui/components/flag.fixtures';
 import * as followButtonFixtures from '@/ui/components/follow-button.fixtures';
 import * as formFieldFixtures from '@/ui/components/form-field.fixtures';
+import * as gradientSurfaceFixtures from '@/ui/components/gradient-surface.fixtures';
 import * as handleFieldFixtures from '@/ui/components/handle-field.fixtures';
 import * as iconButtonFixtures from '@/ui/components/icon-button.fixtures';
 import * as iconFixtures from '@/ui/components/icon.fixtures';
@@ -114,6 +115,17 @@ const SHELL_STATES: readonly string[] = ['compact', 'medium', 'expanded'].flatMa
   ),
 );
 
+/** The four elevation steps, lowest first, then the three shadows that belong to one component each. */
+const ELEVATION_STATES: readonly string[] = [
+  'flat',
+  'raised',
+  'card',
+  'overlay',
+  'brand',
+  'run',
+  'featured',
+];
+
 /**
  * Every section in the order of the design system, the shells before the components: id, kebab name
  * and the states of its fixtures.
@@ -142,6 +154,12 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-Screen', slug: 'screen', states: Object.keys(screenFixtures.STATES) },
   { id: 'C-List', slug: 'list', states: Object.keys(listFixtures.STATES) },
   { id: 'C-SystemScreen', slug: 'system-screen', states: Object.keys(systemScreenFixtures.STATES) },
+  { id: 'DS-elevation', slug: 'elevation', states: ELEVATION_STATES },
+  {
+    id: 'C-GradientSurface',
+    slug: 'gradient-surface',
+    states: Object.keys(gradientSurfaceFixtures.STATES),
+  },
   { id: 'C-Sheet', slug: 'sheet', states: Object.keys(sheetFixtures.STATES) },
   { id: 'C-Dialog', slug: 'dialog', states: Object.keys(dialogFixtures.STATES) },
   { id: 'C-Popover', slug: 'popover', states: Object.keys(popoverFixtures.STATES) },
@@ -251,9 +269,10 @@ const DEFAULTS: GalleryScreenProps = {
   only: null,
 };
 
-const MOVED = 'translateY(0px) scale(0.96)';
-/** A transform that moves nothing, as the page writes it. */
-const AT_REST = ['', 'translateY(0px) scale(1)'];
+/** A pressed control: the scale alone (MO-press). */
+const MOVED = 'scale(0.96)';
+/** A transform that changes nothing, as the page writes it. */
+const AT_REST = ['', 'scale(1)'];
 
 function kebab(name: string): string {
   return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
@@ -373,6 +392,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-Screen',
       'C-List',
       'C-SystemScreen',
+      'DS-elevation',
+      'C-GradientSurface',
       'C-Sheet',
       'C-Dialog',
       'C-Popover',

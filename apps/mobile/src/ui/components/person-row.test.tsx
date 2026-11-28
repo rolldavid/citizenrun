@@ -48,7 +48,7 @@ const ALL: Readonly<Record<StateName, PersonRowProps>> = STATES;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const CHEVRON_RIGHT = 'M9 5l7 7-7 7';
 /** A transform that moves nothing, as the page writes it. */
-const AT_REST = ['', 'translateY(0px) scale(1)', 'scale(1) rotate(0deg)'];
+const AT_REST = ['', 'scale(1)'];
 
 /** Renders one row, in place of whatever was drawn before, and gives back the element with its id. */
 function draw(

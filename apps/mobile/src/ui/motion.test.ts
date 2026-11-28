@@ -74,6 +74,32 @@ describe('motion presets', () => {
     }
   });
 
+  it('the press is a scale: no distance and no angle is left for it', () => {
+    expect(motion.scale.press).toBe(0.96);
+    expect(motion.scale.pressIcon).toBe(0.9);
+    expect(MOTION_SPECS.press.animates).toEqual(['transform']);
+    expect(Object.keys(motion.distance)).toEqual([
+      'entrance',
+      'riseNumber',
+      'risePin',
+      'riseSent',
+      'riseIncoming',
+      'burst',
+      'glowFloat',
+    ]);
+    expect(Object.keys(motion)).toEqual([
+      'spring',
+      'easeOut',
+      'easing',
+      'duration',
+      'count',
+      'scale',
+      'distance',
+      'loops',
+      'reduced',
+    ]);
+  });
+
   it('only the loading pulse, the drift and the glow float loop', () => {
     expect(MOTION_IDS.filter((id) => MOTION_SPECS[id].loops)).toEqual([
       'loading',

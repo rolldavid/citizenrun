@@ -29,6 +29,7 @@ import {
   Flag,
   FollowButton,
   FormField,
+  GradientSurface,
   HandleField,
   Icon,
   IconButton,
@@ -78,6 +79,7 @@ import {
   Wordmark,
   showToast,
   useBreakpoint,
+  useElevation,
 } from '@/ui';
 import type {
   ActionRowProps,
@@ -86,13 +88,16 @@ import type {
   CheckboxProps,
   CodeFieldProps,
   DialogProps,
+  ElevationStep,
   FollowButtonProps,
+  GradientSurfaceProps,
   HandleFieldProps,
   InteractionPreviewState,
   IssueChipProps,
   IssueGridProps,
   IssueTileProps,
   ListProps,
+  NamedShadow,
   OfficeCardProps,
   PopoverProps,
   RadioGroupProps,
@@ -128,6 +133,7 @@ import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
 import * as flagFixtures from '@/ui/components/flag.fixtures';
 import * as followButtonFixtures from '@/ui/components/follow-button.fixtures';
 import * as formFieldFixtures from '@/ui/components/form-field.fixtures';
+import * as gradientSurfaceFixtures from '@/ui/components/gradient-surface.fixtures';
 import * as handleFieldFixtures from '@/ui/components/handle-field.fixtures';
 import * as iconButtonFixtures from '@/ui/components/icon-button.fixtures';
 import * as iconFixtures from '@/ui/components/icon.fixtures';
@@ -179,7 +185,7 @@ import * as rightColumnFixtures from '@/ui/shells/right-column.fixtures';
 import * as tabBarFixtures from '@/ui/shells/tab-bar.fixtures';
 import { ThemeProvider, useTheme } from '@/ui/theme';
 import type { ThemeChoice } from '@/ui/theme';
-import { gutter, rule, size, space } from '@/ui/tokens';
+import { elevation, gutter, radius, rule, size, space } from '@/ui/tokens';
 import type { ColorToken } from '@/ui/tokens';
 
 export type GalleryScreenProps = {
@@ -874,6 +880,95 @@ function IssueGridSpecimen({
 const GRID_IN_COLUMN = 'threeInColumn';
 const GRID_STATES: Readonly<Record<string, IssueGridProps>> = issueGridFixtures.STATES;
 
+/** What an elevation specimen is: a step of the scale, or the colored shadow of one component. */
+type Lift = ElevationStep | NamedShadow;
+
+/** The four steps, lowest first, then the three shadows that belong to one component each. */
+const ELEVATION_STATES: readonly Lift[] = [
+  'flat',
+  'raised',
+  'card',
+  'overlay',
+  'brand',
+  'run',
+  'featured',
+];
+
+/** The fill a shadow is seen under and the tone of the words on it. */
+const LIFTED: Readonly<
+  Record<Lift, { fill: ColorToken; tone: 'primary' | 'onBrand' | 'onAccent' | 'onHero' }>
+> = {
+  flat: { fill: 'surface', tone: 'primary' },
+  raised: { fill: 'surface', tone: 'primary' },
+  card: { fill: 'surface', tone: 'primary' },
+  overlay: { fill: 'surface', tone: 'primary' },
+  brand: { fill: 'brand', tone: 'onBrand' },
+  run: { fill: 'accent', tone: 'onAccent' },
+  // The flat stand-in for the gradient the featured card is drawn on.
+  featured: { fill: 'posterBg', tone: 'onHero' },
+};
+
+/** The steps and shadows that lift a card; the others lift a control or a row. */
+const CARD_LIFTS: readonly Lift[] = ['card', 'overlay', 'featured'];
+
+function isElevationStep(which: Lift): which is ElevationStep {
+  return Object.hasOwn(elevation, which);
+}
+
+/**
+ * One elevation step or named shadow under a block of the fill it belongs to, with the name of the
+ * shadow token it draws. The room under the block is where the shadow falls.
+ */
+function ElevationSpecimen({ which }: { which: Lift }): JSX.Element {
+  const theme = useTheme();
+  const lift = useElevation(which);
+  const { fill, tone } = LIFTED[which];
+  return (
+    <View
+      testID={`gallery.elevation-${which}`}
+      style={[
+        {
+          marginBottom: space.x8,
+          padding: space.x4,
+          borderRadius: CARD_LIFTS.includes(which) ? radius.card : radius.control,
+          backgroundColor: theme.color[fill],
+        },
+        lift,
+      ]}
+    >
+      <Text role="label" tone={tone}>
+        {`shadow.${isElevationStep(which) ? elevation[which] : which}`}
+      </Text>
+    </View>
+  );
+}
+
+/**
+ * One state of C-GradientSurface. A featured surface stands on the shadow of the featured card, as
+ * the card draws it; the states named for it are drawn with reduced motion on.
+ */
+function GradientSurfaceSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: GradientSurfaceProps;
+}): JSX.Element {
+  const lift = useElevation('featured');
+  const surface = <GradientSurface {...fixture} />;
+  const drawn =
+    fixture.radius === 'card' ? (
+      <View style={[{ marginBottom: space.x8, borderRadius: radius.card }, lift]}>{surface}</View>
+    ) : (
+      surface
+    );
+  return gradientSurfaceFixtures.REDUCED_MOTION.includes(state) ? (
+    <ReducedMotionOverride value={true}>{drawn}</ReducedMotionOverride>
+  ) : (
+    drawn
+  );
+}
+
 const SHEET_STATES: Readonly<Record<string, SheetProps>> = sheetFixtures.STATES;
 const DIALOG_STATES: Readonly<Record<string, DialogProps>> = dialogFixtures.STATES;
 const TOAST_STATES: Readonly<Record<string, Parameters<typeof showToast>[0]>> =
@@ -909,6 +1004,17 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-List', 'list', 'wide', SpecimenList, listFixtures, () => LIST_FRAME),
   section('C-SystemScreen', 'system-screen', 'full', SystemScreen, systemScreenFixtures, (state) =>
     state === 'longText' ? WINDOW_FRAME : SHELL_FRAME,
+  ),
+  specimenSection('DS-elevation', 'elevation', ELEVATION_STATES, (state) => {
+    const which = ELEVATION_STATES.find((name) => name === state);
+    return which === undefined ? null : <ElevationSpecimen which={which} />;
+  }),
+  fixtureSection<GradientSurfaceProps>(
+    'C-GradientSurface',
+    'gradient-surface',
+    'wide',
+    gradientSurfaceFixtures,
+    (fixture, state) => <GradientSurfaceSpecimen state={state} fixture={fixture} />,
   ),
   specimenSection('C-Sheet', 'sheet', Object.keys(SHEET_STATES), (state) => {
     const fixture = SHEET_STATES[state];

@@ -60,9 +60,9 @@ const EXPANDED = [1440, 900] as const;
 
 const OFFLINE = 'No connection. This may be out of date.';
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
-const MOVED = 'translateY(0px) scale(0.96)';
+const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
-const AT_REST = ['', 'translateY(0px) scale(1)'];
+const AT_REST = ['', 'scale(1)'];
 
 /** The insets of a phone held on its side, with the camera at the left. */
 const SIDE_INSETS = { top: 0, right: 21, bottom: 0, left: 47 };

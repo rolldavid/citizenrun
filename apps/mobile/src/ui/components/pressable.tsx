@@ -21,8 +21,10 @@ export type PressableProps = {
   /** Default false. True: `href` opens outside the app, on the web in a new tab. */
   external?: boolean;
   disabled?: boolean;
-  /** Default 'move' (MO-press). */
+  /** Default 'move' (MO-press): the content scales, and nothing moves, whatever the name says. */
   feedback?: 'move' | 'fill' | 'moveAndFill' | 'none';
+  /** Default 'control' (scale.press); 'icon' takes scale.pressIcon, for an icon button. */
+  pressScale?: 'control' | 'icon';
   /** Default 'none'; 'fill' paints hoverBg under a pointer. */
   hover?: 'fill' | 'none';
   /** The visible size, from which the hit slop up to the smallest target is worked out. */
@@ -61,7 +63,7 @@ export type PressableProps = {
         pressed: boolean;
         hovered: boolean;
         focused: boolean;
-        /** Pressed under reduced motion: the control shows its pressed fill instead of moving (PC6A-21). */
+        /** Pressed under reduced motion: the control shows its pressed fill instead of scaling (PC6A-21). */
         swapsFill: boolean;
       }) => ReactNode);
 };
@@ -82,6 +84,23 @@ export function InteractionPreview(props: {
 /** The interaction state forced on the tree it is called in; none outside a preview. */
 export function useInteractionPreview(): InteractionPreviewState {
   return useContext(PreviewContext);
+}
+
+const GradientSurfaceContext = createContext(false);
+
+/**
+ * Tells every C-Pressable under it that it stands on a gradient surface, where the focus ring is
+ * drawn in focusRingOnHero. Only C-GradientSurface renders it.
+ */
+export function OnGradientSurface(props: { children: ReactNode }): JSX.Element {
+  return (
+    <GradientSurfaceContext.Provider value={true}>{props.children}</GradientSurfaceContext.Provider>
+  );
+}
+
+/** True where the caller is drawn on a gradient surface. */
+export function useOnGradientSurface(): boolean {
+  return useContext(GradientSurfaceContext);
 }
 
 /** The hit slop that brings a drawing smaller than the smallest target up to it, on each axis. */
@@ -156,8 +175,9 @@ function toggledState(
 }
 
 /**
- * C-Pressable: the one press target. Pressed runs MO-press on its content, paints pressedBg, or
- * both; a pointer paints hoverBg where asked; focus draws the ring. A C-Pressable never holds another.
+ * C-Pressable: the one press target. Pressed runs MO-press on its content (a scale, never a move),
+ * paints pressedBg, or both; a pointer paints hoverBg where asked; focus draws the ring. A
+ * C-Pressable never holds another.
  */
 export function Pressable({
   onPress,
@@ -166,6 +186,7 @@ export function Pressable({
   external = false,
   disabled = false,
   feedback = 'move',
+  pressScale = 'control',
   hover = 'none',
   drawn,
   haptic,
@@ -182,7 +203,8 @@ export function Pressable({
 }: PressableProps): JSX.Element {
   const theme = useTheme();
   const preview = useContext(PreviewContext);
-  const motion = usePressMotion(preview.pressed === true);
+  const onGradient = useOnGradientSurface();
+  const motion = usePressMotion(pressScale, preview.pressed === true);
   const [isHovered, setHovered] = useState(false);
   const [isFocused, setFocused] = useState(false);
 
@@ -225,15 +247,19 @@ export function Pressable({
       : hovered && hover === 'fill'
         ? theme.color.hoverBg
         : null;
-  // Content that moves carries the fill with it, so the fill stays inside the control's outline.
+  // Content that scales carries the fill with it, so the fill stays inside the control's outline.
   const painted: ViewStyle | undefined =
     fill === null ? undefined : { backgroundColor: fill, borderRadius: corner };
+  // On a gradient surface the ring is drawn in the color that shows there.
+  const ring: ViewStyle = onGradient
+    ? { ...focusRingStyle(theme, corner), outlineColor: theme.color.focusRingOnHero }
+    : focusRingStyle(theme, corner);
   // One plain object: the router's link refuses a child whose style is a list.
   const style: ViewStyle = {
     borderRadius: corner,
     ...(disabled ? {} : { cursor: 'pointer' }),
     ...(moves ? {} : painted),
-    ...(focused ? focusRingStyle(theme, corner) : {}),
+    ...(focused ? ring : {}),
   };
 
   const content =
