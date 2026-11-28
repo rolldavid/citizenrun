@@ -11,7 +11,7 @@ import { t } from './helpers/catalog.ts';
 import { freezeClock } from './helpers/clock.ts';
 import { readCode } from './helpers/mailbox.ts';
 import { clientAddress, newRunId } from './helpers/run-id.ts';
-import { shot } from './helpers/shot.ts';
+import { shot, steadyText } from './helpers/shot.ts';
 
 // TEST-e2e-signup: a first-time sign-up from the welcome screen to Home, in all four projects, with
 // BUD-signup-time's guard on the machine time from the first press to Home.
@@ -47,6 +47,9 @@ async function signedInMe(page: Page): Promise<Me> {
   return me;
 }
 
+/** What a capture draws in place of the run id: as many characters as the id has, the same every run. */
+const STEADY_RUN_ID = 'mx0run0000000000';
+
 test('a new person signs up and reaches Home', async ({ page }, testInfo) => {
   test.setTimeout(JOURNEY_TIMEOUT_MS);
   const runId = newRunId();
@@ -73,6 +76,8 @@ test('a new person signs up and reaches Home', async ({ page }, testInfo) => {
   const urlHoldsEmail = url.includes(email) || url.includes(encodeURIComponent(email));
   expect(urlHoldsEmail, 'the URL holds no email').toBe(false);
   await expectNoA11yViolations(page);
+  // The sentence names the email, whose run id would move its line breaks from run to run.
+  await steadyText(page, runId, STEADY_RUN_ID.slice(0, runId.length));
   await shot(page, 'signup-code');
 
   // Step 3: the code from the dev mailbox; the field sends it at the sixth digit. The web has no
