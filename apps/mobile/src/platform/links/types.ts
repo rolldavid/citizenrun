@@ -34,6 +34,8 @@ export interface Links {
   openMail(address: string): Promise<OpenOutcome>;
   /** Phones: the system settings page of this app (for a 'blocked' permission). Web: false, nothing opens. */
   openAppSettings(): Promise<boolean>;
+  /** True where `openAppSettings` opens the app's system settings: phones. */
+  readonly appSettingsSupported: boolean;
   /** True on a phone whose store URL is configured; false on the web. */
   readonly storeListingSupported: boolean;
   /** Phones: opens this app's store page (the blocking update screen of 426). Web: false. */

@@ -51,6 +51,7 @@ export const links: Links = {
       return false;
     }
   },
+  appSettingsSupported: true,
   get storeListingSupported() {
     return storeUrl() !== null;
   },

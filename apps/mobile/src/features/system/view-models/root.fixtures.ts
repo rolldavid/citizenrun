@@ -34,6 +34,14 @@ export const rootSignedIn = {
   shell: { ...rootSignedOut.shell, mode: 'app', active: 'home', signedIn: true },
 } satisfies RootViewModel;
 
+export const rootSignedInPlace = {
+  ...rootSignedIn,
+  shell: {
+    ...rootSignedIn.shell,
+    place: { name: 'Fixture County', districtCount: 14, officeCount: 38 },
+  },
+} satisfies RootViewModel;
+
 export const rootUpdate = {
   ...rootSignedOut,
   system: 'update',

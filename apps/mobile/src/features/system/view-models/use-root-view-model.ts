@@ -80,7 +80,7 @@ export function useRootViewModel(): RootViewModel {
     path,
   });
   const themeChoice = useThemeChoice();
-  const shell = buildShell({ path, system, session: guardSessionOf(g.presence, me) });
+  const shell = buildShell({ path, system, session: guardSessionOf(g.presence, me), me });
 
   return {
     boot,

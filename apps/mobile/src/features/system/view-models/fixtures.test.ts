@@ -6,12 +6,13 @@ import * as rootFixtures from './root.fixtures';
 import * as stateUnavailableFixtures from './state-unavailable.fixtures';
 
 describe('the system fixtures', () => {
-  it('root fixtures are the six states', () => {
+  it('root fixtures are the seven states', () => {
     expect(Object.keys(rootFixtures).sort()).toEqual(
       [
         'rootStarting',
         'rootSignedOut',
         'rootSignedIn',
+        'rootSignedInPlace',
         'rootUpdate',
         'rootAdultsOnly',
         'rootAgreements',
@@ -22,6 +23,13 @@ describe('the system fixtures', () => {
       mode: 'app',
       active: 'home',
     });
+    expect(rootFixtures.rootSignedInPlace.shell).toMatchObject({
+      signedIn: true,
+      mode: 'app',
+      active: 'home',
+      place: { name: 'Fixture County', districtCount: 14, officeCount: 38 },
+    });
+    expect(rootFixtures.rootSignedIn.shell.place).toBeNull();
     expect(rootFixtures.rootAgreements.shell.mode).toBe('app');
     for (const fixture of [rootFixtures.rootAdultsOnly, rootFixtures.rootUpdate]) {
       expect(fixture.shell.mode).toBe('bare');

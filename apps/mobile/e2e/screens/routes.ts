@@ -1447,6 +1447,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/root-layout/rootSignedIn',
     auth: 'none',
   },
+  {
+    id: 'root-layout-root-signed-in-place',
+    path: '/dev/screens/root-layout/rootSignedInPlace',
+    auth: 'none',
+  },
   { id: 'root-layout-root-update', path: '/dev/screens/root-layout/rootUpdate', auth: 'none' },
   {
     id: 'root-layout-root-adults-only',

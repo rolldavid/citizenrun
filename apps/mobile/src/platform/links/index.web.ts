@@ -70,6 +70,7 @@ export const links: Links = {
     }
   },
   openAppSettings: () => Promise.resolve(false),
+  appSettingsSupported: false,
   storeListingSupported: false,
   // The website reloads instead.
   openStoreListing: () => Promise.resolve(false),

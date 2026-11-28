@@ -48,18 +48,31 @@ export function systemScreenFor(input: {
   return null;
 }
 
+/** The rail foot's place (D-529): none without a place name, so no count is drawn without one. */
+function placeOf(me: Me | null): RootViewModel['shell']['place'] {
+  if (me === null || me.location.placeName === null) {
+    return null;
+  }
+  return {
+    name: me.location.placeName,
+    districtCount: me.location.districtCount,
+    officeCount: me.location.officeCount,
+  };
+}
+
 /** AppShellProps; the agreements sheet sits over the navigator, so it keeps the shell. */
 export function buildShell(input: {
   path: string;
   system: SystemScreenId | null;
   session: GuardSession;
+  me: Me | null;
 }): RootViewModel['shell'] {
   const replacesNavigator = input.system === 'update' || input.system === 'adultsOnly';
   return {
     mode: shellModeFor(input.path, replacesNavigator),
     active: replacesNavigator ? null : activeItemFor(input.path),
     unread: { messages: 0, activity: 0 },
-    place: null,
+    place: placeOf(input.me),
     signedIn: input.session.kind === 'ready',
     showGetAppBar: false,
     suspended: null,

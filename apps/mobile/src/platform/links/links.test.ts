@@ -232,6 +232,19 @@ describe('links', () => {
     expect(openURL).not.toHaveBeenCalled();
   });
 
+  it('the settings flag', () => {
+    expect(phone.appSettingsSupported).toBe(true);
+    expect(web.appSettingsSupported).toBe(false);
+  });
+
+  it('the fake settings flag is settable and resets to true', () => {
+    expect(fakeLinks.appSettingsSupported).toBe(true);
+    linksFake.setAppSettingsSupported(false);
+    expect(fakeLinks.appSettingsSupported).toBe(false);
+    linksFake.reset();
+    expect(fakeLinks.appSettingsSupported).toBe(true);
+  });
+
   it('store listing follows the store URL', async () => {
     for (const os of ['ios', 'android']) {
       rn.Platform.OS = os;

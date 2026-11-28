@@ -24,11 +24,13 @@ const keyListeners = new Set<KeyListener>();
 const reloaded = new Set<ReloadReason>();
 const scriptedReloads = new Map<ReloadReason, boolean[]>();
 const state: {
+  appSettingsSupported: boolean;
   storeListingSupported: boolean;
   open: OpenOutcome;
   issuedUrl: OpenOutcome;
   fontsReady: boolean;
 } = {
+  appSettingsSupported: true,
   storeListingSupported: false,
   open: 'opened',
   issuedUrl: 'opened',
@@ -51,6 +53,9 @@ export const links: Links = {
   openAppSettings: () => {
     calls.push({ op: 'openAppSettings' });
     return Promise.resolve(true);
+  },
+  get appSettingsSupported() {
+    return state.appSettingsSupported;
   },
   get storeListingSupported() {
     return state.storeListingSupported;
@@ -88,6 +93,9 @@ export const linksFake = {
       listener(event);
     }
   },
+  setAppSettingsSupported: (value: boolean): void => {
+    state.appSettingsSupported = value;
+  },
   setStoreListingSupported: (value: boolean): void => {
     state.storeListingSupported = value;
   },
@@ -111,6 +119,7 @@ export const linksFake = {
     keyListeners.clear();
     reloaded.clear();
     scriptedReloads.clear();
+    state.appSettingsSupported = true;
     state.storeListingSupported = false;
     state.open = 'opened';
     state.issuedUrl = 'opened';

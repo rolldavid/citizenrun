@@ -71,7 +71,7 @@ describe('buildShell', () => {
   const signedIn = guardSessionOf('present', fixtureMe());
 
   it('builds the shell with its empty members', () => {
-    expect(buildShell({ path: '/', system: null, session: signedIn })).toEqual({
+    expect(buildShell({ path: '/', system: null, session: signedIn, me: null })).toEqual({
       mode: 'app',
       active: 'home',
       unread: { messages: 0, activity: 0 },
@@ -80,32 +80,73 @@ describe('buildShell', () => {
       showGetAppBar: false,
       suspended: null,
     });
-    expect(buildShell({ path: '/', system: 'adultsOnly', session: signedIn }).mode).toBe('bare');
-    expect(buildShell({ path: '/', system: 'update', session: signedIn }).mode).toBe('bare');
+    expect(buildShell({ path: '/', system: 'adultsOnly', session: signedIn, me: null }).mode).toBe(
+      'bare',
+    );
+    expect(buildShell({ path: '/', system: 'update', session: signedIn, me: null }).mode).toBe(
+      'bare',
+    );
     // The agreements sheet stands over the navigator, so the shell stays.
-    expect(buildShell({ path: '/', system: 'agreements', session: signedIn })).toMatchObject({
+    expect(
+      buildShell({ path: '/', system: 'agreements', session: signedIn, me: null }),
+    ).toMatchObject({
       mode: 'app',
       active: 'home',
     });
-    expect(buildShell({ path: '/settings', system: null, session: signedIn }).active).toBe(
-      'profile',
-    );
-    expect(buildShell({ path: '/', system: null, session: { kind: 'pending' } }).signedIn).toBe(
-      false,
-    );
-    expect(buildShell({ path: '/', system: null, session: { kind: 'none' } }).signedIn).toBe(false);
+    expect(
+      buildShell({ path: '/settings', system: null, session: signedIn, me: null }).active,
+    ).toBe('profile');
+    expect(
+      buildShell({ path: '/', system: null, session: { kind: 'pending' }, me: null }).signedIn,
+    ).toBe(false);
+    expect(
+      buildShell({ path: '/', system: null, session: { kind: 'none' }, me: null }).signedIn,
+    ).toBe(false);
+  });
+
+  it("shows the viewer's place", () => {
+    const me = fixtureMe({
+      location: {
+        ...fixtureMe().location,
+        isSet: true,
+        precision: 'exact',
+        placeName: 'Fixture City',
+        districtCount: 4,
+        officeCount: 38,
+      },
+    });
+    expect(buildShell({ path: '/', system: null, session: signedIn, me }).place).toEqual({
+      name: 'Fixture City',
+      districtCount: 4,
+      officeCount: 38,
+    });
+  });
+
+  it('hides the place without a place name', () => {
+    // A set location with no place name draws no counts.
+    const me = fixtureMe({
+      location: {
+        ...fixtureMe().location,
+        isSet: true,
+        placeName: null,
+        districtCount: 4,
+        officeCount: 38,
+      },
+    });
+    expect(buildShell({ path: '/', system: null, session: signedIn, me }).place).toBeNull();
+    expect(buildShell({ path: '/', system: null, session: signedIn, me: null }).place).toBeNull();
   });
 
   it('a system screen that replaces the navigator makes every path bare with no active item', () => {
     for (const path of ['/', '/settings', '/welcome']) {
       for (const system of ['update', 'adultsOnly'] as const) {
-        const shell = buildShell({ path, system, session: signedIn });
+        const shell = buildShell({ path, system, session: signedIn, me: null });
         expect(shell.mode).toBe('bare');
         expect(shell.active).toBeNull();
       }
     }
-    expect(buildShell({ path: '/welcome', system: null, session: { kind: 'none' } }).mode).toBe(
-      'bare',
-    );
+    expect(
+      buildShell({ path: '/welcome', system: null, session: { kind: 'none' }, me: null }).mode,
+    ).toBe('bare');
   });
 });
