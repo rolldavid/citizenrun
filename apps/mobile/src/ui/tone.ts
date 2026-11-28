@@ -11,6 +11,14 @@ export type TextTone =
   | 'inverseSecondary'
   | 'onAccent'
   | 'onHighlight'
+  | 'brand'
+  | 'onBrand'
+  | 'onHero'
+  | 'onHeroSecondary'
+  | 'heroInk'
+  | 'onTintBlue'
+  | 'onTintCoral'
+  | 'onTintViolet'
   | 'danger'
   | 'success'
   | 'disabled'
@@ -34,6 +42,22 @@ export function toneColor(colors: ThemeColors, tone: ResolvedTone): string {
       return colors.onAccent;
     case 'onHighlight':
       return colors.onHighlight;
+    case 'brand':
+      return colors.brandText;
+    case 'onBrand':
+      return colors.onBrand;
+    case 'onHero':
+      return colors.onHero;
+    case 'onHeroSecondary':
+      return colors.onHeroSecondary;
+    case 'heroInk':
+      return colors.heroInk;
+    case 'onTintBlue':
+      return colors.onTintBlue;
+    case 'onTintCoral':
+      return colors.onTintCoral;
+    case 'onTintViolet':
+      return colors.onTintViolet;
     case 'danger':
       return colors.danger;
     case 'success':

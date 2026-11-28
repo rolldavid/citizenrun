@@ -60,6 +60,14 @@ const FURTHER_STATES = [
   'inverseSecondary',
   'onAccent',
   'onHighlight',
+  'brand',
+  'onBrand',
+  'onHero',
+  'onHeroSecondary',
+  'heroInk',
+  'onTintBlue',
+  'onTintCoral',
+  'onTintViolet',
   'danger',
   'success',
   'disabled',
@@ -80,6 +88,14 @@ const TONE_TOKENS: Readonly<Record<Exclude<TextTone, 'inherit'>, ColorToken>> = 
   inverseSecondary: 'inverseTextSecondary',
   onAccent: 'onAccent',
   onHighlight: 'onHighlight',
+  brand: 'brandText',
+  onBrand: 'onBrand',
+  onHero: 'onHero',
+  onHeroSecondary: 'onHeroSecondary',
+  heroInk: 'heroInk',
+  onTintBlue: 'onTintBlue',
+  onTintCoral: 'onTintCoral',
+  onTintViolet: 'onTintViolet',
   danger: 'danger',
   success: 'success',
   disabled: 'disabledText',
@@ -149,7 +165,7 @@ describe('Text', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold one state per role and the fifteen further states', () => {
+  it('the fixtures hold one state per role and the twenty-three further states', () => {
     expect(Object.keys(STATES)).toEqual([...ROLES, ...FURTHER_STATES]);
     for (const role of ROLES) {
       expect(STATES[role].role).toBe(role);
@@ -160,6 +176,13 @@ describe('Text', () => {
       inverseSecondary: 'inverseBg',
       onAccent: 'accent',
       onHighlight: 'highlight',
+      onBrand: 'brand',
+      onHero: 'posterBg',
+      onHeroSecondary: 'posterBg',
+      heroInk: 'onHero',
+      onTintBlue: 'tintBlue',
+      onTintCoral: 'tintCoral',
+      onTintViolet: 'tintViolet',
       onMedia: 'mediaControlBg',
     });
     expect(STATES.twoLines.children).toHaveLength(120);

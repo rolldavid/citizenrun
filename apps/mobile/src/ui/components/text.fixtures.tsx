@@ -29,6 +29,18 @@ export const STATES = {
   inverseSecondary: { role: 'body', tone: 'inverseSecondary', children: 'Nobody has filed yet' },
   onAccent: { role: 'body', tone: 'onAccent', children: 'Run for this office' },
   onHighlight: { role: 'body', tone: 'onHighlight', children: 'Closes in 5 days, on Fri, Nov 27' },
+  brand: { role: 'eyebrow', tone: 'brand', children: 'The deal' },
+  onBrand: { role: 'label', tone: 'onBrand', children: 'Following' },
+  onHero: { role: 'title', tone: 'onHero', children: 'County treasurer' },
+  onHeroSecondary: {
+    role: 'body',
+    tone: 'onHeroSecondary',
+    children: 'Wren County, election Tue, Apr 6, 2027',
+  },
+  heroInk: { role: 'eyebrow', tone: 'heroInk', children: 'Property taxes' },
+  onTintBlue: { role: 'eyebrow', tone: 'onTintBlue', children: 'Holder' },
+  onTintCoral: { role: 'label', tone: 'onTintCoral', children: '12 days left' },
+  onTintViolet: { role: 'eyebrow', tone: 'onTintViolet', children: 'Not known yet' },
   danger: { role: 'body', tone: 'danger', children: 'Filing has closed' },
   success: { role: 'body', tone: 'success', children: 'Your filing was received' },
   disabled: { role: 'body', tone: 'disabled', children: 'Filing closed' },
@@ -62,5 +74,14 @@ export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> 
   inverseSecondary: 'inverseBg',
   onAccent: 'accent',
   onHighlight: 'highlight',
+  onBrand: 'brand',
+  // The flat stand-in for the gradient a hero is drawn on.
+  onHero: 'posterBg',
+  onHeroSecondary: 'posterBg',
+  // The white of a pill or a button that sits on a gradient surface.
+  heroInk: 'onHero',
+  onTintBlue: 'tintBlue',
+  onTintCoral: 'tintCoral',
+  onTintViolet: 'tintViolet',
   onMedia: 'mediaControlBg',
 };
