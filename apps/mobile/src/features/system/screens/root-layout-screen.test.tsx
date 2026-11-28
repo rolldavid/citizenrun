@@ -35,6 +35,7 @@ const FIXTURE_NAMES = [
   'rootStarting',
   'rootSignedOut',
   'rootSignedIn',
+  'rootSignedInPlace',
   'rootUpdate',
   'rootAdultsOnly',
   'rootAgreements',
