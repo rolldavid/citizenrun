@@ -233,12 +233,12 @@ describe('FixtureView', () => {
 
   it('draws a Home fixture of the default registry inside the shell, with Home active', () => {
     setViewport(...EXPANDED);
-    renderWithProviders(<FixtureView screen="home" fixture="homePlaceholder" />);
+    renderWithProviders(<FixtureView screen="home" fixture="homeOfficesMine" />);
     expect(screen.getByTestId('feed.home')).toBeTruthy();
     expect(screen.getByTestId('shell.rail-home').getAttribute('aria-current')).toBe('page');
     cleanup();
     setViewport(...COMPACT);
-    renderWithProviders(<FixtureView screen="home" fixture="homePlaceholder" />);
+    renderWithProviders(<FixtureView screen="home" fixture="homeOfficesMine" />);
     expect(screen.getByTestId('feed.home')).toBeTruthy();
     expect(screen.queryByTestId('shell.rail')).toBeNull();
   });

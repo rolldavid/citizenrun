@@ -111,7 +111,7 @@ export function RootLayoutFixtureView({ vm }: { vm: RootViewModel }): JSX.Elemen
         ) : null
       }
     >
-      <HomeScreenView vm={homeFixtures.homePlaceholder} />
+      <HomeScreenView vm={homeFixtures.homeOfficesMine} />
     </RootLayoutScreenView>
   );
 }

@@ -135,7 +135,12 @@ const SETTINGS_SHELL: ScreenShell = { mode: 'app', active: 'profile' };
 
 /** Screen id to its view and named fixtures. Each screen adds its row with its view. */
 export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
-  home: defineScreen(HomeScreenView, homeFixtures, { mode: 'app', active: 'home' }),
+  home: defineScreen(
+    HomeScreenView,
+    homeFixtures,
+    { mode: 'app', active: 'home' },
+    { now: OFFICE_FIXTURE_TIME },
+  ),
   'root-layout': defineScreen(RootLayoutView, rootFixtures, { mode: 'own' }),
   'not-found': defineStaticScreen(NotFoundScreenView, Object.keys(notFoundFixtures)),
   'system-update': defineScreen(SystemUpdateScreenView, systemUpdateFixtures),

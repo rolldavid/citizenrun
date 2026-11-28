@@ -1994,8 +1994,73 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
     prepare: agreementsSheetAtRest,
   },
-  // Home before anything fills it. The fixture route has no tab navigator, so no tab bar is drawn.
-  { id: 'home-home-placeholder', path: '/dev/screens/home/homePlaceholder', auth: 'none' },
+  // Home: the offices of the viewer's districts, or of the nation. The fixture route has no tab
+  // navigator, so no tab bar is drawn.
+  {
+    id: 'home-home-offices-loading',
+    path: '/dev/screens/home/homeOfficesLoading',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-offices-mine',
+    path: '/dev/screens/home/homeOfficesMine',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-offices-nation',
+    path: '/dev/screens/home/homeOfficesNation',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-offices-empty',
+    path: '/dev/screens/home/homeOfficesEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-offices-all-unknown',
+    path: '/dev/screens/home/homeOfficesAllUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-offices-following',
+    path: '/dev/screens/home/homeOfficesFollowing',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-offices-approximate',
+    path: '/dev/screens/home/homeOfficesApproximate',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-offices-long-title',
+    path: '/dev/screens/home/homeOfficesLongTitle',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-offices-loading-more',
+    path: '/dev/screens/home/homeOfficesLoadingMore',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-offices-more-failed',
+    path: '/dev/screens/home/homeOfficesMoreFailed',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-offices-error',
+    path: '/dev/screens/home/homeOfficesError',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-offices-offline',
+    path: '/dev/screens/home/homeOfficesOffline',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-offices-stale',
+    path: '/dev/screens/home/homeOfficesStale',
+    auth: 'none',
+  },
   // The office page, in the app's shell with no item lit. A sheet is captured once it is where it
   // rests; the field-report states are captured with the report sheet open.
   {
@@ -2218,6 +2283,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-settings-stale',
     path: '/dev/screens/settings/settingsStale',
+    auth: 'none',
+  },
+  {
+    id: 'settings-settings-row-location-set',
+    path: '/dev/screens/settings/settingsRowLocationSet',
+    auth: 'none',
+  },
+  {
+    id: 'settings-settings-row-location-approx',
+    path: '/dev/screens/settings/settingsRowLocationApprox',
     auth: 'none',
   },
   {
@@ -2546,6 +2621,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-about-about-sources',
+    path: '/dev/screens/settings-about/aboutSources',
+    auth: 'none',
+  },
+  {
     id: 'settings-location-location-idle',
     path: '/dev/screens/settings-location/locationIdle',
     auth: 'none',
@@ -2744,6 +2824,11 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/sign-in/signInCodeWrong?textScale=1.3',
     auth: 'none',
     prepare: atFixtureTime,
+  },
+  {
+    id: 'home-home-offices-mine-x130',
+    path: '/dev/screens/home/homeOfficesMine?textScale=1.3',
+    auth: 'none',
   },
   {
     id: 'settings-settings-default-x130',

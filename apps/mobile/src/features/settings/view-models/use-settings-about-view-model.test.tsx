@@ -1,3 +1,4 @@
+import { SOURCE_CREDITS } from '@citizenrun/shared';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -26,10 +27,14 @@ describe('useSettingsAboutViewModel', () => {
     ]);
   });
 
-  it('shows no sources yet', () => {
+  it('lists the source credits in order', () => {
     sessionFake.setClient({ platform: 'web', appVersion: '1.4.2', header: 'web/1.4.2' });
     const { result } = renderHook(() => useSettingsAboutViewModel());
-    expect(result.current.sources).toEqual([]);
+    expect(result.current.sources).toEqual(SOURCE_CREDITS);
+    expect(result.current.sources.map((source) => source.name)).toEqual(
+      SOURCE_CREDITS.map((source) => source.name),
+    );
+    expect(result.current.sources.length).toBeGreaterThan(0);
     expect(result.current.appVersion).toBe('1.4.2');
   });
 

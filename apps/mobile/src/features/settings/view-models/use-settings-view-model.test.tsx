@@ -191,6 +191,23 @@ describe('useSettingsViewModel', () => {
     expect(dataOf(hook.result.current).themeChoice).toBe('dark');
   });
 
+  it('has no admin member', () => {
+    writeMeToCache(queryClient.get(), fixtureMe());
+    const asUser = renderHookWithClient(() => useSettingsViewModel());
+    const userKeys = Object.keys(dataOf(asUser.result.current)).sort();
+    asUser.unmount();
+
+    writeMeToCache(queryClient.get(), fixtureMe({ role: 'admin' }));
+    const asAdmin = renderHookWithClient(() => useSettingsViewModel());
+    const data = dataOf(asAdmin.result.current);
+
+    expect(data.me.role).toBe('admin');
+    expect(Object.keys(data).sort()).toEqual(userKeys);
+    for (const key of Object.keys(data)) {
+      expect(key.toLowerCase()).not.toContain('admin');
+    }
+  });
+
   it('is loading until Me is known, and offline without it', () => {
     const hook = renderHookWithClient(() => useSettingsViewModel());
     expect(hook.result.current.status).toBe('loading');

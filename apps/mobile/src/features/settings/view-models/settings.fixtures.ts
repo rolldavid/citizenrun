@@ -1,3 +1,5 @@
+import type { Me } from '@citizenrun/shared';
+
 import { fixtureMe, noop } from '@/lib/view-models/__fixtures__/common';
 
 import type { SettingsViewModel } from './settings.types';
@@ -38,6 +40,24 @@ export const settingsSupport = readyWith({
 
 export const settingsLoggingOut = readyWith({
   logoutStatus: 'sending',
+}) satisfies SettingsViewModel;
+
+const LOCATION_SET: Me['location'] = {
+  isSet: true,
+  precision: 'exact',
+  districtCount: 4,
+  bbox: null,
+  placeName: 'Fixture City',
+  officeCount: 38,
+  needsConfirmation: false,
+};
+
+export const settingsRowLocationSet = readyWith({
+  me: fixtureMe({ location: LOCATION_SET }),
+}) satisfies SettingsViewModel;
+
+export const settingsRowLocationApprox = readyWith({
+  me: fixtureMe({ location: { ...LOCATION_SET, precision: 'approx' } }),
 }) satisfies SettingsViewModel;
 
 export const settingsLoading = { status: 'loading' } satisfies SettingsViewModel;

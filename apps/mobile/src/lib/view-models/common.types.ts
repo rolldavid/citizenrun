@@ -28,3 +28,11 @@ export type PersonEntry = {
   href: Href | null; // '/c/<slug>'; null when person.rosterOnly
   onToggleFollow: (() => void) | null; // null while person follows are not offered and when logged out
 };
+
+/** A paged list as a view-model hands it over; maps onto C-List's `status`. */
+export type Paged<T> = {
+  items: readonly T[];
+  status: 'loading' | 'ready' | 'loadingMore' | 'moreFailed' | 'end';
+  onEndReached: () => void;
+  onRetryMore: () => void;
+};

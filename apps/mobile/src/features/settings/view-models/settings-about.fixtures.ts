@@ -1,3 +1,5 @@
+import { SOURCE_CREDITS } from '@citizenrun/shared';
+
 import { noop } from '@/lib/view-models/__fixtures__/common';
 
 import type { SettingsAboutViewModel } from './settings-about.types';
@@ -11,4 +13,9 @@ export const aboutM1 = {
     { id: 'contentPolicy', url: 'https://example.test/content-policy' },
   ],
   onOpen: noop,
+} satisfies SettingsAboutViewModel;
+
+export const aboutSources = {
+  ...aboutM1,
+  sources: SOURCE_CREDITS,
 } satisfies SettingsAboutViewModel;

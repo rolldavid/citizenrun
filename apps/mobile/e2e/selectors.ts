@@ -71,7 +71,17 @@ export const SELECTORS = {
   },
   feed: {
     home: 'feed.home',
+    // The sign-up journey's last step still waits for it until that step lands on the offices.
     placeholder: 'feed.placeholder',
+    list: 'feed.list',
+    // Each office card's action row; its parts are the registry's follow and bookmark ids.
+    item: 'feed.item',
+    itemFollow: 'feed.item-follow',
+    itemBookmark: 'feed.item-bookmark',
+    officeCard: 'feed.office-card',
+    officesNationwide: 'feed.offices-nationwide',
+    officesSetLocation: 'feed.offices-set-location',
+    officesEmpty: 'feed.offices-empty',
   },
   office: {
     screen: 'office.screen',
@@ -98,6 +108,7 @@ export const SELECTORS = {
   settings: {
     rowProfile: 'settings.row-profile',
     rowIssues: 'settings.row-issues',
+    rowLocation: 'settings.row-location',
     rowAccount: 'settings.row-account',
     rowNotifications: 'settings.row-notifications',
     rowPrivacy: 'settings.row-privacy',

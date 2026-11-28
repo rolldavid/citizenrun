@@ -24,6 +24,8 @@ describe('the settings fixtures of the list, profile, issues, account and appear
         'settingsDefault',
         'settingsSupport',
         'settingsLoggingOut',
+        'settingsRowLocationSet',
+        'settingsRowLocationApprox',
         'settingsLoading',
         'settingsError',
         'settingsOffline',
@@ -37,6 +39,16 @@ describe('the settings fixtures of the list, profile, issues, account and appear
     expect(dataOf(settingsFixtures.settingsSupport).supportEmail).toBe('support@example.test');
     expect(dataOf(settingsFixtures.settingsSupport).onContactSupport).not.toBeNull();
     expect(dataOf(settingsFixtures.settingsLoggingOut).logoutStatus).toBe('sending');
+    // The Location row reads its value from Me: not set, set exactly, or from a ZIP code.
+    expect(dataOf(settingsFixtures.settingsDefault).me.location.isSet).toBe(false);
+    expect(dataOf(settingsFixtures.settingsRowLocationSet).me.location).toMatchObject({
+      isSet: true,
+      precision: 'exact',
+    });
+    expect(dataOf(settingsFixtures.settingsRowLocationApprox).me.location).toMatchObject({
+      isSet: true,
+      precision: 'approx',
+    });
     expect(settingsFixtures.settingsStale).toMatchObject({ status: 'ready', stale: true });
     expect(settingsFixtures.settingsError).toMatchObject({ status: 'error', code: 'internal' });
   });

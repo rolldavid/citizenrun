@@ -1,3 +1,4 @@
+import { SOURCE_CREDITS } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
 import * as aboutFixtures from './settings-about.fixtures';
@@ -90,8 +91,10 @@ describe('the privacy and data fixtures', () => {
     expect(deleteFixtures.deleteStale.stale).toBe(true);
   });
 
-  it('about fixtures are the milestone form', () => {
-    expect(namesOf(aboutFixtures)).toEqual(['aboutM1']);
+  it('about fixtures are the forms with and without the sources', () => {
+    expect(namesOf(aboutFixtures)).toEqual(['aboutM1', 'aboutSources'].sort());
+    expect(aboutFixtures.aboutSources.sources).toBe(SOURCE_CREDITS);
+    expect(aboutFixtures.aboutSources.links).toEqual(aboutFixtures.aboutM1.links);
     expect(aboutFixtures.aboutM1.sources).toEqual([]);
     expect(aboutFixtures.aboutM1.links.map((link) => link.id)).toEqual([
       'privacy',
