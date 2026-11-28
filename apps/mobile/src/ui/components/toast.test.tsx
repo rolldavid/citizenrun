@@ -15,6 +15,7 @@ import { clearSideChrome, reportSideChrome } from '@/ui/shells/side-chrome';
 import { ThemeProvider } from '@/ui/theme';
 import { color, gutter, radius, size, space, z } from '@/ui/tokens';
 
+import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { Dialog } from './dialog';
 import type { InteractionPreviewState } from './pressable';
 import { Sheet } from './sheet';
@@ -155,7 +156,7 @@ describe('Toast', () => {
         expect(element.style.paddingRight, name).toBe(`${String(space.x4)}px`);
         expect(element.style.maxWidth, name).toBe(`${String(size.toastMax)}px`);
         expect(element.style.flexDirection, name).toBe('row');
-        expect(element.style.boxShadow, name).toBe('');
+        expect(element.style.boxShadow, name).toBe(drawnShadow(theme, 'overlay'));
         expect(element.style.opacity, name).toBe('1');
         const words = within(element).getByText(STATES[state].text);
         expect(words.style.color, name).toBe(written(color[theme].inverseText));

@@ -7,6 +7,7 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
 import { color, opacity, radius, size, space } from '@/ui/tokens';
 
+import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { InteractionPreview } from './pressable';
 import { Skeleton } from './skeleton';
 import type { SkeletonProps } from './skeleton';
@@ -40,8 +41,9 @@ function parts(container: HTMLElement): Drawn {
   if (wrapper === null || hidden === null) {
     throw new Error('no skeleton was drawn');
   }
+  // A card skeleton stands on the card's own raised surface, which is no block.
   const blocks = [...hidden.querySelectorAll<HTMLElement>('*')].filter(
-    (element) => element.style.backgroundColor !== '',
+    (element) => element.style.backgroundColor !== '' && element.style.boxShadow === '',
   );
   return { wrapper, hidden, blocks };
 }
@@ -205,6 +207,14 @@ describe('Skeleton', () => {
     expect(barsOf(card).map((bar) => bar.style.width)).toEqual(['40%', '25%', '100%', '60%']);
     // In reading order: the header, the canvas, the lines.
     const [avatar, name, , canvas, first] = card.blocks;
+    // The card it stands for: a raised surface at the card radius, its header and lines at the
+    // card's padding and its canvas as wide as the card.
+    const frame = canvas?.parentElement;
+    expect(frame?.style.backgroundColor).toBe(written(color.light.surface));
+    expect(frame?.style.borderRadius).toBe(`${String(radius.card)}px`);
+    expect(frame?.style.boxShadow).toBe(drawnShadow('light', 'card'));
+    expect(avatar?.parentElement?.style.paddingLeft).toBe(`${String(space.cardPadding)}px`);
+    expect(first?.parentElement?.style.paddingLeft).toBe(`${String(space.cardPadding)}px`);
     expect(avatar?.style.width).toBe(CIRCLE);
     expect(avatar?.parentElement).toBe(name?.parentElement?.parentElement);
     expect(avatar?.parentElement?.style.flexDirection).toBe('row');
@@ -226,12 +236,15 @@ describe('Skeleton', () => {
     expect(holder?.style.paddingBottom).toBe(`${String(space.x2)}px`);
   });
 
-  it('every block but a circle has square corners', () => {
+  it('every block but a circle is softly rounded, and a 4:5 block takes the row radius', () => {
     for (const state of STATE_NAMES) {
       const drawn = draw(STATES[state]);
       const circles = circlesOf(drawn);
+      const canvases = canvasesOf(drawn);
       for (const block of drawn.blocks.filter((each) => !circles.includes(each))) {
-        expect(block.style.borderRadius, state).toBe(`${String(radius.none)}px`);
+        expect(block.style.borderRadius, state).toBe(
+          `${String(canvases.includes(block) ? radius.row : radius.small)}px`,
+        );
       }
     }
   });

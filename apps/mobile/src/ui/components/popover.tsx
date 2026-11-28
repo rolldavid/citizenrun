@@ -5,10 +5,11 @@ import type { HostInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { elevationStyle } from '@/ui/elevation';
 import { useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space, z } from '@/ui/tokens';
+import { radius, size, space, z } from '@/ui/tokens';
 
 import { usePresence } from './dialog';
 import { placePopover } from './popover-placement';
@@ -91,16 +92,17 @@ const BACKDROP: ViewStyle = {
 const SURFACE: ViewStyle = {
   position: 'absolute',
   zIndex: z.popover,
-  borderWidth: rule.hairline,
-  borderRadius: radius.none,
+  // What it holds is cut to its corners: a row's fill never crosses them.
+  overflow: 'hidden',
 };
 const PADDED: ViewStyle = { padding: space.x6 };
 // Takes no room and draws no ring: it only gives focus somewhere to stand.
 const FOCUS_REST: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 
 /**
- * C-Popover: a small surface beside the control that opened it. `surface` with a hairline of
- * `rule` all round, no arrow, no scrim and no shadow. It stands `space.x2` from its anchor on the
+ * C-Popover: a small surface beside the control that opened it. `surface` with the overlay shadow,
+ * rounded as a card, or as a control where it holds a list of rows; no rule, no arrow and no
+ * scrim. It stands `space.x2` from its anchor on the
  * side asked for, turns to the other side where it would leave the window, and scrolls what the
  * window cannot hold. It fades in and out and nothing else of it moves. One popover is open at a
  * time; `Esc` and a press outside close it.
@@ -150,8 +152,8 @@ export function Popover({
     Math.max(width ?? anchorRect?.width ?? 0, size.popoverMin),
     safe.width - margin * 2,
   );
-  // The surface as tall as all it holds, inside its two hairlines.
-  const natural = contentHeight === null ? null : contentHeight + rule.hairline * 2;
+  // The surface as tall as all it holds.
+  const natural = contentHeight;
   const placed =
     anchorRect === null || natural === null
       ? null
@@ -193,7 +195,9 @@ export function Popover({
             SURFACE,
             {
               backgroundColor: theme.color.surface,
-              borderColor: theme.color.rule,
+              // A box of text is a card; a list of rows takes the control radius.
+              borderRadius: padded ? radius.card : radius.control,
+              ...elevationStyle(theme.name, 'overlay'),
               width: surfaceWidth,
               top: (placed?.top ?? 0) + insets.top,
               left: (placed?.left ?? 0) + insets.left,

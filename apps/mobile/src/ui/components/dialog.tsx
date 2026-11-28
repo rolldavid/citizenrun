@@ -5,11 +5,12 @@ import { Modal, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { motion, useFade } from '@/ui/motion';
+import { elevationStyle } from '@/ui/elevation';
+import { motion, useDialogEnter, useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useShortcutBlocker } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space, z } from '@/ui/tokens';
+import { radius, size, space, z } from '@/ui/tokens';
 
 import { Button } from './button';
 import { useOverlay } from './overlay-registry';
@@ -58,8 +59,7 @@ const SCRIM: ViewStyle = {
 const FRAME: ViewStyle = {
   zIndex: z.overlay,
   width: '100%',
-  borderWidth: rule.hairline,
-  borderRadius: radius.none,
+  borderRadius: radius.card,
 };
 const FRAME_SM: ViewStyle = { ...FRAME, maxWidth: size.dialogMax, padding: space.x6 };
 // Its children own their padding, and what is too tall for the frame is theirs to scroll. In a
@@ -136,8 +136,8 @@ export function usePresence(
 
 /**
  * The frame C-Dialog and C-Sheet's dialog form share: a `Modal` holding the frame and, behind it,
- * the flat scrim. `surface` with a hairline of `rule` all round, no shadow and no radius. The frame
- * comes first in the tree, so focus starts inside it.
+ * the scrim. `surface` at the card radius with the overlay shadow and no rule; it fades in while
+ * it scales up. The frame comes first in the tree, so focus starts inside it.
  */
 export function DialogFrame({
   open,
@@ -156,6 +156,7 @@ export function DialogFrame({
   const titleId = useId();
   const { mounted, shown } = usePresence(open);
   const fade = useFade(shown);
+  const enter = useDialogEnter(shown);
   useShortcutBlocker(open);
 
   if (__DEV__ && actions.length > 3) {
@@ -191,8 +192,9 @@ export function DialogFrame({
           testID={testID}
           style={[
             large ? FRAME_LG : FRAME_SM,
-            { backgroundColor: theme.color.surface, borderColor: theme.color.rule },
-            fade,
+            elevationStyle(theme.name, 'overlay'),
+            { backgroundColor: theme.color.surface },
+            enter,
           ]}
         >
           {heading === null ? null : (

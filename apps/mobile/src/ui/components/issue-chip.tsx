@@ -2,9 +2,12 @@ import { useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { LayoutChangeEvent, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
+import { elevationStyle } from '@/ui/elevation';
+import { useFade } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space } from '@/ui/tokens';
+import { radius, size, space } from '@/ui/tokens';
 
 import { Icon } from './icon';
 import { IssueTile } from './issue-tile';
@@ -31,33 +34,18 @@ const COVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, le
 // The chip's target lies under what the chip draws and is as large as the chip.
 const TARGET_LAYER: ViewStyle = { ...COVER, justifyContent: 'center' };
 const TILE_COLUMN: ViewStyle = { alignSelf: 'stretch', justifyContent: 'center' };
-const LINE: ViewStyle = { alignSelf: 'stretch', width: rule.hairline };
 const NAME: ViewStyle = {
   flexShrink: 1,
   justifyContent: 'center',
   paddingLeft: space.x3,
-  // With the outline, the room a second line of the name needs.
-  paddingVertical: space.x1 + rule.hairline,
+  // The room a second line of the name needs.
+  paddingVertical: space.x1,
 };
-const OUTLINE: ViewStyle = { ...COVER, borderWidth: rule.hairline, borderRadius: radius.control };
 // Only in a cell of the grid, whose width is set: a part that grows where its parent's size is its
 // content's is drawn as large as the room that parent was offered.
 const FILLS_ITS_CELL: ViewStyle = { flexGrow: 1 };
-// The selected tile's keyline stands one hairline inside the tile, clear of the chip's corners.
-const TILE_RING: ViewStyle = {
-  position: 'absolute',
-  top: rule.hairline,
-  right: 0,
-  bottom: rule.hairline,
-  left: rule.hairline,
-  borderWidth: rule.hairline,
-};
-const TILE_KEYLINE: ViewStyle = { flex: 1, borderWidth: rule.hairline };
-// The tile of an issue this build does not know draws a keyline of its own. In a chip the chip's
-// box and line already stand round the tile, so the keyline is cut away: the tile is set one
-// hairline outside a window that is one hairline smaller at each side.
-const TILE_WINDOW: ViewStyle = { alignSelf: 'center', overflow: 'hidden' };
-const TILE_IN_WINDOW: ViewStyle = { margin: -rule.hairline };
+// The tile of a chip is as high as a small chip, and the round tile of a small chip one step less.
+const TILE_SIDE = { md: size.chipSmall, sm: size.chipSmall - 2 * space.x1 } as const;
 const STAR_ZONE: ViewStyle = {
   position: 'absolute',
   top: 0,
@@ -103,66 +91,47 @@ function Chip({
   const theme = useTheme();
   // C-Pressable takes its size from what it holds, so the target is given the chip's own height.
   const [height, setHeight] = useState<number | null>(null);
-  const least = sizeName === 'sm' ? size.chipSmall : size.chip;
-  const paint = theme.issue(issueId);
+  const small = sizeName === 'sm';
+  const least = small ? size.chipSmall : size.chip;
+  const corner = small ? radius.full : radius.control;
+  // The tile stands as far from the chip's left edge as from its top and its foot.
+  const inset = (least - TILE_SIDE[sizeName]) / 2;
   const starred = selected && star !== undefined && star !== null ? star : null;
   const pressable = onPress !== undefined;
+  const chosen = useFade(selected);
 
   const root: ViewStyle = {
     // A row, so the drawing is as high as the chip by stretching.
     flexDirection: 'row',
     minHeight: least,
-    borderRadius: radius.control,
-    backgroundColor: selected ? theme.color.selectedBg : theme.color.surface,
+    borderRadius: corner,
+    backgroundColor: theme.color.surface,
+    ...elevationStyle(theme.name, selected ? 'brand' : 'raised'),
     // In a row the chip is as wide as its name; in a cell of the grid it fills the cell.
     ...(fills ? { flexGrow: 1, flexShrink: 1 } : { maxWidth: '100%' }),
   };
   const box: ViewStyle = {
     flexShrink: 1,
     flexDirection: 'row',
-    borderRadius: radius.control,
+    borderRadius: corner,
     overflow: 'hidden',
     ...(fills ? FILLS_ITS_CELL : {}),
   };
-  const tile = <IssueTile issueId={issueId} size={sizeName === 'sm' ? 'chipSmall' : 'chip'} />;
-  // What shows of an unknown issue's tile: all of it but its keyline.
-  const inside = least - 2 * rule.hairline;
   const drawn = (
     <View style={box} {...(pressable ? UNDER_ITS_TARGET : {})}>
-      <View
-        style={[
-          TILE_COLUMN,
-          { width: least, backgroundColor: paint === null ? theme.color.well : paint.fill },
-        ]}
-      >
-        {paint === null ? (
-          <View style={[TILE_WINDOW, { width: inside, height: inside }]}>
-            <View style={TILE_IN_WINDOW}>{tile}</View>
-          </View>
-        ) : (
-          tile
-        )}
-        {selected ? (
-          <View style={[TILE_RING, { borderColor: theme.color.selectedBg }]}>
-            <View style={[TILE_KEYLINE, { borderColor: theme.color.selectedText }]} />
-          </View>
-        ) : null}
+      <View style={[TILE_COLUMN, { paddingLeft: inset }]}>
+        <IssueTile issueId={issueId} size={small ? 'chipSmall' : 'chip'} />
       </View>
-      <View
-        style={[LINE, { backgroundColor: selected ? theme.color.selectedBg : theme.color.rule }]}
-      />
       <View
         style={[
           NAME,
           fills ? FILLS_ITS_CELL : null,
           { paddingRight: starred === null ? space.x3 : BESIDE_STAR },
-          // An inverted chip keeps its ground under a pointer: the fill belongs to the plain one.
-          selected ? { backgroundColor: theme.color.selectedBg } : null,
         ]}
       >
         <Text
           role="label"
-          tone={selected ? 'inverse' : 'primary'}
+          tone={selected ? 'onBrand' : 'primary'}
           // In a row a name keeps to two lines. In the grid the row grows with its name, so a name
           // is never cut where a person chooses by it.
           {...(fills ? {} : { numberOfLines: 2 })}
@@ -194,7 +163,7 @@ function Chip({
             haptic="selection"
             hover="fill"
             feedback="fill"
-            radius={radius.control}
+            radius={corner}
             testID={testID}
             onPress={onPress}
           >
@@ -202,12 +171,12 @@ function Chip({
           </Pressable>
         </View>
       )}
-      {drawn}
-      {/* Round the chip, not round the drawing: a chip its row stretches keeps one outline. */}
-      <View
-        style={[OUTLINE, { borderColor: selected ? theme.color.selectedBg : theme.color.rule }]}
+      {/* The chosen fill fades in over the chip and over its hover fill: a chosen chip keeps its ground under a pointer. */}
+      <Animated.View
+        style={[COVER, { borderRadius: corner, backgroundColor: theme.color.selectedBg }, chosen]}
         pointerEvents="none"
       />
+      {drawn}
       {starred === null ? null : (
         // Beside the chip's target, never inside it: a press on the star is the star's alone.
         <View style={STAR_ZONE}>
@@ -220,7 +189,7 @@ function Chip({
             onPress={starred.onToggle}
           >
             <View style={STAR}>
-              <Icon name={starred.starred ? 'starFilled' : 'star'} size="medium" tone="inverse" />
+              <Icon name={starred.starred ? 'starFilled' : 'star'} size="medium" tone="onBrand" />
             </View>
           </Pressable>
         </View>
@@ -230,10 +199,10 @@ function Chip({
 }
 
 /**
- * C-IssueChip: an issue as a control, or as a display chip with no `onPress`. A box with the
- * issue's tile flush at its left and the short name beside it. Selected inverts the box and keeps
- * the tile's color inside a keyline; a state change cuts. The issue color is never the chip's fill
- * or its text. In a row the chip is as wide as its name needs.
+ * C-IssueChip: an issue as a control, or as a display chip with no `onPress`. A raised surface chip
+ * with the issue's tile set in at its left and the short name beside it; the small one is round.
+ * Selected is the brand fill with the brand glow, fading in, and the tile keeps its tint. The issue
+ * color is never the chip's fill or its text. In a row the chip is as wide as its name needs.
  */
 export function IssueChip(props: IssueChipProps): JSX.Element {
   return <Chip {...props} fills={false} />;

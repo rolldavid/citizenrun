@@ -548,9 +548,6 @@ export const size = {
   radioDot: 10,
   codeBox: { width: 48, height: 56 },
   meter: { feed: 8, page: 10 }, // a meter bar's height under a feed card and on a page
-  // Retired with the pips; C-Meter still reads them until it draws the bar.
-  meterPipFeed: 10,
-  meterPipPage: 12,
   confidenceDot: 6, // a dot of the confidence badge
   confidencePip: { width: 4, height: 10, radius: 2 },
   progress: 8, // the height of a step bar and an amount bar
@@ -569,14 +566,8 @@ export const size = {
   ring: {
     strokeShare: 0.097, // a ring's stroke as a share of its diameter
     feature: 124, // the feature size
-    // Retired with the ticks; C-DeadlineRing still reads them until it draws the arc.
-    ticks: 30,
-    innerShare: 0.34,
-    outerShare: 0.48,
-    tickShare: 0.04,
   },
   heroOverlap: 22, // how far tiles ride up over a hero's lower edge
-  meterPips: 10, // retired with the pips; C-Meter still reads it until it draws the bar
   confidencePips: 3,
   burstShape: 4, // each of the four shapes that leave a like
   repostBlock: 28, // the brand block behind the repost icon when reposted
@@ -715,7 +706,7 @@ export const OFFICE_FAMILY_TINT = {
   records: 'tintBlue',
   money: 'tintViolet',
   law: 'tintBlue',
-  school: 'tintCoral',
+  school: 'tintBlue', // never coral: red says Run (D-909)
   waterAndLand: 'tintViolet',
   power: 'tintViolet',
   service: 'tintBlue',

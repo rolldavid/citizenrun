@@ -88,7 +88,7 @@ function Boxes({ value, onChangeText, onComplete, status, testID }: BoxesProps):
     ? { backgroundColor: theme.color.disabledBg }
     : {
         backgroundColor: theme.color.surface,
-        borderWidth: wrong ? rule.fieldState : rule.hairline,
+        borderWidth: wrong ? rule.fieldState : rule.control,
         borderColor: wrong ? theme.color.danger : theme.color.rule,
       };
 

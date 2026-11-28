@@ -142,12 +142,45 @@ export const STATES = {
     onPress: press,
     testID: 'gallery.list-row-chevron-focused',
   },
+  // Standing alone in a list: a row card.
+  floating: {
+    form: 'floating',
+    leading: <Avatar size="sm" image={null} name="Dana Okafor" handle={null} decorative={true} />,
+    title: 'Dana Okafor',
+    subtitle: 'Running · City Council',
+    trailing: { kind: 'chevron' },
+    onPress: press,
+    testID: 'gallery.list-row-floating',
+  },
+  floatingAction: {
+    form: 'floating',
+    title: 'Water District Board',
+    subtitle: 'Riverbend · closes Fri, Dec 11',
+    trailing: edit('gallery.list-row-floating-action-edit'),
+    testID: 'gallery.list-row-floating-action',
+  },
+  floatingHovered: {
+    form: 'floating',
+    title: 'Notifications',
+    trailing: { kind: 'chevron' },
+    onPress: press,
+    testID: 'gallery.list-row-floating-hovered',
+  },
+  floatingPressed: {
+    form: 'floating',
+    title: 'Notifications',
+    trailing: { kind: 'chevron' },
+    onPress: press,
+    testID: 'gallery.list-row-floating-pressed',
+  },
 } as const satisfies Readonly<Record<string, ListRowProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {
   chevronHovered: { hovered: true },
   chevronPressed: { pressed: true },
   chevronFocused: { focused: true },
+  floatingHovered: { hovered: true },
+  floatingPressed: { pressed: true },
 };
 
 export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> = {};

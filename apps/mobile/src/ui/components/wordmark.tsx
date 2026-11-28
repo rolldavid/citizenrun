@@ -10,9 +10,16 @@ export type WordmarkProps = {
   variant: 'wordmark' | 'monogram';
   /** The height of the capitals: one of size.wordmarkCap, or size.monogramRail. */
   capHeight: number;
-  /** Default 'primary'. 'inverse': on an ink ground. */
-  tone?: 'primary' | 'inverse';
+  /** Default 'primary'. 'inverse': on an ink ground; 'brand': the rail's letters; 'onHero': on a gradient surface. */
+  tone?: 'primary' | 'inverse' | 'brand' | 'onHero';
 };
+
+const FILL_OF = {
+  primary: 'text',
+  inverse: 'inverseText',
+  brand: 'brandText',
+  onHero: 'onHero',
+} as const;
 
 /**
  * C-Wordmark: the typeset name, or its two letters, as outlines in one color, the tone's. It draws
@@ -25,7 +32,7 @@ export function Wordmark({ variant, capHeight, tone = 'primary' }: WordmarkProps
     throw new Error('Wordmark cap height is under the minimum');
   }
   const outline = variant === 'wordmark' ? WORDMARK : MONOGRAM;
-  const fill = tone === 'inverse' ? theme.color.inverseText : theme.color.text;
+  const fill = theme.color[FILL_OF[tone]];
   return (
     // The box is the drawing's own, so the mark sits where its caller places it and never stretches.
     // `accessible` makes the mark one element for the phone's screen reader.

@@ -9,6 +9,8 @@ import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import type * as Motion from '@/ui/motion';
 
+import { gradient } from '@/ui/tokens';
+
 import { AVATAR_PHOTO_FIXTURE } from './__fixtures__/avatar-photo';
 import { Avatar, avatarInitials } from './avatar';
 import type { AvatarProps } from './avatar';
@@ -27,6 +29,18 @@ const texts = vi.hoisted(() => {
   const state: { props: Record<string, unknown>[] } = { props: [] };
   return state;
 });
+
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+// An avatar's gradient loads no asset, so a call fails the test.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('an avatar loads no asset');
+  },
+}));
 
 vi.mock('react-native', async (importOriginal) => {
   const actual = await importOriginal<typeof ReactNative>();
@@ -163,10 +177,18 @@ function discProps(): Record<string, unknown> {
   return found;
 }
 
-/** The initials inside a disc; null when it draws none. */
-function initialsOf(disc: HTMLElement): HTMLElement | null {
+/** The gradient a disc with no photo is painted with: its first child, hidden and out of the flow. */
+function gradientOf(disc: HTMLElement): HTMLElement | null {
   const child = disc.firstElementChild;
-  return child instanceof HTMLElement ? child : null;
+  return child instanceof HTMLElement && child.getAttribute('aria-hidden') === 'true'
+    ? child
+    : null;
+}
+
+/** The initials inside a disc, over its gradient; null when it draws none. */
+function initialsOf(disc: HTMLElement): HTMLElement | null {
+  const child = disc.lastElementChild;
+  return child instanceof HTMLElement && child !== gradientOf(disc) ? child : null;
 }
 
 /** A length the page wrote in points, as a number. */
@@ -335,13 +357,23 @@ describe('Avatar', () => {
     }
   });
 
-  it('is a flat well disc with nothing round it', () => {
-    const disc = draw(STATES.md);
-    expect(disc.style.backgroundColor).toBe(written('#E4E8F6'));
-    expect(disc.style.borderWidth).toBe('');
-    expect(disc.style.outlineStyle).toBe('');
-    expect(disc.childElementCount).toBe(1);
-    expect(draw(STATES.md, { theme: 'dark' }).style.backgroundColor).toBe(written('#272C52'));
+  it('with no photo it is a disc of the avatar gradient with nothing round it', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const disc = draw(STATES.md, { theme });
+      // The gradient covers the disc, which cuts it round, under the initials.
+      expect(disc.style.backgroundColor).toBe('');
+      expect(disc.style.overflow).toBe('hidden');
+      expect(disc.style.borderWidth).toBe('');
+      expect(disc.style.outlineStyle).toBe('');
+      expect(disc.childElementCount).toBe(2);
+      const paint = gradientOf(disc);
+      expect(paint?.style.position).toBe('absolute');
+      // Before it is measured the fill is the gradient's first color: brand to violet.
+      expect(paint?.style.backgroundColor).toBe(
+        written(gradient[theme].avatar.stops[0]?.[0] ?? ''),
+      );
+      expect(gradient[theme].avatar.stops.map(([stop]) => stop)).toEqual(['#2747F5', '#7A3FF2']);
+    }
   });
 
   it('the initials use the role of the size, in capitals, in text', () => {
@@ -352,9 +384,9 @@ describe('Avatar', () => {
       expect(initials?.style.fontSize, size).toBe(fontSize);
       expect(initials?.style.fontFamily, size).toBe('PlusJakartaSans-Bold');
       expect(initials?.style.textTransform, size).toBe('uppercase');
-      expect(initials?.style.color, size).toBe(written('#111433'));
+      expect(initials?.style.color, size).toBe(written('#FFFFFF'));
     }
-    expect(initialsOf(draw(STATES.md, { theme: 'dark' }))?.style.color).toBe(written('#F2F4FF'));
+    expect(initialsOf(draw(STATES.md, { theme: 'dark' }))?.style.color).toBe(written('#FFFFFF'));
   });
 
   it('the initials grow with the text size, and stop at half their disc', () => {
@@ -403,7 +435,11 @@ describe('Avatar', () => {
     const handle = initialsOf(draw(STATES.handleOnly));
     expect(handle?.textContent).toBe('d');
     expect(handle?.style.textTransform).toBe('uppercase');
-    expect(draw(STATES.empty).childElementCount).toBe(0);
+    // Nobody: the gradient alone, with no letter on it.
+    const nobody = draw(STATES.empty);
+    expect(nobody.childElementCount).toBe(1);
+    expect(initialsOf(nobody)).toBeNull();
+    expect(nobody.textContent).toBe('');
   });
 
   it('a photo keeps the bare disc as its placeholder', () => {
@@ -450,9 +486,8 @@ describe('Avatar', () => {
       expect(sized.style.overflow, state).toBe('hidden');
       expect(photoProps()['recyclingKey'], state).toBe('fixture-avatar');
     }
-    // An avatar with no photo clips nothing and asks for no image.
-    const initials = draw(STATES.md);
-    expect(initials.style.overflow).toBe('');
+    // An avatar with no photo asks for no image.
+    draw(STATES.md);
     expect(images.props).toHaveLength(0);
   });
 

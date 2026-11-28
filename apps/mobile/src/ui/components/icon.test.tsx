@@ -91,6 +91,9 @@ const SET = [
   'pin',
   'globe',
   'calendar',
+  'clock',
+  'coins',
+  'people',
   'info',
   'warning',
   'error',
@@ -169,15 +172,20 @@ describe('Icon', () => {
     expect(GROUND).toEqual({ inverse: 'inverseBg' });
   });
 
-  it("the set is exactly C-Icon's 56 names", () => {
-    expect(SET).toHaveLength(56);
+  it("the set is exactly C-Icon's 59 names", () => {
+    expect(SET).toHaveLength(59);
     expect(Object.keys(ICONS)).toEqual([...SET]);
     expect(ICON_NAMES).toEqual([...SET]);
   });
 
   it('path data equals the reference', () => {
-    expect(draw({ name: 'home' }).path.getAttribute('d')).toBe('M4 11 12 4l8 7v9H4z');
-    expect(draw({ name: 'chevronRight' }).path.getAttribute('d')).toBe('M9 5l7 7-7 7');
+    expect(draw({ name: 'home' }).path.getAttribute('d')).toBe(
+      'M4.5 10.3 12 4l7.5 6.3V18a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2zM9.5 20v-5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v5',
+    );
+    expect(draw({ name: 'chevronRight' }).path.getAttribute('d')).toBe('M9.500 5l7 7-7 7');
+    expect(draw({ name: 'clock' }).path.getAttribute('d')).toBe(
+      'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM12 7.500V12l3 2',
+    );
     const more = draw({ name: 'more' }).path;
     expect(more.getAttribute('d')).toBe('M5 12h.01M12 12h.01M19 12h.01');
     expect(more.getAttribute('stroke-width')).toBe('2.6');
@@ -194,8 +202,8 @@ describe('Icon', () => {
     expect(filled.getAttribute('fill')).toBe('#111433');
     expect(filled.getAttribute('stroke')).toBe('#111433');
     for (const path of [heart, filled]) {
-      expect(path.getAttribute('stroke-linecap')).toBe('square');
-      expect(path.getAttribute('stroke-linejoin')).toBe('miter');
+      expect(path.getAttribute('stroke-linecap')).toBe('round');
+      expect(path.getAttribute('stroke-linejoin')).toBe('round');
     }
     const dark = draw({ name: 'heartFilled' }, 'dark').path;
     expect(dark.getAttribute('fill')).toBe('#F2F4FF');
@@ -211,7 +219,7 @@ describe('Icon', () => {
     }
   });
 
-  it('every icon but more has the 2-unit stroke', () => {
+  it('every icon but more has the 1.8-unit stroke', () => {
     for (const name of SET) {
       const drawn = draw({ name });
       expect(drawn.path.getAttribute('stroke-width'), name).toBe(name === 'more' ? '2.6' : '1.8');

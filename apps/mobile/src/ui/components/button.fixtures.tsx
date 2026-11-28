@@ -159,6 +159,42 @@ export const STATES = {
     disabled: true,
     onPress: () => undefined,
   },
+  onHero: {
+    variant: 'onHero',
+    label: 'See this seat',
+    trailingIcon: 'chevronRight',
+    testID: 'gallery.button-on-hero',
+    onPress: () => undefined,
+  },
+  onHeroHover: {
+    variant: 'onHero',
+    label: 'See this seat',
+    trailingIcon: 'chevronRight',
+    testID: 'gallery.button-on-hero-hover',
+    onPress: () => undefined,
+  },
+  onHeroPressed: {
+    variant: 'onHero',
+    label: 'See this seat',
+    trailingIcon: 'chevronRight',
+    testID: 'gallery.button-on-hero-pressed',
+    onPress: () => undefined,
+  },
+  onHeroFocus: {
+    variant: 'onHero',
+    label: 'See this seat',
+    trailingIcon: 'chevronRight',
+    testID: 'gallery.button-on-hero-focus',
+    onPress: () => undefined,
+  },
+  onHeroDisabled: {
+    variant: 'onHero',
+    label: 'See this seat',
+    trailingIcon: 'chevronRight',
+    testID: 'gallery.button-on-hero-disabled',
+    disabled: true,
+    onPress: () => undefined,
+  },
   primaryDone: {
     variant: 'primary',
     label: 'Following',
@@ -178,6 +214,13 @@ export const STATES = {
     size: 'sm',
     label: 'Follow',
     testID: 'gallery.button-small',
+    onPress: () => undefined,
+  },
+  large: {
+    variant: 'primary',
+    size: 'lg',
+    label: 'Continue',
+    testID: 'gallery.button-large',
     onPress: () => undefined,
   },
   twoLines: {
@@ -225,6 +268,16 @@ export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPr
   destructiveHover: { hovered: true },
   destructivePressed: { pressed: true },
   destructiveFocus: { focused: true },
+  onHeroHover: { hovered: true },
+  onHeroPressed: { pressed: true },
+  onHeroFocus: { focused: true },
 };
 
-export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> = {};
+// The white button belongs to a gradient surface: the flat stand-in for the gradient is its ground.
+export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> = {
+  onHero: 'posterBg',
+  onHeroHover: 'posterBg',
+  onHeroPressed: 'posterBg',
+  onHeroFocus: 'posterBg',
+  onHeroDisabled: 'posterBg',
+};

@@ -55,8 +55,8 @@ const SORTS = STATES.chosen.options;
 const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
-const CHEVRON_DOWN = 'M5 9l7 7 7-7';
-const CHECK = 'M5 12.500 10 17.500 19 7';
+const CHEVRON_DOWN = 'M5 9.500l7 7 7-7';
+const CHECK = 'M5 12.500 9.500 17 19 7.500';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -217,7 +217,7 @@ describe('Select', () => {
           );
           expect(frame.style.borderRadius, name).toBe('16px');
           expect(frame.style.borderWidth, name).toBe(
-            off ? '0px' : fixture.status === 'error' ? '2px' : '1px',
+            off ? '0px' : fixture.status === 'error' ? '2px' : '1.5px',
           );
           if (fixture.status === 'error') {
             expect(frame.style.borderColor, name).toBe(written(color[theme].danger));
@@ -376,13 +376,13 @@ describe('Select', () => {
         const name = `${state} ${theme}`;
         const frame = frameOf(control);
         // The press target paints the fill to the frame's corners, and the frame over it keeps its
-        // hairline and gives up its ground.
+        // outline and gives up its ground.
         expect(mover(control)?.style.backgroundColor, name).toBe(written(token));
         expect(mover(control)?.style.borderRadius, name).toBe('16px');
         expect(frame.style.borderRadius, name).toBe('16px');
         expect(frame.parentElement, name).toBe(mover(control));
         expect(frame.style.backgroundColor, name).toBe('');
-        expect(frame.style.borderWidth, name).toBe('1px');
+        expect(frame.style.borderWidth, name).toBe('1.5px');
         expect(frame.style.borderColor, name).toBe(written(color[theme].rule));
       }
     }
@@ -619,10 +619,8 @@ describe('Select', () => {
     const rules = [...list.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].filter(
       (part) => part.style.height === '1px',
     );
-    expect(rules).toHaveLength(SORTS.length - 1);
-    for (const each of rules) {
-      expect(each.style.backgroundColor).toBe(written(color.light.ruleSoft));
-    }
+    // No line between the rows.
+    expect(rules).toHaveLength(0);
     // The list stands under the control, as wide as it, with no padding of the popover's own.
     const scroller = screen.getByTestId(`${PROBE}-popover`).firstElementChild?.firstElementChild;
     expect(scroller instanceof HTMLElement ? scroller.style.padding : null).toBe('');

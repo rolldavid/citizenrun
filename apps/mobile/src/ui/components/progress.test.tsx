@@ -1,14 +1,27 @@
-import { cleanup } from '@testing-library/react';
+import { act, cleanup } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, rule, size, space } from '@/ui/tokens';
+import { clearOncePerItem, motion } from '@/ui/motion';
+import { color, gradient, size, space } from '@/ui/tokens';
 
 import { InteractionPreview } from './pressable';
 import { Progress } from './progress';
 import type { ProgressProps } from './progress';
 import { GROUND, PREVIEW, STATES } from './progress.fixtures';
+
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+// A bar loads no asset, so a call fails the test.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a bar loads no asset');
+  },
+}));
 
 type StateName = keyof typeof STATES;
 
@@ -49,10 +62,10 @@ function partsOf(bar: HTMLElement): HTMLElement[] {
   return [...bar.children].filter((part): part is HTMLElement => part instanceof HTMLElement);
 }
 
-/** The fill of an amount: the part after the outline. */
+/** The fill of an amount: what stands inside its track. */
 function fillOf(bar: HTMLElement): HTMLElement {
-  const fill = partsOf(bar)[1];
-  if (fill === undefined) {
+  const fill = partsOf(bar)[0]?.firstElementChild;
+  if (!(fill instanceof HTMLElement)) {
     throw new Error('the track has no fill');
   }
   return fill;
@@ -84,10 +97,10 @@ describe('Progress', () => {
           throw new Error(`${state} draws no progress bar`);
         }
         const fixture = ALL[state];
-        const solid = written(color[theme].text);
-        const outline = written(color[theme].textSecondary);
+        const solid = written(color[theme].ringStart);
+        const rest = written(color[theme].track);
         if (fixture.kind === 'steps') {
-          // One bar for each step: the done ones solid, the rest an outline with no fill.
+          // One round bar for each step: the done ones in the ring's first color, the rest the track.
           const bars = partsOf(bar);
           expect(bars, state).toHaveLength(fixture.total);
           expect(bar.style.gap, state).toBe(`${String(space.x1)}px`);
@@ -95,20 +108,27 @@ describe('Progress', () => {
             const done = index < fixture.done;
             expect(step.style.height, state).toBe(`${String(size.progress)}px`);
             expect(step.style.flexGrow, state).toBe('1');
-            expect(step.style.backgroundColor, state).toBe(done ? solid : '');
-            expect(step.style.borderWidth, state).toBe(done ? '' : `${String(rule.hairline)}px`);
-            expect(step.style.borderColor, state).toBe(done ? '' : outline);
+            expect(step.style.backgroundColor, state).toBe(done ? solid : rest);
+            expect(step.style.borderWidth, state).toBe('');
+            expect(step.style.borderRadius, state).toBe('9999px');
           });
         } else {
-          // One outlined track with a flat fill from the left.
-          expect(bar.style.height, state).toBe(`${String(size.progress)}px`);
-          const [track, fill] = partsOf(bar);
-          expect(partsOf(bar), state).toHaveLength(2);
-          expect(track?.style.borderWidth, state).toBe(`${String(rule.hairline)}px`);
-          expect(track?.style.borderColor, state).toBe(outline);
-          expect(track?.style.backgroundColor, state).toBe('');
-          expect(fill?.style.backgroundColor, state).toBe(solid);
-          expect(fill?.style.width, state).toBe(`${String((fixture.value / fixture.max) * 100)}%`);
+          // One round track with the meter gradient from the left.
+          const [track] = partsOf(bar);
+          const fill = fillOf(bar);
+          expect(partsOf(bar), state).toHaveLength(1);
+          expect(track?.style.height, state).toBe(`${String(size.progress)}px`);
+          expect(track?.style.borderRadius, state).toBe('9999px');
+          expect(track?.style.borderWidth, state).toBe('');
+          expect(track?.style.backgroundColor, state).toBe(rest);
+          expect(fill.style.width, state).toBe(`${String((fixture.value / fixture.max) * 100)}%`);
+          expect(fill.style.borderRadius, state).toBe('9999px');
+          // The fill is painted by the gradient: flat in its first color until it is measured.
+          const paint = fill.firstElementChild as HTMLElement;
+          expect(paint.getAttribute('aria-hidden'), state).toBe('true');
+          expect(paint.style.backgroundColor, state).toBe(
+            written(gradient[theme].meter.stops[0]?.[0] ?? ''),
+          );
         }
         // No numeral inside, and no corner.
         expect(bar.textContent, state).toBe('');
@@ -182,7 +202,7 @@ describe('Progress', () => {
     expect(bar.getAttribute('aria-valuemax')).toBe('5');
     expect(bar.getAttribute('aria-valuemin')).toBe('0');
     expect(bar.getAttribute('aria-label')).toBe(STATES.stepsFourth.label);
-    const solid = written(color.light.text);
+    const solid = written(color.light.ringStart);
     expect(partsOf(bar).map((step) => step.style.backgroundColor === solid)).toEqual([
       true,
       true,
@@ -217,5 +237,38 @@ describe('Progress', () => {
     view.rerender(<Progress {...STATES.amountFull} />);
     expect(fillOf(bar).style.width).toBe('100%');
     expect(fillOf(bar).style.transitionProperty).toBe('');
+  });
+
+  it('the amount of the current step is the accent', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const fill = fillOf(draw({ ...STATES.amountHalf, current: true }, { theme }));
+      expect(fill.style.backgroundColor).toBe(written(color[theme].accent));
+      // The accent is flat: no gradient is laid on it.
+      expect(fill.childElementCount).toBe(0);
+      expect(fill.style.width).toBe('50%');
+    }
+  });
+
+  it('with an item key the fill grows once, and stands at its value under reduced motion', () => {
+    vi.useFakeTimers();
+    clearOncePerItem();
+    const keyed = { ...STATES.amountHalf, itemKey: 'fixture-progress' };
+    const first = fillOf(draw(keyed));
+    // Its width is its value from the first frame: it grows by scale, from its left edge.
+    expect(first.style.width).toBe('50%');
+    expect(first.style.transform).toBe('scaleX(0)');
+    expect(first.style.transformOrigin).toBe('left center');
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.meterFillDelay + motion.duration.meterFill + 100);
+    });
+    expect(first.style.transform).toBe('scaleX(1)');
+    // The same item again is drawn at its value at once.
+    expect(fillOf(draw(keyed)).style.transform).toBe('');
+    clearOncePerItem();
+    const still = fillOf(draw(keyed, { reducedMotion: true }));
+    expect(still.style.width).toBe('50%');
+    expect(still.style.transform).toBe('scaleX(1)');
+    vi.useRealTimers();
+    clearOncePerItem();
   });
 });

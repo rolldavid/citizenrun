@@ -66,11 +66,11 @@ const NO_ROW = -1;
 
 // One line is as tall as its row, so the text stands in the middle of the frame.
 const ONE_LINE: ViewStyle = { alignSelf: 'stretch' };
-// The frame's bottom edge is the list's top edge, so one rule runs round both.
+// The frame's bottom edge is the list's top edge, so the field's one outline runs round both.
 const LIST: ViewStyle = {
-  borderLeftWidth: rule.hairline,
-  borderRightWidth: rule.hairline,
-  borderBottomWidth: rule.hairline,
+  borderLeftWidth: rule.control,
+  borderRightWidth: rule.control,
+  borderBottomWidth: rule.control,
   borderBottomLeftRadius: radius.control,
   borderBottomRightRadius: radius.control,
   overflow: 'hidden',
@@ -94,7 +94,6 @@ const CREDITS: ViewStyle = {
   columnGap: space.x3,
   paddingVertical: space.x2,
   paddingHorizontal: space.x4,
-  borderTopWidth: rule.hairline,
 };
 // What a selection says is heard, not seen: one point of room, with nothing drawn outside it.
 const SAID: ViewStyle = {
@@ -287,15 +286,7 @@ function Control({
           >
             {ready
               ? rows.map((row, index) => (
-                  <View
-                    key={row.id}
-                    nativeID={optionId(index)}
-                    style={
-                      index === 0
-                        ? null
-                        : { borderTopWidth: rule.hairline, borderTopColor: theme.color.ruleSoft }
-                    }
-                  >
+                  <View key={row.id} nativeID={optionId(index)}>
                     {/* Focus stays in the input: the rows are chosen from it, or by a press. */}
                     <Pressable
                       role="option"
@@ -339,21 +330,13 @@ function Control({
           {ready
             ? null
             : LOADING_ROWS.map((index) => (
-                <View
-                  key={index}
-                  style={[
-                    LOADING_ROW,
-                    index === 0
-                      ? null
-                      : { borderTopWidth: rule.hairline, borderTopColor: theme.color.ruleSoft },
-                  ]}
-                >
+                <View key={index} style={LOADING_ROW}>
                   <Skeleton shape="line" />
                 </View>
               ))}
           {ready && credits.length > 0 ? (
             // The provider's credit and the map data's, each with its link (D-212).
-            <View style={[CREDITS, { borderTopColor: theme.color.ruleSoft }]}>
+            <View style={CREDITS}>
               {credits.map((credit, index) => (
                 <Link
                   key={credit.href}

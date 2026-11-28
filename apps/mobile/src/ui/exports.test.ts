@@ -107,6 +107,26 @@ describe('@/ui', () => {
     });
   });
 
+  it('the Daybreak components are in @/ui, and what they share between files is not', () => {
+    const exported: Readonly<Record<string, unknown>> = ui;
+    for (const name of [
+      'Pill',
+      'Hero',
+      'FeaturedCard',
+      'FactTile',
+      'FactTiles',
+      'DaysLeftBlock',
+      'GroupCard',
+      'ProgressRing',
+      'ProgressCard',
+    ]) {
+      expect(exported[name], name).toBeTypeOf('function');
+    }
+    for (const name of ['RingArc', 'ringShareOf', 'ProgressCardFrame', 'AmountBar', 'Lockup']) {
+      expect(exported[name], name).toBeUndefined();
+    }
+  });
+
   it('the fixture canvas stays out of @/ui', () => {
     const names = Object.keys(ui);
     expect(names).not.toContain('FixtureRunAgainstCanvas');

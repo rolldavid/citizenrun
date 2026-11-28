@@ -46,7 +46,7 @@ const STATE_NAMES = [
 const ALL: Readonly<Record<StateName, PersonRowProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
-const CHEVRON_RIGHT = 'M9 5l7 7-7 7';
+const CHEVRON_RIGHT = 'M9.500 5l7 7-7 7';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 

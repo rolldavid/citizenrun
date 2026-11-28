@@ -6,8 +6,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color } from '@/ui/tokens';
+import { color, radius, space } from '@/ui/tokens';
 
+import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { Button } from './button';
 import { IssueTile } from './issue-tile';
 import { ListRow } from './list-row';
@@ -66,6 +67,10 @@ const STATE_NAMES = [
   'chevronHovered',
   'chevronPressed',
   'chevronFocused',
+  'floating',
+  'floatingAction',
+  'floatingHovered',
+  'floatingPressed',
 ] as const;
 
 const ALL: Readonly<Record<StateName, ListRowProps>> = STATES;
@@ -73,7 +78,7 @@ const ALL: Readonly<Record<StateName, ListRowProps>> = STATES;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PROBE = 'probe.list-row';
 const EDIT = 'probe.list-row-edit';
-const CHEVRON = 'M9 5l7 7-7 7';
+const CHEVRON = 'M9.500 5l7 7-7 7';
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
 function written(value: string): string {
@@ -146,12 +151,18 @@ describe('ListRow', () => {
           expect(frame.style.minHeight, name).toBe(fixture.size === 'compact' ? '44px' : '56px');
           expect(frame.style.paddingBottom, name).toBe('8px');
           expect(frame.style.alignItems, name).toBe('center');
-          // The soft rule under the row, unless the caller takes it away.
-          if (fixture.divider === false) {
-            expect(frame.style.borderBottomWidth, name).toBe('');
+          // No line under a row, whatever the caller asks: a surface groups rows, and space parts them.
+          expect(frame.style.borderBottomWidth, name).toBe('');
+          expect(frame.style.borderWidth, name).toBe('');
+          if (fixture.form === 'floating') {
+            // A row card: a raised surface at the row radius, with the row padding at its sides.
+            expect(frame.style.borderRadius, name).toBe(`${String(radius.row)}px`);
+            expect(frame.style.boxShadow, name).toBe(drawnShadow(theme, 'raised'));
+            expect(frame.style.paddingLeft, name).toBe(`${String(space.rowPadding)}px`);
+            expect(frame.style.paddingRight, name).toBe(`${String(space.rowPadding)}px`);
           } else {
-            expect(frame.style.borderBottomWidth, name).toBe('1px');
-            expect(frame.style.borderBottomColor, name).toBe(written(color[theme].ruleSoft));
+            expect(frame.style.boxShadow, name).toBe('');
+            expect(frame.style.paddingLeft, name).toBe('');
           }
           // The title: the label role, in the danger color on a destructive row.
           const title = screen.getByText(fixture.title);
@@ -174,7 +185,7 @@ describe('ListRow', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the seventeen states', () => {
+  it('the fixtures hold the twenty-one states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.list-row-${kebab(state)}`);
@@ -183,8 +194,39 @@ describe('ListRow', () => {
       chevronHovered: { hovered: true },
       chevronPressed: { pressed: true },
       chevronFocused: { focused: true },
+      floatingHovered: { hovered: true },
+      floatingPressed: { pressed: true },
     });
     expect(GROUND).toEqual({});
+  });
+
+  it('a row card fills itself under a pointer and while pressed, and moves when pressed', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      expect(frameOf(drawState('floating', { theme })).style.backgroundColor, theme).toBe(
+        written(color[theme].surface),
+      );
+      expect(frameOf(drawState('floatingAction', { theme })).style.backgroundColor, theme).toBe(
+        written(color[theme].surface),
+      );
+      expect(frameOf(drawState('floatingHovered', { theme })).style.backgroundColor, theme).toBe(
+        written(color[theme].hoverBg),
+      );
+      expect(frameOf(drawState('floatingPressed', { theme })).style.backgroundColor, theme).toBe(
+        written(color[theme].pressedBg),
+      );
+    }
+    // The press moves the whole card; under reduced motion it only fills.
+    const pressed = drawState('floatingPressed');
+    expect(pressed.querySelector<HTMLElement>('[style*="transform"]')?.style.transform).toBe(
+      'scale(0.96)',
+    );
+    const still = drawState('floatingPressed', { reducedMotion: true });
+    expect(['', 'scale(1)']).toContain(
+      still.querySelector<HTMLElement>('[style*="transform"]')?.style.transform ?? '',
+    );
+    expect(frameOf(still).style.backgroundColor).toBe(written(color.light.pressedBg));
+    // A row on a surface has no ground of its own.
+    expect(frameOf(drawState('chevron')).style.backgroundColor).toBe('');
   });
 
   it('has a label and a role', () => {
@@ -233,15 +275,21 @@ describe('ListRow', () => {
   });
 
   it('respects reduced motion', () => {
-    // A row cuts to its fill and never moves, with reduced motion or without it.
+    // A row on a surface cuts to its fill and never moves, with reduced motion or without it; a row
+    // card moves when pressed, and holds still under reduced motion.
     for (const reducedMotion of [true, false]) {
       for (const state of STATE_NAMES) {
         if (ALL[state].trailing?.kind === 'action') {
           continue;
         }
+        const card = ALL[state].form === 'floating';
         const row = drawState(state, { reducedMotion }, { pressed: true });
         for (const part of [row, ...row.querySelectorAll<HTMLElement>('*')]) {
-          expect(part.style.transform, state).toBe('');
+          if (card && !reducedMotion) {
+            expect(['', 'scale(0.96)'], state).toContain(part.style.transform);
+          } else {
+            expect(card ? ['', 'scale(1)'] : [''], state).toContain(part.style.transform);
+          }
           expect(part.style.transition, state).toBe('');
         }
       }
@@ -276,13 +324,13 @@ describe('ListRow', () => {
     expect(screen.getByText('System').style.color).toBe(written(color.light.textSecondary));
     drawState('count');
     expect(screen.getByText('128').style.fontVariantNumeric).toBe('tabular-nums');
-    // The dot of an unread row: 8 points, round, in the text color, before the trailing element.
+    // The dot of an unread row: 8 points, round, in brand, before the trailing element.
     const unread = drawState('unread');
     const dot = [...unread.querySelectorAll<HTMLElement>('*')].find(
       (part) => part.style.width === '8px' && part.style.height === '8px',
     );
     expect(dot?.style.borderRadius).toBe('9999px');
-    expect(dot?.style.backgroundColor).toBe(written(color.light.text));
+    expect(dot?.style.backgroundColor).toBe(written(color.light.brand));
     expect(dot?.getAttribute('aria-hidden')).toBe('true');
     expect(dot?.nextElementSibling?.querySelector('svg path')?.getAttribute('d')).toBe(CHEVRON);
     expect(dot?.parentElement?.style.columnGap).toBe('8px');
@@ -508,7 +556,7 @@ describe('ListRow', () => {
     const tile = [...row.querySelectorAll<HTMLElement>('*')].find(
       (part) => part.style.width === '28px' && part.style.height === '28px',
     );
-    expect(tile?.style.borderWidth).toBe('1px');
+    expect(tile?.style.borderWidth).toBe('1.5px');
     // A row at rest asks nothing of its tile.
     cleanup();
     expect(() => {

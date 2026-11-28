@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, rule, space } from '@/ui/tokens';
+import { color, radius, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 import type { TypeRole } from '@/ui/typography';
 
@@ -53,14 +53,13 @@ function draw(props: MeterInputsProps, options: RenderWithProvidersOptions = {})
   return screen.getByTestId(props.testID);
 }
 
-/** The rule down the left edge and the column of blocks beside it. */
-function partsOf(panel: HTMLElement): { edge: HTMLElement; blocks: HTMLElement[] } {
-  const [edge, column] = panel.children;
-  if (!(edge instanceof HTMLElement) || !(column instanceof HTMLElement)) {
-    throw new Error('the panel draws no edge and column');
+/** The column of blocks a panel draws. */
+function partsOf(panel: HTMLElement): { blocks: HTMLElement[] } {
+  const [column] = panel.children;
+  if (!(column instanceof HTMLElement)) {
+    throw new Error('the panel draws no column');
   }
   return {
-    edge,
     blocks: [...column.children].filter(
       (block): block is HTMLElement => block instanceof HTMLElement,
     ),
@@ -84,13 +83,15 @@ describe('MeterInputs', () => {
           const props = ALL[state];
           const panel = draw(props, { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
-          const { edge, blocks } = partsOf(panel);
-          // A rule down the left edge, then the blocks 12 points from it and from each other.
-          expect(panel.style.flexDirection, name).toBe('row');
-          expect(edge.style.width, name).toBe(`${String(rule.panel)}px`);
-          expect(edge.style.backgroundColor, name).toBe(written(color[theme].rule));
-          expect(blocks[0]?.parentElement?.style.marginLeft, name).toBe(`${String(space.x3)}px`);
-          expect(blocks[0]?.parentElement?.style.rowGap, name).toBe(`${String(space.x3)}px`);
+          const { blocks } = partsOf(panel);
+          // No rule down the edge: one soft block of the page's ground for each input, 8 apart.
+          expect(panel.children, name).toHaveLength(1);
+          expect(blocks[0]?.parentElement?.style.rowGap, name).toBe(`${String(space.x2)}px`);
+          props.inputs.forEach((_, index) => {
+            expect(blocks[index]?.style.backgroundColor, name).toBe(written(color[theme].bg));
+            expect(blocks[index]?.style.borderRadius, name).toBe(`${String(radius.control)}px`);
+            expect(blocks[index]?.style.borderWidth, name).toBe('');
+          });
           expect(blocks, name).toHaveLength(
             props.inputs.length + (props.sourceLink === undefined ? 0 : 1),
           );

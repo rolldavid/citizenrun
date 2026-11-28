@@ -130,10 +130,10 @@ describe('StickyFooter', () => {
           { theme },
         );
         const bar = barOf(view.container);
-        // The page's ground under a hairline, the gutter at each side, over what scrolls under it.
+        // The page's ground under a soft hairline, the gutter at each side, over what scrolls under it.
         expect(bar.style.backgroundColor, state).toBe(written(color[theme].bg));
         expect(bar.style.borderTopWidth, state).toBe(`${String(rule.hairline)}px`);
-        expect(bar.style.borderTopColor, state).toBe(written(color[theme].rule));
+        expect(bar.style.borderTopColor, state).toBe(written(color[theme].ruleSoft));
         expect(bar.style.paddingTop, state).toBe(`${String(space.x3)}px`);
         expect(bar.style.paddingBottom, state).toBe(`${String(space.x3)}px`);
         expect(bar.style.paddingLeft, state).toBe(`${String(gutter.regular)}px`);
@@ -312,8 +312,8 @@ describe('StickyFooter', () => {
     }
     expect(slotOf(bar, button).style.flexGrow).toBe('');
     expect(button.parentElement?.style.alignSelf).toBe('flex-start');
-    expect(faceOf(button).style.borderColor).toBe(written(color.light.rule));
-    expect(faceOf(button).style.backgroundColor).toBe('');
+    expect(faceOf(button).style.borderColor).toBe(written(color.light.ruleSoft));
+    expect(faceOf(button).style.backgroundColor).toBe(written(color.light.surface));
   });
 
   it('without info the primary fills the row, after the secondary at its own width', () => {
@@ -323,8 +323,8 @@ describe('StickyFooter', () => {
     expect(slotOf(alone, only).style.flexGrow).toBe('1');
     expect(only.parentElement?.style.alignSelf).toBe('stretch');
     expect(rowOf(alone).style.justifyContent).toBe('');
-    // The ink button.
-    expect(faceOf(only).style.backgroundColor).toBe(written(color.light.text));
+    // The brand button.
+    expect(faceOf(only).style.backgroundColor).toBe(written(color.light.brand));
 
     const both = draw(STATES.withSecondary);
     const skip = screen.getByTestId(STATES.withSecondary.secondary.testID);

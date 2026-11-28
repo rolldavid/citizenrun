@@ -5,10 +5,11 @@ import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { clearOncePerItem, motion } from '@/ui/motion';
 import type * as Motion from '@/ui/motion';
-import { color, opacity, size, space } from '@/ui/tokens';
+import { color, opacity, radius, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 import type { TypeRole } from '@/ui/typography';
 
+import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { DeadlineBlock } from './deadline-block';
 import type { DeadlineBlockProps } from './deadline-block';
 import { GROUND, PREVIEW, STATES } from './deadline-block.fixtures';
@@ -81,20 +82,23 @@ function draw(props: DeadlineBlockProps, options: RenderWithProvidersOptions = {
   return screen.getByTestId(props.testID);
 }
 
-/** The ring of a block: the hidden box that holds the thirty ticks and the count. */
+/** The ring of a block: the hidden box that holds the circle, its arc and the count. */
 function ringOf(block: HTMLElement): HTMLElement | null {
   return (
     [...block.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].find(
-      (part) => part.children.length === size.ring.ticks + 1,
+      (part) => part.querySelector('circle') !== null,
     ) ?? null
   );
 }
 
-/** How many ticks of a ring are lit. */
+/** The days of thirty a ring's arc covers. */
 function litOf(ring: HTMLElement): number {
-  return [...ring.children].filter(
-    (tick) => tick instanceof HTMLElement && tick.style.backgroundColor !== '',
-  ).length;
+  const arc = ring.querySelectorAll('circle')[1];
+  if (arc === undefined || arc.getAttribute('stroke-opacity') === '0') {
+    return 0;
+  }
+  const around = Number(arc.getAttribute('stroke-dasharray'));
+  return Math.round((1 - Number(arc.getAttribute('stroke-dashoffset')) / around) * 30);
 }
 
 /** The words a state draws in place of its headline: the flag, where the window closes soon. */
@@ -149,7 +153,10 @@ describe('DeadlineBlock', () => {
           expect(ring !== null, name).toBe(props.state === 'open');
           if (ring !== null) {
             expect(ring.style.width, name).toBe(`${String(size.deadlineRingMin)}px`);
-            expect(litOf(ring), name).toBe(props.daysLeft);
+            // An item seen for the first time starts with nothing drawn: its own case follows it.
+            if (props.itemKey === undefined) {
+              expect(litOf(ring), name).toBe(props.daysLeft);
+            }
           }
         }
       }
@@ -307,6 +314,10 @@ describe('DeadlineBlock', () => {
       throw new Error('an open block draws no ring');
     }
     expect(litOf(ring)).toBe(12);
+    // The ring and its lines stand on the progress card's frame.
+    const card = ring.parentElement?.parentElement;
+    expect(card?.style.borderRadius).toBe(`${String(radius.card)}px`);
+    expect(card?.style.boxShadow).toBe(drawnShadow('light', 'card'));
     const headline = within(block).getByText('12 days left to file');
     expectRole(headline, 'heading', 1, 'headline');
     const closes = within(block).getByText('Closes Fri, Nov 27, 2026 at 5:00 pm Pacific.');
@@ -428,12 +439,10 @@ describe('DeadlineBlock', () => {
     clearOncePerItem();
     const first = draw(STATES.withMotion);
     const flag = within(first).getByText('5 days to file');
-    // The flag is drawn whole first; the frame after, the dip is asked for, as the ticks cut on.
+    // The flag is drawn whole first; the frame after, the dip is asked for, as the arc starts to draw.
     expect(dips.plays.every((play) => !play)).toBe(true);
     const ring = ringOf(first);
-    expect(
-      ring?.firstElementChild instanceof HTMLElement && ring.firstElementChild.style.opacity,
-    ).toBe('0');
+    expect(ring?.querySelectorAll('circle')[1]?.getAttribute('stroke-opacity')).toBe('0');
     act(() => {
       vi.advanceTimersByTime(A_FRAME_MS);
     });

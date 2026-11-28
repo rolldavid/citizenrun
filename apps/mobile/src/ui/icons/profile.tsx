@@ -4,7 +4,7 @@ import type { IconComponent } from './draw';
 export const ProfileIcon: IconComponent = (props) =>
   drawIcon(
     {
-      d: 'M12 4.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM5 20a7 7 0 0 1 14 0z',
+      d: 'M12 4a3.750 3.750 0 1 0 0 7.500A3.750 3.750 0 0 0 12 4zM4.800 20a7.200 7.200 0 0 1 14.400 0',
       filled: false,
     },
     props,

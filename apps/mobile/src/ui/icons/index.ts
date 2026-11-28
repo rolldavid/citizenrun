@@ -10,7 +10,9 @@ import { CameraIcon } from './camera';
 import { CheckIcon } from './check';
 import { ChevronDownIcon } from './chevron-down';
 import { ChevronRightIcon } from './chevron-right';
+import { ClockIcon } from './clock';
 import { CloseIcon } from './close';
+import { CoinsIcon } from './coins';
 import { CommentIcon } from './comment';
 import type { IconComponent } from './draw';
 import { EditIcon } from './edit';
@@ -36,6 +38,7 @@ import { MinusIcon } from './minus';
 import { MoreIcon } from './more';
 import { MuteIcon } from './mute';
 import { NearIcon } from './near';
+import { PeopleIcon } from './people';
 import { PinIcon } from './pin';
 import { PlayIcon } from './play';
 import { PlayFilledIcon } from './play-filled';
@@ -110,6 +113,10 @@ export const ICONS = {
   pin: PinIcon,
   globe: GlobeIcon,
   calendar: CalendarIcon,
+  // Fact tiles
+  clock: ClockIcon,
+  coins: CoinsIcon,
+  people: PeopleIcon,
   // Status and safety
   info: InfoIcon,
   warning: WarningIcon,

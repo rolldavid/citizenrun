@@ -33,7 +33,7 @@ const CIRCLE: ViewStyle = {
   height: size.radio,
   alignItems: 'center',
   justifyContent: 'center',
-  borderWidth: rule.hairline,
+  borderWidth: rule.control,
   borderRadius: radius.full,
 };
 const DOT: ViewStyle = {
@@ -44,7 +44,8 @@ const DOT: ViewStyle = {
 
 /**
  * C-Radio: one option of a C-RadioGroup, a row at least as high as the smallest target with the
- * whole row the target. The chosen option carries the disc, which appears in one frame (MO-cut).
+ * whole row the target. The chosen option has a brand edge and carries the brand disc, which
+ * appears in one frame (MO-cut).
  */
 export function Radio({
   selected,
@@ -72,9 +73,15 @@ export function Radio({
     >
       <View style={ROW}>
         <View
-          style={[CIRCLE, { backgroundColor: theme.color.surface, borderColor: theme.color.rule }]}
+          style={[
+            CIRCLE,
+            {
+              backgroundColor: theme.color.surface,
+              borderColor: selected ? theme.color.brand : theme.color.rule,
+            },
+          ]}
         >
-          {selected ? <View style={[DOT, { backgroundColor: theme.color.text }]} /> : null}
+          {selected ? <View style={[DOT, { backgroundColor: theme.color.brand }]} /> : null}
         </View>
         <View style={WORDS}>
           <Text role="body">{label}</Text>

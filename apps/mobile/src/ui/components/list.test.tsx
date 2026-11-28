@@ -288,14 +288,16 @@ describe('List', () => {
     expect(flash.props).toHaveLength(0);
     expect(cards.textContent).toBe('');
     expect(cards.querySelectorAll('svg, img, [data-testid]')).toHaveLength(0);
-    // The skeletons stand at the gutter and are cut at the list's own edge.
+    // The skeleton cards stand the feed gap inside each edge and apart, and are cut at the list's own edge.
     expect(cards.style.overflow).toBe('hidden');
     const holder = cards.firstElementChild;
     expect(cards.children).toHaveLength(1);
     expect(holder instanceof HTMLElement ? holder.style.paddingLeft : null).toBe(
-      `${String(gutter.regular)}px`,
+      `${String(space.feedGap)}px`,
     );
-    expect(holder instanceof HTMLElement ? holder.style.gap : null).toBe(`${String(space.x6)}px`);
+    expect(holder instanceof HTMLElement ? holder.style.gap : null).toBe(
+      `${String(space.feedGap)}px`,
+    );
 
     // A row by default.
     const rows = drawState('loadingRows');
@@ -478,7 +480,7 @@ describe('List', () => {
     ).toBeTruthy();
   });
 
-  it('draws a soft rule or the dotted rule between items, and nothing by default', () => {
+  it('leaves the row gap or the feed gap between items, with no line, and nothing by default', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
     const separatorsOf = (root: HTMLElement): Element[] =>
@@ -490,11 +492,11 @@ describe('List', () => {
     const soft = separatorsOf(drawState('ready'));
     expect(soft).toHaveLength(11);
     for (const line of soft) {
+      // Between two row cards: 8 points of ground, with no line drawn on it.
       const drawn = line instanceof HTMLElement ? line.style : null;
-      expect(drawn?.height).toBe(`${String(rule.hairline)}px`);
-      expect(drawn?.backgroundColor).toBe(written(color.light.ruleSoft));
-      // Held in from each side by the gutter.
-      expect(drawn?.marginLeft).toBe(`${String(gutter.regular)}px`);
+      expect(drawn?.height).toBe(`${String(space.x2)}px`);
+      expect(drawn?.backgroundColor).toBe('');
+      expect(drawn?.borderWidth).toBe('');
     }
     const dotted = separatorsOf(drawState('dotted'));
     expect(dotted).toHaveLength(11);

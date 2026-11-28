@@ -4,7 +4,7 @@ import type { ComponentType, ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
-import { gutter } from '@/ui/tokens';
+import { gutter, space } from '@/ui/tokens';
 
 import { ListSpikeScreen } from './list-spike-screen';
 
@@ -81,7 +81,7 @@ function sideRoom(element: HTMLElement, root: HTMLElement): { left: number; righ
 }
 
 describe('ListSpikeScreen', () => {
-  it('rows and rules start at the gutter, where the heading does', () => {
+  it('rows start at the gutter, where the heading does, with a gap and no rule between them', () => {
     for (const [width, height, clear] of VIEWPORTS) {
       cleanup();
       setViewport(width, height);
@@ -101,11 +101,12 @@ describe('ListSpikeScreen', () => {
         });
       }
 
-      // The rule between two rows is held in by the same gutter.
-      const rules = [...root.querySelectorAll<HTMLElement>('[data-rule] > *')];
-      expect(rules, name).toHaveLength(5);
-      for (const rule of rules) {
-        expect(sideRoom(rule, root), name).toEqual({ left: clear, right: clear });
+      // Between two rows is the row gap and no line.
+      const gaps = [...root.querySelectorAll<HTMLElement>('[data-rule] > *')];
+      expect(gaps, name).toHaveLength(5);
+      for (const gap of gaps) {
+        expect(gap.style.height, name).toBe(`${String(space.x2)}px`);
+        expect(gap.style.backgroundColor, name).toBe('');
       }
     }
   });

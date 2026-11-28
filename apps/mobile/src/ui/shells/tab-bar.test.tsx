@@ -13,6 +13,7 @@ import { color, radius, rule, size, space } from '@/ui/tokens';
 import { useBottomChromeHeight, useReportBottomChrome } from './bottom-chrome';
 import { subscribeReselect } from './reselect';
 import { TabBar } from './tab-bar';
+import { drawnShadow } from '../components/__fixtures__/drawn-shadow';
 import type { TabBarProps } from './tab-bar';
 import { GROUND, PREVIEW, STATES } from './tab-bar.fixtures';
 
@@ -215,20 +216,26 @@ describe('TabBar', () => {
     expect(document.querySelectorAll('[aria-current]')).toHaveLength(0);
   });
 
-  it('draws the active tab filled and in ink, the others outlined in the secondary color', () => {
+  it('draws the active tab filled in the brand text color in a soft blue pill, the others outlined in the secondary color', () => {
     for (const theme of ['light', 'dark'] as const) {
       drawState('exploreActive', { theme });
       expect(iconOf(tab('explore')), theme).toMatchObject({
-        stroke: color[theme].text,
-        fill: color[theme].text,
+        stroke: color[theme].brandText,
+        fill: color[theme].brandText,
       });
       expect(iconOf(tab('home')), theme).toMatchObject({
         stroke: color[theme].textSecondary,
         fill: 'none',
       });
       expect(within(tab('explore')).getByText('Explore').style.color, theme).toBe(
-        written(color[theme].text),
+        written(color[theme].brandText),
       );
+      // The active icon stands in a round pill of the blue tint; an idle one has no fill.
+      const pill = tab('explore').querySelector<HTMLElement>('[style*="background-color"]');
+      expect(pill?.style.backgroundColor, theme).toBe(written(color[theme].tintBlue));
+      expect(pill?.style.borderRadius, theme).toBe('9999px');
+      expect(pill?.querySelector('svg'), theme).not.toBeNull();
+      expect(tab('home').querySelector('[style*="background-color"]'), theme).toBeNull();
       expect(within(tab('home')).getByText('Home').style.color, theme).toBe(
         written(color[theme].textSecondary),
       );
@@ -241,21 +248,23 @@ describe('TabBar', () => {
     expect(iconOf(tab('home')).d).not.toBe(filled);
     expect(within(tab('home')).getByText('Home').style.fontFamily).not.toBe(strong);
     expect(within(tab('explore')).getByText('Explore').style.fontFamily).toBe(strong);
-    // No cell is an ink block for being active.
-    expect(tab('explore').querySelector('[style*="background-color"]')).toBeNull();
+    // No cell is a filled block for being active: the pill holds the icon alone.
+    expect(tab('explore').querySelectorAll('[style*="background-color"]')).toHaveLength(1);
+    expect(tab('explore').querySelector('[style*="background-color"]')?.textContent).toBe('');
   });
 
-  it('draws Post as an ink block with a plus and no label', () => {
+  it('draws Post as a brand block with a plus and no label', () => {
     for (const theme of ['light', 'dark'] as const) {
       drawState('homeActive', { theme });
       const post = tab('post');
       expect(post.textContent, theme).toBe('');
       const block = post.querySelector<HTMLElement>('[style*="background-color"]');
-      expect(block?.style.backgroundColor, theme).toBe(written(color[theme].inverseBg));
+      expect(block?.style.backgroundColor, theme).toBe(written(color[theme].brand));
+      expect(block?.style.boxShadow, theme).toBe(drawnShadow(theme, 'brand'));
       expect(block?.style.width, theme).toBe(`${String(size.postTabBlock.width)}px`);
       expect(block?.style.height, theme).toBe(`${String(size.postTabBlock.height)}px`);
-      expect(block?.style.borderRadius, theme).toBe(`${String(radius.control)}px`);
-      expect(iconOf(post).stroke, theme).toBe(color[theme].inverseText);
+      expect(block?.style.borderRadius, theme).toBe(`${String(radius.tile)}px`);
+      expect(iconOf(post).stroke, theme).toBe(color[theme].onBrand);
     }
   });
 
@@ -420,8 +429,8 @@ describe('TabBar', () => {
       expect(bar.style.paddingTop, theme).toBe(`${String(space.x1)}px`);
       expect(bar.style.paddingBottom, theme).toBe('0px');
       expect(bar.style.borderTopWidth, theme).toBe(`${String(rule.hairline)}px`);
-      expect(bar.style.borderTopColor, theme).toBe(written(color[theme].rule));
-      expect(bar.style.backgroundColor, theme).toBe(written(color[theme].bg));
+      expect(bar.style.borderTopColor, theme).toBe(written(color[theme].ruleSoft));
+      expect(bar.style.backgroundColor, theme).toBe(written(color[theme].tabBarBg));
       expect(bar.style.flexDirection, theme).toBe('row');
     }
     // Five equal cells, each at least the smallest target high.

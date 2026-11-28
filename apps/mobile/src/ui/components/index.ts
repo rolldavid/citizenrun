@@ -39,7 +39,9 @@ export * from './checkbox';
 export * from './radio';
 export * from './radio-group';
 export * from './switch';
-export * from './progress';
+// C-Progress's file also exports the bar it shares with C-Meter; `@/ui` takes the component alone.
+export { Progress } from './progress';
+export type { ProgressProps } from './progress';
 export * from './sticky-footer';
 export * from './section-header';
 export * from './list-row';
@@ -73,6 +75,17 @@ export * from './card-shell';
 export { ActionRow } from './action-row';
 export type { ActionRowProps, RunSlot } from './action-row';
 export * from './follow-button';
+export * from './pill';
+export * from './hero';
+export * from './featured-card';
+export * from './fact-tile';
+export * from './group-card';
+// C-ProgressRing's and C-ProgressCard's files also export the arc and the frame they share with
+// the deadline components; `@/ui` takes the components alone.
+export { ProgressRing } from './progress-ring';
+export type { ProgressRingProps } from './progress-ring';
+export { ProgressCard } from './progress-card';
+export type { ProgressCardProps } from './progress-card';
 export * from './office-card';
 export * from './mini-map-still';
 export { ICONS, ICON_NAMES } from '@/ui/icons';

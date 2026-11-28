@@ -8,6 +8,7 @@ import { hapticsFake } from '@/test/platform/haptics';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 
+import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { IconButton } from './icon-button';
 import type { IconButtonProps } from './icon-button';
 import { GROUND, PREVIEW, STATES } from './icon-button.fixtures';
@@ -62,6 +63,11 @@ const STATE_NAMES = [
   'primaryPressed',
   'primaryFocus',
   'primaryDisabled',
+  'glass',
+  'glassHover',
+  'glassPressed',
+  'glassFocus',
+  'glassDisabled',
   'selected',
   'small',
   'withBadge',
@@ -70,11 +76,11 @@ const STATE_NAMES = [
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const PROBE = 'probe.icon-button';
-const MOVED = 'scale(0.96)';
+const MOVED = 'scale(0.9)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 
-const BOOKMARK = 'M7 4h10v16l-5-4-5 4z';
+const BOOKMARK = 'M8.500 4h7a2 2 0 0 1 2 2v14L12 16.200 6.500 20V6a2 2 0 0 1 2-2z';
 
 function kebab(name: string): string {
   return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
@@ -174,7 +180,7 @@ describe('IconButton', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the nineteen states', () => {
+  it('the fixtures hold the twenty-four states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     const interactions = {
       Hover: { hovered: true },
@@ -182,14 +188,21 @@ describe('IconButton', () => {
       Focus: { focused: true },
     };
     const expected: Record<string, InteractionPreviewState> = {};
-    for (const variant of ['plain', 'framed', 'primary'] as const) {
+    for (const variant of ['plain', 'framed', 'primary', 'glass'] as const) {
       for (const [suffix, preview] of Object.entries(interactions)) {
         expected[`${variant}${suffix}`] = preview;
       }
       expect(STATES[`${variant}Disabled`].disabled).toBe(true);
     }
     expect(PREVIEW).toEqual(expected);
-    expect(GROUND).toEqual({});
+    // The glass disc is shown on the flat stand-in for the gradient it belongs to.
+    expect(GROUND).toEqual({
+      glass: 'posterBg',
+      glassHover: 'posterBg',
+      glassPressed: 'posterBg',
+      glassFocus: 'posterBg',
+      glassDisabled: 'posterBg',
+    });
     expect(STATES.selected).toMatchObject({ icon: 'bookmark', selectedIcon: 'bookmarkFilled' });
     expect(STATES.withBadge).toMatchObject({ icon: 'messages', badge: 3 });
     expect(STATES.badgeOverflow.badge).toBe(120);
@@ -277,48 +290,52 @@ describe('IconButton', () => {
     const { target, square, path } = drawState('plain');
     expect(square.style.borderWidth).toBe('');
     expect(square.style.backgroundColor).toBe('');
+    expect(square.style.boxShadow).toBe('');
     expect(target.style.backgroundColor).toBe('');
     expect(path.getAttribute('stroke')).toBe('#111433');
     const hovered = drawState('plainHover');
     expect(hovered.mover?.style.backgroundColor).toBe(written('#E4E8F6'));
-    expect(hovered.mover?.style.borderRadius).toBe('16px');
+    expect(hovered.mover?.style.borderRadius).toBe('9999px');
     expect(hovered.target.style.backgroundColor).toBe('');
     expect(drawState('plainHover', { theme: 'dark' }).mover?.style.backgroundColor).toBe(
       written('#272C52'),
     );
-    // A press moves it and paints nothing.
+    // A press scales it and paints nothing.
     const pressed = drawState('plainPressed');
     expect(pressed.target.style.backgroundColor).toBe('');
     expect(pressed.mover?.style.backgroundColor).toBe('');
     expect(pressed.square.style.backgroundColor).toBe('');
   });
 
-  it('framed is a hairline of rule at the control radius, filled under a pointer and a press', () => {
+  it('framed is a raised surface disc with a hairline of ruleSoft, filled under a pointer and a press', () => {
     const { target, square } = drawState('framed');
     expect(square.style.borderWidth).toBe('1px');
-    expect(square.style.borderColor).toBe(written('#747BA0'));
-    expect(square.style.borderRadius).toBe('16px');
-    expect(square.style.backgroundColor).toBe('');
+    expect(square.style.borderColor).toBe(written('#E0E4F0'));
+    expect(square.style.borderRadius).toBe('9999px');
+    expect(square.style.backgroundColor).toBe(written('#FFFFFF'));
+    expect(square.style.boxShadow).toBe(drawnShadow('light', 'raised'));
     expect(target.style.backgroundColor).toBe('');
-    expect(target.style.borderRadius).toBe('16px');
-    expect(drawState('framed', { theme: 'dark' }).square.style.borderColor).toBe(
-      written('#737BAB'),
-    );
-    // The fill moves with the outline, and stays inside it.
-    expect(drawState('framedHover').mover?.style.backgroundColor).toBe(written('#E4E8F6'));
+    expect(target.style.borderRadius).toBe('9999px');
+    const dark = drawState('framed', { theme: 'dark' });
+    expect(dark.square.style.borderColor).toBe(written('#2B3058'));
+    expect(dark.square.style.backgroundColor).toBe(written('#171B38'));
+    expect(dark.square.style.boxShadow).toBe(drawnShadow('dark', 'raised'));
+    // The disc takes the fills itself, so they scale with its edge and stay inside it.
+    expect(drawState('framedHover').square.style.backgroundColor).toBe(written('#E4E8F6'));
     const pressed = drawState('framedPressed');
-    expect(pressed.mover?.style.backgroundColor).toBe(written('#E4E8F6'));
+    expect(pressed.square.style.backgroundColor).toBe(written('#E4E8F6'));
     expect(pressed.mover?.style.transform).toBe(MOVED);
     expect(pressed.mover?.contains(pressed.square)).toBe(true);
     expect(pressed.target.style.backgroundColor).toBe('');
   });
 
-  it('a disabled framed button drops its outline and fills with disabledBg', () => {
+  it('a disabled framed button drops its outline and its shadow and fills with disabledBg', () => {
     const { square, path, target, mover } = drawState('framedDisabled');
     expect(square.style.borderWidth).toBe('');
     expect(square.style.borderColor).toBe('');
+    expect(square.style.boxShadow).toBe('');
     expect(square.style.backgroundColor).toBe(written('#E4E8F6'));
-    expect(square.style.borderRadius).toBe('16px');
+    expect(square.style.borderRadius).toBe('9999px');
     expect(path.getAttribute('stroke')).toBe('#565B7A');
     // The fill is the button's own: nothing else is painted, and the button keeps its size.
     expect(target.style.backgroundColor).toBe('');
@@ -337,49 +354,69 @@ describe('IconButton', () => {
     expect(plain.square.style.backgroundColor).toBe('');
   });
 
-  it('primary is the ink fill with an inverse icon', () => {
+  it('primary is the brand disc on the brand shadow with an onBrand icon', () => {
     const { square, path, target } = drawState('primary');
-    expect(square.style.backgroundColor).toBe(written('#111433'));
-    expect(square.style.borderRadius).toBe('16px');
+    expect(square.style.backgroundColor).toBe(written('#2747F5'));
+    expect(square.style.borderRadius).toBe('9999px');
     expect(square.style.borderWidth).toBe('');
-    expect(path.getAttribute('stroke')).toBe('#F2F4FF');
+    expect(square.style.boxShadow).toBe(drawnShadow('light', 'brand'));
+    expect(path.getAttribute('stroke')).toBe('#FFFFFF');
     expect(target.style.backgroundColor).toBe('');
     const dark = drawState('primary', { theme: 'dark' });
-    expect(dark.square.style.backgroundColor).toBe(written('#F2F4FF'));
-    expect(dark.path.getAttribute('stroke')).toBe('#111433');
+    expect(dark.square.style.backgroundColor).toBe(written('#3F5BFF'));
+    expect(dark.square.style.boxShadow).toBe(drawnShadow('dark', 'brand'));
+    expect(dark.path.getAttribute('stroke')).toBe('#FFFFFF');
 
-    expect(drawState('primaryHover').square.style.backgroundColor).toBe(written('#23274D'));
+    expect(drawState('primaryHover').square.style.backgroundColor).toBe(written('#1E3AD6'));
     expect(drawState('primaryHover', { theme: 'dark' }).square.style.backgroundColor).toBe(
-      written('#E0E4F0'),
+      written('#4A64FF'),
     );
-    // A press moves it and keeps the fill.
-    expect(drawState('primaryPressed').square.style.backgroundColor).toBe(written('#111433'));
+    // A press scales it and keeps the fill.
+    expect(drawState('primaryPressed').square.style.backgroundColor).toBe(written('#2747F5'));
     const disabled = drawState('primaryDisabled');
     expect(disabled.square.style.backgroundColor).toBe(written('#E4E8F6'));
+    expect(disabled.square.style.boxShadow).toBe('');
     expect(disabled.path.getAttribute('stroke')).toBe('#565B7A');
+  });
+
+  it('glass is a heroGlass disc with an onHero icon, the same in both themes', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const { square, path, target } = drawState('glass', { theme });
+      expect(square.style.backgroundColor, theme).toBe(written('rgba(17,20,51,0.24)'));
+      expect(square.style.borderRadius, theme).toBe('9999px');
+      expect(square.style.borderWidth, theme).toBe('');
+      expect(square.style.boxShadow, theme).toBe('');
+      expect(path.getAttribute('stroke'), theme).toBe('#FFFFFF');
+      expect(target.style.backgroundColor, theme).toBe('');
+      // A pointer changes nothing on it, and a press scales it.
+      const hovered = drawState('glassHover', { theme });
+      expect(hovered.square.style.backgroundColor, theme).toBe(written('rgba(17,20,51,0.24)'));
+      expect(hovered.mover?.style.backgroundColor, theme).toBe('');
+      expect(drawState('glassPressed', { theme }).mover?.style.transform, theme).toBe(MOVED);
+    }
   });
 
   it('under reduced motion a press swaps the fill instead of moving', () => {
     const reduced = { reducedMotion: true };
     expect(drawState('primaryPressed', reduced).square.style.backgroundColor).toBe(
-      written('#23274D'),
+      written('#1E3AD6'),
     );
     expect(drawState('plainPressed', reduced).square.style.backgroundColor).toBe(
       written('#E4E8F6'),
     );
-    expect(drawState('framedPressed', reduced).mover?.style.backgroundColor).toBe(
+    expect(drawState('framedPressed', reduced).square.style.backgroundColor).toBe(
       written('#E4E8F6'),
     );
   });
 
   it('focus draws the ring round the drawing', () => {
-    for (const state of ['plainFocus', 'framedFocus', 'primaryFocus'] as const) {
+    for (const state of ['plainFocus', 'framedFocus', 'primaryFocus', 'glassFocus'] as const) {
       const { target } = drawState(state);
       expect(target.style.outlineStyle, state).toBe('solid');
       expect(target.style.outlineWidth, state).toBe('3px');
       expect(target.style.outlineOffset, state).toBe('2px');
       expect(target.style.outlineColor, state).toBe(written('#7A3FF2'));
-      expect(target.style.borderRadius, state).toBe('16px');
+      expect(target.style.borderRadius, state).toBe('9999px');
     }
   });
 

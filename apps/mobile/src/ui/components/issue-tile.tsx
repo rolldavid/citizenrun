@@ -4,35 +4,38 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { useTheme } from '@/ui/theme';
-import { isIssueId, radius, rule, size } from '@/ui/tokens';
+import { color, isIssueId, issue, radius, rule, size, space } from '@/ui/tokens';
 
 import { useHoverGround } from './hover-ground';
 import { Icon } from './icon';
 import type { IconSize } from './icon';
+import { useOnGradientSurface } from './pressable';
 
 export type IssueTileProps = {
   issueId: string;
-  /** 'tile' (default): for tight places. 'chip' and 'chipSmall': only inside C-IssueChip. */
+  /** 'tile' (default): for tight places. 'chip' and 'chipSmall': only inside C-IssueChip and C-Pill. */
   size?: 'tile' | 'chip' | 'chipSmall';
-  /** A hairline round the tile; required on a hovered or pressed ground. */
+  /** A control rule round the tile; required on a hovered or pressed ground. */
   keyline?: boolean;
   /** The issue's name, where it is not printed beside the tile. Without it the tile is hidden from screen readers. */
   label?: string;
 };
 
-/** The side of the square and the size of the icon in it. */
+/** The side of the tile, its corner and the size of the icon in it. */
 const SIZES: Readonly<
-  Record<NonNullable<IssueTileProps['size']>, { side: number; icon: IconSize }>
+  Record<NonNullable<IssueTileProps['size']>, { side: number; corner: number; icon: IconSize }>
 > = {
-  tile: { side: size.issueTile, icon: 'small' },
-  chip: { side: size.chip, icon: 'medium' },
-  chipSmall: { side: size.chipSmall, icon: 'small' },
+  tile: { side: size.issueTile, corner: radius.small, icon: 'small' },
+  chip: { side: size.chipSmall, corner: radius.small, icon: 'medium' },
+  // The round tile of a small chip and of a pill stands one step inside a small chip's height.
+  chipSmall: { side: size.chipSmall - 2 * space.x1, corner: radius.full, icon: 'small' },
 };
 
 /**
- * C-IssueTile: an issue's color with its icon, the only place an issue color fills a shape. A
- * square, never round and never without its icon. An id this build does not know draws a neutral
- * tile with a keyline and the tag icon (PC6A-25).
+ * C-IssueTile: an issue's tint with its icon in the issue's color, the only place an issue color
+ * fills a shape. A rounded square, round only in a small chip or a pill, never without its icon.
+ * On a gradient surface it takes its light-theme pair in both themes. An id this build does not
+ * know draws a neutral tile with a keyline and the tag icon (PC6A-25).
  */
 export function IssueTile({
   issueId,
@@ -42,27 +45,34 @@ export function IssueTile({
 }: IssueTileProps): JSX.Element {
   const theme = useTheme();
   const onHoverGround = useHoverGround();
+  const onGradient = useOnGradientSurface();
   if (__DEV__ && onHoverGround && !keyline) {
     throw new Error('An issue tile on a hovered ground needs its keyline');
   }
-  const { side, icon } = SIZES[sizeName];
+  const { side, corner, icon } = SIZES[sizeName];
   const known = isIssueId(issueId) ? issueId : null;
-  const paint = known === null ? null : theme.issue(known);
-  const outlined = keyline || paint === null;
+  const light = onGradient || theme.name === 'light';
+  const palette = onGradient ? color.light : theme.color;
+  const outlined = keyline || known === null;
   const square: ViewStyle = {
     width: side,
     height: side,
-    borderRadius: radius.none,
+    borderRadius: corner,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: paint === null ? theme.color.well : paint.fill,
-    ...(outlined ? { borderWidth: rule.hairline, borderColor: theme.color.rule } : {}),
+    backgroundColor:
+      known === null ? palette.well : light ? issue[known].tintLight : issue[known].tintDark,
+    ...(outlined ? { borderWidth: rule.control, borderColor: palette.rule } : {}),
   };
   const glyph =
-    known !== null && paint !== null ? (
-      <IssueIconSvg id={known} size={size.icon[icon]} fill={paint.on} />
+    known !== null ? (
+      <IssueIconSvg
+        id={known}
+        size={size.icon[icon]}
+        fill={light ? issue[known].light : issue[known].dark}
+      />
     ) : (
-      <Icon name="tag" size={icon} tone="primary" />
+      <Icon name="tag" size={icon} tone={onGradient ? 'heroInk' : 'primary'} />
     );
 
   if (label === undefined) {

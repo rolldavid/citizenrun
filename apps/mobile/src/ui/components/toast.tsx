@@ -11,6 +11,7 @@ import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
 import { playHaptic } from '@/ui/haptic';
 import type { IconName } from '@/ui/icons';
+import { elevationStyle } from '@/ui/elevation';
 import { motion, useFade } from '@/ui/motion';
 import { useBottomChromeHeight } from '@/ui/shells/bottom-chrome';
 import { useSideChromeWidth } from '@/ui/shells/side-chrome';
@@ -189,7 +190,12 @@ function ToastView({ toast }: { toast: ShownToast }): JSX.Element {
       role={urgent ? 'alert' : 'status'}
       aria-live={urgent ? 'assertive' : 'polite'}
       testID={toast.testID ?? 'toast'}
-      style={[TOAST, { backgroundColor: theme.color.inverseBg }, fade]}
+      style={[
+        TOAST,
+        elevationStyle(theme.name, 'overlay'),
+        { backgroundColor: theme.color.inverseBg },
+        fade,
+      ]}
     >
       <Icon name={iconOf(toast.kind)} size="medium" tone="inverse" />
       <View style={WORDS}>

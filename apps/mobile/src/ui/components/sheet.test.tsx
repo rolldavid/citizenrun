@@ -9,8 +9,9 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
 import { useShortcut } from '@/ui/shortcuts';
 import type { KeyEventLike } from '@/ui/shortcuts';
-import { color, gutter, rule, size, space } from '@/ui/tokens';
+import { color, gutter, radius, size, space } from '@/ui/tokens';
 
+import { drawnShadow } from './__fixtures__/drawn-shadow';
 import type { InteractionPreviewState } from './pressable';
 import { Sheet } from './sheet';
 import type { SheetProps } from './sheet';
@@ -109,56 +110,44 @@ function barOf(frame: HTMLElement): HTMLElement {
   return bar;
 }
 
-/** The rule on a phone sheet's top edge: the first thing in its frame, out of the frame's flow. */
-function topRuleOf(frame: HTMLElement): HTMLElement {
-  const line = frame.firstElementChild;
-  if (!(line instanceof HTMLElement)) {
-    throw new Error('the frame holds nothing');
-  }
-  expect(line.style.position).toBe('absolute');
-  expect(line.style.top).toBe('0px');
-  return line;
-}
-
 describe('Sheet', () => {
-  it('a phone sheet is one flat fill with no border, and its top rule is a line of its own', () => {
+  it('a phone sheet is one fill with no border, rounded at its top corners under the overlay shadow', () => {
     setViewport(...COMPACT);
-    const frame = draw(STATES.open, { theme: 'light' });
-    // A border on the filled box leaves the fill short of the other edges on Android.
-    expect(frame.style.borderTopWidth).toBe('');
-    expect(frame.style.borderWidth).toBe('');
-    expect(frame.style.backgroundColor).toBe(written(color.light.surface));
-    // The frame keeps the rule's room, so nothing under it moves.
-    expect(frame.style.paddingTop).toBe(`${String(rule.hairline)}px`);
-    const line = topRuleOf(frame);
-    expect(line.style.left).toBe('0px');
-    expect(line.style.right).toBe('0px');
-    expect(line.style.height).toBe(`${String(rule.hairline)}px`);
-    expect(line.style.backgroundColor).toBe(written(color.light.rule));
-    expect(line.textContent).toBe('');
+    for (const theme of ['light', 'dark'] as const) {
+      const frame = draw(STATES.open, { theme });
+      // A border on the filled box leaves the fill short of the other edges on Android.
+      expect(frame.style.borderTopWidth).toBe('');
+      expect(frame.style.borderWidth).toBe('');
+      expect(frame.style.backgroundColor).toBe(written(color[theme].surface));
+      expect(frame.style.paddingTop).toBe('');
+      // The top corners at the card radius and the foot square; no rule on its top edge.
+      expect(frame.style.borderTopLeftRadius).toBe(`${String(radius.card)}px`);
+      expect(frame.style.borderTopRightRadius).toBe(`${String(radius.card)}px`);
+      expect(frame.style.borderBottomLeftRadius).toBe('');
+      expect(frame.style.borderBottomRightRadius).toBe('');
+      expect(frame.style.boxShadow).toBe(drawnShadow(theme, 'overlay'));
+      expect((frame.firstElementChild as HTMLElement).style.position).toBe('');
+    }
   });
 
   it('renders every state', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
     for (const theme of ['light', 'dark'] as const) {
-      // A phone: the frame of the sheet, with the rule on its top edge and the grabber.
+      // A phone: the frame of the sheet, with its rounded top corners and the grabber.
       setViewport(...COMPACT);
       for (const state of STATE_NAMES) {
         const frame = draw(STATES[state], { theme });
         const name = `${state} ${theme} compact`;
         expect(frame.style.backgroundColor, name).toBe(written(color[theme].surface));
-        const line = topRuleOf(frame);
-        expect(line.style.height, name).toBe(`${String(rule.hairline)}px`);
-        expect(line.style.backgroundColor, name).toBe(written(color[theme].rule));
-        expect(frame.style.borderRadius, name).toBe('0px');
-        expect(frame.style.boxShadow, name).toBe('');
+        expect(frame.style.borderTopLeftRadius, name).toBe(`${String(radius.card)}px`);
+        expect(frame.style.boxShadow, name).toBe(drawnShadow(theme, 'overlay'));
         expect(frame.style.paddingLeft, name).toBe(`${String(gutter.regular)}px`);
         expect(frame.style.paddingRight, name).toBe(`${String(gutter.regular)}px`);
         expect(frame.style.paddingBottom, name).toBe(`${String(space.x6)}px`);
         const bar = barOf(frame);
-        expect(bar.style.backgroundColor, name).toBe(written(color[theme].text));
-        expect(bar.style.borderRadius, name).toBe('0px');
+        expect(bar.style.backgroundColor, name).toBe(written(color[theme].rule));
+        expect(bar.style.borderRadius, name).toBe('9999px');
       }
       // A window: the same content in the dialog's frame, with no grabber.
       setViewport(...EXPANDED);
@@ -166,9 +155,9 @@ describe('Sheet', () => {
         const frame = draw(STATES[state], { theme });
         const name = `${state} ${theme} expanded`;
         expect(frame.style.backgroundColor, name).toBe(written(color[theme].surface));
-        expect(frame.style.borderWidth, name).toBe(`${String(rule.hairline)}px`);
-        expect(frame.style.borderColor, name).toBe(written(color[theme].rule));
-        expect(frame.style.borderRadius, name).toBe('0px');
+        expect(frame.style.borderWidth, name).toBe('');
+        expect(frame.style.borderRadius, name).toBe(`${String(radius.card)}px`);
+        expect(frame.style.boxShadow, name).toBe(drawnShadow(theme, 'overlay'));
         expect(frame.style.maxWidth, name).toBe(`${String(size.dialogMax)}px`);
         expect(screen.queryByTestId(`${STATES[state].testID}-grabber`), name).toBeNull();
       }
@@ -323,10 +312,6 @@ describe('Sheet', () => {
     expect(frame.style.marginLeft).toBe('');
     expect(frame.style.marginRight).toBe('');
     expect(frame.style.maxHeight).toBe('100%');
-    // The rule on its top edge is the frame's own, so it runs the width of the sheet.
-    const line = topRuleOf(frame);
-    expect(line.style.left).toBe('0px');
-    expect(line.style.right).toBe('0px');
     // The content keeps clear of the side inset and of the home indicator.
     expect(frame.style.paddingLeft).toBe(`${String(gutter.regular)}px`);
     expect(frame.style.paddingRight).toBe(`${String(gutter.regular + 84)}px`);

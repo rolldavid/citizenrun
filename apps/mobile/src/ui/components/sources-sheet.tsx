@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { useTheme } from '@/ui/theme';
-import { rule, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
 import { ConfidenceBadge } from './confidence-badge';
 import { Link } from './link';
@@ -84,7 +83,6 @@ export function SourcesSheet({
   footer,
   testID,
 }: SourcesSheetProps): JSX.Element {
-  const theme = useTheme();
   const { t } = useTranslation('common');
   if (__DEV__) {
     checkSources(sources);
@@ -92,16 +90,8 @@ export function SourcesSheet({
   return (
     <Sheet open={open} onClose={onClose} title={title} detents={DETENTS} testID={testID}>
       <ScrollView style={SCROLLER}>
-        {sources.map((source, index) => (
-          <View
-            key={source.id}
-            style={[
-              BLOCK,
-              index === 0
-                ? null
-                : { borderTopWidth: rule.hairline, borderTopColor: theme.color.ruleSoft },
-            ]}
-          >
+        {sources.map((source) => (
+          <View key={source.id} style={BLOCK}>
             <Text role="label">{source.covers}</Text>
             <View style={PROOF}>
               <ConfidenceBadge kind="confidence" level={source.confidence} />

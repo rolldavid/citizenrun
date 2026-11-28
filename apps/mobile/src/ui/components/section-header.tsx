@@ -3,8 +3,7 @@ import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { useTheme } from '@/ui/theme';
-import { rule, space } from '@/ui/tokens';
+import { space } from '@/ui/tokens';
 
 import { Text } from './text';
 
@@ -24,9 +23,7 @@ const LINE: ViewStyle = {
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: space.x3,
-  paddingTop: space.x3,
   paddingBottom: space.x2,
-  borderTopWidth: rule.hairline,
 };
 const LABEL: ViewStyle = { flexShrink: 1 };
 
@@ -42,19 +39,18 @@ function checkLabel(label: string): void {
 }
 
 /**
- * C-SectionHeader: starts a group on a page, a sheet or the right column. A rule, then the label
- * in capitals with whatever trails it on the same line. It keeps no room above its rule: the
- * screen sets the space before a section.
+ * C-SectionHeader: starts a group on a page, a sheet or the right column. The label in capitals in
+ * the brand text color, with whatever trails it on the same line, and no rule. It keeps no room
+ * above its label: the screen sets the space before a section.
  */
 export function SectionHeader({ label, trailing, level = 2 }: SectionHeaderProps): JSX.Element {
-  const theme = useTheme();
   if (__DEV__) {
     checkLabel(label);
   }
   return (
-    <View style={[LINE, { borderTopColor: theme.color.rule }]}>
+    <View style={LINE}>
       <View style={LABEL}>
-        <Text role="eyebrow" heading={level}>
+        <Text role="eyebrow" tone="brand" heading={level}>
           {label}
         </Text>
       </View>

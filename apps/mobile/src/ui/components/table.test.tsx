@@ -3,8 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, rule, size, space, z } from '@/ui/tokens';
+import { color, radius, rule, size, space, z } from '@/ui/tokens';
 
+import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { Table } from './table';
 import type { TableProps } from './table';
 import { GROUND, PREVIEW, STATES } from './table.fixtures';
@@ -40,13 +41,15 @@ function draw(props: TableProps, options: RenderWithProvidersOptions = {}): HTML
   return screen.getByTestId(props.testID);
 }
 
-/** The line of a row: the element that carries the rule under it. */
+/** The line of a row: the element that lays its cells side by side at a compact row's height. */
 function lineOf(row: HTMLElement): HTMLElement {
   const line = [row, ...row.querySelectorAll<HTMLElement>('*')].find(
-    (part) => part.style.borderBottomWidth === `${String(rule.hairline)}px`,
+    (part) =>
+      part.style.flexDirection === 'row' &&
+      part.style.minHeight === `${String(size.listRowCompact)}px`,
   );
   if (line === undefined) {
-    throw new Error('the row draws no rule');
+    throw new Error('the row draws no line');
   }
   return line;
 }
@@ -93,14 +96,18 @@ describe('Table', () => {
           }
           const [head, ...body] = rows;
           const headLine = lineOf(head as HTMLElement);
-          expect(headLine.style.borderBottomColor, name).toBe(written(color[theme].rule));
+          expect(headLine.style.borderBottomWidth, name).toBe('');
           expect(headLine.style.minHeight, name).toBe(`${String(size.listRowCompact)}px`);
-          // Every row of values stands on a soft rule, at least as high as a compact list row.
+          // No line under any row: each is at least as high as a compact list row.
           for (const row of body) {
             const line = lineOf(row);
-            expect(line.style.borderBottomColor, name).toBe(written(color[theme].ruleSoft));
+            expect(line.style.borderBottomWidth, name).toBe('');
             expect(line.style.minHeight, name).toBe(`${String(size.listRowCompact)}px`);
           }
+          // The table is one card.
+          expect(table.style.borderRadius, name).toBe(`${String(radius.card)}px`);
+          expect(table.style.backgroundColor, name).toBe(written(color[theme].surface));
+          expect(table.style.boxShadow, name).toBe(drawnShadow(theme, 'card'));
         }
       }
     }
@@ -443,14 +450,21 @@ describe('Table', () => {
     for (const theme of ['light', 'dark'] as const) {
       const table = draw(STATES.wide, { theme });
       const rows = within(table).getAllByRole('row');
-      for (const row of rows) {
+      for (const [place, row] of rows.entries()) {
         const [first, ...others] = [
           ...row.querySelectorAll<HTMLElement>('[role="columnheader"], [role="cell"]'),
         ];
-        // The first cell moves with the sideways offset, over the others, on an opaque ground.
+        // The first cell moves with the sideways offset, over the others, on an opaque ground: the
+        // card's surface under the heads, then every other row on the ground of the page.
         expect(first?.style.transform).toBe('translateX(0px)');
-        expect(first?.style.backgroundColor).toBe(written(color[theme].bg));
+        expect(first?.style.backgroundColor).toBe(
+          written(place % 2 === 1 ? color[theme].bg : color[theme].surface),
+        );
         expect(first?.style.zIndex).toBe(String(z.sticky));
+        // The whole line of a body row stands on that ground, not the held cell alone.
+        if (place > 0) {
+          expect(row.style.backgroundColor).toBe(first?.style.backgroundColor);
+        }
         for (const other of others) {
           expect(other.style.transform).toBe('');
           expect(other.style.backgroundColor).toBe('');
@@ -465,7 +479,8 @@ describe('Table', () => {
     );
     expect(held).toHaveLength(1);
     expect(held[0]?.textContent).toBe('2019 general');
-    expect(held[0]?.style.backgroundColor).toBe(written(color.light.bg));
+    // It is the second row of values, which stands on the card's own surface.
+    expect(held[0]?.style.backgroundColor).toBe(written(color.light.surface));
     // The rows are as wide as the table's box at least, inside a scroller that goes sideways.
     const scroller = pressable.firstElementChild as HTMLElement;
     expect(window.getComputedStyle(scroller).overflowX).toBe('auto');

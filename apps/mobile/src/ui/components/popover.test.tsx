@@ -8,8 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color, gutter, radius, rule, size, space, z } from '@/ui/tokens';
+import { color, gutter, radius, size, space, z } from '@/ui/tokens';
 
+import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { Popover } from './popover';
 import { Pressable } from './pressable';
 import type { PopoverProps } from './popover';
@@ -181,12 +182,13 @@ describe('Popover', () => {
     for (const theme of ['light', 'dark'] as const) {
       for (const state of STATE_NAMES) {
         const surface = draw(ALL[state], MIDDLE, { theme });
-        // Flat: the surface inside a hairline of rule on every side, square, with no shadow.
+        // The surface with the overlay shadow and no rule: a card, or a control round a list of rows.
         expect(surface.style.backgroundColor, state).toBe(written(color[theme].surface));
-        expect(surface.style.borderWidth, state).toBe(`${String(rule.hairline)}px`);
-        expect(surface.style.borderColor, state).toBe(written(color[theme].rule));
-        expect(surface.style.borderRadius, state).toBe(`${String(radius.none)}px`);
-        expect(surface.style.boxShadow, state).toBe('');
+        expect(surface.style.borderWidth, state).toBe('');
+        expect(surface.style.borderRadius, state).toBe(
+          `${String(ALL[state].padded === false ? radius.control : radius.card)}px`,
+        );
+        expect(surface.style.boxShadow, state).toBe(drawnShadow(theme, 'overlay'));
         expect(surface.style.zIndex, state).toBe(String(z.popover));
         expect(surface.style.opacity, state).toBe('1');
         // Never narrower than a popover may be, whatever its anchor.
@@ -434,7 +436,7 @@ describe('Popover', () => {
   });
 
   it('stands the gap from its anchor on the side asked for, an edge in line with it', () => {
-    const high = ROWS_HIGH + rule.hairline * 2;
+    const high = ROWS_HIGH;
     const wide = size.popoverMin;
     const below = draw(probe({ placement: 'below-start' }));
     expect(below.style.top).toBe(`${String(MIDDLE.y + MIDDLE.height + GAP)}px`);
@@ -458,7 +460,7 @@ describe('Popover', () => {
   });
 
   it('turns to the other side where it would leave the window', () => {
-    const high = ROWS_HIGH + rule.hairline * 2;
+    const high = ROWS_HIGH;
     const low = { ...MIDDLE, y: 840 };
     const over = draw(probe({ placement: 'below-start' }), low);
     expect(over.style.top).toBe(`${String(low.y - GAP - high)}px`);

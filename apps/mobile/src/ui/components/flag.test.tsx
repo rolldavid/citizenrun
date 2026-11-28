@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, radius, rule, space } from '@/ui/tokens';
+import { color, radius, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { Flag } from './flag';
@@ -49,8 +49,8 @@ describe('Flag', () => {
           const { words, block } = draw(ALL[state], { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
           expect(block.style.alignSelf, name).toBe('flex-start');
-          expect(block.style.paddingTop, name).toBe(`${String(space.x1)}px`);
-          expect(block.style.paddingLeft, name).toBe(`${String(space.x2)}px`);
+          expect(block.style.paddingTop, name).toBe(`${String(space.tagPadding[0])}px`);
+          expect(block.style.paddingLeft, name).toBe(`${String(space.tagPadding[1])}px`);
           expect(words.style.textTransform, name).toBe('uppercase');
           expect(words.style.fontFamily, name).toBe('PlusJakartaSans-Bold');
           expect(parseFloat(words.style.fontSize), name).toBeCloseTo(
@@ -112,13 +112,12 @@ describe('Flag', () => {
     }
   });
 
-  it('volt with an ink keyline', () => {
+  it('a coral pill with no keyline', () => {
     for (const theme of ['light', 'dark'] as const) {
       const { words, block } = draw(STATES.fiveDays, { theme });
       expect(block.style.backgroundColor).toBe(written(color[theme].highlight));
-      expect(block.style.borderWidth).toBe(`${String(rule.hairline)}px`);
-      expect(block.style.borderColor).toBe(written(color[theme].onHighlight));
-      expect(block.style.borderRadius).toBe(`${String(radius.none)}px`);
+      expect(block.style.borderWidth).toBe('');
+      expect(block.style.borderRadius).toBe(`${String(radius.full)}px`);
       expect(words.style.color).toBe(written(color[theme].onHighlight));
       // Never tilted.
       expect(block.style.transform).toBe('');

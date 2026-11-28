@@ -9,11 +9,12 @@ import { Icon } from '@/ui/components/icon';
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
 import { Tooltip } from '@/ui/components/tooltip';
-import { Wordmark } from '@/ui/components/wordmark';
+import { Lockup } from '@/ui/components/lockup';
 import { playHaptic } from '@/ui/haptic';
 import type { IconName } from '@/ui/icons';
+import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space, z } from '@/ui/tokens';
+import { radius, size, space, z } from '@/ui/tokens';
 
 import type { AppShellProps, NavItemId } from './app-shell';
 
@@ -43,7 +44,6 @@ const RAIL_ITEMS: readonly NavItemId[] = [
 const RAIL: ViewStyle = {
   paddingTop: space.x6,
   paddingBottom: space.x6,
-  borderRightWidth: rule.hairline,
   zIndex: z.sticky,
 };
 const RAIL_ICONS: ViewStyle = { ...RAIL, width: size.railIcon };
@@ -55,21 +55,9 @@ const MARK_LABELED: ViewStyle = { paddingHorizontal: space.x3, marginBottom: spa
 
 const ITEMS: ViewStyle = { gap: space.x1 };
 
-// The bar of the active item, at the rail's left edge. It stands outside the press target, so it
-// stays still while the item moves.
-const BAR: ViewStyle = {
-  position: 'absolute',
-  top: space.x2,
-  bottom: space.x2,
-  width: rule.active,
-};
-const BAR_ICONS: ViewStyle = { ...BAR, left: 0 };
-// The labeled rail keeps its rows clear of its edge: the bar reaches back to it.
-const BAR_LABELED: ViewStyle = { ...BAR, left: -space.x3 };
-
-// As wide as the rail inside its rule. The width is its own: the tooltip round a cell is as large
-// as the cell, and does not stretch it.
-const SLOT_ICONS: ViewStyle = { width: size.railIcon - rule.hairline, alignItems: 'center' };
+// As wide as the rail. The width is its own: the tooltip round a cell is as large as the cell, and
+// does not stretch it.
+const SLOT_ICONS: ViewStyle = { width: size.railIcon, alignItems: 'center' };
 // The box keeps the press target, and with it the fill and the focus ring, to the square.
 const SQUARE_BOX: ViewStyle = { width: size.target };
 const SQUARE: ViewStyle = {
@@ -77,6 +65,7 @@ const SQUARE: ViewStyle = {
   height: size.target,
   alignItems: 'center',
   justifyContent: 'center',
+  borderRadius: radius.control,
 };
 const CORNER: ViewStyle = { position: 'absolute', top: -space.x1, right: -space.x2 };
 
@@ -86,11 +75,17 @@ const ROW: ViewStyle = {
   alignItems: 'center',
   gap: space.x3,
   paddingHorizontal: space.x3,
+  borderRadius: radius.control,
 };
 const ROW_LABEL: ViewStyle = { flex: 1 };
 
 const SPACER: ViewStyle = { flex: 1 };
-const FOOT: ViewStyle = { paddingHorizontal: space.x3, paddingTop: space.x6 };
+// The foot is a row card: the place and its counts.
+const FOOT: ViewStyle = {
+  marginTop: space.x6,
+  padding: space.rowPadding,
+  borderRadius: radius.row,
+};
 const FOOT_COUNTS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.x1 };
 
 /** A middle dot between the two counts of the foot: it holds no letter, so it is not a string of the catalog. */
@@ -142,14 +137,11 @@ function RailItem({
   // Post opens the create dialog and goes nowhere itself.
   const role = item === 'post' ? 'button' : 'link';
   const testID = `shell.rail-${item}`;
-  const icon = <Icon name={iconOf(item, isActive)} tone="primary" />;
+  const icon = <Icon name={iconOf(item, isActive)} tone={isActive ? 'brand' : 'primary'} />;
 
   if (variant === 'labeled') {
     return (
       <View>
-        {isActive ? (
-          <View style={[BAR_LABELED, { backgroundColor: theme.color.text }]} pointerEvents="none" />
-        ) : null}
         <Pressable
           role={role}
           current={isActive}
@@ -157,12 +149,15 @@ function RailItem({
           testID={testID}
           feedback="moveAndFill"
           hover="fill"
+          radius={radius.control}
           onPress={onPress}
         >
-          <View style={ROW}>
+          <View style={[ROW, isActive ? { backgroundColor: theme.color.tintBlue } : null]}>
             {icon}
             <View style={ROW_LABEL}>
-              <Text role={isActive ? 'bodyStrong' : 'body'}>{label}</Text>
+              <Text role={isActive ? 'bodyStrong' : 'body'} tone={isActive ? 'brand' : 'primary'}>
+                {label}
+              </Text>
             </View>
             <CountBadge count={count} size="row" />
           </View>
@@ -175,9 +170,6 @@ function RailItem({
     // The icons rail shows no word, so a tooltip names each cell.
     <Tooltip text={label}>
       <View style={SLOT_ICONS}>
-        {isActive ? (
-          <View style={[BAR_ICONS, { backgroundColor: theme.color.text }]} pointerEvents="none" />
-        ) : null}
         <View style={SQUARE_BOX}>
           <Pressable
             role={role}
@@ -186,16 +178,16 @@ function RailItem({
             testID={testID}
             feedback="move"
             hover="fill"
+            radius={radius.control}
             onPress={onPress}
           >
             {({ swapsFill }) => (
               <View
                 style={[
                   SQUARE,
+                  isActive ? { backgroundColor: theme.color.tintBlue } : null,
                   // Under reduced motion the press shows as a fill (PC6A-21).
-                  swapsFill
-                    ? { backgroundColor: theme.color.pressedBg, borderRadius: radius.control }
-                    : null,
+                  swapsFill ? { backgroundColor: theme.color.pressedBg } : null,
                 ]}
               >
                 <View>
@@ -216,9 +208,9 @@ function RailItem({
 }
 
 /**
- * C-Rail: the left navigation of the medium and expanded shells. The mark, then the six
- * destinations; the active one carries a bar at the rail's edge and the filled icon, never an ink
- * block. It is as tall as the row it sits in and never scrolls with the page.
+ * C-Rail: the left navigation of the medium and expanded shells. The lockup, then the six
+ * destinations; the active one is a soft blue fill with the filled icon, and nothing else. It has
+ * no edge line, is as tall as the row it sits in and never scrolls with the page.
  */
 export function Rail({
   variant,
@@ -272,17 +264,10 @@ export function Rail({
       role="navigation"
       aria-label={t('ui.nav.main')}
       testID="shell.rail"
-      style={[
-        labeled ? RAIL_LABELED : RAIL_ICONS,
-        { backgroundColor: theme.color.bg, borderRightColor: theme.color.rule },
-      ]}
+      style={[labeled ? RAIL_LABELED : RAIL_ICONS, { backgroundColor: theme.color.bg }]}
     >
       <View style={labeled ? MARK_LABELED : MARK_ICONS}>
-        {labeled ? (
-          <Wordmark variant="wordmark" capHeight={size.wordmarkCap.rail} />
-        ) : (
-          <Wordmark variant="monogram" capHeight={size.monogramRail} />
-        )}
+        <Lockup form={labeled ? 'full' : 'tile'} capHeight={size.wordmarkCap.rail} />
       </View>
       <View style={ITEMS}>
         {RAIL_ITEMS.map((item) => {
@@ -307,7 +292,13 @@ export function Rail({
       {labeled && place !== null ? (
         <>
           <View style={SPACER} />
-          <View style={FOOT}>
+          <View
+            style={[
+              FOOT,
+              elevationStyle(theme.name, 'raised'),
+              { backgroundColor: theme.color.surface },
+            ]}
+          >
             {/* A long place takes two lines and never pushes the counts off the foot. */}
             <Text role="eyebrow" tone="secondary" numberOfLines={2}>
               {place.name}

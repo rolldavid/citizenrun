@@ -5,6 +5,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
+import { ambientTouch } from '@/ui/motion';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { ShellLayout } from '@/ui/shells/app-shell';
 import type { ShellLayoutProps } from '@/ui/shells/app-shell';
@@ -704,11 +705,14 @@ describe('Screen', () => {
     const box = screen.getByTestId(PROBE).parentElement;
     expect(box?.style.paddingLeft).toBe(`${String(SIDE_INSETS.left)}px`);
     expect(box?.style.paddingRight).toBe(`${String(SIDE_INSETS.right)}px`);
-    // Under the screen a canvas is as wide as the safe area; outside it, as wide as the window.
+    // Under the screen a canvas is as wide as its card: the safe area less the feed gap at each
+    // side. Outside it, the window stands in for the safe area.
     expect(screen.getByTestId('probe.inside').textContent).toBe(
-      String(COMPACT[0] - SIDE_INSETS.left - SIDE_INSETS.right),
+      String(COMPACT[0] - SIDE_INSETS.left - SIDE_INSETS.right - 2 * space.feedGap),
     );
-    expect(screen.getByTestId('probe.outside').textContent).toBe(String(COMPACT[0]));
+    expect(screen.getByTestId('probe.outside').textContent).toBe(
+      String(COMPACT[0] - 2 * space.feedGap),
+    );
   });
 
   it('sets a page as one centered column at medium, with its footer in that column', () => {
@@ -864,5 +868,30 @@ describe('Screen', () => {
     for (const part of root.querySelectorAll<HTMLElement>('*')) {
       expect(part.style.animationName).toBe('');
     }
+  });
+  it('a touch held anywhere on the screen is reported, so ambient motion can hold its frame', () => {
+    setViewport(...COMPACT);
+    cleanup();
+    // The handlers are read when the screen is drawn, so stand-ins put there first are the ones heard.
+    const { onTouchStart, onTouchEnd } = ambientTouch;
+    const held = vi.fn(onTouchStart);
+    const released = vi.fn(onTouchEnd);
+    Object.assign(ambientTouch, { onTouchStart: held, onTouchEnd: released });
+    renderWithProviders(
+      <Screen testID="probe.screen" appBar={null}>
+        <View testID={PROBE} />
+      </Screen>,
+    );
+    // The root hears a touch on anything inside it; its look and its role do not change for it.
+    const root = screen.getByTestId('probe.screen');
+    expect(root.getAttribute('role')).toBeNull();
+    expect(root.getAttribute('tabindex')).toBeNull();
+    const inside = screen.getByTestId(PROBE);
+    const finger = { identifier: 1, target: inside, clientX: 20, clientY: 120, force: 1 };
+    fireEvent.touchStart(inside, { touches: [finger], changedTouches: [finger] });
+    expect(held).toHaveBeenCalledTimes(1);
+    fireEvent.touchEnd(inside, { touches: [], changedTouches: [finger] });
+    expect(released).toHaveBeenCalledTimes(1);
+    Object.assign(ambientTouch, { onTouchStart, onTouchEnd });
   });
 });

@@ -41,7 +41,7 @@ const PREVIEWS: Readonly<Partial<Record<StateName, InteractionPreviewState>>> = 
 
 const COMPACT = [360, 740] as const;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
-const CHEVRON = 'M9 5l7 7-7 7';
+const CHEVRON = 'M9.500 5l7 7-7 7';
 const LINE = 'wrencounty.example. Checked Mon, Nov 9.';
 
 const WORDS = { high: 'High confidence', medium: 'Medium confidence', low: 'Low confidence' };
@@ -125,7 +125,7 @@ describe('SourceLink', () => {
             const words = target.textContent;
             expect(words.split(WORDS[level]), name).toHaveLength(2);
             const pip = [...line.querySelectorAll<HTMLElement>('*')].find(
-              (part) => part.style.width === `${String(size.confidencePip.width)}px`,
+              (part) => part.style.width === `${String(size.confidenceDot)}px`,
             );
             expect(pip, name).toBeDefined();
           }
@@ -203,7 +203,7 @@ describe('SourceLink', () => {
     expect(screen.getByRole('button', { name: `Low confidence. ${LINE}` })).toBeTruthy();
     // The pips are drawn and never read.
     const pips = [...draw(STATES.medium).querySelectorAll<HTMLElement>('*')].filter(
-      (part) => part.style.width === `${String(size.confidencePip.width)}px`,
+      (part) => part.style.width === `${String(size.confidenceDot)}px`,
     );
     expect(pips).toHaveLength(size.confidencePips);
     for (const pip of pips) {
@@ -218,8 +218,7 @@ describe('SourceLink', () => {
     expect(target.textContent).toBe('Medium confidence · Sources');
     const lit = [...target.querySelectorAll<HTMLElement>('*')].filter(
       (part) =>
-        part.style.width === `${String(size.confidencePip.width)}px` &&
-        part.style.backgroundColor !== '',
+        part.style.width === `${String(size.confidenceDot)}px` && part.style.backgroundColor !== '',
     );
     expect(lit).toHaveLength(2);
   });
@@ -231,14 +230,14 @@ describe('SourceLink', () => {
     expect(target.textContent).toBe(LINE);
     // No pip is drawn.
     const pips = [...target.querySelectorAll<HTMLElement>('*')].filter(
-      (part) => part.style.width === `${String(size.confidencePip.width)}px`,
+      (part) => part.style.width === `${String(size.confidenceDot)}px`,
     );
     expect(pips).toHaveLength(0);
     // With a confidence there are three.
     const marked = draw(STATES.high);
     expect(
       [...marked.querySelectorAll<HTMLElement>('*')].filter(
-        (part) => part.style.width === `${String(size.confidencePip.width)}px`,
+        (part) => part.style.width === `${String(size.confidenceDot)}px`,
       ),
     ).toHaveLength(size.confidencePips);
   });

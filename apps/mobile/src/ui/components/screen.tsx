@@ -6,7 +6,7 @@ import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import type { HostInstance, ScrollViewInstance, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useReducedMotion } from '@/ui/motion';
+import { ambientTouch, useReducedMotion } from '@/ui/motion';
 import { AppBar, AppBarInset, AppBarInsetCover } from '@/ui/shells/app-bar';
 import type { AppBarProps } from '@/ui/shells/app-bar';
 import { useMainLandmark, useShell } from '@/ui/shells/app-shell';
@@ -235,7 +235,8 @@ export function Screen({
   ) : null;
 
   return (
-    <View style={[FILL, { backgroundColor: theme.color.bg }]} testID={testID}>
+    // A touch held anywhere on the screen holds the ambient motion of its gradient surfaces (MO-drift).
+    <View style={[FILL, { backgroundColor: theme.color.bg }]} testID={testID} {...ambientTouch}>
       {barScrolls ? null : bar}
       <SideInsetsProvider left={insets.left} right={insets.right}>
         <KeyboardAvoidingView behavior="padding" style={FILL}>

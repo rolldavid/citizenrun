@@ -43,7 +43,7 @@ const BOX: ViewStyle = {
   height: size.checkbox,
   alignItems: 'center',
   justifyContent: 'center',
-  borderWidth: rule.hairline,
+  borderWidth: rule.control,
   borderRadius: radius.small,
 };
 
@@ -72,13 +72,13 @@ const BESIDE_BOX = size.checkbox + space.x3;
 const WORDS_AFTER_BOX: ViewStyle = { flex: 1, paddingVertical: space.x2, marginLeft: BESIDE_BOX };
 const WORDS_BEFORE_BOX: ViewStyle = { flex: 1, paddingVertical: space.x2, marginRight: BESIDE_BOX };
 
-/** The box: `surface` with a hairline, ink with the check when ticked, the disabled fill when off. */
+/** The box: `surface` with a control outline, brand with the check when ticked, the disabled fill when off. */
 function Box({ checked, disabled }: { checked: boolean; disabled: boolean }): JSX.Element {
   const theme = useTheme();
   const fill = disabled
     ? theme.color.disabledBg
     : checked
-      ? theme.color.inverseBg
+      ? theme.color.brand
       : theme.color.surface;
   return (
     <View
@@ -91,7 +91,7 @@ function Box({ checked, disabled }: { checked: boolean; disabled: boolean }): JS
         },
       ]}
     >
-      {checked ? <Icon name="check" size="small" tone={disabled ? 'disabled' : 'inverse'} /> : null}
+      {checked ? <Icon name="check" size="small" tone={disabled ? 'disabled' : 'onBrand'} /> : null}
     </View>
   );
 }

@@ -68,12 +68,12 @@ describe('SectionHeader', () => {
           expect(heading.textContent, name).toBe(ALL[state].label);
           expect(heading.style.textTransform, name).toBe('uppercase');
           expect(parseFloat(heading.style.fontSize), name).toBeCloseTo(12 * scale);
-          expect(heading.style.color, name).toBe(written(color[theme].text));
-          // The rule above, then 12 points to the label and 8 under it.
+          expect(heading.style.color, name).toBe(written(color[theme].brandText));
+          // No rule above the label, and 8 points under it.
           const line = lineOf(heading);
-          expect(line.style.borderTopWidth, name).toBe('1px');
-          expect(line.style.borderTopColor, name).toBe(written(color[theme].rule));
-          expect(line.style.paddingTop, name).toBe('12px');
+          expect(line.style.borderTopWidth, name).toBe('');
+          expect(line.style.borderWidth, name).toBe('');
+          expect(line.style.paddingTop, name).toBe('');
           expect(line.style.paddingBottom, name).toBe('8px');
           // The label at the left, and what trails it at the right of the same line.
           expect(line.style.flexDirection, name).toBe('row');

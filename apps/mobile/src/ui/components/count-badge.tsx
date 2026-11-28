@@ -55,13 +55,13 @@ export function CountBadge({
           minWidth: side,
           minHeight: side,
           borderRadius: radius.full,
-          backgroundColor: theme.color.inverseBg,
+          backgroundColor: theme.color.brand,
           paddingHorizontal: space.x1,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <Text role="meta" tone="inverse" tabular>
+        <Text role="meta" tone="onBrand" tabular>
           {countBadgeOverflows(count) ? t('ui.badge.overflow') : String(count)}
         </Text>
       </View>

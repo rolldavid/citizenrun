@@ -21,7 +21,7 @@ export function Rule({ variant, inset = 'none' }: RuleProps): JSX.Element {
       style={{
         alignSelf: 'stretch',
         height: rule.hairline,
-        backgroundColor: variant === 'strong' ? theme.color.rule : theme.color.ruleSoft,
+        backgroundColor: theme.color.ruleSoft,
         marginHorizontal: inset === 'gutter' ? layout.gutter : 0,
       }}
       aria-hidden={true}

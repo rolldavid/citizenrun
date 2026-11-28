@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space } from '@/ui/tokens';
+import { radius, size, space } from '@/ui/tokens';
 
 import { HoverGroundContext } from './hover-ground';
 import { Icon } from './icon';
@@ -33,8 +34,10 @@ export type ListRowProps = {
   unread?: boolean;
   /** Default 'regular'. */
   size?: 'regular' | 'compact';
-  /** Default true: a soft rule under the row. */
+  /** Kept for its callers: a row draws no line under it in either form (D-907). */
   divider?: boolean;
+  /** Default 'inCard': on the surface that holds it. 'floating': a row card standing alone in a list. */
+  form?: 'inCard' | 'floating';
   onPress?: () => void;
   href?: string;
   /** The title in the danger color: a row that opens a destructive dialog. */
@@ -95,7 +98,7 @@ function ListRowParts({
   trailing,
   unread = false,
   size: sizeName = 'regular',
-  divider = true,
+  form = 'inCard',
   onPress,
   href,
   destructive = false,
@@ -105,15 +108,32 @@ function ListRowParts({
   const theme = useTheme();
   const { t } = useTranslation('common');
   const least = sizeName === 'compact' ? size.listRowCompact : size.listRowMin;
+  const floating = form === 'floating';
+  const corner = floating ? radius.row : radius.none;
   const frame: ViewStyle = {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: least,
     paddingVertical: space.x2,
-    ...(divider
-      ? { borderBottomWidth: rule.hairline, borderBottomColor: theme.color.ruleSoft }
+    ...(floating
+      ? {
+          paddingHorizontal: space.rowPadding,
+          borderRadius: radius.row,
+          ...elevationStyle(theme.name, 'raised'),
+        }
       : {}),
   };
+  /** A row card's own ground: it fills itself under a pointer and while pressed. */
+  const groundOf = (hovered: boolean, pressed: boolean): ViewStyle | null =>
+    floating
+      ? {
+          backgroundColor: pressed
+            ? theme.color.pressedBg
+            : hovered
+              ? theme.color.hoverBg
+              : theme.color.surface,
+        }
+      : null;
 
   const worded = given ?? (typeof subtitle === 'string' ? `${title}. ${subtitle}` : title);
   // A setting or a count printed at the row's end is part of what the row says.
@@ -166,7 +186,7 @@ function ListRowParts({
   );
   const dot = unread ? (
     <View
-      style={[DOT, { backgroundColor: theme.color.text }]}
+      style={[DOT, { backgroundColor: theme.color.brand }]}
       aria-hidden={true}
       accessibilityElementsHidden={true}
       importantForAccessibility="no-hide-descendants"
@@ -191,7 +211,7 @@ function ListRowParts({
     // The link holds the leading element, the words and the dot; the action is its sibling, so a
     // press on one never reaches the other.
     return (
-      <View style={frame}>
+      <View style={[frame, groundOf(false, false)]}>
         <View style={LINK_PART}>
           <Pressable
             role="link"
@@ -200,7 +220,7 @@ function ListRowParts({
             label={name}
             hover="fill"
             feedback="fill"
-            radius={radius.none}
+            radius={floating ? radius.small : radius.none}
             testID={testID}
           >
             {({ hovered, pressed }) => (
@@ -226,7 +246,7 @@ function ListRowParts({
 
   if (action !== null || (href === undefined && onPress === undefined)) {
     return (
-      <View style={frame} testID={testID}>
+      <View style={[frame, groundOf(false, false)]} testID={testID}>
         {body(false)}
         {tail}
       </View>
@@ -238,13 +258,14 @@ function ListRowParts({
       {...(href === undefined ? {} : { href })}
       {...(onPress === undefined ? {} : { onPress })}
       label={name}
-      hover="fill"
-      feedback="fill"
-      radius={radius.none}
+      // A row card has a ground of its own, so it paints its fills itself and moves when pressed.
+      hover={floating ? 'none' : 'fill'}
+      feedback={floating ? 'move' : 'fill'}
+      radius={corner}
       testID={testID}
     >
       {({ hovered, pressed }) => (
-        <View style={frame}>
+        <View style={[frame, groundOf(hovered, pressed)]}>
           {body(hovered || pressed)}
           {tail}
         </View>
@@ -255,8 +276,10 @@ function ListRowParts({
 
 /**
  * C-ListRow: the row of every list. A leading element, a title over one caption line, and one
- * trailing element. With `onPress` or `href` the whole row is one target that fills under a pointer
- * and while pressed and never moves. A row whose trailing element is an action is a target only
+ * trailing element. Standing alone in a list it is a row card, a raised surface with rounded
+ * corners; inside a card or a sheet it stands on that surface. No line is drawn under it in either
+ * form. With `onPress` or `href` the whole row is one target that fills under a pointer and while
+ * pressed. A row whose trailing element is an action is a target only
  * with `href`, and then the action stands beside the link, never inside it.
  */
 export function ListRow(props: ListRowProps): JSX.Element {

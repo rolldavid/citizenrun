@@ -10,6 +10,7 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
 import { opacity, rule, size, space, textScale } from '@/ui/tokens';
 
+import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { Button, buttonFit, showsShortLabel } from './button';
 import type { ButtonProps, ButtonVariant } from './button';
 import { GROUND, PREVIEW, STATES } from './button.fixtures';
@@ -65,11 +66,12 @@ vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
 
 type StateName = keyof typeof STATES;
 
-const VARIANTS = ['run', 'primary', 'secondary', 'quiet', 'destructive'] as const;
+const VARIANTS = ['run', 'primary', 'secondary', 'quiet', 'destructive', 'onHero'] as const;
 const FURTHER_STATES = [
   'primaryDone',
   'busy',
   'small',
+  'large',
   'twoLines',
   'withIcon',
   'withTrailingIcon',
@@ -82,6 +84,7 @@ const LABELS: Readonly<Record<ButtonVariant, { enabled: string; disabled: string
   secondary: { enabled: 'See the filing steps', disabled: 'See the filing steps' },
   quiet: { enabled: 'Skip', disabled: 'Skip' },
   destructive: { enabled: 'Delete account', disabled: 'Delete account' },
+  onHero: { enabled: 'See this seat', disabled: 'See this seat' },
 };
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
@@ -90,9 +93,10 @@ const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 
-const CHECK = 'M5 12.500 10 17.500 19 7';
-const CALENDAR = 'M4 6h16v14H4zM4 10h16M8 3.500v4M16 3.500v4';
-const CHEVRON_RIGHT = 'M9 5l7 7-7 7';
+const CHECK = 'M5 12.500 9.500 17 19 7.500';
+const CALENDAR =
+  'M6.5 5.5H17.5A2.5 2.5 0 0 1 20 8V17.5A2.5 2.5 0 0 1 17.5 20H6.5A2.5 2.5 0 0 1 4 17.5V8A2.5 2.5 0 0 1 6.5 5.5ZM4 10h16M8 3.500v4M16 3.500v4';
+const CHEVRON_RIGHT = 'M9.500 5l7 7-7 7';
 
 function kebab(name: string): string {
   return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
@@ -204,7 +208,7 @@ describe('Button', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold five states of each variant and the seven further states', () => {
+  it('the fixtures hold five states of each variant and the eight further states', () => {
     const names: string[] = [];
     const previews: Record<string, InteractionPreviewState> = {};
     for (const variant of VARIANTS) {
@@ -231,13 +235,21 @@ describe('Button', () => {
     }
     expect(Object.keys(STATES)).toEqual([...names, ...FURTHER_STATES]);
     expect(PREVIEW).toEqual(previews);
-    expect(GROUND).toEqual({});
+    // The white button is shown on the flat stand-in for the gradient it belongs to.
+    expect(GROUND).toEqual({
+      onHero: 'posterBg',
+      onHeroHover: 'posterBg',
+      onHeroPressed: 'posterBg',
+      onHeroFocus: 'posterBg',
+      onHeroDisabled: 'posterBg',
+    });
     expect(STATES.primaryDone).toMatchObject({
       variant: 'primary',
       label: 'Following',
       done: true,
     });
     expect(STATES.small.size).toBe('sm');
+    expect(STATES.large).toMatchObject({ variant: 'primary', size: 'lg' });
     expect(STATES.twoLines.variant).toBe('secondary');
     expect(STATES.twoLines.label).toHaveLength(70);
     expect(STATES.withIcon).toMatchObject({ variant: 'secondary', icon: 'calendar' });
@@ -273,16 +285,20 @@ describe('Button', () => {
       }
     }
     // The same press moves the buttons that move where motion is allowed.
-    for (const state of ['runPressed', 'primaryPressed', 'secondaryPressed'] as const) {
+    for (const state of [
+      'runPressed',
+      'primaryPressed',
+      'secondaryPressed',
+      'destructivePressed',
+      'onHeroPressed',
+    ] as const) {
       const moving = drawState(state).target;
       expect(
         moving.querySelector<HTMLElement>('[style*="transform"]')?.style.transform,
         state,
       ).toBe(MOVED);
     }
-    for (const state of ['quietPressed', 'destructivePressed'] as const) {
-      expect(drawState(state).target.querySelector('[style*="transform"]'), state).toBeNull();
-    }
+    expect(drawState('quietPressed').target.querySelector('[style*="transform"]')).toBeNull();
   });
 
   it('run is the accent fill with an onAccent label and no outline', () => {
@@ -297,96 +313,132 @@ describe('Button', () => {
     expect(dark.label.style.color).toBe(written('#FFFFFF'));
   });
 
-  it('primary is the ink fill with an inverse label and no outline', () => {
+  it('primary is the brand fill with an onBrand label and no outline', () => {
     const { box, label } = drawState('primary');
-    expect(box.style.backgroundColor).toBe(written('#111433'));
-    expect(label.style.color).toBe(written('#F2F4FF'));
+    expect(box.style.backgroundColor).toBe(written('#2747F5'));
+    expect(label.style.color).toBe(written('#FFFFFF'));
     expectNoOutline(box, 'primary');
     const dark = drawState('primary', { theme: 'dark' });
-    expect(dark.box.style.backgroundColor).toBe(written('#F2F4FF'));
-    expect(dark.label.style.color).toBe(written('#111433'));
+    expect(dark.box.style.backgroundColor).toBe(written('#3F5BFF'));
+    expect(dark.label.style.color).toBe(written('#FFFFFF'));
   });
 
-  it('secondary has no fill, a hairline of rule and a text label', () => {
+  it('secondary is a surface fill with a hairline of ruleSoft and a text label', () => {
     const { box, label, target } = drawState('secondary');
-    expect(box.style.backgroundColor).toBe('');
+    expect(box.style.backgroundColor).toBe(written('#FFFFFF'));
     expect(target.style.backgroundColor).toBe('');
     expect(box.style.borderWidth).toBe('1px');
-    expect(box.style.borderColor).toBe(written('#747BA0'));
+    expect(box.style.borderColor).toBe(written('#E0E4F0'));
     expect(label.style.color).toBe(written('#111433'));
     const dark = drawState('secondary', { theme: 'dark' });
-    expect(dark.box.style.borderColor).toBe(written('#737BAB'));
+    expect(dark.box.style.backgroundColor).toBe(written('#171B38'));
+    expect(dark.box.style.borderColor).toBe(written('#2B3058'));
     expect(dark.label.style.color).toBe(written('#F2F4FF'));
   });
 
-  it('quiet has no fill and no outline', () => {
+  it('quiet has no fill and no outline, and its label is brandText', () => {
     const { box, label, target } = drawState('quiet');
     expect(box.style.backgroundColor).toBe('');
     expect(target.style.backgroundColor).toBe('');
     expectNoOutline(box, 'quiet');
-    expect(label.style.color).toBe(written('#111433'));
+    expect(label.style.color).toBe(written('#2747F5'));
+    expect(drawState('quiet', { theme: 'dark' }).label.style.color).toBe(written('#9CACFF'));
   });
 
-  it('destructive has no fill, a hairline of danger and a danger label', () => {
+  it('destructive is the secondary button with a danger label', () => {
     const { box, label } = drawState('destructive');
-    expect(box.style.backgroundColor).toBe('');
+    expect(box.style.backgroundColor).toBe(written('#FFFFFF'));
     expect(box.style.borderWidth).toBe('1px');
-    expect(box.style.borderColor).toBe(written('#AA1466'));
+    expect(box.style.borderColor).toBe(written('#E0E4F0'));
     expect(label.style.color).toBe(written('#AA1466'));
     const dark = drawState('destructive', { theme: 'dark' });
-    expect(dark.box.style.borderColor).toBe(written('#F68CBC'));
+    expect(dark.box.style.borderColor).toBe(written('#2B3058'));
     expect(dark.label.style.color).toBe(written('#F68CBC'));
   });
 
-  it('a pointer swaps the fill: accentHover, inverseHover, and hoverBg on the rest', () => {
+  it('onHero is the white fill with a heroInk label, the same in both themes', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const { box, label } = drawState('onHero', { theme });
+      expect(box.style.backgroundColor, theme).toBe(written('#FFFFFF'));
+      expect(label.style.color, theme).toBe(written('#1D2FBF'));
+      expectNoOutline(box, 'onHero');
+      // A pointer changes nothing on it.
+      expect(drawState('onHeroHover', { theme }).box.style.backgroundColor, theme).toBe(
+        written('#FFFFFF'),
+      );
+    }
+  });
+
+  it('each variant stands on its own shadow, and a disabled button on none', () => {
+    const lifts = {
+      run: 'run',
+      primary: 'brand',
+      secondary: 'raised',
+      destructive: 'raised',
+    } as const;
+    for (const theme of ['light', 'dark'] as const) {
+      for (const variant of ['run', 'primary', 'secondary', 'destructive'] as const) {
+        const { box } = drawState(variant, { theme });
+        expect(box.style.boxShadow, `${variant} ${theme}`).not.toBe('');
+        expect(box.style.boxShadow, `${variant} ${theme}`).toBe(drawnShadow(theme, lifts[variant]));
+        expect(drawState(`${variant}Disabled`, { theme }).box.style.boxShadow, variant).toBe('');
+      }
+      for (const variant of ['quiet', 'onHero'] as const) {
+        expect(drawState(variant, { theme }).box.style.boxShadow, variant).toBe('');
+      }
+    }
+    // The red shadow is Run's alone.
+    expect(drawState('run').box.style.boxShadow).not.toBe(drawState('primary').box.style.boxShadow);
+  });
+
+  it('a pointer swaps the fill: accentHover, brandHover, and hoverBg on the rest', () => {
     expect(drawState('runHover').box.style.backgroundColor).toBe(written('#C42532'));
     expect(drawState('runHover', { theme: 'dark' }).box.style.backgroundColor).toBe(
       written('#CB2734'),
     );
-    expect(drawState('primaryHover').box.style.backgroundColor).toBe(written('#23274D'));
+    expect(drawState('primaryHover').box.style.backgroundColor).toBe(written('#1E3AD6'));
     expect(drawState('primaryHover', { theme: 'dark' }).box.style.backgroundColor).toBe(
-      written('#E0E4F0'),
+      written('#4A64FF'),
     );
     // The filled buttons paint their own box; the press target under them stays clear.
     expect(drawState('runHover').target.style.backgroundColor).toBe('');
     expect(drawState('primaryHover').target.style.backgroundColor).toBe('');
 
-    for (const state of ['quietHover', 'destructiveHover'] as const) {
+    const quiet = drawState('quietHover');
+    expect(quiet.target.style.backgroundColor).toBe(written('#E4E8F6'));
+    expect(quiet.box.style.backgroundColor).toBe('');
+    // The raised buttons have a fill of their own, so their own box takes the hover fill.
+    for (const state of ['secondaryHover', 'destructiveHover'] as const) {
       const hovered = drawState(state);
-      expect(hovered.target.style.backgroundColor, state).toBe(written('#E4E8F6'));
-      expect(hovered.box.style.backgroundColor, state).toBe('');
+      expect(hovered.box.style.backgroundColor, state).toBe(written('#E4E8F6'));
+      expect(hovered.box.style.borderRadius, state).toBe('16px');
+      expect(hovered.target.style.backgroundColor, state).toBe('');
+      expect(drawState(state, { theme: 'dark' }).box.style.backgroundColor, state).toBe(
+        written('#272C52'),
+      );
     }
-    // The outline button moves on press, so the view that moves carries its fill.
-    const secondary = drawState('secondaryHover');
-    expect(secondary.mover?.style.backgroundColor).toBe(written('#E4E8F6'));
-    expect(secondary.mover?.style.borderRadius).toBe('16px');
-    expect(secondary.target.style.backgroundColor).toBe('');
-    expect(secondary.box.style.backgroundColor).toBe('');
-    expect(drawState('secondaryHover', { theme: 'dark' }).mover?.style.backgroundColor).toBe(
-      written('#272C52'),
-    );
   });
 
-  it('a press fills the outline and quiet buttons with pressedBg and leaves the filled ones', () => {
-    for (const state of ['quietPressed', 'destructivePressed'] as const) {
-      expect(drawState(state).target.style.backgroundColor, state).toBe(written('#E4E8F6'));
+  it('a press fills the raised and quiet buttons with pressedBg and leaves the filled ones', () => {
+    expect(drawState('quietPressed').target.style.backgroundColor).toBe(written('#E4E8F6'));
+    // A raised button's fill scales with its edge, and stays inside it.
+    for (const state of ['secondaryPressed', 'destructivePressed'] as const) {
+      const raised = drawState(state);
+      expect(raised.box.style.backgroundColor, state).toBe(written('#E4E8F6'));
+      expect(raised.mover?.style.transform, state).toBe(MOVED);
+      expect(raised.mover?.contains(raised.box), state).toBe(true);
+      expect(raised.target.style.backgroundColor, state).toBe('');
     }
-    // The outline button's fill moves with its outline, and stays inside it.
-    const secondary = drawState('secondaryPressed');
-    expect(secondary.mover?.style.backgroundColor).toBe(written('#E4E8F6'));
-    expect(secondary.mover?.style.transform).toBe(MOVED);
-    expect(secondary.mover?.contains(secondary.box)).toBe(true);
-    expect(secondary.target.style.backgroundColor).toBe('');
     expect(drawState('runPressed').box.style.backgroundColor).toBe(written('#D92D3A'));
-    expect(drawState('primaryPressed').box.style.backgroundColor).toBe(written('#111433'));
+    expect(drawState('primaryPressed').box.style.backgroundColor).toBe(written('#2747F5'));
   });
 
-  it('pressed under reduced motion swaps run to accentHover and primary to inverseHover', () => {
+  it('pressed under reduced motion swaps run to accentHover and primary to brandHover', () => {
     const reduced = { reducedMotion: true };
     expect(drawState('runPressed', reduced).box.style.backgroundColor).toBe(written('#C42532'));
-    expect(drawState('primaryPressed', reduced).box.style.backgroundColor).toBe(written('#23274D'));
-    // The outline button already fills on press.
-    expect(drawState('secondaryPressed', reduced).mover?.style.backgroundColor).toBe(
+    expect(drawState('primaryPressed', reduced).box.style.backgroundColor).toBe(written('#1E3AD6'));
+    // The raised button already fills on press.
+    expect(drawState('secondaryPressed', reduced).box.style.backgroundColor).toBe(
       written('#E4E8F6'),
     );
     // Nothing is pressed: the fill is the idle one.
@@ -394,7 +446,7 @@ describe('Button', () => {
   });
 
   it('disabled is disabledBg with a disabledText label and no outline', () => {
-    for (const variant of ['run', 'primary', 'secondary', 'destructive'] as const) {
+    for (const variant of ['run', 'primary', 'secondary', 'destructive', 'onHero'] as const) {
       const state = `${variant}Disabled` as const;
       const { box, label, target } = drawState(state);
       expect(box.style.backgroundColor, state).toBe(written('#E4E8F6'));
@@ -447,7 +499,7 @@ describe('Button', () => {
     // Waiting is not disabled: the button stays in the Tab order and keeps its look.
     expect(target.getAttribute('aria-disabled')).toBeNull();
     expect(target.getAttribute('tabindex')).toBe('0');
-    expect(box.style.backgroundColor).toBe(written('#111433'));
+    expect(box.style.backgroundColor).toBe(written('#2747F5'));
     expect(label.textContent).toBe('Continue');
     // The label sits in the view that pulses; there is no spinner.
     expect(label.closest<HTMLElement>('[style*="opacity"]')).not.toBeNull();
@@ -470,7 +522,7 @@ describe('Button', () => {
     // The icon and the label are held together, and the box keeps its fill at full strength.
     expect(busy.box.contains(held)).toBe(true);
     expect(busy.box.style.opacity).toBe('');
-    expect(busy.box.style.backgroundColor).toBe(written('#111433'));
+    expect(busy.box.style.backgroundColor).toBe(written('#2747F5'));
     expect(busy.target.getAttribute('aria-busy')).toBe('true');
     // At rest the same button holds nothing back.
     const idle = drawState('primary', { reducedMotion: true });
@@ -490,7 +542,7 @@ describe('Button', () => {
     expect(icon?.getAttribute('width')).toBe('20');
     // The check comes first, in the label's color.
     expect(icon?.compareDocumentPosition(label)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(target.querySelector('path')?.getAttribute('stroke')).toBe('#F2F4FF');
+    expect(target.querySelector('path')?.getAttribute('stroke')).toBe('#FFFFFF');
     expect(box.style.gap).toBe('8px');
     // The label already says it: the name is the label and nothing more.
     expect(target.getAttribute('aria-label')).toBe('Following');
@@ -528,9 +580,21 @@ describe('Button', () => {
     expect(nativeProps().hitSlop).toBeUndefined();
   });
 
-  it('small is 36 points high with 12 at the sides, a label label and hit slop 4', () => {
-    const { box, label } = drawState('small');
+  it('large is 52 points high and otherwise the standard button', () => {
+    const { box, label } = drawState('large');
+    expect(box.style.minHeight).toBe('52px');
+    expect(box.style.height).toBe('');
+    expect(box.style.paddingLeft).toBe('16px');
+    expect(box.style.borderRadius).toBe('16px');
+    expect(label.style.fontFamily).toBe('PlusJakartaSans-Bold');
+    expect(nativeProps().hitSlop).toBeUndefined();
+  });
+
+  it('small is 36 points high and round, with 12 at the sides, a label label and hit slop 4', () => {
+    const { box, label, target } = drawState('small');
     expect(box.style.minHeight).toBe('36px');
+    expect(box.style.borderRadius).toBe('9999px');
+    expect(target.style.borderRadius).toBe('9999px');
     expect(box.style.paddingLeft).toBe('12px');
     expect(box.style.paddingRight).toBe('12px');
     expect(label.style.fontFamily).toBe('PlusJakartaSans-SemiBold');
@@ -735,6 +799,6 @@ describe('Button', () => {
     const others = VARIANTS.filter((variant) => variant !== 'run').map((variant) => (
       <Button key={variant} variant={variant} icon="plus" label="Add" testID={PROBE} />
     ));
-    expect(others).toHaveLength(4);
+    expect(others).toHaveLength(5);
   });
 });

@@ -38,8 +38,8 @@ export type OfficeCardProps = {
 
 type MeterInput = NonNullable<OfficeCardProps['ease']>;
 
-// Two equal columns, under the two fact columns of the canvas.
-const METERS: ViewStyle = { flexDirection: 'row', columnGap: space.x4 };
+// Two equal tiles side by side, under the action row.
+const METERS: ViewStyle = { flexDirection: 'row', columnGap: space.x2 };
 const METER: ViewStyle = { flex: 1, minWidth: 0 };
 
 /** The two meters of the row; null when the card has none. Scores arrive for both together. */

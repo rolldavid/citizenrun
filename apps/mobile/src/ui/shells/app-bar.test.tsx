@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Text } from '@/ui/components/text';
-import { color, gutter, size, space, z } from '@/ui/tokens';
+import { color, gutter, radius, size, space, z } from '@/ui/tokens';
 
 import { AppBar, AppBarInsetCover } from './app-bar';
 import type { AppBarProps } from './app-bar';
@@ -52,7 +52,8 @@ const EXPANDED = [1440, 900] as const;
 const PHONE_INSETS = { top: 47, right: 0, bottom: 34, left: 0 };
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
-const MOVED = 'scale(0.96)';
+// An icon button presses at the icon scale.
+const MOVED = 'scale(0.9)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
 
@@ -136,12 +137,18 @@ describe('AppBar', () => {
     expect(GROUND).toEqual({});
   });
 
-  it('home draws the wordmark and no Messages button without a handler', () => {
+  it('home draws the lockup and no Messages button without a handler', () => {
     setViewport(...COMPACT);
     const container = drawState('homeNoMessages');
+    // The lockup is one image named once: the two letters on their gradient tile, then the name.
     const mark = screen.getByRole('img', { name: BRAND.displayName });
-    expect(mark.style.height).toBe(`${String(size.wordmarkCap.appBar)}px`);
-    expect(mark.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 6249 710');
+    const [tile, name] = [...mark.children] as HTMLElement[];
+    expect(tile?.style.borderRadius).toBe(`${String(radius.small)}px`);
+    expect(tile?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1685 710');
+    expect(tile?.querySelector('svg path')?.getAttribute('fill')).toBe(color.light.onHero);
+    expect(name?.style.height).toBe(`${String(size.wordmarkCap.appBar)}px`);
+    expect(name?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 6249 710');
+    expect(mark.style.columnGap).toBe(`${String(space.x2)}px`);
     expect(screen.queryByTestId('shell.app-bar-messages')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByRole('link')).toBeNull();

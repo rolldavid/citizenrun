@@ -10,6 +10,7 @@ import { space } from '@/ui/tokens';
 import { DeadlineRing } from './deadline-ring';
 import { Flag } from './flag';
 import { Notice } from './notice';
+import { ProgressCardFrame } from './progress-card';
 import { SourceLink } from './source-link';
 import type { SourceLinkProps } from './source-link';
 import { Tag } from './tag';
@@ -40,9 +41,6 @@ export type DeadlineBlockProps = {
 const FLAG_FROM_DAYS = 7;
 
 const CONFLICT: ViewStyle = { marginBottom: space.x3 };
-// The ring, then the words beside it at the ring's middle.
-const WITH_RING: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x4 };
-const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const FLAG: ViewStyle = { alignSelf: 'flex-start', marginBottom: space.x2 };
 const UNKNOWN_TAG: ViewStyle = { marginTop: space.x2 };
 const SOURCE: ViewStyle = { marginTop: space.x3 };
@@ -52,9 +50,9 @@ const CAUTION_AFTER_TAG: ViewStyle = { marginTop: space.x3 };
 /**
  * C-DeadlineBlock: the filing deadline of an office with its four parts: the date, the confidence
  * and the source in its source row, and the caution line, which every state draws. An open window
- * shows the ring; with seven days left or fewer its headline is a flag, followed by the closing
- * date. Nothing here ticks or converts a time, and only the ring's ticks and the flag's one dip
- * move (MO-deadline-ring).
+ * shows the ring on a progress card; with seven days left or fewer its headline is a flag, followed
+ * by the closing date. Nothing here ticks or converts a time, and only the ring's arc and the
+ * flag's one dip move (MO-deadline-ring).
  */
 export function DeadlineBlock({
   state,
@@ -71,7 +69,7 @@ export function DeadlineBlock({
   const open = state === 'open';
   const flagged = open && daysLeft !== null && daysLeft <= FLAG_FROM_DAYS && flagLabel !== null;
   const { shouldPlay, markPlayed } = useOncePerItem('ring', flagged ? itemKey : undefined);
-  // Whether the flag dips is settled when the block is first drawn, as the ring's ticks are.
+  // Whether the flag dips is settled when the block is first drawn, as the ring's arc is.
   const [dips] = useState(shouldPlay);
   const [dipPlay, setDipPlay] = useState(false);
   const dip = useDip(dipPlay);
@@ -125,10 +123,13 @@ export function DeadlineBlock({
         </View>
       )}
       {open && daysLeft !== null ? (
-        <View style={WITH_RING}>
-          <DeadlineRing daysLeft={daysLeft} {...(itemKey === undefined ? {} : { itemKey })} />
-          <View style={WORDS}>{words}</View>
-        </View>
+        <ProgressCardFrame
+          ring={
+            <DeadlineRing daysLeft={daysLeft} {...(itemKey === undefined ? {} : { itemKey })} />
+          }
+        >
+          {words}
+        </ProgressCardFrame>
       ) : (
         words
       )}

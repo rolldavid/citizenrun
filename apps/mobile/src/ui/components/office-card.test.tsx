@@ -250,8 +250,9 @@ describe('OfficeCard', () => {
     draw(STATES.withMeters, { reducedMotion: true });
     for (const meter of ['ease', 'impact'] as const) {
       const drawn = screen.getByTestId(`gallery.office-card-with-meters-${meter}`);
+      // Nothing is in motion: the tile rests at its own size and the bar stands at its value.
       for (const part of drawn.querySelectorAll<HTMLElement>('*')) {
-        expect(part.style.transform, meter).toBe('');
+        expect(['', 'scale(1)', 'scaleX(1)'], meter).toContain(part.style.transform);
       }
     }
   });
@@ -314,16 +315,16 @@ describe('OfficeCard', () => {
     const impact = screen.getByTestId('gallery.office-card-with-meters-impact');
     expect(ease.getAttribute('aria-label')).toBe('Ease: Easier than most. 7 of 10.');
     expect(impact.getAttribute('aria-label')).toBe('Impact: Medium on Property taxes. 5 of 10.');
-    // One row of two equal columns, the feed form in each.
+    // One row of two equal tiles 8 apart, the feed form in each.
     const row = ease.parentElement?.parentElement;
     expect(row).toBe(impact.parentElement?.parentElement);
     expect(row?.style.flexDirection).toBe('row');
-    expect(row?.style.columnGap).toBe(`${String(space.x4)}px`);
+    expect(row?.style.columnGap).toBe(`${String(space.x2)}px`);
     for (const meter of [ease, impact]) {
       expect(meter.parentElement?.style.flexGrow).toBe('1');
       expect(
         [...meter.querySelectorAll<HTMLElement>('*')].some(
-          (part) => part.style.height === `${String(size.meterPipFeed)}px`,
+          (part) => part.style.height === `${String(size.meter.feed)}px`,
         ),
       ).toBe(true);
     }

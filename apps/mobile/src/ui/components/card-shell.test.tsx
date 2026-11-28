@@ -4,9 +4,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
-import { color, gutter, size, space } from '@/ui/tokens';
+import { color, radius, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
+import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { FIXTURE_ALT_TEXT } from './__fixtures__/fixture-canvas';
 import { CardShell } from './card-shell';
 import type { CardShellProps } from './card-shell';
@@ -141,9 +142,14 @@ describe('CardShell', () => {
             const ground = groundOf(screen.getByTestId(`${props.testID}-box`));
             expect(ground.style.backgroundColor, name).toBe(written(color[theme].surface));
             expect(ground.querySelector('svg'), name).not.toBeNull();
-            // No rule runs round the box and no corner is rounded.
+            // No rule runs round the box, and what it holds is cut to its edges.
             expect(ground.style.borderWidth, name).toBe('');
-            expect(ground.style.borderRadius, name).toBe('0px');
+            expect(ground.style.overflow, name).toBe('hidden');
+            // The card: a raised surface at the card radius, at every width.
+            expect(card.style.backgroundColor, name).toBe(written(color[theme].surface));
+            expect(card.style.borderRadius, name).toBe(`${String(radius.card)}px`);
+            expect(card.style.boxShadow, name).toBe(drawnShadow(theme, 'card'));
+            expect(card.style.borderWidth, name).toBe('');
           }
         }
       }
@@ -289,9 +295,9 @@ describe('CardShell', () => {
     const ground = groundOf(box);
     expect(ground.getAttribute('aria-hidden')).toBe('true');
     expect(ground.querySelector('svg')).not.toBeNull();
-    // 4:5 at the layout's canvas width: the phone's window.
+    // 4:5 at the layout's canvas width: the phone's window less the feed gap at each side.
     expect(ground.getAttribute('style')).toMatch(/aspect-ratio: ?0\.8\b/);
-    expect(ground.style.width).toBe(`${String(PHONE.width)}px`);
+    expect(ground.style.width).toBe(`${String(PHONE.width - 2 * space.feedGap)}px`);
   });
 
   it('no href, no link', () => {
@@ -345,39 +351,43 @@ describe('CardShell', () => {
     expect(within(meta).getByText(CLOSING)).toBeTruthy();
     expect(within(meta).getByText('$50 to file.')).toBeTruthy();
     expect(meta.style.rowGap).toBe(`${String(space.x2)}px`);
-    expect(meta.style.paddingBottom).toBe(`${String(space.x6)}px`);
+    expect(meta.style.paddingBottom).toBe(`${String(space.cardPadding)}px`);
     // With no action row the meta follows the box.
     const bare = draw(STATES.noActions);
     expect(bare.children).toHaveLength(3);
   });
 
-  it('gutters by layout', () => {
-    // Compact: the header and the meta carry the gutter, and the box is the window's width.
+  it('the card stands the feed gap inside a phone and keeps its own padding at every width', () => {
+    // Compact: the card is the window less the feed gap at each side, and the box is as wide.
     const phone = draw(STATES.canvas, {}, PHONE);
-    expect(headerOf(phone).style.paddingLeft).toBe(`${String(gutter.regular)}px`);
-    expect(headerOf(phone).style.paddingRight).toBe(`${String(gutter.regular)}px`);
-    expect(metaOf(phone).style.paddingLeft).toBe(`${String(gutter.regular)}px`);
-    expect(metaOf(phone).style.paddingRight).toBe(`${String(gutter.regular)}px`);
-    expect(groundOf(screen.getByTestId('gallery.card-shell-canvas-box')).style.width).toBe(
-      `${String(PHONE.width)}px`,
-    );
-    expect(phone.style.width).toBe(`${String(PHONE.width)}px`);
+    const inside = `${String(space.cardPadding)}px`;
+    expect(headerOf(phone).style.paddingLeft).toBe(inside);
+    expect(headerOf(phone).style.paddingRight).toBe(inside);
+    expect(metaOf(phone).style.paddingLeft).toBe(inside);
+    expect(metaOf(phone).style.paddingRight).toBe(inside);
+    expect(groundOf(screen.getByTestId('gallery.card-shell-canvas-box')).style.width).toBe('366px');
+    expect(phone.style.width).toBe('366px');
+    expect(phone.style.marginLeft).toBe(`${String(space.feedGap)}px`);
+    expect(phone.style.marginRight).toBe(`${String(space.feedGap)}px`);
 
-    // A small phone takes the narrow gutter.
+    // The worked widths of the smallest and the largest phone.
     const small = draw(STATES.canvas, {}, { width: 360, height: 740 });
-    expect(headerOf(small).style.paddingLeft).toBe(`${String(gutter.narrow)}px`);
-    expect(metaOf(small).style.paddingLeft).toBe(`${String(gutter.narrow)}px`);
+    expect(small.style.width).toBe('336px');
+    expect(headerOf(small).style.paddingLeft).toBe(inside);
+    expect(metaOf(small).style.paddingLeft).toBe(inside);
+    expect(draw(STATES.canvas, {}, { width: 430, height: 932 }).style.width).toBe('406px');
 
-    // Expanded: neither carries a gutter, and the box is the canvas width of the layout.
+    // Expanded: the same padding, no margin, and the box is the canvas width of the layout.
     const desktop = draw(STATES.canvas, {}, DESKTOP);
     const canvasWidth = Math.min(
       size.feedColumn,
       0.8 * (DESKTOP.height - size.desktopCanvasReserve),
     );
-    expect(headerOf(desktop).style.paddingLeft).toBe('0px');
-    expect(headerOf(desktop).style.paddingRight).toBe('0px');
-    expect(metaOf(desktop).style.paddingLeft).toBe('0px');
-    expect(metaOf(desktop).style.paddingRight).toBe('0px');
+    expect(headerOf(desktop).style.paddingLeft).toBe(inside);
+    expect(headerOf(desktop).style.paddingRight).toBe(inside);
+    expect(metaOf(desktop).style.paddingLeft).toBe(inside);
+    expect(metaOf(desktop).style.paddingRight).toBe(inside);
+    expect(desktop.style.marginLeft).toBe('0px');
     const ground = groundOf(screen.getByTestId('gallery.card-shell-canvas-box'));
     expect(parseFloat(ground.style.width)).toBeCloseTo(canvasWidth);
     expect(parseFloat(ground.style.width)).toBeLessThan(DESKTOP.width);
@@ -385,39 +395,38 @@ describe('CardShell', () => {
   });
 
   it('the skeleton has the shape of the card', () => {
-    // Compact: the skeleton's 4:5 block is as wide as the loaded box, full bleed, and only its
-    // header and lines keep the gutter, so the canvas does not jump when the card arrives.
-    for (const [at, sides] of [
-      [PHONE, gutter.regular],
-      [{ width: 360, height: 740 }, gutter.narrow],
-    ] as const) {
+    // The skeleton's 4:5 block is as wide as the loaded box, and only its header and lines keep
+    // the card's padding, so the canvas does not jump when the card arrives.
+    const sides = space.cardPadding;
+    for (const at of [PHONE, { width: 360, height: 740 }, DESKTOP] as const) {
       const loading = draw(STATES.loading, {}, at);
-      expect(loading.style.width, String(at.width)).toBe(`${String(at.width)}px`);
-      expect(loading.style.paddingLeft, String(at.width)).toBe('');
-      const parts = [loading, ...loading.querySelectorAll<HTMLElement>('*')];
+      const loaded = draw(STATES.canvas, {}, at);
+      const name = String(at.width);
+      const width = loaded.style.width;
+      const margin = loaded.style.marginLeft;
+      const again = draw(STATES.loading, {}, at);
+      expect(loading.style.width, name).toBe(width);
+      expect(again.style.width, name).toBe(width);
+      expect(again.style.marginLeft, name).toBe(margin);
+      expect(again.style.paddingLeft, name).toBe('');
+      const parts = [again, ...again.querySelectorAll<HTMLElement>('*')];
       const block = parts.find((part) => part.style.aspectRatio !== '');
       if (block === undefined) throw new Error('the skeleton draws no 4:5 block');
       // No box between the skeleton and its block keeps side room.
       for (
         let part: HTMLElement | null = block;
-        part !== null && part !== loading;
+        part !== null && part !== again;
         part = part.parentElement
       ) {
-        expect(part.style.paddingLeft, String(at.width)).not.toBe(`${String(sides)}px`);
+        expect(part.style.paddingLeft, name).not.toBe(`${String(sides)}px`);
       }
       const padded = parts.filter((part) => part.style.paddingLeft === `${String(sides)}px`);
       // The header row and the lines under the block.
-      expect(padded, String(at.width)).toHaveLength(2);
+      expect(padded, name).toHaveLength(2);
       for (const part of padded) {
-        expect(part.style.paddingRight, String(at.width)).toBe(`${String(sides)}px`);
-        expect(part.contains(block), String(at.width)).toBe(false);
+        expect(part.style.paddingRight, name).toBe(`${String(sides)}px`);
+        expect(part.contains(block), name).toBe(false);
       }
     }
-    // Expanded: no gutter anywhere, the skeleton as wide as the canvas.
-    const desktop = draw(STATES.loading, {}, DESKTOP);
-    const sided = [desktop, ...desktop.querySelectorAll<HTMLElement>('*')].filter(
-      (part) => part.style.paddingLeft !== '' && part.style.paddingLeft !== '0px',
-    );
-    expect(sided).toEqual([]);
   });
 });

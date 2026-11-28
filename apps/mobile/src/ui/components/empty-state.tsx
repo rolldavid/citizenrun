@@ -40,15 +40,15 @@ export type EmptyStateProps = {
   testID?: string;
 };
 
-// Flush left, never centered.
-const ROOT: ViewStyle = { alignItems: 'flex-start', paddingVertical: space.x6 };
+// Centered in its column.
+const ROOT: ViewStyle = { alignItems: 'center', paddingVertical: space.x6 };
 const ART: ViewStyle = { marginBottom: space.x6 };
 const BODY: ViewStyle = { marginTop: space.x2 };
 const ACTION: ViewStyle = { marginTop: space.x6 };
 
 /**
  * C-EmptyState: says what belongs here and offers the next step; also the generic error. The empty
- * chair, one sentence, one line and one button at most, flush left. The chair's seat is its only
+ * chair, one sentence, one line and one button at most, centered in the column. The chair's seat is its only
  * accent.
  */
 export function EmptyState({
@@ -71,12 +71,17 @@ export function EmptyState({
           <EmptyChair size={size.drawingEmpty} />
         </View>
       ) : null}
-      <Text role="title" heading={headingLevel} {...(headingLevel === 1 ? { ref: titleRef } : {})}>
+      <Text
+        role="title"
+        align="center"
+        heading={headingLevel}
+        {...(headingLevel === 1 ? { ref: titleRef } : {})}
+      >
         {title}
       </Text>
       {body === undefined ? null : (
         <View style={BODY}>
-          <Text role="body" tone="secondary">
+          <Text role="body" tone="secondary" align="center">
             {body}
           </Text>
         </View>

@@ -1,11 +1,11 @@
 import { assertNever, typeRoles } from '@citizenrun/shared';
-import { createContext, useContext } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { DimensionValue, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { elevationStyle } from '@/ui/elevation';
 import { usePulse } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
@@ -34,7 +34,14 @@ const FULL = '100%';
 const LINES: ViewStyle = { gap: space.x2 };
 const HEADER: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x3 };
 const HEADER_LINES: ViewStyle = { flex: 1, gap: space.x2 };
-const CARD: ViewStyle = { gap: space.x2 };
+// The feed card it stands for: a raised surface with the card's corners and its padding.
+const CARD: ViewStyle = {
+  gap: space.x2,
+  paddingVertical: space.x2,
+  paddingBottom: space.cardPadding,
+  borderRadius: radius.card,
+};
+const CARD_SIDES: ViewStyle = { paddingHorizontal: space.cardPadding };
 const ROW: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
@@ -47,17 +54,10 @@ const CIRCLE: ViewStyle = {
   height: size.avatar.sm,
   borderRadius: radius.full,
 };
-const CANVAS: ViewStyle = { width: FULL, aspectRatio: 4 / 5, borderRadius: radius.none };
-
-/**
- * The side room of a `card` skeleton's header and lines, while its canvas stays as wide as the
- * skeleton: C-CardShell sets the gutter at compact, where its own box is full bleed and its header
- * and meta stand at the gutter, so the skeleton has the shape of the card it stands for.
- */
-export const CardSkeletonSides = createContext(0);
+const CANVAS: ViewStyle = { width: FULL, aspectRatio: 4 / 5, borderRadius: radius.row };
 
 function bar(width: DimensionValue): ViewStyle {
-  return { width, height: LINE_HEIGHT, borderRadius: radius.none };
+  return { width, height: LINE_HEIGHT, borderRadius: radius.small };
 }
 
 /** The widths of a paragraph's bars: every one full but the last. */
@@ -78,7 +78,7 @@ function frameOf(shape: SkeletonProps['shape'], width: SkeletonProps['width']): 
 }
 
 /**
- * C-Skeleton: loading in the shape of what is coming, as flat blocks. The whole skeleton is one
+ * C-Skeleton: loading in the shape of what is coming, as soft rounded blocks. The whole skeleton is one
  * group on the loading pulse (MO-loading), the same beat for every skeleton on screen, and one
  * busy progress bar to a screen reader, which skips the blocks.
  */
@@ -91,8 +91,6 @@ export function Skeleton({
   const theme = useTheme();
   const { t } = useTranslation('common');
   const pulse = usePulse(true);
-  const sides = useContext(CardSkeletonSides);
-  const inset: ViewStyle | null = sides === 0 ? null : { paddingHorizontal: sides };
   const ground = { backgroundColor: theme.color.skeleton };
 
   const block = (style: ViewStyle, key?: number): JSX.Element => (
@@ -104,7 +102,7 @@ export function Skeleton({
   const drawn = (): JSX.Element => {
     switch (shape) {
       case 'block':
-        return block({ width: FULL, height, borderRadius: radius.none });
+        return block({ width: FULL, height, borderRadius: radius.small });
       case 'circle':
         return block(CIRCLE);
       case 'line':
@@ -114,13 +112,19 @@ export function Skeleton({
         return block(CANVAS);
       case 'card':
         return (
-          <View style={CARD}>
-            <View style={[HEADER, inset]}>
+          <View
+            style={[
+              CARD,
+              elevationStyle(theme.name, 'card'),
+              { backgroundColor: theme.color.surface },
+            ]}
+          >
+            <View style={[HEADER, CARD_SIDES]}>
               {block(CIRCLE)}
               <View style={HEADER_LINES}>{bars(CARD_HEADER_LINES)}</View>
             </View>
             {block(CANVAS)}
-            <View style={[LINES, inset]}>{bars(paragraph(2))}</View>
+            <View style={[LINES, CARD_SIDES]}>{bars(paragraph(2))}</View>
           </View>
         );
       case 'row':

@@ -1,9 +1,11 @@
+import { assertNever } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import type { HapticName } from '@/ui/haptic';
 import type { IconName } from '@/ui/icons';
+import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 import type { ResolvedTone } from '@/ui/tone';
@@ -18,8 +20,12 @@ export type IconButtonProps = {
   /** Drawn in place of `icon` while `selected`: the same shape, filled. */
   selectedIcon?: IconName;
   selected?: boolean;
-  /** Default 'plain': no outline. 'framed': a hairline outline. 'primary': the ink fill. */
-  variant?: 'plain' | 'framed' | 'primary';
+  /**
+   * Default 'plain': no fill and no edge. 'framed': a raised surface disc with a soft edge.
+   * 'primary': the brand disc on the brand shadow. 'glass': a heroGlass disc with an onHero icon, on
+   * a gradient surface only.
+   */
+  variant?: 'plain' | 'framed' | 'primary' | 'glass';
   /** The full target around a standard icon (default), or the small drawing around a medium icon. */
   size?: 'md' | 'sm';
   /** The accessible name. It carries the count when there is a badge. */
@@ -51,9 +57,17 @@ function badgeCorner(small: boolean, overflows: boolean): ViewStyle {
   };
 }
 
+const TONE: Readonly<Record<NonNullable<IconButtonProps['variant']>, ResolvedTone>> = {
+  plain: 'primary',
+  framed: 'primary',
+  primary: 'onBrand',
+  glass: 'onHero',
+};
+
 /**
- * C-IconButton: an action shown as an icon. A toggled button swaps its icon for the selected one
- * and never changes color. Its label is its name, and a C-Tooltip shows the same words.
+ * C-IconButton: an action shown as an icon in a round target. A toggled button swaps its icon for
+ * the selected one and never changes color. A press scales it (MO-press at the icon scale). Its
+ * label is its name, and a C-Tooltip shows the same words.
  */
 export function IconButton({
   icon,
@@ -72,19 +86,35 @@ export function IconButton({
   const theme = useTheme();
   const small = sizeName === 'sm';
   const side = small ? size.buttonSmall : size.target;
-  const tone: ResolvedTone = disabled ? 'disabled' : variant === 'primary' ? 'inverse' : 'primary';
+  const tone: ResolvedTone = disabled ? 'disabled' : TONE[variant];
+  const lift =
+    disabled || variant === 'plain' || variant === 'glass'
+      ? null
+      : elevationStyle(theme.name, variant === 'primary' ? 'brand' : 'raised');
 
-  const fillFor = (hovered: boolean, swapsFill: boolean): string | null => {
+  const fillFor = (pressed: boolean, hovered: boolean, swapsFill: boolean): string | null => {
     if (disabled) {
-      // A plain button has no outline and no fill to give up: its icon alone turns.
+      // A plain button has no edge and no fill to give up: its icon alone turns.
       return variant === 'plain' ? null : theme.color.disabledBg;
     }
-    if (variant === 'primary') {
-      return hovered || swapsFill ? theme.color.inverseHover : theme.color.inverseBg;
+    switch (variant) {
+      case 'primary':
+        return hovered || swapsFill ? theme.color.brandHover : theme.color.brand;
+      case 'framed':
+        // The disc has a fill of its own, so it takes the pressed and the hover fill itself.
+        return pressed
+          ? theme.color.pressedBg
+          : hovered
+            ? theme.color.hoverBg
+            : theme.color.surface;
+      case 'glass':
+        return theme.color.heroGlass;
+      case 'plain':
+        // Under reduced motion a press on the plain button still shows (PC6A-21).
+        return swapsFill ? theme.color.pressedBg : null;
+      default:
+        return assertNever(variant);
     }
-    // Under reduced motion a press on the plain button still shows (PC6A-21); C-Pressable paints
-    // the framed one.
-    return variant === 'plain' && swapsFill ? theme.color.pressedBg : null;
   };
 
   return (
@@ -97,17 +127,18 @@ export function IconButton({
           label={label}
           disabled={disabled}
           testID={testID}
-          radius={radius.control}
-          feedback={variant === 'framed' ? 'moveAndFill' : 'move'}
-          hover={variant === 'primary' ? 'none' : 'fill'}
+          radius={radius.full}
+          feedback="move"
+          pressScale="icon"
+          hover={variant === 'plain' ? 'fill' : 'none'}
           {...(selectedIcon === undefined ? {} : { state: { selected } })}
           {...(small ? { drawn: { width: side, height: side } } : {})}
           {...(onPress === undefined ? {} : { onPress })}
           {...(href === undefined ? {} : { href })}
           {...(haptic === undefined ? {} : { haptic })}
         >
-          {({ hovered, swapsFill }) => {
-            const fill = fillFor(hovered, swapsFill);
+          {({ pressed, hovered, swapsFill }) => {
+            const fill = fillFor(pressed, hovered, swapsFill);
             return (
               <View
                 style={[
@@ -116,13 +147,14 @@ export function IconButton({
                     height: side,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    borderRadius: radius.control,
+                    borderRadius: radius.full,
                   },
-                  // Disabled, the framed button gives up its outline for the disabled fill.
+                  // Disabled, the framed button gives up its edge for the disabled fill.
                   variant === 'framed' && !disabled
-                    ? { borderWidth: rule.hairline, borderColor: theme.color.rule }
+                    ? { borderWidth: rule.hairline, borderColor: theme.color.ruleSoft }
                     : null,
                   fill === null ? null : { backgroundColor: fill },
+                  lift,
                 ]}
               >
                 <Icon

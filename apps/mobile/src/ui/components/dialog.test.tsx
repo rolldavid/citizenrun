@@ -9,8 +9,9 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
 import { useShortcut } from '@/ui/shortcuts';
 import type { KeyEventLike } from '@/ui/shortcuts';
-import { color, gutter, rule, size, space, z } from '@/ui/tokens';
+import { color, gutter, radius, size, space, z } from '@/ui/tokens';
 
+import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { Dialog } from './dialog';
 import type { DialogProps } from './dialog';
 import { GROUND, PREVIEW, STATES } from './dialog.fixtures';
@@ -127,12 +128,11 @@ describe('Dialog', () => {
         for (const state of STATE_NAMES) {
           const frame = draw(STATES[state], { theme });
           const name = `${state} ${theme} ${String(viewport[0])}`;
-          // Flat: the surface, a hairline of rule all round, no radius and no shadow.
+          // The surface at the card radius, with the overlay shadow and no rule.
           expect(frame.style.backgroundColor, name).toBe(written(color[theme].surface));
-          expect(frame.style.borderColor, name).toBe(written(color[theme].rule));
-          expect(frame.style.borderWidth, name).toBe(`${String(rule.hairline)}px`);
-          expect(frame.style.borderRadius, name).toBe('0px');
-          expect(frame.style.boxShadow, name).toBe('');
+          expect(frame.style.borderWidth, name).toBe('');
+          expect(frame.style.borderRadius, name).toBe(`${String(radius.card)}px`);
+          expect(frame.style.boxShadow, name).toBe(drawnShadow(theme, 'overlay'));
           expect(frame.style.zIndex, name).toBe(String(z.overlay));
           const scrim = scrimOf(frame);
           expect(scrim.style.backgroundColor, name).toBe(written(color[theme].scrim));

@@ -152,11 +152,11 @@ describe('Rule', () => {
     }
   });
 
-  it('strong is one point of rule and soft one point of ruleSoft', () => {
+  it('both forms are one point of ruleSoft', () => {
     const strong = draw(STATES.strong);
     expect(strong.style.height).toBe('1px');
-    expect(strong.style.backgroundColor).toBe(written('#747BA0'));
-    expect(draw(STATES.strong, { theme: 'dark' }).style.backgroundColor).toBe(written('#737BAB'));
+    expect(strong.style.backgroundColor).toBe(written('#E0E4F0'));
+    expect(draw(STATES.strong, { theme: 'dark' }).style.backgroundColor).toBe(written('#2B3058'));
 
     const soft = draw(STATES.soft);
     expect(soft.style.height).toBe('1px');

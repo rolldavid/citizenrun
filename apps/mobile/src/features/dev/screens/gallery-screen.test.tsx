@@ -42,7 +42,14 @@ import * as listRowFixtures from '@/ui/components/list-row.fixtures';
 import * as listFixtures from '@/ui/components/list.fixtures';
 import * as meterInputsFixtures from '@/ui/components/meter-inputs.fixtures';
 import * as meterFixtures from '@/ui/components/meter.fixtures';
+import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
+import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
+import * as groupCardFixtures from '@/ui/components/group-card.fixtures';
+import * as heroFixtures from '@/ui/components/hero.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
+import * as pillFixtures from '@/ui/components/pill.fixtures';
+import * as progressCardFixtures from '@/ui/components/progress-card.fixtures';
+import * as progressRingFixtures from '@/ui/components/progress-ring.fixtures';
 import * as noticeFixtures from '@/ui/components/notice.fixtures';
 import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
 import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
@@ -78,7 +85,7 @@ import * as appShellFixtures from '@/ui/shells/app-shell.fixtures';
 import * as railFixtures from '@/ui/shells/rail.fixtures';
 import * as rightColumnFixtures from '@/ui/shells/right-column.fixtures';
 import * as tabBarFixtures from '@/ui/shells/tab-bar.fixtures';
-import { ISSUE_IDS, gutter, issue, size } from '@/ui/tokens';
+import { ISSUE_IDS, color, gutter, issue, size } from '@/ui/tokens';
 
 import { GalleryScreen } from './gallery-screen';
 import type { GalleryScreenProps } from './gallery-screen';
@@ -232,6 +239,13 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-FollowButton', slug: 'follow-button', states: Object.keys(followButtonFixtures.STATES) },
   { id: 'C-OfficeCard', slug: 'office-card', states: Object.keys(officeCardFixtures.STATES) },
   { id: 'MiniMapStill', slug: 'mini-map-still', states: Object.keys(miniMapStillFixtures.STATES) },
+  { id: 'C-Pill', slug: 'pill', states: Object.keys(pillFixtures.STATES) },
+  { id: 'C-Hero', slug: 'hero', states: Object.keys(heroFixtures.STATES) },
+  { id: 'C-FeaturedCard', slug: 'featured-card', states: Object.keys(featuredCardFixtures.STATES) },
+  { id: 'C-FactTile', slug: 'fact-tile', states: Object.keys(factTileFixtures.STATES) },
+  { id: 'GroupCard', slug: 'group-card', states: Object.keys(groupCardFixtures.STATES) },
+  { id: 'C-ProgressRing', slug: 'progress-ring', states: Object.keys(progressRingFixtures.STATES) },
+  { id: 'C-ProgressCard', slug: 'progress-card', states: Object.keys(progressCardFixtures.STATES) },
 ];
 
 /** The civic components, in the order of the design system, and the still of the mini map after them. */
@@ -440,6 +454,13 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-FollowButton',
       'C-OfficeCard',
       'MiniMapStill',
+      'C-Pill',
+      'C-Hero',
+      'C-FeaturedCard',
+      'C-FactTile',
+      'GroupCard',
+      'C-ProgressRing',
+      'C-ProgressCard',
     ]);
     expect(COMPONENTS.map((component) => component.id)).toEqual(sectionHeadings());
     // The gallery's own heading is the page's, and the page has one main landmark of its own, which
@@ -525,9 +546,11 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     expect(boxOf('gallery.cell-text-on-accent').style.backgroundColor).toBe(written('#D92D3A'));
     expect(boxOf('gallery.cell-icon-inverse').style.backgroundColor).toBe(written('#111433'));
     expect(boxOf('gallery.cell-text-body').style.backgroundColor).toBe(written('#F6F7FC'));
+    // A button of a gradient surface stands on the poster ground.
+    const grounds: Readonly<Partial<Record<string, string>>> = buttonFixtures.GROUND;
     for (const state of Object.keys(buttonFixtures.STATES)) {
       expect(boxOf(`gallery.cell-button-${kebab(state)}`).style.backgroundColor, state).toBe(
-        written('#F6F7FC'),
+        written(grounds[state] === 'posterBg' ? color.light.posterBg : '#F6F7FC'),
       );
     }
   });
@@ -573,9 +596,9 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     const strip = boxOf('gallery.cell-issue-tile-every-issue');
     const tiles = within(strip).getAllByRole('img');
     expect(tiles).toHaveLength(ISSUE_IDS.length);
-    // Each tile in its issue's color, in the order of the issues, and no two named alike.
+    // Each tile in its issue's tint, in the order of the issues, and no two named alike.
     expect(tiles.map((tile) => tile.style.backgroundColor)).toEqual(
-      ISSUE_IDS.map((id) => written(issue[id].light)),
+      ISSUE_IDS.map((id) => written(issue[id].tintLight)),
     );
     const names = tiles.map((tile) => tile.getAttribute('aria-label') ?? '');
     expect(new Set(names).size).toBe(ISSUE_IDS.length);
@@ -712,16 +735,16 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   it('the theme control switches the theme', () => {
     draw({ initialTheme: 'light' });
     expect(ground()).toBe(written('#F6F7FC'));
-    // The chosen value is the ink button; the others are outlines with no fill.
-    expect(fillOf('gallery.theme-light')).toBe(written('#111433'));
-    expect(fillOf('gallery.theme-dark')).toBe('');
-    expect(fillOf('gallery.theme-system')).toBe('');
+    // The chosen value is the brand button; the others are surface buttons.
+    expect(fillOf('gallery.theme-light')).toBe(written(color.light.brand));
+    expect(fillOf('gallery.theme-dark')).toBe(written(color.light.surface));
+    expect(fillOf('gallery.theme-system')).toBe(written(color.light.surface));
 
     press('gallery.theme-dark');
     expect(ground()).toBe(written('#0C0F24'));
     expect(boxOf('gallery.cell-text-body').style.backgroundColor).toBe(written('#0C0F24'));
-    expect(fillOf('gallery.theme-dark')).toBe(written('#F2F4FF'));
-    expect(fillOf('gallery.theme-light')).toBe('');
+    expect(fillOf('gallery.theme-dark')).toBe(written(color.dark.brand));
+    expect(fillOf('gallery.theme-light')).toBe(written(color.dark.surface));
 
     press('gallery.theme-light');
     expect(ground()).toBe(written('#F6F7FC'));
@@ -731,7 +754,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   it('opens in the theme it is given', () => {
     draw({ initialTheme: 'dark' });
     expect(ground()).toBe(written('#0C0F24'));
-    expect(fillOf('gallery.theme-dark')).toBe(written('#F2F4FF'));
+    expect(fillOf('gallery.theme-dark')).toBe(written(color.dark.brand));
   });
 
   it('the text control scales text', () => {
@@ -742,13 +765,13 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       );
     expect(specimen('body').style.fontSize).toBe('16px');
     expect(specimen('title').style.fontSize).toBe('28px');
-    expect(fillOf('gallery.text-100')).not.toBe('');
+    expect(fillOf('gallery.text-100')).toBe(written(color.light.brand));
 
     press('gallery.text-130');
     expect(specimen('body').style.fontSize).toBe('20.8px');
     expect(specimen('title').style.fontSize).toBe('36.4px');
-    expect(fillOf('gallery.text-130')).not.toBe('');
-    expect(fillOf('gallery.text-100')).toBe('');
+    expect(fillOf('gallery.text-130')).toBe(written(color.light.brand));
+    expect(fillOf('gallery.text-100')).toBe(written(color.light.surface));
     // Text grows; the room around it does not.
     expect(boxOf('gallery.cell-text-body').style.paddingTop).toBe('12px');
     expect(boxOf('gallery.cell-text-body').style.minHeight).toBe('44px');
@@ -796,14 +819,14 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     draw();
     // The device asks for no reduced motion, so a pressed button is drawn moved.
     expect(transformsOf('gallery.button-run-pressed')).toContain(MOVED);
-    expect(fillOf('gallery.motion-system')).not.toBe('');
+    expect(fillOf('gallery.motion-system')).toBe(written(color.light.brand));
 
     press('gallery.motion-reduced');
     for (const transform of transformsOf('gallery.button-run-pressed')) {
       expect(AT_REST).toContain(transform);
     }
-    expect(fillOf('gallery.motion-reduced')).not.toBe('');
-    expect(fillOf('gallery.motion-system')).toBe('');
+    expect(fillOf('gallery.motion-reduced')).toBe(written(color.light.brand));
+    expect(fillOf('gallery.motion-system')).toBe(written(color.light.surface));
 
     press('gallery.motion-system');
     expect(transformsOf('gallery.button-run-pressed')).toContain(MOVED);

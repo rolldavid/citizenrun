@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { clearOncePerItem, motion } from '@/ui/motion';
-import { color, rule, size, space } from '@/ui/tokens';
+import { color, gradient, radius, size } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { Meter } from './meter';
@@ -41,12 +41,12 @@ const ALL: Readonly<Record<StateName, MeterProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const UNKNOWN = 'not known yet';
-const CHEVRON_RIGHT = 'M9 5l7 7-7 7';
-const CHEVRON_DOWN = 'M5 9l7 7 7-7';
+const CHEVRON_RIGHT = 'M9.500 5l7 7-7 7';
+const CHEVRON_DOWN = 'M5 9.500l7 7 7-7';
 /** Two frames: a timed run lands on the first frame at or after its end. */
 const FRAME_SLACK_MS = 40;
 
-/** The pips each state lights and the name a screen reader hears. */
+/** The tenths of the bar each state fills and the name a screen reader hears. */
 const EXPECTED: Readonly<Record<StateName, { lit: number; label: string }>> = {
   feedKnown: { lit: 7, label: 'Ease: Easier than most. 7 of 10.' },
   unknown: { lit: 0, label: 'Ease: not known yet. 0 of 10.' },
@@ -77,25 +77,24 @@ function draw(props: MeterProps, options: RenderWithProvidersOptions = {}): HTML
   return screen.getByTestId(props.testID);
 }
 
-/** The ten pips of a meter, left to right. */
-function pipsOf(meter: HTMLElement): HTMLElement[] {
-  const row = [...meter.querySelectorAll<HTMLElement>('*')].find(
-    (part) =>
-      part.children.length === size.meterPips &&
-      part.style.flexDirection === 'row' &&
-      part.style.columnGap === `${String(space.pip)}px`,
+/** The bar of a meter: its round track and the fill inside it. */
+function barOf(meter: HTMLElement): { track: HTMLElement; fill: HTMLElement } {
+  const track = [...meter.querySelectorAll<HTMLElement>('*')].find(
+    (part) => part.style.borderRadius === '9999px' && part.style.overflow === 'hidden',
   );
-  if (row === undefined) {
-    throw new Error('the meter draws no row of pips');
+  const fill = track?.firstElementChild;
+  if (track === undefined || !(fill instanceof HTMLElement)) {
+    throw new Error('the meter draws no bar');
   }
-  return [...row.children].filter((pip): pip is HTMLElement => pip instanceof HTMLElement);
+  return { track, fill };
 }
 
-function isLit(pip: HTMLElement): boolean {
-  return pip.style.backgroundColor !== '';
+/** The tenths of the bar that are filled, read from the fill's width. */
+function tenthsOf(meter: HTMLElement): number {
+  return parseFloat(barOf(meter).fill.style.width) / 10;
 }
 
-/** How many pips a meter with this score lights. */
+/** How many tenths of the bar a meter with this score fills. */
 function litFor(score: number | null, form: MeterProps['form']): number {
   const meter = draw({
     form,
@@ -105,12 +104,7 @@ function litFor(score: number | null, form: MeterProps['form']): number {
     onPress: () => undefined,
     testID: 'fixture.meter',
   });
-  return pipsOf(meter).filter(isLit).length;
-}
-
-/** The opacity a pip is drawn at; a pip with none set is whole. */
-function opacityOf(pip: HTMLElement): number {
-  return pip.style.opacity === '' ? 1 : Number(pip.style.opacity);
+  return tenthsOf(meter);
 }
 
 afterEach(() => {
@@ -128,30 +122,34 @@ describe('Meter', () => {
           const props = ALL[state];
           const meter = draw(props, { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
-          const pips = pipsOf(meter);
-          expect(pips, name).toHaveLength(size.meterPips);
-          expect(pips.filter(isLit), name).toHaveLength(EXPECTED[state].lit);
-          const height = props.form === 'feed' ? size.meterPipFeed : size.meterPipPage;
-          pips.forEach((pip, index) => {
-            expect(pip.style.height, name).toBe(`${String(height)}px`);
-            expect(pip.style.flexGrow, name).toBe('1');
-            if (index < EXPECTED[state].lit) {
-              // Lit: solid, in the text color.
-              expect(pip.style.backgroundColor, name).toBe(written(color[theme].text));
-              expect(pip.style.borderTopWidth, name).toBe('');
-            } else {
-              // Unlit: a solid hairline outline, never dashed and never faded.
-              expect(pip.style.borderTopWidth, name).toBe(`${String(rule.hairline)}px`);
-              expect(pip.style.borderTopColor, name).toBe(written(color[theme].textSecondary));
-              expect(pip.style.borderTopStyle, name).not.toBe('dashed');
-              expect(pip.style.borderTopStyle, name).not.toBe('dotted');
-              expect(pip.style.opacity, name).toBe('');
-            }
-          });
+          // One round bar of the track color, filled from the left to the score's tenth with the
+          // meter gradient: never a flat brand fill.
+          const { track, fill } = barOf(meter);
+          const height = props.form === 'feed' ? size.meter.feed : size.meter.page;
+          expect(track.style.height, name).toBe(`${String(height)}px`);
+          expect(track.style.backgroundColor, name).toBe(written(color[theme].track));
+          expect(track.style.borderWidth, name).toBe('');
+          expect(tenthsOf(meter), name).toBeCloseTo(EXPECTED[state].lit);
+          expect(fill.style.borderRadius, name).toBe('9999px');
+          expect(fill.style.backgroundColor, name).toBe('');
+          const paint = fill.firstElementChild as HTMLElement;
+          expect(paint.getAttribute('aria-hidden'), name).toBe('true');
+          expect(paint.style.backgroundColor, name).toBe(
+            written(gradient[theme].meter.stops[0]?.[0] ?? ''),
+          );
+          // A feed meter is a tile of the page's ground, a page meter a card of its own.
+          const box = track.parentElement as HTMLElement;
+          expect(box.style.borderRadius, name).toBe(
+            `${String(props.form === 'feed' ? radius.row : radius.card)}px`,
+          );
+          expect(box.style.backgroundColor, name).toBe(
+            written(props.form === 'feed' ? color[theme].bg : color[theme].surface),
+          );
           // The name in eyebrow capitals, the phrase in words; no numeral anywhere.
           const title = within(meter).getByText(props.name);
           expect(title.style.fontFamily, name).toBe('PlusJakartaSans-Bold');
           expect(title.style.textTransform, name).toBe('uppercase');
+          expect(title.style.color, name).toBe(written(color[theme].textSecondary));
           const phrase = within(meter).getByText(props.phrase ?? UNKNOWN);
           expect(phrase.style.fontFamily, name).toContain(
             String(typography.label.style.fontFamily),
@@ -229,29 +227,19 @@ describe('Meter', () => {
           expect(part.style.animationName, state).toBe('');
           expect(part.style.opacity, state).toBe('');
         }
-        for (const pip of pipsOf(meter)) {
-          expect(pip.style.transform, state).toBe('');
-        }
+        expect(barOf(meter).fill.style.transform, state).toBe('');
+        expect(tenthsOf(meter), state).toBeCloseTo(EXPECTED[state].lit);
       }
     }
-
-    // Seen for the first time under reduced motion, the lit pips fade in together: no pip waits its turn.
+    // Seen for the first time under reduced motion, the bar stands at its value at once.
     clearOncePerItem();
-    const reduced = pipsOf(draw(STATES.withMotion, { reducedMotion: true }));
+    const reduced = draw(STATES.withMotion, { reducedMotion: true });
+    expect(tenthsOf(reduced)).toBeCloseTo(EXPECTED.withMotion.lit);
+    expect(barOf(reduced).fill.style.transform).toBe('scaleX(1)');
     act(() => {
-      vi.advanceTimersByTime(motion.duration.pipStagger + FRAME_SLACK_MS);
+      vi.advanceTimersByTime(motion.duration.meterFillDelay + motion.duration.meterFill);
     });
-    const together = reduced.filter(isLit).map(opacityOf);
-    expect(together).toHaveLength(EXPECTED.withMotion.lit);
-    expect(new Set(together).size).toBe(1);
-    expect(together[0]).toBeGreaterThan(0);
-    for (const pip of reduced) {
-      expect(pip.style.transform).toBe('');
-    }
-    act(() => {
-      vi.advanceTimersByTime(motion.duration.pipStagger * size.meterPips);
-    });
-    expect(reduced.map(opacityOf)).toEqual(reduced.map(() => 1));
+    expect(barOf(reduced).fill.style.transform).toBe('scaleX(1)');
   });
 
   it('shows not known yet', () => {
@@ -259,11 +247,12 @@ describe('Meter', () => {
       for (const state of ['unknown', 'pageUnknown'] as const) {
         const meter = draw(ALL[state], { theme });
         const name = `${state} ${theme}`;
-        // The words, at full contrast, and the whole scale as outlines: nothing is faded or dashed.
+        // The words, at full contrast, over the empty track: nothing is faded or dashed.
         const words = within(meter).getByText(UNKNOWN);
         expect(words.style.color, name).toBe(written(color[theme].text));
         expect(words.style.opacity, name).toBe('');
-        expect(pipsOf(meter).filter(isLit), name).toHaveLength(0);
+        expect(tenthsOf(meter), name).toBe(0);
+        expect(barOf(meter).track.style.backgroundColor, name).toBe(written(color[theme].track));
         expect(meter.getAttribute('aria-label'), name).toBe(EXPECTED[state].label);
       }
     }
@@ -273,7 +262,7 @@ describe('Meter', () => {
     expect(within(meter).queryByText('Easier than most')).toBeNull();
   });
 
-  it('lit pips', () => {
+  it('the bar fills to the tenth of the score', () => {
     for (const form of ['feed', 'page'] as const) {
       expect(litFor(72, form), form).toBe(7);
       expect(litFor(45, form), form).toBe(5);
@@ -289,20 +278,10 @@ describe('Meter', () => {
     expect(litFor(95, 'feed')).toBe(10);
     expect(litFor(250, 'feed')).toBe(10);
     expect(litFor(-20, 'feed')).toBe(0);
-    // The lit pips are the first ones: the scale fills from the left.
-    const pips = pipsOf(draw(STATES.pageKnown));
-    expect(pips.map(isLit)).toEqual([
-      true,
-      true,
-      true,
-      true,
-      true,
-      false,
-      false,
-      false,
-      false,
-      false,
-    ]);
+    // The fill is the first thing in the track: the bar fills from the left.
+    const { track, fill } = barOf(draw(STATES.pageKnown));
+    expect(track.firstElementChild).toBe(fill);
+    expect(fill.style.width).toBe('50%');
   });
 
   it('name, phrase and count are the label', () => {
@@ -320,12 +299,9 @@ describe('Meter', () => {
 
   it('unknown says not known yet', () => {
     const meter = draw(STATES.unknown);
-    const pips = pipsOf(meter);
-    expect(pips).toHaveLength(10);
-    expect(pips.filter(isLit)).toHaveLength(0);
-    for (const pip of pips) {
-      expect(pip.style.borderTopWidth).toBe(`${String(rule.hairline)}px`);
-    }
+    // The whole track shows, with nothing filled.
+    expect(tenthsOf(meter)).toBe(0);
+    expect(barOf(meter).track.style.backgroundColor).toBe(written(color.light.track));
     expect(within(meter).getByText(UNKNOWN)).toBeDefined();
     expect(meter.textContent).toBe(`Ease ${UNKNOWN}`);
   });
@@ -345,11 +321,7 @@ describe('Meter', () => {
       const shown = words(meter.textContent);
       const label = words(meter.getAttribute('aria-label'));
       expect(label.slice(0, shown.length), state).toEqual(shown);
-      expect(label.slice(shown.length), state).toEqual([
-        String(pipsOf(meter).filter(isLit).length),
-        'of',
-        '10',
-      ]);
+      expect(label.slice(shown.length), state).toEqual([String(tenthsOf(meter)), 'of', '10']);
       // The space is out of the meter's layout and hidden from a screen reader.
       const spaces = [...meter.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].filter(
         (part) => part.textContent === ' ',
@@ -379,40 +351,33 @@ describe('Meter', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('only lit pips animate, once', () => {
+  it('the bar fills once per item', () => {
     vi.useFakeTimers();
     clearOncePerItem();
-    const first = pipsOf(draw(STATES.withMotion));
+    const first = barOf(draw(STATES.withMotion)).fill;
     const lit = EXPECTED.withMotion.lit;
-    // The lit pips start off; the unlit ones carry no motion at all.
-    first.forEach((pip, index) => {
-      expect(pip.style.opacity, String(index)).toBe(index < lit ? '0' : '');
-    });
-    // They cut on from the left, one every 40 ms: the first is on while the last still waits.
+    // Its width is its value from the first frame: it grows by scale from its left edge.
+    expect(parseFloat(first.style.width)).toBeCloseTo(lit * 10);
+    expect(first.style.transform).toBe('scaleX(0)');
+    expect(first.style.transformOrigin).toBe('left center');
     act(() => {
-      vi.advanceTimersByTime(motion.duration.pipStagger + FRAME_SLACK_MS);
+      vi.advanceTimersByTime(motion.duration.meterFillDelay + FRAME_SLACK_MS);
     });
-    expect(opacityOf(first[0] as HTMLElement)).toBe(1);
-    expect(opacityOf(first[lit - 1] as HTMLElement)).toBe(0);
     act(() => {
-      vi.advanceTimersByTime(motion.duration.pipStagger * size.meterPips + FRAME_SLACK_MS);
+      vi.advanceTimersByTime(motion.duration.meterFill + FRAME_SLACK_MS);
     });
-    expect(first.map(opacityOf)).toEqual(first.map(() => 1));
-    expect(first.filter(isLit)).toHaveLength(lit);
+    expect(first.style.transform).toBe('scaleX(1)');
 
-    // The same item again is drawn whole at once.
-    const second = pipsOf(draw(STATES.withMotion));
-    for (const pip of second) {
-      expect(pip.style.opacity).toBe('');
-    }
-    expect(second.filter(isLit)).toHaveLength(lit);
+    // The same item again is drawn at its value at once.
+    const second = draw(STATES.withMotion);
+    expect(barOf(second).fill.style.transform).toBe('');
+    expect(tenthsOf(second)).toBeCloseTo(lit);
 
-    // A meter with nothing lit plays nothing and does not use the item's one play up.
+    // A meter with nothing filled plays nothing and does not use the item's one play up.
     clearOncePerItem();
-    for (const pip of pipsOf(draw({ ...STATES.unknown, itemKey: 'fixture-meter' }))) {
-      expect(pip.style.opacity).toBe('');
-    }
-    const later = pipsOf(draw(STATES.withMotion));
-    expect(later[0]?.style.opacity).toBe('0');
+    expect(barOf(draw({ ...STATES.unknown, itemKey: 'fixture-meter' })).fill.style.transform).toBe(
+      '',
+    );
+    expect(barOf(draw(STATES.withMotion)).fill.style.transform).toBe('scaleX(0)');
   });
 });

@@ -6,7 +6,7 @@ import type { ViewStyle } from 'react-native';
 import type { DisplayValue } from '@/ui/display-value';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space, textScale } from '@/ui/tokens';
+import { radius, size, space, textScale } from '@/ui/tokens';
 
 import { Icon } from './icon';
 import { Pressable } from './pressable';
@@ -22,7 +22,7 @@ export type FactRowProps = {
   testID?: string;
 };
 
-const FRAME: ViewStyle = { borderTopWidth: rule.hairline, paddingVertical: space.x3 };
+const FRAME: ViewStyle = { paddingVertical: space.x2 };
 const TARGET: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 // A value too long for the room beside its label goes under it, at the right, and wraps there,
 // so the label always keeps its own words on its own line.
@@ -60,7 +60,7 @@ function WordSpace(): JSX.Element {
 }
 
 /**
- * C-FactRow: a label and its value, on a soft rule. The row itself says "about" before an
+ * C-FactRow: a label and its value, with no rule. The row itself says "about" before an
  * estimate, at full contrast, and draws the unknown tag where the value is not known; it never
  * fades a value and never leaves a dash or a blank. At large text the value goes under its
  * label, from the left; a value too long to stand beside its label goes under it at the right.
@@ -96,7 +96,7 @@ export function FactRow({ label, value, onPress, testID }: FactRowProps): JSX.El
       </View>
     </View>
   );
-  const frame: ViewStyle = { ...FRAME, borderTopColor: theme.color.ruleSoft };
+  const frame: ViewStyle = FRAME;
 
   if (onPress === undefined) {
     return (

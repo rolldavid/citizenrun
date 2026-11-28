@@ -1,18 +1,16 @@
 import { clamp, roundHalfAwayFromZero } from '@citizenrun/shared';
-import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
-import Animated from 'react-native-reanimated';
 
-import { motion, useOncePerItem, useStagger } from '@/ui/motion';
-import type { AnimatedStyle } from '@/ui/motion';
+import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space } from '@/ui/tokens';
+import { radius, size, space } from '@/ui/tokens';
 
 import { Icon } from './icon';
 import { Pressable } from './pressable';
+import { AmountBar } from './progress';
 import { Text } from './text';
 
 export type MeterProps = {
@@ -27,21 +25,31 @@ export type MeterProps = {
   expanded?: boolean;
   /** Feed: opens the office page at its effort section. Page: opens and closes the panel. */
   onPress: () => void;
-  /** Lets the lit pips cut on once, the first time this item is seen. */
+  /** Lets the bar fill once, the first time this item is seen. */
   itemKey?: string;
   testID: string;
 };
 
-// One target, at least as high as the smallest one.
-const FEED: ViewStyle = { minHeight: size.target };
-const PAGE: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
+// One target, at least as high as the smallest one: a tile of the page's ground inside a card.
+const FEED: ViewStyle = {
+  minHeight: size.target,
+  borderRadius: radius.row,
+  padding: space.x3,
+};
+// A group card of its own: the inputs stand under it.
+const PAGE: ViewStyle = {
+  minHeight: size.target,
+  justifyContent: 'center',
+  borderRadius: radius.card,
+  padding: space.cardPadding,
+};
 const FEED_NAME_ROW: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
-  marginBottom: space.x1,
+  marginBottom: space.x2,
 };
 const FEED_NAME: ViewStyle = { flex: 1, minWidth: 0 };
-const FEED_PHRASE: ViewStyle = { marginTop: space.x1 };
+const FEED_PHRASE: ViewStyle = { marginTop: space.x2 };
 const PAGE_ROW: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
@@ -49,8 +57,6 @@ const PAGE_ROW: ViewStyle = {
   marginBottom: space.x2,
 };
 const PAGE_PHRASE: ViewStyle = { flex: 1, minWidth: 0 };
-const PIPS: ViewStyle = { flexDirection: 'row', gap: space.pip };
-const PIP: ViewStyle = { flex: 1, borderRadius: radius.none };
 // Out of the meter's layout, so a word space takes no room in it.
 const WORD_SPACE: ViewStyle = { position: 'absolute' };
 
@@ -71,53 +77,21 @@ function WordSpace(): JSX.Element {
 
 /** The top of a score's range. */
 const SCORE_MAX = 100;
-/** The points of a score one pip stands for. */
-const POINTS_PER_PIP = SCORE_MAX / size.meterPips;
+/** The tenths of the bar: a score fills it to the nearest one. */
+const TENTHS = 10;
+const POINTS_PER_TENTH = SCORE_MAX / TENTHS;
 
-/** How many of the pips a score lights: its share of the scale, rounded half away from zero. */
+/** How many tenths of the bar a score fills: its share of the scale, rounded half away from zero. */
 function litOf(score: number | null): number {
-  return score === null
-    ? 0
-    : clamp(roundHalfAwayFromZero(score / POINTS_PER_PIP), 0, size.meterPips);
-}
-
-type PipsProps = {
-  lit: number;
-  height: number;
-  /** The style that cuts a lit pip on in its turn; null where nothing plays. */
-  cutOn: ((index: number) => AnimatedStyle) | null;
-};
-
-/** The scale of ten: lit pips solid, the rest outlined, so the whole scale always shows. */
-function Pips({ lit, height, cutOn }: PipsProps): JSX.Element {
-  const theme = useTheme();
-  const solid: ViewStyle = { height, backgroundColor: theme.color.text };
-  const outlined: ViewStyle = {
-    height,
-    borderWidth: rule.hairline,
-    borderColor: theme.color.textSecondary,
-  };
-  return (
-    <View style={PIPS}>
-      {Array.from({ length: size.meterPips }, (_, index) =>
-        index >= lit ? (
-          // An unlit pip never animates.
-          <View key={index} style={[PIP, outlined]} />
-        ) : cutOn === null ? (
-          <View key={index} style={[PIP, solid]} />
-        ) : (
-          <Animated.View key={index} style={[PIP, solid, cutOn(index)]} />
-        ),
-      )}
-    </View>
-  );
+  return score === null ? 0 : clamp(roundHalfAwayFromZero(score / POINTS_PER_TENTH), 0, TENTHS);
 }
 
 /**
- * C-Meter: Ease or Impact as ten counted pips and a phrase, never a number, a color or a filled
- * bar. A score nobody knows is ten outlines and "not known yet"; low confidence changes the phrase
- * alone. The whole meter is one target. On first view the lit pips cut on from the left, once per
- * item (MO-meters).
+ * C-Meter: Ease or Impact as one round bar and a phrase, never a number. The bar is the track
+ * color filled from the left to the score's tenth with the meter gradient; a score nobody knows is
+ * the empty track and "not known yet"; low confidence changes the phrase alone. The whole meter is
+ * one target: in a feed card a tile of the page's ground, on a page a group card. On first view
+ * the bar fills once per item (MO-meters).
  */
 export function Meter({
   form,
@@ -132,41 +106,55 @@ export function Meter({
   const { t } = useTranslation('common');
   const lit = litOf(score);
   const words = score === null || phrase === null ? t('notKnownYet') : phrase;
-  const { shouldPlay, markPlayed } = useOncePerItem('meters', lit > 0 ? itemKey : undefined);
-  // Whether the pips cut on is settled when the meter is first drawn.
-  const [plays] = useState(shouldPlay);
-  const stagger = useStagger(size.meterPips, motion.duration.pipStagger, plays);
-  useEffect(() => {
-    if (plays) markPlayed();
-  }, [plays, markPlayed]);
-
   const label = t('ui.meter.outOfTen', { name, phrase: words, count: lit });
-  const cutOn = plays ? stagger : null;
+  const theme = useTheme();
+  const share = lit / TENTHS;
 
   if (form === 'feed') {
     return (
       <Pressable
         role="button"
         label={label}
-        feedback="fill"
-        hover="fill"
-        radius={radius.none}
+        feedback="move"
+        hover="none"
+        radius={radius.row}
         testID={testID}
         onPress={onPress}
       >
-        <View style={FEED}>
-          <View style={FEED_NAME_ROW}>
-            <View style={FEED_NAME}>
-              <Text role="eyebrow">{name}</Text>
+        {({ hovered, pressed }) => (
+          <View
+            style={[
+              FEED,
+              {
+                backgroundColor: pressed
+                  ? theme.color.pressedBg
+                  : hovered
+                    ? theme.color.hoverBg
+                    : theme.color.bg,
+              },
+            ]}
+          >
+            <View style={FEED_NAME_ROW}>
+              <View style={FEED_NAME}>
+                <Text role="eyebrow" tone="secondary">
+                  {name}
+                </Text>
+              </View>
+              <Icon name="chevronRight" size="small" tone="secondary" />
             </View>
-            <Icon name="chevronRight" size="small" tone="secondary" />
+            <WordSpace />
+            <AmountBar
+              share={share}
+              height={size.meter.feed}
+              fill="meter"
+              once="meters"
+              itemKey={itemKey}
+            />
+            <View style={FEED_PHRASE}>
+              <Text role="label">{words}</Text>
+            </View>
           </View>
-          <WordSpace />
-          <Pips lit={lit} height={size.meterPipFeed} cutOn={cutOn} />
-          <View style={FEED_PHRASE}>
-            <Text role="label">{words}</Text>
-          </View>
-        </View>
+        )}
       </Pressable>
     );
   }
@@ -176,26 +164,48 @@ export function Meter({
       role="button"
       label={label}
       state={{ expanded }}
-      feedback="fill"
-      hover="fill"
-      radius={radius.none}
+      feedback="move"
+      hover="none"
+      radius={radius.card}
       testID={testID}
       onPress={onPress}
     >
-      <View style={PAGE}>
-        <View style={PAGE_ROW}>
-          <Text role="eyebrow">{name}</Text>
-          <WordSpace />
-          <View style={PAGE_PHRASE}>
-            <Text role="label" align="end">
-              {words}
+      {({ hovered, pressed }) => (
+        <View
+          style={[
+            PAGE,
+            elevationStyle(theme.name, 'card'),
+            {
+              backgroundColor: pressed
+                ? theme.color.pressedBg
+                : hovered
+                  ? theme.color.hoverBg
+                  : theme.color.surface,
+            },
+          ]}
+        >
+          <View style={PAGE_ROW}>
+            <Text role="eyebrow" tone="secondary">
+              {name}
             </Text>
+            <WordSpace />
+            <View style={PAGE_PHRASE}>
+              <Text role="label" align="end">
+                {words}
+              </Text>
+            </View>
+            {/* The chevron swaps in one frame: a cut. */}
+            <Icon name={expanded ? 'chevronDown' : 'chevronRight'} size="medium" />
           </View>
-          {/* The chevron swaps in one frame: a cut. */}
-          <Icon name={expanded ? 'chevronDown' : 'chevronRight'} size="medium" />
+          <AmountBar
+            share={share}
+            height={size.meter.page}
+            fill="meter"
+            once="meters"
+            itemKey={itemKey}
+          />
         </View>
-        <Pips lit={lit} height={size.meterPipPage} cutOn={cutOn} />
-      </View>
+      )}
     </Pressable>
   );
 }

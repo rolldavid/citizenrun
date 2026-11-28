@@ -227,13 +227,12 @@ describe('EmptyState', () => {
     }
   });
 
-  it('is flush left with the gaps of its parts', () => {
+  it('is centered in its column with the gaps of its parts', () => {
     const { root, title, container } = draw(STATES.empty);
-    // Never centered.
-    expect(root.style.alignItems).toBe('flex-start');
+    expect(root.style.alignItems).toBe('center');
     expect(root.style.paddingTop).toBe(`${String(space.x6)}px`);
     expect(root.style.paddingBottom).toBe(`${String(space.x6)}px`);
-    expect(title.style.textAlign).toBe('');
+    expect(title.style.textAlign).toBe('center');
 
     const chair = container.querySelector('svg');
     const body = within(container).getByText(STATES.empty.body);
@@ -256,18 +255,19 @@ describe('EmptyState', () => {
     expect(title.style.fontSize).toBe(`${String(typeRoles.title.size)}px`);
     expect(body.style.fontSize).toBe(`${String(typeRoles.body.size)}px`);
     expect(body.style.color).toBe(written(color.light.textSecondary));
+    expect(body.style.textAlign).toBe('center');
   });
 
-  it('the button is ink by default and outlined when asked', () => {
+  it('the button is brand by default and a raised surface when asked', () => {
     const primary = draw(STATES.empty);
     const ink = faceOf(within(primary.container).getByTestId(STATES.empty.action.testID));
-    expect(ink.style.backgroundColor).toBe(written(color.light.inverseBg));
+    expect(ink.style.backgroundColor).toBe(written(color.light.brand));
     expect(ink.style.minHeight).toBe(`${String(size.button)}px`);
 
     const secondary = draw(STATES.artNone);
     const outlined = faceOf(within(secondary.container).getByTestId(STATES.artNone.action.testID));
-    expect(outlined.style.backgroundColor).toBe('');
-    expect(outlined.style.borderColor).toBe(written(color.light.rule));
+    expect(outlined.style.backgroundColor).toBe(written(color.light.surface));
+    expect(outlined.style.borderColor).toBe(written(color.light.ruleSoft));
   });
 
   it('with an address the button is a link', () => {

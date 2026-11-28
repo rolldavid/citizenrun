@@ -96,14 +96,30 @@ function trackOf(target: HTMLElement): HTMLElement {
   return track;
 }
 
-/** The thumb: the one thing the track holds. */
+/** The thumb: the last thing the track holds, over the fill of a track that is on. */
 function thumbOf(target: HTMLElement): HTMLElement {
-  const thumb = trackOf(target).firstElementChild;
+  const thumb = trackOf(target).lastElementChild;
   if (!(thumb instanceof HTMLElement)) {
     throw new Error('the track holds no thumb');
   }
   return thumb;
 }
+
+/** The brand fill laid over a track that can be on; null on a disabled track, which has none. */
+function onTrackOf(target: HTMLElement): HTMLElement | null {
+  const track = trackOf(target);
+  const first = track.firstElementChild;
+  return first instanceof HTMLElement && first !== track.lastElementChild ? first : null;
+}
+
+/** The onBrand fill laid over a thumb that can be on; null on a disabled thumb. */
+function onThumbOf(target: HTMLElement): HTMLElement | null {
+  const first = thumbOf(target).firstElementChild;
+  return first instanceof HTMLElement ? first : null;
+}
+
+/** How far the thumb slides: from 3 inside the outline at one end to 3 inside it at the other. */
+const TRAVEL = size.switchTrack.width - 2 * 1.5 - 2 * 3 - size.switchThumb;
 
 /** The view that moves on press and carries the fills: the one with a transform. */
 function mover(target: HTMLElement): HTMLElement | null {
@@ -125,37 +141,45 @@ describe('Switch', () => {
           const name = `${state} ${theme} ${String(scale)}`;
           const fixture = ALL[state];
           const off = fixture.disabled === true;
-          // The track: 44 by 24 with the control radius, whatever the text size.
+          // The track: 44 by 26 and round, with the control outline, whatever the text size.
           const track = trackOf(target);
-          expect(track.style.borderRadius, name).toBe('16px');
-          expect(track.style.borderWidth, name).toBe('1px');
-          const fill = off
-            ? color[theme].disabledBg
-            : fixture.value
-              ? color[theme].inverseBg
-              : color[theme].surface;
-          expect(track.style.backgroundColor, name).toBe(written(fill));
-          // Only an off track that can be pressed has an outline of its own.
-          expect(track.style.borderColor, name).toBe(
-            written(off || fixture.value ? fill : color[theme].rule),
-          );
-          // The thumb: a square with the tag radius, 4 from the track's outer edge on its side.
+          expect(track.style.borderRadius, name).toBe('9999px');
+          expect(track.style.borderWidth, name).toBe('1.5px');
+          const ground = off ? color[theme].disabledBg : color[theme].surface;
+          expect(track.style.backgroundColor, name).toBe(written(ground));
+          // A disabled track has no outline of its own.
+          expect(track.style.borderColor, name).toBe(written(off ? ground : color[theme].rule));
+          // On is the brand fill laid over the track, outline and all, shown or not.
+          const onTrack = onTrackOf(target);
+          if (off) {
+            expect(onTrack, name).toBeNull();
+          } else {
+            expect(onTrack?.style.backgroundColor, name).toBe(written(color[theme].brand));
+            expect(onTrack?.style.opacity, name).toBe(fixture.value ? '1' : '0');
+            expect(onTrack?.style.top, name).toBe('-1.5px');
+            expect(onTrack?.style.left, name).toBe('-1.5px');
+            expect(onTrack?.style.borderRadius, name).toBe('9999px');
+          }
+          // The thumb: a round disc at the middle of the track's height, as far from its end.
           const thumb = thumbOf(target);
           expect(thumb.style.width, name).toBe(`${String(size.switchThumb)}px`);
           expect(thumb.style.height, name).toBe(`${String(size.switchThumb)}px`);
           expect(thumb.style.borderRadius, name).toBe('9999px');
           expect(thumb.style.top, name).toBe('3px');
-          expect(thumb.style.left, name).toBe(fixture.value ? '' : '3px');
-          expect(thumb.style.right, name).toBe(fixture.value ? '3px' : '');
-          expect(thumb.style.backgroundColor, name).toBe(
-            written(
-              off
-                ? color[theme].disabledText
-                : fixture.value
-                  ? color[theme].inverseText
-                  : color[theme].text,
-            ),
+          expect(thumb.style.left, name).toBe('3px');
+          expect(thumb.style.transform, name).toBe(
+            `translateX(${String(fixture.value ? TRAVEL : 0)}px)`,
           );
+          expect(thumb.style.backgroundColor, name).toBe(
+            written(off ? color[theme].disabledText : color[theme].rule),
+          );
+          const onThumb = onThumbOf(target);
+          if (off) {
+            expect(onThumb, name).toBeNull();
+          } else {
+            expect(onThumb?.style.backgroundColor, name).toBe(written(color[theme].onBrand));
+            expect(onThumb?.style.opacity, name).toBe(fixture.value ? '1' : '0');
+          }
           expect(target.getAttribute('aria-checked'), name).toBe(String(fixture.value));
           const label = screen.getByText(fixture.label);
           expect(label.style.fontSize, name).toBe(`${String(16 * scale)}px`);
@@ -214,9 +238,23 @@ describe('Switch', () => {
   it('respects reduced motion', () => {
     for (const state of STATE_NAMES) {
       const target = drawState(state, { reducedMotion: true }, { pressed: true });
+      const thumb = thumbOf(target);
+      const fades = [onTrackOf(target), onThumbOf(target)];
       for (const part of [target, ...target.querySelectorAll<HTMLElement>('*')]) {
-        expect(AT_REST, state).toContain(part.style.transform);
-        expect(part.style.transition, state).toBe('');
+        if (part === thumb) {
+          // The thumb stands at its place and does not slide there.
+          expect(part.style.transform, state).toBe(
+            `translateX(${String(ALL[state].value ? TRAVEL : 0)}px)`,
+          );
+          expect(part.style.transition, state).toBe('');
+        } else if (fades.includes(part)) {
+          // The on fill is shown or not: an opacity, and nothing that moves.
+          expect(part.style.transform, state).toBe('');
+          expect(part.style.opacity, state).toBe(ALL[state].value ? '1' : '0');
+        } else {
+          expect(AT_REST, state).toContain(part.style.transform);
+          expect(part.style.transition, state).toBe('');
+        }
       }
     }
     // The label of a waiting switch is held at the pulse's low point, so the wait still shows.
@@ -309,7 +347,8 @@ describe('Switch', () => {
     expect(target.getAttribute('aria-disabled')).toBeNull();
     expect(target.getAttribute('tabindex')).toBe('0');
     expect(target.getAttribute('aria-checked')).toBe('true');
-    expect(trackOf(target).style.backgroundColor).toBe(written(color.light.inverseBg));
+    expect(onTrackOf(target)?.style.backgroundColor).toBe(written(color.light.brand));
+    expect(onTrackOf(target)?.style.opacity).toBe('1');
     // A switch that is not waiting says so.
     expect(draw().getAttribute('aria-busy')).toBe('false');
   });
@@ -325,7 +364,7 @@ describe('Switch', () => {
     expect(target.getAttribute('tabindex')).toBe('-1');
   });
 
-  it('cut, not tween', () => {
+  it('the thumb slides and the fill crossfades, and no color is tweened', () => {
     const { rerender } =
       (cleanup(),
       renderWithProviders(
@@ -337,24 +376,24 @@ describe('Switch', () => {
         />,
       ));
     const before = thumbOf(screen.getByTestId(PROBE));
-    expect(before.style.left).toBe('3px');
-    expect(before.style.right).toBe('');
+    expect(before.style.transform).toBe('translateX(0px)');
     rerender(
       <Switch value={true} onChange={() => undefined} label="Fits around a job" testID={PROBE} />,
     );
-    // One render later the thumb stands at the other end and the track is ink: nothing is between.
     const target = screen.getByTestId(PROBE);
     const thumb = thumbOf(target);
     expect(thumb).toBe(before);
-    expect(thumb.style.left).toBe('');
-    expect(thumb.style.right).toBe('3px');
-    expect(thumb.style.backgroundColor).toBe(written(color.light.inverseText));
-    expect(trackOf(target).style.backgroundColor).toBe(written(color.light.inverseBg));
-    // Neither the thumb nor the track carries a transition, an animation or a transform to tween.
+    // The thumb goes to the other end: a transform, so it can slide there.
+    expect(thumb.style.transform).toBe(`translateX(${String(TRAVEL)}px)`);
+    expect(thumb.style.left).toBe('3px');
+    // The on fills are shown over the off look: the track and the thumb keep their own color.
+    for (const fill of [onTrackOf(target), onThumbOf(target)]) {
+      expect(fill?.style.opacity).toBe('1');
+    }
+    expect(trackOf(target).style.backgroundColor).toBe(written(color.light.surface));
+    expect(thumb.style.backgroundColor).toBe(written(color.light.rule));
     for (const part of [thumb, trackOf(target)]) {
-      const style = part.getAttribute('style') ?? '';
-      expect(style).not.toMatch(/transition|animation|transform/);
-      expect(part.style.opacity).toBe('');
+      expect(part.getAttribute('style') ?? '').not.toMatch(/transition-property: [^;]*color/);
     }
   });
 });

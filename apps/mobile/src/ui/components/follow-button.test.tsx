@@ -51,7 +51,7 @@ const STATE_NAMES = ['idle', 'following', 'small', 'smallFollowing'] as const;
 const ALL: Readonly<Record<StateName, FollowButtonProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
-const CHECK = 'M5 12.500 10 17.500 19 7';
+const CHECK = 'M5 12.500 9.500 17 19 7.500';
 /** A step shorter than a frame, so no frame of a run is missed. */
 const STEP_MS = 10;
 /** Longer than the stamp's spring takes to settle. */
@@ -158,13 +158,13 @@ describe('FollowButton', () => {
           const button = draw(fixture, { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
           const box = button.querySelector<HTMLElement>('[style*="min-height"]');
-          // An outline with "Follow", and ink with the check and "Following". No third look, no color.
+          // A surface button with "Follow", and the brand button with the check and "Following". No third look.
           expect(button.textContent, name).toBe(fixture.following ? 'Following' : 'Follow');
           expect(box?.style.backgroundColor, name).toBe(
-            fixture.following ? written(color[theme].inverseBg) : '',
+            written(fixture.following ? color[theme].brand : color[theme].surface),
           );
           expect(box?.style.borderColor, name).toBe(
-            fixture.following ? 'rgba(0, 0, 0, 0)' : written(color[theme].rule),
+            fixture.following ? 'rgba(0, 0, 0, 0)' : written(color[theme].ruleSoft),
           );
           expect(
             [...button.querySelectorAll('path')].map((path) => path.getAttribute('d')),

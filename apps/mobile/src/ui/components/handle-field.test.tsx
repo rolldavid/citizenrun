@@ -250,7 +250,7 @@ describe('HandleField', () => {
       const idle = drawState('idle', { theme });
       expect(lineOf(idle).textContent).toBe(NO_BREAK_SPACE);
       expect(lineOf(idle).getAttribute('aria-live')).toBe('polite');
-      expect(frameOf(idle).style.borderWidth).toBe(`${String(rule.hairline)}px`);
+      expect(frameOf(idle).style.borderWidth).toBe(`${String(rule.control)}px`);
 
       // Checking: the catalog's word, in the secondary color, and the frame as it was.
       const checking = drawState('checking', { theme });
@@ -258,7 +258,7 @@ describe('HandleField', () => {
       expect(lineOf(checking).contains(word)).toBe(true);
       expect(word.style.color).toBe(written(color[theme].textSecondary));
       expect(lineOf(checking).querySelector('svg')).toBeNull();
-      expect(frameOf(checking).style.borderWidth).toBe(`${String(rule.hairline)}px`);
+      expect(frameOf(checking).style.borderWidth).toBe(`${String(rule.control)}px`);
       expect(lineOf(checking).getAttribute('aria-live')).toBe('polite');
 
       // Free: the caller's sentence as the valid line.

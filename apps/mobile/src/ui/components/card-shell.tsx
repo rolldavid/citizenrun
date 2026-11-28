@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { elevationStyle } from '@/ui/elevation';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
@@ -10,7 +11,7 @@ import { radius, size, space } from '@/ui/tokens';
 import { IconButton } from './icon-button';
 import { Link } from './link';
 import { Pressable } from './pressable';
-import { CardSkeletonSides, Skeleton } from './skeleton';
+import { Skeleton } from './skeleton';
 import { Text } from './text';
 
 export type CardShellProps = {
@@ -46,13 +47,16 @@ const HEADER: ViewStyle = {
 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0, marginLeft: space.x3 };
 const MENU: ViewStyle = { marginLeft: space.x2 };
-const META: ViewStyle = { rowGap: space.x2, paddingBottom: space.x6 };
+const META: ViewStyle = { rowGap: space.x2, paddingBottom: space.cardPadding };
+const CARD: ViewStyle = { borderRadius: radius.card };
 
 /**
  * C-CardShell: the one frame of every feed item. A header row that says why the item is shown, a
  * 4:5 box, the action row, then the meta rows, read in that order. The canvas in the box is a
  * still: a screen reader hears the box's alt text in its place, and a tap on the box opens its
- * page with no press scale. Nothing is drawn over the box and no rule runs round it.
+ * page with no press scale. The card is a raised surface with rounded corners at every width; on a
+ * phone it stands the feed gap inside each screen edge. Its box is cut to its own edges, nothing
+ * is drawn over it and no rule runs round it.
  */
 export function CardShell({
   header,
@@ -66,18 +70,20 @@ export function CardShell({
   const theme = useTheme();
   const layout = useBreakpoint();
   const { t } = useTranslation('common');
-  // Full bleed at compact; inside the feed column everything is as wide as the canvas.
+  // The card is as wide as its canvas: the feed gap inside each edge of a phone, the feed column's
+  // width from medium up. Its header and its meta rows keep the card's own padding.
   const width = layout.canvasWidth;
-  const sides = layout.breakpoint === 'compact' ? layout.gutter : 0;
+  const sides = space.cardPadding;
+  const placed: ViewStyle = {
+    width,
+    marginHorizontal: layout.breakpoint === 'compact' ? space.feedGap : 0,
+  };
 
   if (loading) {
     return (
-      // The skeleton has the card's shape: its canvas as wide as the box, its header and lines at
-      // the gutter the header and meta keep.
-      <View style={{ width }} testID={`${testID}-loading`}>
-        <CardSkeletonSides.Provider value={sides}>
-          <Skeleton shape="card" />
-        </CardSkeletonSides.Provider>
+      // The skeleton draws the card it stands for.
+      <View style={placed} testID={`${testID}-loading`}>
+        <Skeleton shape="card" />
       </View>
     );
   }
@@ -91,7 +97,8 @@ export function CardShell({
     width,
     aspectRatio: BOX_RATIO,
     backgroundColor: theme.color.surface,
-    borderRadius: radius.none,
+    // Whatever the box holds is cut to its edges.
+    overflow: 'hidden',
   };
   // The canvas reaches no screen reader: the box says its alt text.
   const canvas = (
@@ -106,7 +113,16 @@ export function CardShell({
   );
 
   return (
-    <View style={{ width }} role="group" testID={testID}>
+    <View
+      style={[
+        placed,
+        CARD,
+        elevationStyle(theme.name, 'card'),
+        { backgroundColor: theme.color.surface },
+      ]}
+      role="group"
+      testID={testID}
+    >
       <View style={[HEADER, { paddingHorizontal: sides }]}>
         {header.leading}
         <View style={WORDS}>

@@ -2,4 +2,10 @@ import { drawIcon } from './draw';
 import type { IconComponent } from './draw';
 
 export const ActivityIcon: IconComponent = (props) =>
-  drawIcon({ d: 'M6 17v-6a6 6 0 0 1 12 0v6zM4 17h16M10.500 20.500h3', filled: false }, props);
+  drawIcon(
+    {
+      d: 'M6.500 16.500V11a5.500 5.500 0 0 1 11 0v5.500l1.500 2H5zM10 20.800a2.200 2.200 0 0 0 4 0',
+      filled: false,
+    },
+    props,
+  );

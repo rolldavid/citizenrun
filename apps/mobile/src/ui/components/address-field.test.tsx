@@ -147,12 +147,14 @@ describe('AddressField', () => {
           expect(frame.style.backgroundColor, name).toBe(written(color[theme].surface));
           const list = screen.queryByRole('listbox');
           if (list === null) continue;
-          // The list on the surface, inside the same hairline as the frame on three sides.
+          // The list on the surface, inside the same outline as the frame on three sides.
           const box = list.parentElement;
           expect(box?.style.backgroundColor, name).toBe(written(color[theme].surface));
-          expect(box?.style.borderBottomWidth, name).toBe(`${String(rule.hairline)}px`);
-          expect(box?.style.borderLeftWidth, name).toBe(`${String(rule.hairline)}px`);
-          expect(box?.style.borderRightWidth, name).toBe(`${String(rule.hairline)}px`);
+          expect(box?.style.borderBottomWidth, name).toBe(`${String(rule.control)}px`);
+          expect(box?.style.borderLeftWidth, name).toBe(`${String(rule.control)}px`);
+          expect(box?.style.borderRightWidth, name).toBe(`${String(rule.control)}px`);
+          // No line between the rows of the list.
+          expect(box?.querySelectorAll('[style*="border-top-width"]'), name).toHaveLength(0);
           expect(box?.style.borderTopWidth, name).toBe('');
           expect(box?.style.borderBottomColor, name).toBe(written(color[theme].rule));
           expect(box?.style.borderBottomLeftRadius, name).toBe(`${String(radius.control)}px`);
@@ -468,7 +470,7 @@ describe('AddressField', () => {
         ).style.color,
       ).toBe(written(color[theme].textSecondary));
       expect(frameOf(informed).style.borderColor).toBe(written(color[theme].rule));
-      expect(frameOf(informed).style.borderWidth).toBe(`${String(rule.hairline)}px`);
+      expect(frameOf(informed).style.borderWidth).toBe(`${String(rule.control)}px`);
     }
     const uncovered = draw(STATES.notCovered);
     expect(lineOf(uncovered)?.getAttribute('role')).toBe('alert');

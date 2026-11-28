@@ -741,6 +741,48 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
     prepare: waitForGallerySection,
   },
+  {
+    id: 'dev-gallery-section-pill',
+    path: '/dev/gallery?only=pill',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-hero',
+    path: '/dev/gallery?only=hero',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-featured-card',
+    path: '/dev/gallery?only=featured-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-fact-tile',
+    path: '/dev/gallery?only=fact-tile',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-group-card',
+    path: '/dev/gallery?only=group-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-progress-ring',
+    path: '/dev/gallery?only=progress-ring',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-progress-card',
+    path: '/dev/gallery?only=progress-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
   // The gallery at 130% text, one section at a time, as above: the whole of it at that size is
   // taller still.
   {
@@ -1166,6 +1208,48 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-mini-map-still-x130',
     path: '/dev/gallery?only=mini-map-still&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-pill-x130',
+    path: '/dev/gallery?only=pill&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-hero-x130',
+    path: '/dev/gallery?only=hero&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-featured-card-x130',
+    path: '/dev/gallery?only=featured-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-fact-tile-x130',
+    path: '/dev/gallery?only=fact-tile&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-group-card-x130',
+    path: '/dev/gallery?only=group-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-progress-ring-x130',
+    path: '/dev/gallery?only=progress-ring&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-progress-card-x130',
+    path: '/dev/gallery?only=progress-card&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },

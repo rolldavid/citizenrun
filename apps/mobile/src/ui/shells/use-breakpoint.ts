@@ -3,7 +3,7 @@ import { createContext, createElement, useContext, useMemo } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useWindowDimensions } from 'react-native';
 
-import { breakpoints, gutter, size, textScale } from '@/ui/tokens';
+import { breakpoints, gutter, size, space, textScale } from '@/ui/tokens';
 
 export type Breakpoint = 'compact' | 'medium' | 'expanded';
 
@@ -27,7 +27,8 @@ export type Layout = {
   /** The feed column: as wide as `mainWidth` at compact, size.feedColumn at most beside the rail, and
    *  at expanded what the right column leaves of it. */
   feedColumnWidth: number;
-  /** The width of a 4:5 canvas in the feed column; never under size.canvasMinCell at expanded. */
+  /** The width of a 4:5 canvas in the feed column: at compact the width a feed card has, inset
+   *  space.feedGap from each safe edge; never under size.canvasMinCell at expanded. */
   canvasWidth: number;
   /** Expanded only. */
   showsRightColumn: boolean;
@@ -59,9 +60,11 @@ function columnsFor(
 ): Pick<Layout, 'mainWidth' | 'feedColumnWidth' | 'canvasWidth'> {
   switch (breakpoint) {
     case 'compact': {
-      // A full-bleed canvas reaches the safe edges, not the glass under a side inset.
+      // The column reaches the safe edges, not the glass under a side inset, and a feed card stands
+      // the feed gap inside each of them: the canvas is as wide as its card.
       const safeWidth = Math.max(0, width - sideInsets.left - sideInsets.right);
-      return { mainWidth: safeWidth, feedColumnWidth: safeWidth, canvasWidth: safeWidth };
+      const canvasWidth = Math.max(0, safeWidth - 2 * space.feedGap);
+      return { mainWidth: safeWidth, feedColumnWidth: safeWidth, canvasWidth };
     }
     case 'medium': {
       const mainWidth = width - size.railIcon;

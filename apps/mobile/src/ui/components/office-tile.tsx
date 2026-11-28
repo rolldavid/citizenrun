@@ -5,10 +5,11 @@ import type { ViewStyle } from 'react-native';
 
 import type { IconName } from '@/ui/icons';
 import { useTheme } from '@/ui/theme';
-import { radius, size } from '@/ui/tokens';
+import { OFFICE_FAMILY_TINT, OFFICE_ILLUSTRATION_FAMILY, color, radius, size } from '@/ui/tokens';
 
 import { Icon } from './icon';
 import type { IconSize } from './icon';
+import { useOnGradientSurface } from './pressable';
 
 export type OfficeTileProps = {
   /** The office type's illustration id; null where the caller has no office type. */
@@ -32,10 +33,18 @@ const ICON_SIZE: Readonly<Record<OfficeTileProps['size'], IconSize>> = {
 
 const CENTERED: ViewStyle = { alignItems: 'center', justifyContent: 'center' };
 
+/** The word color of each tint: what a glyph on it is drawn in. */
+const ON_TINT = {
+  tintBlue: 'onTintBlue',
+  tintCoral: 'onTintCoral',
+  tintViolet: 'onTintViolet',
+} as const;
+
 /**
- * C-OfficeTile: an office, always square. An ink tile with the office's one-color glyph at 60% of
- * its side; with neither a glyph nor an icon it is the plain tile. It is never round, never takes
- * an issue color and never holds the large drawing.
+ * C-OfficeTile: an office, always a rounded square. A tile in the tint of the office's family with
+ * the office's one-color glyph in that tint's word color at 60% of its side; with neither a glyph
+ * nor an icon it is the plain tile. The tint is decoration and is never coral, because red says
+ * Run (D-909). It is never round, never takes an issue color and never holds the large drawing.
  */
 export function OfficeTile({
   illustration,
@@ -45,23 +54,25 @@ export function OfficeTile({
   label,
 }: OfficeTileProps): JSX.Element {
   const theme = useTheme();
+  // On a gradient surface a tile stands on a white plate or pill, at its light pair in both themes.
+  const palette = useOnGradientSurface() ? color.light : theme.color;
   const side = size.officeTile[sizeName];
+  const family = illustration === null ? undefined : OFFICE_ILLUSTRATION_FAMILY[illustration];
+  // An office with no drawing, or one this build has no family for, takes the blue tint.
+  const tint = family === undefined ? 'tintBlue' : OFFICE_FAMILY_TINT[family];
+  const ink = ON_TINT[tint];
   const tile: ViewStyle = {
     ...CENTERED,
     width: side,
     height: side,
-    borderRadius: radius.control,
-    backgroundColor: theme.color.inverseBg,
+    borderRadius: sizeName === 'lg' ? radius.tile : radius.small,
+    backgroundColor: palette[tint],
   };
   const mark =
     icon !== undefined ? (
-      <Icon name={icon} size={ICON_SIZE[sizeName]} tone="inverse" />
+      <Icon name={icon} size={ICON_SIZE[sizeName]} tone={ink} />
     ) : illustration === null ? null : (
-      <OfficeGlyphSvg
-        id={illustration}
-        size={size.officeGlyph[sizeName]}
-        fill={theme.color.inverseText}
-      />
+      <OfficeGlyphSvg id={illustration} size={size.officeGlyph[sizeName]} fill={palette[ink]} />
     );
 
   // A tile with no name has nothing to say, whatever the caller asks.

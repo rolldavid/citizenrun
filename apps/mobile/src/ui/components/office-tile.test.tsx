@@ -6,11 +6,12 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, radius, size } from '@/ui/tokens';
+import { OFFICE_ILLUSTRATION_FAMILY, color, radius, size } from '@/ui/tokens';
 
 import { OfficeTile } from './office-tile';
 import type { OfficeTileProps } from './office-tile';
 import { GROUND, PREVIEW, STATES } from './office-tile.fixtures';
+import { OnGradientSurface } from './pressable';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
 // and it loads the phone files; the module build is the one that draws real svg elements on the web.
@@ -49,7 +50,11 @@ const STATE_NAMES = ['sm', 'md', 'lg', 'placeholderGlyph', 'icon', 'plain', 'lab
 const ALL: Readonly<Record<StateName, OfficeTileProps>> = STATES;
 
 /** The pin of C-Icon's `pin`: the one interface icon a tile holds in the fixtures. */
-const PIN = 'M12 21s-6.500-6-6.500-11a6.500 6.500 0 0 1 13 0c0 5-6.500 11-6.500 11zM12 8v4';
+// The county treasurer is of the money family, which takes the violet tint.
+const TINT_OF_MD = 'tintViolet';
+const ON_TINT_OF_MD = 'onTintViolet';
+const PIN =
+  'M12 21s-6.500-5.600-6.500-11a6.500 6.500 0 0 1 13 0c0 5.400-6.500 11-6.500 11zM12 7.800a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400z';
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
 function written(value: string): string {
@@ -103,12 +108,17 @@ describe('OfficeTile', () => {
           const tile = draw(ALL[state], { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
           const side = `${String(size.officeTile[ALL[state].size])}px`;
-          // Always a square of the tile's size, on the ink ground, with the control radius: a
-          // tile is a mark, so it keeps its size whatever the text size.
+          // Always a rounded square of the tile's size in a tint, never coral: a tile is a mark,
+          // so it keeps its size whatever the text size.
           expect(tile.style.width, name).toBe(side);
           expect(tile.style.height, name).toBe(side);
-          expect(tile.style.borderRadius, name).toBe(`${String(radius.control)}px`);
-          expect(tile.style.backgroundColor, name).toBe(written(color[theme].inverseBg));
+          expect(tile.style.borderRadius, name).toBe(
+            `${String(ALL[state].size === 'lg' ? radius.tile : radius.small)}px`,
+          );
+          expect(
+            [written(color[theme].tintBlue), written(color[theme].tintViolet)],
+            name,
+          ).toContain(tile.style.backgroundColor);
           expect(tile.style.alignItems, name).toBe('center');
           expect(tile.style.justifyContent, name).toBe('center');
           expect(tile.textContent, name).toBe('');
@@ -186,19 +196,19 @@ describe('OfficeTile', () => {
       const tile = draw(STATES.md, { theme });
       expect(tile.style.width).toBe('36px');
       expect(tile.style.height).toBe('36px');
-      expect(tile.style.borderRadius).toBe('16px');
-      expect(tile.style.backgroundColor).toBe(written(color[theme].inverseBg));
+      expect(tile.style.borderRadius).toBe('8px');
+      expect(tile.style.backgroundColor).toBe(written(color[theme][TINT_OF_MD]));
       const glyphs = tile.querySelectorAll('svg');
       expect(glyphs).toHaveLength(1);
       const glyph = glyphs[0];
       if (glyph === undefined) {
         throw new Error('the tile draws no glyph');
       }
-      // 22 of 36: the glyph of the 24 grid, in the one color that reads on the ink tile.
+      // 22 of 36: the glyph of the 24 grid, in the word color of the tile's tint.
       expect(glyph.getAttribute('width')).toBe('22');
       expect(glyph.getAttribute('height')).toBe('22');
       expect(glyph.getAttribute('viewBox')).toBe('0 0 24 24');
-      expect(inks(glyph)).toEqual([written(color[theme].inverseText)]);
+      expect(inks(glyph)).toEqual([written(color[theme][ON_TINT_OF_MD])]);
     }
     // The glyph is 60% of every tile, to the point.
     for (const name of ['sm', 'md', 'lg'] as const) {
@@ -215,14 +225,15 @@ describe('OfficeTile', () => {
       expect(icon).toHaveLength(1);
       expect(icon[0]?.getAttribute('width')).toBe(String(size.icon.medium));
       expect(icon[0]?.querySelector('path')?.getAttribute('d')).toBe(PIN);
+      const violet = props.illustration === 'county-treasurer';
       expect(icon[0] === undefined ? [] : inks(icon[0])).toEqual([
-        written(color.light.inverseText),
+        written(violet ? color.light.onTintViolet : color.light.onTintBlue),
       ]);
     }
-    // With neither, the plain tile: the ink square alone.
+    // With neither, the plain tile: the blue tint alone.
     const plain = draw(STATES.plain);
     expect(plain.children).toHaveLength(0);
-    expect(plain.style.backgroundColor).toBe(written(color.light.inverseBg));
+    expect(plain.style.backgroundColor).toBe(written(color.light.tintBlue));
 
     // An office type with no glyph of its own still gets one, and an unknown id draws the same
     // glyph as the city council rather than nothing.
@@ -233,6 +244,24 @@ describe('OfficeTile', () => {
     const council = draw({ illustration: 'city-council', size: 'md' }).querySelector('svg');
     expect(unknown?.innerHTML).toBe(council?.innerHTML);
     expect(unknown?.innerHTML).not.toBe('');
+  });
+
+  it('the tint follows the family of the office, and no office is coral', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const tintOf = (illustration: string | null): string =>
+        draw({ illustration, size: 'md' }, { theme }).style.backgroundColor;
+      expect(tintOf('county-treasurer'), theme).toBe(written(color[theme].tintViolet));
+      expect(tintOf('city-council'), theme).toBe(written(color[theme].tintBlue));
+      // Red says Run, so a school board is on the blue tint, not the coral one (D-909).
+      expect(tintOf('school-board'), theme).toBe(written(color[theme].tintBlue));
+      expect(tintOf(null), theme).toBe(written(color[theme].tintBlue));
+      expect(tintOf('no-such-office'), theme).toBe(written(color[theme].tintBlue));
+      for (const illustration of Object.keys(OFFICE_ILLUSTRATION_FAMILY)) {
+        expect(tintOf(illustration), `${illustration} ${theme}`).not.toBe(
+          written(color[theme].tintCoral),
+        );
+      }
+    }
   });
 
   it('decorative unless labelled', () => {
@@ -256,5 +285,18 @@ describe('OfficeTile', () => {
     // A tile with no name cannot be announced, whatever the caller asks.
     const nameless = draw({ illustration: 'county-treasurer', size: 'md', decorative: false });
     expect(nameless.getAttribute('aria-hidden')).toBe('true');
+  });
+  it('on a gradient surface it keeps its light pair in both themes', () => {
+    const light = draw(STATES.sm).style.backgroundColor;
+    cleanup();
+    const { container } = renderWithProviders(
+      <OnGradientSurface>
+        <OfficeTile {...STATES.sm} />
+      </OnGradientSurface>,
+      { theme: 'dark' },
+    );
+    const tile = container.querySelector<HTMLElement>('[style*="border-radius"]');
+    expect(tile?.style.backgroundColor).toBe(light);
+    expect(draw(STATES.sm, { theme: 'dark' }).style.backgroundColor).not.toBe(light);
   });
 });

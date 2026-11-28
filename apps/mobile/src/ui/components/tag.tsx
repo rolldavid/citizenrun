@@ -15,18 +15,20 @@ export type TagProps = {
   variant: 'outline' | 'solid' | 'unknown';
 };
 
+// Every tag keeps the room of the unknown tag's outline, in its own fill, so the three are one size.
 const BOX: ViewStyle = {
   alignSelf: 'flex-start',
-  borderWidth: rule.hairline,
+  borderWidth: rule.control,
   borderRadius: radius.full,
-  paddingVertical: space.x1,
-  paddingHorizontal: space.x2,
+  paddingVertical: space.tagPadding[0],
+  paddingHorizontal: space.tagPadding[1],
 };
 
 /**
- * C-Tag: the state of a person or a filing, and "not known yet". An eyebrow in a hairline box:
- * an outline, an inverted block for a verified filing, or a dashed outline for a value nobody
- * knows. It is never a target, never tilted and never colored.
+ * C-Tag: the state of a person or a filing, and "not known yet". An eyebrow in a soft filled pill
+ * with no edge: neutral on the well, or on the blue tint for a verified filing. Only a value
+ * nobody knows keeps an outline, dashed, so that state has a cue that is not color. It is never a
+ * target, never tilted and never in Run red or coral.
  */
 export function Tag({ label, variant }: TagProps): JSX.Element {
   const theme = useTheme();
@@ -37,13 +39,13 @@ export function Tag({ label, variant }: TagProps): JSX.Element {
   }
   const solid = variant === 'solid';
   const look: ViewStyle = solid
-    ? { borderColor: theme.color.inverseBg, backgroundColor: theme.color.inverseBg }
+    ? { borderColor: theme.color.tintBlue, backgroundColor: theme.color.tintBlue }
     : variant === 'unknown'
       ? { borderColor: theme.color.rule, borderStyle: 'dashed' }
-      : { borderColor: theme.color.rule };
+      : { borderColor: theme.color.well, backgroundColor: theme.color.well };
   return (
     <View style={[BOX, look]}>
-      <Text role="eyebrow" tone={solid ? 'inverse' : 'primary'} numberOfLines={1}>
+      <Text role="eyebrow" tone={solid ? 'onTintBlue' : 'primary'} numberOfLines={1}>
         {words}
       </Text>
     </View>

@@ -7,11 +7,12 @@ import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { elevationStyle } from '@/ui/elevation';
 import { motion, useFade, useSheetRise } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useShortcutBlocker } from '@/ui/shortcuts';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space, z } from '@/ui/tokens';
+import { radius, size, space, z } from '@/ui/tokens';
 
 import { DialogFrame, usePresence } from './dialog';
 import { useOverlay } from './overlay-registry';
@@ -47,20 +48,11 @@ const SCRIM: ViewStyle = {
   flexDirection: 'row',
   overflow: 'hidden',
 };
-// The frame is one flat fill to its edges. A border on the box that also holds the fill makes
-// Android draw the fill short of the sides that have none, which shows the scrim down both edges.
+// The frame is one fill to its edges, with its two top corners rounded and its foot square.
 const FRAME: ViewStyle = {
   zIndex: z.overlay,
-  paddingTop: rule.hairline,
-  borderRadius: radius.none,
-};
-// The rule on the frame's top edge, the width of the frame, in the room the frame keeps for it.
-const TOP_RULE: ViewStyle = {
-  position: 'absolute',
-  top: 0,
-  right: 0,
-  left: 0,
-  height: rule.hairline,
+  borderTopLeftRadius: radius.card,
+  borderTopRightRadius: radius.card,
 };
 const GRABBER_ROW: ViewStyle = {
   alignItems: 'center',
@@ -70,7 +62,7 @@ const GRABBER_ROW: ViewStyle = {
 const GRABBER: ViewStyle = {
   width: size.sheetGrabber.width,
   height: size.sheetGrabber.height,
-  borderRadius: radius.none,
+  borderRadius: radius.full,
 };
 const GRABBER_DRAWN = { width: size.sheetGrabber.width, height: size.sheetGrabber.height };
 const TITLE: ViewStyle = { marginBottom: space.x2 };
@@ -114,10 +106,10 @@ type CompactSheetProps = Omit<SheetProps, 'detents' | 'dismissible'> & {
 };
 
 /**
- * The compact form (D-035, D-843): a frame of `surface` with a hairline of `rule` on its top edge,
- * as wide as the window and standing on its bottom edge, over the flat scrim. It rests at the
- * tallest of its detents. Its content keeps clear of the side and bottom insets; the rule and the
- * grabber belong to the frame and are centered on it.
+ * The compact form (D-035, D-843): a frame of `surface` with its top corners rounded and the
+ * overlay shadow, as wide as the window and standing on its bottom edge, over the scrim. It rests
+ * at the tallest of its detents. Its content keeps clear of the side and bottom insets; the corners
+ * and the round grabber belong to the frame, and the grabber is centered on it.
  */
 function CompactSheet({
   open,
@@ -147,7 +139,7 @@ function CompactSheet({
   // of a short sheet; on a tall one it rises from the line above the footer.
   const clear = layout.height - insets.top - frameHeight;
   const toastLift = frameHeight > 0 && clear >= TOAST_ROOM ? outletTop : 0;
-  const bar = <View style={[GRABBER, { backgroundColor: theme.color.text }]} />;
+  const bar = <View style={[GRABBER, { backgroundColor: theme.color.rule }]} />;
 
   return (
     <Modal
@@ -173,6 +165,7 @@ function CompactSheet({
           style={[
             FRAME,
             heightOf(detent),
+            elevationStyle(theme.name, 'overlay'),
             {
               backgroundColor: theme.color.surface,
               paddingLeft: layout.gutter + insets.left,
@@ -182,7 +175,6 @@ function CompactSheet({
             rise,
           ]}
         >
-          <View style={[TOP_RULE, { backgroundColor: theme.color.rule }]} />
           {/* Centered on the frame, which is as wide as the window, not on the safe area. */}
           <View style={[GRABBER_ROW, { marginLeft: -insets.left, marginRight: -insets.right }]}>
             {dismissible ? (
@@ -191,7 +183,7 @@ function CompactSheet({
                 label={t('ui.sheet.close')}
                 testID={`${testID}-grabber`}
                 drawn={GRABBER_DRAWN}
-                radius={radius.none}
+                radius={radius.full}
                 onPress={onClose}
               >
                 {bar}

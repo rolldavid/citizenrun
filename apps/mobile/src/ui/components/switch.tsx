@@ -4,7 +4,7 @@ import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import type { HapticName } from '@/ui/haptic';
-import { usePulse } from '@/ui/motion';
+import { useFade, usePulse, useSlide } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
@@ -33,20 +33,33 @@ const WORDS: ViewStyle = { flex: 1 };
 const TRACK: ViewStyle = {
   width: size.switchTrack.width,
   height: size.switchTrack.height,
-  borderWidth: rule.hairline,
-  borderRadius: radius.control,
+  borderWidth: rule.control,
+  borderRadius: radius.full,
 };
-// The thumb stands `space.x1` from the track's outer edge, so inside the track's own hairline.
-const THUMB_INSET = space.x1 - rule.hairline;
+// The thumb stands at the middle of the track's height, and as far from its end: inside the
+// track's own outline.
+const THUMB_INSET = (size.switchTrack.height - size.switchThumb) / 2 - rule.control;
 const THUMB: ViewStyle = {
   position: 'absolute',
   top: THUMB_INSET,
+  left: THUMB_INSET,
   width: size.switchThumb,
   height: size.switchThumb,
   borderRadius: radius.full,
 };
-const THUMB_OFF: ViewStyle = { ...THUMB, left: THUMB_INSET };
-const THUMB_ON: ViewStyle = { ...THUMB, right: THUMB_INSET };
+// The fill of a track or a thumb that is on, laid over its off look and faded in and out, so no
+// color is tweened. It covers the track's outline too.
+const ON_TRACK: ViewStyle = {
+  position: 'absolute',
+  top: -rule.control,
+  right: -rule.control,
+  bottom: -rule.control,
+  left: -rule.control,
+  borderRadius: radius.full,
+};
+const ON_THUMB: ViewStyle = { flex: 1, borderRadius: radius.full };
+/** How far the thumb slides from off to on: to the same room at the track's other end. */
+const THUMB_TRAVEL = size.switchTrack.width - 2 * rule.control - 2 * THUMB_INSET - size.switchThumb;
 
 const FLIP_HAPTIC: HapticName = 'selection';
 
@@ -61,8 +74,9 @@ function PulsingLabel({ children }: { children: ReactNode }): JSX.Element {
 
 /**
  * C-Switch: a setting that is on or off and takes effect at once, in a row at least as high as the
- * smallest target with the whole row the target. The track's fill and the thumb's place swap in one
- * frame (MO-cut): nothing slides and nothing fades. On is the ink track, never a color.
+ * smallest target with the whole row the target. The round thumb slides to its place over the
+ * press duration and the on fill crossfades in (MO-cut); under reduced motion the thumb jumps and
+ * the fill is the one short fade. On is the brand track with an onBrand thumb.
  */
 export function Switch({
   value,
@@ -74,16 +88,10 @@ export function Switch({
   testID,
 }: SwitchProps): JSX.Element {
   const theme = useTheme();
-  const track = disabled
-    ? theme.color.disabledBg
-    : value
-      ? theme.color.inverseBg
-      : theme.color.surface;
-  const thumb = disabled
-    ? theme.color.disabledText
-    : value
-      ? theme.color.inverseText
-      : theme.color.text;
+  const track = disabled ? theme.color.disabledBg : theme.color.surface;
+  const thumb = disabled ? theme.color.disabledText : theme.color.rule;
+  const on = useFade(value);
+  const slide = useSlide(value ? THUMB_TRAVEL : 0, 'press');
   const words = (
     <Text role="body" tone={disabled ? 'disabled' : 'primary'}>
       {label}
@@ -123,12 +131,19 @@ export function Switch({
             TRACK,
             {
               backgroundColor: track,
-              // An on track and a disabled one have no outline of their own: the border takes the fill.
-              borderColor: disabled || value ? track : theme.color.rule,
+              // A disabled track has no outline of its own: the border takes the fill.
+              borderColor: disabled ? track : theme.color.rule,
             },
           ]}
         >
-          <View style={[value ? THUMB_ON : THUMB_OFF, { backgroundColor: thumb }]} />
+          {disabled ? null : (
+            <Animated.View style={[ON_TRACK, { backgroundColor: theme.color.brand }, on]} />
+          )}
+          <Animated.View style={[THUMB, { backgroundColor: thumb }, slide]}>
+            {disabled ? null : (
+              <Animated.View style={[ON_THUMB, { backgroundColor: theme.color.onBrand }, on]} />
+            )}
+          </Animated.View>
         </View>
       </View>
     </Pressable>

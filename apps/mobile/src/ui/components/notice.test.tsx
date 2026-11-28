@@ -196,10 +196,10 @@ describe('Notice', () => {
     expect(button.getAttribute('role') ?? button.tagName.toLowerCase()).toBe('button');
     expect(button.getAttribute('aria-label')).toBe('Set location');
     const face = button.querySelector<HTMLElement>('[style*="min-height"]');
-    // Small: the small button's height. Secondary: a hairline of the rule color and no fill.
+    // Small: the small button's height. Secondary: a soft hairline round a surface fill.
     expect(face?.style.minHeight).toBe(`${String(size.buttonSmall)}px`);
-    expect(face?.style.borderColor).toBe(written(color.light.rule));
-    expect(face?.style.backgroundColor).toBe('');
+    expect(face?.style.borderColor).toBe(written(color.light.ruleSoft));
+    expect(face?.style.backgroundColor).toBe(written(color.light.surface));
     fireEvent.click(button);
     expect(onPress).toHaveBeenCalledTimes(1);
     // A notice with no action draws no button.

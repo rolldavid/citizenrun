@@ -7,12 +7,13 @@ import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { motion, useStamp } from '@/ui/motion';
+import { elevationStyle } from '@/ui/elevation';
+import { motion, useFade, useStamp } from '@/ui/motion';
 import type { AnimatedStyle } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTight } from '@/ui/shells/use-tight';
 import { useTheme } from '@/ui/theme';
-import { gutter, rule, size, space, z } from '@/ui/tokens';
+import { radius, rule, size, space, z } from '@/ui/tokens';
 
 import { Button } from './button';
 import { Icon } from './icon';
@@ -127,9 +128,28 @@ function namedWith(shown: string, name: string): string {
   return `${shown}. ${name}`;
 }
 
-/** Run: the accent button, its ink done state, or a disabled button that says why. Never an icon. */
+// Run's glow, left behind for a moment when the button becomes "Running": under the button, as
+// large as it, and never in the way of a press.
+const RUN_GLOW: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  right: 0,
+  left: 0,
+  height: size.button,
+  borderRadius: radius.control,
+  pointerEvents: 'none',
+};
+
+/**
+ * Run: the accent button on its glow, its brand done state, or a disabled button that says why.
+ * Never an icon. Becoming "Running" stamps once while the glow fades away (MO-run).
+ */
 function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Element {
+  const theme = useTheme();
   const { t } = useTranslation('common');
+  const isRunning = run.state === 'running';
+  const stamp = useDoneStamp(isRunning);
+  const glowFade = useFade(!isRunning);
   // The same answer the button gives itself, so the bar and its button change together.
   const isTight = useTight();
   // The name holds the long form whatever the button shows.
@@ -149,10 +169,10 @@ function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Elemen
     );
   }
 
-  const running = run.state === 'running';
+  const running = isRunning;
   const idleLabel = layout === 'row' ? short : name;
   const runningLabel = t('ui.actions.running');
-  const button = running ? (
+  const drawn = running ? (
     <Button
       variant="primary"
       label={runningLabel}
@@ -174,6 +194,18 @@ function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Elemen
       testID={testID}
     />
   );
+  const button = (
+    <View>
+      {/* The glow is the idle button's own; this copy shows only while it fades after the change. */}
+      <Animated.View
+        style={[RUN_GLOW, running ? elevationStyle(theme.name, 'run') : null, glowFade]}
+        aria-hidden={true}
+        accessibilityElementsHidden={true}
+        importantForAccessibility="no-hide-descendants"
+      />
+      <Animated.View style={stamp}>{drawn}</Animated.View>
+    </View>
+  );
   // Under a card the two slots are equal whatever they hold.
   if (layout === 'row') {
     return button;
@@ -186,7 +218,7 @@ function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Elemen
 
 type ToggleProps = { on: boolean; onToggle: () => void; testID: string };
 
-/** Follow: an outline button, and the ink button with the check once following. */
+/** Follow: a surface button, and the brand button with the check once following. */
 function FollowControl({ on, onToggle, testID }: ToggleProps): JSX.Element {
   const { t } = useTranslation('common');
   const stamp = useDoneStamp(on);
@@ -246,6 +278,7 @@ const ROW: ViewStyle = {
   gap: space.x2,
   minHeight: size.actionRow,
   paddingVertical: space.x2,
+  paddingHorizontal: space.cardPadding,
 };
 const STICKY: ViewStyle = {
   flexDirection: 'row',
@@ -260,26 +293,16 @@ const STACKED_ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap
 
 type FrameProps = { testID: string; children: ReactNode };
 
-/** The row under a card: the screen's gutter at compact, the feed column's own from medium up. */
+/** The row under a card: inside the card's own padding at every width. */
 function RowFrame({ testID, children }: FrameProps): JSX.Element {
-  const layout = useBreakpoint();
   return (
-    <View
-      testID={testID}
-      style={[
-        ROW,
-        {
-          paddingHorizontal:
-            layout.breakpoint === 'compact' ? layout.gutter : gutter.feedColumnWide,
-        },
-      ]}
-    >
+    <View testID={testID} style={ROW}>
       {children}
     </View>
   );
 }
 
-/** The office page's bar: the page's ground under a hairline, clear of the bottom inset. */
+/** The office page's bar: the page's ground under a soft hairline, clear of the bottom inset. */
 function StickyFrame({ testID, children }: FrameProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
@@ -292,7 +315,7 @@ function StickyFrame({ testID, children }: FrameProps): JSX.Element {
         STICKY,
         {
           backgroundColor: theme.color.bg,
-          borderTopColor: theme.color.rule,
+          borderTopColor: theme.color.ruleSoft,
           paddingBottom: space.x3 + insets.bottom,
           paddingHorizontal: layout.gutter,
         },
@@ -364,9 +387,9 @@ function OfficeActions({
 
 /**
  * C-ActionRow: the fixed action row of an office. Run, Follow and Bookmark stand in the same three
- * places under a card, in the office page's bar and in the desktop action card. A done state swaps
- * ink and paper inside a slot that keeps its size, so no neighbour ever moves; turning on stamps
- * once, and turning off cuts back. With Run hidden, Follow takes its place as well.
+ * places under a card, in the office page's bar and in the desktop action card. A done state is the
+ * brand button with its check inside a slot that keeps its size, so no neighbour ever moves; turning
+ * on stamps once, and turning off cuts back. With Run hidden, Follow takes its place as well.
  */
 export function ActionRow(props: ActionRowProps): JSX.Element {
   // A row handed another item starts again, so a done state it arrives with never stamps.

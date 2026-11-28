@@ -7,8 +7,9 @@ import type { HostInstance, TextInstance, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/ui/components/icon-button';
+import { Lockup } from '@/ui/components/lockup';
+import { useOnGradientSurface } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
-import { Wordmark } from '@/ui/components/wordmark';
 import { useFocusOnMount } from '@/ui/focus';
 import type { IconName } from '@/ui/icons';
 import { useTheme } from '@/ui/theme';
@@ -67,15 +68,16 @@ const INSET_COVER: ViewStyle = {
   zIndex: z.sticky,
 };
 
-/** The bar of Home at compact: the wordmark at the gutter and the way to Messages. It scrolls away with the page. */
+/** The bar of Home at compact: the lockup at the gutter and the way to Messages. It scrolls away with the page. */
 function HomeBar({ unreadMessages, onOpenMessages }: HomeBarProps): JSX.Element | null {
   const theme = useTheme();
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('common');
+  const onHero = useOnGradientSurface();
   // At medium and expanded the mark and Messages are in the rail: only the top inset is kept.
   if (layout.breakpoint !== 'compact') {
-    return <AppBarInset />;
+    return onHero ? <View style={{ height: insets.top }} /> : <AppBarInset />;
   }
   const messages = t('ui.nav.messages');
   return (
@@ -86,14 +88,16 @@ function HomeBar({ unreadMessages, onOpenMessages }: HomeBarProps): JSX.Element 
           minHeight: size.appBar + insets.top,
           paddingTop: insets.top,
           paddingLeft: layout.gutter,
-          backgroundColor: theme.color.bg,
         },
+        // On a hero the bar has no ground of its own.
+        onHero ? null : { backgroundColor: theme.color.bg },
       ]}
     >
-      <Wordmark variant="wordmark" capHeight={size.wordmarkCap.appBar} />
+      <Lockup form="full" capHeight={size.wordmarkCap.appBar} />
       {onOpenMessages === null ? null : (
         <IconButton
           icon="messages"
+          {...(onHero ? { variant: 'glass' as const } : {})}
           badge={unreadMessages}
           label={
             unreadMessages > 0
@@ -118,6 +122,7 @@ function ScreenBar({ title, onBack, backLabel, action, center }: ScreenBarProps)
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('common');
+  const onHero = useOnGradientSurface();
   const titleRef = useRef<TextInstance>(null);
   // A screen reader announces the screen by its heading.
   useFocusOnMount(titleRef);
@@ -132,14 +137,16 @@ function ScreenBar({ title, onBack, backLabel, action, center }: ScreenBarProps)
         {
           minHeight: size.appBar + insets.top,
           paddingTop: insets.top,
-          backgroundColor: theme.color.bg,
         },
+        // On a hero the bar has no ground of its own.
+        onHero ? null : { backgroundColor: theme.color.bg },
       ]}
     >
       <View style={replaced && onBack === null ? toGutter : SLOT}>
         {onBack === null ? null : (
           <IconButton
             icon="back"
+            {...(onHero ? { variant: 'glass' as const } : {})}
             label={backLabel ?? t('ui.nav.back')}
             testID="shell.app-bar-back"
             onPress={onBack}
@@ -148,7 +155,8 @@ function ScreenBar({ title, onBack, backLabel, action, center }: ScreenBarProps)
       </View>
       <View style={TITLE}>
         {center ??
-          (title === null ? null : (
+          // On a hero the title is the hero's own line: the bar draws no second one.
+          (title === null || onHero ? null : (
             <Text ref={titleRef} role="bodyStrong" heading={1} numberOfLines={1} align="center">
               {title}
             </Text>
@@ -158,6 +166,7 @@ function ScreenBar({ title, onBack, backLabel, action, center }: ScreenBarProps)
         {!hasAction ? null : (
           <IconButton
             icon={action.icon}
+            {...(onHero ? { variant: 'glass' as const } : {})}
             label={action.label}
             testID={action.testID}
             onPress={action.onPress}
@@ -169,8 +178,9 @@ function ScreenBar({ title, onBack, backLabel, action, center }: ScreenBarProps)
 }
 
 /**
- * C-AppBar: the bar at the top of a screen. This file is the one place that reads the top inset,
- * which the bar fills with its own ground. It has no rule under it.
+ * C-AppBar: the bar at the top of a screen. It fills the top inset with its own ground and has no
+ * rule under it. On a hero it has no ground: its icons are glass discs and the hero's title line is
+ * the screen's heading.
  */
 export function AppBar(props: AppBarProps): JSX.Element | null {
   switch (props.variant) {

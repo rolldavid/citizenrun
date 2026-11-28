@@ -12,6 +12,7 @@ import { motion } from '@/ui/motion';
 import type * as UseBreakpoint from '@/ui/shells/use-breakpoint';
 import { color, gutter, rule, size, space, z } from '@/ui/tokens';
 
+import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { ActionRow } from './action-row';
 import type { ActionRowProps } from './action-row';
 import { GROUND, PREVIEW, STATES } from './action-row.fixtures';
@@ -89,8 +90,8 @@ const ALL: Readonly<Record<StateName, ActionRowProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const RUN_LONG = 'Run for this office';
-const CHECK = 'M5 12.500 10 17.500 19 7';
-const BOOKMARK = 'M7 4h10v16l-5-4-5 4z';
+const CHECK = 'M5 12.500 9.500 17 19 7.500';
+const BOOKMARK = 'M8.500 4h7a2 2 0 0 1 2 2v14L12 16.200 6.500 20V6a2 2 0 0 1 2-2z';
 /** A frame, and a step shorter than one so no frame of a run is missed. */
 const STEP_MS = 10;
 /** Longer than the stamp's spring takes to settle. */
@@ -296,10 +297,10 @@ describe('ActionRow', () => {
           // Left to right: Run, Follow, Bookmark.
           expect(buttons.at(-2), name).toBe(follow);
           expect(buttons.at(-1), name).toBe(bookmark);
-          // Follow is an outline, and ink with the check once following. Never a color.
+          // Follow is a surface button, and the brand button with the check once following.
           const box = follow.querySelector<HTMLElement>('[style*="min-height"]');
           expect(box?.style.backgroundColor, name).toBe(
-            fixture.following ? written(color[theme].inverseBg) : '',
+            written(fixture.following ? color[theme].brand : color[theme].surface),
           );
           expect(wordsOf(follow), name).toBe(fixture.following ? 'Following' : 'Follow');
           // Bookmark is the icon alone: never framed, filled once bookmarked.
@@ -417,15 +418,15 @@ describe('ActionRow', () => {
     expect(bookmarkSlot.contains(screen.getByTestId(part.bookmark))).toBe(true);
     expect(bookmarkSlot.style.width).toBe(`${String(size.target)}px`);
     expect(bookmarkSlot.style.flexGrow).toBe('');
-    // The row: 60 points at least, 8 above and below, 8 between slots, the screen's gutter at compact.
+    // The row: 60 points at least, 8 above and below, 8 between slots, the card's padding at its sides.
     expect(root.style.flexDirection).toBe('row');
     expect(root.style.minHeight).toBe(`${String(size.actionRow)}px`);
     expect(root.style.paddingTop).toBe(`${String(space.x2)}px`);
     expect(root.style.columnGap).toBe(`${String(space.x2)}px`);
-    expect(root.style.paddingLeft).toBe(`${String(gutter.narrow)}px`);
-    // From medium up the feed column brings its own.
+    expect(root.style.paddingLeft).toBe(`${String(space.cardPadding)}px`);
+    // The same inside a card at every width.
     layout.width = 1440;
-    expect(draw(STATES.rowHidden).style.paddingLeft).toBe(`${String(gutter.feedColumnWide)}px`);
+    expect(draw(STATES.rowHidden).style.paddingLeft).toBe(`${String(space.cardPadding)}px`);
     layout.width = 360;
 
     // With Run, the two are equal slots and Bookmark keeps its own.
@@ -481,14 +482,14 @@ describe('ActionRow', () => {
     expect(idle.querySelector<HTMLElement>('[style*="min-height"]')?.style.backgroundColor).toBe(
       written(color.light.accent),
     );
-    // Running is the ink button with the check, and is selected.
+    // Running is the brand button with the check, and is selected.
     draw(STATES.rowRunning);
     const running = screen.getByTestId(ids(STATES.rowRunning).run);
     expect(wordsOf(running)).toBe('Running');
     expect(running.getAttribute('aria-pressed')).toBe('true');
     expect(running.querySelector('path')?.getAttribute('d')).toBe(CHECK);
     expect(running.querySelector<HTMLElement>('[style*="min-height"]')?.style.backgroundColor).toBe(
-      written(color.light.inverseBg),
+      written(color.light.brand),
     );
     expect(nativeProps(ids(STATES.rowRunning).run)['accessibilityState']).toMatchObject({
       selected: true,
@@ -745,6 +746,44 @@ describe('ActionRow', () => {
     expect(hapticsFake.calls).toEqual([]);
   });
 
+  it('becoming Running stamps while the glow of Run fades away, and no slot changes', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(clock);
+    cleanup();
+    const part = ids(STATES.rowIdle);
+    const { rerender } = renderWithProviders(<ActionRow {...STATES.rowIdle} />);
+    const root = screen.getByTestId(STATES.rowIdle.testID);
+    // The glow left behind: a hidden layer as large as the button, under it.
+    const glow = [...root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].find(
+      (layer) =>
+        layer.style.position === 'absolute' && layer.style.height === `${String(size.button)}px`,
+    );
+    if (glow === undefined) {
+      throw new Error('Run keeps no layer for its glow');
+    }
+    // Idle: the button stands on its own glow, and the layer draws nothing, so no shadow is stacked.
+    expect(glow.style.boxShadow).toBe('');
+    const widths = (): string[] =>
+      [...root.children].map((slot) =>
+        slot instanceof HTMLElement ? `${slot.style.flexGrow}|${slot.style.width}` : '',
+      );
+    const before = widths();
+    const runScale = (): number => stampScale(screen.getByTestId(part.run), root);
+    rerender(<ActionRow {...STATES.rowIdle} run={{ state: 'running' }} />);
+    // The layer takes Run's glow as the button loses it, and fades out with it.
+    expect(glow.style.boxShadow).toBe(drawnShadow('light', 'run'));
+    expect(glow.style.opacity).toBe('0');
+    const landing = watch(SETTLED_MS, runScale);
+    expect(Math.max(...landing)).toBeGreaterThan(1);
+    expect(landing.at(-1)).toBe(1);
+    expect(widths()).toEqual(before);
+    // Back to Run: the layer is clear again and nothing stamps.
+    rerender(<ActionRow {...STATES.rowIdle} />);
+    expect(glow.style.boxShadow).toBe('');
+    expect(watch(SETTLED_MS, runScale).every((value) => value === 1)).toBe(true);
+    expect(widths()).toEqual(before);
+  });
+
   it('the sticky bar fills the bottom inset', () => {
     const inset = { top: 47, right: 0, bottom: 34, left: 0 };
     const within34 = (props: ActionRowProps): HTMLElement => {
@@ -759,10 +798,10 @@ describe('ActionRow', () => {
     const bar = within34(STATES.sticky);
     expect(bar.style.paddingBottom).toBe(`${String(space.x3 + 34)}px`);
     expect(bar.style.paddingTop).toBe(`${String(space.x3)}px`);
-    // The page's ground under a hairline, above the content it stands over.
+    // The page's ground under a soft hairline, above the content it stands over.
     expect(bar.style.backgroundColor).toBe(written(color.light.bg));
     expect(bar.style.borderTopWidth).toBe(`${String(rule.hairline)}px`);
-    expect(bar.style.borderTopColor).toBe(written(color.light.rule));
+    expect(bar.style.borderTopColor).toBe(written(color.light.ruleSoft));
     expect(bar.style.zIndex).toBe(String(z.sticky));
     expect(bar.style.paddingLeft).toBe(`${String(gutter.narrow)}px`);
     // With no inset the bar keeps its own 12.

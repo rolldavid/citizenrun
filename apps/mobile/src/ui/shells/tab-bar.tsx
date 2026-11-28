@@ -12,6 +12,7 @@ import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
 import { playHaptic } from '@/ui/haptic';
 import type { IconName } from '@/ui/icons';
+import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
@@ -49,11 +50,17 @@ const CELL_CONTENT: ViewStyle = {
 const POST_BLOCK: ViewStyle = {
   width: size.postTabBlock.width,
   height: size.postTabBlock.height,
-  borderRadius: radius.control,
+  borderRadius: radius.tile,
   alignItems: 'center',
   justifyContent: 'center',
 };
-const CORNER: ViewStyle = { position: 'absolute', top: -space.x1, right: -space.x2 };
+// The pill the active tab's icon stands in; an idle tab keeps the same box, clear.
+const ICON_PILL: ViewStyle = {
+  paddingHorizontal: space.x4,
+  paddingVertical: space.pip,
+  borderRadius: radius.full,
+};
+const CORNER: ViewStyle = { position: 'absolute', top: -space.x1, right: space.x2 };
 
 function iconOf(item: Exclude<TabItem, 'post'>, active: boolean): IconName {
   switch (item) {
@@ -71,8 +78,8 @@ function iconOf(item: Exclude<TabItem, 'post'>, active: boolean): IconName {
 }
 
 /**
- * C-TabBar: the bottom navigation of the compact shell. Five links, the active one filled and in
- * ink, Post as an ink block with no label. Changing tabs is a cut. It leaves while the software
+ * C-TabBar: the bottom navigation of the compact shell. Five links, the active one a filled icon in
+ * a soft blue pill, Post as a brand block with no label. Changing tabs is a cut. It leaves while the software
  * keyboard is open, and reports the height it covers at the bottom edge.
  */
 export function TabBar({
@@ -143,8 +150,8 @@ export function TabBar({
         {
           minHeight: size.tabBar + insets.bottom,
           paddingBottom: insets.bottom,
-          backgroundColor: theme.color.bg,
-          borderTopColor: theme.color.rule,
+          backgroundColor: theme.color.tabBarBg,
+          borderTopColor: theme.color.ruleSoft,
         },
       ]}
       onLayout={(event) => {
@@ -179,15 +186,26 @@ export function TabBar({
                   ]}
                 >
                   {item === 'post' ? (
-                    <View style={[POST_BLOCK, { backgroundColor: theme.color.inverseBg }]}>
-                      <Icon name="plus" tone="inverse" />
+                    <View
+                      style={[
+                        POST_BLOCK,
+                        elevationStyle(theme.name, 'brand'),
+                        { backgroundColor: theme.color.brand },
+                      ]}
+                    >
+                      <Icon name="plus" tone="onBrand" />
                     </View>
                   ) : (
                     <>
-                      <View>
+                      <View
+                        style={[
+                          ICON_PILL,
+                          isActive ? { backgroundColor: theme.color.tintBlue } : null,
+                        ]}
+                      >
                         <Icon
                           name={iconOf(item, isActive)}
-                          tone={isActive ? 'primary' : 'secondary'}
+                          tone={isActive ? 'brand' : 'secondary'}
                         />
                         {unread > 0 ? (
                           <View style={CORNER} pointerEvents="none">
@@ -197,7 +215,7 @@ export function TabBar({
                       </View>
                       <Text
                         role={isActive ? 'captionStrong' : 'caption'}
-                        tone={isActive ? 'primary' : 'secondary'}
+                        tone={isActive ? 'brand' : 'secondary'}
                         align="center"
                       >
                         {label}

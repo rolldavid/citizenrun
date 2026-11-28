@@ -9,6 +9,7 @@ import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { ISSUE_IDS, color, isIssueId, issue, rule, size } from '@/ui/tokens';
 
+import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { IssueChip, IssueGridChip } from './issue-chip';
 import type { IssueChipProps } from './issue-chip';
 import { GROUND, PREVIEW, STATES } from './issue-chip.fixtures';
@@ -96,10 +97,13 @@ type Parts = {
   target: HTMLElement | null;
   /** What the chip draws. */
   box: HTMLElement;
+  /** The column that holds the tile, set in from the chip's left edge. */
   tile: HTMLElement;
-  line: HTMLElement;
+  /** The issue's tile itself. */
+  square: HTMLElement;
   name: HTMLElement;
-  outline: HTMLElement;
+  /** The chosen fill laid over the chip, shown or not. */
+  chosen: HTMLElement;
   /** The star's checkbox; null where the chip shows none. */
   star: HTMLElement | null;
 };
@@ -112,10 +116,11 @@ function partsOf(testID: string): Parts {
   const layers = [...(root?.children ?? [])] as HTMLElement[];
   const at = layers.findIndex((part) => part.style.overflow === 'hidden');
   const box = layers[at];
-  // The outline is the chip's, not the drawing's: the layer after the drawing.
-  const outline = layers[at + 1];
-  const [tile, line, name] = [...(box?.children ?? [])] as HTMLElement[];
-  if (!root || !box || !tile || !line || !name || !outline) {
+  // The chosen fill is the chip's, not the drawing's: the layer under the drawing.
+  const chosen = layers[at - 1];
+  const [tile, name] = [...(box?.children ?? [])] as HTMLElement[];
+  const square = tile?.firstElementChild;
+  if (!root || !box || !tile || !(square instanceof HTMLElement) || !name || !chosen) {
     throw new Error('the chip is not drawn as a chip');
   }
   return {
@@ -123,9 +128,9 @@ function partsOf(testID: string): Parts {
     target,
     box,
     tile,
-    line,
+    square,
     name,
-    outline,
+    chosen,
     star: screen.queryByTestId(`${testID}-star`),
   };
 }
@@ -183,47 +188,53 @@ describe('IssueChip', () => {
           const name = `${state} ${theme} ${String(scale)}`;
           const fixture = ALL[state];
           const on = fixture.selected === true;
-          const side = fixture.size === 'sm' ? '32px' : '44px';
-          // The box: at least as high as its tile, with the control radius, on the surface.
+          const small = fixture.size === 'sm';
+          const side = small ? '32px' : '44px';
+          const corner = small ? '9999px' : '16px';
+          // The chip: at least a chip high, with the control radius or round, raised on the surface.
           expect(chip.root.style.minHeight, name).toBe(side);
-          expect(chip.root.style.borderRadius, name).toBe('16px');
-          expect(chip.root.style.backgroundColor, name).toBe(
-            written(on ? color[theme].selectedBg : color[theme].surface),
-          );
+          expect(chip.root.style.borderRadius, name).toBe(corner);
+          expect(chip.root.style.backgroundColor, name).toBe(written(color[theme].surface));
+          expect(chip.root.style.borderWidth, name).toBe('');
+          expect(chip.root.style.boxShadow, name).toBe(drawnShadow(theme, on ? 'brand' : 'raised'));
+          // Chosen is the brand fill laid over it, shown or not.
+          expect(chip.chosen.style.backgroundColor, name).toBe(written(color[theme].selectedBg));
+          expect(chip.chosen.style.opacity, name).toBe(on ? '1' : '0');
+          expect(chip.chosen.style.borderRadius, name).toBe(corner);
           expect(chip.box.style.flexDirection, name).toBe('row');
-          expect(chip.box.style.borderRadius, name).toBe('16px');
-          // The tile, flush at the left: the issue's color, or the well for an id not known.
-          expect(chip.tile.style.width, name).toBe(side);
+          expect(chip.box.style.borderRadius, name).toBe(corner);
+          // The tile, set in from the left as far as from the top: the issue's tint with its icon
+          // in the issue's color, or the well for an id not known.
           expect(chip.tile.style.alignSelf, name).toBe('stretch');
-          expect(chip.tile.style.backgroundColor, name).toBe(
-            written(isIssueId(fixture.issueId) ? issue[fixture.issueId][theme] : color[theme].well),
+          expect(chip.tile.style.justifyContent, name).toBe('center');
+          expect(chip.tile.style.paddingLeft, name).toBe(small ? '4px' : '6px');
+          expect(chip.square.style.width, name).toBe(small ? '24px' : '32px');
+          expect(chip.square.style.borderRadius, name).toBe(small ? '9999px' : '8px');
+          const known = isIssueId(fixture.issueId) ? fixture.issueId : null;
+          const tint = theme === 'light' ? 'tintLight' : 'tintDark';
+          expect(chip.square.style.backgroundColor, name).toBe(
+            written(known === null ? color[theme].well : issue[known][tint]),
           );
           expect(chip.tile.querySelectorAll('svg'), name).toHaveLength(1);
-          // The line down the tile's right edge.
-          expect(chip.line.style.width, name).toBe('1px');
-          expect(chip.line.style.backgroundColor, name).toBe(
-            written(on ? color[theme].selectedBg : color[theme].rule),
-          );
+          if (known !== null) {
+            expect(chip.tile.querySelector('path')?.getAttribute('fill'), name).toBe(
+              issue[known][theme],
+            );
+          }
           // The name: the label role, 12 points from the tile.
           const words = screen.getByText(fixture.name);
           expect(chip.name.contains(words), name).toBe(true);
           expect(parseFloat(words.style.fontSize), name).toBeCloseTo(14 * scale);
           expect(words.style.color, name).toBe(
-            written(on ? color[theme].inverseText : color[theme].text),
+            written(on ? color[theme].selectedText : color[theme].text),
           );
           expect(chip.name.style.paddingLeft, name).toBe('12px');
-          // The outline: a hairline round the whole chip.
-          expect(chip.outline.style.borderWidth, name).toBe('1px');
-          expect(chip.outline.style.borderRadius, name).toBe('16px');
-          expect(chip.outline.style.borderColor, name).toBe(
-            written(on ? color[theme].selectedBg : color[theme].rule),
-          );
           // Never the issue's color as the chip's fill, its outline or its text.
           for (const id of ISSUE_IDS) {
             const paint = written(issue[id][theme]);
             expect(chip.root.style.backgroundColor, name).not.toBe(paint);
+            expect(chip.chosen.style.backgroundColor, name).not.toBe(paint);
             expect(chip.name.style.backgroundColor, name).not.toBe(paint);
-            expect(chip.outline.style.borderColor, name).not.toBe(paint);
             expect(words.style.color, name).not.toBe(paint);
           }
         }
@@ -235,29 +246,19 @@ describe('IssueChip', () => {
     warnings.mockRestore();
   });
 
-  it('an issue this build does not know has one line between its tile and its name', () => {
-    const chip = drawState('unknown');
-    // The chip's own box and line stand round the tile, so the keyline the tile draws is cut away:
-    // the tile stands one hairline outside a window one hairline smaller at each side.
-    expect(chip.line.style.width).toBe(`${String(rule.hairline)}px`);
-    const keylined = [...chip.tile.querySelectorAll<HTMLElement>('*')].filter(
-      (part) => part.style.borderTopWidth === `${String(rule.hairline)}px`,
-    );
-    expect(keylined).toHaveLength(1);
-    const [square] = keylined;
-    const holder = square?.parentElement;
-    const cut = holder?.parentElement;
-    expect(square?.style.width).toBe(`${String(size.chip)}px`);
-    expect(holder?.style.marginLeft).toBe(`-${String(rule.hairline)}px`);
-    expect(holder?.style.marginTop).toBe(`-${String(rule.hairline)}px`);
-    expect(cut?.style.overflow).toBe('hidden');
-    expect(cut?.style.width).toBe(`${String(size.chip - 2 * rule.hairline)}px`);
-    expect(cut?.style.height).toBe(`${String(size.chip - 2 * rule.hairline)}px`);
-    expect(cut?.parentElement).toBe(chip.tile);
-    expect(chip.tile.querySelectorAll('svg')).toHaveLength(1);
-    // A known issue's tile stands in the chip as it is, with nothing cut.
-    const known = drawState('idle');
-    expect(known.tile.querySelector('[style*="overflow: hidden"]')).toBeNull();
+  it('an issue this build does not know keeps its neutral tile, keyline and all', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const chip = drawState('unknown', { theme });
+      // The tile stands in the chip as it is: the well, a control rule round it and the tag icon.
+      expect(chip.square.style.width).toBe(`${String(size.chipSmall)}px`);
+      expect(chip.square.style.backgroundColor).toBe(written(color[theme].well));
+      expect(chip.square.style.borderWidth).toBe(`${String(rule.control)}px`);
+      expect(chip.square.style.borderColor).toBe(written(color[theme].rule));
+      expect(chip.tile.querySelectorAll('svg')).toHaveLength(1);
+      expect(chip.tile.querySelector('path')?.getAttribute('stroke')).toBe(color[theme].text);
+    }
+    // A known issue's tile has no keyline in a chip.
+    expect(drawState('idle').square.style.borderWidth).toBe('');
   });
 
   it('the fixtures hold the eleven states', () => {
@@ -315,7 +316,7 @@ describe('IssueChip', () => {
   });
 
   it('respects reduced motion', () => {
-    // A chip cuts between its states: nothing in it moves or fades, with reduced motion or without.
+    // Nothing in a chip moves, with reduced motion or without: the chosen fill is an opacity.
     for (const reducedMotion of [true, false]) {
       for (const state of STATE_NAMES) {
         const chip = drawState(state, { reducedMotion }, { pressed: true });
@@ -428,7 +429,7 @@ describe('IssueChip', () => {
     expect(unstarred.target?.contains(unstarred.star)).toBe(false);
   });
 
-  it('the star: outline or filled, in the inverse color, at the right end', () => {
+  it('the star: outline or filled, in the selected text color, at the right end', () => {
     for (const theme of ['light', 'dark'] as const) {
       for (const state of ['selectedStarred', 'selectedUnstarred'] as const) {
         const chip = drawState(state, { theme });
@@ -436,9 +437,9 @@ describe('IssueChip', () => {
         const name = `${state} ${theme}`;
         const path = star.querySelector('path');
         expect(path?.getAttribute('d'), name).toBe(STAR);
-        expect(path?.getAttribute('stroke'), name).toBe(color[theme].inverseText);
+        expect(path?.getAttribute('stroke'), name).toBe(color[theme].selectedText);
         expect(path?.getAttribute('fill'), name).toBe(
-          ALL[state].star?.starred === true ? color[theme].inverseText : 'none',
+          ALL[state].star?.starred === true ? color[theme].selectedText : 'none',
         );
         expect(star.querySelector('svg')?.getAttribute('width'), name).toBe('20');
         expect(star.getAttribute('aria-checked'), name).toBe(String(ALL[state].star?.starred));
@@ -480,30 +481,28 @@ describe('IssueChip', () => {
     expect(drawState('displayMd').tile.querySelector('svg')?.getAttribute('width')).toBe('20');
   });
 
-  it('inversion', () => {
+  it('selected is the brand fill with its glow, and the tile keeps its tint', () => {
     for (const theme of ['light', 'dark'] as const) {
       const chip = drawState('selected', { theme });
-      // The box and the name area invert, and the name is drawn in the inverse tone.
-      expect(chip.root.style.backgroundColor, theme).toBe(written(color[theme].selectedBg));
-      expect(chip.name.style.backgroundColor, theme).toBe(written(color[theme].selectedBg));
-      expect(screen.getByText('Rent').style.color, theme).toBe(written(color[theme].inverseText));
+      // The brand fill covers the chip, the chip glows in brand and the name is the selected text.
+      expect(chip.chosen.style.backgroundColor, theme).toBe(written(color[theme].selectedBg));
+      expect(chip.chosen.style.opacity, theme).toBe('1');
+      expect(chip.chosen.style.position, theme).toBe('absolute');
+      expect(chip.root.style.boxShadow, theme).toBe(drawnShadow(theme, 'brand'));
+      expect(chip.name.style.backgroundColor, theme).toBe('');
+      expect(screen.getByText('Rent').style.color, theme).toBe(written(color[theme].selectedText));
       expect(color[theme].selectedText, theme).toBe(color[theme].onBrand);
-      // The tile keeps its color, inside a keyline in the selected text color.
-      expect(chip.tile.style.backgroundColor, theme).toBe(written(issue['rent-housing'][theme]));
-      const keyline = [...chip.tile.querySelectorAll<HTMLElement>('*')].find(
-        (part) => part.style.borderColor === written(color[theme].selectedText),
-      );
-      expect(keyline?.style.borderWidth, theme).toBe('1px');
-      // The keyline stands inside a ring of the chip's own ground, clear of its corners.
-      const ring = keyline?.parentElement;
-      expect(ring?.style.position, theme).toBe('absolute');
-      expect(ring?.style.borderColor, theme).toBe(written(color[theme].selectedBg));
-      expect(ring?.style.borderWidth, theme).toBe('1px');
+      // The tile keeps its tint and its glyph, with no keyline.
+      const tint = theme === 'light' ? 'tintLight' : 'tintDark';
+      expect(chip.square.style.backgroundColor, theme).toBe(written(issue['rent-housing'][tint]));
+      expect(chip.square.style.borderWidth, theme).toBe('');
+      expect(chip.tile.childElementCount, theme).toBe(1);
     }
-    // A chip that is not selected draws no keyline.
+    // A chip that is not selected has the same parts, with the fill not shown.
     const idle = drawState('idle');
+    expect(idle.chosen.style.opacity).toBe('0');
+    expect(idle.root.style.boxShadow).toBe(drawnShadow('light', 'raised'));
     expect(idle.tile.childElementCount).toBe(1);
-    expect(drawState('selected').tile.childElementCount).toBe(2);
   });
 
   it('a pointer and a press fill the name area, and the tile keeps its color', () => {
@@ -517,14 +516,17 @@ describe('IssueChip', () => {
         // The fill is the target's, seen through the name area, which has no ground of its own.
         expect(chip.target?.style.backgroundColor, name).toBe(written(color[theme][token]));
         expect(chip.name.style.backgroundColor, name).toBe('');
-        expect(chip.tile.style.backgroundColor, name).toBe(written(issue['rent-housing'][theme]));
+        expect(chip.chosen.style.opacity, name).toBe('0');
+        expect(chip.square.style.backgroundColor, name).toBe(
+          written(issue['rent-housing'][theme === 'light' ? 'tintLight' : 'tintDark']),
+        );
       }
     }
     const resting = drawState('idle');
     expect(resting.target?.style.backgroundColor).toBe('');
     expect(resting.target?.style.outlineStyle).toBe('');
     expect(drawState('idleFocused').target?.style.outlineStyle).toBe('solid');
-    // An inverted chip keeps its ground under a pointer.
+    // A chosen chip keeps its ground under a pointer: its fill lies over the target's.
     cleanup();
     renderWithProviders(
       <InteractionPreview state={{ hovered: true }}>
@@ -532,8 +534,10 @@ describe('IssueChip', () => {
       </InteractionPreview>,
     );
     const on = partsOf(STATES.selected.testID);
-    expect(on.name.style.backgroundColor).toBe(written(color.light.selectedBg));
-    expect(screen.getByText('Rent').style.color).toBe(written(color.light.inverseText));
+    expect(on.chosen.style.backgroundColor).toBe(written(color.light.selectedBg));
+    expect(on.chosen.style.opacity).toBe('1');
+    expect(on.chosen.previousElementSibling).toBe(on.target?.parentElement);
+    expect(screen.getByText('Rent').style.color).toBe(written(color.light.selectedText));
   });
 
   it('the drawing lets a press through to the target under it', () => {
@@ -585,8 +589,8 @@ describe('IssueChip', () => {
     const chip = partsOf(STATES.longName.testID);
     expect(chip.root.style.height).toBe('');
     expect(chip.box.style.height).toBe('');
-    expect(chip.name.style.paddingTop).toBe('5px');
-    expect(chip.name.style.paddingBottom).toBe('5px');
+    expect(chip.name.style.paddingTop).toBe('4px');
+    expect(chip.name.style.paddingBottom).toBe('4px');
   });
 
   it('in a row it is as wide as its name, and in a grid cell it fills the cell', () => {
@@ -636,11 +640,11 @@ describe('IssueChip', () => {
         (part) => part.style.position !== 'absolute',
       );
       expect(inFlow).toEqual([chip.box]);
-      // The outline covers the chip, so a chip its row stretches keeps one outline.
-      expect(chip.outline.style.position).toBe('absolute');
-      expect(chip.outline.parentElement).toBe(chip.root);
+      // The chosen fill covers the chip, so a chip its row stretches is filled to its edges.
+      expect(chip.chosen.style.position).toBe('absolute');
+      expect(chip.chosen.parentElement).toBe(chip.root);
       for (const side of ['top', 'right', 'bottom', 'left'] as const) {
-        expect(chip.outline.style[side], side).toBe('0px');
+        expect(chip.chosen.style[side], side).toBe('0px');
       }
     }
   });
@@ -686,11 +690,18 @@ describe('IssueChip', () => {
     expect(inRow?.['numberOfLines']).toBe(2);
   });
 
-  it('never a pill', () => {
+  it('only the small chip is round', () => {
     for (const state of STATE_NAMES) {
       const chip = drawState(state);
+      const small = ALL[state].size === 'sm';
+      expect(chip.root.style.borderRadius, state).toBe(small ? '9999px' : '16px');
       for (const part of [chip.root, ...chip.root.querySelectorAll<HTMLElement>('*')]) {
-        expect(['', '0px', '16px'], state).toContain(part.style.borderRadius);
+        if (chip.star?.contains(part) === true || chip.star?.parentElement === part) {
+          continue;
+        }
+        expect(small ? ['', '9999px'] : ['', '0px', '8px', '16px'], state).toContain(
+          part.style.borderRadius,
+        );
       }
     }
   });

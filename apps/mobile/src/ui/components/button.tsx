@@ -9,6 +9,8 @@ import type { HapticName } from '@/ui/haptic';
 import type { IconName } from '@/ui/icons';
 import { usePulse } from '@/ui/motion';
 import { useTight } from '@/ui/shells/use-tight';
+import { elevationStyle } from '@/ui/elevation';
+import type { ElevationStep, NamedShadow } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 import type { ThemeColors } from '@/ui/tokens';
@@ -21,8 +23,8 @@ import type { PressableProps } from './pressable';
 import { Text } from './text';
 
 type ButtonBase = {
-  /** The standard height (default) or the small one. */
-  size?: 'md' | 'sm';
+  /** The standard height (default), the large one (form actions, sticky footers) or the small one. */
+  size?: 'md' | 'lg' | 'sm';
   label: string;
   /** Only on a button that opens another screen ("See the filing steps"). */
   trailingIcon?: 'chevronRight';
@@ -46,7 +48,14 @@ type ButtonBase = {
   testID: string;
 };
 
-export type ButtonVariant = 'run' | 'primary' | 'secondary' | 'quiet' | 'destructive';
+export type ButtonVariant =
+  | 'run'
+  | 'primary'
+  | 'secondary'
+  | 'quiet'
+  | 'destructive'
+  /** The one button on a gradient surface. */
+  | 'onHero';
 
 export type ButtonProps = ButtonBase &
   (
@@ -61,10 +70,16 @@ export type ButtonProps = ButtonBase &
 type Look = {
   /** The fill of the button's own box; null leaves it clear. */
   fill: string | null;
-  /** The fill under a pointer and, under reduced motion, while pressed; null where C-Pressable paints both. */
+  /** The box's fill under a pointer; null where it keeps its fill, or where C-Pressable paints the hover. */
+  hoverFill: string | null;
+  /** The box's fill while pressed; null where it keeps its fill, or where C-Pressable paints the press. */
+  pressedFill: string | null;
+  /** The box's fill while pressed under reduced motion, where nothing scales; null keeps `pressedFill`. */
   swap: string | null;
   outline: string | null;
   tone: ResolvedTone;
+  /** The shadow the button stands on; none while disabled. */
+  lift: ElevationStep | NamedShadow;
   feedback: NonNullable<PressableProps['feedback']>;
   hover: NonNullable<PressableProps['hover']>;
 };
@@ -74,47 +89,63 @@ function lookOf(variant: ButtonVariant, color: ThemeColors): Look {
     case 'run':
       return {
         fill: color.accent,
+        hoverFill: color.accentHover,
+        pressedFill: null,
         swap: color.accentHover,
         outline: null,
         tone: 'onAccent',
+        lift: 'run',
         feedback: 'move',
         hover: 'none',
       };
     case 'primary':
       return {
-        fill: color.inverseBg,
-        swap: color.inverseHover,
+        fill: color.brand,
+        hoverFill: color.brandHover,
+        pressedFill: null,
+        swap: color.brandHover,
         outline: null,
-        tone: 'inverse',
+        tone: 'onBrand',
+        lift: 'brand',
         feedback: 'move',
         hover: 'none',
       };
     case 'secondary':
+    case 'destructive':
       return {
-        fill: null,
+        fill: color.surface,
+        hoverFill: color.hoverBg,
+        pressedFill: color.pressedBg,
         swap: null,
-        outline: color.rule,
-        tone: 'primary',
-        feedback: 'moveAndFill',
-        hover: 'fill',
+        outline: color.ruleSoft,
+        tone: variant === 'destructive' ? 'danger' : 'primary',
+        lift: 'raised',
+        feedback: 'move',
+        hover: 'none',
       };
     case 'quiet':
       return {
         fill: null,
+        hoverFill: null,
+        pressedFill: null,
         swap: null,
         outline: null,
-        tone: 'primary',
+        tone: 'brand',
+        lift: 'flat',
         feedback: 'fill',
         hover: 'fill',
       };
-    case 'destructive':
+    case 'onHero':
       return {
-        fill: null,
+        fill: color.onHero,
+        hoverFill: null,
+        pressedFill: null,
         swap: null,
-        outline: color.danger,
-        tone: 'danger',
-        feedback: 'fill',
-        hover: 'fill',
+        outline: null,
+        tone: 'heroInk',
+        lift: 'flat',
+        feedback: 'move',
+        hover: 'none',
       };
     default:
       return assertNever(variant);
@@ -189,10 +220,12 @@ export function buttonFit(
 }
 
 /**
- * C-Button: a labelled action. 'run' is the only accent fill, 'primary' is ink, and the other three
- * have no fill of their own. The label may wrap to two lines and grows the button. While busy the
- * label pulses, or is held dim under reduced motion, and presses are ignored; the button keeps its
- * fill and its width.
+ * C-Button: a labelled action. 'run' is the only accent fill and stands on its own red shadow,
+ * 'primary' is the brand fill on the brand shadow, 'secondary' and 'destructive' are raised surface
+ * buttons with a soft edge, 'quiet' has no fill, and 'onHero' is the white button of a gradient
+ * surface. The label may wrap to two lines and grows the button. While busy the label pulses, or
+ * is held dim under reduced motion, and presses are ignored; the button keeps its fill and its
+ * width. A disabled button has no shadow.
  */
 export function Button({
   variant,
@@ -217,6 +250,9 @@ export function Button({
   const tight = useTight();
   const look = lookOf(variant, theme.color);
   const small = sizeName === 'sm';
+  const corner = small ? radius.full : radius.control;
+  const minHeight = sizeName === 'lg' ? size.buttonLarge : small ? size.buttonSmall : size.button;
+  const lift = disabled ? null : elevationStyle(theme.name, look.lift);
   const tone: ResolvedTone = disabled ? 'disabled' : look.tone;
   const side = variant === 'quiet' ? space.x2 : small ? space.x3 : space.x4;
   // A full-width button measures what it holds, so a label never breaks inside a word.
@@ -266,11 +302,14 @@ export function Button({
     </>
   );
 
-  const fillFor = (hovered: boolean, swapsFill: boolean): string | null => {
+  const fillFor = (pressed: boolean, hovered: boolean, swapsFill: boolean): string | null => {
     if (disabled) {
       return variant === 'quiet' ? null : theme.color.disabledBg;
     }
-    return look.swap !== null && (hovered || swapsFill) ? look.swap : look.fill;
+    if (swapsFill && look.swap !== null) return look.swap;
+    if (pressed && look.pressedFill !== null) return look.pressedFill;
+    if (hovered && look.hoverFill !== null) return look.hoverFill;
+    return look.fill;
   };
 
   return (
@@ -308,7 +347,7 @@ export function Button({
         disabled={disabled}
         state={selected === undefined ? { busy } : { busy, selected }}
         testID={testID}
-        radius={radius.control}
+        radius={corner}
         feedback={look.feedback}
         hover={look.hover}
         {...(small ? { drawn: { width: size.target, height: size.buttonSmall } } : {})}
@@ -316,23 +355,24 @@ export function Button({
         {...(busy || href === undefined ? {} : { href })}
         {...(busy || haptic === undefined ? {} : { haptic })}
       >
-        {({ hovered, swapsFill }) => {
-          const fill = fillFor(hovered, swapsFill);
+        {({ pressed, hovered, swapsFill }) => {
+          const fill = fillFor(pressed, hovered, swapsFill);
           return (
             <View
               style={[
                 ROW,
                 {
-                  minHeight: small ? size.buttonSmall : size.button,
+                  minHeight,
                   paddingHorizontal: fit === 'whole' ? side : space.x2,
                   paddingVertical: space.x2,
-                  borderRadius: radius.control,
+                  borderRadius: corner,
                   // Every variant keeps the outline's width, clear where it has none, so a button
                   // does not change size with its state.
                   borderWidth: rule.hairline,
                   borderColor: disabled || look.outline === null ? 'transparent' : look.outline,
                 },
                 fill === null ? null : { backgroundColor: fill },
+                lift,
               ]}
             >
               {busy ? <PulsingRow>{parts}</PulsingRow> : parts}

@@ -201,8 +201,8 @@ describe('Tooltip', () => {
     measure();
     const { anchor, box, holder, wrapper } = shown();
     expect(box.style.opacity).toBe('');
-    // The bubble: ink, the control radius, no arrow, under the control and above the page.
-    expect(box.style.borderRadius).toBe(`${String(radius.control)}px`);
+    // The bubble: ink, the small radius, no arrow, under the control and above the page.
+    expect(box.style.borderRadius).toBe(`${String(radius.small)}px`);
     expect(box.style.paddingTop).toBe(`${String(space.x1)}px`);
     expect(box.style.paddingBottom).toBe(`${String(space.x1)}px`);
     expect(box.style.paddingLeft).toBe(`${String(space.x2)}px`);

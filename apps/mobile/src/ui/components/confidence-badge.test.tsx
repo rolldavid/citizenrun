@@ -54,12 +54,12 @@ function draw(props: ConfidenceBadgeProps, options: RenderWithProvidersOptions =
   return line;
 }
 
-/** The pips of a badge: every drawing of the pip's size. */
+/** The dots of a badge: every drawing of the dot's size. */
 function pipsOf(line: HTMLElement): HTMLElement[] {
   return [...line.querySelectorAll<HTMLElement>('*')].filter(
     (part) =>
-      part.style.width === `${String(size.confidencePip.width)}px` &&
-      part.style.height === `${String(size.confidencePip.height)}px`,
+      part.style.width === `${String(size.confidenceDot)}px` &&
+      part.style.height === `${String(size.confidenceDot)}px`,
   );
 }
 
@@ -79,16 +79,16 @@ describe('ConfidenceBadge', () => {
           const ink = written(color[theme].textSecondary);
           const pips = pipsOf(line);
           expect(pips, name).toHaveLength(size.confidencePips);
-          // Lit pips are solid, unlit pips a hairline outline, all in the color of the words.
+          // Three round dots: lit in the brand text color, unlit a control outline of the rule color.
           for (const pip of pips) {
             if (isLit(pip)) {
-              expect(pip.style.backgroundColor, name).toBe(ink);
+              expect(pip.style.backgroundColor, name).toBe(written(color[theme].brandText));
               expect(pip.style.borderWidth, name).toBe('');
             } else {
-              expect(pip.style.borderWidth, name).toBe(`${String(rule.hairline)}px`);
-              expect(pip.style.borderColor, name).toBe(ink);
+              expect(pip.style.borderWidth, name).toBe(`${String(rule.control)}px`);
+              expect(pip.style.borderColor, name).toBe(written(color[theme].rule));
             }
-            expect(pip.style.borderRadius, name).toBe('0px');
+            expect(pip.style.borderRadius, name).toBe('9999px');
           }
           expect(pips[0]?.parentElement?.style.columnGap, name).toBe(`${String(space.pip)}px`);
           // The words: meta, sentence case, in the secondary color, 8 points after the pips.
@@ -186,15 +186,22 @@ describe('ConfidenceBadge', () => {
 
   it('no level has a color of its own', () => {
     for (const theme of ['light', 'dark'] as const) {
-      const inks = new Set<string>();
+      const words = new Set<string>();
+      const lit = new Set<string>();
+      const unlit = new Set<string>();
       for (const state of STATE_NAMES) {
         const line = draw(ALL[state], { theme });
-        inks.add((line.lastElementChild as HTMLElement).style.color);
+        words.add((line.lastElementChild as HTMLElement).style.color);
         for (const pip of pipsOf(line)) {
-          inks.add(isLit(pip) ? pip.style.backgroundColor : pip.style.borderColor);
+          (isLit(pip) ? lit : unlit).add(
+            isLit(pip) ? pip.style.backgroundColor : pip.style.borderColor,
+          );
         }
       }
-      expect([...inks]).toEqual([written(color[theme].textSecondary)]);
+      // The same three colors at every level: only how many dots are lit says the level.
+      expect([...words]).toEqual([written(color[theme].textSecondary)]);
+      expect([...lit]).toEqual([written(color[theme].brandText)]);
+      expect([...unlit]).toEqual([written(color[theme].rule)]);
     }
   });
 });

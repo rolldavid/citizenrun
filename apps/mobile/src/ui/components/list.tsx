@@ -18,7 +18,6 @@ import { radius, rule, space } from '@/ui/tokens';
 
 import { FeedRule } from './feed-rule';
 import { Notice } from './notice';
-import { Rule } from './rule';
 import { Skeleton } from './skeleton';
 
 /** An item's video: its media key and its playable URL. */
@@ -87,7 +86,8 @@ const LOADING_MORE_COUNT = 2;
 const ROOT: ViewStyle = { flex: 1 };
 const CLIPPED: ViewStyle = { flex: 1, overflow: 'hidden' };
 const GRID: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap' };
-const BETWEEN_CARDS: ViewStyle = { gap: space.x6 };
+const BETWEEN_CARDS: ViewStyle = { gap: space.feedGap };
+const BETWEEN_ROWS: ViewStyle = { gap: space.x2 };
 const GRID_CELL: ViewStyle = { padding: space.pip };
 /** The share of a row one item takes, by the number of columns. */
 const COLUMN_SHARE = { 1: '100%', 2: '50%', 3: '33.333%' } as const;
@@ -281,8 +281,19 @@ function useKeyboardScroll<T>(
   return focused;
 }
 
+// Between two row cards: the row gap, with no line.
+const ROW_GAP: ViewStyle = { height: space.x2 };
+
 function SoftSeparator(): JSX.Element {
-  return <Rule variant="soft" inset="gutter" />;
+  return (
+    <View
+      style={ROW_GAP}
+      pointerEvents="none"
+      aria-hidden={true}
+      accessibilityElementsHidden={true}
+      importantForAccessibility="no-hide-descendants"
+    />
+  );
 }
 
 function DottedSeparator(): JSX.Element {
@@ -319,9 +330,20 @@ function Skeletons({
   return (
     <View
       style={[
-        columns > 1 ? GRID : shape === 'card' ? BETWEEN_CARDS : null,
-        // A grid cell reaches the edges; a row and a card keep the gutter their words keep.
-        shape === 'cell' ? null : { paddingHorizontal: layout.gutter },
+        columns > 1
+          ? GRID
+          : shape === 'card'
+            ? BETWEEN_CARDS
+            : shape === 'row'
+              ? BETWEEN_ROWS
+              : null,
+        // A grid cell reaches the edges; a row keeps the gutter; a card stands the feed gap inside
+        // each edge of a phone and fills the feed column from medium up.
+        shape === 'cell'
+          ? null
+          : shape === 'card'
+            ? { paddingHorizontal: layout.breakpoint === 'compact' ? space.feedGap : 0 }
+            : { paddingHorizontal: layout.gutter },
       ]}
     >
       {cells.map((cell) => (

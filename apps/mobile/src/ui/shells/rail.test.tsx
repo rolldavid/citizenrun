@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hapticsFake } from '@/test/platform/haptics';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, radius, rule, size, space } from '@/ui/tokens';
+import { color, radius, size, space } from '@/ui/tokens';
 
 import { Rail } from './rail';
 import type { RailProps } from './rail';
@@ -90,10 +90,10 @@ function iconOf(target: HTMLElement): { stroke: string | null; fill: string | nu
   return { stroke: path.getAttribute('stroke'), fill: path.getAttribute('fill') };
 }
 
-/** The bars of the active item: the views the rail paints in the text color at its left edge. */
-function bars(rail: HTMLElement, theme: 'light' | 'dark' = 'light'): HTMLElement[] {
-  return [...rail.querySelectorAll<HTMLElement>('[style*="position: absolute"]')].filter(
-    (element) => element.style.backgroundColor === written(color[theme].text),
+/** The fills of the active item: what the rail paints in the soft blue tint. */
+function fills(rail: HTMLElement, theme: 'light' | 'dark' = 'light'): HTMLElement[] {
+  return [...rail.querySelectorAll<HTMLElement>('[style*="background-color"]')].filter(
+    (element) => element.style.backgroundColor === written(color[theme].tintBlue),
   );
 }
 
@@ -193,28 +193,32 @@ describe('Rail', () => {
       expect(labeled.style.width).toBe(`${String(size.rail)}px`);
       expect(labeled.style.paddingTop).toBe(`${String(space.x6)}px`);
       expect(labeled.style.paddingLeft).toBe(`${String(space.x3)}px`);
-      expect(labeled.style.borderRightWidth).toBe(`${String(rule.hairline)}px`);
-      expect(labeled.style.borderRightColor).toBe(written(color[theme].rule));
+      // No line on its edge.
+      expect(labeled.style.borderRightWidth).toBe('');
 
       const icons = drawState('iconsHome', { theme });
       expect(screen.getByRole('navigation', { name: 'Main' })).toBe(icons);
       expect(icons.style.width).toBe(`${String(size.railIcon)}px`);
       expect(icons.style.paddingTop).toBe(`${String(space.x6)}px`);
-      expect(icons.style.borderRightWidth).toBe(`${String(rule.hairline)}px`);
-      expect(icons.style.borderRightColor).toBe(written(color[theme].rule));
+      expect(icons.style.borderRightWidth).toBe('');
     }
   });
 
-  it('draws the wordmark in the labeled rail and the two letters in the icons rail', () => {
-    const wordmark = within(drawState('labeledHome')).getByRole('img');
-    expect(wordmark.style.height).toBe(`${String(size.wordmarkCap.rail)}px`);
-    expect(wordmark.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 6249 710');
-    expect(wordmark.parentElement?.style.marginBottom).toBe(`${String(space.x8)}px`);
+  it('draws the lockup in the labeled rail and its tile alone in the icons rail', () => {
+    const lockup = within(drawState('labeledHome')).getByRole('img');
+    const [tile, name] = [...lockup.children] as HTMLElement[];
+    expect(tile?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1685 710');
+    expect(name?.style.height).toBe(`${String(size.wordmarkCap.rail)}px`);
+    expect(name?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 6249 710');
+    expect(lockup.parentElement?.style.marginBottom).toBe(`${String(space.x8)}px`);
 
-    const monogram = within(drawState('iconsHome')).getByRole('img');
-    expect(monogram.style.height).toBe(`${String(size.monogramRail)}px`);
-    expect(monogram.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1685 710');
-    expect(monogram.parentElement?.style.alignItems).toBe('center');
+    const alone = within(drawState('iconsHome')).getByRole('img');
+    expect(alone.children).toHaveLength(1);
+    expect(alone.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 1685 710');
+    expect((alone.firstElementChild as HTMLElement).style.borderRadius).toBe(
+      `${String(radius.small)}px`,
+    );
+    expect(alone.parentElement?.style.alignItems).toBe('center');
   });
 
   it('Post is a button and the rest are links', () => {
@@ -250,42 +254,43 @@ describe('Rail', () => {
     expect(document.querySelectorAll('[aria-selected]')).toHaveLength(0);
   });
 
-  it('draws the active item with a bar at the left edge, the filled icon and the stronger label', () => {
+  it('draws the active item as a soft blue fill with the filled icon and the stronger label', () => {
     for (const theme of ['light', 'dark'] as const) {
       const labeled = drawState('labeledHome', { theme });
-      const [bar, ...others] = bars(labeled, theme);
+      // One rounded fill across the active row, inside its press target, and no bar at the edge.
+      const [fill, ...others] = fills(labeled, theme);
       expect(others, theme).toHaveLength(0);
-      expect(bar?.style.width, theme).toBe(`${String(rule.active)}px`);
-      expect(bar?.style.top, theme).toBe(`${String(space.x2)}px`);
-      expect(bar?.style.bottom, theme).toBe(`${String(space.x2)}px`);
-      // The rows stand clear of the rail's edge, and the bar reaches back to it.
-      expect(bar?.style.left, theme).toBe(`${String(-space.x3)}px`);
-      // The bar stands beside the press target, not in it: a press moves the row and leaves the bar.
-      expect(bar?.parentElement, theme).toBe(item('home').parentElement);
-      expect(item('home').contains(bar ?? null), theme).toBe(false);
+      expect(fill?.style.borderRadius, theme).toBe(`${String(radius.control)}px`);
+      expect(fill?.style.minHeight, theme).toBe(`${String(size.railItem)}px`);
+      expect(item('home').contains(fill ?? null), theme).toBe(true);
+      expect(
+        item('home').parentElement?.querySelectorAll('[style*="position: absolute"]'),
+        theme,
+      ).toHaveLength(0);
       expect(iconOf(item('home')), theme).toEqual({
-        stroke: color[theme].text,
-        fill: color[theme].text,
+        stroke: color[theme].brandText,
+        fill: color[theme].brandText,
       });
+      expect(within(item('home')).getByText('Home').style.color, theme).toBe(
+        written(color[theme].brandText),
+      );
       expect(iconOf(item('explore')), theme).toEqual({ stroke: color[theme].text, fill: 'none' });
-      // Never an ink block.
-      expect(item('home').querySelector('[style*="background-color"]'), theme).toBeNull();
+      // Never a brand or an ink block.
+      expect(item('explore').querySelector('[style*="background-color"]'), theme).toBeNull();
 
       const icons = drawState('iconsHome', { theme });
-      const [edge, ...rest] = bars(icons, theme);
+      const [square, ...rest] = fills(icons, theme);
       expect(rest, theme).toHaveLength(0);
-      expect(edge?.style.width, theme).toBe(`${String(rule.active)}px`);
-      expect(edge?.style.left, theme).toBe('0px');
-      expect(edge?.style.top, theme).toBe(`${String(space.x2)}px`);
-      expect(edge?.style.bottom, theme).toBe(`${String(space.x2)}px`);
-      expect(item('home').contains(edge ?? null), theme).toBe(false);
-      expect(iconOf(item('home')).fill, theme).toBe(color[theme].text);
+      expect(square?.style.width, theme).toBe(`${String(size.target)}px`);
+      expect(square?.style.borderRadius, theme).toBe(`${String(radius.control)}px`);
+      expect(item('home').contains(square ?? null), theme).toBe(true);
+      expect(iconOf(item('home')).fill, theme).toBe(color[theme].brandText);
     }
     drawState('labeledHome');
     const strong = within(item('home')).getByText('Home').style.fontFamily;
     expect(within(item('explore')).getByText('Explore').style.fontFamily).not.toBe(strong);
-    // No active item, no bar.
-    expect(bars(drawState('labeledNoActive'))).toHaveLength(0);
+    // No active item, no fill.
+    expect(fills(drawState('labeledNoActive'))).toHaveLength(0);
   });
 
   it('names unread counts', () => {
@@ -530,8 +535,8 @@ describe('Rail', () => {
     view.rerender(<Rail {...STATES.labeledHome} active="explore" />);
     expect(item('explore').getAttribute('aria-current')).toBe('page');
     expect(item('home').getAttribute('aria-current')).toBeNull();
-    expect(bars(rail)).toHaveLength(1);
-    expect(bars(rail)[0]?.parentElement).toBe(item('explore').parentElement);
+    expect(fills(rail)).toHaveLength(1);
+    expect(item('explore').contains(fills(rail)[0] ?? null)).toBe(true);
     for (const part of rail.querySelectorAll<HTMLElement>('*')) {
       expect(part.style.animationName).toBe('');
       // The only transition in the rail is the press, on transform.

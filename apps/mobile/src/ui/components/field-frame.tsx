@@ -69,7 +69,7 @@ export function useFieldTextStyle(disabled: boolean): TextStyle {
 
 /**
  * The box every field shares, so they cannot drift: a row at least `size.input` high on `surface`
- * with a hairline of `rule`. An error or a valid state thickens the border in its color, and a
+ * with a control outline of `rule`. An error or a valid state thickens the border in its color, and a
  * disabled field gives its border up for the disabled fill. The room inside takes back what the
  * border gains or loses, so the text never moves when the state changes. A frame that is pressed,
  * not typed in, is `clear` while its press target fills it.
@@ -87,9 +87,9 @@ export function FieldFrame({
 }: FieldFrameProps): JSX.Element {
   const theme = useTheme();
   const marked = !disabled && status !== 'none';
-  const border = disabled ? 0 : marked ? rule.fieldState : rule.hairline;
-  // What the border takes beyond a hairline: the padding gives the same back.
-  const extra = border - rule.hairline;
+  const border = disabled ? 0 : marked ? rule.fieldState : rule.control;
+  // What the border takes beyond the control outline: the padding gives the same back.
+  const extra = border - rule.control;
   const style: ViewStyle = {
     ...ROW,
     // The disabled fill is the frame's own, whatever is under it.

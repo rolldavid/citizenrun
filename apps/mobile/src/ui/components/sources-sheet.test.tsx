@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color, rule, size, space } from '@/ui/tokens';
+import { color, size, space } from '@/ui/tokens';
 
 import { SourcesSheet } from './sources-sheet';
 import type { SourcesSheetProps } from './sources-sheet';
@@ -76,17 +76,12 @@ describe('SourcesSheet', () => {
         for (const state of STATE_NAMES) {
           const frame = draw(ALL[state], { theme });
           const name = `${state} ${theme} ${String(viewport[0])}`;
-          for (const [index, source] of ALL[state].sources.entries()) {
+          for (const source of ALL[state].sources) {
             const block = blockOf(frame, source.covers);
-            // 12 points above and below, and a soft rule between one source and the next.
+            // 12 points above and below, and no line between one source and the next.
             expect(block.style.paddingTop, name).toBe(`${String(space.x3)}px`);
             expect(block.style.paddingBottom, name).toBe(`${String(space.x3)}px`);
-            if (index === 0) {
-              expect(block.style.borderTopWidth, name).toBe('');
-            } else {
-              expect(block.style.borderTopWidth, name).toBe(`${String(rule.hairline)}px`);
-              expect(block.style.borderTopColor, name).toBe(written(color[theme].ruleSoft));
-            }
+            expect(block.style.borderTopWidth, name).toBe('');
             // What it covers, its confidence, and its line in grey meta.
             expect(within(block).getByText(WORDS[source.confidence]), name).toBeTruthy();
             const line = within(block).getByText(source.line);
@@ -200,10 +195,10 @@ describe('SourcesSheet', () => {
     expect(
       within(blocks[2] as HTMLElement).getByText('wrencounty.example. Checked Mon, Nov 9.'),
     ).toBeTruthy();
-    // Three pips beside each confidence.
+    // Three dots beside each confidence.
     for (const block of blocks) {
       const pips = [...block.querySelectorAll<HTMLElement>('*')].filter(
-        (part) => part.style.width === `${String(size.confidencePip.width)}px`,
+        (part) => part.style.width === `${String(size.confidenceDot)}px`,
       );
       expect(pips).toHaveLength(size.confidencePips);
     }

@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { linksFake } from '@/test/platform/links';
 import { sessionFake } from '@/test/platform/session';
 import { renderWithProviders } from '@/test/render';
-import { ISSUE_IDS, color, issue, mapStyle, radius, size } from '@/ui/tokens';
+import { ISSUE_IDS, color, issue, mapStyle, radius, rule, size } from '@/ui/tokens';
 
 import { ArtScreen } from './art-screen';
 
@@ -216,17 +216,17 @@ describe('ArtScreen', () => {
     );
     expect(new Set(drawn).size).toBe(19);
 
-    // 19 tiles in the first section: each issue's color with its own icon in it.
+    // 19 tiles in the first section: each issue's tint with its own icon in the issue's color.
     expect(document.querySelectorAll('[data-testid^="art.tile-"]')).toHaveLength(19);
     for (const [index, id] of ISSUE_IDS.entries()) {
       const tile = tileAt(`art.tile-${id}`);
       expect(tile.style.width, id).toBe('28px');
-      expect(tile.style.backgroundColor, id).toBe(written(issue[id].light));
+      expect(tile.style.backgroundColor, id).toBe(written(issue[id].tintLight));
       expect(tile.style.borderWidth, id).toBe('');
       const glyph = [...tile.querySelectorAll('path')];
       expect(glyph.map((path) => path.getAttribute('d')).join(' '), id).toBe(drawn[index]);
       for (const path of glyph) {
-        expect(path.getAttribute('fill'), id).toBe(issue[id].on);
+        expect(path.getAttribute('fill'), id).toBe(issue[id].light);
       }
     }
 
@@ -236,8 +236,8 @@ describe('ArtScreen', () => {
     for (const id of ISSUE_IDS) {
       const holder = at(`art.keyline-tile-${id}`);
       const tile = tileAt(`art.keyline-tile-${id}`);
-      expect(tile.style.backgroundColor, id).toBe(written(issue[id].light));
-      expect(tile.style.borderWidth, id).toBe('1px');
+      expect(tile.style.backgroundColor, id).toBe(written(issue[id].tintLight));
+      expect(tile.style.borderWidth, id).toBe(`${String(rule.control)}px`);
       expect(tile.style.borderColor, id).toBe(written(color.light.rule));
       expect(holder.textContent, id).toBe(id);
       expect(holder.parentElement?.style.backgroundColor, id).toBe(written(color.light.hoverBg));
@@ -338,20 +338,20 @@ describe('ArtScreen', () => {
 
   it('opens in the system theme, and the theme control switches it', () => {
     draw();
-    // The chosen value is the ink button; the others are outlines with no fill.
-    expect(fillOf('art.theme-system')).not.toBe('');
-    expect(fillOf('art.theme-light')).toBe('');
-    expect(fillOf('art.theme-dark')).toBe('');
+    // The chosen value is the brand button; the others are surface buttons.
+    expect(fillOf('art.theme-system')).toBe(written(color.light.brand));
+    expect(fillOf('art.theme-light')).toBe(written(color.light.surface));
+    expect(fillOf('art.theme-dark')).toBe(written(color.light.surface));
     press('art.theme-dark');
     expect(ground()).toBe(written(color.dark.bg));
-    expect(fillOf('art.theme-dark')).toBe(written(color.dark.inverseBg));
-    expect(fillOf('art.theme-system')).toBe('');
-    // The drawings follow: an icon alone in the dark theme's text color, a tile in its dark fill.
+    expect(fillOf('art.theme-dark')).toBe(written(color.dark.brand));
+    expect(fillOf('art.theme-system')).toBe(written(color.dark.surface));
+    // The drawings follow: an icon alone in the dark theme's text color, a tile in its dark tint.
     expect(
       drawingOf('art.icon-rent-housing-standard').querySelector('path')?.getAttribute('fill'),
     ).toBe(color.dark.text);
     expect(tileOf('art.tile-rent-housing').style.backgroundColor).toBe(
-      written(issue['rent-housing'].dark),
+      written(issue['rent-housing'].tintDark),
     );
     expect(
       screen.getByTestId('art.keyline-tile-rent-housing').parentElement?.style.backgroundColor,
@@ -362,7 +362,7 @@ describe('ArtScreen', () => {
     press('art.theme-light');
     expect(ground()).toBe(written(color.light.bg));
     expect(tileOf('art.tile-rent-housing').style.backgroundColor).toBe(
-      written(issue['rent-housing'].light),
+      written(issue['rent-housing'].tintLight),
     );
   });
 

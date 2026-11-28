@@ -38,7 +38,7 @@ const STATE_NAMES = [
 const ALL: Readonly<Record<StateName, MiniMapStillProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
-const CHEVRON_RIGHT = 'M9 5l7 7-7 7';
+const CHEVRON_RIGHT = 'M9.500 5l7 7-7 7';
 const APPROXIMATE = 'Check which district you live in.';
 /** The side of the shape's box: the square less its room at each side. */
 const SHAPE = size.miniMap - 2 * space.x2;

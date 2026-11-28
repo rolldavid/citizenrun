@@ -271,13 +271,13 @@ describe('FieldShell', () => {
 });
 
 describe('FieldFrame', () => {
-  it('is a row at least an input high on the surface, inside a hairline', () => {
+  it('is a row at least an input high on the surface, inside a control outline', () => {
     for (const theme of ['light', 'dark'] as const) {
       const frame = drawFrame({}, { theme });
       expect(frame.style.minHeight).toBe(`${String(size.input)}px`);
       expect(frame.style.flexDirection).toBe('row');
       expect(frame.style.backgroundColor).toBe(written(color[theme].surface));
-      expect(frame.style.borderWidth).toBe(`${String(rule.hairline)}px`);
+      expect(frame.style.borderWidth).toBe(`${String(rule.control)}px`);
       expect(frame.style.borderColor).toBe(written(color[theme].rule));
       expect(frame.style.paddingLeft).toBe(`${String(space.x4)}px`);
       expect(frame.style.outlineStyle).toBe('');
@@ -299,7 +299,7 @@ describe('FieldFrame', () => {
       expect(
         Number.parseFloat(frame.style.borderWidth) + Number.parseFloat(frame.style.paddingTop),
         status,
-      ).toBe(rule.hairline + space.x1);
+      ).toBe(rule.control + space.x1);
     }
     // A disabled frame has the disabled fill and no border, whatever its state.
     const off = drawFrame({ disabled: true, status: 'error' });
@@ -312,7 +312,7 @@ describe('FieldFrame', () => {
     for (const theme of ['light', 'dark'] as const) {
       const frame = drawFrame({ clear: true }, { theme });
       expect(frame.style.backgroundColor, theme).toBe('');
-      expect(frame.style.borderWidth, theme).toBe(`${String(rule.hairline)}px`);
+      expect(frame.style.borderWidth, theme).toBe(`${String(rule.control)}px`);
       expect(frame.style.borderColor, theme).toBe(written(color[theme].rule));
       expect(frame.style.paddingLeft, theme).toBe(`${String(space.x4)}px`);
     }

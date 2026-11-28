@@ -25,12 +25,17 @@ import {
   EmptyState,
   ExpandedShell,
   FactRow,
+  FactTile,
+  FactTiles,
+  FeaturedCard,
   FeedRule,
   Flag,
   FollowButton,
   FormField,
   GradientSurface,
+  GroupCard,
   HandleField,
+  Hero,
   Icon,
   IconButton,
   InteractionPreview,
@@ -49,10 +54,13 @@ import {
   OfficeTile,
   PersonRow,
   PhotoCredit,
+  Pill,
   Popover,
   Pressable,
   ProfileHeader,
   Progress,
+  ProgressCard,
+  ProgressRing,
   Prose,
   Radio,
   RadioGroup,
@@ -89,6 +97,7 @@ import type {
   CodeFieldProps,
   DialogProps,
   ElevationStep,
+  FactTileProps,
   FollowButtonProps,
   GradientSurfaceProps,
   HandleFieldProps,
@@ -129,12 +138,16 @@ import * as dialogFixtures from '@/ui/components/dialog.fixtures';
 import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
 import * as emptyStateFixtures from '@/ui/components/empty-state.fixtures';
 import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
+import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
+import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
 import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
 import * as flagFixtures from '@/ui/components/flag.fixtures';
 import * as followButtonFixtures from '@/ui/components/follow-button.fixtures';
 import * as formFieldFixtures from '@/ui/components/form-field.fixtures';
 import * as gradientSurfaceFixtures from '@/ui/components/gradient-surface.fixtures';
+import * as groupCardFixtures from '@/ui/components/group-card.fixtures';
 import * as handleFieldFixtures from '@/ui/components/handle-field.fixtures';
+import * as heroFixtures from '@/ui/components/hero.fixtures';
 import * as iconButtonFixtures from '@/ui/components/icon-button.fixtures';
 import * as iconFixtures from '@/ui/components/icon.fixtures';
 import * as issueChipFixtures from '@/ui/components/issue-chip.fixtures';
@@ -151,10 +164,13 @@ import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
 import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
 import * as personRowFixtures from '@/ui/components/person-row.fixtures';
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
+import * as pillFixtures from '@/ui/components/pill.fixtures';
 import * as popoverFixtures from '@/ui/components/popover.fixtures';
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
 import * as profileHeaderFixtures from '@/ui/components/profile-header.fixtures';
 import * as progressFixtures from '@/ui/components/progress.fixtures';
+import * as progressCardFixtures from '@/ui/components/progress-card.fixtures';
+import * as progressRingFixtures from '@/ui/components/progress-ring.fixtures';
 import * as proseFixtures from '@/ui/components/prose.fixtures';
 import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
@@ -1216,6 +1232,19 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     (fixture) => <OfficeCardSpecimen fixture={fixture} />,
   ),
   section('MiniMapStill', 'mini-map-still', 'wide', MiniMapStill, miniMapStillFixtures),
+  section('C-Pill', 'pill', 'narrow', Pill, pillFixtures),
+  // A hero and a featured card stand on the page's ground, never inside a card.
+  section('C-Hero', 'hero', 'full', Hero, heroFixtures),
+  section('C-FeaturedCard', 'featured-card', 'wide', FeaturedCard, featuredCardFixtures),
+  // In the row of tiles a page gives it: two in a row, a wide or a split one across it.
+  fixtureSection<FactTileProps>('C-FactTile', 'fact-tile', 'wide', factTileFixtures, (fixture) => (
+    <FactTiles>
+      <FactTile {...fixture} />
+    </FactTiles>
+  )),
+  section('GroupCard', 'group-card', 'wide', GroupCard, groupCardFixtures),
+  section('C-ProgressRing', 'progress-ring', 'narrow', ProgressRing, progressRingFixtures),
+  section('C-ProgressCard', 'progress-card', 'wide', ProgressCard, progressCardFixtures),
 ];
 
 type ControlOption<T> = { value: T; label: string; testID: string };

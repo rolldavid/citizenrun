@@ -50,12 +50,12 @@ describe('Tag', () => {
         for (const state of STATE_NAMES) {
           const { words, box } = draw(ALL[state], { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
-          // A hairline box as wide as its words, with the tag radius and the tag padding.
+          // A pill as wide as its words, with the tag padding inside the room of an outline.
           expect(box.style.alignSelf, name).toBe('flex-start');
-          expect(box.style.borderWidth, name).toBe(`${String(rule.hairline)}px`);
+          expect(box.style.borderWidth, name).toBe(`${String(rule.control)}px`);
           expect(box.style.borderRadius, name).toBe(`${String(radius.full)}px`);
-          expect(box.style.paddingTop, name).toBe(`${String(space.x1)}px`);
-          expect(box.style.paddingLeft, name).toBe(`${String(space.x2)}px`);
+          expect(box.style.paddingTop, name).toBe(`${String(space.tagPadding[0])}px`);
+          expect(box.style.paddingLeft, name).toBe(`${String(space.tagPadding[1])}px`);
           // Never tilted.
           expect(box.style.transform, name).toBe('');
           // The eyebrow: capitals are a style, and the text grows with the text size.
@@ -129,7 +129,7 @@ describe('Tag', () => {
     for (const theme of ['light', 'dark'] as const) {
       const { words, box } = draw({ variant: 'unknown' }, { theme });
       expect(words.textContent).toBe('not known yet');
-      // A dashed hairline at full contrast: the words are in the text color, on no fill.
+      // A dashed outline at full contrast: the words are in the text color, on no fill.
       expect(box.style.borderStyle).toBe('dashed');
       expect(box.style.borderColor).toBe(written(color[theme].rule));
       expect(box.style.backgroundColor).toBe('');
@@ -145,16 +145,16 @@ describe('Tag', () => {
     expect(draw(STATES.solid).box.style.borderStyle).not.toBe('dashed');
   });
 
-  it('solid inverts', () => {
+  it('solid is the blue tint, and the neutral tag is a soft fill with no edge', () => {
     for (const theme of ['light', 'dark'] as const) {
       const { words, box } = draw(STATES.solid, { theme });
-      expect(box.style.backgroundColor).toBe(written(color[theme].inverseBg));
-      expect(box.style.borderColor).toBe(written(color[theme].inverseBg));
-      expect(words.style.color).toBe(written(color[theme].inverseText));
-      // An outline tag has no fill, a rule for its box and the text color for its words.
+      expect(box.style.backgroundColor).toBe(written(color[theme].tintBlue));
+      expect(box.style.borderColor).toBe(written(color[theme].tintBlue));
+      expect(words.style.color).toBe(written(color[theme].onTintBlue));
+      // A neutral tag is the well with the text color for its words: its edge is its own fill.
       const outline = draw(STATES.outline, { theme });
-      expect(outline.box.style.backgroundColor).toBe('');
-      expect(outline.box.style.borderColor).toBe(written(color[theme].rule));
+      expect(outline.box.style.backgroundColor).toBe(written(color[theme].well));
+      expect(outline.box.style.borderColor).toBe(written(color[theme].well));
       expect(outline.words.style.color).toBe(written(color[theme].text));
     }
   });

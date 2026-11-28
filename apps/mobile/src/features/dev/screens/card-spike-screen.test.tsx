@@ -125,17 +125,18 @@ describe('CardSpikeScreen', () => {
     expect(caption()).toBe('HelloCard, 540.8 points wide, light theme');
   });
 
-  it('the card is as wide as the window on a phone and leaves the gutters', () => {
+  it('the card is as wide as a feed card on a phone and leaves the gutters', () => {
     setViewport(390, 844);
     draw();
-    expect(canvas().getAttribute('width')).toBe('390');
-    expect(canvas().getAttribute('height')).toBe('487.5');
-    expect(card().style.width).toBe('390px');
+    // The window less the feed gap at each side: a card no longer reaches the edges of a phone.
+    expect(canvas().getAttribute('width')).toBe('366');
+    expect(canvas().getAttribute('height')).toBe('457.5');
+    expect(card().style.width).toBe('366px');
     // The frame keeps a gutter at each side for the heading and the caption; the card reaches both edges.
     const bleed = card().parentElement;
     expect(bleed?.style.marginLeft).toBe(`${String(-gutter.regular)}px`);
     expect(bleed?.style.marginRight).toBe(`${String(-gutter.regular)}px`);
-    expect(caption()).toBe('HelloCard, 390.0 points wide, light theme');
+    expect(caption()).toBe('HelloCard, 366.0 points wide, light theme');
   });
 
   it('the card stops at a side inset on a phone', () => {
@@ -145,10 +146,10 @@ describe('CardSpikeScreen', () => {
         <CardSpikeScreen />
       </SafeAreaInsetsContext.Provider>,
     );
-    // The window less the strip the system keeps at the right.
-    expect(canvas().getAttribute('width')).toBe('402');
-    expect(card().style.width).toBe('402px');
-    expect(caption()).toBe('HelloCard, 402.0 points wide, light theme');
+    // The window less the strip the system keeps at the right and the feed gap at each side.
+    expect(canvas().getAttribute('width')).toBe('378');
+    expect(card().style.width).toBe('378px');
+    expect(caption()).toBe('HelloCard, 378.0 points wide, light theme');
     // The frame's padding holds the inset; the card leaves only the gutter.
     const bleed = card().parentElement;
     expect(bleed?.style.marginLeft).toBe(`${String(-gutter.regular)}px`);

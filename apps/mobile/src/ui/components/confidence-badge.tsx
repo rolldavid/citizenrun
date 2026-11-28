@@ -17,14 +17,14 @@ export type ConfidenceBadgeProps =
 type Level = ConfidenceBadgeProps['level'];
 
 const LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
-const PIPS: ViewStyle = { flexDirection: 'row', gap: space.pip };
+const PIPS: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.pip };
 const PIP: ViewStyle = {
-  width: size.confidencePip.width,
-  height: size.confidencePip.height,
-  borderRadius: radius.none,
+  width: size.confidenceDot,
+  height: size.confidenceDot,
+  borderRadius: radius.full,
 };
 
-/** How many of the pips are lit. */
+/** How many of the dots are lit. */
 function litOf(level: Level): number {
   switch (level) {
     case 'high':
@@ -62,13 +62,12 @@ function wordsOf(level: Level, t: TFunction): string {
 }
 
 /**
- * The three pips of a level, lit from the left in the text's own color: decoration, hidden from a
- * screen reader. C-SourceLink sets them in its line of text, before words that already say the level.
+ * The three round dots of a level, lit from the left in the brand text color with the rest in
+ * outline: decoration, hidden from a screen reader. C-SourceLink sets them in its line of text, before words that already say the level.
  */
 export function ConfidencePips({ level }: { level: Level }): JSX.Element {
   const theme = useTheme();
   const lit = litOf(level);
-  const ink = theme.color.textSecondary;
   return (
     <View
       style={PIPS}
@@ -82,8 +81,8 @@ export function ConfidencePips({ level }: { level: Level }): JSX.Element {
           style={[
             PIP,
             index < lit
-              ? { backgroundColor: ink }
-              : { borderWidth: rule.hairline, borderColor: ink },
+              ? { backgroundColor: theme.color.brandText }
+              : { borderWidth: rule.control, borderColor: theme.color.rule },
           ]}
         />
       ))}
@@ -98,9 +97,9 @@ export function useConfidenceWords(level: Level): string {
 }
 
 /**
- * C-ConfidenceBadge: how sure a source is, or how complete a record is, as three pips and the
- * level in words. The words carry the meaning: the pips are decoration, and no level has a color
- * or a box. It opens a source line and never stands apart from one.
+ * C-ConfidenceBadge: how sure a source is, or how complete a record is, as three dots and the
+ * level in words. The words carry the meaning: the dots are decoration, the same for every level
+ * but in how many are lit, and there is no box. It opens a source line and never stands apart from one.
  */
 export function ConfidenceBadge({ level }: ConfidenceBadgeProps): JSX.Element {
   const words = useConfidenceWords(level);

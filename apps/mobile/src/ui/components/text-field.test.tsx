@@ -359,8 +359,8 @@ describe('TextField', () => {
     expect(frame.style.backgroundColor).toBe(written(color.light.disabledBg));
     expect(frame.style.borderWidth).toBe('0px');
     expect(input.style.color).toBe(written(color.light.disabledText));
-    // The text stands where it stood: the room takes back the hairline the border gave up.
-    expect(frame.style.paddingLeft).toBe(`${String(space.x4 + rule.hairline)}px`);
+    // The text stands where it stood: the room takes back the outline the border gave up.
+    expect(frame.style.paddingLeft).toBe(`${String(space.x4 + rule.control)}px`);
     // No ring for a field that takes nothing.
     act(() => {
       input.focus();
@@ -370,7 +370,7 @@ describe('TextField', () => {
     const on = draw(probe());
     expect(on).toHaveProperty('readOnly', false);
     expect(on.getAttribute('aria-disabled')).toBeNull();
-    expect(frameOf(on).style.borderWidth).toBe(`${String(rule.hairline)}px`);
+    expect(frameOf(on).style.borderWidth).toBe(`${String(rule.control)}px`);
   });
 
   it('submit', () => {

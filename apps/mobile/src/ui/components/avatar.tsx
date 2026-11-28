@@ -10,6 +10,7 @@ import { motion, useFade, useReducedMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, size } from '@/ui/tokens';
 
+import { GradientFill } from './gradient-fill';
 import { Text, TextScaleLimit } from './text';
 
 export type AvatarProps = {
@@ -109,8 +110,8 @@ function Photo({ image }: { image: { key: string; url: string } }): JSX.Element 
 }
 
 /**
- * C-Avatar: a person, always round. Without a photo it is the initials on a flat disc; a photo
- * fades in over the same bare disc, which is its placeholder. No ring, no status dot, no
+ * C-Avatar: a person, always round. Without a photo it is the initials on the avatar gradient; a
+ * photo fades in over a bare disc of the well, which is its placeholder. No ring, no status dot, no
  * silhouette, and nothing over the photo.
  */
 export function Avatar({
@@ -131,18 +132,19 @@ export function Avatar({
     width: side,
     height: side,
     borderRadius: radius.full,
-    backgroundColor: theme.color.well,
     alignItems: 'center',
     justifyContent: 'center',
-    // A photo is cut to the disc.
-    ...(image === null ? {} : { overflow: 'hidden' }),
+    // A photo and the gradient are cut to the disc.
+    overflow: 'hidden',
+    ...(image === null ? {} : { backgroundColor: theme.color.well }),
   };
+  const ground = image === null ? <GradientFill gradient="avatar" /> : null;
   const letters =
     image !== null ? (
       <Photo image={image} />
     ) : initials === '' ? null : (
       <TextScaleLimit max={(side * LARGEST_INITIALS_SHARE) / typeRoles[role].size}>
-        <Text role={role} tone="primary">
+        <Text role={role} tone="onHero">
           {initials}
         </Text>
       </TextScaleLimit>
@@ -157,6 +159,7 @@ export function Avatar({
         accessibilityElementsHidden={true}
         importantForAccessibility="no-hide-descendants"
       >
+        {ground}
         {letters}
       </View>
     );
@@ -170,6 +173,7 @@ export function Avatar({
       role="img"
       aria-label={t('ui.avatar.label', { name: person })}
     >
+      {ground}
       {letters}
     </View>
   );

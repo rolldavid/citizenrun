@@ -8,7 +8,6 @@ import { space } from '@/ui/tokens';
 import { KeyGroup } from './key-group';
 import type { KeyGroupKey } from './key-group';
 import { Radio } from './radio';
-import { Rule } from './rule';
 import { Text } from './text';
 
 export type RadioGroupProps = {
@@ -83,7 +82,6 @@ export function RadioGroup({
       )}
       {options.map((option, index) => (
         <Fragment key={option.value}>
-          {index === 0 ? null : <Rule variant="soft" />}
           <Radio
             ref={(radio) => {
               radios.current[index] = radio;

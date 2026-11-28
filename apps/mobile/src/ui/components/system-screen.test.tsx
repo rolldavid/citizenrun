@@ -178,12 +178,12 @@ describe('SystemScreen', () => {
     setViewport(...COMPACT);
     const blocking = draw(STATES.blocking);
     const ink = faceOf(within(blocking.root).getByTestId(STATES.blocking.action.testID));
-    expect(ink.style.backgroundColor).toBe(written(color.light.inverseBg));
+    expect(ink.style.backgroundColor).toBe(written(color.light.brand));
 
     const suspended = draw(STATES.withSecondary);
     const outlined = faceOf(within(suspended.root).getByTestId(STATES.withSecondary.action.testID));
-    expect(outlined.style.backgroundColor).toBe('');
-    expect(outlined.style.borderColor).toBe(written(color.light.rule));
+    expect(outlined.style.backgroundColor).toBe(written(color.light.surface));
+    expect(outlined.style.borderColor).toBe(written(color.light.ruleSoft));
 
     const onPress = vi.fn();
     const pressed = draw({

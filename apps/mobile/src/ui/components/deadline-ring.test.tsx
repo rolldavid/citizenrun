@@ -4,12 +4,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { clearOncePerItem, motion } from '@/ui/motion';
-import { color, rule, size } from '@/ui/tokens';
+import { color, gradient, size } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { DeadlineRing } from './deadline-ring';
 import type { DeadlineRingProps } from './deadline-ring';
 import { GROUND, PREVIEW, STATES } from './deadline-ring.fixtures';
+
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+// A ring loads no asset, so a call fails the test.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a ring loads no asset');
+  },
+}));
 
 type StateName = keyof typeof STATES;
 
@@ -17,7 +29,7 @@ const STATE_NAMES = ['twelve', 'five', 'zero', 'fortyTwo', 'size120', 'withMotio
 
 const ALL: Readonly<Record<StateName, DeadlineRingProps>> = STATES;
 
-/** The ticks each state lights and the count it shows. */
+/** The days of thirty each state's arc covers and the count it shows. */
 const EXPECTED: Readonly<Record<StateName, { lit: number; count: string; side: number }>> = {
   twelve: { lit: 12, count: '12', side: 96 },
   five: { lit: 5, count: '5', side: 96 },
@@ -48,43 +60,32 @@ function draw(props: DeadlineRingProps, options: RenderWithProvidersOptions = {}
   return ring;
 }
 
-/** The thirty ticks in order, and the part that holds the count. */
-function partsOf(ring: HTMLElement): { ticks: HTMLElement[]; center: HTMLElement } {
-  const children = [...ring.children].filter(
-    (part): part is HTMLElement => part instanceof HTMLElement,
-  );
-  const center = children.at(-1);
-  if (center === undefined) {
+/** The whole circle, the arc on it when anything is filled, and the part that holds the count. */
+function partsOf(ring: HTMLElement): {
+  track: SVGCircleElement;
+  arc: SVGCircleElement | null;
+  center: HTMLElement;
+} {
+  const [track, arc] = [...ring.querySelectorAll('circle')];
+  const center = ring.firstElementChild?.lastElementChild;
+  if (track === undefined || !(center instanceof HTMLElement)) {
     throw new Error('the ring draws nothing');
   }
-  return { ticks: children.slice(0, -1), center };
+  return { track, arc: arc ?? null, center };
 }
 
-function isLit(tick: HTMLElement): boolean {
-  return tick.style.backgroundColor !== '';
+/** The length of the whole circle's stroke at a side. */
+function aroundOf(side: number): number {
+  return 2 * Math.PI * ((side - size.ring.strokeShare * side) / 2);
 }
 
-/** The turn of a tick in degrees, read from its transform. */
-function turnOf(tick: HTMLElement): number {
-  const found = /rotate\((-?[\d.]+)deg\)/.exec(tick.style.transform);
-  if (found?.[1] === undefined) {
-    throw new Error(`a tick with no turn: ${tick.style.transform}`);
+/** The share of the circle an arc covers, read from its stroke; nothing where it is clear. */
+function shareOf(arc: SVGCircleElement | null): number {
+  if (arc === null || arc.getAttribute('stroke-opacity') === '0') {
+    return 0;
   }
-  return Number(found[1]);
-}
-
-/** How far out a tick stands, read from its transform. */
-function reachOf(tick: HTMLElement): number {
-  const found = /translateY\((-?[\d.]+)px\)/.exec(tick.style.transform);
-  if (found?.[1] === undefined) {
-    throw new Error(`a tick that does not stand out: ${tick.style.transform}`);
-  }
-  return Number(found[1]);
-}
-
-/** The opacity a tick is drawn at; a tick with none set is whole. */
-function opacityOf(tick: HTMLElement): number {
-  return tick.style.opacity === '' ? 1 : Number(tick.style.opacity);
+  const around = Number(arc.getAttribute('stroke-dasharray'));
+  return 1 - Number(arc.getAttribute('stroke-dashoffset')) / around;
 }
 
 afterEach(() => {
@@ -102,34 +103,36 @@ describe('DeadlineRing', () => {
           const ring = draw(ALL[state], { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
           const { side, lit, count } = EXPECTED[state];
-          const { ticks, center } = partsOf(ring);
+          const { track, arc, center } = partsOf(ring);
           // A square box that the text size does not change.
           expect(ring.style.width, name).toBe(`${String(side)}px`);
           expect(ring.style.height, name).toBe(`${String(side)}px`);
-          expect(ticks, name).toHaveLength(size.ring.ticks);
-          expect(ticks.filter(isLit), name).toHaveLength(lit);
-          ticks.forEach((tick, index) => {
-            // Every tick is the same rectangle, placed from the middle of the box.
-            expect(tick.style.position, name).toBe('absolute');
-            expect(parseFloat(tick.style.width), name).toBeCloseTo(size.ring.tickShare * side);
-            expect(parseFloat(tick.style.height), name).toBeCloseTo(
-              (size.ring.outerShare - size.ring.innerShare) * side,
+          // The whole circle in the track color, its stroke a share of the diameter.
+          expect(track.getAttribute('stroke'), name).toBe(color[theme].track);
+          expect(Number(track.getAttribute('stroke-width')), name).toBeCloseTo(
+            size.ring.strokeShare * side,
+          );
+          expect(track.getAttribute('fill'), name).toBe('none');
+          if (lit === 0) {
+            // No days left: the track alone.
+            expect(arc, name).toBeNull();
+          } else {
+            // One arc in the ring gradient with round ends, from twelve o'clock, the days of thirty.
+            expect(arc?.getAttribute('stroke'), name).toMatch(/^url\(#/);
+            expect(arc?.getAttribute('stroke-linecap'), name).toBe('round');
+            expect(arc?.getAttribute('transform'), name).toBe(
+              `rotate(-90 ${String(side / 2)} ${String(side / 2)})`,
             );
-            expect(reachOf(tick), name).toBeCloseTo(
-              -((size.ring.innerShare + size.ring.outerShare) / 2) * side,
-            );
-            if (index < lit) {
-              expect(tick.style.backgroundColor, name).toBe(written(color[theme].text));
-              expect(tick.style.borderTopWidth, name).toBe('');
-            } else {
-              // Unlit: a solid hairline outline, never dashed and never faded.
-              expect(tick.style.borderTopWidth, name).toBe(`${String(rule.hairline)}px`);
-              expect(tick.style.borderTopColor, name).toBe(written(color[theme].textSecondary));
-              expect(tick.style.borderTopStyle, name).not.toBe('dashed');
-              expect(tick.style.borderTopStyle, name).not.toBe('dotted');
-              expect(tick.style.opacity, name).toBe('');
+            expect(Number(arc?.getAttribute('stroke-dasharray')), name).toBeCloseTo(aroundOf(side));
+            // An item seen for the first time starts with nothing drawn: its own case follows it.
+            if (state !== 'withMotion') {
+              expect(shareOf(arc), name).toBeCloseTo(lit / 30);
             }
-          });
+          }
+          const stops = [...ring.querySelectorAll('stop')].map((stop) =>
+            stop.getAttribute('stop-color'),
+          );
+          expect(stops, name).toEqual(gradient[theme].ring.stops.map(([stop]) => stop));
           expect(center.textContent, name).toBe(count);
           expect(ring.textContent, name).toBe(count);
         }
@@ -181,77 +184,64 @@ describe('DeadlineRing', () => {
       for (const state of STATE_NAMES) {
         if (state === 'withMotion') continue;
         const ring = draw(ALL[state], { reducedMotion });
-        for (const part of [ring, ...ring.querySelectorAll<HTMLElement>('*')]) {
+        for (const part of [ring, ...ring.querySelectorAll<HTMLElement>('div')]) {
           expect(part.style.transition, state).toBe('');
           expect(part.style.animationName, state).toBe('');
           expect(part.style.opacity, state).toBe('');
         }
+        expect(shareOf(partsOf(ring).arc), state).toBeCloseTo(EXPECTED[state].lit / 30);
       }
     }
 
-    // Seen for the first time under reduced motion, the lit ticks fade in together: none waits its turn.
+    // Seen for the first time under reduced motion, the arc stands at its value at once.
     clearOncePerItem();
-    const { ticks, center } = partsOf(draw(STATES.withMotion, { reducedMotion: true }));
-    const placed = ticks.map((tick) => tick.style.transform);
+    const { arc, center } = partsOf(draw(STATES.withMotion, { reducedMotion: true }));
+    expect(shareOf(arc)).toBeCloseTo(EXPECTED.withMotion.lit / 30);
     act(() => {
-      vi.advanceTimersByTime(motion.duration.ringStagger + FRAME_SLACK_MS);
+      vi.advanceTimersByTime(motion.duration.ringFillDelay + motion.duration.ringFill);
     });
-    const together = ticks.filter(isLit).map(opacityOf);
-    expect(together).toHaveLength(EXPECTED.withMotion.lit);
-    expect(new Set(together).size).toBe(1);
-    expect(together[0]).toBeGreaterThan(0);
-    act(() => {
-      vi.advanceTimersByTime(motion.duration.ringStagger * size.ring.ticks);
-    });
-    expect(ticks.map(opacityOf)).toEqual(ticks.map(() => 1));
-    // Opacity only: no tick has moved, and the count never does.
-    expect(ticks.map((tick) => tick.style.transform)).toEqual(placed);
+    expect(shareOf(arc)).toBeCloseTo(EXPECTED.withMotion.lit / 30);
+    // The count never moves.
     expect(center.style.transform).toBe('');
     expect(center.style.opacity).toBe('');
   });
 
   it('shows not known yet', () => {
     // The ring has no unknown state: a window nobody knows draws no ring at all (C-DeadlineBlock).
-    // With no days left it lights nothing and says 0: never a negative count and never a blank.
+    // With no days left it fills nothing and says 0: never a negative count and never a blank.
     for (const daysLeft of [0, -3]) {
       const ring = draw({ daysLeft });
-      const { ticks, center } = partsOf(ring);
-      expect(ticks.filter(isLit), String(daysLeft)).toHaveLength(0);
+      const { arc, center } = partsOf(ring);
+      expect(arc, String(daysLeft)).toBeNull();
       expect(center.textContent, String(daysLeft)).toBe('0');
       expect(ring.textContent, String(daysLeft)).not.toContain('not known yet');
     }
   });
 
-  it("thirty ticks from twelve o'clock", () => {
+  it("the arc is the days left of thirty, from twelve o'clock", () => {
+    const share = (daysLeft: number): number => shareOf(partsOf(draw({ daysLeft })).arc);
+    expect(share(12)).toBeCloseTo(12 / 30);
+    expect(share(1)).toBeCloseTo(1 / 30);
+    expect(share(30)).toBeCloseTo(1);
+    // More than thirty days fills the ring, and none leaves the track alone.
+    expect(share(42)).toBeCloseTo(1);
+    expect(share(0)).toBe(0);
+    // The stroke of a circle starts at three o'clock: a quarter turn back stands it at twelve.
     for (const state of ['twelve', 'size120'] as const) {
-      const { ticks } = partsOf(draw(ALL[state]));
-      expect(ticks, state).toHaveLength(30);
-      expect(turnOf(ticks[0] as HTMLElement), state).toBe(0);
-      expect(turnOf(ticks[3] as HTMLElement), state).toBe(36);
-      // Clockwise, twelve degrees apart, all the way round.
-      ticks.forEach((tick, index) => {
-        expect(turnOf(tick), state).toBeCloseTo(index * 12);
-        // Turned first, then moved out along its own axis: tick 0 stands straight up.
-        expect(tick.style.transform, state).toMatch(/^rotate\([^)]+\) translateY\(-[^)]+\)$/);
-      });
-      // Every tick stands the same distance out, so they form a circle.
-      expect(new Set(ticks.map(reachOf)).size, state).toBe(1);
+      const side = EXPECTED[state].side;
+      const { arc } = partsOf(draw(ALL[state]));
+      expect(arc?.getAttribute('transform'), state).toBe(
+        `rotate(-90 ${String(side / 2)} ${String(side / 2)})`,
+      );
     }
-  });
-
-  it('lit ticks are the days left', () => {
-    const lit = (daysLeft: number): boolean[] => partsOf(draw({ daysLeft })).ticks.map(isLit);
-    expect(lit(12).filter(Boolean)).toHaveLength(12);
-    expect(lit(42).filter(Boolean)).toHaveLength(30);
-    expect(lit(0).filter(Boolean)).toHaveLength(0);
-    expect(lit(30).filter(Boolean)).toHaveLength(30);
-    expect(lit(1).filter(Boolean)).toHaveLength(1);
-    // The lit ticks are the first ones, clockwise from twelve o'clock.
-    expect(lit(5)).toEqual(Array.from({ length: 30 }, (_, index) => index < 5));
-    // The ring never changes color as the days run out.
-    const soon = partsOf(draw({ daysLeft: 5 })).ticks[0];
-    const later = partsOf(draw({ daysLeft: 12 })).ticks[0];
-    expect(soon?.style.backgroundColor).toBe(later?.style.backgroundColor);
+    // The ring never changes color as the days run out: the same gradient at five days as at twelve.
+    const stopsOf = (daysLeft: number): (string | null)[] =>
+      [...draw({ daysLeft }).querySelectorAll('stop')].map((stop) =>
+        stop.getAttribute('stop-color'),
+      );
+    expect(stopsOf(5)).toEqual(stopsOf(12));
+    // One arc, never a dial of marks.
+    expect(draw({ daysLeft: 12 }).querySelectorAll('circle')).toHaveLength(2);
   });
 
   it('the count in the center', () => {
@@ -269,7 +259,7 @@ describe('DeadlineRing', () => {
     expect(center.style.position).toBe('absolute');
     expect(center.style.alignItems).toBe('center');
     expect(center.style.justifyContent).toBe('center');
-    // The count is the days themselves, past the thirty the ticks can show.
+    // The count is the days themselves, past the thirty the arc can show.
     expect(partsOf(draw(STATES.fortyTwo)).center.textContent).toBe('42');
   });
 
@@ -292,34 +282,25 @@ describe('DeadlineRing', () => {
     expect(() => draw({ daysLeft: 12, size: 96 })).not.toThrow();
   });
 
-  it('only lit ticks animate, once', () => {
+  it('the arc draws once per item', () => {
     vi.useFakeTimers();
     clearOncePerItem();
-    const first = partsOf(draw(STATES.withMotion)).ticks;
-    const lit = EXPECTED.withMotion.lit;
-    // The lit ticks start off; the unlit ones carry no motion at all.
-    first.forEach((tick, index) => {
-      expect(tick.style.opacity, String(index)).toBe(index < lit ? '0' : '');
-    });
-    // They cut on clockwise, one every 20 ms: the first is on while the last still waits.
+    const { arc } = partsOf(draw(STATES.withMotion));
+    // It starts with nothing drawn, waits, then runs to its value and stays.
+    expect(shareOf(arc)).toBe(0);
     act(() => {
-      vi.advanceTimersByTime(motion.duration.ringStagger + FRAME_SLACK_MS);
+      vi.advanceTimersByTime(motion.duration.ringFillDelay + motion.duration.ringFill / 2);
     });
-    expect(opacityOf(first[0] as HTMLElement)).toBe(1);
-    expect(opacityOf(first[lit - 1] as HTMLElement)).toBe(0);
+    expect(shareOf(arc)).toBeGreaterThan(0);
+    expect(shareOf(arc)).toBeLessThan(EXPECTED.withMotion.lit / 30);
     act(() => {
-      vi.advanceTimersByTime(motion.duration.ringStagger * size.ring.ticks + FRAME_SLACK_MS);
+      vi.advanceTimersByTime(motion.duration.ringFill + FRAME_SLACK_MS);
     });
-    expect(first.map(opacityOf)).toEqual(first.map(() => 1));
-
-    // The same item again is drawn whole at once.
-    for (const tick of partsOf(draw(STATES.withMotion)).ticks) {
-      expect(tick.style.opacity).toBe('');
-    }
+    expect(shareOf(arc)).toBeCloseTo(EXPECTED.withMotion.lit / 30);
+    // The same item again is drawn at its value at once.
+    expect(shareOf(partsOf(draw(STATES.withMotion)).arc)).toBeCloseTo(EXPECTED.withMotion.lit / 30);
     // A ring without a key never plays.
     clearOncePerItem();
-    for (const tick of partsOf(draw(STATES.twelve)).ticks) {
-      expect(tick.style.opacity).toBe('');
-    }
+    expect(shareOf(partsOf(draw(STATES.twelve)).arc)).toBeCloseTo(EXPECTED.twelve.lit / 30);
   });
 });

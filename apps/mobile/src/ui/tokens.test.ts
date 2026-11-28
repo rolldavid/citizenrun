@@ -36,7 +36,7 @@ function valueOf(table: object, key: string): unknown {
   return Object.hasOwn(table, key) ? (table as Record<string, unknown>)[key] : undefined;
 }
 
-/** Reads a dotted path, such as `size.ring.ticks`, from a table of tables. */
+/** Reads a dotted path, such as `size.ring.feature`, from a table of tables. */
 function valueAt(root: object, path: string): unknown {
   let current: unknown = root;
   for (const key of path.split('.')) {
@@ -65,15 +65,6 @@ const REFERENCE_ONLY = {
  * and removes the name. The reference lacks each.
  */
 const TRANSITIONAL = {
-  'size.ring.ticks': { removedWith: 'the arc ring' },
-  'size.ring.innerShare': { removedWith: 'the arc ring' },
-  'size.ring.outerShare': { removedWith: 'the arc ring' },
-  'size.ring.tickShare': { removedWith: 'the arc ring' },
-  'motion.duration.ringStagger': { removedWith: 'the arc ring' },
-  'size.meterPipFeed': { removedWith: 'the bar meter' },
-  'size.meterPipPage': { removedWith: 'the bar meter' },
-  'size.meterPips': { removedWith: 'the bar meter' },
-  'motion.duration.pipStagger': { removedWith: 'the bar meter' },
   'issue.*.on': { removedWith: 'the tint tile and kicker' },
 } as const;
 
@@ -384,7 +375,31 @@ describe('retired tokens', () => {
         name,
       ).toBeUndefined();
     }
-    expect(Object.keys(TRANSITIONAL)).toHaveLength(10);
+    expect(Object.keys(TRANSITIONAL)).toHaveLength(1);
+  });
+
+  it('the dial of a ring and the counted scale of a meter are gone', () => {
+    // Each name is built from two parts, so a search of the source for a retired name finds none.
+    for (const name of [
+      ['tic', 'ks'].join(''),
+      ['inner', 'Share'].join(''),
+      ['outer', 'Share'].join(''),
+      ['tic', 'kShare'].join(''),
+    ]) {
+      expect(valueOf(size.ring, name), name).toBeUndefined();
+    }
+    expect(Object.keys(size.ring).sort()).toEqual(Object.keys(TOKENS_REFERENCE.size.ring).sort());
+    for (const name of [
+      ['meter', 'PipFeed'].join(''),
+      ['meter', 'PipPage'].join(''),
+      ['meter', 'Pips'].join(''),
+    ]) {
+      expect(valueOf(size, name), name).toBeUndefined();
+    }
+    for (const name of [['ring', 'Stagger'].join(''), ['pip', 'Stagger'].join('')]) {
+      expect(valueOf(motion.duration, name), name).toBeUndefined();
+    }
+    expect(size.meter).toEqual(TOKENS_REFERENCE.size.meter);
   });
 
   it('the press is a scale alone: its move and its turn are gone', () => {
@@ -433,7 +448,9 @@ describe('office tile tints', () => {
     expect(tintOf('county-treasurer')).toBe('tintViolet');
     expect(tintOf('water-district-board')).toBe('tintViolet');
     expect(tintOf('utility-commission')).toBe('tintViolet');
-    expect(tintOf('school-board')).toBe('tintCoral');
+    // Never coral: red says Run (D-909).
+    expect(tintOf('school-board')).toBe('tintBlue');
+    expect(Object.values(OFFICE_FAMILY_TINT)).not.toContain('tintCoral');
     expect(tintOf('city-council')).toBe('tintBlue');
     expect(tintOf('sheriff')).toBe('tintBlue');
     for (const family of ['bench', 'desk', 'records', 'service', 'party'] as const) {

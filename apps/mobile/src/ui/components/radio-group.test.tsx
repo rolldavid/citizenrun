@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hapticsFake } from '@/test/platform/haptics';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, size } from '@/ui/tokens';
+import { size } from '@/ui/tokens';
 
 import { RadioGroup } from './radio-group';
 import type { RadioGroupProps } from './radio-group';
@@ -29,13 +29,6 @@ const PROBE = 'probe.theme';
 const THEMES = STATES.selected.options;
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
-
-/** A color as the page writes it back, so a token and a rendered color compare. */
-function written(value: string): string {
-  const probe = document.createElement('span');
-  probe.style.color = value;
-  return probe.style.color;
-}
 
 function kebab(name: string): string {
   return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
@@ -124,16 +117,11 @@ describe('RadioGroup', () => {
               expect(within(group).getByText(each.helper), name).toBeDefined();
             }
           }
-          // A soft rule between the rows, and none before the first or after the last.
+          // No line between the rows: each row's own height does the separating.
           const rules = [...group.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].filter(
             (part) => part.style.height === '1px',
           );
-          expect(rules, name).toHaveLength(fixture.options.length - 1);
-          for (const each of rules) {
-            expect(each.style.backgroundColor, name).toBe(written(color[theme].ruleSoft));
-            expect(each.previousElementSibling?.getAttribute('role'), name).toBe('radio');
-            expect(each.nextElementSibling?.getAttribute('role'), name).toBe('radio');
-          }
+          expect(rules, name).toHaveLength(0);
         }
       }
     }

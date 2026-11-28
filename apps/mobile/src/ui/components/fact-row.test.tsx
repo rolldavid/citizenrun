@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, rule, size, space } from '@/ui/tokens';
+import { color, size, space } from '@/ui/tokens';
 
 import { FactRow } from './fact-row';
 import type { FactRowProps } from './fact-row';
@@ -38,7 +38,7 @@ const ALL: Readonly<Record<StateName, FactRowProps>> = STATES;
 const COMPACT = [360, 740] as const;
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const UNKNOWN = 'not known yet';
-const CHEVRON = 'M9 5l7 7-7 7';
+const CHEVRON = 'M9.500 5l7 7-7 7';
 
 /** What a state shows for its value. */
 const SHOWN: Readonly<Record<StateName, string>> = {
@@ -72,13 +72,13 @@ function draw(props: FactRowProps, options: RenderWithProvidersOptions = {}): HT
   return screen.getByTestId(props.testID);
 }
 
-/** The frame of a row: the element that carries the soft rule on its top edge. */
+/** The frame of a row: the element that keeps the room above and below its words. */
 function frameOf(row: HTMLElement): HTMLElement {
   const frame = [row, ...row.querySelectorAll<HTMLElement>('*')].find(
-    (part) => part.style.borderTopWidth === `${String(rule.hairline)}px`,
+    (part) => part.style.paddingTop === `${String(space.x2)}px`,
   );
   if (frame === undefined) {
-    throw new Error('the row draws no rule');
+    throw new Error('the row draws no frame');
   }
   return frame;
 }
@@ -94,10 +94,10 @@ describe('FactRow', () => {
           const row = draw(ALL[state], { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
           const frame = frameOf(row);
-          // A soft rule on the top edge and 12 points above and below the words.
-          expect(frame.style.borderTopColor, name).toBe(written(color[theme].ruleSoft));
-          expect(frame.style.paddingTop, name).toBe(`${String(space.x3)}px`);
-          expect(frame.style.paddingBottom, name).toBe(`${String(space.x3)}px`);
+          // No rule on any edge, and 8 points above and below the words.
+          expect(frame.style.borderTopWidth, name).toBe('');
+          expect(frame.style.paddingTop, name).toBe(`${String(space.x2)}px`);
+          expect(frame.style.paddingBottom, name).toBe(`${String(space.x2)}px`);
           // The label in grey, the value in the text color.
           const label = within(row).getByText(ALL[state].label);
           expect(label.style.color, name).toBe(written(color[theme].textSecondary));

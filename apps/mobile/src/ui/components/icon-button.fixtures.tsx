@@ -107,6 +107,43 @@ export const STATES = {
     disabled: true,
     onPress: () => undefined,
   },
+  // On a gradient surface only.
+  glass: {
+    icon: 'share',
+    variant: 'glass',
+    label: 'Share',
+    testID: 'gallery.icon-button-glass',
+    onPress: () => undefined,
+  },
+  glassHover: {
+    icon: 'share',
+    variant: 'glass',
+    label: 'Share',
+    testID: 'gallery.icon-button-glass-hover',
+    onPress: () => undefined,
+  },
+  glassPressed: {
+    icon: 'share',
+    variant: 'glass',
+    label: 'Share',
+    testID: 'gallery.icon-button-glass-pressed',
+    onPress: () => undefined,
+  },
+  glassFocus: {
+    icon: 'share',
+    variant: 'glass',
+    label: 'Share',
+    testID: 'gallery.icon-button-glass-focus',
+    onPress: () => undefined,
+  },
+  glassDisabled: {
+    icon: 'share',
+    variant: 'glass',
+    label: 'Share',
+    testID: 'gallery.icon-button-glass-disabled',
+    disabled: true,
+    onPress: () => undefined,
+  },
   // A toggle that is on: the filled form of the same icon, in the same color.
   selected: {
     icon: 'bookmark',
@@ -149,6 +186,16 @@ export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPr
   primaryHover: { hovered: true },
   primaryPressed: { pressed: true },
   primaryFocus: { focused: true },
+  glassHover: { hovered: true },
+  glassPressed: { pressed: true },
+  glassFocus: { focused: true },
 };
 
-export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> = {};
+// The glass disc belongs to a gradient surface: the flat stand-in for the gradient is its ground.
+export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> = {
+  glass: 'posterBg',
+  glassHover: 'posterBg',
+  glassPressed: 'posterBg',
+  glassFocus: 'posterBg',
+  glassDisabled: 'posterBg',
+};

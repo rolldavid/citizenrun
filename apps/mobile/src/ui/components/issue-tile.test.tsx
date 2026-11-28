@@ -12,7 +12,7 @@ import { HoverGroundContext } from './hover-ground';
 import { IssueTile } from './issue-tile';
 import type { IssueTileProps } from './issue-tile';
 import { GROUND, PREVIEW, STATES } from './issue-tile.fixtures';
-import { InteractionPreview } from './pressable';
+import { InteractionPreview, OnGradientSurface } from './pressable';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
 // and it loads the phone files; the module build is the one that draws real svg elements on the web.
@@ -80,10 +80,10 @@ describe('IssueTile', () => {
         for (const state of STATE_NAMES) {
           const square = draw(ALL[state], { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
-          // A square of 28 points, never round, whatever the text size.
+          // A rounded square of 28 points, whatever the text size.
           expect(square.style.width, name).toBe('28px');
           expect(square.style.height, name).toBe('28px');
-          expect(square.style.borderRadius, name).toBe('0px');
+          expect(square.style.borderRadius, name).toBe('8px');
           // One icon at its middle, 16 points.
           expect(square.querySelectorAll('svg'), name).toHaveLength(1);
           expect(square.querySelector('svg')?.getAttribute('width'), name).toBe('16');
@@ -91,7 +91,7 @@ describe('IssueTile', () => {
           expect(square.style.justifyContent, name).toBe('center');
           // The keyline: where it is asked for, and round a tile with no color of its own.
           if (state === 'keyline' || state === 'unknown') {
-            expect(square.style.borderWidth, name).toBe('1px');
+            expect(square.style.borderWidth, name).toBe('1.5px');
             expect(square.style.borderColor, name).toBe(written(color[theme].rule));
           } else {
             expect(square.style.borderWidth, name).toBe('');
@@ -158,39 +158,64 @@ describe('IssueTile', () => {
     }
   });
 
-  it('fill and glyph', () => {
+  it('tint and glyph', () => {
     expect(issue['rent-housing'].light).toBe('#C35693');
     expect(issue['rent-housing'].dark).toBe('#ED7CB9');
     for (const theme of ['light', 'dark'] as const) {
+      const tint = theme === 'light' ? 'tintLight' : 'tintDark';
       const square = draw(STATES.tile, { theme });
-      expect(square.style.backgroundColor, theme).toBe(written(issue['rent-housing'][theme]));
+      expect(square.style.backgroundColor, theme).toBe(written(issue['rent-housing'][tint]));
       const paths = [...square.querySelectorAll('path')];
       expect(paths.length, theme).toBeGreaterThan(0);
       for (const path of paths) {
-        expect(path.getAttribute('fill'), theme).toBe(issue['rent-housing'].on);
+        expect(path.getAttribute('fill'), theme).toBe(issue['rent-housing'][theme]);
         expect(path.getAttribute('stroke'), theme).toBeNull();
       }
     }
-    // Every issue pairs its own color with the glyph color that reads on it, in both themes.
+    // Every issue pairs its own tint with the glyph in its own color, in both themes.
     for (const theme of ['light', 'dark'] as const) {
+      const tint = theme === 'light' ? 'tintLight' : 'tintDark';
       for (const id of ISSUE_IDS) {
         const square = draw({ issueId: id }, { theme });
         const name = `${id} ${theme}`;
-        expect(square.style.backgroundColor, name).toBe(written(issue[id][theme]));
-        expect(square.querySelector('path')?.getAttribute('fill'), name).toBe(issue[id].on);
+        expect(square.style.backgroundColor, name).toBe(written(issue[id][tint]));
+        expect(square.querySelector('path')?.getAttribute('fill'), name).toBe(issue[id][theme]);
       }
     }
   });
 
+  it('on a gradient surface a tile takes its light-theme pair in both themes', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      cleanup();
+      const view = renderWithProviders(
+        <OnGradientSurface>
+          <IssueTile issueId="rent-housing" />
+          <IssueTile issueId="not-an-issue" />
+        </OnGradientSurface>,
+        { theme },
+      );
+      const [known, unknown] = [...view.container.querySelectorAll<HTMLElement>('*')].filter(
+        (part) => part.style.width !== '' && part.style.width === part.style.height,
+      );
+      expect(known?.style.backgroundColor, theme).toBe(written(issue['rent-housing'].tintLight));
+      expect(known?.querySelector('path')?.getAttribute('fill'), theme).toBe(
+        issue['rent-housing'].light,
+      );
+      expect(unknown?.style.backgroundColor, theme).toBe(written(color.light.well));
+      expect(unknown?.style.borderColor, theme).toBe(written(color.light.rule));
+    }
+  });
+
   it('the three sizes', () => {
-    for (const [size, side, icon] of [
-      ['tile', '28px', '16'],
-      ['chip', '44px', '20'],
-      ['chipSmall', '32px', '16'],
+    for (const [size, side, corner, icon] of [
+      ['tile', '28px', '8px', '16'],
+      ['chip', '32px', '8px', '20'],
+      ['chipSmall', '24px', '9999px', '16'],
     ] as const) {
       const square = draw({ issueId: 'transit', size });
       expect(square.style.width, size).toBe(side);
       expect(square.style.height, size).toBe(side);
+      expect(square.style.borderRadius, size).toBe(corner);
       expect(square.querySelector('svg')?.getAttribute('width'), size).toBe(icon);
     }
   });
@@ -200,7 +225,7 @@ describe('IssueTile', () => {
       const square = draw(STATES.unknown, { theme });
       // A neutral square with its keyline, and the tag icon in the text color.
       expect(square.style.backgroundColor, theme).toBe(written(color[theme].well));
-      expect(square.style.borderWidth, theme).toBe('1px');
+      expect(square.style.borderWidth, theme).toBe('1.5px');
       expect(square.style.borderColor, theme).toBe(written(color[theme].rule));
       const path = square.querySelector('path');
       expect(path?.getAttribute('stroke'), theme).toBe(color[theme].text);

@@ -48,7 +48,7 @@ const LINK = 'gallery.checkbox-with-link-terms';
 const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
-const CHECK = 'M5 12.500 10 17.500 19 7';
+const CHECK = 'M5 12.500 9.500 17 19 7.500';
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
 function written(value: string): string {
@@ -129,25 +129,25 @@ describe('Checkbox', () => {
           const fixture = ALL[state];
           const off = fixture.disabled === true;
           const box = boxOf(target);
-          // The box: a square with the tag radius and a hairline, whatever the text size.
+          // The box: a square with the small radius and a control outline, whatever the text size.
           expect(box.style.borderRadius, name).toBe('8px');
-          expect(box.style.borderWidth, name).toBe('1px');
+          expect(box.style.borderWidth, name).toBe('1.5px');
           const fill = off
             ? color[theme].disabledBg
             : fixture.checked
-              ? color[theme].inverseBg
+              ? color[theme].brand
               : color[theme].surface;
           expect(box.style.backgroundColor, name).toBe(written(fill));
           // Only an unticked box that can be pressed has an outline of its own.
           expect(box.style.borderColor, name).toBe(
             written(off || fixture.checked ? fill : color[theme].rule),
           );
-          // Ticked: the small check, in the inverse color, or the disabled one where it is off.
+          // Ticked: the small check, in onBrand, or the disabled color where it is off.
           const path = box.querySelector('path');
           if (fixture.checked) {
             expect(path?.getAttribute('d'), name).toBe(CHECK);
             expect(path?.getAttribute('stroke'), name).toBe(
-              off ? color[theme].disabledText : color[theme].inverseText,
+              off ? color[theme].disabledText : color[theme].onBrand,
             );
             expect(box.querySelector('svg')?.getAttribute('width'), name).toBe('16');
           } else {

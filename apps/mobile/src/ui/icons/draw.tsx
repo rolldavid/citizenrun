@@ -12,7 +12,7 @@ export type IconDrawing = { d: string; filled: boolean; strokeWidth?: number };
 export type IconComponent = (props: IconGlyphProps) => JSX.Element;
 
 /**
- * Draws one interface icon: square caps, miter joins, one color. A filled form is the same shape
+ * Draws one interface icon: round caps, round joins, one color. A filled form is the same shape
  * filled and still stroked; the even-odd rule keeps the cuts of a filled shape open.
  */
 export function drawIcon(drawing: IconDrawing, props: IconGlyphProps): JSX.Element {
@@ -26,8 +26,8 @@ export function drawIcon(drawing: IconDrawing, props: IconGlyphProps): JSX.Eleme
         fillRule="evenodd"
         stroke={color}
         strokeWidth={strokeWidth ?? size.iconStroke}
-        strokeLinecap="square"
-        strokeLinejoin="miter"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </Svg>
   );

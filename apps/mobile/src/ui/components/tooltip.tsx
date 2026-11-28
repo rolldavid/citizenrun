@@ -34,7 +34,7 @@ const ANCHOR_START: ViewStyle = { ...ANCHOR, left: 0, alignItems: 'flex-start' }
 const ANCHOR_END: ViewStyle = { ...ANCHOR, right: 0, alignItems: 'flex-end' };
 const BUBBLE: ViewStyle = {
   maxWidth: '100%',
-  borderRadius: radius.control,
+  borderRadius: radius.small,
   paddingVertical: space.x1,
   paddingHorizontal: space.x2,
 };

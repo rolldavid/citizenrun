@@ -18,7 +18,10 @@ describe('breakpoints and layout', () => {
     const layout = at(360, 740);
     expect(layout.breakpoint).toBe('compact');
     expect(layout.gutter).toBe(16);
-    expect(layout.canvasWidth).toBe(360);
+    // A feed card stands the feed gap inside each edge, and its canvas is as wide as the card.
+    expect(layout.mainWidth).toBe(360);
+    expect(layout.feedColumnWidth).toBe(360);
+    expect(layout.canvasWidth).toBe(336);
     expect(layout.isNarrow).toBe(true);
     expect(layout.isTight).toBe(false);
   });
@@ -81,7 +84,12 @@ describe('breakpoints and layout', () => {
     }
   });
 
-  it('a full-bleed canvas stops at the side insets at compact', () => {
+  it('a compact canvas is the safe width less the feed gap at each side', () => {
+    // The worked widths: 336 at 360, 366 at 390, 406 at 430.
+    expect(at(360, 740).canvasWidth).toBe(336);
+    expect(at(390, 844).canvasWidth).toBe(366);
+    expect(at(430, 932).canvasWidth).toBe(406);
+    expect(at(599, 932).canvasWidth).toBe(575);
     const layout = layoutFor({
       width: 430,
       height: 932,
@@ -93,7 +101,7 @@ describe('breakpoints and layout', () => {
     expect(layout.breakpoint).toBe('compact');
     expect(layout.mainWidth).toBe(402);
     expect(layout.feedColumnWidth).toBe(402);
-    expect(layout.canvasWidth).toBe(402);
+    expect(layout.canvasWidth).toBe(378);
     // The gutter and the breakpoint go by the window, as before.
     expect(layout.gutter).toBe(24);
 
@@ -104,9 +112,9 @@ describe('breakpoints and layout', () => {
       topBarHeight: 0,
       sideInsets: { left: 47, right: 21 },
     });
-    expect(both.canvasWidth).toBe(322);
-    // No insets, given or left out, is the whole window.
-    expect(at(390, 844).canvasWidth).toBe(390);
+    expect(both.canvasWidth).toBe(298);
+    // No insets, given or left out, is the whole window less the two gaps.
+    expect(at(390, 844).canvasWidth).toBe(366);
     expect(
       layoutFor({
         width: 390,

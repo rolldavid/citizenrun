@@ -97,6 +97,7 @@ export function PersonRow({
     <RowNameContext.Provider value={said}>
       <ListRow
         size="regular"
+        form="floating"
         // The name is printed beside it.
         leading={<Avatar size="sm" image={image} name={name} handle={handle} decorative={true} />}
         title={name ?? handle ?? ''}

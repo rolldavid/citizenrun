@@ -11,6 +11,7 @@ import Animated, {
 import { isWorkletFunction } from 'react-native-worklets';
 
 import type { DisplayValue } from '@/ui/display-value';
+import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
@@ -54,8 +55,9 @@ const CONTENT: ViewStyle = { flexDirection: 'column', minWidth: '100%' };
 const LINE: ViewStyle = {
   flexDirection: 'row',
   minHeight: size.listRowCompact,
-  borderBottomWidth: rule.hairline,
 };
+// The table is one card: its rows are cut to the card's corners.
+const CARD: ViewStyle = { borderRadius: radius.card, overflow: 'hidden' };
 const CELL: ViewStyle = { justifyContent: 'center', paddingHorizontal: space.x2 };
 // A column with no width of its own shares the room the others leave, and is never narrower than
 // two targets and the room between them. The width is what the row is measured with before the
@@ -97,8 +99,8 @@ function wordsOf(value: DisplayValue, about: (value: string) => string): string 
 }
 
 /**
- * C-Table: results history and every admin table. Eyebrow column heads over a rule, rows on soft
- * rules, numbers right-aligned in fixed-width digits, and the unknown tag where a value is not
+ * C-Table: results history and every admin table. One card with eyebrow column heads and no lines,
+ * every other row on the ground of the page, numbers right-aligned in fixed-width digits, and the unknown tag where a value is not
  * known. When the columns do not fit, the table scrolls sideways inside its own box and its
  * first column stays. A row that opens something is one target; Up and Down move focus between
  * such rows, and the focused row shows a bar at its left edge.
@@ -210,26 +212,36 @@ export function Table({ columns, rows, caption, empty, testID }: TableProps): JS
     return (cell === undefined ? null : wordsOf(cell, about)) ?? t('notKnownYet');
   };
 
-  const soft = { borderBottomColor: theme.color.ruleSoft };
-
   return (
-    <View role="table" aria-label={caption} testID={testID}>
+    <View
+      role="table"
+      aria-label={caption}
+      style={[CARD, elevationStyle(theme.name, 'card'), { backgroundColor: theme.color.surface }]}
+      testID={testID}
+    >
       <Animated.ScrollView
         horizontal={true}
         onScroll={onScroll}
         contentContainerStyle={opens.length === 0 ? CONTENT : [CONTENT, RING_ROOM]}
       >
-        <View role="row" style={[LINE, { borderBottomColor: theme.color.rule }]}>
-          {cellsOf(headOf, theme.color.bg, 'columnheader', false)}
+        <View role="row" style={LINE}>
+          {cellsOf(headOf, theme.color.surface, 'columnheader', false)}
         </View>
         {rows.length === 0 ? null : (
           <View role="rowgroup">
-            {rows.map((row) => {
+            {rows.map((row, place) => {
               const rowId = `${testID}-${row.id}`;
+              // No lines: every other row stands on the page's ground inside the card.
+              const ground = place % 2 === 0 ? theme.color.bg : theme.color.surface;
               if (row.onPress === undefined && row.href === undefined) {
                 return (
-                  <View key={row.id} role="row" style={[LINE, soft]} testID={rowId}>
-                    {cellsOf((column) => valueOf(row, column), theme.color.bg, 'cell', false)}
+                  <View
+                    key={row.id}
+                    role="row"
+                    style={[LINE, { backgroundColor: ground }]}
+                    testID={rowId}
+                  >
+                    {cellsOf((column) => valueOf(row, column), ground, 'cell', false)}
                   </View>
                 );
               }
@@ -268,16 +280,15 @@ export function Table({ columns, rows, caption, empty, testID }: TableProps): JS
                       radius={radius.none}
                       testID={rowId}
                     >
-                      {({ hovered, pressed, focused }) => (
-                        <View style={[LINE, soft]}>
-                          {cellsOf(
-                            (column) => valueOf(row, column),
-                            hovered || pressed ? theme.color.hoverBg : theme.color.bg,
-                            null,
-                            focused,
-                          )}
-                        </View>
-                      )}
+                      {({ hovered, pressed, focused }) => {
+                        // The whole line stands on its ground, not the held column alone.
+                        const under = hovered || pressed ? theme.color.hoverBg : ground;
+                        return (
+                          <View style={[LINE, { backgroundColor: under }]}>
+                            {cellsOf((column) => valueOf(row, column), under, null, focused)}
+                          </View>
+                        );
+                      }}
                     </Pressable>
                   </View>
                 </View>

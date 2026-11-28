@@ -14,7 +14,6 @@ import type { KeyGroupKey } from './key-group';
 import { Popover } from './popover';
 import { Pressable } from './pressable';
 import { RadioGroup } from './radio-group';
-import { Rule } from './rule';
 import { Sheet } from './sheet';
 import { Text } from './text';
 
@@ -246,7 +245,6 @@ function Control({
             <View style={LIST} onLayout={showActiveRow}>
               {options.map((option, index) => (
                 <Fragment key={option.value}>
-                  {index === 0 ? null : <Rule variant="soft" />}
                   <Pressable
                     ref={(row) => {
                       rows.current[index] = row;

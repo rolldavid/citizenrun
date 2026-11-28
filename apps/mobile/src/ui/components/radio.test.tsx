@@ -110,13 +110,15 @@ describe('Radio', () => {
           const target = drawState(state, { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
           const fixture = ALL[state];
-          // The circle: round, `surface` with a hairline of `rule`, chosen or not.
+          // The circle: round, `surface` with a control outline, of `rule` or, chosen, of `brand`.
           const circle = circleOf(target);
           expect(circle.style.borderRadius, name).toBe('9999px');
-          expect(circle.style.borderWidth, name).toBe('1px');
+          expect(circle.style.borderWidth, name).toBe('1.5px');
           expect(circle.style.backgroundColor, name).toBe(written(color[theme].surface));
-          expect(circle.style.borderColor, name).toBe(written(color[theme].rule));
-          // Chosen: the disc in the text color, at the circle's middle.
+          expect(circle.style.borderColor, name).toBe(
+            written(fixture.selected ? color[theme].brand : color[theme].rule),
+          );
+          // Chosen: the brand disc, at the circle's middle.
           const disc = circle.firstElementChild;
           if (fixture.selected) {
             expect(disc, name).toBeInstanceOf(HTMLElement);
@@ -124,7 +126,7 @@ describe('Radio', () => {
             expect(drawn.style.width, name).toBe(`${String(size.radioDot)}px`);
             expect(drawn.style.height, name).toBe(`${String(size.radioDot)}px`);
             expect(drawn.style.borderRadius, name).toBe('9999px');
-            expect(drawn.style.backgroundColor, name).toBe(written(color[theme].text));
+            expect(drawn.style.backgroundColor, name).toBe(written(color[theme].brand));
             expect(circle.style.alignItems, name).toBe('center');
             expect(circle.style.justifyContent, name).toBe('center');
           } else {

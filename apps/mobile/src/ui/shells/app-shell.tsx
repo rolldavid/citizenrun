@@ -115,7 +115,7 @@ const SKIP_ANCHOR: ViewStyle = {
 const SKIP_BOX: ViewStyle = {
   paddingVertical: space.x2,
   paddingHorizontal: space.x3,
-  borderWidth: rule.hairline,
+  borderWidth: rule.control,
   borderRadius: radius.control,
 };
 // Out of the flow and clear: the link takes no room and no press until the keyboard reaches it.

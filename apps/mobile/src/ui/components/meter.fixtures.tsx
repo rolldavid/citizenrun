@@ -73,7 +73,7 @@ export const STATES = {
     onPress: press,
     testID: 'gallery.meter-page-unknown',
   },
-  // The lit pips cut on once, the first time the item is seen.
+  // The bar fills once, the first time the item is seen.
   withMotion: {
     form: 'feed',
     name: 'Ease',

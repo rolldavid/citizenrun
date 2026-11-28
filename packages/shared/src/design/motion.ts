@@ -22,8 +22,6 @@ export const motion = {
     gridToPost: 280,
     fade: 120, // also the whole of every animation under reduced motion
     photoFade: 150,
-    pipStagger: 40,
-    ringStagger: 20, // retired with the ticks; C-DeadlineRing still reads it until it draws the arc
     pinStagger: 30,
     revealStep: 240,
     heartHold: 400,

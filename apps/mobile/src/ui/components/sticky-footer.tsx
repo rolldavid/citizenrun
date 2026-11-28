@@ -59,7 +59,7 @@ export function StickyFooter({ info, primary, secondary }: StickyFooterProps): J
         BAR,
         {
           backgroundColor: theme.color.bg,
-          borderTopColor: theme.color.rule,
+          borderTopColor: theme.color.ruleSoft,
           paddingBottom: space.x3 + insets.bottom,
           paddingLeft: layout.gutter + insets.left,
           paddingRight: layout.gutter + insets.right,

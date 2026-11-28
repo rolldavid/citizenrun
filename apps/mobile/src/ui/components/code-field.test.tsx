@@ -334,13 +334,13 @@ describe('CodeField', () => {
     expect(rings(whole)).toEqual(at(EMAIL_CODE_DIGITS - 1));
   });
 
-  it('idle keeps an empty line, and each box has a hairline of the rule color', () => {
+  it('idle keeps an empty line, and each box has a control outline of the rule color', () => {
     for (const theme of ['light', 'dark'] as const) {
       const input = drawState('partial', { theme });
       expect(lineOf(input).textContent).toBe(NO_BREAK_SPACE);
       expect(document.querySelector('[role="alert"]')).toBeNull();
       for (const box of boxesOf(input)) {
-        expect(box.style.borderWidth).toBe(`${String(rule.hairline)}px`);
+        expect(box.style.borderWidth).toBe(`${String(rule.control)}px`);
         expect(box.style.borderColor).toBe(written(color[theme].rule));
       }
       // The digits are numerals of the title size, tabular, in the text color.
@@ -447,7 +447,7 @@ describe('CodeField', () => {
     expect(input).toHaveProperty('readOnly', true);
     expect(lineOf(input).textContent).toBe(NO_BREAK_SPACE);
     for (const box of boxesOf(input)) {
-      expect(box.style.borderWidth).toBe(`${String(rule.hairline)}px`);
+      expect(box.style.borderWidth).toBe(`${String(rule.control)}px`);
       expect(box.style.backgroundColor).toBe(written(color.light.surface));
     }
   });
