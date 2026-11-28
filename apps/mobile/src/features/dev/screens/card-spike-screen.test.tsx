@@ -154,7 +154,10 @@ describe('CardSpikeScreen', () => {
     const bleed = card().parentElement;
     expect(bleed?.style.marginLeft).toBe(`${String(-gutter.regular)}px`);
     expect(bleed?.style.marginRight).toBe(`${String(-gutter.regular)}px`);
-    expect(bleed?.parentElement?.style.paddingRight).toBe(`${String(gutter.regular + 28)}px`);
+    // The spike's body is one block of the screen, in the view that carries its entrance.
+    expect(bleed?.parentElement?.parentElement?.style.paddingRight).toBe(
+      `${String(gutter.regular + 28)}px`,
+    );
   });
 
   it('the card stands at the left edge of the gutter on a wider window', () => {

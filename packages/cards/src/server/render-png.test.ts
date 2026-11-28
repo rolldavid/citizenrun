@@ -12,18 +12,15 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   FIXTURE_CTX,
   NO_PHOTO_OPTIONS,
-  OFFICE_HERO_FIXTURES,
   RUN_AGAINST_FIXTURES,
 } from '../__fixtures__/office.fixtures.ts';
 import { canvasColorsFrom } from '../colors.ts';
 import type { CanvasColors } from '../colors.ts';
 import { measureText, setStrictGlyphs } from '../layout-text.ts';
-import { buildOfficeHeroModel } from '../model/office-hero.ts';
 import { altText, buildRunAgainstModel } from '../model/run-against.ts';
 import { fontAttrs, Text } from '../primitives/dom.ts';
 import { CardCanvas } from '../templates/card-canvas.tsx';
 import { HelloCard } from '../templates/hello-card.tsx';
-import { OfficeHeroCanvas } from '../templates/office-hero.tsx';
 import {
   assertFontFiles,
   CardMarkupError,
@@ -547,19 +544,6 @@ describe('plain canvas markup', () => {
     return renderToStaticMarkup(createElement(CardCanvas, { page, colors: LIGHT, width: 540 }));
   }
 
-  /** The office hero of a fixture, drawn as its golden test draws it. */
-  function heroMarkup(name: keyof typeof OFFICE_HERO_FIXTURES): string {
-    const model = buildOfficeHeroModel(
-      OFFICE_HERO_FIXTURES[name],
-      english(),
-      FIXTURE_CTX,
-      NO_PHOTO_OPTIONS,
-    );
-    return renderToStaticMarkup(
-      createElement(OfficeHeroCanvas, { model, colors: LIGHT, width: 540 }),
-    );
-  }
-
   const CARD_FIXTURES: CardFixture[] = [
     {
       name: 'hello',
@@ -571,14 +555,6 @@ describe('plain canvas markup', () => {
       (name): CardFixture => ({
         name: `run-against ${name}`,
         markup: () => runAgainstMarkup(name),
-        colors: LIGHT,
-        spike: false,
-      }),
-    ),
-    ...(Object.keys(OFFICE_HERO_FIXTURES) as (keyof typeof OFFICE_HERO_FIXTURES)[]).map(
-      (name): CardFixture => ({
-        name: `office-hero ${name}`,
-        markup: () => heroMarkup(name),
         colors: LIGHT,
         spike: false,
       }),
@@ -595,7 +571,7 @@ describe('plain canvas markup', () => {
     );
   }
 
-  it('covers the hello card and the seven office fixtures', () => {
+  it('covers the hello card and the five office fixtures', () => {
     expect(CARD_FIXTURES.map((fixture) => fixture.name)).toEqual([
       'hello',
       'run-against known',
@@ -603,8 +579,6 @@ describe('plain canvas markup', () => {
       'run-against lowConfidence',
       'run-against longTitle',
       'run-against titleNotDrawable',
-      'office-hero twoLineTitle',
-      'office-hero growsWithHolder',
     ]);
   });
 
@@ -643,8 +617,6 @@ describe('plain canvas markup', () => {
       expect(new Set(linear).size, name).toBe(2);
       expect(radial, name).toEqual([]);
     }
-    // The hero has the drawing and no wash tile.
-    expect(gradientIds(heroMarkup('twoLineTitle')).linear).toHaveLength(1);
   });
 
   it('the gradient ids of two canvases on one page differ', () => {

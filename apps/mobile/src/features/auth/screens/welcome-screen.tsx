@@ -1,8 +1,7 @@
-import { useRef } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { TextInstance, ViewStyle } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
 import { AUTH_NAMESPACES } from '@/features/auth/components/auth-translation';
 import { LegalLine } from '@/features/auth/components/legal-line';
@@ -10,37 +9,30 @@ import { useTight } from '@/features/auth/components/use-tight';
 import { useWelcomeViewModel } from '@/features/auth/view-models/use-welcome-view-model';
 import type { WelcomeViewModel } from '@/features/auth/view-models/welcome.types';
 import { head } from '@/platform/head';
-import { EmptyChair } from '@/ui/components/empty-chair';
+import { Hero } from '@/ui/components/hero';
 import { Screen } from '@/ui/components/screen';
 import { StickyFooter } from '@/ui/components/sticky-footer';
-import { Text } from '@/ui/components/text';
 import { Wordmark } from '@/ui/components/wordmark';
-import { useFocusOnMount } from '@/ui/focus';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
-// Flush left at the gutter, from the top down.
-const CONTENT: ViewStyle = {
-  alignItems: 'flex-start',
-  paddingTop: space.x6,
-  paddingBottom: space.x6,
-};
-const CHAIR: ViewStyle = { marginTop: space.x8 };
-const TITLE: ViewStyle = { marginTop: space.x6 };
-const BODY: ViewStyle = { marginTop: space.x2 };
-const LEGAL: ViewStyle = { marginTop: space.x6 };
+// Under the hero, flush left at the gutter.
+const LEGAL: ViewStyle = { paddingTop: space.x6, paddingBottom: space.x6 };
 // As wide as the column, and in the middle of a wider window with it.
 const FOOTER: ViewStyle = { width: '100%', maxWidth: size.feedColumn, alignSelf: 'center' };
 
 /**
- * SCR-welcome: the first screen for someone with no session. It holds no one's content, so the
- * empty chair stands on it: the name, the chair, one sentence, one line and one way on.
+ * SCR-welcome: the first screen for someone with no session. It holds no one's content, so it opens
+ * on a hero: the name, one sentence and one line on the gradient, then the two policies and one way
+ * on, on the page's ground.
  */
 export function WelcomeScreenView({ vm }: { vm: WelcomeViewModel }): JSX.Element {
   const { t } = useTranslation(AUTH_NAMESPACES);
   const tight = useTight();
-  const titleRef = useRef<TextInstance>(null);
-  // A screen reader announces the screen by its heading.
-  useFocusOnMount(titleRef);
+  const layout = useBreakpoint();
+  // On a phone the hero leaves the column's gutters and reaches both edges and the top of the screen.
+  const bleed: ViewStyle =
+    layout.breakpoint === 'compact' ? { marginHorizontal: -layout.gutter } : {};
 
   return (
     <Screen
@@ -59,31 +51,22 @@ export function WelcomeScreenView({ vm }: { vm: WelcomeViewModel }): JSX.Element
       }
       testID="auth.welcome"
     >
-      <View style={CONTENT}>
-        <Wordmark variant="wordmark" capHeight={size.wordmarkCap.splash} />
-        {/* On a tight layout the drawing gives its room to the words (PC6B-14). */}
-        {tight ? null : (
-          <View style={CHAIR}>
-            <EmptyChair />
-          </View>
-        )}
-        <View style={TITLE}>
-          <Text ref={titleRef} role={tight ? 'title' : 'display'} heading={1}>
-            {t('auth:welcome.title')}
-          </Text>
-        </View>
-        <View style={BODY}>
-          <Text role="body" tone="secondary">
-            {t('auth:welcome.body')}
-          </Text>
-        </View>
-        <View style={LEGAL}>
-          <LegalLine
-            i18nKey="auth:welcome.legal"
-            links={vm.links}
-            testIDs={{ terms: 'auth.welcome-terms', privacy: 'auth.welcome-privacy' }}
-          />
-        </View>
+      <View style={bleed}>
+        <Hero
+          mark={<Wordmark variant="wordmark" capHeight={size.wordmarkCap.splash} tone="onHero" />}
+          title={t('auth:welcome.title')}
+          // On a tight layout the heading steps down a size (PC6B-14); the hero grows with it.
+          titleRole={tight ? 'title' : 'display'}
+          lines={[t('auth:welcome.body')]}
+          testID="auth.welcome-hero"
+        />
+      </View>
+      <View style={LEGAL}>
+        <LegalLine
+          i18nKey="auth:welcome.legal"
+          links={vm.links}
+          testIDs={{ terms: 'auth.welcome-terms', privacy: 'auth.welcome-privacy' }}
+        />
       </View>
     </Screen>
   );

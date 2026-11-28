@@ -1,12 +1,30 @@
 import { assertNever } from '@citizenrun/shared';
-import { useRef, useState } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import {
+  Children,
+  Fragment,
+  createContext,
+  isValidElement,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
-import type { HostInstance, ScrollViewInstance, ViewStyle } from 'react-native';
+import type {
+  HostInstance,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  ScrollViewInstance,
+  ViewStyle,
+} from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ambientTouch, useReducedMotion } from '@/ui/motion';
+import { EntranceScope, ambientTouch, motion, useEntrance, useReducedMotion } from '@/ui/motion';
 import { AppBar, AppBarInset, AppBarInsetCover } from '@/ui/shells/app-bar';
 import type { AppBarProps } from '@/ui/shells/app-bar';
 import { useMainLandmark, useShell } from '@/ui/shells/app-shell';
@@ -58,6 +76,112 @@ const BAR_GROUND: ViewStyle = { zIndex: z.sticky };
 const GROW: ViewStyle = { flexGrow: 1 };
 const ROW: ViewStyle = { flex: 1, flexDirection: 'row' };
 const OFFLINE: ViewStyle = { paddingVertical: space.x3 };
+
+// One key for each visit of a screen: a screen that is opened again is a new visit.
+let visits = 0;
+
+function nextVisit(): string {
+  visits += 1;
+  return `screen-${String(visits)}`;
+}
+
+const VisitContext = createContext<string | null>(null);
+
+/**
+ * One visit for the screens drawn under it (MO-entrance). A view that draws one C-Screen while it
+ * loads and another once it is ready stands inside it, so the second is the same visit and does
+ * not enter again.
+ */
+export function ScreenVisit({ children }: { children: ReactNode }): JSX.Element {
+  const [visit] = useState(nextVisit);
+  return <VisitContext.Provider value={visit}>{children}</VisitContext.Provider>;
+}
+
+/** The visit a screen belongs to: the one around it, or its own, kept for as long as it is mounted. */
+function useVisit(): string {
+  const around = useContext(VisitContext);
+  const [own] = useState(nextVisit);
+  return around ?? own;
+}
+
+/** What a screen and the hero at its top tell each other (C-Hero). */
+export type HeroTop = {
+  /**
+   * True where the hero reaches up under the status bar and the screen leaves the top inset to it:
+   * a phone, with no bar, banner or offline line above the content. False where the screen keeps
+   * the inset clear above the hero, which then adds none of its own.
+   */
+  reaches: boolean;
+  /** A hero is drawn at the top of the content. It returns what to call when the hero is gone. */
+  claim: () => () => void;
+  /** How tall the hero's gradient is: how far the content scrolls before it has left the status bar. */
+  measured: (height: number) => void;
+};
+
+const HeroTopContext = createContext<HeroTop | null>(null);
+
+/** The screen a hero stands in; null outside a screen, where a hero keeps the top inset itself. */
+export function useHeroTop(): HeroTop | null {
+  return useContext(HeroTopContext);
+}
+
+/** How often a scroll area under a hero says where it stands, in milliseconds: once a frame. */
+const SCROLL_EVENTS_MS = 16;
+
+export type ScreenScrollProps = {
+  onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  scrollEventThrottle: number;
+};
+
+const ScreenScrollContext = createContext<ScreenScrollProps | null>(null);
+
+/**
+ * For the scroll area of a screen that does not scroll itself (`scroll={false}`): the props that
+ * tell the screen how far its content has scrolled, so the status bar leaves the hero's colors
+ * when the hero has scrolled away. Null where the screen has no use for them.
+ */
+export function useScreenScrollProps(): ScreenScrollProps | null {
+  return useContext(ScreenScrollContext);
+}
+
+type Block = { key: string; node: ReactNode };
+
+/**
+ * The top-level blocks of a screen's content: its direct children, a fragment among them opened.
+ * A block keeps its key while the content around it changes, so nothing in it is mounted again.
+ */
+function blocksOf(children: ReactNode, under = ''): Block[] {
+  return Children.toArray(children).flatMap((child, index): Block[] => {
+    const key = `${under}${isValidElement(child) && child.key !== null ? child.key : String(index)}`;
+    return isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
+      ? blocksOf(child.props.children, `${key}/`)
+      : [{ key, node: child }];
+  });
+}
+
+type EnteringProps = { index: number; children: ReactNode };
+
+/**
+ * One block of a screen in the view it enters in (MO-entrance). A screen animates six views at
+ * most: a block after the sixth stands under the first screen, and is drawn where it rests.
+ */
+function Entering({ index, children }: EnteringProps): JSX.Element {
+  const entrance = useEntrance(index);
+  return (
+    <Animated.View style={index < motion.count.entranceSteps ? entrance : null}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/** A screen's content with each of its top-level blocks entering in turn. */
+function entering(children: ReactNode): ReactNode {
+  return blocksOf(children).map((block, index) => (
+    <Entering key={block.key} index={index}>
+      {block.node}
+    </Entering>
+  ));
+}
 
 /** A box at most `max` wide between its gutters, in the middle of the slot. */
 function centered(max: number, sides: ViewStyle): ViewStyle {
@@ -157,7 +281,9 @@ function barBoxFor(frame: Frame, layout: Layout): ViewStyle | null {
  * children at the width asked for, and a footer that the keyboard pushes up. At expanded the right
  * column stands beside the main column and scrolls by itself. Its content is the page's `main`
  * where no shell above marks one. It gives the side insets it reads to the layout of everything
- * under it.
+ * under it. The first time it is shown in a visit, the top-level blocks of a screen that scrolls
+ * enter in turn (MO-entrance); a screen whose child fills it marks the visit and leaves the
+ * entrance to that child's own blocks.
  */
 export function Screen({
   appBar,
@@ -176,11 +302,17 @@ export function Screen({
   const shell = useShell();
   const { t } = useTranslation('common');
   const reducedMotion = useReducedMotion();
+  const visit = useVisit();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const contentRef = useRef<HostInstance>(null);
   // MO-tab-restore: the tab this screen belongs to is the one that was active when it first drew.
   const [tab] = useState(shell.active);
   const [footerHeight, setFooterHeight] = useState(0);
+  // The heroes drawn at the top of the content, and whether the one there has scrolled away.
+  const [heroes, setHeroes] = useState(0);
+  const [heroGone, setHeroGone] = useState(false);
+  const heroHeight = useRef<number | null>(null);
+  const scrolledTo = useRef(0);
 
   useOnReselect(scroll ? tab : null, () => {
     scrollRef.current?.scrollTo({ x: 0, y: 0, animated: !reducedMotion });
@@ -197,13 +329,63 @@ export function Screen({
     (width === 'feed' || width === 'page');
   const frame = frameFor(width, layout, insets, showsAside);
 
-  // A screen with no bar keeps the top inset clear in the bar's place.
+  // A hero is as wide as the screen only on a phone. There, with nothing above the content, it
+  // reaches up under the status bar, and the screen leaves the top inset to it.
+  const reaches =
+    (appBar === undefined || appBar === null) &&
+    layout.breakpoint === 'compact' &&
+    !offline &&
+    shell.banner === null;
+  const heroOnTop = reaches && heroes > 0;
+  const topInset = insets.top;
+  const judge = useCallback((): void => {
+    const height = heroHeight.current;
+    setHeroGone(
+      height !== null && scrolledTo.current > 0 && scrolledTo.current >= height - topInset,
+    );
+  }, [topInset]);
+  const claim = useCallback((): (() => void) => {
+    setHeroes((count) => count + 1);
+    return () => {
+      setHeroes((count) => count - 1);
+    };
+  }, []);
+  const measured = useCallback(
+    (height: number): void => {
+      heroHeight.current = height;
+      judge();
+    },
+    [judge],
+  );
+  const heroTop = useMemo<HeroTop>(
+    () => ({ reaches, claim, measured }),
+    [reaches, claim, measured],
+  );
+  const onScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>): void => {
+      scrolledTo.current = event.nativeEvent.contentOffset.y;
+      judge();
+    },
+    [judge],
+  );
+  // Only where there is a status bar to stand on the hero: on the web nothing listens.
+  const watchesScroll = heroOnTop && topInset > 0;
+  const scrollProps = useMemo<ScreenScrollProps | null>(
+    () => (watchesScroll ? { onScroll, scrollEventThrottle: SCROLL_EVENTS_MS } : null),
+    [watchesScroll, onScroll],
+  );
+  // The status bar stands on the hero in its colors until the hero has scrolled away.
+  const onHero = heroOnTop && !heroGone;
+
+  // A screen with no bar keeps the top inset clear in the bar's place, unless a hero takes it.
   const barBox = appBar?.variant === 'screen' ? barBoxFor(frame, layout) : null;
   // A page's sticky action row stands in the page's column, under its content.
   const footerBox = width === 'page' ? barBoxFor(frame, layout) : null;
   const bar =
     appBar === undefined || appBar === null ? (
-      <AppBarInset />
+      heroOnTop ? null : (
+        <AppBarInset />
+      )
     ) : barBox === null ? (
       <AppBar {...appBar} />
     ) : (
@@ -237,46 +419,59 @@ export function Screen({
   return (
     // A touch held anywhere on the screen holds the ambient motion of its gradient surfaces (MO-drift).
     <View style={[FILL, { backgroundColor: theme.color.bg }]} testID={testID} {...ambientTouch}>
+      {/* The newest screen sets the status bar: the theme's style, or light content on a hero. */}
+      <StatusBar style={onHero || theme.name === 'dark' ? 'light' : 'dark'} />
       {barScrolls ? null : bar}
       <SideInsetsProvider left={insets.left} right={insets.right}>
-        <KeyboardAvoidingView behavior="padding" style={FILL}>
-          <View ref={contentRef} style={FILL}>
-            <View style={frame.row}>
-              {scroll ? (
-                <ScrollView
-                  ref={scrollRef}
-                  style={frame.column}
-                  contentContainerStyle={GROW}
-                  keyboardShouldPersistTaps="handled"
-                  testID={`${testID}-scroll`}
-                >
-                  {barScrolls ? bar : null}
-                  {shell.banner}
-                  {offlineLine}
-                  <View style={[frame.box, GROW]}>{children}</View>
-                </ScrollView>
-              ) : (
-                <View style={frame.column}>
-                  {shell.banner}
-                  {offlineLine}
-                  <View style={[frame.box, FILL]}>{children}</View>
+        <EntranceScope visitKey={visit}>
+          <HeroTopContext.Provider value={heroTop}>
+            <ScreenScrollContext.Provider value={scrollProps}>
+              <KeyboardAvoidingView behavior="padding" style={FILL}>
+                <View ref={contentRef} style={FILL}>
+                  <View style={frame.row}>
+                    {scroll ? (
+                      <ScrollView
+                        ref={scrollRef}
+                        style={frame.column}
+                        contentContainerStyle={GROW}
+                        keyboardShouldPersistTaps="handled"
+                        testID={`${testID}-scroll`}
+                        onScroll={watchesScroll ? onScroll : undefined}
+                        scrollEventThrottle={SCROLL_EVENTS_MS}
+                      >
+                        {barScrolls ? bar : null}
+                        {shell.banner}
+                        {offlineLine}
+                        <View style={[frame.box, GROW]}>
+                          {/* The panes of a split screen fill their row, so they enter by themselves. */}
+                          {width === 'split' ? children : entering(children)}
+                        </View>
+                      </ScrollView>
+                    ) : (
+                      <View style={frame.column}>
+                        {shell.banner}
+                        {offlineLine}
+                        <View style={[frame.box, FILL]}>{children}</View>
+                      </View>
+                    )}
+                    {showsAside ? <RightColumn>{aside}</RightColumn> : null}
+                  </View>
+                  {footer === undefined || footer === null ? null : (
+                    <View
+                      onLayout={(event) => {
+                        setFooterHeight(event.nativeEvent.layout.height);
+                      }}
+                    >
+                      {footerBox === null ? footer : <View style={footerBox}>{footer}</View>}
+                    </View>
+                  )}
                 </View>
-              )}
-              {showsAside ? <RightColumn>{aside}</RightColumn> : null}
-            </View>
-            {footer === undefined || footer === null ? null : (
-              <View
-                onLayout={(event) => {
-                  setFooterHeight(event.nativeEvent.layout.height);
-                }}
-              >
-                {footerBox === null ? footer : <View style={footerBox}>{footer}</View>}
-              </View>
-            )}
-          </View>
-        </KeyboardAvoidingView>
+              </KeyboardAvoidingView>
+            </ScreenScrollContext.Provider>
+          </HeroTopContext.Provider>
+        </EntranceScope>
       </SideInsetsProvider>
-      {barScrolls ? <AppBarInsetCover /> : null}
+      {barScrolls || (heroOnTop && heroGone) ? <AppBarInsetCover /> : null}
     </View>
   );
 }

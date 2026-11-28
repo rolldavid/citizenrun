@@ -1,82 +1,94 @@
-import { CANVAS, OfficeHeroCanvas, canvasColorsFrom } from '@citizenrun/cards';
+import { OfficeArtSvg } from '@citizenrun/cards';
 import type { CardContext } from '@citizenrun/cards';
-import type { OfficeDetail, TFunction } from '@citizenrun/shared';
-import { memo, useMemo, useState } from 'react';
+import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { Skeleton } from '@/ui/components/skeleton';
-import { useFontsReady } from '@/ui/fonts';
-import type { Layout } from '@/ui/shells/use-breakpoint';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { useTheme } from '@/ui/theme';
-import { issue, size } from '@/ui/tokens';
+import type { OfficeReadyData } from '@/features/office/view-models/office.types';
+import { goBack } from '@/lib/navigation';
+import { FactTile, FactTiles } from '@/ui/components/fact-tile';
+import { Hero } from '@/ui/components/hero';
+import { ListRow } from '@/ui/components/list-row';
+import { PersonRow } from '@/ui/components/person-row';
+import { SourceLink } from '@/ui/components/source-link';
+import { color, size, space } from '@/ui/tokens';
 
+import { useOfficeSheets } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentHero } from './present-office';
 
-export type OfficeHeroProps = { office: OfficeDetail; t: TFunction; ctx: CardContext };
+export type OfficeHeroProps = { data: OfficeReadyData; t: TFunction; ctx: CardContext };
 
-const STRIP: ViewStyle = { alignSelf: 'stretch' };
+/** The drawing's side on the hero's plate. */
+const DRAWING = size.avatar.xl;
 
-/**
- * The hero's width before it is measured: the safe width of a phone, where the strip is full
- * bleed, and the content column's width beside the rail.
- */
-export function heroWidthFor(layout: Layout): number {
-  return layout.breakpoint === 'compact'
-    ? layout.mainWidth
-    : Math.max(0, Math.min(size.officeContent, layout.mainWidth - layout.gutter * 2));
+// Under the tiles: the holder's row, then the tiles' sources.
+const UNDER_TILES: ViewStyle = { marginTop: space.x3 };
+const SOURCES: ViewStyle = { marginTop: space.x1 };
+
+/** A drawing on the plate keeps its light colors in both themes: the plate is white in both. */
+const PLATE_ROLES = {
+  ink: color.light.artStart,
+  paper: color.light.surface,
+  tone: color.light.artTint,
+  spot: color.light.accent,
+  body: [color.light.artStart, color.light.artEnd],
+} as const;
+
+/** Back from the office page: where the person came from, or Home on a direct load. */
+function leave(): void {
+  goBack('/');
 }
 
-/** The least height of a hero as wide as `width`: the shape its skeleton takes. */
-export function heroHeightFor(width: number): number {
-  return Math.round((width * CANVAS.heroMinHeight) / CANVAS.width);
-}
-
 /**
- * CARD-office-hero: the top of the office's canvas, drawn at the width it measures. Until that
- * width and the four faces are there it is a block of the hero's least height, because a canvas is
- * never drawn in a fallback face. One image to a screen reader, named by the sentence that stands
- * for it.
+ * Block 1: the page's hero (C-Hero, D-907). The bar, the lead issue, the office as the page's
+ * heading, its place and election and its drawing on the gradient; over its lower edge the three
+ * facts a person asks first; then the holder as a row card and the tiles' sources. Every word is
+ * text, read in the order it is drawn.
  */
-function Hero({ office, t, ctx }: OfficeHeroProps): JSX.Element {
-  const theme = useTheme();
-  const layout = useBreakpoint();
-  const fontsReady = useFontsReady();
-  const [measured, setMeasured] = useState<number | null>(null);
-  const colors = useMemo(() => canvasColorsFrom(theme.name, theme.color, issue), [theme]);
-  const hero = useMemo(() => presentHero(office, t, ctx, colors), [office, t, ctx, colors]);
-
-  const drawn = measured !== null && measured > 0 && fontsReady;
+export function OfficeHero({ data, t, ctx }: OfficeHeroProps): JSX.Element {
+  const page = useOfficeSheets();
+  const hero = presentHero(data, t, ctx, page);
   return (
-    <View
+    <Hero
+      appBar={{ variant: 'screen', title: hero.title, onBack: leave }}
+      pill={hero.pill}
+      title={hero.title}
+      titleRole="title"
+      lines={hero.lines}
+      drawing={<OfficeArtSvg id={hero.illustrationId} size={DRAWING} roles={PLATE_ROLES} />}
+      overlap={
+        <>
+          <FactTiles>
+            {hero.tiles.map(({ key, ...tile }) => (
+              <FactTile key={key} {...tile} />
+            ))}
+          </FactTiles>
+          {hero.holder === null ? null : (
+            <View style={UNDER_TILES}>
+              {hero.holder.kind === 'person' ? (
+                <PersonRow {...hero.holder.row} />
+              ) : (
+                <ListRow
+                  form="floating"
+                  title={hero.holder.title}
+                  {...(hero.holder.line === null ? {} : { subtitle: hero.holder.line })}
+                  testID={hero.holder.testID}
+                />
+              )}
+            </View>
+          )}
+          {hero.sources.length === 0 ? null : (
+            <View style={SOURCES}>
+              {hero.sources.map((source) => (
+                <SourceLink key={source.testID} {...source} />
+              ))}
+            </View>
+          )}
+        </>
+      }
       testID={OFFICE_TEST_IDS.hero}
-      style={STRIP}
-      onLayout={(event) => {
-        setMeasured(event.nativeEvent.layout.width);
-      }}
-      {...(drawn
-        ? { accessible: true, accessibilityRole: 'image', accessibilityLabel: hero.altText }
-        : {})}
-    >
-      {drawn ? (
-        <OfficeHeroCanvas model={hero.model} colors={hero.colors} width={measured} />
-      ) : (
-        // A canvas is never drawn in a fallback face: its lines were placed for the four faces.
-        <Skeleton shape="block" height={heroHeightFor(measured ?? heroWidthFor(layout))} />
-      )}
-    </View>
+    />
   );
 }
-
-/** Drawn again only for another office, another version of it or another language (D-178). */
-export const OfficeHero = memo(
-  Hero,
-  (before, after) =>
-    before.office.id === after.office.id &&
-    before.office.changedAt === after.office.changedAt &&
-    before.t === after.t &&
-    before.ctx.locale === after.ctx.locale,
-);

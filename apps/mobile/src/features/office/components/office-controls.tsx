@@ -9,6 +9,7 @@ import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
+import { ROWS } from './office-facts';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { presentControls } from './present-office';
@@ -38,6 +39,7 @@ function Power({ row }: { row: PowerRow }): JSX.Element {
   return (
     <RowNameContext.Provider value={nameOf(row)}>
       <ListRow
+        form="floating"
         title={row.title}
         subtitle={
           <>
@@ -80,7 +82,7 @@ function Power({ row }: { row: PowerRow }): JSX.Element {
 }
 
 /**
- * Block 6: each power of the office as a row that opens its source. No drawing and no colour but
+ * Block 6: each power of the office as a row card that opens its source. No drawing and no colour but
  * the issues' tiles.
  */
 export function OfficeControls({ data, t, ctx }: OfficeBlockProps): JSX.Element {
@@ -90,7 +92,11 @@ export function OfficeControls({ data, t, ctx }: OfficeBlockProps): JSX.Element 
     <View>
       <SectionHeader label={t('office:section.controls')} />
       {controls.none === null ? (
-        controls.rows.map(({ key, ...row }) => <Power key={key} row={{ key, ...row }} />)
+        <View style={ROWS}>
+          {controls.rows.map((row) => (
+            <Power key={row.key} row={row} />
+          ))}
+        </View>
       ) : (
         <View style={NONE}>
           <Text role="body">{controls.none}</Text>

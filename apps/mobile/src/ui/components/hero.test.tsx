@@ -9,6 +9,7 @@ import { typography } from '@/ui/typography';
 import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { Hero } from './hero';
 import type { HeroProps } from './hero';
+import { Text } from './text';
 import { GROUND, PREVIEW, STATES } from './hero.fixtures';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
@@ -165,6 +166,43 @@ describe('Hero', () => {
       ).toBeTruthy();
     }
     expect(draw(STATES.welcome).querySelector('[style*="width: 104px"]')).toBeNull();
+  });
+
+  it('at large text the plate stands above the title, which takes the whole measure', () => {
+    const hero = draw(STATES.office, { textScale: 1.3 });
+    const title = within(hero).getByRole('heading', { level: 1 });
+    const plate = [...hero.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].find(
+      (part) => part.style.width === '104px' && part.style.height === '104px',
+    );
+    // Read in the same order, title first; drawn the other way round, so no word runs under the plate.
+    const stack = plate?.parentElement;
+    expect(stack?.style.flexDirection).toBe('column-reverse');
+    expect(stack?.contains(title)).toBe(true);
+    expect(
+      title.compareDocumentPosition(plate as HTMLElement) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    // A hero with no plate keeps its one column at any text size.
+    const plain = draw(STATES.welcome, { textScale: 1.3 });
+    expect(plain.querySelector('[style*="column-reverse"]')).toBeNull();
+  });
+
+  it('a mark stands above the title, on the gradient, and the title is what takes the focus', () => {
+    const hero = draw({
+      ...STATES.welcome,
+      mark: (
+        <Text role="label" tone="onHero" testID="probe.mark">
+          {'Mark'}
+        </Text>
+      ),
+    });
+    const surface = hero.firstElementChild as HTMLElement;
+    const mark = within(surface).getByTestId('probe.mark');
+    const title = within(surface).getByRole('heading', { level: 1 });
+    expect(mark.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(mark.parentElement?.style.marginBottom).toBe(`${String(space.x8)}px`);
+    // A screen reader announces the screen by its heading.
+    expect(document.activeElement).toBe(title);
+    expect(draw(STATES.welcome).querySelector('[data-testid="probe.mark"]')).toBeNull();
   });
 
   it('what is given as overlap rides up over the lower edge, outside the gradient', () => {

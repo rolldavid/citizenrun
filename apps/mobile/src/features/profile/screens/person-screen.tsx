@@ -19,7 +19,7 @@ import { EmptyState } from '@/ui/components/empty-state';
 import { ListRow } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
 import { ProfileHeader } from '@/ui/components/profile-header';
-import { Screen } from '@/ui/components/screen';
+import { Screen, ScreenVisit } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
@@ -39,6 +39,8 @@ const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
 const UNDER_HEADER: ViewStyle = { paddingTop: space.x4 };
 const SECTION: ViewStyle = { paddingTop: space.x8 };
 const NONE: ViewStyle = { paddingVertical: space.x3 };
+// The offices held, each a row card.
+const ROWS: ViewStyle = { gap: space.x2 };
 // The loading blocks stand where the header's photo, its lines and the seat rows will.
 const LOADING_HEADER: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start', gap: space.x4 };
 const LOADING_LINES: ViewStyle = { flex: 1, minWidth: 0 };
@@ -110,7 +112,6 @@ function PersonPage({ vm }: { vm: ReadyPerson }): JSX.Element {
   const t = usePageT();
   const { data, stale } = vm;
   const { person, seats } = data;
-  const last = seats.length - 1;
   return (
     <Screen
       width="profile"
@@ -136,14 +137,16 @@ function PersonPage({ vm }: { vm: ReadyPerson }): JSX.Element {
               <Text role="body">{t('profile:person.noSeats')}</Text>
             </View>
           ) : (
-            seats.map((item, index) => (
-              // A person may have held one office twice, so the place in the list is in the key.
-              <ListRow
-                key={`${item.seat.office.id}-${String(index)}`}
-                {...presentSeatRow(item, t)}
-                divider={index < last}
-              />
-            ))
+            <View style={ROWS}>
+              {seats.map((item, index) => (
+                // A person may have held one office twice, so the place in the list is in the key.
+                <ListRow
+                  key={`${item.seat.office.id}-${String(index)}`}
+                  {...presentSeatRow(item, t)}
+                  form="floating"
+                />
+              ))}
+            </View>
           )}
         </View>
       </View>
@@ -151,8 +154,16 @@ function PersonPage({ vm }: { vm: ReadyPerson }): JSX.Element {
   );
 }
 
-/** SCR-c-slug: a person's page in every state of its view-model. */
+/** SCR-c-slug: a person's page in every state of its view-model, all of them one visit. */
 export function PersonScreenView({ vm }: { vm: PersonViewModel }): JSX.Element {
+  return (
+    <ScreenVisit>
+      <PersonStates vm={vm} />
+    </ScreenVisit>
+  );
+}
+
+function PersonStates({ vm }: { vm: PersonViewModel }): JSX.Element {
   const t = usePageT();
   switch (vm.status) {
     case 'loading':

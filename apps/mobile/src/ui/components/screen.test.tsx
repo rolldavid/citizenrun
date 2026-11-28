@@ -1,11 +1,12 @@
+import { motion } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
-import { ambientTouch } from '@/ui/motion';
+import { ambientTouch, clearOncePerItem } from '@/ui/motion';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { ShellLayout } from '@/ui/shells/app-shell';
 import type { ShellLayoutProps } from '@/ui/shells/app-shell';
@@ -15,8 +16,9 @@ import { emitReselect } from '@/ui/shells/reselect';
 import { layoutFor, useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { color, gutter, size, space } from '@/ui/tokens';
 
+import { Hero } from './hero';
 import { InteractionPreview } from './pressable';
-import { Screen } from './screen';
+import { Screen, ScreenVisit } from './screen';
 import type { ScreenProps } from './screen';
 import { GROUND, PREVIEW, STATES } from './screen.fixtures';
 import { Text } from './text';
@@ -119,8 +121,16 @@ function boxAt(
       <View testID={PROBE} />
     </Screen>,
   );
-  const box = screen.getByTestId(PROBE).parentElement;
-  if (box === null) {
+  return boxOf(screen.getByTestId(PROBE), more.scroll !== false);
+}
+
+/**
+ * The box a piece of content stands in. In a screen that scrolls each top-level block stands in a
+ * view of its own, which carries its entrance, and the box is around those.
+ */
+function boxOf(content: HTMLElement, scrolls = true): HTMLElement {
+  const box = scrolls ? content.parentElement?.parentElement : content.parentElement;
+  if (box === null || box === undefined) {
     throw new Error('the content has no box');
   }
   return box;
@@ -702,9 +712,9 @@ describe('Screen', () => {
       </SafeAreaInsetsContext.Provider>,
     );
     // The box keeps no gutter, and starts and ends at the safe edges.
-    const box = screen.getByTestId(PROBE).parentElement;
-    expect(box?.style.paddingLeft).toBe(`${String(SIDE_INSETS.left)}px`);
-    expect(box?.style.paddingRight).toBe(`${String(SIDE_INSETS.right)}px`);
+    const box = boxOf(screen.getByTestId(PROBE));
+    expect(box.style.paddingLeft).toBe(`${String(SIDE_INSETS.left)}px`);
+    expect(box.style.paddingRight).toBe(`${String(SIDE_INSETS.right)}px`);
     // Under the screen a canvas is as wide as its card: the safe area less the feed gap at each
     // side. Outside it, the window stands in for the safe area.
     expect(screen.getByTestId('probe.inside').textContent).toBe(
@@ -757,11 +767,11 @@ describe('Screen', () => {
         </Screen>
       </SafeAreaInsetsContext.Provider>,
     );
-    const box = screen.getByTestId(PROBE).parentElement;
-    expect(box?.style.paddingLeft).toBe(`${String(gutter.regular + SIDE_INSETS.left)}px`);
-    expect(box?.style.paddingRight).toBe(`${String(gutter.regular + SIDE_INSETS.right)}px`);
-    expect(box?.style.paddingTop).toBe('');
-    expect(box?.style.paddingBottom).toBe('');
+    const box = boxOf(screen.getByTestId(PROBE));
+    expect(box.style.paddingLeft).toBe(`${String(gutter.regular + SIDE_INSETS.left)}px`);
+    expect(box.style.paddingRight).toBe(`${String(gutter.regular + SIDE_INSETS.right)}px`);
+    expect(box.style.paddingTop).toBe('');
+    expect(box.style.paddingBottom).toBe('');
     const line = screen.getByRole('status').parentElement;
     expect(line?.style.paddingLeft).toBe(`${String(gutter.regular + SIDE_INSETS.left)}px`);
     // The screen itself pads nothing at the top or the bottom: the bars do.
@@ -893,5 +903,289 @@ describe('Screen', () => {
     fireEvent.touchEnd(inside, { touches: [], changedTouches: [finger] });
     expect(released).toHaveBeenCalledTimes(1);
     Object.assign(ambientTouch, { onTouchStart, onTouchEnd });
+  });
+});
+
+/** One frame of the page: the frame after which a block that waits to enter starts to. */
+const ONE_FRAME_MS = 16;
+
+describe('a hero at the top of a screen (C-Hero)', () => {
+  const INSETS = { top: 47, right: 0, bottom: 34, left: 0 };
+  const HERO = 'probe.hero';
+
+  function onPhone(props: Partial<ScreenProps> = {}): HTMLElement {
+    draw(
+      <SafeAreaInsetsContext.Provider value={INSETS}>
+        <Screen testID="probe.screen" appBar={null} {...props}>
+          <Hero title="County Treasurer" testID={HERO} />
+          <Text role="body">Pays $52,900 a year.</Text>
+        </Screen>
+      </SafeAreaInsetsContext.Provider>,
+    );
+    return screen.getByTestId('probe.screen');
+  }
+
+  /** Every strip as tall as the top inset, in the order drawn. */
+  function strips(root: HTMLElement): HTMLElement[] {
+    return [...root.querySelectorAll<HTMLElement>('div')].filter(
+      (element) => element.style.height === '47px',
+    );
+  }
+
+  /** The views of the hero that listen for their size: the gradient, then what stands on it. */
+  function measuredIn(hero: HTMLElement): Element[] {
+    return [...hero.querySelectorAll('*')].filter(
+      (element) => typeof Reflect.get(element, '__reactLayoutHandler') === 'function',
+    );
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    setViewport(...COMPACT);
+  });
+
+  it('on a phone the hero reaches under the status bar: the one inset is its own', () => {
+    setViewport(...COMPACT);
+    const root = onPhone();
+    const hero = screen.getByTestId(HERO);
+    const found = strips(root);
+    expect(found).toHaveLength(1);
+    expect(hero.contains(found[0] ?? null)).toBe(true);
+    // The strip is the gradient's: it has no ground of its own.
+    expect(found[0]?.style.backgroundColor).toBe('');
+  });
+
+  it('with a line above the content, or beside the rail, the screen keeps the inset and the hero adds none', () => {
+    setViewport(...COMPACT);
+    const cases: [string, () => HTMLElement][] = [
+      ['offline', () => onPhone({ offline: true })],
+      [
+        'medium',
+        () => {
+          setViewport(...MEDIUM);
+          return onPhone();
+        },
+      ],
+    ];
+    for (const [name, drawn] of cases) {
+      const root = drawn();
+      const hero = screen.getByTestId(HERO);
+      const found = strips(root);
+      expect(found, name).toHaveLength(1);
+      expect(hero.contains(found[0] ?? null), name).toBe(false);
+      expect(found[0]?.style.backgroundColor, name).toBe(written(color.light.bg));
+      expect(follows(found[0] ?? root, hero), name).toBe(true);
+    }
+  });
+
+  it('the bar on a hero keeps the top inset only where the hero reaches under the status bar', () => {
+    const withBar = (): HTMLElement => {
+      draw(
+        <SafeAreaInsetsContext.Provider value={INSETS}>
+          <Screen testID="probe.screen" appBar={null}>
+            <Hero
+              appBar={{ variant: 'screen', title: 'County Treasurer', onBack: () => undefined }}
+              title="County Treasurer"
+              testID={HERO}
+            />
+          </Screen>
+        </SafeAreaInsetsContext.Provider>,
+      );
+      return screen.getByTestId(HERO);
+    };
+    const padded = (hero: HTMLElement): HTMLElement[] =>
+      [...hero.querySelectorAll<HTMLElement>('div')].filter(
+        (element) => element.style.paddingTop === '47px',
+      );
+    setViewport(...COMPACT);
+    expect(padded(withBar())).toHaveLength(1);
+    setViewport(...MEDIUM);
+    expect(padded(withBar())).toHaveLength(0);
+  });
+
+  it('once the hero has scrolled away the status bar has the page ground again', () => {
+    setViewport(...COMPACT);
+    const root = onPhone();
+    const covers = (): HTMLElement[] =>
+      strips(root).filter((element) => element.style.position === 'absolute');
+    const content = measuredIn(screen.getByTestId(HERO))[1];
+    if (content === undefined) {
+      throw new Error('the hero measures nothing on its gradient');
+    }
+    layOut(content, 200);
+    const area = scrollOf('probe.screen');
+    const scrollTo = (top: number): void => {
+      area.scrollTop = top;
+      fireEvent.scroll(area);
+      act(() => {
+        vi.advanceTimersByTime(motion.duration.fade);
+      });
+    };
+    expect(covers()).toHaveLength(0);
+    // The gradient is 200 tall: its lower edge passes the status bar 47 before that.
+    scrollTo(120);
+    expect(covers()).toHaveLength(0);
+    scrollTo(160);
+    expect(covers()).toHaveLength(1);
+    expect(covers()[0]?.style.backgroundColor).toBe(written(color.light.bg));
+    scrollTo(0);
+    expect(covers()).toHaveLength(0);
+  });
+});
+
+describe('the entrance of a screen (MO-entrance)', () => {
+  beforeEach(() => {
+    clearOncePerItem();
+    vi.useFakeTimers();
+    setViewport(...COMPACT);
+    cleanup();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function nextFrame(): void {
+    act(() => {
+      vi.advanceTimersByTime(ONE_FRAME_MS);
+    });
+  }
+
+  /** The view a top-level block of the content enters in. */
+  function entering(testID: string): HTMLElement {
+    const view = screen.getByTestId(testID).parentElement;
+    if (view === null) {
+      throw new Error('the block stands in no view');
+    }
+    return view;
+  }
+
+  function page(more: ReactElement | null = null): JSX.Element {
+    return (
+      <Screen testID="probe.screen" appBar={null}>
+        <View testID="probe.first" />
+        <View testID="probe.second" />
+        {more}
+      </Screen>
+    );
+  }
+
+  const RISE = `translateY(${String(motion.distance.entrance)}px)`;
+  const ARRIVED = 'translateY(0px)';
+
+  it('plays once per visit, not on scroll, refresh or return', () => {
+    const view = renderWithProviders(page());
+    // Before the first frame each block stands under its place, unseen. The page keeps a
+    // transition's timing out of the element's own style, so the hook's tests hold the stagger.
+    const [first, second] = [entering('probe.first'), entering('probe.second')];
+    expect(first.style.opacity).toBe('0');
+    expect(first.style.transform).toBe(RISE);
+    expect(second.style.opacity).toBe('0');
+    expect(second.style.transform).toBe(RISE);
+    nextFrame();
+    expect(first.style.opacity).toBe('1');
+    expect(first.style.transform).toBe(ARRIVED);
+    expect(second.style.opacity).toBe('1');
+
+    // Scrolled: nothing starts again.
+    fireEvent.scroll(scrollOf('probe.screen'), { target: { scrollTop: 200 } });
+    nextFrame();
+    expect(entering('probe.first').style.opacity).toBe('1');
+    expect(entering('probe.first').style.transform).toBe(ARRIVED);
+
+    // Refreshed: the screen is drawn again, with a block it did not have. The blocks that arrived
+    // stay, and the new one is drawn where it stands with nothing to play.
+    view.rerender(page(<View testID="probe.late" />));
+    expect(entering('probe.first').style.opacity).toBe('1');
+    const late = entering('probe.late');
+    expect(late.style.opacity).toBe('1');
+    expect(late.style.transform).toBe(ARRIVED);
+    nextFrame();
+    expect(late.style.opacity).toBe('1');
+
+    // Returned to: a screen the navigator kept is the same visit, however often it is drawn again.
+    view.rerender(page(<View testID="probe.late" />));
+    nextFrame();
+    expect(entering('probe.first').style.opacity).toBe('1');
+    expect(entering('probe.first').style.transform).toBe(ARRIVED);
+
+    // Opened again: a new visit, and the blocks enter once more.
+    view.unmount();
+    renderWithProviders(page());
+    expect(entering('probe.first').style.opacity).toBe('0');
+    expect(entering('probe.first').style.transform).toBe(RISE);
+    nextFrame();
+    expect(entering('probe.first').style.opacity).toBe('1');
+  });
+
+  it('a screen drawn in place of another in one visit does not enter again', () => {
+    const view = renderWithProviders(
+      <ScreenVisit>
+        <Screen testID="probe.loading" appBar={null}>
+          <View testID="probe.first" />
+        </Screen>
+      </ScreenVisit>,
+    );
+    expect(entering('probe.first').style.opacity).toBe('0');
+    nextFrame();
+    expect(entering('probe.first').style.opacity).toBe('1');
+    // The loading screen gives way to the ready one: another screen, the same visit.
+    view.rerender(
+      <ScreenVisit>
+        <Screen key="ready" testID="probe.screen" appBar={null}>
+          <View testID="probe.second" />
+        </Screen>
+      </ScreenVisit>,
+    );
+    expect(entering('probe.second').style.opacity).toBe('1');
+    expect(entering('probe.second').style.transform).toBe(ARRIVED);
+  });
+
+  it('animates six views at most: a block after the sixth is drawn where it rests', () => {
+    const ids = Array.from({ length: 9 }, (_each, index) => `probe.block-${String(index)}`);
+    const view = renderWithProviders(
+      <Screen testID="probe.screen" appBar={null}>
+        {ids.map((id) => (
+          <View key={id} testID={id} />
+        ))}
+      </Screen>,
+    );
+    const waiting = ids.filter((id) => entering(id).style.opacity === '0');
+    expect(waiting).toEqual(ids.slice(0, motion.count.entranceSteps));
+    for (const id of ids.slice(motion.count.entranceSteps)) {
+      expect(entering(id).style.opacity, id).toBe('');
+      expect(entering(id).style.transform, id).toBe('');
+    }
+    nextFrame();
+    // A block that joins above the others moves none of them into another view: what a block
+    // holds is never mounted again for it.
+    const held = ids.map((id) => screen.getByTestId(id));
+    view.rerender(
+      <Screen testID="probe.screen" appBar={null}>
+        <View key="probe.joined" testID="probe.joined" />
+        {ids.map((id) => (
+          <View key={id} testID={id} />
+        ))}
+      </Screen>,
+    );
+    expect(ids.map((id) => screen.getByTestId(id))).toEqual(held);
+  });
+
+  it('under reduced motion it is one fade', () => {
+    renderWithProviders(page(), { reducedMotion: true });
+    const [first, second] = [entering('probe.first'), entering('probe.second')];
+    // Unseen, in its place: nothing rises, and no block waits for another.
+    expect(first.style.opacity).toBe('0');
+    expect(first.style.transform).toBe('');
+    expect(second.style.opacity).toBe('0');
+    expect(second.style.transform).toBe('');
+    nextFrame();
+    expect(first.style.opacity).toBe('1');
+    expect(second.style.opacity).toBe('1');
+    expect(first.style.transform).toBe('');
   });
 });

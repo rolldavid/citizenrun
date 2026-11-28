@@ -112,7 +112,10 @@ function CardSpikeBody({
   );
 }
 
-/** SCR-dev-spikes: the card renderer's smoke screen (D-100 row 7). Nothing on it moves. */
+/**
+ * SCR-dev-spikes: the card renderer's smoke screen (D-100 row 7). Nothing on it moves once it has
+ * entered.
+ */
 export function CardSpikeScreen(): JSX.Element {
   const outer = useTheme();
   // The spike's own theme choice: the innermost provider wins.

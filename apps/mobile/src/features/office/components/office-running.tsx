@@ -8,6 +8,7 @@ import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
+import { ROWS } from './office-facts';
 import type { OfficeBlockProps } from './office-sheets';
 import { presentRunning } from './present-office';
 
@@ -28,7 +29,11 @@ export function OfficeRunning({ data, t, ctx }: OfficeBlockProps): JSX.Element {
         }
       />
       {running.none === null ? (
-        running.rows.map((row) => <PersonRow key={row.testID} {...row} />)
+        <View style={ROWS}>
+          {running.rows.map((row) => (
+            <PersonRow key={row.testID} {...row} />
+          ))}
+        </View>
       ) : (
         <View style={NONE}>
           <Text role="body">{running.none}</Text>

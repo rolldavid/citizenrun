@@ -1,4 +1,4 @@
-import { BRAND } from '@citizenrun/shared';
+import { BRAND, typeRoles } from '@citizenrun/shared';
 import { cleanup, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -59,13 +59,13 @@ function draw(vm: WelcomeViewModel, options: RenderWithProvidersOptions = {}): H
   return screen.getByTestId('auth.welcome');
 }
 
-/** The chair, where it stands: the one drawing whose body is a gradient, skipped by a screen reader. */
-function chairs(root: HTMLElement): Element[] {
-  return [...root.querySelectorAll('svg')].filter(
-    (drawing) =>
-      drawing.querySelector('linearGradient') !== null &&
-      drawing.closest('[aria-hidden="true"]') !== null,
-  );
+/** The hero's gradient surface: the part of the hero that is painted, around its words. */
+function surfaceOf(hero: HTMLElement): HTMLElement {
+  const surface = hero.firstElementChild;
+  if (!(surface instanceof HTMLElement)) {
+    throw new Error('the hero has no surface');
+  }
+  return surface;
 }
 
 describe('WelcomeScreenView', () => {
@@ -89,7 +89,7 @@ describe('WelcomeScreenView', () => {
     setViewport(390, 844);
   });
 
-  it('one heading, the chair, the start link', () => {
+  it('one heading on the hero, the start link', () => {
     const root = draw(fixtures.welcomeDefault);
     const headings = screen.getAllByRole('heading', { level: 1 });
     expect(headings.map((heading) => heading.textContent)).toEqual([TITLE]);
@@ -97,7 +97,22 @@ describe('WelcomeScreenView', () => {
     expect(document.activeElement).toBe(headings[0]);
     expect(within(root).getByText(BODY)).toBeTruthy();
     expect(screen.getByRole('img', { name: BRAND.displayName })).toBeTruthy();
-    expect(chairs(root)).toHaveLength(1);
+    // The name, the heading and the line stand on the hero (C-Hero), in that order; no drawing.
+    const hero = surfaceOf(screen.getByTestId('auth.welcome-hero'));
+    const mark = screen.getByRole('img', { name: BRAND.displayName });
+    const line = within(root).getByText(BODY);
+    for (const part of [mark, headings[0], line]) {
+      expect(part !== undefined && hero.contains(part)).toBe(true);
+    }
+    expect(
+      mark.compareDocumentPosition(headings[0] as Node) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+    expect(
+      (headings[0] as Node).compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+    // The policies and the way on stand under it, on the page's ground.
+    expect(hero.contains(screen.getByTestId('auth.welcome-terms'))).toBe(false);
+    expect(hero.contains(screen.getByTestId('auth.welcome-start'))).toBe(false);
 
     const start = screen.getByTestId('auth.welcome-start');
     expect(start.getAttribute('role')).toBe('link');
@@ -131,18 +146,17 @@ describe('WelcomeScreenView', () => {
     );
   });
 
-  it('tight drops the chair', () => {
-    const wide = draw(fixtures.welcomeDefault);
+  it('tight steps the heading down a size', () => {
+    draw(fixtures.welcomeDefault);
     const wideSize = screen.getByRole('heading', { level: 1 }).style.fontSize;
-    expect(chairs(wide)).toHaveLength(1);
     layout.isTight = true;
     try {
-      const tight = draw(fixtures.welcomeDefault);
-      expect(chairs(tight)).toEqual([]);
-      // The heading takes the smaller of its two roles; the words stay.
+      draw(fixtures.welcomeDefault);
+      // The heading takes the smaller of its two roles; the words stay, on the hero.
       const heading = screen.getByRole('heading', { level: 1 });
       expect(heading.textContent).toBe(TITLE);
       expect(Number.parseFloat(heading.style.fontSize)).toBeLessThan(Number.parseFloat(wideSize));
+      expect(surfaceOf(screen.getByTestId('auth.welcome-hero')).contains(heading)).toBe(true);
       expect(screen.getByRole('img', { name: BRAND.displayName })).toBeTruthy();
       expect(screen.getByTestId('auth.welcome-start')).toBeTruthy();
     } finally {
@@ -150,13 +164,30 @@ describe('WelcomeScreenView', () => {
     }
   });
 
-  it('a narrow window at a large text size is tight too', () => {
+  it('the hero grows with its text at 130%', () => {
     setViewport(360, 740);
     try {
-      expect(chairs(draw(fixtures.welcomeDefault, { textScale: 1.3 }))).toEqual([]);
-      expect(chairs(draw(fixtures.welcomeDefault))).toHaveLength(1);
-      setViewport(430, 932);
-      expect(chairs(draw(fixtures.welcomeDefault, { textScale: 1.3 }))).toHaveLength(1);
+      draw(fixtures.welcomeDefault);
+      const plain = Number.parseFloat(screen.getByRole('heading', { level: 1 }).style.fontSize);
+      draw(fixtures.welcomeDefault, { textScale: 1.3 });
+      const heading = screen.getByRole('heading', { level: 1 });
+      // A narrow window at a large text size is tight: the heading steps down a role, and that
+      // role is drawn at 130%.
+      expect(Number.parseFloat(heading.style.fontSize)).toBeCloseTo(typeRoles.title.size * 1.3, 5);
+      expect(plain).toBe(typeRoles.display.size);
+      // Nothing holds the hero to a height or cuts its text: it is as tall as its words make it.
+      const surface = surfaceOf(screen.getByTestId('auth.welcome-hero'));
+      for (let box: HTMLElement | null = heading; box !== null && box !== surface.parentElement;) {
+        expect(box.style.height).toBe('');
+        expect(box.style.maxHeight).toBe('');
+        box = box.parentElement;
+      }
+      expect(heading.style.overflow).not.toBe('hidden');
+      // The policies follow the hero in the page, so they move down as it grows.
+      expect(
+        surface.compareDocumentPosition(screen.getByTestId('auth.welcome-terms')) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).not.toBe(0);
     } finally {
       setViewport(390, 844);
     }

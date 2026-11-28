@@ -6,6 +6,10 @@ export const OFFICE_TEST_IDS = {
   screen: 'office.screen',
   loading: 'office.loading',
   hero: 'office.hero',
+  /** The holder's row under the hero's tiles. */
+  heroHolder: 'office.hero-holder',
+  /** The hero's deadline tile, whose count follows the clock. */
+  heroDeadlineLive: 'office.hero-deadline-live',
   /** Base: one id per kind of notice. */
   notice: 'office.notice',
   noticeClerk: 'office.notice-clerk',

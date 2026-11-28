@@ -14,9 +14,10 @@ import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
 import { StickyFooter } from '@/ui/components/sticky-footer';
+import { elevationStyle } from '@/ui/elevation';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { rule, size, space, z } from '@/ui/tokens';
+import { radius, rule, size, space, z } from '@/ui/tokens';
 
 import { errorText } from './error-text';
 import { SETTINGS_NAMESPACES } from './settings-translation';
@@ -142,12 +143,29 @@ export type SettingsGroupProps = {
   children: ReactNode;
 };
 
-/** A group of a settings screen: a rule, its label, then its rows. */
+// The card of a group: its rows stand on one raised surface (D-907).
+const GROUP_CARD: ViewStyle = {
+  marginTop: space.x2,
+  borderRadius: radius.card,
+  paddingHorizontal: space.x4,
+  paddingVertical: space.x1,
+};
+
+/** A group of a settings screen: its label, then its rows on one card. */
 export function SettingsGroup({ label, first = false, children }: SettingsGroupProps): JSX.Element {
+  const theme = useTheme();
   return (
     <View style={first ? null : GROUP_AFTER}>
       <SectionHeader label={label} level={2} />
-      {children}
+      <View
+        style={[
+          GROUP_CARD,
+          elevationStyle(theme.name, 'raised'),
+          { backgroundColor: theme.color.surface },
+        ]}
+      >
+        {children}
+      </View>
     </View>
   );
 }

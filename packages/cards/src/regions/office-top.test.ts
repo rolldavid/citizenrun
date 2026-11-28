@@ -1,15 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { G, Image, Path, Rect } from '@citizenrun/cards/primitives';
-import {
-  FIXTURE_CTX,
-  NO_PHOTO_OPTIONS,
-  OFFICE_HERO_FIXTURES,
-  RUN_AGAINST_FIXTURES,
-} from '../__fixtures__/office.fixtures.ts';
+import { RUN_AGAINST_FIXTURES } from '../__fixtures__/office.fixtures.ts';
 import { CANVAS, PHOTO_BOX } from '../canvas.ts';
 import { setStrictGlyphs } from '../layout-text.ts';
-import { buildOfficeHeroModel } from '../model/office-hero.ts';
-import { officeHeroHeight } from '../templates/office-hero.tsx';
 import { runAgainstTop } from '../templates/run-against.tsx';
 import { layoutBigNumber } from './big-number.tsx';
 import { layoutOfficeTop, OfficeTopRegion, stickerWidth } from './office-top.tsx';
@@ -22,7 +15,6 @@ import {
   modelOf,
   officeWith,
   REGULAR,
-  t,
 } from './testing/support.ts';
 import { draw, elementsOf, lineWith, linesOf } from './testing/tree.ts';
 
@@ -213,15 +205,6 @@ describe('the office top', () => {
       runAgainstTop({ ...flagged, top: { ...flagged.top, sticker: 'Open seat' } }).sticker,
     ).toBe(null);
     expect(runAgainstTop({ ...known, top: model }).sticker).toBe('Open seat');
-  });
-
-  it('the hero grows', () => {
-    const heroOf = (name: keyof typeof OFFICE_HERO_FIXTURES): number =>
-      officeHeroHeight(
-        buildOfficeHeroModel(OFFICE_HERO_FIXTURES[name], t, FIXTURE_CTX, NO_PHOTO_OPTIONS),
-      );
-    expect(heroOf('twoLineTitle')).toBe(640);
-    expect(heroOf('growsWithHolder')).toBe(678);
   });
 
   it('a place that folds to nothing leaves no line', () => {

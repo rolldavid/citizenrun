@@ -1,6 +1,6 @@
-import { createI18n } from '@citizenrun/shared';
+import { createI18n, typeRoles } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/office/view-models/office.fixtures';
@@ -12,6 +12,7 @@ import type {
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { size } from '@/ui/tokens';
 
 import { OfficeScreenView } from './office-screen';
 
@@ -88,21 +89,9 @@ function sectionOf(element: HTMLElement): HTMLElement {
   return block;
 }
 
-/**
- * Tells a view its size, as the page does once it is laid out. jsdom lays nothing out, so the
- * handler the page keeps on the element is called directly:
- * https://github.com/necolas/react-native-web/blob/0.21.2/packages/react-native-web/src/modules/useElementLayout/index.js
- */
-function layOut(element: Element, width: number): void {
-  const handler: unknown = Reflect.get(element, '__reactLayoutHandler');
-  if (typeof handler !== 'function') {
-    throw new Error('the view listens for no layout');
-  }
-  act(() => {
-    Reflect.apply(handler, element, [
-      { nativeEvent: { layout: { x: 0, y: 0, width, height: 0 } } },
-    ]);
-  });
+/** True when `later` comes after `earlier` in the document. */
+function follows(earlier: Element, later: Element): boolean {
+  return (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
 describe('OfficeScreenView', () => {
@@ -130,7 +119,7 @@ describe('OfficeScreenView', () => {
         );
       }
       if (vm.status === 'ready') {
-        // The app bar's title is the page's one level 1 heading.
+        // The hero's title is the page's one level 1 heading (C-Hero); the bar on it draws none.
         expect(
           screen.getByRole('heading', { level: 1, name: vm.data.office.title }),
           name,
@@ -463,18 +452,84 @@ describe('OfficeScreenView', () => {
     expect(screen.getAllByTestId('office.actions')).toHaveLength(1);
   });
 
-  it('the hero is one image once it is measured', () => {
+  it('the hero is text, read in the order it is drawn', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeReady);
     const hero = screen.getByTestId('office.hero');
-    // Before its width is known it is a block of its least height, and no canvas.
-    expect(hero.querySelector('svg')).toBeNull();
-    expect(within(hero).getByRole('progressbar')).toBeTruthy();
-    layOut(hero, COMPACT[0]);
-    expect(hero.getAttribute('role')).toBe('img');
-    expect(hero.getAttribute('aria-label')).toContain('County Treasurer');
-    expect(hero.querySelector('svg')?.getAttribute('width')).toBe(String(COMPACT[0]));
-    expect(within(hero).queryByRole('progressbar')).toBeNull();
+    // The office is the page's heading, on the hero; the bar on it keeps its way back.
+    const heading = within(hero).getByRole('heading', { level: 1 });
+    expect(heading.textContent).toBe('County Treasurer');
+    expect(within(hero).getByTestId('shell.app-bar-back')).toBeTruthy();
+    expect(hero.getAttribute('role')).toBeNull();
+    expect(hero.textContent).toContain('Property taxes');
+    expect(hero.textContent).toContain('Fixture Wren County, ZZ');
+    expect(hero.textContent).toContain('Election Apr 6, 2027');
+    // The drawing beside the title is skipped by a screen reader: the words say the office.
+    const drawing = heading.parentElement?.parentElement?.querySelector('svg');
+    expect(drawing?.closest('[aria-hidden="true"]')).not.toBeNull();
+
+    // The three facts a person asks first, then the holder, then the facts' sources.
+    const deadline = within(hero).getByTestId('office.hero-deadline-live');
+    expect(deadline.textContent).toContain('Filing deadline');
+    expect(deadline.textContent).toContain('Fri, Nov 27');
+    expect(deadline.textContent).toContain('12');
+    expect(deadline.textContent).toContain('Days to file');
+    // A deadline's date never stands without the caution.
+    expect(deadline.textContent).toContain(CAUTION);
+    const text = hero.textContent;
+    const order = ['County Treasurer', 'Pay', '$52,900', 'Votes to win', 'Filing deadline'];
+    expect(order.map((word) => text.indexOf(word))).toEqual(
+      [...order.map((word) => text.indexOf(word))].sort((one, other) => one - other),
+    );
+    expect(order.every((word) => text.includes(word))).toBe(true);
+    const holder = within(hero).getByTestId('office.hero-holder');
+    expect(nameOf(holder)).toContain('Carol Wynn');
+    expect(follows(deadline, holder)).toBe(true);
+    const source = within(hero).getByTestId('office.source-link-hero-1');
+    expect(nameOf(source)).toMatch(/(High|Medium|Low) confidence/u);
+    expect(follows(holder, source)).toBe(true);
+    fireEvent.click(source);
+    expect(
+      within(screen.getByTestId('office.sources-sheet')).getByRole('heading', { name: 'Sources' }),
+    ).toBeTruthy();
+
+    // Nothing known: each tile says so, no count stands in the hero, and no source row is drawn.
+    draw(fixtures.officeAllUnknown);
+    const unknown = screen.getByTestId('office.hero');
+    expect(unknown.textContent.match(/not known yet/giu)).toHaveLength(3);
+    expect(unknown.textContent).not.toContain('Days to file');
+    expect(within(unknown).queryByTestId('office.source-link-hero-1')).toBeNull();
+    expect(within(unknown).queryByTestId('office.hero-holder')).toBeNull();
+  });
+
+  it('the hero grows with its text at 130%, and its tiles move down with it', () => {
+    setViewport(360, 740);
+    draw(fixtures.officeTextScale, { textScale: 1.3 });
+    const hero = screen.getByTestId('office.hero');
+    const [surface, overlap] = [hero.children[0], hero.children[1]];
+    if (!(surface instanceof HTMLElement) || !(overlap instanceof HTMLElement)) {
+      throw new Error('the hero has a surface and what rides over its edge');
+    }
+    // The title is drawn at 130%, whole: nothing holds the hero to a height or cuts a line.
+    const heading = within(surface).getByRole('heading', { level: 1 });
+    expect(Number.parseFloat(heading.style.fontSize)).toBeCloseTo(typeRoles.title.size * 1.3, 5);
+    for (let box: HTMLElement | null = heading; box !== null && box !== hero;) {
+      expect(box.style.height).toBe('');
+      expect(box.style.maxHeight).toBe('');
+      box = box.parentElement;
+    }
+    // At large text the drawing's plate stands above the title, which has the whole measure.
+    const stack = heading.parentElement?.parentElement;
+    expect(stack?.style.flexDirection).toBe('column-reverse');
+    expect(stack?.querySelector('svg')).not.toBeNull();
+    // The tiles follow the gradient in the page's flow and ride up over its edge by the overlap:
+    // as the hero grows, they move down with it.
+    expect(overlap.style.position).not.toBe('absolute');
+    expect(overlap.style.marginTop).toBe(`-${String(size.heroOverlap)}px`);
+    expect(within(overlap).getByTestId('office.hero-deadline-live')).toBeTruthy();
+    expect(surface.contains(screen.getByTestId('office.hero-deadline-live'))).toBe(false);
+    // And at large text each tile takes a whole row.
+    expect(screen.getByTestId('office.hero-deadline-live').style.flexBasis).toBe('100%');
   });
 
   it('the notices stand under the hero', () => {

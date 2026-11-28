@@ -2,10 +2,11 @@ import type { CardContext } from '@citizenrun/cards';
 import { assertNever } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { useCallback, useMemo, useRef } from 'react';
-import type { JSX, ReactNode } from 'react';
+import type { JSX, ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import type { LayoutChangeEvent, ScrollViewInstance, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { OfficeActionCard } from '@/features/office/components/office-action-card';
 import { OfficeBoard } from '@/features/office/components/office-board';
@@ -32,7 +33,8 @@ import { useNow } from '@/lib/now';
 import { head } from '@/platform/head';
 import { ActionRow } from '@/ui/components/action-row';
 import { EmptyState } from '@/ui/components/empty-state';
-import { Screen } from '@/ui/components/screen';
+import { Screen, ScreenVisit, useScreenScrollProps } from '@/ui/components/screen';
+import { useEntrance } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
@@ -44,6 +46,8 @@ const OFFICE_NAMESPACES = ['office', 'common', 'errors'] as const;
 
 const FILL: ViewStyle = { flex: 1 };
 const CONTENT: ViewStyle = { paddingBottom: space.x12 };
+// The hero's tiles ride over its edge, so the hero is drawn over the block after it.
+const HERO: ViewStyle = { zIndex: 1 };
 const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
 // The room above a block: the deal stands close under the hero, a section stands apart.
 const UNDER_HERO: ViewStyle = { paddingTop: space.x6 };
@@ -76,23 +80,52 @@ function StateFrame({ children }: { children: ReactNode }): JSX.Element {
 
 type BlockProps = {
   id: OfficeBlockId;
+  /** The block's place in the page's entrance; later blocks stand below the first screen and take none. */
+  enter?: number;
   style?: ViewStyle;
   /** Tells the page where the block starts in its scroll area. */
   onPlace: (id: OfficeBlockId, y: number) => void;
   children: ReactNode;
 };
 
-/** One block of the page, which reports where it starts so the page can move to it. */
-function Block({ id, style, onPlace, children }: BlockProps): JSX.Element {
+/**
+ * One block of the page, which reports where it starts so the page can move to it. The blocks of
+ * the first screen rise in, one after another, the first time the page is shown (MO-entrance).
+ */
+function Block({ id, enter, style, onPlace, children }: BlockProps): JSX.Element {
+  const entrance = useEntrance(enter ?? 0);
   return (
-    <View
-      style={style}
+    <Animated.View
+      style={[style, enter === undefined ? null : entrance]}
       onLayout={(event: LayoutChangeEvent) => {
         onPlace(id, event.nativeEvent.layout.y);
       }}
     >
       {children}
-    </View>
+    </Animated.View>
+  );
+}
+
+type PageScrollProps = {
+  scrollRef: RefObject<ScrollViewInstance | null>;
+  area: ViewStyle;
+  inside: ViewStyle;
+  children: ReactNode;
+};
+
+/** The page's scroll area. It tells the screen how far it has scrolled, for the hero at its top. */
+function PageScroll({ scrollRef, area, inside, children }: PageScrollProps): JSX.Element {
+  const told = useScreenScrollProps();
+  return (
+    <ScrollView
+      ref={scrollRef}
+      style={[FILL, area]}
+      contentContainerStyle={[CONTENT, inside]}
+      keyboardShouldPersistTaps="handled"
+      {...(told ?? {})}
+    >
+      {children}
+    </ScrollView>
   );
 }
 
@@ -146,7 +179,8 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
       width="page"
       scroll={false}
       offline={stale}
-      appBar={{ variant: 'screen', title: office.title, onBack: leave }}
+      // The bar stands on the hero, whose title is the page's heading.
+      appBar={null}
       {...(layout.showsRightColumn
         ? { aside: <OfficeActionCard data={data} t={t} ctx={ctx} /> }
         : {
@@ -155,25 +189,20 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
       testID={OFFICE_TEST_IDS.screen}
     >
       <OfficeSheets vm={vm} t={t} ctx={ctx} onScrollToBlock={scrollToBlock}>
-        <ScrollView
-          ref={scrollRef}
-          style={[FILL, area]}
-          contentContainerStyle={[CONTENT, inside]}
-          keyboardShouldPersistTaps="handled"
-        >
-          <Block id="hero" style={bleed} onPlace={place}>
-            <OfficeHero office={office} t={t} ctx={ctx} />
+        <PageScroll scrollRef={scrollRef} area={area} inside={inside}>
+          <Block id="hero" enter={0} style={{ ...HERO, ...bleed }} onPlace={place}>
+            <OfficeHero {...block} />
           </Block>
-          <Block id="notices" onPlace={place}>
+          <Block id="notices" enter={1} onPlace={place}>
             <OfficeNotices data={data} t={t} />
           </Block>
-          <Block id="deal" style={UNDER_HERO} onPlace={place}>
+          <Block id="deal" enter={2} style={UNDER_HERO} onPlace={place}>
             <OfficeDeal {...block} />
           </Block>
-          <Block id="where" style={SECTION} onPlace={place}>
+          <Block id="where" enter={3} style={SECTION} onPlace={place}>
             <OfficeWhere data={data} t={t} />
           </Block>
-          <Block id="pay" style={SECTION} onPlace={place}>
+          <Block id="pay" enter={4} style={SECTION} onPlace={place}>
             <OfficePay {...block} />
           </Block>
           <Block id="controls" style={SECTION} onPlace={place}>
@@ -199,14 +228,22 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
           <Block id="running" style={SECTION} onPlace={place}>
             <OfficeRunning {...block} />
           </Block>
-        </ScrollView>
+        </PageScroll>
       </OfficeSheets>
     </Screen>
   );
 }
 
-/** SCR-office-slug: the office page in every state of its view-model. */
+/** SCR-office-slug: the office page in every state of its view-model, all of them one visit. */
 export function OfficeScreenView({ vm }: { vm: OfficeViewModel }): JSX.Element {
+  return (
+    <ScreenVisit>
+      <OfficeStates vm={vm} />
+    </ScreenVisit>
+  );
+}
+
+function OfficeStates({ vm }: { vm: OfficeViewModel }): JSX.Element {
   const { t } = usePageT();
   switch (vm.status) {
     case 'loading':

@@ -8,8 +8,10 @@ import { Skeleton } from '@/ui/components/skeleton';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
-import { heroHeightFor, heroWidthFor } from './office-hero';
 import { OFFICE_TEST_IDS } from './office-test-ids';
+
+/** The hero's height while it loads: its bar, its title and lines, and the tiles over its edge. */
+const HERO_BLOCK = size.drawingEmpty + size.actionRow;
 
 /** The page's text lines while it loads. */
 const LOADING_LINES = 6;
@@ -58,7 +60,7 @@ export function OfficeLoading(): JSX.Element {
     >
       {/* The hero is full bleed on a phone, so its block leaves the gutters as the hero does. */}
       <View style={compact ? { marginHorizontal: -layout.gutter } : null}>
-        <Skeleton shape="block" height={heroHeightFor(heroWidthFor(layout))} />
+        <Skeleton shape="block" height={HERO_BLOCK} />
       </View>
       <View {...QUIET} style={LINES}>
         <Skeleton shape="line" lines={LOADING_LINES} />

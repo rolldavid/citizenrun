@@ -1,5 +1,5 @@
-import { buildOfficeHeroModel, heroAltText } from '@citizenrun/cards';
-import type { CanvasColors, CardContext, OfficeTopModel } from '@citizenrun/cards';
+import { buildOfficeHeroModel } from '@citizenrun/cards';
+import type { CardContext } from '@citizenrun/cards';
 import {
   assertNever,
   dealLine,
@@ -32,12 +32,14 @@ import { closingLineText } from '@/ui/components/deadline-line';
 import type { ClosingInput } from '@/ui/components/deadline-line';
 import type { DealLineProps } from '@/ui/components/deal-line';
 import type { FactRowProps } from '@/ui/components/fact-row';
+import type { FactTileProps } from '@/ui/components/fact-tile';
 import type { IssueChipProps } from '@/ui/components/issue-chip';
 import type { MeterProps } from '@/ui/components/meter';
 import { miniMapText } from '@/ui/components/mini-map-still';
 import type { MiniMapStillProps } from '@/ui/components/mini-map-still';
 import type { NoticeProps } from '@/ui/components/notice';
 import type { PersonRowProps } from '@/ui/components/person-row';
+import type { PillProps } from '@/ui/components/pill';
 import type { SourceLinkProps } from '@/ui/components/source-link';
 import { toDisplayValue } from '@/ui/display-value';
 import type { DisplayValue } from '@/ui/display-value';
@@ -307,7 +309,7 @@ function entriesFor(
 /** A section's source rows: one per entry, each opening the sheet with all of the section's. */
 function sourceRows(
   entries: readonly SourceEntry[],
-  section: 'pay' | 'budget' | 'filing',
+  section: 'hero' | 'pay' | 'budget' | 'filing',
   t: TFunction,
   page: OfficePageActions,
 ): SourceLinkProps[] {
@@ -348,21 +350,191 @@ function unique(fields: readonly string[]): string[] {
 // ---------------------------------------------------------------------------------------------------
 // Block 1: the hero
 
-export type HeroProps = { model: OfficeTopModel; altText: string; colors: CanvasColors };
+/** A fact tile of the hero with the key it is listed by. */
+export type HeroTile = FactTileProps & { key: string };
 
-/** CARD-office-hero: the top of the office's canvas and the sentence that stands for it. */
+export type HeroProps = {
+  /** The lead issue behind its tile, or the office's level alone. */
+  pill: PillProps;
+  /** The office's title as written: the page's heading. */
+  title: string;
+  /** The place, then the election. */
+  lines: string[];
+  illustrationId: string;
+  /** What it pays, the votes it takes and the filing deadline, in that order. */
+  tiles: HeroTile[];
+  /** The holder as a row; an open seat and why it is open; null when neither is known. */
+  holder:
+    | { kind: 'person'; row: PersonRowProps }
+    | { kind: 'words'; title: string; line: string | null; testID: string }
+    | null;
+  /** The sources the three tiles stand on. */
+  sources: SourceLinkProps[];
+};
+
+/** The place as written: the name alone for a state, else the name with the state's code. */
+function placeLine(office: OfficeDetail, t: TFunction): string | null {
+  const name = office.jurisdiction.name.trim();
+  if (name === '') {
+    return null;
+  }
+  return office.jurisdiction.kind === 'state'
+    ? name
+    : t('cards:place.inState', { place: name, state: office.jurisdiction.state });
+}
+
+/** The pay tile: the amount with its period under it, or the word for an unpaid office. */
+function payTile(office: OfficeDetail, t: TFunction, ctx: CardContext): HeroTile {
+  const tile = { key: 'pay', label: t('cards:fact.pay'), icon: 'coins' } as const;
+  if (office.payKind === 'none') {
+    return { ...tile, value: words(t('office:pay.unpaid')), valueRole: 'heading', line: null };
+  }
+  const pay = payOf(office);
+  const value = toDisplayValue({ value: pay.cents, meta: pay.proof }, (cents) =>
+    formatPayFigure(cents, t, ctx),
+  );
+  return {
+    ...tile,
+    value,
+    valueRole: 'numeral',
+    // A period stands under an amount, never under the unknown tag.
+    line: value.text === null || pay.period === null ? null : payPeriodLabel(pay.period, t),
+  };
+}
+
+/** The deadline tile: the closing date and the closing line, with the days left while filing is open. */
+function deadlineTile(office: OfficeDetail, t: TFunction, ctx: CardContext): HeroTile {
+  const { days, closingLine } = closingOf(office, t, ctx);
+  const election = office.nextElectionDetail;
+  const window =
+    election === null || office.filingStatus === 'no_election'
+      ? null
+      : deadlineInputOfElection(election, office).window;
+  const closesOn = window?.closesOn ?? null;
+  const tile = {
+    key: 'deadline',
+    label: fieldLabel('filingDeadline', t),
+    icon: 'calendar',
+    // A date is never an estimate: it is printed as its source gives it. A date that stands alone
+    // is still a catalog string, so a language can set it its own way.
+    value: words(
+      closesOn === null
+        ? null
+        : t('office:track.day', { date: deadlineDate(closesOn, window?.zone ?? null, ctx) }),
+    ),
+    valueRole: 'heading',
+    line: closingLine,
+    // The count follows the clock: the id is what a journey's screenshot masks.
+    testID: OFFICE_TEST_IDS.heroDeadlineLive,
+  } as const;
+  if (days === null) {
+    return { ...tile, form: 'wide' };
+  }
+  const left = daysUntilClose(office, ctx);
+  return {
+    ...tile,
+    form: 'split',
+    daysLeft: { count: days.figure, words: t('cards:fact.daysToFile', { count: left }) },
+  };
+}
+
+/**
+ * Block 1: the hero. The lead issue, the office and its place and election on the gradient; the
+ * three facts a person asks first as tiles over its edge; the holder; and the tiles' sources.
+ */
 export function presentHero(
-  office: OfficeDetail,
+  data: Pick<OfficeReadyData, 'office' | 'officeholders'>,
   t: TFunction,
   ctx: CardContext,
-  colors: CanvasColors,
+  page: OfficePageActions,
 ): HeroProps {
-  const data = { office, featuredPerson: office.featuredOfficeholder, lastResult: null };
+  const { office, officeholders } = data;
+  const featured = office.featuredOfficeholder;
+  // The top of the office's canvas says the same things, so its words are read from the same model.
+  const model = buildOfficeHeroModel(
+    { office, featuredPerson: featured, lastResult: null },
+    t,
+    ctx,
+    {
+      stickerAllowed: false,
+      photoHrefFor: () => null,
+    },
+  );
+  const place = placeLine(office, t);
+  // The election by its kind and date; with none, a line only where the office says why there is none.
+  const election =
+    office.nextElection !== null ||
+    office.filingStatus === 'no_election' ||
+    office.filingStatus === 'closed'
+      ? model.electionLine
+      : null;
+
+  let holder: HeroProps['holder'] = null;
+  if (office.openSeat !== null) {
+    holder = {
+      kind: 'words',
+      title: model.holder?.line1 ?? t('cards:holder.openSeat'),
+      line: model.holder?.line2 ?? null,
+      testID: OFFICE_TEST_IDS.heroHolder,
+    };
+  } else if (featured !== null) {
+    const listed = officeholders.find((each) => each.holder.person.id === featured.id);
+    holder =
+      listed === undefined
+        ? {
+            kind: 'words',
+            title: featured.name,
+            line:
+              office.featuredHolderSince === null
+                ? t('office:holder.current')
+                : t('office:holder.since', { year: office.featuredHolderSince.slice(0, 4) }),
+            testID: OFFICE_TEST_IDS.heroHolder,
+          }
+        : {
+            kind: 'person',
+            row: presentPersonRow(
+              {
+                kind: 'holder',
+                entry: listed.entry,
+                partisan: office.partisan,
+                since: listed.holder.since,
+                seatLabel: listed.holder.seatLabel,
+                testID: OFFICE_TEST_IDS.heroHolder,
+              },
+              t,
+              ctx,
+            ),
+          };
+  }
+
+  const pay = payOf(office);
+  // The votes it takes have no proof of their own: they are counted from results, or estimated.
+  const votes: DisplayValue = {
+    text: office.votesToWin === null ? null : formatNumber(office.votesToWin, ctx.locale),
+    about: office.votesToWin !== null && office.votesEstimated === true,
+  };
+  const payField = office.payKind === 'none' ? 'payKind' : pay.field;
+  // One entry per distinct source of the pay and of the deadline, each naming what it stands behind.
+  const entries = entriesFor(pageFieldMeta(office), unique([payField, 'filingDeadline']), t, ctx);
   return {
-    // The photo slot is off, so the holder is a name beside the drawing.
-    model: buildOfficeHeroModel(data, t, ctx, { stickerAllowed: false, photoHrefFor: () => null }),
-    altText: heroAltText(data, t, ctx),
-    colors,
+    pill: { label: model.kicker.label, issueId: model.kicker.issueId },
+    title: office.title,
+    lines: [...(place === null ? [] : [place]), ...(election === null ? [] : [election])],
+    illustrationId: model.illustrationId,
+    tiles: [
+      payTile(office, t, ctx),
+      {
+        key: 'votes',
+        label: t('cards:fact.votesToWin'),
+        icon: 'people',
+        value: votes,
+        valueRole: 'numeral',
+        line: null,
+      },
+      deadlineTile(office, t, ctx),
+    ],
+    holder,
+    sources: sourceRows(entries, 'hero', t, page),
   };
 }
 
@@ -1526,6 +1698,16 @@ function closingOf(
           },
     closingLine,
   };
+}
+
+/** The days until filing closes, as the day count counts them; 0 where filing is not open. */
+function daysUntilClose(office: OfficeDetail, ctx: CardContext): number {
+  const election = office.nextElectionDetail;
+  if (election === null) {
+    return 0;
+  }
+  const stands = filingWindowState(deadlineInputOfElection(election, office).window, ctx.now);
+  return stands.state === 'open' ? stands.daysLeft : 0;
 }
 
 /** The action card's day count, closing line and meters. The scores are not known yet. */
