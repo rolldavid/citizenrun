@@ -1,26 +1,146 @@
+import type { StateUnavailableViewModel } from '@/features/system';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 
-import type { OnboardingLocationSoonViewModel } from './location.types';
+import { FIXTURE_SUGGESTIONS } from './__fixtures__/location';
+import type { OnboardingLocationViewModel } from './location.types';
 
-export const locationSoon = {
+export const locationIdle = {
+  device: { supported: true, settingsSupported: true, status: 'idle', failure: null },
+  suggestions: { status: 'idle', items: [], attribution: null },
+  submit: { status: 'idle', errorCode: null, retryAfterSeconds: null },
+  result: null,
   skipStatus: 'idle',
-  errorCode: null,
+  skipErrorCode: null,
   offline: false,
+  onUseDevice: noop,
+  onQueryChange: noop,
+  onSelectSuggestion: noop,
+  onSubmitAddress: noop,
+  onOpenSettings: noop,
   onSkip: noop,
+  onContinueWithoutDistricts: noop,
   onBack: noop,
-} satisfies OnboardingLocationSoonViewModel;
+} satisfies OnboardingLocationViewModel;
 
-export const locationSoonSending = {
-  ...locationSoon,
+type Device = OnboardingLocationViewModel['device'];
+type Submit = OnboardingLocationViewModel['submit'];
+
+function withDevice(device: Partial<Device>): OnboardingLocationViewModel {
+  return { ...locationIdle, device: { ...locationIdle.device, ...device } };
+}
+
+function withSubmit(submit: Partial<Submit>): OnboardingLocationViewModel {
+  return { ...locationIdle, submit: { ...locationIdle.submit, ...submit } };
+}
+
+export const locationNoDevice = withDevice({
+  supported: false,
+}) satisfies OnboardingLocationViewModel;
+
+export const locationAsking = withDevice({
+  status: 'asking',
+}) satisfies OnboardingLocationViewModel;
+
+export const locationLocating = withDevice({
+  status: 'locating',
+}) satisfies OnboardingLocationViewModel;
+
+export const locationDenied = withDevice({
+  failure: 'denied',
+}) satisfies OnboardingLocationViewModel;
+
+export const locationBlocked = withDevice({
+  failure: 'blocked',
+  settingsSupported: true,
+}) satisfies OnboardingLocationViewModel;
+
+export const locationBlockedWeb = withDevice({
+  failure: 'blocked',
+  settingsSupported: false,
+}) satisfies OnboardingLocationViewModel;
+
+export const locationServicesOff = withDevice({
+  failure: 'services_off',
+}) satisfies OnboardingLocationViewModel;
+
+export const locationFailed = withDevice({
+  failure: 'failed',
+}) satisfies OnboardingLocationViewModel;
+
+export const locationSuggestionsLoading = {
+  ...locationIdle,
+  suggestions: { status: 'loading', items: [], attribution: null },
+} satisfies OnboardingLocationViewModel;
+
+export const locationSuggestions = {
+  ...locationIdle,
+  suggestions: { status: 'ready', items: FIXTURE_SUGGESTIONS, attribution: 'geoapify' },
+} satisfies OnboardingLocationViewModel;
+
+export const locationSuggestionsNone = {
+  ...locationIdle,
+  suggestions: { status: 'unavailable', items: [], attribution: null },
+} satisfies OnboardingLocationViewModel;
+
+export const locationSending = withSubmit({
+  status: 'sending',
+}) satisfies OnboardingLocationViewModel;
+
+export const locationNeedStreet = withSubmit({
+  errorCode: 'need_street_address',
+}) satisfies OnboardingLocationViewModel;
+
+export const locationNotFound = withSubmit({
+  errorCode: 'address_not_found',
+}) satisfies OnboardingLocationViewModel;
+
+export const locationUsOnly = withSubmit({
+  errorCode: 'outside_us',
+}) satisfies OnboardingLocationViewModel;
+
+export const locationLookupDown = withSubmit({
+  errorCode: 'geocoder_unavailable',
+}) satisfies OnboardingLocationViewModel;
+
+export const locationNotCovered = {
+  ...locationIdle,
+  result: { kind: 'notCoveredYet', territory: 'GU' },
+} satisfies OnboardingLocationViewModel;
+
+export const locationSkipping = {
+  ...locationIdle,
   skipStatus: 'sending',
-} satisfies OnboardingLocationSoonViewModel;
+} satisfies OnboardingLocationViewModel;
 
-export const locationSoonError = {
-  ...locationSoon,
-  errorCode: 'unavailable',
-} satisfies OnboardingLocationSoonViewModel;
+export const locationAgeSignal = withSubmit({
+  errorCode: 'age_signal_required',
+}) satisfies OnboardingLocationViewModel;
 
-export const locationSoonOffline = {
-  ...locationSoon,
+export const locationRateLimited = withSubmit({
+  errorCode: 'rate_limited',
+  retryAfterSeconds: 3600,
+}) satisfies OnboardingLocationViewModel;
+
+export const locationStateUnavailable = {
+  ...locationIdle,
+  result: {
+    kind: 'stateUnavailable',
+    view: {
+      stateCode: null,
+      signedIn: true,
+      browseHref: '/',
+      deleteHref: '/settings/delete-account',
+      onBack: noop,
+    } satisfies StateUnavailableViewModel,
+  },
+} satisfies OnboardingLocationViewModel;
+
+export const locationOffline = {
+  ...locationIdle,
   offline: true,
-} satisfies OnboardingLocationSoonViewModel;
+} satisfies OnboardingLocationViewModel;
+
+export const locationSkipError = {
+  ...locationIdle,
+  skipErrorCode: 'rate_limited',
+} satisfies OnboardingLocationViewModel;

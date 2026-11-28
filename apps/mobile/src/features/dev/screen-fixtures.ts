@@ -29,6 +29,7 @@ import {
   SettingsDeleteAccountScreenView,
   SettingsExportScreenView,
   SettingsIssuesScreenView,
+  SettingsLocationScreenView,
   SettingsPrivacyScreenView,
   SettingsProfileScreenView,
   SettingsScreenView,
@@ -39,6 +40,7 @@ import {
   settingsExportFixtures,
   settingsFixtures,
   settingsIssuesFixtures,
+  settingsLocationFixtures,
   settingsPrivacyFixtures,
   settingsProfileFixtures,
 } from '@/features/settings';
@@ -194,4 +196,9 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     SETTINGS_SHELL,
   ),
   'settings-about': defineScreen(SettingsAboutScreenView, settingsAboutFixtures, SETTINGS_SHELL),
+  'settings-location': defineScreen(
+    SettingsLocationScreenView,
+    settingsLocationFixtures,
+    SETTINGS_SHELL,
+  ),
 };

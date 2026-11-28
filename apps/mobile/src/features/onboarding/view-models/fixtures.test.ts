@@ -4,6 +4,7 @@ import * as handleFixtures from './handle.fixtures';
 import * as issuesFixtures from './issues.fixtures';
 import * as locationFixtures from './location.fixtures';
 import * as photoFixtures from './photo.fixtures';
+import { FIXTURE_DISTRICTS, FIXTURE_SUGGESTIONS } from './__fixtures__/location';
 
 function namesOf(module: object): string[] {
   return Object.keys(module).sort();
@@ -114,10 +115,92 @@ describe('the onboarding fixtures', () => {
     expect(issuesFixtures.issuesTight).toEqual(issuesFixtures.issuesFive);
   });
 
-  it('location fixtures', () => {
+  it('location fixtures are the states of the step', () => {
     expect(namesOf(locationFixtures)).toEqual(
-      ['locationSoon', 'locationSoonSending', 'locationSoonError', 'locationSoonOffline'].sort(),
+      [
+        'locationIdle',
+        'locationNoDevice',
+        'locationAsking',
+        'locationLocating',
+        'locationDenied',
+        'locationBlocked',
+        'locationBlockedWeb',
+        'locationServicesOff',
+        'locationFailed',
+        'locationSuggestionsLoading',
+        'locationSuggestions',
+        'locationSuggestionsNone',
+        'locationSending',
+        'locationNeedStreet',
+        'locationNotFound',
+        'locationUsOnly',
+        'locationLookupDown',
+        'locationNotCovered',
+        'locationSkipping',
+        'locationAgeSignal',
+        'locationRateLimited',
+        'locationStateUnavailable',
+        'locationOffline',
+        'locationSkipError',
+      ].sort(),
     );
-    expect(locationFixtures.locationSoonError.errorCode).toBe('unavailable');
+    expect(locationFixtures.locationNoDevice.device.supported).toBe(false);
+    expect(locationFixtures.locationBlocked.device).toMatchObject({
+      failure: 'blocked',
+      settingsSupported: true,
+    });
+    expect(locationFixtures.locationBlockedWeb.device).toMatchObject({
+      failure: 'blocked',
+      settingsSupported: false,
+    });
+    expect(locationFixtures.locationSuggestions.suggestions).toEqual({
+      status: 'ready',
+      items: FIXTURE_SUGGESTIONS,
+      attribution: 'geoapify',
+    });
+    expect(locationFixtures.locationRateLimited.submit).toEqual({
+      status: 'idle',
+      errorCode: 'rate_limited',
+      retryAfterSeconds: 3600,
+    });
+    expect(locationFixtures.locationNotCovered.result).toEqual({
+      kind: 'notCoveredYet',
+      territory: 'GU',
+    });
+    expect(locationFixtures.locationStateUnavailable.result.view).toMatchObject({
+      stateCode: null,
+      signedIn: true,
+    });
+    expect(locationFixtures.locationOffline.offline).toBe(true);
+    expect(locationFixtures.locationSkipError.skipErrorCode).toBe('rate_limited');
+  });
+
+  it('location rows and districts are fixtures, with no point on a row', () => {
+    expect(FIXTURE_SUGGESTIONS.map((item) => item.id)).toEqual(['s0', 's1', 's2', 's3', 's4']);
+    expect(FIXTURE_SUGGESTIONS.map((item) => item.kind)).toEqual([
+      'address',
+      'address',
+      'address',
+      'address',
+      'zip',
+    ]);
+    for (const item of FIXTURE_SUGGESTIONS) {
+      expect(Object.keys(item).sort()).toEqual(['id', 'kind', 'label']);
+      expect(item.label).toMatch(/Fixture|ZZ/);
+    }
+    expect(FIXTURE_DISTRICTS.map((entry) => entry.district.name)).toEqual([
+      'Fixture County',
+      'Fixture City',
+      'Fixture School District',
+      'Fixture Water District',
+    ]);
+    expect(FIXTURE_DISTRICTS.map((entry) => entry.approximate)).toEqual([
+      false,
+      false,
+      false,
+      true,
+    ]);
+    expect(FIXTURE_DISTRICTS[3]?.district.geometryQuality).toBe('county_approx');
+    expect(FIXTURE_DISTRICTS.every((entry) => entry.outline === null)).toBe(true);
   });
 });

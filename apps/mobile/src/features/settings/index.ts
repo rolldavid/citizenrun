@@ -3,6 +3,7 @@ export type { SettingsProfileViewModel } from './view-models/settings-profile.ty
 export type { SettingsIssuesViewModel } from './view-models/settings-issues.types';
 export type { SettingsAccountViewModel } from './view-models/settings-account.types';
 export type { SettingsAppearanceViewModel } from './view-models/settings-appearance.types';
+export type { SettingsLocationViewModel } from './view-models/settings-location.types';
 export * as settingsFixtures from './view-models/settings.fixtures';
 export * as settingsProfileFixtures from './view-models/settings-profile.fixtures';
 export * as settingsIssuesFixtures from './view-models/settings-issues.fixtures';
@@ -12,6 +13,7 @@ export * as settingsPrivacyFixtures from './view-models/settings-privacy.fixture
 export * as settingsExportFixtures from './view-models/settings-export.fixtures';
 export * as settingsDeleteAccountFixtures from './view-models/settings-delete-account.fixtures';
 export * as settingsAboutFixtures from './view-models/settings-about.fixtures';
+export * as settingsLocationFixtures from './view-models/settings-location.fixtures';
 export { SettingsScreen, SettingsScreenView } from './screens/settings-screen';
 export {
   SettingsProfileScreen,
@@ -36,3 +38,7 @@ export {
   SettingsDeleteAccountScreenView,
 } from './screens/settings-delete-account-screen';
 export { SettingsAboutScreen, SettingsAboutScreenView } from './screens/settings-about-screen';
+export {
+  SettingsLocationScreen,
+  SettingsLocationScreenView,
+} from './screens/settings-location-screen';

@@ -9,7 +9,15 @@ export { centredSquare, failureOfAttach } from './view-models/photo-steps';
 export type { OnboardingPhotoViewModel, PhotoFailure } from './view-models/photo.types';
 export type { OnboardingHandleViewModel } from './view-models/handle.types';
 export type { OnboardingIssuesData, OnboardingIssuesViewModel } from './view-models/issues.types';
-export type { OnboardingLocationSoonViewModel } from './view-models/location.types';
+export type {
+  LocationSubmitError,
+  OnboardingLocationViewModel,
+} from './view-models/location.types';
+export { useLocationFlow } from './view-models/use-location-flow';
+export type { LocationFlow, LocationFlowOptions } from './view-models/use-location-flow';
+export { invalidateAfterLocationChange } from './data/location-requests';
+// For fixture files only
+export { FIXTURE_DISTRICTS, FIXTURE_SUGGESTIONS } from './view-models/__fixtures__/location';
 export * as photoFixtures from './view-models/photo.fixtures';
 export * as handleFixtures from './view-models/handle.fixtures';
 export * as issuesFixtures from './view-models/issues.fixtures';

@@ -1,3 +1,5 @@
+import type { LocationResult } from '@citizenrun/shared';
+import { getListOfficesInfiniteQueryKey, getListOfficesQueryKey } from '@citizenrun/shared/api';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -36,11 +38,27 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 let stub: ApiStub;
 
+const AT_LOCATION = fixtureMe({ onboardingStep: 'location', onboardedAt: null });
+const DONE = fixtureMe({ onboardingStep: 'done' });
+const ADDRESS = '100 Fixture Street, Fixture City';
+
+function resultWith(overrides: Partial<LocationResult>): LocationResult {
+  return {
+    outcome: 'matched',
+    territory: null,
+    districts: [],
+    exactDistrictCount: 0,
+    officeCount: 0,
+    me: DONE,
+    ...overrides,
+  };
+}
+
 beforeEach(() => {
   stub = installApiStub([]);
   configureTestApiClient();
   markNavigationReady();
-  writeMeToCache(queryClient.get(), fixtureMe({ onboardingStep: 'location', onboardedAt: null }));
+  writeMeToCache(queryClient.get(), AT_LOCATION);
 });
 
 afterEach(() => {
@@ -50,14 +68,105 @@ afterEach(() => {
 });
 
 describe('useOnboardingLocationViewModel', () => {
-  it('ends sign-up by skipping the location', async () => {
+  it('ends sign-up on a match', async () => {
+    stub.use([{ method: 'PUT', path: '/v1/me/location', reply: json(200, resultWith({})) }]);
+    const client = queryClient.get();
+    client.setQueryData(getListOfficesQueryKey(), { items: [], nextCursor: null });
+    client.setQueryData(getListOfficesInfiniteQueryKey(), {
+      pages: [{ items: [], nextCursor: null }],
+      pageParams: [undefined],
+    });
+    const hook = renderHookWithClient(() => useOnboardingLocationViewModel());
+
+    act(() => {
+      hook.result.current.onSubmitAddress(ADDRESS);
+    });
+
+    await waitFor(() => {
+      expect(readMeFromCache(hook.client)?.onboardingStep).toBe('done');
+    });
+    await waitFor(() => {
+      expect(client.getQueryState(getListOfficesQueryKey())?.isInvalidated).toBe(true);
+    });
+    expect(client.getQueryState(getListOfficesInfiniteQueryKey())?.isInvalidated).toBe(true);
+    expect(hook.result.current.result).toBeNull();
+    // Guard row 10 leaves the step; the view-model navigates nowhere
+    expect(routerCalls).toEqual([]);
+  });
+
+  it('holds the notice for an uncovered territory', async () => {
     stub.use([
       {
-        method: 'POST',
-        path: '/v1/me/onboarding/skip',
-        reply: json(200, fixtureMe({ onboardingStep: 'done' })),
+        method: 'PUT',
+        path: '/v1/me/location',
+        reply: json(200, resultWith({ outcome: 'not_covered_yet', territory: 'GU' })),
       },
     ]);
+    const hook = renderHookWithClient(() => useOnboardingLocationViewModel());
+
+    act(() => {
+      hook.result.current.onSubmitAddress(ADDRESS);
+    });
+    await waitFor(() => {
+      expect(hook.result.current.result).toEqual({ kind: 'notCoveredYet', territory: 'GU' });
+    });
+    expect(readMeFromCache(hook.client)?.onboardingStep).toBe('location');
+
+    act(() => {
+      hook.result.current.onContinueWithoutDistricts();
+    });
+    expect(readMeFromCache(hook.client)?.onboardingStep).toBe('done');
+    expect(routerCalls).toEqual([]);
+  });
+
+  it('continues without districts only after the notice', () => {
+    const hook = renderHookWithClient(() => useOnboardingLocationViewModel());
+    act(() => {
+      hook.result.current.onContinueWithoutDistricts();
+    });
+    expect(readMeFromCache(hook.client)?.onboardingStep).toBe('location');
+  });
+
+  it('shows the unavailable screen', async () => {
+    stub.use([
+      { method: 'PUT', path: '/v1/me/location', reply: apiError(403, 'unavailable_in_state') },
+    ]);
+    const hook = renderHookWithClient(() => useOnboardingLocationViewModel());
+
+    act(() => {
+      hook.result.current.onSubmitAddress(ADDRESS);
+    });
+    await waitFor(() => {
+      expect(hook.result.current.result?.kind).toBe('stateUnavailable');
+    });
+    const result = hook.result.current.result;
+    if (result?.kind !== 'stateUnavailable') throw new Error('expected stateUnavailable');
+    expect(result.view).toMatchObject({ signedIn: true, stateCode: null });
+    expect(readMeFromCache(hook.client)?.onboardingStep).toBe('location');
+
+    act(() => {
+      result.view.onBack();
+    });
+    expect(hook.result.current.result).toBeNull();
+  });
+
+  it('leaves the cached account alone after a refusal', async () => {
+    stub.use([
+      { method: 'PUT', path: '/v1/me/location', reply: apiError(422, 'address_not_found') },
+    ]);
+    const hook = renderHookWithClient(() => useOnboardingLocationViewModel());
+
+    act(() => {
+      hook.result.current.onSubmitAddress(ADDRESS);
+    });
+    await waitFor(() => {
+      expect(hook.result.current.submit.errorCode).toBe('address_not_found');
+    });
+    expect(readMeFromCache(hook.client)).toEqual(AT_LOCATION);
+  });
+
+  it('skips the step', async () => {
+    stub.use([{ method: 'POST', path: '/v1/me/onboarding/skip', reply: json(200, DONE) }]);
     const hook = renderHookWithClient(() => useOnboardingLocationViewModel());
 
     act(() => {
@@ -71,11 +180,11 @@ describe('useOnboardingLocationViewModel', () => {
     expect(stub.requests.map((request) => [request.method, request.path, request.body])).toEqual([
       ['POST', '/v1/me/onboarding/skip', { step: 'location' }],
     ]);
-    expect(hook.result.current).toMatchObject({ skipStatus: 'idle', errorCode: null });
+    expect(hook.result.current).toMatchObject({ skipStatus: 'idle', skipErrorCode: null });
     expect(routerCalls).toEqual([]);
   });
 
-  it('shows a refusal', async () => {
+  it('shows a refused skip', async () => {
     stub.use([
       {
         method: 'POST',
@@ -90,26 +199,40 @@ describe('useOnboardingLocationViewModel', () => {
     });
 
     await waitFor(() => {
-      expect(hook.result.current.errorCode).toBe('onboarding_step_mismatch');
+      expect(hook.result.current.skipErrorCode).toBe('onboarding_step_mismatch');
     });
     expect(hook.result.current.skipStatus).toBe('idle');
     expect(readMeFromCache(hook.client)?.onboardingStep).toBe('location');
     expect(routerCalls).toEqual([]);
   });
 
-  it('does nothing while offline', async () => {
+  it('does not skip while offline or while a location is sending', async () => {
+    stub.use([
+      { method: 'PUT', path: '/v1/me/location', reply: { kind: 'hang' } },
+      { method: 'POST', path: '/v1/me/onboarding/skip', reply: json(200, DONE) },
+    ]);
     const hook = renderHookWithClient(() => useOnboardingLocationViewModel());
+    act(() => {
+      hook.result.current.onSubmitAddress(ADDRESS);
+    });
+    await waitFor(() => {
+      expect(stub.requests).toHaveLength(1);
+    });
+    act(() => {
+      hook.result.current.onSkip();
+    });
     act(() => {
       queryClientFake.setOnline(false);
     });
     expect(hook.result.current.offline).toBe(true);
-
-    await act(async () => {
+    act(() => {
       hook.result.current.onSkip();
+    });
+    await act(async () => {
       await Promise.resolve();
     });
 
-    expect(stub.requests).toEqual([]);
+    expect(stub.requests.map((request) => request.path)).toEqual(['/v1/me/location']);
     expect(hook.result.current.skipStatus).toBe('idle');
   });
 

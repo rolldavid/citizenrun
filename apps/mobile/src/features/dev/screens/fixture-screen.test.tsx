@@ -22,6 +22,7 @@ import {
   settingsExportFixtures,
   settingsFixtures,
   settingsIssuesFixtures,
+  settingsLocationFixtures,
   settingsPrivacyFixtures,
   settingsProfileFixtures,
 } from '@/features/settings';
@@ -294,6 +295,7 @@ describe('the registry', () => {
       'settings-export': Object.keys(settingsExportFixtures).sort(),
       'settings-delete-account': Object.keys(settingsDeleteAccountFixtures).sort(),
       'settings-about': Object.keys(settingsAboutFixtures).sort(),
+      'settings-location': Object.keys(settingsLocationFixtures).sort(),
       'office-slug': Object.keys(officeFixtures).sort(),
       'c-slug': Object.keys(personFixtures).sort(),
     });

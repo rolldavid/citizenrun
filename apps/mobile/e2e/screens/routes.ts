@@ -1692,23 +1692,123 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'onboarding-location-location-soon',
-    path: '/dev/screens/onboarding-location/locationSoon',
+    id: 'onboarding-location-location-idle',
+    path: '/dev/screens/onboarding-location/locationIdle',
     auth: 'none',
   },
   {
-    id: 'onboarding-location-location-soon-sending',
-    path: '/dev/screens/onboarding-location/locationSoonSending',
+    id: 'onboarding-location-location-no-device',
+    path: '/dev/screens/onboarding-location/locationNoDevice',
     auth: 'none',
   },
   {
-    id: 'onboarding-location-location-soon-error',
-    path: '/dev/screens/onboarding-location/locationSoonError',
+    id: 'onboarding-location-location-asking',
+    path: '/dev/screens/onboarding-location/locationAsking',
     auth: 'none',
   },
   {
-    id: 'onboarding-location-location-soon-offline',
-    path: '/dev/screens/onboarding-location/locationSoonOffline',
+    id: 'onboarding-location-location-locating',
+    path: '/dev/screens/onboarding-location/locationLocating',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-denied',
+    path: '/dev/screens/onboarding-location/locationDenied',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-blocked',
+    path: '/dev/screens/onboarding-location/locationBlocked',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-blocked-web',
+    path: '/dev/screens/onboarding-location/locationBlockedWeb',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-services-off',
+    path: '/dev/screens/onboarding-location/locationServicesOff',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-failed',
+    path: '/dev/screens/onboarding-location/locationFailed',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-suggestions-loading',
+    path: '/dev/screens/onboarding-location/locationSuggestionsLoading',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-suggestions',
+    path: '/dev/screens/onboarding-location/locationSuggestions',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-suggestions-none',
+    path: '/dev/screens/onboarding-location/locationSuggestionsNone',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-sending',
+    path: '/dev/screens/onboarding-location/locationSending',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-need-street',
+    path: '/dev/screens/onboarding-location/locationNeedStreet',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-not-found',
+    path: '/dev/screens/onboarding-location/locationNotFound',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-us-only',
+    path: '/dev/screens/onboarding-location/locationUsOnly',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-lookup-down',
+    path: '/dev/screens/onboarding-location/locationLookupDown',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-not-covered',
+    path: '/dev/screens/onboarding-location/locationNotCovered',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-skipping',
+    path: '/dev/screens/onboarding-location/locationSkipping',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-age-signal',
+    path: '/dev/screens/onboarding-location/locationAgeSignal',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-rate-limited',
+    path: '/dev/screens/onboarding-location/locationRateLimited',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-state-unavailable',
+    path: '/dev/screens/onboarding-location/locationStateUnavailable',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-offline',
+    path: '/dev/screens/onboarding-location/locationOffline',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-skip-error',
+    path: '/dev/screens/onboarding-location/locationSkipError',
     auth: 'none',
   },
   // Welcome, sign-in and the two screens that stand in place of sign-in. A code fixture counts its
@@ -2445,6 +2545,161 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/settings-about/aboutM1',
     auth: 'none',
   },
+  {
+    id: 'settings-location-location-idle',
+    path: '/dev/screens/settings-location/locationIdle',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-no-device',
+    path: '/dev/screens/settings-location/locationNoDevice',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-asking',
+    path: '/dev/screens/settings-location/locationAsking',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-locating',
+    path: '/dev/screens/settings-location/locationLocating',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-denied',
+    path: '/dev/screens/settings-location/locationDenied',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-blocked',
+    path: '/dev/screens/settings-location/locationBlocked',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-blocked-web',
+    path: '/dev/screens/settings-location/locationBlockedWeb',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-services-off',
+    path: '/dev/screens/settings-location/locationServicesOff',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-failed',
+    path: '/dev/screens/settings-location/locationFailed',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-suggestions-loading',
+    path: '/dev/screens/settings-location/locationSuggestionsLoading',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-suggestions',
+    path: '/dev/screens/settings-location/locationSuggestions',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-suggestions-none',
+    path: '/dev/screens/settings-location/locationSuggestionsNone',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-sending',
+    path: '/dev/screens/settings-location/locationSending',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-need-street',
+    path: '/dev/screens/settings-location/locationNeedStreet',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-not-found',
+    path: '/dev/screens/settings-location/locationNotFound',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-us-only',
+    path: '/dev/screens/settings-location/locationUsOnly',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-lookup-down',
+    path: '/dev/screens/settings-location/locationLookupDown',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-not-covered',
+    path: '/dev/screens/settings-location/locationNotCovered',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-age-signal',
+    path: '/dev/screens/settings-location/locationAgeSignal',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-rate-limited',
+    path: '/dev/screens/settings-location/locationRateLimited',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-location-state-unavailable',
+    path: '/dev/screens/settings-location/locationStateUnavailable',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-settings-location-set',
+    path: '/dev/screens/settings-location/settingsLocationSet',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-settings-location-approx',
+    path: '/dev/screens/settings-location/settingsLocationApprox',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-settings-location-needs-confirmation',
+    path: '/dev/screens/settings-location/settingsLocationNeedsConfirmation',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-settings-location-saved',
+    path: '/dev/screens/settings-location/settingsLocationSaved',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-settings-location-remove-sending',
+    path: '/dev/screens/settings-location/settingsLocationRemoveSending',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-settings-location-removed',
+    path: '/dev/screens/settings-location/settingsLocationRemoved',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-settings-location-loading',
+    path: '/dev/screens/settings-location/settingsLocationLoading',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-settings-location-error',
+    path: '/dev/screens/settings-location/settingsLocationError',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-settings-location-offline',
+    path: '/dev/screens/settings-location/settingsLocationOffline',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-settings-location-stale',
+    path: '/dev/screens/settings-location/settingsLocationStale',
+    auth: 'none',
+  },
   // An unknown pair renders the not-found content.
   { id: 'dev-screens-unknown-pair', path: '/dev/screens/none/none', auth: 'none' },
   // The design review's 130% text size.
@@ -2503,6 +2758,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-delete-account-delete-info-x130',
     path: '/dev/screens/settings-delete-account/deleteInfo?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-location-location-idle-x130',
+    path: '/dev/screens/onboarding-location/locationIdle?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'settings-location-settings-location-set-x130',
+    path: '/dev/screens/settings-location/settingsLocationSet?textScale=1.3',
     auth: 'none',
   },
   { id: 'dev-spike-map', path: '/dev/spikes/map', auth: 'none', prepare: waitForMapSpike },
