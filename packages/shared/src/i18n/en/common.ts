@@ -60,6 +60,16 @@ export const common = {
   },
   device: {
     openSettings: 'Open settings',
+    tryAgain: 'Try again',
+    location: {
+      notice: 'Your location is used once to find your districts, then discarded.',
+      denied: 'Location is off for this app. Type your address instead.',
+      blocked:
+        'Location access is turned off in your settings. Turn it on there, or type your address.',
+      servicesOff: 'Location services are off on this device. Turn them on, or type your address.',
+      failed: "We couldn't get your location. Try again, or type your address.",
+      approximate: 'Based on your approximate location. Add your address for exact districts.',
+    },
     auth: {
       providerUnavailable:
         "This sign-in option isn't available right now. Try another way to sign in.",
@@ -72,6 +82,11 @@ export const common = {
       prepareFailed: "We couldn't prepare this file. Try another one.",
       failed: "The upload didn't finish.",
     },
+  },
+  geo: {
+    creditGeoapify: 'Powered by Geoapify',
+    creditOsm: '© OpenStreetMap contributors',
+    creditMapbox: 'Suggestions by Mapbox',
   },
   // One name per state code, keyed by the code in lower case.
   state: {

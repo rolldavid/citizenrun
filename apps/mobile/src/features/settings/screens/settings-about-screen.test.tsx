@@ -1,4 +1,4 @@
-import { BRAND } from '@citizenrun/shared';
+import { BRAND, SOURCE_CREDITS } from '@citizenrun/shared';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -46,7 +46,7 @@ function rowIds(root: HTMLElement): string[] {
 
 describe('SettingsAboutScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(1);
+    expect(Object.keys(FIXTURES).sort()).toEqual(['aboutM1', 'aboutSources']);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -96,6 +96,85 @@ describe('SettingsAboutScreenView', () => {
     fireEvent.click(screen.getByTestId('settings.about-content-policy'));
     expect(onOpen).toHaveBeenLastCalledWith(urls.contentPolicy);
     expect(onOpen).toHaveBeenCalledTimes(3);
+  });
+
+  it('lists the sources', () => {
+    const root = draw(fixtures.aboutSources);
+    expect(
+      within(root)
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent),
+    ).toEqual(['Where the data comes from', 'Policies and help']);
+
+    // Every source as it is given, in its order, one item each.
+    const items = within(root).getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual(
+      SOURCE_CREDITS.map((source) => source.name),
+    );
+    // One link per source with a secure address, opening outside the app.
+    const linked = SOURCE_CREDITS.flatMap((source, index) =>
+      source.url?.startsWith('https://') === true ? [{ ...source, index }] : [],
+    );
+    expect(linked.length).toBeGreaterThan(0);
+    const links = [
+      ...root.querySelectorAll<HTMLElement>('[data-testid^="settings.about-source-"]'),
+    ];
+    expect(links.map((link) => link.getAttribute('data-testid'))).toEqual(
+      linked.map((source) => `settings.about-source-${String(source.index)}`),
+    );
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      linked.map((source) => source.url),
+    );
+    expect(links.map((link) => link.textContent)).toEqual(linked.map((source) => source.name));
+    for (const link of links) {
+      expect(link.tagName).toBe('A');
+      expect(link.getAttribute('target')).toBe('_blank');
+    }
+
+    // Then where to check a figure, and the one caution sentence, before the policies.
+    const caution = within(root).getByText(
+      'Every figure links to its source. Confirm with your election office.',
+    );
+    const last = items[items.length - 1];
+    const policies = within(root).getByRole('heading', { name: 'Policies and help' });
+    if (last === undefined) {
+      throw new Error('the list has no item');
+    }
+    expect(last.compareDocumentPosition(caution)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(caution.compareDocumentPosition(policies)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(rowIds(root)).toEqual(ROWS);
+  });
+
+  it('draws a source with no secure address as plain text', () => {
+    const root = draw({
+      ...fixtures.aboutM1,
+      sources: [
+        { name: 'Fixture Clerk', url: null },
+        { name: 'Fixture Archive', url: 'http://example.test/archive' },
+        { name: 'Fixture Records', url: 'https://example.test/records' },
+      ],
+    });
+    expect(
+      within(root)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Fixture Clerk', 'Fixture Archive', 'Fixture Records']);
+    const links = [
+      ...root.querySelectorAll<HTMLElement>('[data-testid^="settings.about-source-"]'),
+    ];
+    expect(links.map((link) => link.getAttribute('data-testid'))).toEqual([
+      'settings.about-source-2',
+    ]);
+    expect(links[0]?.getAttribute('href')).toBe('https://example.test/records');
+  });
+
+  it('has no sources section without sources', () => {
+    const root = draw(fixtures.aboutM1);
+    expect(root.textContent).not.toContain('Where the data comes from');
+    expect(root.textContent).not.toContain('Every figure links to its source.');
+    expect(root.textContent).not.toContain('Confirm with your election office.');
+    expect(within(root).queryAllByRole('listitem')).toEqual([]);
+    expect(root.querySelector('[data-testid^="settings.about-source-"]')).toBeNull();
   });
 
   it('a link with no row of its own is not drawn', () => {

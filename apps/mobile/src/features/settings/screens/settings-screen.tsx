@@ -36,6 +36,17 @@ function themeText(choice: SettingsData['themeChoice'], t: SettingsT): string {
   }
 }
 
+/** Whether a place is set, and how closely, in the Location row's own words. */
+function locationText(location: SettingsData['me']['location'], t: SettingsT): string {
+  if (location.precision === 'approx') {
+    return t('settings:location.approx');
+  }
+  if (location.isSet && location.precision === 'exact') {
+    return t('settings:location.set');
+  }
+  return t('settings:location.notSet');
+}
+
 /** SCR-settings: the list of settings screens, the policies and the way out of the account. */
 export function SettingsScreenView({ vm }: { vm: SettingsViewModel }): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
@@ -61,6 +72,12 @@ export function SettingsScreenView({ vm }: { vm: SettingsViewModel }): JSX.Eleme
               trailing={CHEVRON}
               href="/settings/issues"
               testID="settings.row-issues"
+            />
+            <ListRow
+              title={t('settings:row.location')}
+              trailing={{ kind: 'value', text: locationText(data.me.location, t) }}
+              href="/settings/location"
+              testID="settings.row-location"
             />
             <ListRow
               title={t('settings:row.account')}

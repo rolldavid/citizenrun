@@ -10,6 +10,8 @@ import { size, space } from '@/ui/tokens';
 
 /** A refusal said above the footer, with one way out at most. */
 export type StepNotice = {
+  /** Default 'error'. 'info': something to know that is no refusal. */
+  kind?: 'info' | 'error';
   text: string;
   action?: { label: string; onPress: () => void; testID: string };
 };
@@ -31,7 +33,7 @@ export function StepFooter({ notice, footer }: StepFooterProps): JSX.Element {
       {notice === null ? null : (
         <View style={[NOTICE, { paddingHorizontal: layout.gutter }]}>
           <Notice
-            kind="error"
+            kind={notice.kind ?? 'error'}
             text={notice.text}
             {...(notice.action === undefined ? {} : { action: notice.action })}
           />

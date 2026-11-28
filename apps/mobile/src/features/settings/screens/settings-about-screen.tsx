@@ -10,13 +10,17 @@ import type { SettingsT } from '@/features/settings/components/settings-translat
 import type { SettingsAboutViewModel } from '@/features/settings/view-models/settings-about.types';
 import { useSettingsAboutViewModel } from '@/features/settings/view-models/use-settings-about-view-model';
 import { head } from '@/platform/head';
+import { Link } from '@/ui/components/link';
 import { ListRow } from '@/ui/components/list-row';
 import { Prose } from '@/ui/components/prose';
+import type { ProseBlock } from '@/ui/components/prose';
 import { space } from '@/ui/tokens';
 
 type AboutLink = SettingsAboutViewModel['links'][number];
 
 const LINKS: ViewStyle = { marginTop: space.x1 };
+/** A source is linked only where its address is a secure one. */
+const SECURE = 'https://';
 
 /** A link row's title and the id it is found by; null for a link that has no row yet. */
 function linkRow(id: AboutLink['id'], t: SettingsT): { title: string; testID: string } | null {
@@ -40,8 +44,8 @@ function linkRow(id: AboutLink['id'], t: SettingsT): { title: string; testID: st
 }
 
 /**
- * SCR-settings-about: what the app is, the sentence that it is no government's, and the
- * policies. The page's own title is the screen's heading, so the app bar carries none.
+ * SCR-settings-about: what the app is, the sentence that it is no government's, where its data
+ * comes from, and the policies. The page's own title is the screen's heading, so the app bar carries none.
  */
 export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
@@ -59,6 +63,33 @@ export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }):
           const row = linkRow(link.id, t);
           return row === null ? [] : [{ ...row, url: link.url }];
         });
+        // Where the data comes from: the sources as they are given, then the caution.
+        const sources: readonly ProseBlock[] =
+          data.sources.length === 0
+            ? []
+            : [
+                { kind: 'heading', text: t('settings:about.sourcesTitle') },
+                {
+                  kind: 'list',
+                  ordered: false,
+                  items: data.sources.map((source, index) => {
+                    // A source's place in the list is its id: the list is drawn as given.
+                    const id = `settings.about-source-${String(index)}`;
+                    return source.url?.startsWith(SECURE) === true ? (
+                      <Link key={id} external={true} href={source.url} testID={id}>
+                        {source.name}
+                      </Link>
+                    ) : (
+                      source.name
+                    );
+                  }),
+                },
+                {
+                  kind: 'paragraph',
+                  // Two whole sentences, each with its full stop.
+                  text: [t('settings:about.check'), t('common:confirmBeforeFiling')].join(' '),
+                },
+              ];
         return (
           <>
             <Prose
@@ -66,6 +97,7 @@ export function SettingsAboutScreenView({ vm }: { vm: SettingsAboutViewModel }):
                 { kind: 'title', text: BRAND.displayName },
                 { kind: 'paragraph', text: t('settings:about.what') },
                 { kind: 'paragraph', text: t('settings:about.notGovernment') },
+                ...sources,
                 { kind: 'heading', text: t('settings:about.legalTitle') },
               ]}
             />

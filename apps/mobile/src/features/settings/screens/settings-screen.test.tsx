@@ -33,6 +33,7 @@ const GROUPS = ['Your account', 'Alerts', 'Privacy and safety', 'Look', 'Your da
 const ROWS = [
   'settings.row-profile',
   'settings.row-issues',
+  'settings.row-location',
   'settings.row-account',
   'settings.row-notifications',
   'settings.row-privacy',
@@ -74,7 +75,7 @@ function rowIds(root: HTMLElement): string[] {
 
 describe('SettingsScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(7);
+    expect(Object.keys(FIXTURES)).toHaveLength(9);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -99,6 +100,9 @@ describe('SettingsScreenView', () => {
     );
     expect(screen.getByRole('link', { name: 'Delete account' }).getAttribute('href')).toBe(
       '/settings/delete-account',
+    );
+    expect(screen.getByTestId('settings.row-location').getAttribute('href')).toBe(
+      '/settings/location',
     );
 
     // Delete account, and no other row, is in the danger tone.
@@ -182,6 +186,32 @@ describe('SettingsScreenView', () => {
     expect(screen.getByTestId('settings.row-appearance').textContent).toBe('Appearance Dark');
     draw(withData({ themeChoice: 'light' }));
     expect(screen.getByTestId('settings.row-appearance').textContent).toBe('Appearance Light');
+  });
+
+  it('shows the location value', () => {
+    draw(fixtures.settingsDefault);
+    expect(screen.getByTestId('settings.row-location').textContent).toBe('Location Not set');
+    draw(fixtures.settingsRowLocationSet);
+    expect(screen.getByTestId('settings.row-location').textContent).toBe('Location Set');
+    draw(fixtures.settingsRowLocationApprox);
+    expect(screen.getByTestId('settings.row-location').textContent).toBe('Location From your ZIP');
+    // Drawn as the Appearance row draws its value, in the account group after the issues.
+    const root = draw(fixtures.settingsRowLocationSet);
+    const ids = rowIds(root);
+    expect(ids.indexOf('settings.row-location')).toBe(ids.indexOf('settings.row-issues') + 1);
+    const valueOf = (id: string): HTMLElement | undefined =>
+      within(screen.getByTestId(id)).getAllByText(/./)[1];
+    expect(valueOf('settings.row-location')?.style.cssText).toBe(
+      valueOf('settings.row-appearance')?.style.cssText,
+    );
+  });
+
+  it('shows no admin row', () => {
+    for (const [name, vm] of Object.entries(FIXTURES)) {
+      const root = draw(vm);
+      expect(screen.queryByTestId('settings.row-admin'), name).toBeNull();
+      expect(root.textContent, name).not.toContain('Admin');
+    }
   });
 
   it('generic states', () => {
