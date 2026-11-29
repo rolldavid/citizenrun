@@ -135,9 +135,14 @@ function stackBox(probe: HTMLElement): HTMLElement {
 }
 
 describe('RootLayoutScreenView', () => {
-  it('renders every fixture', () => {
+  it('has a fixture for every name', () => {
     expect(Object.keys(fixtures).sort()).toEqual([...FIXTURE_NAMES].sort());
-    for (const viewport of [NARROW, COMPACT, MEDIUM, EXPANDED]) {
+  });
+
+  // One case per viewport, so no case draws all 56 renders at once (each stays well inside the
+  // five seconds on a slower machine).
+  for (const viewport of [NARROW, COMPACT, MEDIUM, EXPANDED]) {
+    it(`renders every fixture at ${String(viewport[0])} by ${String(viewport[1])}`, () => {
       sized(viewport);
       for (const name of FIXTURE_NAMES) {
         for (const theme of ['light', 'dark'] as const) {
@@ -146,8 +151,8 @@ describe('RootLayoutScreenView', () => {
           expect(screen.queryAllByRole('main').length).toBeLessThanOrEqual(1);
         }
       }
-    }
-  });
+    });
+  }
 
   it('draws the shell for the breakpoint', () => {
     sized(COMPACT);
