@@ -2,7 +2,7 @@ import { isValidElement, useRef, useState } from 'react';
 import type { JSX, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { FocusEvent, KeyDownEvent, ViewInstance, ViewStyle } from 'react-native';
+import type { KeyDownEvent, ViewInstance, ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedScrollHandler,
   useAnimatedStyle,
@@ -57,6 +57,9 @@ const LINE: ViewStyle = {
   flexDirection: 'row',
   minHeight: size.listRowCompact,
 };
+// The row of column heads while it is the keyboard's stop: the ring is drawn round the card, so
+// the row shows no outline of its own.
+const HEAD_STOP: ViewStyle = { ...LINE, outlineStyle: 'solid', outlineWidth: 0 };
 // The table is one card: its rows are cut to the card's corners.
 const CARD: ViewStyle = { borderRadius: radius.card, overflow: 'hidden' };
 const CELL: ViewStyle = { justifyContent: 'center', paddingHorizontal: space.x2 };
@@ -104,9 +107,9 @@ function wordsOf(value: DisplayValue, about: (value: string) => string): string 
  * every other row on the ground of the page, numbers right-aligned in fixed-width digits, and the unknown tag where a value is not
  * known. When the columns do not fit, the table scrolls sideways inside its own box and its
  * first column stays. A row that opens something is one target; Up and Down move focus between
- * such rows, and the focused row shows a bar at its left edge. A table that scrolls sideways and
- * has no such row is itself a stop for the keyboard, whose arrow keys then bring every column
- * into view; it shows the focus ring round its card.
+ * such rows, and the focused row shows a bar at its left edge. In a table that scrolls sideways
+ * and has no such row, the row of column heads is a stop for the keyboard, whose arrow keys then
+ * bring every column into view; the focus ring stands round the card.
  */
 export function Table({ columns, rows, caption, empty, testID }: TableProps): JSX.Element {
   const theme = useTheme();
@@ -116,7 +119,7 @@ export function Table({ columns, rows, caption, empty, testID }: TableProps): JS
   // How wide the scroller's own box is, and how wide the rows inside it are.
   const [boxWidth, setBoxWidth] = useState(0);
   const [rowsWidth, setRowsWidth] = useState(0);
-  const [scrollerFocused, setScrollerFocused] = useState(false);
+  const [headFocused, setHeadFocused] = useState(false);
 
   // The sideways offset moves the first column back by as much, on the UI thread (DS-motion).
   const offset = useSharedValue(0);
@@ -136,9 +139,11 @@ export function Table({ columns, rows, caption, empty, testID }: TableProps): JS
 
   const about = (value: string): string => t('aboutValue', { value });
   const opens = rows.filter((row) => row.onPress !== undefined || row.href !== undefined);
-  // The columns do not fit and no row takes focus: the scroller takes it, so a keyboard can scroll.
+  // The columns do not fit and no row takes focus: the row of column heads takes it, so the
+  // keyboard has a place inside the scroller to scroll it from. The scroller itself is no stop: a
+  // table holds rows, and a focusable box between the two would not be one.
   const keyboardStop = opens.length === 0 && Math.round(rowsWidth) > Math.round(boxWidth);
-  const ringed = keyboardStop && scrollerFocused;
+  const ringed = keyboardStop && headFocused;
 
   /** Up and Down move focus to the next or the previous row that opens something. */
   const onRowKeyDown = (rowId: string, event: KeyDownEvent): void => {
@@ -243,21 +248,23 @@ export function Table({ columns, rows, caption, empty, testID }: TableProps): JS
         onContentSizeChange={(width) => {
           setRowsWidth(width);
         }}
-        {...(keyboardStop
-          ? {
-              tabIndex: 0 as const,
-              // Focus on a control inside a cell is that control's, not the table's.
-              onFocus: (event: FocusEvent) => {
-                setScrollerFocused(event.target === event.currentTarget);
-              },
-              onBlur: () => {
-                setScrollerFocused(false);
-              },
-            }
-          : {})}
         contentContainerStyle={opens.length === 0 ? CONTENT : [CONTENT, RING_ROOM]}
       >
-        <View role="row" style={LINE}>
+        <View
+          role="row"
+          style={keyboardStop ? HEAD_STOP : LINE}
+          {...(keyboardStop
+            ? {
+                tabIndex: 0 as const,
+                onFocus: () => {
+                  setHeadFocused(true);
+                },
+                onBlur: () => {
+                  setHeadFocused(false);
+                },
+              }
+            : {})}
+        >
           {cellsOf(headOf, theme.color.surface, 'columnheader', false)}
         </View>
         {rows.length === 0 ? null : (

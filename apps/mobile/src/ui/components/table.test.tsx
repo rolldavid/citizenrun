@@ -511,63 +511,54 @@ describe('Table', () => {
     expect(window.getComputedStyle(scroller).overflowX).toBe('auto');
   });
 
-  it('a table that scrolls sideways with no row to focus is a keyboard stop', () => {
+  it('a table that scrolls sideways with no row to focus gives the keyboard a stop', () => {
     setViewport(...COMPACT);
+    const headOf = (table: HTMLElement): HTMLElement =>
+      within(table).getAllByRole('row')[0] as HTMLElement;
     for (const theme of ['light', 'dark'] as const) {
       const table = draw(STATES.wide, { theme });
-      const scroller = table.firstElementChild as HTMLElement;
+      const head = headOf(table);
       // Before the page is laid out nothing is known to scroll.
+      expect(head.getAttribute('tabindex')).toBeNull();
+      // Six columns in a phone's width: the row of column heads, inside the scroller, takes focus,
+      // so the arrow keys scroll the columns into view.
+      const scroller = layOutTable(table, 328, 712);
+      expect(head.getAttribute('tabindex')).toBe('0');
+      expect(scroller.contains(head)).toBe(true);
+      expect(window.getComputedStyle(scroller).overflowX).toBe('auto');
+      // A table holds rows: nothing between it and them takes focus.
+      expect(table.querySelectorAll('[tabindex]')).toHaveLength(1);
       expect(scroller.getAttribute('tabindex')).toBeNull();
-      // Six columns in a phone's width: the scroller takes focus, so its arrow keys scroll it.
-      layOutTable(table, 328, 712);
-      expect(scroller.getAttribute('tabindex')).toBe('0');
+      expect(head.getAttribute('role')).toBe('row');
       expect(table.style.outlineStyle).toBe('');
-      focus(scroller);
-      expect(document.activeElement).toBe(scroller);
-      // The focus ring stands round the card.
+      focus(head);
+      expect(document.activeElement).toBe(head);
+      // The focus ring stands round the card, and the row draws none of its own.
       expect(table.style.outlineStyle).toBe('solid');
       expect(table.style.outlineWidth).toBe(`${String(rule.focus)}px`);
       expect(table.style.outlineOffset).toBe(`${String(rule.focusGap)}px`);
       expect(table.style.outlineColor).toBe(written(color[theme].focusRing));
       expect(table.style.borderRadius).toBe(`${String(radius.card)}px`);
+      expect(head.style.outlineWidth).toBe('0px');
       act(() => {
-        scroller.blur();
+        head.blur();
       });
       expect(table.style.outlineStyle).toBe('');
-      // Wide enough for its columns, the table scrolls nothing and is no stop.
+      // Wide enough for its columns, the table scrolls nothing and has no stop.
       layOutTable(table, 712, 712);
-      expect(scroller.getAttribute('tabindex')).toBeNull();
+      expect(head.getAttribute('tabindex')).toBeNull();
+      expect(head.style.outlineWidth).toBe('');
     }
     // Rows that open something are the stops, and the keyboard scrolls the table from them.
     const pressable = draw(STATES.pressable);
-    expect(layOutTable(pressable, 200, 712).getAttribute('tabindex')).toBeNull();
-    // A table whose columns fit is no stop either.
+    layOutTable(pressable, 200, 712);
+    expect(headOf(pressable).getAttribute('tabindex')).toBeNull();
+    // A table whose columns fit has no stop either.
     const results = draw({
       ...STATES.results,
       rows: STATES.results.rows.map((row) => ({ id: row.id, cells: row.cells })),
     });
-    expect(layOutTable(results, 328, 328).getAttribute('tabindex')).toBeNull();
-    // Focus on a control inside a cell is not the table's: the card shows no ring for it.
-    const holding = draw({
-      ...STATES.wide,
-      rows: [
-        {
-          id: '2023-general',
-          cells: {
-            ...STATES.wide.rows[0].cells,
-            winner: (
-              <button type="button" data-testid="probe.inside">
-                Carol Wynn
-              </button>
-            ),
-          },
-        },
-      ],
-    });
-    layOutTable(holding, 328, 712);
-    focus(within(holding).getByTestId('probe.inside'));
-    expect(holding.style.outlineStyle).toBe('');
-    focus(holding.firstElementChild as HTMLElement);
-    expect(holding.style.outlineStyle).toBe('solid');
+    layOutTable(results, 328, 328);
+    expect(results.querySelectorAll('[tabindex]')).toHaveLength(0);
   });
 });
