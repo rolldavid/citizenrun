@@ -386,7 +386,7 @@
   attribution: Pennsylvania Department of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "An ASP.NET search page: an election is chosen from a select, then a Basic or Advanced Search is run; no export control seen. Covers the general, municipal, presidential and special elections the select lists, offices not stated. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200, the search page itself; www.pavoterservices.pa.gov/robots.txt 404."
+  notes: 'An ASP.NET search page: an election is chosen from a select, then a Basic or Advanced Search is run; no export control seen. Covers the general, municipal, presidential and special elections the select lists, offices not stated. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200, the search page itself; www.pavoterservices.pa.gov/robots.txt 404.'
 
 - id: ky-sos
   kind: adapter
@@ -414,7 +414,7 @@
   attribution: 'Georgia Secretary of State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "Host challenged the check on 2026-11-29. Format not seen. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not determined. Seen 2026-11-29: robots.txt answered a challenge page (403), so neither the list nor the terms were read."
+  notes: 'Host challenged the check on 2026-11-29. Format not seen. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not determined. Seen 2026-11-29: robots.txt answered a challenge page (403), so neither the list nor the terms were read.'
 
 - id: oh-sos
   kind: adapter
@@ -428,7 +428,7 @@
   attribution: Ohio Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "Host challenged the check on 2026-11-29. Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for offices voted for within a county. No terms published (2026-11-29): the terms page could not be read. Seen 2026-11-29: robots.txt a challenge page (403) to one automated request; the candidates page a 403 to another."
+  notes: 'Host challenged the check on 2026-11-29. Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for offices voted for within a county. No terms published (2026-11-29): the terms page could not be read. Seen 2026-11-29: robots.txt a challenge page (403) to one automated request; the candidates page a 403 to another.'
 
 - id: wi-elections
   kind: adapter
@@ -442,7 +442,7 @@
   attribution: Wisconsin Elections Commission
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "Host challenged the check on 2026-11-29. Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for local offices. Seen 2026-11-29: robots.txt 200; the candidates page a Cloudflare challenge page (403) to one automated request, and the FAQ page a 403 to another; terms not read."
+  notes: 'Host challenged the check on 2026-11-29. Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for local offices. Seen 2026-11-29: robots.txt 200; the candidates page a Cloudflare challenge page (403) to one automated request, and the FAQ page a 403 to another; terms not read.'
 
 # --- crawl hosts ---
 
@@ -966,7 +966,7 @@
   attribution: 'Alaska Division of Elections'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "HTML page per election, one table per contest, linked from the candidates page with the election in the query. Covers Governor / Lieutenant Governor, United States Senator, United States Representative, State Senate and House districts, and Supreme, Superior and District Court retention. Updated as they are received and processed. Columns: Candidate Name on Ballot, Campaign Address, Contact, Election Pamphlet Information. Personal-data columns: Campaign Address, Contact. Class (a), and (c) for local offices. Seen 2026-11-29: the candidates page and the list page answered with their content."
+  notes: 'HTML page per election, one table per contest, linked from the candidates page with the election in the query. Covers Governor / Lieutenant Governor, United States Senator, United States Representative, State Senate and House districts, and Supreme, Superior and District Court retention. Updated as they are received and processed. Columns: Candidate Name on Ballot, Campaign Address, Contact, Election Pamphlet Information. Personal-data columns: Campaign Address, Contact. Class (a), and (c) for local offices. Seen 2026-11-29: the candidates page and the list page answered with their content.'
 
 - id: al-sos-democratic
   kind: crawl_host
@@ -980,7 +980,7 @@
   attribution: 'Alabama Secretary of State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "PDF of scanned pages, one file per party per election, linked from the election information page of the year; this file is the November 3, 2026 general election certification. Covers the offices certified by the State, not readable from the scanned pages. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the election information page answered with its content."
+  notes: 'PDF of scanned pages, one file per party per election, linked from the election information page of the year; this file is the November 3, 2026 general election certification. Covers the offices certified by the State, not readable from the scanned pages. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the election information page answered with its content.'
 - id: al-sos-republican
   kind: crawl_host
   name: 'State Certification of Republican Party Candidates'
@@ -993,7 +993,7 @@
   attribution: 'Alabama Secretary of State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "PDF of scanned pages (14 landscape pages), one file per party per election, linked from the election information page of the year; this file is the November 3, 2026 general election certification. Covers the offices certified by the State, not readable from the scanned pages. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the file answered as a PDF with no text layer."
+  notes: 'PDF of scanned pages (14 landscape pages), one file per party per election, linked from the election information page of the year; this file is the November 3, 2026 general election certification. Covers the offices certified by the State, not readable from the scanned pages. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the file answered as a PDF with no text layer.'
 - id: al-sos-independent
   kind: crawl_host
   name: 'State Certification of Independent Candidate'
@@ -1006,7 +1006,7 @@
   attribution: 'Alabama Secretary of State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "PDF, one file per election, linked from the election information page of the year; this file is the November 3, 2026 general election certification. Covers the offices certified by the State. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the election information page answered with its content."
+  notes: 'PDF, one file per election, linked from the election information page of the year; this file is the November 3, 2026 general election certification. Covers the offices certified by the State. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the election information page answered with its content.'
 
 - id: ar-sos
   kind: crawl_host
@@ -1034,7 +1034,7 @@
   attribution: 'Arizona Secretary of State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "Format not seen. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not determined; (c) for local offices, whose candidates file with the county elections officer, the city or town clerk or the county school superintendent (A.R.S. 16-311). Seen 2026-11-29: azsos.gov and apps.arizona.vote answered robots.txt with a challenge page (403), so neither the list nor the terms were read."
+  notes: 'Format not seen. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not determined; (c) for local offices, whose candidates file with the county elections officer, the city or town clerk or the county school superintendent (A.R.S. 16-311). Seen 2026-11-29: azsos.gov and apps.arizona.vote answered robots.txt with a challenge page (403), so neither the list nor the terms were read.'
 
 - id: ca-sos
   kind: crawl_host
@@ -1048,7 +1048,7 @@
   attribution: 'California Secretary of State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "PDF per statewide election, linked from the election page, with ballot designations. Covers Constitutional offices, Board of Equalization seats, Supreme and Appellate Court judicial offices, U.S. House, State Senate and State Assembly districts. Cadence not stated; one certified list per election. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the election page answered 200; robots.txt of elections.cdn.sos.ca.gov answered 403 with an AccessDenied XML body and no challenge marker."
+  notes: 'PDF per statewide election, linked from the election page, with ballot designations. Covers Constitutional offices, Board of Equalization seats, Supreme and Appellate Court judicial offices, U.S. House, State Senate and State Assembly districts. Cadence not stated; one certified list per election. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the election page answered 200; robots.txt of elections.cdn.sos.ca.gov answered 403 with an AccessDenied XML body and no challenge marker.'
 
 - id: co-sos
   kind: crawl_host
@@ -1062,7 +1062,7 @@
   attribution: 'Colorado Secretary of State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "HTML table with an XLSX version linked as Excel version (XLSX). Covers U.S. Senate, U.S. House, Governor, Lt. Governor, Secretary of State, State Treasurer, Attorney General, State Board of Education, CU Board of Regents, State Senate, State House, RTD Board of Directors, Supreme Court, Court of Appeals, District Court and County Court. Updated as certified to the counties, with a last-updated line on the page. Columns: Candidate name, Office, District, Party, Write in?. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, with a last-updated line of September 15, 2026."
+  notes: 'HTML table with an XLSX version linked as Excel version (XLSX). Covers U.S. Senate, U.S. House, Governor, Lt. Governor, Secretary of State, State Treasurer, Attorney General, State Board of Education, CU Board of Regents, State Senate, State House, RTD Board of Directors, Supreme Court, Court of Appeals, District Court and County Court. Updated as certified to the counties, with a last-updated line on the page. Columns: Candidate name, Office, District, Party, Write in?. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, with a last-updated line of September 15, 2026.'
 - id: co-sos-primary
   kind: crawl_host
   name: 'Official Primary Election Candidate List'
@@ -1075,7 +1075,7 @@
   attribution: 'Colorado Secretary of State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "HTML table with an XLSX version linked as Excel version (XLSX). Covers the state ballot content certified to the counties for the primary election. Updated as certified to the counties, with a last-updated line on the page. Columns: Candidate name, Office, District, Party, Write in?. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, with a last-updated line of June 29, 2026."
+  notes: 'HTML table with an XLSX version linked as Excel version (XLSX). Covers the state ballot content certified to the counties for the primary election. Updated as certified to the counties, with a last-updated line on the page. Columns: Candidate name, Office, District, Party, Write in?. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, with a last-updated line of June 29, 2026.'
 
 - id: ct-sos
   kind: crawl_host
@@ -1089,7 +1089,7 @@
   attribution: 'Connecticut Secretary of the State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "No statewide candidate list on portal.ct.gov on 2026-11-29; the newest list posted is for the November 4, 2014 election, and candidates for municipal office file with the town clerk (C.G.S. 9-462, as the List of Candidates page cites it)."
+  notes: 'No statewide candidate list on portal.ct.gov on 2026-11-29; the newest list posted is for the November 4, 2014 election, and candidates for municipal office file with the town clerk (C.G.S. 9-462, as the List of Candidates page cites it).'
 
 - id: dc-boe-general
   kind: crawl_host
@@ -1103,7 +1103,7 @@
   attribution: 'District of Columbia Board of Elections'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "PDF per election, linked from the elections page of the year; this file is the November 3, 2026 general election list in ballot order. Covers the offices on the general election ballot other than the Advisory Neighborhood Commissions. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a). Seen 2026-11-29: the elections page answered with its content; robots.txt answered 404."
+  notes: 'PDF per election, linked from the elections page of the year; this file is the November 3, 2026 general election list in ballot order. Covers the offices on the general election ballot other than the Advisory Neighborhood Commissions. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a). Seen 2026-11-29: the elections page answered with its content; robots.txt answered 404.'
 - id: dc-boe-anc
   kind: crawl_host
   name: 'Advisory Neighborhood Commission (ANC) Candidates in Ballot Order'
@@ -1116,7 +1116,7 @@
   attribution: 'District of Columbia Board of Elections'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "PDF per election, linked from the elections page of the year; this file is the November 3, 2026 general election list of Advisory Neighborhood Commission candidates in ballot order. Covers Advisory Neighborhood Commissioners. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a). Seen 2026-11-29: the elections page answered with its content; robots.txt answered 404."
+  notes: 'PDF per election, linked from the elections page of the year; this file is the November 3, 2026 general election list of Advisory Neighborhood Commission candidates in ballot order. Covers Advisory Neighborhood Commissioners. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a). Seen 2026-11-29: the elections page answered with its content; robots.txt answered 404.'
 
 - id: de-elections-general
   kind: crawl_host
@@ -1130,7 +1130,7 @@
   attribution: 'Delaware Department of Elections'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "HTML table per general election year, with an XLSX of the same list, linked from the Ballot Qualified Candidates index. Covers U.S. Senator, Representative in Congress, Attorney General, Auditor of Accounts, State Treasurer, State Senate and State Representative districts and elected county offices. Updated periodically; filings received on a day may not be reported until the next business day. Columns: Office, County, Party, Candidate, Status, Filed. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, last updated 2026-10-30."
+  notes: 'HTML table per general election year, with an XLSX of the same list, linked from the Ballot Qualified Candidates index. Covers U.S. Senator, Representative in Congress, Attorney General, Auditor of Accounts, State Treasurer, State Senate and State Representative districts and elected county offices. Updated periodically; filings received on a day may not be reported until the next business day. Columns: Office, County, Party, Candidate, Status, Filed. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, last updated 2026-10-30.'
 - id: de-elections-primary
   kind: crawl_host
   name: 'Filed Candidates by Office, Primary Election'
@@ -1143,7 +1143,7 @@
   attribution: 'Delaware Department of Elections'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "HTML table per primary election year, with an XLSX of the same list, linked from the Ballot Qualified Candidates index; candidates move here from the general election list once a primary is created. Covers the offices with a primary that year. Updated periodically. Columns: Office, County, Party, Candidate, Status, Filed. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, last updated 2026-09-16."
+  notes: 'HTML table per primary election year, with an XLSX of the same list, linked from the Ballot Qualified Candidates index; candidates move here from the general election list once a primary is created. Covers the offices with a primary that year. Updated periodically. Columns: Office, County, Party, Candidate, Status, Filed. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, last updated 2026-09-16.'
 - id: de-elections-school-board
   kind: crawl_host
   name: 'Filed School Board Candidates'
@@ -1156,7 +1156,7 @@
   attribution: 'Delaware Department of Elections'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "HTML table per school board election year, with an XLSX of the same list, linked from the Ballot Qualified Candidates index. Covers school board seats by county and school district. Cadence not stated; the page shows an updated-on line. Columns: Nominating District, Term, Candidate, Status, Date Filed. Personal-data columns: none seen. Class (a). Seen 2026-11-29: 200, the 2027 page with headers and no rows, updated on 11/24/2026."
+  notes: 'HTML table per school board election year, with an XLSX of the same list, linked from the Ballot Qualified Candidates index. Covers school board seats by county and school district. Cadence not stated; the page shows an updated-on line. Columns: Nominating District, Term, Candidate, Status, Date Filed. Personal-data columns: none seen. Class (a). Seen 2026-11-29: 200, the 2027 page with headers and no rows, updated on 11/24/2026.'
 
 - id: fl-elections
   kind: crawl_host
@@ -1170,7 +1170,7 @@
   attribution: 'Florida Division of Elections'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "Tab-delimited file from the Download Candidate List control of the Candidate Tracking System, for the election selected on the form (2026 Election by default on 2026-11-29). Covers federal, state, and multicounty offices. Updated regularly as candidates update their information. Columns: AcctNum, VoterID, ElectionID, OfficeCode, OfficeDesc, Juris1num, Juris2num, StatusCode, StatusDesc, PartyCode, PartyName, NameLast, NameFirst, NameMiddle, SuppressAddress, Addr1, Addr2, City, State, Zip, County Code, Phone, TrsNameLast, TrsNameFirst, TrsNameMiddle, Email. Personal-data columns: VoterID, Addr1, Addr2, City, State, Zip, Phone, Email. Class (b), and (c) for local offices. Seen 2026-11-29: the download page answered 200; robots.txt answered 404."
+  notes: 'Tab-delimited file from the Download Candidate List control of the Candidate Tracking System, for the election selected on the form (2026 Election by default on 2026-11-29). Covers federal, state, and multicounty offices. Updated regularly as candidates update their information. Columns: AcctNum, VoterID, ElectionID, OfficeCode, OfficeDesc, Juris1num, Juris2num, StatusCode, StatusDesc, PartyCode, PartyName, NameLast, NameFirst, NameMiddle, SuppressAddress, Addr1, Addr2, City, State, Zip, County Code, Phone, TrsNameLast, TrsNameFirst, TrsNameMiddle, Email. Personal-data columns: VoterID, Addr1, Addr2, City, State, Zip, Phone, Email. Class (b), and (c) for local offices. Seen 2026-11-29: the download page answered 200; robots.txt answered 404.'
 
 - id: hi-elections
   kind: crawl_host
@@ -1184,7 +1184,7 @@
   attribution: 'State of Hawaii Office of Elections'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "HTML grid of a WebForms page, 28 pages of rows reached by postback paging, with no export control; an election select offers the 2026, 2024 and 2022 reports. Covers the candidates who filed nomination papers; offices beyond U.S. Representative not seen. Updated with changes to candidate status and contact information. Columns: Contests, Party, Ballot Name, Legal Name, Mailing Address, Phone, Email, Website, Issued, Filed, Status. Personal-data columns: Mailing Address, Phone, Email. Class (b). Seen 2026-11-29: 200, last updated November 14, 2026; robots.txt answered 404."
+  notes: 'HTML grid of a WebForms page, 28 pages of rows reached by postback paging, with no export control; an election select offers the 2026, 2024 and 2022 reports. Covers the candidates who filed nomination papers; offices beyond U.S. Representative not seen. Updated with changes to candidate status and contact information. Columns: Contests, Party, Ballot Name, Legal Name, Mailing Address, Phone, Email, Website, Issued, Filed, Status. Personal-data columns: Mailing Address, Phone, Email. Class (b). Seen 2026-11-29: 200, last updated November 14, 2026; robots.txt answered 404.'
 
 - id: ia-sos
   kind: crawl_host
@@ -1198,7 +1198,7 @@
   attribution: Iowa Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "PDF files, one per election with revisions, under sos.iowa.gov/sites/default/files/, titled Candidate List Database - All Elections. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: robots.txt 200, Allow: / for user agents it does not name; the election pages answered a challenge page (403) to an automated request."
+  notes: 'PDF files, one per election with revisions, under sos.iowa.gov/sites/default/files/, titled Candidate List Database - All Elections. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: robots.txt 200, Allow: / for user agents it does not name; the election pages answered a challenge page (403) to an automated request.'
 
 - id: id-sos
   kind: crawl_host
@@ -1212,7 +1212,7 @@
   attribution: Idaho Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "A rendered search with filters, list and grid views and an Export control; it loads with no candidates shown. Covers offices not stated on the page. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200; robots.txt answers 200 with the application page, no rules."
+  notes: 'A rendered search with filters, list and grid views and an Export control; it loads with no candidates shown. Covers offices not stated on the page. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200; robots.txt answers 200 with the application page, no rules.'
 
 - id: in-sos
   kind: crawl_host
@@ -1226,7 +1226,7 @@
   attribution: Indiana Election Division
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "XLSX files, one per election, linked from the candidate information page under names that change with each revision. Covers offices not stated on the page. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt has no Disallow line."
+  notes: 'XLSX files, one per election, linked from the candidate information page under names that change with each revision. Covers offices not stated on the page. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt has no Disallow line.'
 
 - id: ks-sos
   kind: crawl_host
@@ -1240,7 +1240,7 @@
   attribution: Kansas Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "An HTML table per election, shown after choosing an election in a select and pressing Submit; no export control. Covers national and state offices, as the page says. Updated automatically as each candidate files valid petition forms, as the page says. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200."
+  notes: 'An HTML table per election, shown after choosing an election in a select and pressing Submit; no export control. Covers national and state offices, as the page says. Updated automatically as each candidate files valid petition forms, as the page says. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200.'
 
 - id: ky-sos-statewide
   kind: crawl_host
@@ -1268,7 +1268,7 @@
   attribution: Secretary of the Commonwealth of Massachusetts
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "An HTML page per election, with candidate entries under office headings and no table. Covers federal, state and county offices, by its headings. Cadence not stated. Columns not seen; each entry shows name, street address, city or town, and party or designation. Personal-data columns: street address. Class (a), and (c) for local offices. Seen 2026-11-29: the list page and robots.txt 200; the terms page answered an Incapsula block page to an automated request."
+  notes: 'An HTML page per election, with candidate entries under office headings and no table. Covers federal, state and county offices, by its headings. Cadence not stated. Columns not seen; each entry shows name, street address, city or town, and party or designation. Personal-data columns: street address. Class (a), and (c) for local offices. Seen 2026-11-29: the list page and robots.txt 200; the terms page answered an Incapsula block page to an automated request.'
 
 - id: md-sbe-statewide
   kind: crawl_host
@@ -1282,7 +1282,7 @@
   attribution: Maryland State Board of Elections
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "An HTML page per election with a Download (CSV) file of the whole statewide part, and one CSV per office. Covers Governor / Lt. Governor, Comptroller, Attorney General, Representative in Congress, State Senator and House of Delegates. Cadence not stated; the page shows a Last updated time. Columns not seen; the page labels Jurisdiction, Status, Filed, Committee Name, Address, Phone, Email, Website, Social. Personal-data columns: Address, Phone, Email. Class (a). Seen 2026-11-29: 200."
+  notes: 'An HTML page per election with a Download (CSV) file of the whole statewide part, and one CSV per office. Covers Governor / Lt. Governor, Comptroller, Attorney General, Representative in Congress, State Senator and House of Delegates. Cadence not stated; the page shows a Last updated time. Columns not seen; the page labels Jurisdiction, Status, Filed, Committee Name, Address, Phone, Email, Website, Social. Personal-data columns: Address, Phone, Email. Class (a). Seen 2026-11-29: 200.'
 - id: md-sbe-local
   kind: crawl_host
   name: 2026 Gubernatorial General Election Local Candidates List
@@ -1295,7 +1295,7 @@
   attribution: Maryland State Board of Elections
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "An HTML page per election with a Download (CSV) file of the whole local part. Covers the county offices of the 23 counties and Baltimore City and the municipal offices on the ballot. Cadence not stated; the page shows a Last updated time. Columns not seen; the page labels Jurisdiction, Status, Filed, Committee Name, Address, Phone, Email, Website, Social. Personal-data columns: Address, Phone, Email. Class (a), and (c) for municipal offices outside Baltimore City. Seen 2026-11-29: 200."
+  notes: 'An HTML page per election with a Download (CSV) file of the whole local part. Covers the county offices of the 23 counties and Baltimore City and the municipal offices on the ballot. Cadence not stated; the page shows a Last updated time. Columns not seen; the page labels Jurisdiction, Status, Filed, Committee Name, Address, Phone, Email, Website, Social. Personal-data columns: Address, Phone, Email. Class (a), and (c) for municipal offices outside Baltimore City. Seen 2026-11-29: 200.'
 
 - id: me-sos
   kind: crawl_host
@@ -1309,7 +1309,7 @@
   attribution: Maine Department of the Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "Format not seen. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not determined; municipal candidates file with the municipal clerk. Seen 2026-11-29: robots.txt and the upcoming elections page answered 403 (a CloudFront block page) to an automated request."
+  notes: 'Format not seen. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not determined; municipal candidates file with the municipal clerk. Seen 2026-11-29: robots.txt and the upcoming elections page answered 403 (a CloudFront block page) to an automated request.'
 
 - id: mi-sos
   kind: crawl_host
@@ -1323,7 +1323,7 @@
   attribution: Michigan Department of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "Format not seen. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not determined; county candidates file with the county clerk. Seen 2026-11-29: robots.txt answered an Access Denied page (403) and the election results and data page 403 to an automated request."
+  notes: 'Format not seen. Covers offices not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not determined; county candidates file with the county clerk. Seen 2026-11-29: robots.txt answered an Access Denied page (403) and the election results and data page 403 to an automated request.'
 
 - id: mn-sos-federal-state-county
   kind: crawl_host
@@ -1364,7 +1364,7 @@
   attribution: Missouri Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "One HTML page per election with a table per office, linked as Cumulative List of Candidates from the Certified Candidate Filing page; withdrawn candidates are on a separate page. Covers statewide, congressional, state senate, state representative and circuit judge offices. Cadence not stated. Columns: Name, Mailing Address, Random Number, Date Filed. Personal-data columns: Mailing Address. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt has an empty Disallow line."
+  notes: 'One HTML page per election with a table per office, linked as Cumulative List of Candidates from the Certified Candidate Filing page; withdrawn candidates are on a separate page. Covers statewide, congressional, state senate, state representative and circuit judge offices. Cadence not stated. Columns: Name, Mailing Address, Random Number, Date Filed. Personal-data columns: Mailing Address. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt has an empty Disallow line.'
 
 - id: ms-sos
   kind: crawl_host
@@ -1378,7 +1378,7 @@
   attribution: Mississippi Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "PDF files exported from a spreadsheet, one per date, linked from the list page. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (c) for local offices; (a) or (b) not seen. Seen 2026-11-29: robots.txt 200; the list page a 403 to one automated request and a Cloudflare challenge page to another; a dated list file 200."
+  notes: 'PDF files exported from a spreadsheet, one per date, linked from the list page. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (c) for local offices; (a) or (b) not seen. Seen 2026-11-29: robots.txt 200; the list page a 403 to one automated request and a Cloudflare challenge page to another; a dated list file 200.'
 
 - id: mt-sos
   kind: crawl_host
@@ -1392,7 +1392,7 @@
   attribution: Montana Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "A paged table per election with Export to CSV, Export to Excel and Export to PDF controls; the page notes that MCA 2-6-1017 prohibits use of the lists for unsolicited mass mailings, house calls, distributions and telephone calls. Covers individuals who have filed for office with the Secretary of State. Cadence not stated. Columns: Status, District Type, District, Race, Term Type, Term Length, Name, Mailing Address, Email/Web Address, Phone, Filing Date, Party Preference, Ballot Order. Personal-data columns: Mailing Address, Email/Web Address, Phone. Class (b), and (c) for local offices. Seen 2026-11-29: robots.txt 404; the list page 200."
+  notes: 'A paged table per election with Export to CSV, Export to Excel and Export to PDF controls; the page notes that MCA 2-6-1017 prohibits use of the lists for unsolicited mass mailings, house calls, distributions and telephone calls. Covers individuals who have filed for office with the Secretary of State. Cadence not stated. Columns: Status, District Type, District, Race, Term Type, Term Length, Name, Mailing Address, Email/Web Address, Phone, Filing Date, Party Preference, Ballot Order. Personal-data columns: Mailing Address, Email/Web Address, Phone. Class (b), and (c) for local offices. Seen 2026-11-29: robots.txt 404; the list page 200.'
 
 - id: nd-sos
   kind: crawl_host
@@ -1406,7 +1406,7 @@
   attribution: North Dakota Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "An ASP.NET page per election (eid) with Jurisdiction, District, Contest and Candidate selects; the list shows after a choice posts the page back, and no control exports it. Covers the contests of the election, among them federal, statewide, legislative, judicial, county auditor, county commissioner and soil conservation district supervisor. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for city and school district offices. Seen 2026-11-29: robots.txt 404; the list page 200."
+  notes: 'An ASP.NET page per election (eid) with Jurisdiction, District, Contest and Candidate selects; the list shows after a choice posts the page back, and no control exports it. Covers the contests of the election, among them federal, statewide, legislative, judicial, county auditor, county commissioner and soil conservation district supervisor. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for city and school district offices. Seen 2026-11-29: robots.txt 404; the list page 200.'
 
 - id: ne-sos
   kind: crawl_host
@@ -1504,7 +1504,7 @@
   attribution: New Mexico Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "An ASP.NET page of the current election with Filing County, Office and Party selects and an Export List control (Excel (xls) by default, PDF or Text File (csv)). Covers federal, statewide, legislative, judicial and Public Education Commissioner contests, with county filings under their filing county. Cadence not stated. Columns: Contest, District, Filing County, Name, First Name, Middle Name, Last Name, Party, Physical Address, Mailing Address, Email/Phone, Address, City, State, Zip, Phone, Email, Website, Filing Date/Time, Ballot Order, Status, DistrictType, Confidential Public Official. Personal-data columns: Physical Address, Mailing Address, Email/Phone, Address, City, State, Zip, Phone, Email. Class (b). Seen 2026-11-29: robots.txt 200; the list page 200."
+  notes: 'An ASP.NET page of the current election with Filing County, Office and Party selects and an Export List control (Excel (xls) by default, PDF or Text File (csv)). Covers federal, statewide, legislative, judicial and Public Education Commissioner contests, with county filings under their filing county. Cadence not stated. Columns: Contest, District, Filing County, Name, First Name, Middle Name, Last Name, Party, Physical Address, Mailing Address, Email/Phone, Address, City, State, Zip, Phone, Email, Website, Filing Date/Time, Ballot Order, Status, DistrictType, Confidential Public Official. Personal-data columns: Physical Address, Mailing Address, Email/Phone, Address, City, State, Zip, Phone, Email. Class (b). Seen 2026-11-29: robots.txt 200; the list page 200.'
 
 - id: nv-sos
   kind: crawl_host
@@ -1518,7 +1518,7 @@
   attribution: Nevada Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for county and township offices. Seen 2026-11-29: robots.txt an Incapsula block page to one automated request; the home page a 403 to another."
+  notes: 'Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for county and township offices. Seen 2026-11-29: robots.txt an Incapsula block page to one automated request; the home page a 403 to another.'
 
 - id: ny-sbe
   kind: crawl_host
@@ -1532,7 +1532,7 @@
   attribution: New York State Board of Elections
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for offices voted for within one county. Seen 2026-11-29: robots.txt of elections.ny.gov and of publicreporting.elections.ny.gov a challenge page (403) to one automated request; their pages a 403 to another."
+  notes: 'Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for offices voted for within one county. Seen 2026-11-29: robots.txt of elections.ny.gov and of publicreporting.elections.ny.gov a challenge page (403) to one automated request; their pages a 403 to another.'
 
 - id: ok-sbe
   kind: crawl_host
@@ -1546,7 +1546,7 @@
   attribution: Oklahoma State Election Board
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "A PDF file per year, the Candidate List Book of the year, linked from the Candidate Filing page under the federal, state, county and judicial candidate filing heading. Covers federal, state, county and judicial filings as the heading says. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for school district and municipal offices. Seen 2026-11-29: robots.txt 200; the Candidate Filing page 200; the candidate search application a 403 to an automated request."
+  notes: 'A PDF file per year, the Candidate List Book of the year, linked from the Candidate Filing page under the federal, state, county and judicial candidate filing heading. Covers federal, state, county and judicial filings as the heading says. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for school district and municipal offices. Seen 2026-11-29: robots.txt 200; the Candidate Filing page 200; the candidate search application a 403 to an automated request.'
 
 - id: or-sos
   kind: crawl_host
@@ -1560,7 +1560,7 @@
   attribution: Oregon Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "An HTML search form whose results come from a form post; no export control. Covers Attorney General, Commissioner of the Bureau of Labor and Industries, District Attorney, Governor, Judge of the Circuit Court, Judge of the Court of Appeals, Judge of the Oregon Tax Court, Judge of the Supreme Court, President, Secretary of State, State Representative, State Senator, State Treasurer, Superintendent of Public Instruction, US Representative, US Senator and Vice President. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200."
+  notes: 'An HTML search form whose results come from a form post; no export control. Covers Attorney General, Commissioner of the Bureau of Labor and Industries, District Attorney, Governor, Judge of the Circuit Court, Judge of the Court of Appeals, Judge of the Oregon Tax Court, Judge of the Supreme Court, President, Secretary of State, State Representative, State Senator, State Treasurer, Superintendent of Public Instruction, US Representative, US Senator and Vice President. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200.'
 
 - id: ri-sos
   kind: crawl_host
@@ -1574,7 +1574,7 @@
   attribution: Rhode Island Department of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "Format not seen: a candidate search page on vote.sos.ri.gov. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen. Seen 2026-11-29: vote.sos.ri.gov/robots.txt 404; the candidate search page a 403 to one automated request and a Cloudflare challenge page (403) to another; the www.sos.ri.gov footer links no terms, and the vote.sos.ri.gov footer was not seen."
+  notes: 'Format not seen: a candidate search page on vote.sos.ri.gov. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen. Seen 2026-11-29: vote.sos.ri.gov/robots.txt 404; the candidate search page a 403 to one automated request and a Cloudflare challenge page (403) to another; the www.sos.ri.gov footer links no terms, and the vote.sos.ri.gov footer was not seen.'
 
 - id: sc-ec
   kind: crawl_host
@@ -1588,7 +1588,7 @@
   attribution: South Carolina State Election Commission
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "An HTML page where an election type, year and name are chosen before candidates show; no export control seen. Covers all candidates who have filed, by election; statewide primaries show only candidates appearing on primary ballots; candidates for some local elections may not be available. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200; vrems.scvotes.sc.gov/robots.txt 404."
+  notes: 'An HTML page where an election type, year and name are chosen before candidates show; no export control seen. Covers all candidates who have filed, by election; statewide primaries show only candidates appearing on primary ballots; candidates for some local elections may not be available. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200; vrems.scvotes.sc.gov/robots.txt 404.'
 
 - id: sd-sos
   kind: crawl_host
@@ -1616,7 +1616,7 @@
   attribution: Tennessee Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen. Seen 2026-11-29: sos.tn.gov/robots.txt and the candidate lists page answered 403 to automated requests (a CloudFront Request blocked page); terms not read."
+  notes: 'Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen. Seen 2026-11-29: sos.tn.gov/robots.txt and the candidate lists page answered 403 to automated requests (a CloudFront Request blocked page); terms not read.'
 
 - id: ut-ltgov
   kind: crawl_host
@@ -1657,7 +1657,7 @@
   attribution: Vermont Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "An XLSX file per statewide primary, linked from the candidates page. Covers the major party candidates of the primary for the offices the page lists for the year. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; outside.vermont.gov/robots.txt 404."
+  notes: 'An XLSX file per statewide primary, linked from the candidates page. Covers the major party candidates of the primary for the offices the page lists for the year. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; outside.vermont.gov/robots.txt 404.'
 
 - id: wv-sos
   kind: crawl_host
@@ -1671,7 +1671,7 @@
   attribution: West Virginia Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "A single-page script application; its list and controls were not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for local offices. Seen 2026-11-29: robots.txt 404 and the HTML shell 200 to one automated client; a TLS certificate verification error to two others."
+  notes: 'A single-page script application; its list and controls were not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for local offices. Seen 2026-11-29: robots.txt 404 and the HTML shell 200 to one automated client; a TLS certificate verification error to two others.'
 
 - id: wy-sos
   kind: crawl_host
@@ -1685,7 +1685,7 @@
   attribution: Wyoming Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "A CSV file per general election (the page calls it an Excel data file), with a PDF roster beside it, linked from the Elections page. Covers the general election candidates; offices not stated beside the link. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt 200, its Elections Docs lines disallow only WYCF file names."
+  notes: 'A CSV file per general election (the page calls it an Excel data file), with a PDF roster beside it, linked from the Elections page. Covers the general election candidates; offices not stated beside the link. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt 200, its Elections Docs lines disallow only WYCF file names.'
 - id: wy-sos-primary-election
   kind: crawl_host
   name: Primary Election Candidates
@@ -1698,7 +1698,7 @@
   attribution: Wyoming Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "A CSV file per primary election (the page calls it an Excel data file), with a PDF roster and a PDF Withdrawn Primary Election Candidates Roster beside it, linked from the Elections page. Covers the primary election candidates; offices not stated beside the link. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt 200, its Elections Docs lines disallow only WYCF file names."
+  notes: 'A CSV file per primary election (the page calls it an Excel data file), with a PDF roster and a PDF Withdrawn Primary Election Candidates Roster beside it, linked from the Elections page. Covers the primary election candidates; offices not stated beside the link. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt 200, its Elections Docs lines disallow only WYCF file names.'
 
 # --- never fetched ---
 
