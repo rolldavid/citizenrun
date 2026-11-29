@@ -13,7 +13,14 @@ import {
   listTestKeys,
   resetStorage,
 } from '../testing/index.ts';
-import { SEED_STEPS, SeedError, SeedRefusedError, runSeed } from './index.ts';
+import {
+  SEED_QUEUES,
+  SEED_STEPS,
+  SeedError,
+  SeedRefusedError,
+  ensureSeedQueues,
+  runSeed,
+} from './index.ts';
 import type { SeedMedia, SeedStep } from './index.ts';
 import { step as sanity } from './steps/000-sanity.ts';
 import { step as users } from './steps/010-users.ts';
@@ -370,5 +377,26 @@ describe('runSeed', () => {
     expect(
       await texts(db, sql`select extname as value from pg_extension where extname = 'unaccent'`),
     ).toEqual(['unaccent']);
+  });
+});
+
+describe('ensureSeedQueues', () => {
+  it('creates each queue the seed sends to that is missing, and keeps one that exists', async () => {
+    const boss = await createTestBoss();
+    try {
+      for (const name of SEED_QUEUES) {
+        await boss.deleteQueue(name);
+        expect(await boss.getQueue(name)).toBeNull();
+      }
+      await ensureSeedQueues(boss);
+      for (const name of SEED_QUEUES) {
+        expect((await boss.getQueue(name))?.name).toBe(name);
+      }
+      const created = await boss.getQueue(SEED_QUEUES[0]);
+      await ensureSeedQueues(boss);
+      expect(await boss.getQueue(SEED_QUEUES[0])).toEqual(created);
+    } finally {
+      await boss.stop({ graceful: false });
+    }
   });
 });
