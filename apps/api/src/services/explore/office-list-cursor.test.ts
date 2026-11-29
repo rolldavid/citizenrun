@@ -70,4 +70,16 @@ describe('the office list cursor', () => {
     );
     expectInvalidCursor(() => readOfficeListCursor('not a cursor', 'pay'));
   });
+
+  it('a key the sort cannot compare is refused', () => {
+    const made = (s: string, k: unknown): string => base64Url({ v: 1, s, k, id: ID, p: false });
+    expectInvalidCursor(() => readOfficeListCursor(made('deadline', 500), 'deadline'));
+    expectInvalidCursor(() => readOfficeListCursor(made('deadline', '2027-02-30'), 'deadline'));
+    expectInvalidCursor(() => readOfficeListCursor(made('pay', '2027-03-19'), 'pay'));
+    expectInvalidCursor(() => readOfficeListCursor(made('pay', 1.5), 'pay'));
+    expectInvalidCursor(() => readOfficeListCursor(made('ease', '2027-03-19'), 'ease'));
+    expectInvalidCursor(() => readOfficeListCursor(made('impact', '2027-03-19'), 'impact'));
+    expect(readOfficeListCursor(made('pay', null), 'pay').k).toBeNull();
+    expect(readOfficeListCursor(made('deadline', '2028-02-29'), 'deadline').k).toBe('2028-02-29');
+  });
 });

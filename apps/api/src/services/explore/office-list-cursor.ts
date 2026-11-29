@@ -17,10 +17,44 @@ export const OfficeListCursorSchema = z.object({
 
 export type OfficeListCursor = z.infer<typeof OfficeListCursorSchema>;
 
-/** Reads a cursor of `sort`; one that fails to parse or names another sort is 400 `invalid_cursor`. */
+/** Whether `text` is a real `YYYY-MM-DD` date from year 1000 on, which the database casts. */
+function isCalendarDate(text: string): boolean {
+  const [year, month, day] = text.split('-').map(Number);
+  if (year === undefined || month === undefined || day === undefined || year < 1000) {
+    return false;
+  }
+  const instant = new Date(Date.UTC(year, month - 1, day));
+  return (
+    instant.getUTCFullYear() === year &&
+    instant.getUTCMonth() === month - 1 &&
+    instant.getUTCDate() === day
+  );
+}
+
+/** Whether a key can be compared with the sort's column: a date, a whole number of cents or a number. */
+function keyFitsSort(k: OfficeListCursor['k'], sort: OfficeSort): boolean {
+  if (k === null) {
+    return true;
+  }
+  switch (sort) {
+    case 'deadline':
+      return typeof k === 'string' && isCalendarDate(k);
+    case 'pay':
+      return typeof k === 'number' && Number.isSafeInteger(k);
+    case 'opportunity':
+    case 'impact':
+    case 'ease':
+      return typeof k === 'number' && Number.isFinite(k);
+  }
+}
+
+/**
+ * Reads a cursor of `sort`; one that fails to parse, names another sort or holds a key the sort
+ * cannot compare is 400 `invalid_cursor`.
+ */
 export function readOfficeListCursor(raw: string, sort: OfficeSort): OfficeListCursor {
   const cursor = decodeCursor(OfficeListCursorSchema, raw);
-  if (cursor.s !== sort) {
+  if (cursor.s !== sort || !keyFitsSort(cursor.k, sort)) {
     throw new ApiError('invalid_cursor');
   }
   return cursor;

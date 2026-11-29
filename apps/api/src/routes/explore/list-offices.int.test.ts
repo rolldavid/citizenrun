@@ -692,4 +692,22 @@ describe('GET /v1/offices', () => {
     ).toString('base64url');
     await expectEnvelope(await list(auth, { sort: 'pay', cursor: tampered }), 'invalid_cursor');
   });
+
+  it('a hand-made cursor whose key the sort cannot compare answers 400 invalid_cursor', async () => {
+    const district = await insertDistrict(testApp.deps.db);
+    await insertOffice(testApp.deps.db, { districtId: district.id, payAnnualCents: 1 });
+    const { auth } = await viewer([district.id]);
+    const id = '01890a5d-ac96-7b3e-9c1d-1f2e3d4c5b6a';
+    const made = (s: string, k: unknown): string =>
+      Buffer.from(JSON.stringify({ v: 1, s, k, id, p: false })).toString('base64url');
+    const cases: readonly (readonly [string, unknown])[] = [
+      ['pay', '2027-03-19'],
+      ['pay', 1.5],
+      ['deadline', 500],
+      ['deadline', '2027-02-30'],
+    ];
+    for (const [sort, key] of cases) {
+      await expectEnvelope(await list(auth, { sort, cursor: made(sort, key) }), 'invalid_cursor');
+    }
+  });
 });
