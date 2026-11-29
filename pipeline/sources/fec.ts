@@ -177,28 +177,29 @@ type WeballLoad = {
   datasets: Readonly<Record<string, ReturnType<typeof datasetEntry>>>;
 };
 
-const loads = new Map<string, Promise<WeballLoad>>();
+// Keyed by the run's context, which holds one run id.
+const loads = new WeakMap<RunContext, Promise<WeballLoad>>();
 
 /** Both cycles' files, memoised per run id; a WeballFormatError in either fails the money run (blocking check weball_format). */
 export function loadWeball(ctx: RunContext): Promise<WeballLoad> {
-  let load = loads.get(ctx.runId);
+  let load = loads.get(ctx);
   if (load === undefined) {
     load = (async () => {
       const rows: WeballRow[] = [];
       const datasets: Record<string, ReturnType<typeof datasetEntry>> = {};
       for (const cycle of weballCycles(ctx.today)) {
         rows.push(...(await readCycle(ctx, cycle)));
-        datasets[`${FEC_WEBALL_DATASET}:${String(cycle)}`] = datasetEntry(
-          ctx,
-          FEC_WEBALL_DATASET,
-          ctx.today,
-        );
+        // Both files share one edition record; each entry names its own file.
+        datasets[`${FEC_WEBALL_DATASET}:${String(cycle)}`] = {
+          ...datasetEntry(ctx, FEC_WEBALL_DATASET, ctx.today),
+          source_url: weballFile(cycle).url,
+        };
       }
       return { rows, datasets };
     })();
     // A failed load is not kept, so a later state of the run may try again.
-    load.catch(() => loads.delete(ctx.runId));
-    loads.set(ctx.runId, load);
+    load.catch(() => loads.delete(ctx));
+    loads.set(ctx, load);
   }
   return load;
 }

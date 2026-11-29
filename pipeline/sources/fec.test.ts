@@ -1,11 +1,14 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { storedZip } from '../lib/zip.fixtures.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
+import { scriptedRun } from './dataset.fixtures.ts';
 import {
   SOURCE_IDS,
   WEBALL_FIELDS,
   WeballFormatError,
   dollarsToCents,
+  loadWeball,
   fecDate,
   fecIdsToBioguide,
   parseWeballLine,
@@ -145,6 +148,69 @@ describe('the FEC all-candidates file', () => {
     expect(() => fecIdsToBioguide('bioguide_id,full_name\nZ999999,Fixture Member\n')).toThrow(
       /fec_ids/,
     );
+  });
+
+  it('loadWeball reads both cycle files once per run, each dataset entry naming its file', async () => {
+    const excerpt = await sample('weball26-excerpt.txt');
+    const lines = excerpt.split('\n').filter((line) => line !== '');
+    const zips: Record<string, Buffer> = {
+      'https://www.fec.gov/files/bulk-downloads/2026/weball26.zip': storedZip([
+        { name: 'weball26.txt', data: Buffer.from(excerpt) },
+      ]),
+      'https://www.fec.gov/files/bulk-downloads/2024/weball24.zip': storedZip([
+        { name: 'weball24.txt', data: Buffer.from(`${lines[0] ?? ''}\r\n`) },
+      ]),
+    };
+    const { ctx, fetcher } = scriptedRun((url) => {
+      const body = zips[url];
+      return body === undefined
+        ? undefined
+        : { kind: 'body', contentType: 'application/zip', body };
+    });
+    const first = await loadWeball(ctx);
+    expect(first.rows.map((row) => [row.candId, row.cycle])).toEqual([
+      ['H2NC02287', 2026],
+      ['H2NC02238', 2026],
+      ['H0NC03248', 2026],
+      ['H2NC02287', 2024],
+    ]);
+    expect(first.datasets).toEqual({
+      'fec-weball:2026': {
+        edition: '2026-11-26',
+        downloaded_on: '2026-11-26',
+        source_url: 'https://www.fec.gov/files/bulk-downloads/2026/weball26.zip',
+      },
+      'fec-weball:2024': {
+        edition: '2026-11-26',
+        downloaded_on: '2026-11-26',
+        source_url: 'https://www.fec.gov/files/bulk-downloads/2024/weball24.zip',
+      },
+    });
+    expect(fetcher.requests.map((request) => [request.mode, request.url])).toEqual([
+      ['download', 'https://www.fec.gov/files/bulk-downloads/2026/weball26.zip'],
+      ['download', 'https://www.fec.gov/files/bulk-downloads/2024/weball24.zip'],
+    ]);
+    expect(await loadWeball(ctx)).toBe(first);
+    expect(fetcher.requests).toHaveLength(2);
+  });
+
+  it('a short line in either cycle file rejects the load', async () => {
+    const short = await sample('weball26-29-fields.txt');
+    const { ctx } = scriptedRun((url) =>
+      url.endsWith('.zip')
+        ? {
+            kind: 'body',
+            contentType: 'application/zip',
+            body: storedZip([
+              {
+                name: url.endsWith('26.zip') ? 'weball26.txt' : 'weball24.txt',
+                data: Buffer.from(short),
+              },
+            ]),
+          }
+        : undefined,
+    );
+    await expect(loadWeball(ctx)).rejects.toBeInstanceOf(WeballFormatError);
   });
 
   it('names its dataset', () => {
