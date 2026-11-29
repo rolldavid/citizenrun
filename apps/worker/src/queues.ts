@@ -23,6 +23,7 @@ import { costCheckJob } from './jobs/ops/cost-check.ts';
 import { opsDeadJob } from './jobs/ops/dead.ts';
 import { opsHeartbeatJob } from './jobs/ops/heartbeat.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
+import { scoreOffices } from './jobs/score/offices.ts';
 import { JobFailedError, PermanentJobError, errorClassOf } from './jobs/types.ts';
 import type { AnyJobDefinition, JobDefinition, QueueOptions } from './jobs/types.ts';
 import { QUEUE_OPTIONS } from './queue-options.ts';
@@ -57,6 +58,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   scoreIssues,
   dbSizeCheck,
   fieldReportsExport,
+  scoreOffices,
 ];
 
 /** Every schedule, crons in UTC; nothing else calls pg-boss `schedule`. */
@@ -149,6 +151,16 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     queue: 'score.issues',
     cron: '30 12 * * 0',
     data: { scope: 'all' },
+    key: '',
+    missed: 'once',
+  },
+  // Nightly (D-238); 11:10 UTC is after midnight in every US zone, so deadline pressure uses the
+  // new day.
+  {
+    id: 'S-score.offices.nightly',
+    queue: 'score.offices',
+    cron: '10 11 * * *',
+    data: { scope: 'all', reason: 'nightly' },
     key: '',
     missed: 'once',
   },

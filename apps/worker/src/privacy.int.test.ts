@@ -11,7 +11,10 @@ import {
   getTestObject,
   insertDataBundle,
   insertDataExport,
+  insertElection,
   insertFieldReport,
+  insertFilingTrack,
+  insertOffice,
   insertUpload,
   insertUser,
   listTestKeys,
@@ -40,7 +43,8 @@ import { notifyEmail } from './jobs/notify/email.ts';
 import { opsAlertJob } from './jobs/ops/alert.ts';
 import { opsDeadJob } from './jobs/ops/dead.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
-import { PermanentJobError } from './jobs/types.ts';
+import { scoreOffices } from './jobs/score/offices.ts';
+import { PermanentJobError, RetryableJobError } from './jobs/types.ts';
 import { solidJpeg, truncated } from './lib/media/images.fixtures.ts';
 import type { Bucket } from './lib/storage.ts';
 import { QUEUE_REGISTRY } from './queues.ts';
@@ -525,6 +529,54 @@ async function scoreIssuesPaths(): Promise<void> {
   await expectNoMarkerOutsideRows();
 }
 
+async function scoreOfficesPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  const db = getTestDb();
+  const checkedAt = BUNDLE_NOW.toISOString();
+  const office = await insertOffice(db, {
+    title: `Fixture Office ${marker()}`,
+    filingFeeCents: 10_000,
+    fieldMeta: {
+      filing_fee_cents: {
+        source_url: 'https://example.test/fixture-fee',
+        quote: `Fixture fee quote ${marker()}`,
+        confidence: 'high',
+        checked_at: checkedAt,
+      },
+    },
+  });
+  const election = await insertElection(
+    db,
+    { officeId: office.id, electionDate: '2027-11-02', turnoutClass: 'odd_year_general' },
+    { now: BUNDLE_NOW },
+  );
+  await insertFilingTrack(
+    db,
+    { electionId: election.id, quote: `Fixture track quote ${marker()}` },
+    { now: BUNDLE_NOW },
+  );
+  // Retry: a shutdown before the first batch fails the job for a retry and writes nothing.
+  const controller = new AbortController();
+  controller.abort();
+  const stopped = await runJob(
+    scoreOffices,
+    { scope: 'all', reason: 'manual' },
+    { clock, signal: controller.signal },
+  );
+  expect(stopped.outcome).toBe('failed');
+  expect(stopped.error).toBeInstanceOf(RetryableJobError);
+  // Success: the office is scored and nothing of its text reaches a log line or a job row.
+  const done = await runJob(scoreOffices, { scope: 'all', reason: 'nightly' }, { clock });
+  expect(done.outcome).toBe('completed');
+  const [scored] = await db.execute<{ ease: string | null }>(
+    sql`select ease::text as ease from offices where id = ${office.id}::uuid`,
+    'objects',
+  );
+  expect(scored?.ease).not.toBeNull();
+  await expectNoMarkerOutsideRows();
+  expect(anyLineHolds(office.id)).toBe(false);
+}
+
 async function fieldReportsExportPaths(): Promise<void> {
   const clock = new FakeClock(BUNDLE_NOW);
   const report = await insertFieldReport(getTestDb(), {
@@ -630,6 +682,12 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: fieldReportsExportPaths,
     noPermanentPath: 'the payload is empty; a failed read or write is always retried',
   },
+  'score.offices': {
+    covered: true,
+    run: scoreOfficesPaths,
+    noPermanentPath:
+      'a failure is a database error or a shutdown, which is retried; no permanent path',
+  },
 };
 
 async function runCovered(name: JobName): Promise<void> {
@@ -709,5 +767,9 @@ describe('worker privacy', () => {
 
   it('the size alert carries only its size', async () => {
     await runCovered('db.size-check');
+  });
+
+  it('office scoring never logs an office or its text', async () => {
+    await runCovered('score.offices');
   });
 });

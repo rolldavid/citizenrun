@@ -5,6 +5,7 @@ import { sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  fixtureEnqueue,
   fixtureJobs,
   fixtureVersion,
   getTestBucket,
@@ -204,6 +205,83 @@ describe('loadBundle', () => {
       sql`select count(*)::int as n from elections where filing_deadline is null or deadline_basis <> 'computed'`,
     );
     expect(election?.n).toBe(0);
+  });
+
+  it('a full load enqueues score.offices once', async () => {
+    const db = getTestDb();
+    const { result } = await loadFixture(db, input(0), { now: NOW });
+    expect(result.status).toBe('loaded');
+    const jobs = await query<{ data: unknown; singleton_key: string | null }>(
+      sql`select data, singleton_key from pgboss.job where name = 'score.offices'`,
+    );
+    expect(jobs).toEqual([
+      { data: { scope: 'all', reason: 'bundle' }, singleton_key: 'score-all' },
+    ]);
+  });
+
+  it('the score.offices send is inside the record transaction', async () => {
+    const db = getTestDb();
+    const fixture = input(0);
+    const { manifestKey } = await writeFixtureBundle(fixture);
+    const bundleId = await db.transaction((tx) =>
+      insertLoadingBundle(tx, { version: fixture.version, kind: 'full' }),
+    );
+    if (bundleId === null) {
+      throw new Error('No bundle row.');
+    }
+    const send = await fixtureEnqueue();
+    // The load fails after its scoring sends: the record transaction rolls back with them.
+    await expect(
+      loadBundle(db, bucketReader(testDataBucketClient(), manifestKey), 'manifest.json', {
+        bundleId,
+        approved: false,
+        now: NOW,
+        enqueue: async (name, payload, options) => {
+          const id = await send(name, payload, options);
+          if (name === 'score.offices') {
+            throw new Error('fixture failure after the scoring sends');
+          }
+          return id;
+        },
+        media: createMediaAssetWriter(testMediaStore()),
+      }),
+    ).rejects.toThrow('fixture failure after the scoring sends');
+    expect(await fixtureJobs(db, 'score.offices')).toEqual([]);
+    expect(await fixtureJobs(db, 'score.issues')).toEqual([]);
+    const [bundle] = await query<{ status: string }>(
+      sql`select status from data_bundles where id = ${bundleId}::uuid`,
+    );
+    expect(bundle?.status).toBe('loading');
+  });
+
+  it('a rejected load enqueues no scoring', async () => {
+    const db = getTestDb();
+    const fixture = input(0);
+    const offices = fixture.files.offices;
+    const first = offices?.[0];
+    if (first === undefined) {
+      throw new Error('No office row.');
+    }
+    first.fixture_extra = 1;
+    const { result } = await loadFixture(db, fixture, { now: NOW });
+    expect(result.status).toBe('rejected');
+    expect(await fixtureJobs(db, 'score.offices')).toEqual([]);
+    expect(await fixtureJobs(db, 'score.issues')).toEqual([]);
+  });
+
+  it('a held load enqueues no scoring', async () => {
+    const db = getTestDb();
+    const entry = HOLD_FAULTS.find((candidate) => candidate.label === 'offices-over');
+    if (entry === undefined) {
+      throw new Error('No offices-over entry.');
+    }
+    const files = entry.first(TODAY);
+    await loadFixture(db, input(0, files), { now: NOW });
+    const before = await fixtureJobs(db, 'score.offices');
+    expect(before).toHaveLength(1);
+    const held = await loadFixture(db, entry.build(input(1, files), files), { now: LATER });
+    expect(held.result.status).toBe('held');
+    expect(await fixtureJobs(db, 'score.offices')).toEqual(before);
   });
 
   it('same bundle twice changes nothing', async () => {

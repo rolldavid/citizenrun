@@ -316,4 +316,21 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 10, // J-field-reports.export
     },
   },
+  'score.offices': {
+    queue: {
+      policy: JOB_POLICIES['score.offices'], // D-238
+      retryLimit: 2, // D-238
+      retryDelay: 300, // J-score.offices
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600, // J-score.offices
+      expireInSeconds: 7200, // J-score.offices
+      heartbeatSeconds: 60, // J-score.offices
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-score.offices
+      pollingIntervalSeconds: 5, // J-score.offices
+    },
+  },
 };

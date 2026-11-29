@@ -1,7 +1,7 @@
 import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EnvError, assertNever, createLogger } from '@citizenrun/shared';
+import { EnvError, JOB_POLICIES, assertNever, createLogger } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { createS3Client } from '@citizenrun/shared/storage';
 import { sql } from 'drizzle-orm';
@@ -47,13 +47,13 @@ export type SeedStep =
     };
 
 /** The queues the seed's steps send to, created when missing (the seed runs before the worker). */
-export const SEED_QUEUES = ['score.issues'] as const;
+export const SEED_QUEUES = ['score.issues', 'score.offices'] as const;
 
-/** Creates each queue of SEED_QUEUES that pg-boss does not find, with pg-boss's default options. */
+/** Creates each queue of SEED_QUEUES that pg-boss does not find, with its JOB_POLICIES policy and pg-boss's other defaults (D-827). */
 export async function ensureSeedQueues(boss: PgBoss): Promise<void> {
   for (const name of SEED_QUEUES) {
     if ((await boss.getQueue(name)) === null) {
-      await boss.createQueue(name);
+      await boss.createQueue(name, { policy: JOB_POLICIES[name] });
     }
   }
 }

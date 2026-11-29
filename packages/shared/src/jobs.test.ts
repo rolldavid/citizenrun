@@ -106,6 +106,7 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'score.issues': { scope: 'offices', officeIds: [SAMPLE_ID] },
   'db.size-check': {},
   'field-reports.export': {},
+  'score.offices': { scope: 'all', reason: 'nightly' },
 };
 
 const LONG = 'a'.repeat(65);
@@ -311,6 +312,17 @@ describe('the job list', () => {
       false,
     );
     expect(schema.safeParse({ scope: 'offices', officeIds: ['not-a-uuid'] }).success).toBe(false);
+  });
+
+  it('a score.offices payload is every office with a reason, and nothing else', () => {
+    const schema = JOB_PAYLOADS['score.offices'];
+    for (const reason of ['nightly', 'bundle', 'revert', 'manual']) {
+      expect(schema.safeParse({ scope: 'all', reason }).success, reason).toBe(true);
+    }
+    expect(schema.safeParse({ scope: 'some', reason: 'nightly' }).success).toBe(false);
+    expect(schema.safeParse({ scope: 'all', reason: 'weekly' }).success).toBe(false);
+    expect(schema.safeParse({ scope: 'all' }).success).toBe(false);
+    expect(schema.safeParse({ scope: 'all', reason: 'nightly', extra: 1 }).success).toBe(false);
   });
 
   it('empty payloads refuse extra keys', () => {

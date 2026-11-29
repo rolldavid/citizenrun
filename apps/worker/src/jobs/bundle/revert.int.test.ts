@@ -80,6 +80,19 @@ async function scoreAllJobs(): Promise<unknown[]> {
     );
 }
 
+/** The score.offices jobs a revert sent: those with the reason `revert`, with their singleton keys. */
+async function revertScoringJobs(): Promise<{ data: unknown; singletonKey: string | null }[]> {
+  return (await peekQueue('score.offices'))
+    .filter(
+      (job) =>
+        typeof job.data === 'object' &&
+        job.data !== null &&
+        'reason' in job.data &&
+        job.data.reason === 'revert',
+    )
+    .map((job) => ({ data: job.data, singletonKey: job.singletonKey }));
+}
+
 /** Eight loaded rows with no changes, oldest first, an hour apart. */
 async function eightLoads(): Promise<string[]> {
   const ids: string[] = [];
@@ -203,6 +216,19 @@ describe('J-bundle.revert', () => {
     expect(retry.outcome).toBe('completed');
     expect(await statusOf(bundleId)).toBe('reverted');
     expect(await scoreAllJobs()).toHaveLength(1);
+    expect(await revertScoringJobs()).toHaveLength(1);
+  });
+
+  it('a revert enqueues score.offices', async () => {
+    const files = zzBundle({ today: TODAY, offices: 2 });
+    const bundleId = await loadThroughJob(input(0, files), NOW);
+    expect(await revertScoringJobs()).toEqual([]);
+    const result = await revert(bundleId);
+    expect(result.outcome).toBe('completed');
+    expect(await revertScoringJobs()).toEqual([
+      { data: { scope: 'all', reason: 'revert' }, singletonKey: null },
+    ]);
+    expect(await scoreAllJobs()).toEqual([{ scope: 'all' }]);
   });
 
   it('a busy lock re-sends the job', async () => {
@@ -223,5 +249,6 @@ describe('J-bundle.revert', () => {
       captureLogs().lines.filter((line) => line.parsed.event === 'civic_lock.busy'),
     ).toHaveLength(1);
     expect(await scoreAllJobs()).toEqual([]);
+    expect(await revertScoringJobs()).toEqual([]);
   });
 });

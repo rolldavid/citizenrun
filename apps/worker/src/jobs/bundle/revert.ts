@@ -60,6 +60,7 @@ export const bundleRevert: JobDefinition<'bundle.revert'> = {
       // the rescoring again; a first attempt for a bundle reverted earlier sends nothing.
       if (ctx.job.retryCount > 0) {
         await ctx.enqueue('score.issues', { scope: 'all' });
+        await ctx.enqueue('score.offices', { scope: 'all', reason: 'revert' });
       }
       ctx.log.info('bundle.revert.skipped', { bundleId: row.id, status: row.status });
       return;
@@ -72,8 +73,9 @@ export const bundleRevert: JobDefinition<'bundle.revert'> = {
       await deferForCivicLock(ctx, 'bundle.revert', payload);
       return;
     }
-    // Every office's issues are rebuilt from the restored powers; score.offices joins later.
+    // Every office's issues are rebuilt from the restored powers and its scores from the restored rows.
     await ctx.enqueue('score.issues', { scope: 'all' });
+    await ctx.enqueue('score.offices', { scope: 'all', reason: 'revert' });
     ctx.log.info('bundle.reverted', { bundleId: row.id, count: locked.value });
   },
 };

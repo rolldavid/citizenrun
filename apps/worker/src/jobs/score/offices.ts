@@ -1,0 +1,190 @@
+import type { Tx } from '@citizenrun/db';
+import {
+  EASE_WEIGHTS,
+  EaseInputsSchema,
+  EffortSchema,
+  daysUntil,
+  localDateTimeIn,
+  scoreOffice,
+} from '@citizenrun/shared';
+import type { OfficeScores } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import { deferForCivicLock, withCivicLock } from '../../lib/civic-lock.ts';
+import { QUEUE_OPTIONS } from '../../queue-options.ts';
+import { RetryableJobError } from '../types.ts';
+import type { JobDefinition } from '../types.ts';
+import { loadScoringBatch } from './offices-inputs.ts';
+import type { ScoringBatch } from './offices-inputs.ts';
+
+// J-score.offices: recomputes every live office's stored scores with scoreOffice, in id order and
+// one transaction per batch, under the civic lock. It writes only the values that changed, never
+// `search` or `changed_at` (D-459), and snapshots Ease as it stood when filing closed.
+
+/** Offices per batch (J-score.offices). */
+export const SCORE_BATCH_SIZE = 2_000;
+
+type RunCounts = { offices: number; updated: number; snapshots: number; batches: number };
+
+/** One office's new score columns, snake_case, as the update's jsonb_to_recordset reads them. */
+function scoreRecord(id: string, scores: OfficeScores): Record<string, unknown> {
+  // The stored shapes are checked when written: a failure throws and the job retries.
+  const easeInputs = scores.easeInputs === null ? null : EaseInputsSchema.parse(scores.easeInputs);
+  const effort = scores.effort === null ? null : EffortSchema.parse(scores.effort);
+  return {
+    id,
+    scale: scores.scale,
+    pivot: scores.pivot,
+    term_factor: scores.termFactor,
+    ease: scores.ease,
+    ease_inputs: easeInputs,
+    ease_confidence: scores.easeConfidence,
+    entrenched: scores.entrenched,
+    decided_in: scores.decidedIn,
+    votes_to_win: scores.votesToWin,
+    votes_low: scores.votesLow,
+    votes_high: scores.votesHigh,
+    votes_estimated: scores.votesEstimated,
+    effort,
+    rank_base: scores.rankBase,
+    next_election_id: scores.nextElectionId,
+    next_filing_deadline: scores.nextFilingDeadline,
+  };
+}
+
+/** The offices whose stored next election's deadline is today or past in their zone: the snapshot list. */
+function snapshotsDue(batch: ScoringBatch, now: Date): { office_id: string; taken_on: string }[] {
+  const due: { office_id: string; taken_on: string }[] = [];
+  for (const [officeId, entry] of batch.inputs) {
+    const stored = entry.elections.find((election) => election.id === entry.storedNextElectionId);
+    if (
+      stored?.filingDeadline !== null &&
+      stored?.filingDeadline !== undefined &&
+      daysUntil(stored.filingDeadline, entry.zone, now) <= 0
+    ) {
+      due.push({ office_id: officeId, taken_on: localDateTimeIn(entry.zone, now).date });
+    }
+  }
+  return due;
+}
+
+/** Copies the stored Ease, its inputs and votes to win of each listed office; a second run is a no-op. */
+async function writeSnapshots(
+  tx: Tx,
+  due: readonly { office_id: string; taken_on: string }[],
+): Promise<number> {
+  if (due.length === 0) {
+    return 0;
+  }
+  // index: offices_pkey; office_score_snapshots_pkey
+  const inserted = await tx.execute<{ office_id: string }>(
+    sql`insert into office_score_snapshots
+          (office_id, election_id, taken_on, ease, ease_inputs, votes_to_win)
+        select o.id, o.next_election_id, v.taken_on, o.ease, o.ease_inputs, o.votes_to_win
+        from jsonb_to_recordset(${JSON.stringify(due)}::jsonb) as v(office_id uuid, taken_on date)
+        join offices o on o.id = v.office_id
+        where o.next_election_id is not null
+        on conflict (office_id, election_id) do nothing
+        returning office_id`,
+    'objects',
+  );
+  return inserted.length;
+}
+
+/** Writes the score columns of each office whose values changed; returns how many rows changed. */
+async function writeScores(tx: Tx, records: readonly Record<string, unknown>[]): Promise<number> {
+  if (records.length === 0) {
+    return 0;
+  }
+  // index: offices_pkey
+  const updated = await tx.execute<{ id: string }>(
+    sql`update offices o set
+          scale = v.scale, pivot = v.pivot, term_factor = v.term_factor, ease = v.ease,
+          ease_inputs = v.ease_inputs, ease_confidence = v.ease_confidence,
+          entrenched = v.entrenched, decided_in = v.decided_in, votes_to_win = v.votes_to_win,
+          votes_low = v.votes_low, votes_high = v.votes_high, votes_estimated = v.votes_estimated,
+          effort = v.effort, rank_base = v.rank_base, next_election_id = v.next_election_id,
+          next_filing_deadline = v.next_filing_deadline, updated_at = now()
+        from jsonb_to_recordset(${JSON.stringify(records)}::jsonb) as v(id uuid, scale numeric,
+          pivot numeric, term_factor numeric, ease numeric, ease_inputs jsonb, ease_confidence text,
+          entrenched boolean, decided_in text, votes_to_win int, votes_low int, votes_high int,
+          votes_estimated boolean, effort jsonb, rank_base numeric, next_election_id uuid,
+          next_filing_deadline date)
+        where o.id = v.id
+          and (o.scale, o.pivot, o.term_factor, o.ease, o.ease_inputs, o.ease_confidence,
+               o.entrenched, o.decided_in, o.votes_to_win, o.votes_low, o.votes_high,
+               o.votes_estimated, o.effort, o.rank_base, o.next_election_id, o.next_filing_deadline)
+              is distinct from
+              (v.scale, v.pivot, v.term_factor, v.ease, v.ease_inputs, v.ease_confidence,
+               v.entrenched, v.decided_in, v.votes_to_win, v.votes_low, v.votes_high,
+               v.votes_estimated, v.effort, v.rank_base, v.next_election_id, v.next_filing_deadline)
+        returning o.id`,
+    'objects',
+  );
+  return updated.length;
+}
+
+/** A J-score.offices definition that walks the offices `batchSize` at a time. */
+export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinition<'score.offices'> {
+  return {
+    name: 'score.offices',
+    queue: QUEUE_OPTIONS['score.offices'].queue,
+    work: QUEUE_OPTIONS['score.offices'].work,
+    async handle(payload, ctx) {
+      // One instant for every batch, so a run that crosses midnight scores one date.
+      const now = ctx.now();
+      const run = async (): Promise<RunCounts> => {
+        const counts: RunCounts = { offices: 0, updated: 0, snapshots: 0, batches: 0 };
+        let afterId: string | null = null;
+        for (;;) {
+          if (ctx.signal.aborted) {
+            throw new RetryableJobError('shutdown');
+          }
+          const from: string | null = afterId;
+          const done = await ctx.db.transaction(async (tx) => {
+            const batch = await loadScoringBatch(tx, { afterId: from, limit: opts.batchSize, now });
+            if (batch.offices.length === 0) {
+              return { size: 0, lastId: null };
+            }
+            const records: Record<string, unknown>[] = [];
+            for (const office of batch.offices) {
+              const entry = batch.inputs.get(office.id);
+              if (entry !== undefined) {
+                records.push(scoreRecord(office.id, scoreOffice(entry.input, EASE_WEIGHTS, now)));
+              }
+            }
+            counts.snapshots += await writeSnapshots(tx, snapshotsDue(batch, now));
+            counts.updated += await writeScores(tx, records);
+            return { size: batch.offices.length, lastId: batch.offices.at(-1)?.id ?? null };
+          });
+          if (done.size === 0) {
+            break;
+          }
+          counts.offices += done.size;
+          counts.batches += 1;
+          await ctx.touch();
+          afterId = done.lastId;
+          if (done.size < opts.batchSize) {
+            break;
+          }
+        }
+        return counts;
+      };
+      const locked = await withCivicLock(ctx.db, run);
+      if (!locked.ran) {
+        await deferForCivicLock(ctx, 'score.offices', payload);
+        return;
+      }
+      ctx.log.info('score.offices.done', {
+        reason: payload.reason,
+        offices: locked.value.offices,
+        updated: locked.value.updated,
+        snapshots: locked.value.snapshots,
+        batches: locked.value.batches,
+      });
+    },
+  };
+}
+
+export const scoreOffices: JobDefinition<'score.offices'> = createScoreOfficesJob({
+  batchSize: SCORE_BATCH_SIZE,
+});

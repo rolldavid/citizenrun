@@ -214,6 +214,7 @@ describe('the queue registry', () => {
       'score.issues': ['standard', 60, 900, 3600, 60],
       'db.size-check': ['stately', 300, 3600, 120, null],
       'field-reports.export': ['stately', 300, 3600, 600, null],
+      'score.offices': ['singleton', 300, 3600, 7200, 60],
     };
     const boss = await startBoss();
     // ops.dead last: the other queues name it as their dead letter.
@@ -641,6 +642,7 @@ describe('the queue registry', () => {
         ['S-db.size-check', '25 * * * *', 'skip'],
         ['S-field-reports.export', '30 5 * * *', 'once'],
         ['S-score.issues.weekly', '30 12 * * 0', 'once'],
+        ['S-score.offices.nightly', '10 11 * * *', 'once'],
       ]);
     } finally {
       for (const entry of SCHEDULE_REGISTRY) {
@@ -910,6 +912,7 @@ describe('the account job queues and schedules', () => {
         'field-reports.export',
         'ops.heartbeat',
         'score.issues',
+        'score.offices',
       ]);
       for (const schedule of others) {
         expect(schedule.key).toBe('');
@@ -1293,6 +1296,90 @@ describe('the database size and field-report export queues and schedules', () =>
           singletonKey: undefined,
         },
       ]);
+    } finally {
+      for (const entry of SCHEDULE_REGISTRY) {
+        await boss.unschedule(entry.queue, entry.key);
+      }
+    }
+  });
+});
+
+describe('the office scoring queue and schedule', () => {
+  it('score.offices has its options and dead-letters to ops.dead', async () => {
+    expect(JOB_NAMES).toContain('score.offices');
+    const registry = QUEUE_REGISTRY.filter((definition) => definition.name === 'score.offices');
+    expect(registry).toHaveLength(1);
+
+    const boss = await startBoss();
+    await boss.deleteQueue('score.offices');
+    const workOptions = new Map<string, unknown>();
+    const record = (name: string, options: unknown): Promise<string> => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    };
+    vi.spyOn(boss, 'work').mockImplementation(record);
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    // Written out, not read from QUEUE_OPTIONS, so a changed value fails here.
+    const queue = await boss.getQueue('score.offices');
+    expect({
+      policy: queue?.policy,
+      retryLimit: queue?.retryLimit,
+      retryBackoff: queue?.retryBackoff,
+      retryDelay: queue?.retryDelay,
+      retryDelayMax: queue?.retryDelayMax,
+      expireInSeconds: queue?.expireInSeconds,
+      heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+      deleteAfterSeconds: queue?.deleteAfterSeconds,
+      deadLetter: queue?.deadLetter,
+    }).toEqual({
+      policy: 'singleton',
+      retryLimit: 2,
+      retryBackoff: true,
+      retryDelay: 300,
+      retryDelayMax: 3600,
+      expireInSeconds: 7200,
+      heartbeatSeconds: 60,
+      deleteAfterSeconds: 86400,
+      deadLetter: 'ops.dead',
+    });
+    expect(workOptions.get('score.offices')).toEqual({
+      batchSize: 1,
+      includeMetadata: true,
+      localConcurrency: 1,
+      pollingIntervalSeconds: 5,
+    });
+  });
+
+  it('the nightly scoring schedule exists after boot', async () => {
+    const boss = await startBoss();
+    try {
+      await registerSchedules(boss, testLogger());
+      const found = (await boss.getSchedules())
+        .filter((schedule) => schedule.name === 'score.offices')
+        .map((schedule) => ({
+          name: schedule.name,
+          cron: schedule.cron,
+          data: schedule.data,
+          key: schedule.key,
+          timezone: schedule.timezone,
+          missed: schedule.options?.missed,
+          singletonKey: schedule.options?.singletonKey,
+        }));
+      expect(found).toEqual([
+        {
+          name: 'score.offices',
+          cron: '10 11 * * *',
+          data: { scope: 'all', reason: 'nightly' },
+          key: '',
+          timezone: 'UTC',
+          missed: 'once',
+          singletonKey: undefined,
+        },
+      ]);
+      expect(SCHEDULE_REGISTRY.find((entry) => entry.queue === 'score.offices')?.id).toBe(
+        'S-score.offices.nightly',
+      );
     } finally {
       for (const entry of SCHEDULE_REGISTRY) {
         await boss.unschedule(entry.queue, entry.key);

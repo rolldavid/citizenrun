@@ -132,7 +132,7 @@ async function countChanges(tx: Tx, prepared: PreparedLoad): Promise<BundleStats
   return counts;
 }
 
-/** The record of PIPE-loader, in one transaction: the score.issues jobs, the stats and status, the staged rows dropped. */
+/** The record of PIPE-loader, in one transaction: the score.issues jobs, a full load's score.offices job, the stats and status, the staged rows dropped. */
 async function record(db: Db, prepared: PreparedLoad, opts: LoadOptions): Promise<BundleStats> {
   return db.transaction(async (tx) => {
     // index: bundle_changes_bundle
@@ -148,6 +148,14 @@ async function record(db: Db, prepared: PreparedLoad, opts: LoadOptions): Promis
     )) {
       // offices whose powers changed get their office_issues rebuilt.
       await opts.enqueue('score.issues', { scope: 'offices', officeIds }, { tx });
+    }
+    if (prepared.manifest.kind === 'full') {
+      // Every full load rescores every office (PIPE-loader).
+      await opts.enqueue(
+        'score.offices',
+        { scope: 'all', reason: 'bundle' },
+        { tx, singletonKey: 'score-all' },
+      );
     }
     const stats: BundleStats = { ...prepared.stats, counts: await countChanges(tx, prepared) };
     await writeStats(tx, prepared.bundleId, 'loaded', stats, opts.now);

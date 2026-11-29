@@ -14,6 +14,8 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { createS3Client, ensureBucket } from '@citizenrun/shared/storage';
 import { z } from 'zod';
+import { SCORE_QUEUES, scoreWaitAction } from './e2e-stack-wait.ts';
+import type { QueuedJob } from './e2e-stack-wait.ts';
 import { mediaCorsRules } from './lib/cors.ts';
 import { run } from './lib/exec.ts';
 import { repoRoot } from './lib/repo-root.ts';
@@ -627,6 +629,80 @@ async function waitUntilReady(stopped: () => boolean): Promise<boolean> {
   return false;
 }
 
+const PendingScoreJobsSchema = z.object({
+  now: z.number(),
+  jobs: z.array(
+    z.object({
+      name: z.string(),
+      state: z.enum(['created', 'retry', 'active']),
+      startAfter: z.number(),
+    }),
+  ),
+});
+
+/** The score queues as a SQL array literal; the names are this file's constants. */
+const SCORE_QUEUE_ARRAY = `array[${SCORE_QUEUES.map((name) => `'${name}'`).join(', ')}]`;
+
+/** The pending score jobs of the seeded database, and the database's clock. */
+async function readScoreJobs(root: string, base: Env): Promise<{ jobs: QueuedJob[]; now: Date }> {
+  const output = await psql(
+    root,
+    base,
+    `select json_build_object(
+       'now', extract(epoch from now()) * 1000,
+       'jobs', coalesce((
+         select json_agg(json_build_object(
+           'name', name, 'state', state, 'startAfter', extract(epoch from start_after) * 1000))
+         from pgboss.job
+         where name = any(${SCORE_QUEUE_ARRAY}) and state in ('created', 'retry', 'active')
+       ), '[]'::json))`,
+    stackDatabaseUrl('seeded', base),
+  );
+  const parsed = PendingScoreJobsSchema.parse(JSON.parse(output));
+  return {
+    now: new Date(parsed.now),
+    jobs: parsed.jobs.map((job) => ({
+      name: job.name,
+      state: job.state,
+      startAfter: new Date(job.startAfter),
+    })),
+  };
+}
+
+/**
+ * Waits, up to the readiness limit, until no score job is pending on the seeded database. A job
+ * deferred by the busy civic lock is re-driven when none is active, on this
+ * stack's throwaway database only.
+ */
+async function waitForScoring(
+  root: string,
+  base: Env,
+  stopped: () => boolean,
+): Promise<'done' | 'timeout' | 'stopped'> {
+  const deadline = Date.now() + READY_LIMIT_MS;
+  while (Date.now() < deadline) {
+    if (stopped()) {
+      return 'stopped';
+    }
+    const { jobs, now } = await readScoreJobs(root, base);
+    const action = scoreWaitAction(jobs, now);
+    if (action === 'done') {
+      return 'done';
+    }
+    if (action === 'redrive') {
+      await psql(
+        root,
+        base,
+        `update pgboss.job set start_after = now()
+         where name = any(${SCORE_QUEUE_ARRAY}) and state = 'created' and start_after > now()`,
+        stackDatabaseUrl('seeded', base),
+      );
+    }
+    await new Promise((resolve) => setTimeout(resolve, READY_POLL_MS));
+  }
+  return 'timeout';
+}
+
 /** Runs the stack until a signal or a child's exit; resolves with the exit code. */
 export async function main(argv: readonly string[]): Promise<number> {
   let args: StackArgs;
@@ -684,28 +760,33 @@ export async function main(argv: readonly string[]): Promise<number> {
     stackEnv({ mode: args.mode, role: 'worker', base, reviewCode }),
     '[worker] ',
   );
-  const api = start(
-    root,
-    'apps/api/dist/server.js',
-    stackEnv({ mode: args.mode, role: 'api', base, reviewCode }),
-    '[api] ',
-  );
+  const startApi = (): Running =>
+    start(
+      root,
+      'apps/api/dist/server.js',
+      stackEnv({ mode: args.mode, role: 'api', base, reviewCode }),
+      '[api] ',
+    );
+  // The seeded stack starts the API only once the seed's score jobs have run (D-453).
+  let api: Running | null = args.mode === 'seeded' ? null : startApi();
 
   let stopping = false;
-  const stopBoth = (): void => {
+  const running = (): Running[] => (api === null ? [worker] : [worker, api]);
+  const stopAll = (): void => {
     stopping = true;
-    stop(worker);
-    stop(api);
+    for (const child of running()) {
+      stop(child);
+    }
   };
-  const bothExited = Promise.all([worker.exited, api.exited]);
+  const allExited = (): Promise<unknown> => Promise.all(running().map((child) => child.exited));
 
   return new Promise<number>((resolve) => {
     const onSignal = (): void => {
       if (stopping) {
         return;
       }
-      stopBoth();
-      void bothExited.then(() => {
+      stopAll();
+      void allExited().then(() => {
         resolve(0);
       });
     };
@@ -713,16 +794,49 @@ export async function main(argv: readonly string[]): Promise<number> {
     process.on('SIGTERM', onSignal);
 
     // A child that exits by itself stops the other; the stack exits with that child's code.
-    for (const running of [worker, api]) {
-      void running.exited.then((code) => {
+    const watch = (child: Running): void => {
+      void child.exited.then((code) => {
         if (stopping) {
           return;
         }
-        stopBoth();
-        void bothExited.then(() => {
+        stopAll();
+        void allExited().then(() => {
           resolve(code ?? 1);
         });
       });
+    };
+    const fail = (message: string): void => {
+      console.error(message);
+      stopAll();
+      void allExited().then(() => {
+        resolve(1);
+      });
+    };
+    for (const child of running()) {
+      watch(child);
+    }
+
+    if (args.mode === 'seeded') {
+      void waitForScoring(root, base, () => stopping).then(
+        (outcome) => {
+          if (stopping) {
+            return;
+          }
+          if (outcome === 'timeout') {
+            fail(
+              `e2e-stack: a ${SCORE_QUEUES.join(' or ')} job was still pending after 120 seconds`,
+            );
+            return;
+          }
+          api = startApi();
+          watch(api);
+        },
+        () => {
+          if (!stopping) {
+            fail('e2e-stack: reading the score jobs failed');
+          }
+        },
+      );
     }
 
     if (args.mode === 'standIn') {
@@ -731,11 +845,7 @@ export async function main(argv: readonly string[]): Promise<number> {
           return;
         }
         if (!ready) {
-          console.error('e2e-stack: /readyz did not answer 200 within 120 seconds');
-          stopBoth();
-          void bothExited.then(() => {
-            resolve(1);
-          });
+          fail('e2e-stack: /readyz did not answer 200 within 120 seconds');
           return;
         }
         console.log(`PERF_BASE_URL=${ORIGIN}`);
