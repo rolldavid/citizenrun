@@ -5,6 +5,7 @@ import * as fixtures from '@/features/profile/view-models/person.fixtures';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { color } from '@/ui/tokens';
 
 import { PersonScreenView } from './person-screen';
 
@@ -229,6 +230,12 @@ describe('PersonScreenView', () => {
     expect(nameOf(action)).toBe('See your offices');
     expect(screen.getAllByRole('link')).toContain(action);
     expect(action.getAttribute('href')).toBe('/');
+    // The one button of an empty state is a primary one.
+    const brand = document.createElement('span');
+    brand.style.color = color.light.brand;
+    expect(action.querySelector<HTMLElement>('[style*="min-height"]')?.style.backgroundColor).toBe(
+      brand.style.color,
+    );
     expect(screen.queryByText('Try again')).toBeNull();
   });
 

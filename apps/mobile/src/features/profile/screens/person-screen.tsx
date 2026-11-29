@@ -180,7 +180,6 @@ function PersonStates({ vm }: { vm: PersonViewModel }): JSX.Element {
               action={{
                 label: t('profile:notFound.home'),
                 href: '/',
-                variant: 'secondary',
                 testID: PERSON_TEST_IDS.notFoundAction,
               }}
             />
