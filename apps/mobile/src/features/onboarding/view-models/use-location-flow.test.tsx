@@ -381,6 +381,29 @@ describe('useLocationFlow sending', () => {
     expect(hook.result.current.submit.errorCode).toBeNull();
   });
 
+  it('a refused send takes the suggestion rows away with their points', async () => {
+    answer({ setLocation: apiError(422, 'outside_us') });
+    const hook = mount();
+    await loadSuggestions(hook);
+    act(() => {
+      hook.result.current.onSelectSuggestion('s1');
+    });
+    await waitFor(() => {
+      expect(hook.result.current.submit.errorCode).toBe('outside_us');
+    });
+    // No row is left on screen that a tap could not send.
+    expect(hook.result.current.suggestions.items).toEqual([]);
+    expect(hook.result.current.suggestions.status).toBe('idle');
+    // A new text brings rows that send again.
+    await loadSuggestions(hook);
+    act(() => {
+      hook.result.current.onSelectSuggestion('s1');
+    });
+    await waitFor(() => {
+      expect(requestsTo('PUT', '/v1/me/location')).toHaveLength(2);
+    });
+  });
+
   it('shows a wait for a rate limit', async () => {
     answer({ setLocation: apiError(429, 'rate_limited', { retryAfterSeconds: 120 }) });
     const hook = mount();

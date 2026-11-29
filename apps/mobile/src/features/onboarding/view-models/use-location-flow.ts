@@ -187,8 +187,14 @@ export function useLocationFlow(options: LocationFlowOptions): LocationFlow {
     try {
       const first = locationAnswerOf(await setLocation(body));
       const answer = first.kind === 'ageSignalRequired' ? await retryAfterSignal(body) : first;
+      // The points go with the send (INV-04), so the rows they belong to go too, and an answer
+      // to an earlier text no longer brings rows back.
       points.current.clear();
-      dispatch({ submit: { status: 'idle', errorCode: null, retryAfterSeconds: null } });
+      sequence.current += 1;
+      dispatch({
+        submit: { status: 'idle', errorCode: null, retryAfterSeconds: null },
+        suggestions: NO_SUGGESTIONS,
+      });
       finish(answer);
     } finally {
       running.current = false;
