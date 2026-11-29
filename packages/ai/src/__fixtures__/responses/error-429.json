@@ -1,0 +1,14 @@
+{
+  "origin": "reference",
+  "request": { "method": "POST", "path": "/v1/messages" },
+  "status": 429,
+  "headers": { "content-type": "application/json", "retry-after": "30", "request-id": "req_fixture_429" },
+  "body": {
+    "type": "error",
+    "error": {
+      "type": "rate_limit_error",
+      "message": "This request would exceed the rate limit for your organization of 2,000,000 input tokens per minute."
+    },
+    "request_id": "req_fixture_429"
+  }
+}

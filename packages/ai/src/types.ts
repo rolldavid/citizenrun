@@ -1,0 +1,30 @@
+import type { AiUsage } from '../pricing.ts';
+
+export type AiContentBlock =
+  | { readonly type: 'text'; readonly text: string }
+  | {
+      readonly type: 'document_text';
+      readonly text: string;
+      readonly title: string;
+      readonly citations: boolean;
+    }
+  | { readonly type: 'document_pdf'; readonly base64: string; readonly title: string };
+
+export type AiRequest = {
+  /** The fixed block; sent with CACHE_CONTROL. */
+  readonly system: string;
+  /** The one user turn. */
+  readonly content: readonly AiContentBlock[];
+  readonly maxTokens: number;
+  /** JSON schema for output_config.format, or null. */
+  readonly outputSchema: Readonly<Record<string, unknown>> | null;
+  readonly estimatedPromptTokens: number;
+};
+
+export type AiTextBlock = { readonly text: string; readonly citedTexts: readonly string[] };
+
+export type AiOutcome =
+  | { readonly kind: 'end_turn'; readonly blocks: readonly AiTextBlock[]; readonly usage: AiUsage }
+  | { readonly kind: 'refusal'; readonly usage: AiUsage }
+  | { readonly kind: 'max_tokens'; readonly usage: AiUsage }
+  | { readonly kind: 'other_stop'; readonly stopReason: string; readonly usage: AiUsage };

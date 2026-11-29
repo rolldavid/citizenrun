@@ -1,0 +1,33 @@
+{
+  "origin": "reference",
+  "request": { "method": "POST", "path": "/v1/messages" },
+  "status": 200,
+  "headers": { "content-type": "application/json", "request-id": "req_fixture_findings" },
+  "body": {
+    "id": "msg_fixture_findings",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-haiku-5-5",
+    "content": [
+      { "type": "thinking", "thinking": "", "signature": "fixture-signature" },
+      {
+        "type": "text",
+        "text": "{\"findings\":[{\"field\":\"o1.pay_amount\",\"value\":\"52941.00\",\"quote\":\"Each member of the Fixture County Board of Supervisors receives an annual salary of $52,941.00.\"},{\"field\":\"o1.pay_period\",\"value\":\"year\",\"quote\":\"Each member of the Fixture County Board of Supervisors receives an annual salary of $52,941.00.\"}]}",
+        "citations": null
+      }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 312,
+      "cache_creation_input_tokens": 420,
+      "cache_read_input_tokens": 0,
+      "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 420 },
+      "server_tool_use": null,
+      "service_tier": "standard",
+      "inference_geo": null
+    }
+  }
+}

@@ -55,6 +55,7 @@ These are the only outside parties that receive data from the service, what they
 - **Resend** delivers our email, so it receives your email address and the content of each email we send you, such as sign-in codes and notices.
 - **Geoapify** and the **US Census Geocoder** receive address text you type, to suggest addresses and find districts. No identifier is sent with it.
 - **Anthropic** reviews some public captions, comments and bios that our filters flag, and some photos held for a second look, with no handle, user id, email or other identifier attached. Direct messages are never sent to it. Anthropic deletes these inputs within 30 days, but may keep flagged content for up to 2 years.
+- **Anthropic** also receives the text of public government web pages and documents that our data pipeline reads, to extract facts about offices. No information about any user is sent with it.
 - **The Expo push service** and **Apple and Google push services** deliver notifications to your device. They receive your push token and the notification text, including message previews unless you switch previews off.
 - **Apple and Google sign-in** handle the sign-in itself when you choose them. If you sign in with Apple, we keep Apple's refresh token, encrypted, so that we can revoke it when you delete your account.
 - **OpenFreeMap**, through **Cloudflare**, serves the map. Your device fetches the map directly, so they receive your device's network address and the area of the map you view.

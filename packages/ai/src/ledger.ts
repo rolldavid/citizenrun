@@ -1,0 +1,235 @@
+/**
+ * The pure reserve-then-settle ledger (D-072, D-283): every call reserves its worst case first and
+ * is refused when settled plus reserved plus this call would pass the share; a settle replaces the
+ * reservation with the cost from usage. Amounts are integer micro-USD.
+ */
+import { IsoInstantSchema } from '@citizenrun/shared';
+import { z } from 'zod';
+import type { AiUsage } from '../pricing.ts';
+
+export const LEDGER_WORKFLOWS = [
+  'ai-submit',
+  'ai-collect',
+  'phrases-draft',
+  'field-reports',
+  'ai-calibrate',
+] as const;
+export type LedgerWorkflow = (typeof LEDGER_WORKFLOWS)[number];
+
+export const ReserveEntrySchema = z.strictObject({
+  kind: z.literal('reserve'),
+  reservation_id: z.uuid(),
+  custom_id: z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/),
+  batch_id: z.string().min(1).max(100).nullable(),
+  micro_usd: z.int().min(0),
+});
+export const SettleEntrySchema = z.strictObject({
+  kind: z.literal('settle'),
+  reservation_id: z.uuid(),
+  micro_usd: z.int().min(0),
+  input_tokens: z.int().min(0),
+  output_tokens: z.int().min(0),
+  cache_read_tokens: z.int().min(0),
+  cache_write_tokens: z.int().min(0),
+});
+export const LedgerObjectSchema = z.strictObject({
+  run_id: z.string().min(1).max(60),
+  workflow: z.enum(LEDGER_WORKFLOWS),
+  created_at: IsoInstantSchema,
+  entries: z
+    .array(z.discriminatedUnion('kind', [ReserveEntrySchema, SettleEntrySchema]))
+    .max(200_000),
+});
+export type ReserveEntry = z.infer<typeof ReserveEntrySchema>;
+export type SettleEntry = z.infer<typeof SettleEntrySchema>;
+export type LedgerObject = z.infer<typeof LedgerObjectSchema>;
+export type MonthState = { readonly settledMicroUsd: number; readonly reservedMicroUsd: number };
+
+/** Reservations with no settle entry in the same set of objects, by reservation id. */
+export function openReservations(
+  objects: readonly LedgerObject[],
+): ReadonlyMap<string, ReserveEntry> {
+  const settled = new Set<string>();
+  const reserves = new Map<string, ReserveEntry>();
+  for (const object of objects) {
+    for (const entry of object.entries) {
+      if (entry.kind === 'settle') {
+        settled.add(entry.reservation_id);
+      } else if (!reserves.has(entry.reservation_id)) {
+        reserves.set(entry.reservation_id, entry);
+      }
+    }
+  }
+  for (const id of settled) {
+    reserves.delete(id);
+  }
+  return reserves;
+}
+
+/** Settled micro_usd plus the micro_usd of reservations with no settle entry, over one month's objects. */
+export function monthState(objects: readonly LedgerObject[]): MonthState {
+  let settledMicroUsd = 0;
+  for (const object of objects) {
+    for (const entry of object.entries) {
+      if (entry.kind === 'settle') {
+        settledMicroUsd += entry.micro_usd;
+      }
+    }
+  }
+  let reservedMicroUsd = 0;
+  for (const entry of openReservations(objects).values()) {
+    reservedMicroUsd += entry.micro_usd;
+  }
+  return { settledMicroUsd, reservedMicroUsd };
+}
+
+/** A budget in US dollars as micro-USD. */
+export function shareMicroUsd(budgetUsd: number): number {
+  return Math.round(budgetUsd * 1_000_000);
+}
+
+function assertMicroUsd(microUsd: number): void {
+  if (!Number.isSafeInteger(microUsd) || microUsd < 0) {
+    throw new RangeError('An amount must be a non-negative integer of micro-USD');
+  }
+}
+
+type MutableReserve = { -readonly [K in keyof ReserveEntry]: ReserveEntry[K] };
+type SessionEntry = MutableReserve | SettleEntry;
+
+/**
+ * One run's ledger writes. The session never throws for a refusal: it returns share_exhausted and
+ * the caller stops. A settle of a reservation made by an earlier run raises the settled amount and
+ * leaves this session's reserved figure as it was, so its later checks err on the side of refusing.
+ */
+export class LedgerSession {
+  readonly #runId: string;
+  readonly #workflow: LedgerWorkflow;
+  readonly #now: Date;
+  readonly #cap: number;
+  readonly #newId: () => string;
+  readonly #entries: SessionEntry[] = [];
+  readonly #reserves = new Map<string, MutableReserve>();
+  readonly #settled = new Set<string>();
+  #settledMicroUsd: number;
+  #reservedMicroUsd: number;
+
+  constructor(opts: {
+    readonly runId: string;
+    readonly workflow: LedgerWorkflow;
+    readonly now: Date;
+    readonly capMicroUsd: number;
+    readonly state: MonthState;
+    readonly newId: () => string;
+  }) {
+    this.#runId = opts.runId;
+    this.#workflow = opts.workflow;
+    this.#now = opts.now;
+    this.#cap = opts.capMicroUsd;
+    this.#newId = opts.newId;
+    this.#settledMicroUsd = opts.state.settledMicroUsd;
+    this.#reservedMicroUsd = opts.state.reservedMicroUsd;
+  }
+
+  /** Refuses when settled + reserved + this would exceed the cap (D-283). */
+  reserve(
+    customId: string,
+    microUsd: number,
+  ):
+    | { readonly ok: true; readonly reservationId: string }
+    | { readonly ok: false; readonly reason: 'share_exhausted' } {
+    assertMicroUsd(microUsd);
+    if (this.#settledMicroUsd + this.#reservedMicroUsd + microUsd > this.#cap) {
+      return { ok: false, reason: 'share_exhausted' };
+    }
+    return { ok: true, reservationId: this.#addReserve(customId, null, microUsd) };
+  }
+
+  assignBatch(reservationIds: readonly string[], batchId: string): void {
+    for (const id of reservationIds) {
+      this.#ownReserve(id).batch_id = batchId;
+    }
+  }
+
+  /** Removes reservations whose batch was never created; they are not written. */
+  drop(reservationIds: readonly string[]): void {
+    for (const id of reservationIds) {
+      const entry = this.#ownReserve(id);
+      if (this.#settled.has(id)) {
+        throw new Error('A settled reservation cannot be dropped');
+      }
+      this.#reserves.delete(id);
+      this.#entries.splice(this.#entries.indexOf(entry), 1);
+      this.#reservedMicroUsd -= entry.micro_usd;
+    }
+  }
+
+  /** Replaces a reservation with its cost; failed batch items settle at 0 (D-283). */
+  settle(
+    reservationId: string,
+    cost: { readonly microUsd: number; readonly usage: AiUsage },
+  ): void {
+    assertMicroUsd(cost.microUsd);
+    if (this.#settled.has(reservationId)) {
+      throw new Error('A reservation is settled once');
+    }
+    this.#settled.add(reservationId);
+    const own = this.#reserves.get(reservationId);
+    if (own) {
+      this.#reservedMicroUsd -= own.micro_usd;
+    }
+    this.#settledMicroUsd += cost.microUsd;
+    const usage = cost.usage;
+    this.#entries.push({
+      kind: 'settle',
+      reservation_id: reservationId,
+      micro_usd: cost.microUsd,
+      input_tokens: usage.inputTokens,
+      output_tokens: usage.outputTokens,
+      cache_read_tokens: usage.cacheReadTokens,
+      cache_write_tokens: usage.cacheWrite5mTokens + usage.cacheWrite1hTokens,
+    });
+  }
+
+  /** Records a reservation found missing at collect: the spend is already committed, so no cap check. */
+  recordReserve(customId: string, batchId: string, microUsd: number): string {
+    assertMicroUsd(microUsd);
+    return this.#addReserve(customId, batchId, microUsd);
+  }
+
+  /** The run's ledger object, or null when there is no entry. */
+  toObject(): LedgerObject | null {
+    if (this.#entries.length === 0) {
+      return null;
+    }
+    return LedgerObjectSchema.parse({
+      run_id: this.#runId,
+      workflow: this.#workflow,
+      created_at: this.#now.toISOString(),
+      entries: this.#entries.map((entry) => ({ ...entry })),
+    });
+  }
+
+  #addReserve(customId: string, batchId: string | null, microUsd: number): string {
+    const reservationId = this.#newId();
+    const entry: MutableReserve = {
+      kind: 'reserve',
+      reservation_id: reservationId,
+      custom_id: customId,
+      batch_id: batchId,
+      micro_usd: microUsd,
+    };
+    this.#entries.push(entry);
+    this.#reserves.set(reservationId, entry);
+    this.#reservedMicroUsd += microUsd;
+    return reservationId;
+  }
+
+  #ownReserve(id: string): MutableReserve {
+    const entry = this.#reserves.get(id);
+    if (!entry) {
+      throw new Error('No reservation of this session has that id');
+    }
+    return entry;
+  }
+}

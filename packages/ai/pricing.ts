@@ -1,0 +1,136 @@
+/**
+ * The provider's price card and the cost arithmetic, in integer millionths of a US dollar
+ * (D-282, D-283). Rates are micro-USD per million tokens.
+ */
+import { UnknownModelPrice } from './src/errors.ts';
+
+export type RateCard = { readonly input: number; readonly output: number };
+export type ModelPrices = {
+  readonly standard: { readonly upTo100k: RateCard; readonly over100k: RateCard };
+  readonly batch: { readonly upTo100k: RateCard; readonly over100k: RateCard };
+};
+
+/** Claude Haiku 5.5 only: the escalation model's card above 100,000 tokens is not verified. */
+export const PRICES: { readonly 'claude-haiku-5-5': ModelPrices } = {
+  'claude-haiku-5-5': {
+    standard: {
+      upTo100k: { input: 100_000, output: 500_000 },
+      over100k: { input: 500_000, output: 2_500_000 },
+    },
+    batch: {
+      upTo100k: { input: 50_000, output: 250_000 },
+      over100k: { input: 250_000, output: 1_250_000 },
+    },
+  },
+};
+
+/** A prompt over this many tokens pays the over100k card (D-282). */
+export const PROMPT_PRICE_THRESHOLD_TOKENS = 100_000;
+/** A 5-minute cache write costs 1.25 times the input price (D-282). */
+export const CACHE_WRITE_5M_NUM = 5,
+  CACHE_WRITE_5M_DEN = 4;
+/** A 1-hour cache write costs 2 times the input price (D-282). */
+export const CACHE_WRITE_1H_NUM = 2,
+  CACHE_WRITE_1H_DEN = 1;
+/** A cache read costs 0.1 times the input price (D-282). */
+export const CACHE_READ_NUM = 1,
+  CACHE_READ_DEN = 10;
+/** Measured by ai-calibrate (D-100 row 15); null until measured. */
+export const EXPECTED_INPUT_TOKENS_P95: number | null = null;
+/** Measured by ai-calibrate (D-100 row 15); null until measured. */
+export const EXPECTED_OUTPUT_TOKENS_P95: number | null = null;
+
+export type AiUsage = {
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+  readonly cacheWrite5mTokens: number;
+  readonly cacheWrite1hTokens: number;
+  readonly cacheReadTokens: number;
+};
+export type PriceMode = 'standard' | 'batch';
+
+/** The common denominator of the cache multipliers: 1 = 20/20, 1.25 = 25/20, 2 = 40/20, 0.1 = 2/20. */
+const MULTIPLIER_DEN = 20;
+const W_INPUT = MULTIPLIER_DEN;
+const W_WRITE_5M = (MULTIPLIER_DEN * CACHE_WRITE_5M_NUM) / CACHE_WRITE_5M_DEN;
+const W_WRITE_1H = (MULTIPLIER_DEN * CACHE_WRITE_1H_NUM) / CACHE_WRITE_1H_DEN;
+const W_READ = (MULTIPLIER_DEN * CACHE_READ_NUM) / CACHE_READ_DEN;
+const TOKENS_PER_RATE = 1_000_000;
+
+function pricesFor(model: string): ModelPrices {
+  if (!Object.hasOwn(PRICES, model)) {
+    throw new UnknownModelPrice();
+  }
+  return PRICES[model as keyof typeof PRICES];
+}
+
+function assertTokenCount(n: number): void {
+  if (!Number.isSafeInteger(n) || n < 0) {
+    throw new RangeError('A token count must be a non-negative integer');
+  }
+}
+
+function assertSafe(n: number): void {
+  if (!Number.isSafeInteger(n)) {
+    throw new RangeError('Cost arithmetic left the safe integer range');
+  }
+}
+
+/** ceil(a / b) for non-negative safe integers, exact. */
+function ceilDiv(a: number, b: number): number {
+  let q = Math.floor(a / b);
+  while (q * b > a) q -= 1;
+  while (q * b < a) q += 1;
+  return q;
+}
+
+/** Cost of one call in micro-USD, rounded up; throws UnknownModelPrice for a model with no card. */
+export function costMicroUsd(model: string, mode: PriceMode, usage: AiUsage): number {
+  const prices = pricesFor(model)[mode];
+  const counts = [
+    usage.inputTokens,
+    usage.outputTokens,
+    usage.cacheWrite5mTokens,
+    usage.cacheWrite1hTokens,
+    usage.cacheReadTokens,
+  ];
+  counts.forEach(assertTokenCount);
+  // A request's prompt length counts all of its input tokens, cache reads and writes included.
+  const promptTokens =
+    usage.inputTokens + usage.cacheWrite5mTokens + usage.cacheWrite1hTokens + usage.cacheReadTokens;
+  const card = promptTokens > PROMPT_PRICE_THRESHOLD_TOKENS ? prices.over100k : prices.upTo100k;
+  const total20 =
+    W_INPUT * card.input * usage.inputTokens +
+    W_WRITE_5M * card.input * usage.cacheWrite5mTokens +
+    W_WRITE_1H * card.input * usage.cacheWrite1hTokens +
+    W_READ * card.input * usage.cacheReadTokens +
+    W_INPUT * card.output * usage.outputTokens;
+  assertSafe(total20);
+  return ceilDiv(total20, MULTIPLIER_DEN * TOKENS_PER_RATE);
+}
+
+/** Worst case of one call in micro-USD: estimated input at the input price plus maxOutputTokens at the output price, rounded up. */
+export function reservationMicroUsd(
+  model: string,
+  mode: PriceMode,
+  estInputTokens: number,
+  maxOutputTokens: number,
+): number {
+  // The 60,000-token guard keeps every prompt under the threshold, so the lower card applies.
+  const card = pricesFor(model)[mode].upTo100k;
+  assertTokenCount(estInputTokens);
+  assertTokenCount(maxOutputTokens);
+  const total = estInputTokens * card.input + maxOutputTokens * card.output;
+  assertSafe(total);
+  return ceilDiv(total, TOKENS_PER_RATE);
+}
+
+/** maxTokens, or p95 when p95 is not null and lower (PIPE-ai-calibration). */
+export function outputTokensFor(maxTokens: number, p95: number | null): number {
+  return p95 !== null && p95 < maxTokens ? p95 : maxTokens;
+}
+
+/** outputTokensFor(maxTokens, EXPECTED_OUTPUT_TOKENS_P95). */
+export function reservedOutputTokens(maxTokens: number): number {
+  return outputTokensFor(maxTokens, EXPECTED_OUTPUT_TOKENS_P95);
+}

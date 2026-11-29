@@ -1,0 +1,13 @@
+{
+  "origin": "reference",
+  "request": {
+    "method": "GET",
+    "path": "/v1/messages/batches/msgbatch_fixture_01/results"
+  },
+  "status": 200,
+  "headers": {
+    "content-type": "application/binary",
+    "request-id": "req_fixture_batch_results"
+  },
+  "bodyText": "{\"custom_id\":\"0000000000000000000000000000000000000001A\",\"result\":{\"type\":\"succeeded\",\"message\":{\"id\":\"msg_fixture_batch_succeeded\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"claude-haiku-5-5\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"fixture-signature\"},{\"type\":\"text\",\"text\":\"{\\\"findings\\\":[{\\\"field\\\":\\\"o1.pay_amount\\\",\\\"value\\\":\\\"52941.00\\\",\\\"quote\\\":\\\"Each member of the Fixture County Board of Supervisors receives an annual salary of $52,941.00.\\\"},{\\\"field\\\":\\\"o1.pay_period\\\",\\\"value\\\":\\\"year\\\",\\\"quote\\\":\\\"Each member of the Fixture County Board of Supervisors receives an annual salary of $52,941.00.\\\"}]}\",\"citations\":null}],\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":1180,\"output_tokens\":312,\"cache_creation_input_tokens\":420,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":420},\"server_tool_use\":null,\"service_tier\":\"batch\",\"inference_geo\":null}}}}\n{\"custom_id\":\"0000000000000000000000000000000000000002A\",\"result\":{\"type\":\"errored\",\"error\":{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"max_tokens: Field required\"},\"request_id\":null}}}\n{\"custom_id\":\"0000000000000000000000000000000000000003A\",\"result\":{\"type\":\"canceled\"}}\n{\"custom_id\":\"0000000000000000000000000000000000000004A\",\"result\":{\"type\":\"expired\"}}\n"
+}

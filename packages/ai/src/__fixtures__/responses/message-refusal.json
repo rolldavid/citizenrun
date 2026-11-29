@@ -1,0 +1,26 @@
+{
+  "origin": "reference",
+  "request": { "method": "POST", "path": "/v1/messages" },
+  "status": 200,
+  "headers": { "content-type": "application/json", "request-id": "req_fixture_refusal" },
+  "body": {
+    "id": "msg_fixture_refusal",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-haiku-5-5",
+    "content": [],
+    "stop_reason": "refusal",
+    "stop_sequence": null,
+    "stop_details": { "type": "refusal", "category": null, "explanation": null },
+    "usage": {
+      "input_tokens": 1180,
+      "output_tokens": 0,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 420,
+      "cache_creation": { "ephemeral_5m_input_tokens": 0, "ephemeral_1h_input_tokens": 0 },
+      "server_tool_use": null,
+      "service_tier": "standard",
+      "inference_geo": null
+    }
+  }
+}
