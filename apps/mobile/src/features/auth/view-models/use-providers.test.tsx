@@ -123,8 +123,10 @@ function busy(): boolean {
 
 async function mounted(intent: SignInIntent = 'sign_in'): Promise<ReturnType<typeof render>> {
   const view = render(<Harness intent={intent} />);
+  // Each button is bound on its own render, so a test that presses Google waits for Google too.
   await waitFor(() => {
     expect(lastAppleProps().disabled).toBe(false);
+    expect(lastGoogleProps().disabled).toBe(false);
   });
   return view;
 }
