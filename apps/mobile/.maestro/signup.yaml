@@ -3,6 +3,7 @@
 appId: ${APP_ID}
 tags:
   - m01
+  - m02
   - signup
 ---
 - launchApp:
@@ -76,9 +77,26 @@ tags:
     id: 'onboarding.issue-rent-housing-star'
 - tapOn:
     id: 'onboarding.issues-continue'
+# The device is put on the seeded Durham point; the position finds its districts.
+- setLocation:
+    latitude: ${DURHAM_LAT}
+    longitude: ${DURHAM_LNG}
 - tapOn:
-    id: 'onboarding.location-skip'
+    id: 'onboarding.location-device'
+# The system's own dialog, on Android 14 and on iOS; Android's default stays precise.
+- runFlow:
+    when:
+      visible:
+        text: 'While using the app|Allow While Using App'
+    commands:
+      - tapOn:
+          text: 'While using the app|Allow While Using App'
+# Sign-up ends on Home, with the offices of the person's districts.
 - extendedWaitUntil:
     visible:
-      id: 'feed.placeholder'
-    timeout: 15000
+      id: 'feed.list'
+    timeout: 20000
+- assertVisible:
+    id: 'feed.office-card'
+- assertNotVisible:
+    id: 'feed.offices-nationwide'

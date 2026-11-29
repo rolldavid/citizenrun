@@ -1,8 +1,12 @@
 /// <reference lib="dom" />
-import { MeSchema } from '@citizenrun/shared';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import { LocationResultSchema, MeSchema, OfficeListPageSchema } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Page, Response } from '@playwright/test';
+import { z } from 'zod';
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
@@ -25,6 +29,27 @@ const JOURNEY_TIMEOUT_MS = 120_000;
 const TAKEN_HANDLE = 'seed_user_01';
 const PICKS = ['rent-housing', 'climate', 'schools'] as const;
 const STARRED = 'rent-housing';
+/** The seeded stack's facts (TC-33), written at each start of the stack. */
+const SEED_FACTS_FILE = resolve(import.meta.dirname, '../.stack/seed-facts.json');
+/** How closely the browser reports the position: well inside what counts as exact. */
+const DEVICE_ACCURACY_METRES = 20;
+/** The decimals a coordinate would be written with, were it to leak into a URL. */
+const LEAK_DECIMALS = 4;
+
+const SeedFactsSchema = z.object({
+  durhamPoint: z.object({ lat: z.number(), lng: z.number() }),
+});
+
+/** The label point of the seeded Durham County district, where the browser says the person is. */
+function durhamPoint(): { lat: number; lng: number } {
+  return SeedFactsSchema.parse(JSON.parse(readFileSync(SEED_FACTS_FILE, 'utf8'))).durhamPoint;
+}
+
+/** Whether a response answers the method and the API path given. */
+function answers(method: string, path: string): (response: Response) => boolean {
+  return (response) =>
+    response.request().method() === method && new URL(response.url()).pathname === path;
+}
 
 /** `GET /v1/me` as the page's session: its status, and the account when it answers 200. */
 async function readMe(page: Page): Promise<{ status: number; me: Me | null }> {
@@ -47,11 +72,22 @@ async function signedInMe(page: Page): Promise<Me> {
   return me;
 }
 
-test('a new person signs up and reaches Home', async ({ page }, testInfo) => {
+test('a new person signs up and reaches Home', async ({ context, page, baseURL }, testInfo) => {
   test.setTimeout(JOURNEY_TIMEOUT_MS);
   const runId = newRunId();
   const email = `e2e_${testInfo.project.name}_${runId}@example.test`;
   const handle = `e2e${runId}`;
+  if (baseURL === undefined) {
+    throw new Error('The project has no base URL');
+  }
+  // The browser grants the app's origin its position before the page opens, so no prompt shows.
+  const point = durhamPoint();
+  await context.setGeolocation({
+    latitude: point.lat,
+    longitude: point.lng,
+    accuracy: DEVICE_ACCURACY_METRES,
+  });
+  await context.grantPermissions(['geolocation'], { origin: new URL(baseURL).origin });
   await page.setExtraHTTPHeaders({ 'x-real-ip': clientAddress(runId) });
   await freezeClock(page);
 
@@ -182,19 +218,60 @@ test('a new person signs up and reaches Home', async ({ page }, testInfo) => {
   await expect(page.getByTestId(onboarding.locationSkip)).toBeVisible();
   await expectNoA11yViolations(page);
 
-  // Step 9: skip the location; sign-up ends on Home, where the machine time stops.
-  await page.getByTestId(onboarding.locationSkip).click();
-  await expect(page).toHaveURL('/');
-  await expect(page.getByTestId(feed.placeholder)).toBeVisible();
-  const elapsedMs = Date.now() - startedAt;
-  const done = await signedInMe(page);
-  expect(done.onboardingStep).toBe('done');
-  expect(done.handle === handle, 'the account holds the handle typed').toBe(true);
-  expect(done.issues).toHaveLength(PICKS.length);
-  expect(done.issues).toEqual(
-    expect.arrayContaining(PICKS.map((issueId) => ({ issueId, starred: issueId === STARRED }))),
-  );
-  await expectNoA11yViolations(page);
+  // Step 9: the device's position finds the districts, and sign-up ends on Home with their offices.
+  // The machine time stops when the first office card is visible.
+  let elapsedMs = 0;
+  await test.step("ends sign-up on Home with the offices of the person's districts", async () => {
+    const requested: string[] = [];
+    const onRequest = (request: { url(): string }): void => {
+      requested.push(request.url());
+    };
+    page.on('request', onRequest);
+    await expect(page.getByTestId(onboarding.locationDevice)).toBeVisible();
+    await expect(page.getByTestId(onboarding.locationSkip)).toBeVisible();
+    const located = page.waitForResponse(answers('PUT', operationPath('setLocation')));
+    const offices = page.waitForResponse(
+      (response) => answers('GET', operationPath('listOffices'))(response) && response.ok(),
+    );
+    await page.getByTestId(onboarding.locationDevice).click();
+
+    const answer = await located;
+    expect(answer.status(), 'PUT /v1/me/location answers 200').toBe(200);
+    expect(LocationResultSchema.parse(await answer.json()).outcome).toBe('matched');
+    const sent: unknown = answer.request().postDataJSON();
+    expect(sent, 'the device position is sent as exact').toMatchObject({ precision: 'exact' });
+    expect(sent, 'no address is sent with the position').not.toHaveProperty('address');
+    expect(new URL(answer.url()).search, 'the position travels only in the body').toBe('');
+
+    await expect(page).toHaveURL(new URL('/', baseURL).href);
+    const listed = OfficeListPageSchema.parse(await (await offices).json());
+    expect(listed.items.length, 'Home lists at least one office').toBeGreaterThan(0);
+    await expect(page.getByTestId(feed.list)).toBeVisible();
+    await expect(page.getByTestId(feed.officeCard).first()).toBeVisible();
+    elapsedMs = Date.now() - startedAt;
+    // The offices are those of the person's districts, and Run is not offered yet.
+    await expect(page.getByTestId(feed.officesNationwide)).toHaveCount(0);
+    await expect(page.getByTestId(feed.itemRun.id('run'))).toHaveCount(0);
+
+    const done = await signedInMe(page);
+    expect(done.onboardingStep).toBe('done');
+    expect(done.handle === handle, 'the account holds the handle typed').toBe(true);
+    expect(done.issues).toHaveLength(PICKS.length);
+    expect(done.issues).toEqual(
+      expect.arrayContaining(PICKS.map((issueId) => ({ issueId, starred: issueId === STARRED }))),
+    );
+    expect(done.location.isSet, 'the account holds the districts found').toBe(true);
+    expect(done.location.precision).toBe('exact');
+    await expectNoA11yViolations(page);
+
+    // No coordinate reached a URL while the step ran (INV-40).
+    page.off('request', onRequest);
+    const written = [point.lat, point.lng].map((value) => Math.abs(value).toFixed(LEAK_DECIMALS));
+    expect(
+      requested.filter((url) => written.some((value) => url.includes(value))),
+      'no request URL holds the position',
+    ).toEqual([]);
+  });
 
   await testInfo.attach('signup-machine-ms', {
     body: String(elapsedMs),

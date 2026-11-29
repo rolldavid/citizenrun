@@ -71,13 +71,13 @@ export const SELECTORS = {
   },
   feed: {
     home: 'feed.home',
-    // The sign-up journey's last step still waits for it until that step lands on the offices.
-    placeholder: 'feed.placeholder',
     list: 'feed.list',
-    // Each office card's action row; its parts are the registry's follow and bookmark ids.
+    // Each office card's action row. The row derives each part's id from its own: Follow and
+    // Bookmark, and the Run control, which Home does not draw yet.
     item: 'feed.item',
-    itemFollow: 'feed.item-follow',
-    itemBookmark: 'feed.item-bookmark',
+    itemFollow: derived<'follow'>('feed.item', () => 'feed.item-follow'),
+    itemBookmark: derived<'bookmark'>('feed.item', () => 'feed.item-bookmark'),
+    itemRun: derived<'run'>('feed.item', () => 'feed.item-run'),
     officeCard: 'feed.office-card',
     officesNationwide: 'feed.offices-nationwide',
     officesSetLocation: 'feed.offices-set-location',

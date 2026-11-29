@@ -971,6 +971,25 @@ export function seedFactArgs(facts: Readonly<Record<string, unknown>>): string[]
   ]);
 }
 
+const DurhamPointSchema = z.object({ lat: z.number(), lng: z.number() });
+
+/**
+ * The seeded Durham point as the two numbers a flow's `setLocation` takes, `DURHAM_LAT` and
+ * `DURHAM_LNG`; none when the facts hold no such point.
+ */
+export function durhamPointArgs(facts: Readonly<Record<string, unknown>>): string[] {
+  const point = DurhamPointSchema.safeParse(facts.durhamPoint);
+  if (!point.success) {
+    return [];
+  }
+  return [
+    '-e',
+    `DURHAM_LAT=${String(point.data.lat)}`,
+    '-e',
+    `DURHAM_LNG=${String(point.data.lng)}`,
+  ];
+}
+
 /** `maestro test` with the development identifiers, the push flag and the seed facts. */
 export function maestroTestArgs(options: {
   env: Env;
@@ -987,6 +1006,7 @@ export function maestroTestArgs(options: {
     `APP_SCHEME=${development.scheme}`,
     '-e',
     `PUSH_CONFIGURED=${String(pushConfigured(options.projectId, options.env))}`,
+    ...durhamPointArgs(options.facts),
     ...seedFactArgs(options.facts),
   ];
 }

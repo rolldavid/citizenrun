@@ -31,6 +31,7 @@ import {
   WORKER_CONTAINER,
   adbListsEmulator,
   androidBuildEnv,
+  durhamPointArgs,
   logEvents,
   maestroTestArgs,
   migrationCompatArgs,
@@ -325,6 +326,38 @@ describe('the nightly local forms', () => {
     expect(adbListsEmulator('List of devices attached\nemulator-5554\tdevice\n')).toBe(true);
     expect(adbListsEmulator('List of devices attached\nemulator-5554\toffline\n')).toBe(false);
     expect(adbListsEmulator('List of devices attached\nR58M12345\tdevice\n')).toBe(false);
+  });
+
+  it('passes the Durham point to the phone flows', () => {
+    const fixture = mkdtempSync(join(tmpdir(), 'seed-facts-'));
+    try {
+      const file = join(fixture, 'seed-facts.json');
+      writeFileSync(
+        file,
+        JSON.stringify({ durhamPoint: { lat: 35.9876, lng: -78.8765 }, officeNotKnown: 'fixture' }),
+      );
+      const facts = z.record(z.string(), z.unknown()).parse(JSON.parse(readFileSync(file, 'utf8')));
+      const args = maestroTestArgs({ env: {}, projectId: null, facts });
+      const pairs = args.flatMap((arg, i) => (args[i - 1] === '-e' ? [arg] : []));
+      expect(pairs).toContain('DURHAM_LAT=35.9876');
+      expect(pairs).toContain('DURHAM_LNG=-78.8765');
+      // The whole fact still reaches the flows as its compact JSON.
+      expect(pairs).toContain('durhamPoint={"lat":35.9876,"lng":-78.8765}');
+      expect(durhamPointArgs(facts)).toEqual([
+        '-e',
+        'DURHAM_LAT=35.9876',
+        '-e',
+        'DURHAM_LNG=-78.8765',
+      ]);
+    } finally {
+      rmSync(fixture, { recursive: true, force: true });
+    }
+    // Facts with no point give the flows no coordinates.
+    expect(durhamPointArgs({})).toEqual([]);
+    expect(durhamPointArgs({ durhamPoint: 'somewhere' })).toEqual([]);
+    expect(maestroTestArgs({ env: {}, projectId: null, facts: {} }).join(' ')).not.toContain(
+      'DURHAM_',
+    );
   });
 
   it('push is off without a Firebase file', () => {
