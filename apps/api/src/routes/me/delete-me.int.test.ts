@@ -220,7 +220,7 @@ describe('DELETE /v1/me', () => {
     expect(await deletionJobsFor(user.id)).toHaveLength(1);
   });
 
-  it('a cookie request without Origin answers origin_rejected', async () => {
+  it('checks origin on cookie writes', async () => {
     const user = await insertUser(testApp.deps.db);
     const cookie = await signIn(testApp.deps.db, user, 'cookie', { authenticatedAt: now() });
     await expectEnvelope(await deleteMe({ auth: cookie, origin: null }), 'origin_rejected');

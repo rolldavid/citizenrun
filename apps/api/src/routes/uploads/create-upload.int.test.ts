@@ -251,11 +251,18 @@ describe('POST /v1/uploads', () => {
     expect(await uploadsOf(user.id)).toHaveLength(AVATAR_PER_DAY + 1);
   });
 
-  it('logged out answers 401', async () => {
+  it('requires a session', async () => {
     await expectEnvelope(await createUpload(AVATAR_JPEG), 'unauthenticated');
+    const user = await insertUser(testApp.deps.db);
+    const expired = await signIn(testApp.deps.db, user, 'bearer', {
+      authenticatedAt: ago(100 * DAY_MS),
+      expiresAt: ago(MINUTE_MS),
+    });
+    await expectEnvelope(await createUpload(AVATAR_JPEG, { auth: expired }), 'unauthenticated');
+    expect(await uploadsOf(user.id)).toEqual([]);
   });
 
-  it('a suspended user answers account_suspended', async () => {
+  it('suspended accounts cannot write', async () => {
     const { user, auth } = await member({
       status: 'suspended',
       suspendedAt: ago(DAY_MS),
@@ -265,7 +272,7 @@ describe('POST /v1/uploads', () => {
     expect(await uploadsOf(user.id)).toEqual([]);
   });
 
-  it('a web call without Origin answers origin_rejected', async () => {
+  it('checks origin on cookie writes', async () => {
     const user = await insertUser(testApp.deps.db);
     const cookie = await signIn(testApp.deps.db, user, 'cookie');
     await expectEnvelope(

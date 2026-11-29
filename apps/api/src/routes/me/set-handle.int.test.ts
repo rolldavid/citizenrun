@@ -218,7 +218,7 @@ describe('PUT /v1/me/handle', () => {
     expect(await testApp.deps.db.select().from(reservedHandles)).toEqual([]);
   });
 
-  it('a suspended user answers account_suspended', async () => {
+  it('suspended accounts cannot write', async () => {
     const { user, auth } = await atHandleStep({
       status: 'suspended',
       suspendedAt: now(),
