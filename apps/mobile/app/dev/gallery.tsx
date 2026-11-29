@@ -1,6 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 
-import { GalleryScreen } from '@/features/dev';
+// The module itself, not the feature's index: a module that two lazy routes share moves into the
+// chunk every page loads, and the index also carries the screen registry and its fixtures (D-164).
+import { GalleryScreen } from '@/features/dev/screens/gallery-screen';
 
 export default function GalleryRoute() {
   const { theme, textScale, reducedMotion, only } = useLocalSearchParams();
