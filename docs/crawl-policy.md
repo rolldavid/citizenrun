@@ -51,6 +51,13 @@ The list is exact. Every other path on these hosts, and every other host, follow
 - We honour `Retry-After`, and back off and retry less often when a host answers 429 or 503.
 - No requests to election results servers on election nights.
 
+## Connections and limits
+
+- We use https only. An address given as `http://` is requested as `https://`; if that fails, nothing from it is used.
+- We follow at most five redirects, and a redirect to another host follows that host's robots.txt and pace.
+- We wait at most 15 seconds for a server to answer and 120 seconds for a whole page. A dataset download stops when nothing arrives for 60 seconds.
+- We stop reading a page past 20 MB and a dataset past 200 MB.
+
 ## Public pages only
 
 We read only what a visitor without an account can see. We never sign in, create an account, solve or get around a CAPTCHA, click through a terms page, or use an undocumented API that needs a key.
