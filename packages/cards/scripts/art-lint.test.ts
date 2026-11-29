@@ -274,6 +274,13 @@ describe('lintArtSource', () => {
     expect(rulesOf('issues', 'climate.svg', text)).toEqual(['attribute']);
   });
 
+  it('a path with no d fails', () => {
+    const text = issue({ paths: ['<path fill-rule="evenodd" fill="#111111"/>'] });
+    const violations = lintArtSource('issues', 'climate.svg', text);
+    expect(violations.map((violation) => violation.rule)).toEqual(['number']);
+    expect(violations[0]?.message).toContain('lacks d');
+  });
+
   it('an attribute outside the element list fails', () => {
     const text = issue({
       paths: [`<path fill-rule="evenodd" d="${CLIMATE_PATH}" fill="#111111" data-name="leaf"/>`],

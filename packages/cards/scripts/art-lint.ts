@@ -396,7 +396,7 @@ export function lintArtSource(
     children.flatMap((child) => {
       if (child.name === 'path') {
         const d = attributeOf(child.attributes, 'd');
-        if (d === undefined) return [];
+        if (d === undefined) return [`${label(child)} lacks d`];
         try {
           return pathNumbers(d)
             .filter(({ isArcFlag }) => !isArcFlag)
