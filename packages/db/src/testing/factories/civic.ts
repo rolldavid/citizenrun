@@ -6,8 +6,10 @@ import {
   filingTracks,
   officeIssues,
   officePowers,
+  officeScoreSnapshots,
   offices,
   results,
+  searchSynonyms,
 } from '../../schema/civic.ts';
 import type {
   ElectionRow,
@@ -16,11 +18,15 @@ import type {
   NewFilingTrackRow,
   NewOfficePowerRow,
   NewOfficeRow,
+  NewOfficeScoreSnapshotRow,
   NewResultRow,
+  NewSearchSynonymRow,
   OfficeIssueRow,
   OfficePowerRow,
   OfficeRow,
+  OfficeScoreSnapshotRow,
   ResultRow,
+  SearchSynonymRow,
 } from '../../schema/civic.ts';
 import { districts, jurisdictions } from '../../schema/geo.ts';
 import { officeTypes, powers } from '../../schema/reference.ts';
@@ -367,6 +373,88 @@ export async function insertResult(
       .returning();
     if (row === undefined) {
       throw new Error('The results insert returned no row.');
+    }
+    return row;
+  });
+}
+
+/** A synonym `fixture<seq>` (lower case) that expands to `fixture`. */
+export function makeSearchSynonym(
+  overrides: Partial<NewSearchSynonymRow> = {},
+): NewSearchSynonymRow {
+  const seq = nextSequence();
+  return {
+    term: `fixture${String(seq)}`,
+    expandsTo: ['fixture'],
+    ...overrides,
+  };
+}
+
+/** Writes makeSearchSynonym(overrides) and returns the stored row. */
+export async function insertSearchSynonym(
+  db: Db | Tx,
+  overrides: Partial<NewSearchSynonymRow> = {},
+): Promise<SearchSynonymRow> {
+  const [row] = await db.insert(searchSynonyms).values(makeSearchSynonym(overrides)).returning();
+  if (row === undefined) {
+    throw new Error('The search_synonyms insert returned no row.');
+  }
+  return row;
+}
+
+/**
+ * A snapshot taken on the UTC date of `ctx.now`, with `ease`, `ease_inputs` and `votes_to_win`
+ * null. Without an `officeId` or an `electionId` the row names the civic ids of fixture keys;
+ * insertOfficeScoreSnapshot then creates the office and the election.
+ */
+export function makeOfficeScoreSnapshot(
+  overrides: Partial<NewOfficeScoreSnapshotRow> = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): NewOfficeScoreSnapshotRow {
+  const seq = nextSequence();
+  return {
+    officeId: civicId('offices', fixtureSourceKey('offices', seq)),
+    electionId: civicId('elections', fixtureSourceKey('elections', seq)),
+    takenOn: utcDatePlus(ctx.now, 0),
+    ease: null,
+    easeInputs: null,
+    votesToWin: null,
+    ...overrides,
+  };
+}
+
+/**
+ * Writes makeOfficeScoreSnapshot in one transaction. Without an `electionId` it inserts an
+ * election of the given office, or of a new office when none is given; with an `electionId` and
+ * no `officeId` the office is the election's. Returns the stored row.
+ */
+export async function insertOfficeScoreSnapshot(
+  db: Db | Tx,
+  overrides: Partial<NewOfficeScoreSnapshotRow> = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<OfficeScoreSnapshotRow> {
+  return db.transaction(async (tx) => {
+    let { officeId, electionId } = overrides;
+    if (electionId === undefined) {
+      const election = await insertElection(tx, officeId === undefined ? {} : { officeId }, ctx);
+      electionId = election.id;
+      officeId ??= election.officeId;
+    } else if (officeId === undefined) {
+      const [election] = await tx
+        .select({ officeId: elections.officeId })
+        .from(elections)
+        .where(eq(elections.id, electionId));
+      if (election === undefined) {
+        throw new Error('insertOfficeScoreSnapshot was given an election that does not exist.');
+      }
+      officeId = election.officeId;
+    }
+    const [row] = await tx
+      .insert(officeScoreSnapshots)
+      .values(makeOfficeScoreSnapshot({ ...overrides, officeId, electionId }, ctx))
+      .returning();
+    if (row === undefined) {
+      throw new Error('The office_score_snapshots insert returned no row.');
     }
     return row;
   });

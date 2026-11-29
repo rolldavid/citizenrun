@@ -1,0 +1,287 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "4a420f28-3a55-4b6a-b7de-31531140f03d",
+  "prevIds": [
+    "c7662bfd-df4c-4474-adf2-8bba29e26958"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "tile_versions"
+      ],
+      "writes": [
+        "s|tbl|public.tile_versions",
+        "n|tbl|public.tile_versions",
+        "e|tbl|public.tile_versions",
+        "n|rel|public.tile_versions",
+        "n|type|public.tile_versions",
+        "n|rel|public.tile_versions_pkey",
+        "n|rel|public.tile_versions_version_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "tile_versions",
+        "tile_versions_one_current"
+      ],
+      "writes": [
+        "s|idx|public.tile_versions_one_current",
+        "n|idx|public.tile_versions_one_current",
+        "e|idx|public.tile_versions_one_current",
+        "n|rel|public.tile_versions_one_current"
+      ],
+      "reads": [
+        "n|tbl|public.tile_versions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tile_versions"
+      ],
+      "writes": [
+        "s|fk|public.tile_versions.tile_versions_bundle_id_fkey",
+        "n|fk|public.tile_versions.tile_versions_bundle_id_fkey",
+        "e|fk|public.tile_versions.tile_versions_bundle_id_fkey",
+        "n|con|public.tile_versions.tile_versions_bundle_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.tile_versions",
+        "n|sch|public",
+        "n|tbl|public.data_bundles",
+        "n|sch|public",
+        "n|col|public.tile_versions.bundle_id",
+        "n|col|public.data_bundles.id",
+        "e|uniqueness|public.data_bundles.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "tile_versions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_versions",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_versions",
+        "name": "version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_versions",
+        "name": "bundle_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_versions",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'warming'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_versions",
+        "name": "activated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_versions",
+        "name": "retired_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_versions",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_versions",
+        "name": "tile_versions_one_current",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "(true)",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"status\" = 'current'",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_versions",
+        "name": "tile_versions_bundle_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "bundle_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "data_bundles",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_versions",
+        "name": "tile_versions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_versions",
+        "name": "tile_versions_version_key",
+        "nameExplicit": true,
+        "columns": [
+          "version"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_versions",
+        "name": "tile_versions_version_check",
+        "value": "\"version\" ~ '^[a-z0-9]{6,24}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_versions",
+        "name": "tile_versions_status_check",
+        "value": "\"status\" in ('warming', 'current', 'retired')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

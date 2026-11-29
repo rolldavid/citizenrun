@@ -1,12 +1,15 @@
 import { newId } from '@citizenrun/shared';
 import type { Db, Tx } from '../../client.ts';
-import { bundleChanges, dataBundles } from '../../schema/bundles.ts';
+import { bundleChanges, dataBundles, tileVersions } from '../../schema/bundles.ts';
 import type {
   BundleChangeRow,
   DataBundleRow,
   NewBundleChangeRow,
   NewDataBundleRow,
+  NewTileVersionRow,
+  TileVersionRow,
 } from '../../schema/bundles.ts';
+import { idAt } from '../ids.ts';
 import { nextSequence } from '../sequence.ts';
 import { SECOND_MS, defaultFactoryContext, shiftMs } from './context.ts';
 import type { FactoryContext } from './context.ts';
@@ -92,4 +95,50 @@ export async function insertBundleChange(
     }
     return row;
   });
+}
+
+// The millisecond of the last tile version id this process made.
+let lastTileVersionMs = 0;
+
+/**
+ * A version 7 uuid of the current time whose millisecond is later than that of the previous tile
+ * version id. A version is the id's first 12 hex characters, which are its millisecond, so two
+ * rows made in one millisecond would share a version.
+ */
+function nextTileVersionId(): string {
+  lastTileVersionMs = Math.max(Date.now(), lastTileVersionMs + 1);
+  return idAt(new Date(lastTileVersionMs));
+}
+
+/** The version of a tile version id: its first 12 hex characters with dashes removed. */
+export function tileVersionOf(id: string): string {
+  return id.replaceAll('-', '').slice(0, 12);
+}
+
+/**
+ * A `warming` tile version (the column default) with no bundle, never activated or retired. Its
+ * version is tileVersionOf its id unless given.
+ */
+export function makeTileVersion(overrides: Partial<NewTileVersionRow> = {}): NewTileVersionRow {
+  const id = overrides.id ?? nextTileVersionId();
+  return {
+    bundleId: null,
+    activatedAt: null,
+    retiredAt: null,
+    ...overrides,
+    id,
+    version: overrides.version ?? tileVersionOf(id),
+  };
+}
+
+/** Writes makeTileVersion(overrides) and returns the stored row. */
+export async function insertTileVersion(
+  db: Db | Tx,
+  overrides: Partial<NewTileVersionRow> = {},
+): Promise<TileVersionRow> {
+  const [row] = await db.insert(tileVersions).values(makeTileVersion(overrides)).returning();
+  if (row === undefined) {
+    throw new Error('The tile_versions insert returned no row.');
+  }
+  return row;
 }

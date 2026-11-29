@@ -11,3 +11,4 @@ export * from './civic.ts';
 export * from './people.ts';
 export * from './bundles.ts';
 export * from './moderation.ts';
+export * from './feed.ts';

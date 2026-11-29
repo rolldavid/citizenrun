@@ -415,3 +415,49 @@ export const results = pgTable(
 
 export type ResultRow = typeof results.$inferSelect;
 export type NewResultRow = typeof results.$inferInsert;
+
+/** Words that widen a search query (T-search_synonyms). `term` is lower case. */
+export const searchSynonyms = pgTable('search_synonyms', {
+  term: text('term').primaryKey(),
+  expandsTo: text('expands_to').array().notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+});
+
+export type SearchSynonymRow = typeof searchSynonyms.$inferSelect;
+export type NewSearchSynonymRow = typeof searchSynonyms.$inferInsert;
+
+/**
+ * Ease and its inputs as they stood when filing closed for an election, kept to calibrate the
+ * scores (T-office_score_snapshots). One row per office and election.
+ */
+export const officeScoreSnapshots = pgTable(
+  'office_score_snapshots',
+  {
+    officeId: uuid('office_id').notNull(),
+    electionId: uuid('election_id').notNull(),
+    takenOn: date('taken_on', { mode: 'string' }).notNull(),
+    ease: numeric('ease'),
+    easeInputs: jsonb('ease_inputs').$type<unknown[]>(),
+    votesToWin: integer('votes_to_win'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'office_score_snapshots_pkey',
+      columns: [table.officeId, table.electionId],
+    }),
+    foreignKey({
+      name: 'office_score_snapshots_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'office_score_snapshots_election_id_fkey',
+      columns: [table.electionId],
+      foreignColumns: [elections.id],
+    }).onDelete('cascade'),
+  ],
+);
+
+export type OfficeScoreSnapshotRow = typeof officeScoreSnapshots.$inferSelect;
+export type NewOfficeScoreSnapshotRow = typeof officeScoreSnapshots.$inferInsert;

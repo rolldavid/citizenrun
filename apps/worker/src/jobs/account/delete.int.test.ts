@@ -105,6 +105,10 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   client_errors: 'error reports stored with no user id',
   worker_heartbeats: "the worker's health row",
   spatial_ref_sys: 'PostGIS reference table',
+  search_synonyms: 'search words loaded from the published civic data',
+  search_log: 'search queries stored with no user id',
+  office_score_snapshots: 'civic scores kept to calibrate the scores',
+  tile_versions: 'map tile versions with no user id',
 };
 
 function testKeys(): KeyRing {

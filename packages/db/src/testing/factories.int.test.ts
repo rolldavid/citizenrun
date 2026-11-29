@@ -26,7 +26,11 @@ import {
   insertFilingTrack,
   insertFollow,
   insertOffice,
+  insertOfficeScoreSnapshot,
   insertPerson,
+  insertSearchLogRow,
+  insertSearchSynonym,
+  insertTileVersion,
   insertUnmatchedFiling,
   insertUpload,
   insertUser,
@@ -499,5 +503,68 @@ describe('the remaining civic factories', () => {
       .from(users)
       .where(eq(users.id, follow.followerId));
     expect(follower?.status).toBe('active');
+  });
+});
+
+describe('the search, snapshot and tile version factories', () => {
+  it('insert valid rows with no override', async () => {
+    const synonym = await insertSearchSynonym(getTestDb());
+    expect(synonym.term).toMatch(/^fixture\d+$/);
+    expect(synonym.expandsTo).toEqual(['fixture']);
+
+    const logged = await insertSearchLogRow(getTestDb());
+    expect(logged).toMatchObject({
+      query: 'fixture query',
+      resultCount: null,
+      powerScores: null,
+      resultOfficeIds: null,
+      clickedOfficeId: null,
+    });
+    expect(logged.createdAt).toBeInstanceOf(Date);
+    const dated = await insertSearchLogRow(getTestDb(), { createdAt: NOW });
+    expect(dated.createdAt.getTime()).toBe(NOW.getTime());
+    expect(dated.id).toBeGreaterThan(logged.id);
+
+    const snapshot = await insertOfficeScoreSnapshot(getTestDb(), {}, { now: NOW });
+    expect(snapshot).toMatchObject({
+      takenOn: '2026-06-15',
+      ease: null,
+      easeInputs: null,
+      votesToWin: null,
+    });
+    const [election] = await getTestDb().execute<{ office_id: string }>(
+      sql`select office_id::text as office_id from elections where id = ${snapshot.electionId}`,
+      'objects',
+    );
+    expect(election?.office_id).toBe(snapshot.officeId);
+
+    const tileVersion = await insertTileVersion(getTestDb());
+    expect(tileVersion.version).toBe(tileVersion.id.replaceAll('-', '').slice(0, 12));
+    expect(tileVersion).toMatchObject({
+      status: 'warming',
+      bundleId: null,
+      activatedAt: null,
+      retiredAt: null,
+    });
+  });
+
+  it('a snapshot of a given office gets an election of that office', async () => {
+    const office = await insertOffice(getTestDb());
+    const snapshot = await insertOfficeScoreSnapshot(getTestDb(), { officeId: office.id });
+    expect(snapshot.officeId).toBe(office.id);
+    const election = await insertElection(getTestDb(), {
+      officeId: office.id,
+      electionDate: '2030-11-05',
+    });
+    const second = await insertOfficeScoreSnapshot(getTestDb(), { electionId: election.id });
+    expect(second).toMatchObject({ officeId: office.id, electionId: election.id });
+  });
+
+  it('tile versions made one after another never share a version', async () => {
+    const made = [];
+    for (let index = 0; index < 20; index += 1) {
+      made.push(await insertTileVersion(getTestDb()));
+    }
+    expect(new Set(made.map((row) => row.version)).size).toBe(made.length);
   });
 });

@@ -17,6 +17,7 @@ import {
   listPrefixes,
 } from '../../lib/bucket-ops.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
+import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { RETENTION_BATCH_MAX, runBatches } from './retention-loop.ts';
 
@@ -53,6 +54,12 @@ export const BUNDLE_FILES_KEEP_LOADED = 2; // J-cleanup.retention N9
 export const FIELD_REPORT_EXPORTS_KEEP_DAYS = 90; // J-cleanup.retention N11
 /** A field report is kept a year after its decision. */
 export const FIELD_REPORT_KEEP_YEARS = 1; // J-cleanup.retention N12
+/** A search is kept ninety days. */
+export const SEARCH_LOG_KEEP_DAYS = 90; // J-cleanup.retention N13
+/** A retired tile version row is kept thirty days after it was retired. */
+export const TILE_VERSION_KEEP_DAYS = 30; // J-cleanup.retention N14
+/** A warming tile version's prefix is spared this long after its row was made. */
+export const TILE_WARMING_GRACE_SECONDS = 7200; // J-cleanup.retention N15
 
 // The largest manifest N9 reads.
 const MANIFEST_MAX_BYTES = 10_000_000; // J-cleanup.retention N9
@@ -64,6 +71,10 @@ const BUNDLE_VERSION = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z-(full|fili
 // A geometry file an earlier geometry version holds, as a geometry manifest names it (B-geometry).
 const EARLIER_GEOMETRY_PATH = /^\.\.\/(\d{8}T\d{6}Z-geometry)\/geometry\/[A-Z]{2}\.ndjson\.gz$/;
 const EXPORT_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const TILES_PREFIX = 'tiles/';
+// A tile version's name (T-tile_versions); a prefix with any other name is never deleted.
+const TILE_VERSION = /^[a-z0-9]{6,24}$/;
+const SECOND_MS = 1000;
 
 /** The id of a retention rule (J-cleanup.retention). */
 export type RetentionRuleId =
@@ -83,7 +94,10 @@ export type RetentionRuleId =
   | 'N8'
   | 'N9'
   | 'N11'
-  | 'N12';
+  | 'N12'
+  | 'N13'
+  | 'N14'
+  | 'N15';
 
 /** One retention rule: the tables whose rows it ages, and its run, which returns the rows it changed. */
 export type RetentionRule = {
@@ -673,6 +687,98 @@ const N12: RetentionRule = {
     ),
 };
 
+const N13: RetentionRule = {
+  id: 'N13',
+  scope: 'nightly',
+  tables: ['search_log'],
+  run: (ctx, now) => {
+    const cutoff = before(now, SEARCH_LOG_KEEP_DAYS * DAY_MS);
+    return runBatches(
+      () =>
+        // index: search_log_created
+        changed(
+          ctx,
+          sql`delete from search_log where id in (
+                select id from search_log where created_at < ${cutoff}
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+  },
+};
+
+const N14: RetentionRule = {
+  id: 'N14',
+  scope: 'nightly',
+  tables: ['tile_versions'],
+  run: (ctx, now) => {
+    const cutoff = before(now, TILE_VERSION_KEEP_DAYS * DAY_MS);
+    return runBatches(
+      () =>
+        // index: none: T-tile_versions holds one row per pre-warm run and N14 keeps it small
+        changed(
+          ctx,
+          sql`delete from tile_versions where id in (
+                select id from tile_versions where status = 'retired' and retired_at < ${cutoff}
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+  },
+};
+
+// The tile versions whose prefixes N15 keeps: the current one, and each warming one made within
+// the grace, which a running pre-warm may still be filling.
+async function servedTileVersions(ctx: JobContext, now: Date): Promise<Set<string>> {
+  // index: tile_versions_one_current
+  const current = await ctx.db.execute<{ version: string }>(
+    sql`select version from tile_versions where status = 'current'`,
+    'objects',
+  );
+  // index: none: T-tile_versions holds one row per pre-warm run and N14 keeps it small
+  const warming = await ctx.db.execute<{ version: string }>(
+    sql`select version from tile_versions
+        where status = 'warming' and created_at > ${before(now, TILE_WARMING_GRACE_SECONDS * SECOND_MS)}`,
+    'objects',
+  );
+  return new Set([...current, ...warming].map((row) => row.version));
+}
+
+const N15: RetentionRule = {
+  id: 'N15',
+  scope: 'nightly',
+  tables: [],
+  run: async (ctx, now) => {
+    // Listed before the rows are read: a pre-warm inserts its row before it writes a tile, so
+    // every prefix listed here already has the row the read below finds.
+    const listed: string[] = [];
+    for await (const prefix of listPrefixes(ctx.storage.media, TILES_PREFIX, ctx.signal)) {
+      if (TILE_VERSION.test(prefix.slice(TILES_PREFIX.length, -1))) {
+        listed.push(prefix);
+      } else {
+        ctx.log.warn('retention.unknown_prefix', { prefix });
+      }
+    }
+    const served = await servedTileVersions(ctx, now);
+    await ctx.touch();
+    let deleted = 0;
+    for (const prefix of listed) {
+      if (served.has(prefix.slice(TILES_PREFIX.length, -1))) {
+        continue;
+      }
+      if (ctx.signal.aborted) {
+        throw new RetryableJobError('shutdown');
+      }
+      deleted += await deletePrefix(ctx.storage.media, prefix, {
+        signal: ctx.signal,
+        afterBatch: () => ctx.touch(),
+      });
+      await ctx.touch();
+    }
+    return deleted;
+  },
+};
+
 /** Every retention rule, in the order a run applies them. */
 export const RETENTION_RULES: readonly RetentionRule[] = [
   H1,
@@ -692,6 +798,9 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N9,
   N11,
   N12,
+  N13,
+  N14,
+  N15,
 ];
 
 /**

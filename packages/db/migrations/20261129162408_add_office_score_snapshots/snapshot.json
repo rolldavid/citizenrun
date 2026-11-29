@@ -1,0 +1,253 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "c7662bfd-df4c-4474-adf2-8bba29e26958",
+  "prevIds": [
+    "c178c6bc-4995-4fc6-8782-0ddd510ce505"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "office_score_snapshots"
+      ],
+      "writes": [
+        "s|tbl|public.office_score_snapshots",
+        "n|tbl|public.office_score_snapshots",
+        "e|tbl|public.office_score_snapshots",
+        "n|rel|public.office_score_snapshots",
+        "n|type|public.office_score_snapshots",
+        "n|rel|public.office_score_snapshots_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "office_score_snapshots"
+      ],
+      "writes": [
+        "s|fk|public.office_score_snapshots.office_score_snapshots_office_id_fkey",
+        "n|fk|public.office_score_snapshots.office_score_snapshots_office_id_fkey",
+        "e|fk|public.office_score_snapshots.office_score_snapshots_office_id_fkey",
+        "n|con|public.office_score_snapshots.office_score_snapshots_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.office_score_snapshots",
+        "n|sch|public",
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.office_score_snapshots.office_id",
+        "n|col|public.offices.id",
+        "e|uniqueness|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "office_score_snapshots"
+      ],
+      "writes": [
+        "s|fk|public.office_score_snapshots.office_score_snapshots_election_id_fkey",
+        "n|fk|public.office_score_snapshots.office_score_snapshots_election_id_fkey",
+        "e|fk|public.office_score_snapshots.office_score_snapshots_election_id_fkey",
+        "n|con|public.office_score_snapshots.office_score_snapshots_election_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.office_score_snapshots",
+        "n|sch|public",
+        "n|tbl|public.elections",
+        "n|sch|public",
+        "n|col|public.office_score_snapshots.election_id",
+        "n|col|public.elections.id",
+        "e|uniqueness|public.elections.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "office_score_snapshots",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_score_snapshots",
+        "name": "office_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_score_snapshots",
+        "name": "election_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_score_snapshots",
+        "name": "taken_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_score_snapshots",
+        "name": "ease",
+        "type": "numeric",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_score_snapshots",
+        "name": "ease_inputs",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_score_snapshots",
+        "name": "votes_to_win",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_score_snapshots",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_score_snapshots",
+        "name": "office_score_snapshots_office_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "offices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_score_snapshots",
+        "name": "office_score_snapshots_election_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "election_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "elections",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_score_snapshots",
+        "name": "office_score_snapshots_pkey",
+        "columns": [
+          "office_id",
+          "election_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

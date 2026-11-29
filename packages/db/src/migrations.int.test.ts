@@ -13,14 +13,17 @@ import { runMigrations } from './migrator.ts';
 import {
   getTestDb,
   insertClientError,
+  insertDataBundle,
   insertElection,
   insertFieldReport,
   insertFilingTrack,
   insertJurisdiction,
   insertOfficePower,
+  insertOfficeScoreSnapshot,
   insertOfficeholder,
   insertPerson,
   insertResult,
+  insertTileVersion,
   insertUser,
   resetDb,
 } from './testing/index.ts';
@@ -83,6 +86,10 @@ const EXPECTED_OBJECTS = {
     'bookmarks',
     'field_reports',
     'admin_actions',
+    'search_synonyms',
+    'search_log',
+    'office_score_snapshots',
+    'tile_versions',
   ],
   indexes: [
     'client_errors_created',
@@ -242,6 +249,13 @@ const EXPECTED_OBJECTS = {
     'admin_actions_pkey',
     'admin_actions_admin',
     'admin_actions_target',
+    'search_synonyms_pkey',
+    'search_log_pkey',
+    'search_log_created',
+    'office_score_snapshots_pkey',
+    'tile_versions_pkey',
+    'tile_versions_version_key',
+    'tile_versions_one_current',
   ],
   constraints: [
     'client_errors_platform_check',
@@ -357,6 +371,8 @@ const EXPECTED_OBJECTS = {
     'follows_not_self_check',
     'field_reports_status_check',
     'field_reports_source_url_check',
+    'tile_versions_version_check',
+    'tile_versions_status_check',
   ],
   // Primary keys and unique constraints, under PostgreSQL's names.
   keys: [
@@ -434,6 +450,11 @@ const EXPECTED_OBJECTS = {
     'bookmarks_pkey',
     'field_reports_pkey',
     'admin_actions_pkey',
+    'search_synonyms_pkey',
+    'search_log_pkey',
+    'office_score_snapshots_pkey',
+    'tile_versions_pkey',
+    'tile_versions_version_key',
   ],
   functions: [
     'os_drop_month_partitions',
@@ -495,10 +516,14 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   field_reports_user_id_fkey: 'n',
   field_reports_office_id_fkey: 'c',
   field_reports_decided_by_fkey: 'n',
+  office_score_snapshots_office_id_fkey: 'c',
+  office_score_snapshots_election_id_fkey: 'c',
+  tile_versions_bundle_id_fkey: 'n',
 };
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const CHECK_VIOLATION = '23514';
+const UNIQUE_VIOLATION = '23505';
 // A write to a generated column.
 const GENERATED_ALWAYS = '428C9';
 
@@ -685,6 +710,71 @@ describe('the migrations', () => {
             and c.relname <> 'rate_limits'`,
     );
     expect(unloggedElsewhere?.n).toBe(0);
+  });
+
+  it('the one current tile version is unique', async () => {
+    const db = getTestDb();
+    const insert = (version: string, status: string): Promise<unknown> =>
+      db.execute(
+        sql`insert into tile_versions (id, version, status)
+            values (gen_random_uuid(), ${version}, ${status})`,
+      );
+    await insert('fixture001', 'current');
+    const error = await insert('fixture002', 'current').then(
+      () => null,
+      (caught: unknown) => caught,
+    );
+    expect(databaseError(error)).toMatchObject({
+      code: UNIQUE_VIOLATION,
+      constraint: 'tile_versions_one_current',
+    });
+    await insert('fixture003', 'retired');
+    await insert('fixture004', 'retired');
+    const [counts] = await rows<{ current: number; retired: number }>(
+      sql`select count(*) filter (where status = 'current')::int as current,
+                 count(*) filter (where status = 'retired')::int as retired
+          from tile_versions`,
+    );
+    expect(counts).toEqual({ current: 1, retired: 2 });
+  });
+
+  it('tile versions refuse a bad version or status', async () => {
+    const db = getTestDb();
+    const cases: readonly [string, string, string][] = [
+      ['ABC', 'warming', 'tile_versions_version_check'],
+      ['fixture005', 'live', 'tile_versions_status_check'],
+    ];
+    for (const [version, status, constraint] of cases) {
+      const error = await db
+        .execute(
+          sql`insert into tile_versions (id, version, status)
+              values (gen_random_uuid(), ${version}, ${status})`,
+        )
+        .then(
+          () => null,
+          (caught: unknown) => caught,
+        );
+      expect(databaseError(error)).toMatchObject({ code: CHECK_VIOLATION, constraint });
+    }
+  });
+
+  it('snapshots follow their office', async () => {
+    const db = getTestDb();
+    const snapshot = await insertOfficeScoreSnapshot(db);
+    await db.execute(sql`delete from offices where id = ${snapshot.officeId}`);
+    const [left] = await rows<{ n: number }>(
+      sql`select count(*)::int as n from office_score_snapshots
+          where office_id = ${snapshot.officeId}`,
+    );
+    expect(left?.n).toBe(0);
+
+    const bundle = await insertDataBundle(db);
+    const tileVersion = await insertTileVersion(db, { bundleId: bundle.id });
+    await db.execute(sql`delete from data_bundles where id = ${bundle.id}`);
+    const [kept] = await rows<{ bundle_id: string | null }>(
+      sql`select bundle_id::text as bundle_id from tile_versions where id = ${tileVersion.id}`,
+    );
+    expect(kept).toEqual({ bundle_id: null });
   });
 
   it('identity ids stay under two to the fifty-third', async () => {

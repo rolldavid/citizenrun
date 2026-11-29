@@ -6,7 +6,9 @@ import {
   emailCodes,
   rateLimits,
   reservedHandles,
+  searchLog,
   sessions,
+  tileVersions,
   uploads,
   usageCounters,
   users,
@@ -24,6 +26,8 @@ import {
   insertDataExport,
   insertFieldReport,
   insertRateCounter,
+  insertSearchLogRow,
+  insertTileVersion,
   insertUpload,
   insertUsageCounter,
   insertUser,
@@ -67,6 +71,9 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N9: 'N9 bundle files after thirty days',
   N11: 'N11 field-report exports after ninety days',
   N12: 'N12 field reports a year after the decision',
+  N13: 'N13 deletes search log rows older than 90 days',
+  N14: 'N14 deletes retired tile versions 30 days after retirement',
+  N15: 'N15 deletes tile prefixes that are not served',
 };
 
 type Classification =
@@ -119,6 +126,10 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   office_issues: { none: 'rebuilt from office powers by the scoring job' },
   bundle_changes: { rules: ['N8'] },
   field_reports: { rules: ['N12'] },
+  search_log: { rules: ['N13'] },
+  tile_versions: { rules: ['N14'] },
+  office_score_snapshots: 'permanent',
+  search_synonyms: { none: 'replaced whole by each full bundle load' },
   state_rules: 'permanent',
   worker_heartbeats: { none: 'one row, updated in place' },
   spatial_ref_sys: { none: 'PostGIS reference table' },
@@ -310,6 +321,25 @@ async function insertUnfinishedUser(createdAt: Date): Promise<string> {
 
 async function putObject(key: string): Promise<void> {
   await putTestObject('media', key, new TextEncoder().encode('fixture object'), 'image/jpeg');
+}
+
+// One tile object under the prefix of `version`, at an offices tile key.
+async function putTile(version: string): Promise<string> {
+  const key = `tiles/${version}/offices/3/1/2`;
+  await putObject(key);
+  return key;
+}
+
+// The tile prefixes with any object left in the media bucket.
+async function tilePrefixesLeft(): Promise<string[]> {
+  const keys = await listTestKeys('media', 'tiles/');
+  return [...new Set(keys.map((key) => `tiles/${key.split('/')[1] ?? ''}/`))].sort();
+}
+
+function unknownPrefixWarnings(): unknown[] {
+  return captureLogs()
+    .lines.filter((line) => line.parsed.event === 'retention.unknown_prefix')
+    .map((line) => ({ level: line.parsed.level, prefix: line.parsed.prefix }));
 }
 
 async function objectExists(key: string): Promise<boolean> {
@@ -838,6 +868,129 @@ describe('J-cleanup.retention', () => {
     expect(ruleRows()['N12']).toBe(1);
   });
 
+  it(RULE_CASES.N13, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const gone = await insertSearchLogRow(getTestDb(), {
+      createdAt: shift(now, -90 * DAY_MS - MINUTE_MS),
+    });
+    const kept = await insertSearchLogRow(getTestDb(), {
+      createdAt: shift(now, -89 * DAY_MS - 23 * HOUR_MS),
+    });
+    await runScope('nightly', clock);
+    const rows = await getTestDb().select({ id: searchLog.id }).from(searchLog);
+    expect(rows.map((row) => row.id)).toEqual([kept.id]);
+    expect(rows.map((row) => row.id)).not.toContain(gone.id);
+    expect(ruleRows()['N13']).toBe(1);
+  });
+
+  it(RULE_CASES.N14, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const gone = await insertTileVersion(getTestDb(), {
+      status: 'retired',
+      retiredAt: shift(now, -30 * DAY_MS - MINUTE_MS),
+    });
+    const retired = await insertTileVersion(getTestDb(), {
+      status: 'retired',
+      retiredAt: shift(now, -29 * DAY_MS - 23 * HOUR_MS),
+    });
+    const current = await insertTileVersion(getTestDb(), {
+      status: 'current',
+      createdAt: shift(now, -60 * DAY_MS),
+    });
+    const warming = await insertTileVersion(getTestDb(), {
+      status: 'warming',
+      createdAt: shift(now, -60 * DAY_MS),
+    });
+    await runScope('nightly', clock);
+    const rows = await getTestDb().select({ id: tileVersions.id }).from(tileVersions);
+    expect(rows.map((row) => row.id).sort()).toEqual([retired.id, current.id, warming.id].sort());
+    expect(rows.map((row) => row.id)).not.toContain(gone.id);
+    expect(ruleRows()['N14']).toBe(1);
+  });
+
+  it(RULE_CASES.N15, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const current = await insertTileVersion(getTestDb(), { status: 'current' });
+    const retired = await insertTileVersion(getTestDb(), {
+      status: 'retired',
+      retiredAt: shift(now, -HOUR_MS),
+    });
+    const oldWarming = await insertTileVersion(getTestDb(), {
+      status: 'warming',
+      createdAt: shift(now, -3 * HOUR_MS),
+    });
+    const recentWarming = await insertTileVersion(getTestDb(), {
+      status: 'warming',
+      createdAt: shift(now, -10 * MINUTE_MS),
+    });
+    for (const row of [current, retired, oldWarming, recentWarming]) {
+      await putTile(row.version);
+    }
+    await putTile('abcdef123456');
+    await putObject('tiles/Not_A_Version/x');
+    await putObject('avatars/x');
+
+    await runScope('nightly', clock);
+
+    expect(await tilePrefixesLeft()).toEqual(
+      [
+        `tiles/${current.version}/`,
+        `tiles/${recentWarming.version}/`,
+        'tiles/Not_A_Version/',
+      ].sort(),
+    );
+    expect(await listTestKeys('media', 'tiles/Not_A_Version/')).toEqual(['tiles/Not_A_Version/x']);
+    expect(await objectExists('avatars/x')).toBe(true);
+    expect(unknownPrefixWarnings()).toEqual([{ level: 'warn', prefix: 'tiles/Not_A_Version/' }]);
+    expect(ruleRows()['N15']).toBe(3);
+  });
+
+  it('N15 deletes more than one batch of objects', { timeout: 120_000 }, async () => {
+    const clock = new FakeClock();
+    const stale = await insertTileVersion(getTestDb(), {
+      status: 'retired',
+      retiredAt: clock.now(),
+    });
+    const keys = Array.from(
+      { length: 1001 },
+      (_, index) => `tiles/${stale.version}/offices/8/${String(index)}/0`,
+    );
+    const chunk = 50;
+    for (let start = 0; start < keys.length; start += chunk) {
+      await Promise.all(keys.slice(start, start + chunk).map((key) => putObject(key)));
+    }
+    await runScope('nightly', clock);
+    expect(await listTestKeys('media', 'tiles/')).toEqual([]);
+    expect(ruleRows()['N15']).toBe(1001);
+  });
+
+  it('N15 with no current version keeps only recent warming prefixes', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const retired = await insertTileVersion(getTestDb(), {
+      status: 'retired',
+      retiredAt: shift(now, -HOUR_MS),
+    });
+    const oldWarming = await insertTileVersion(getTestDb(), {
+      status: 'warming',
+      createdAt: shift(now, -3 * HOUR_MS),
+    });
+    const recentWarming = await insertTileVersion(getTestDb(), {
+      status: 'warming',
+      createdAt: shift(now, -10 * MINUTE_MS),
+    });
+    for (const row of [retired, oldWarming, recentWarming]) {
+      await putTile(row.version);
+    }
+    await putTile('abcdef123456');
+    await runScope('nightly', clock);
+    expect(await tilePrefixesLeft()).toEqual([`tiles/${recentWarming.version}/`]);
+    expect(ruleRows()['N15']).toBe(3);
+  });
+
   it('is idempotent', async () => {
     const clock = new FakeClock();
     const now = clock.now();
@@ -901,6 +1054,15 @@ describe('J-cleanup.retention', () => {
       decidedAt: yearsBefore(now, 2),
     });
     await insertFieldReport(getTestDb(), { status: 'fixed', decidedAt: now });
+    await insertSearchLogRow(getTestDb(), { createdAt: shift(now, -100 * DAY_MS) });
+    await insertSearchLogRow(getTestDb(), { createdAt: now });
+    const staleTiles = await insertTileVersion(getTestDb(), {
+      status: 'retired',
+      retiredAt: shift(now, -40 * DAY_MS),
+    });
+    await putTile(staleTiles.version);
+    const currentTiles = await insertTileVersion(getTestDb(), { status: 'current' });
+    await putTile(currentTiles.version);
 
     const tables = Object.keys(RETENTION_CLASSIFICATION).filter(
       (table) => table !== 'spatial_ref_sys',
@@ -953,6 +1115,9 @@ describe('J-cleanup.retention', () => {
       'N9',
       'N11',
       'N12',
+      'N13',
+      'N14',
+      'N15',
     ]);
   });
 

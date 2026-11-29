@@ -9,6 +9,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -65,3 +66,36 @@ export const bundleChanges = pgTable(
 
 export type BundleChangeRow = typeof bundleChanges.$inferSelect;
 export type NewBundleChangeRow = typeof bundleChanges.$inferInsert;
+
+/**
+ * The tile version every tile URL carries, so each API replica serves the same one
+ * (T-tile_versions). `version` is the first 12 hex characters of `id` with dashes removed.
+ */
+export const tileVersions = pgTable(
+  'tile_versions',
+  {
+    id: uuid('id').primaryKey(),
+    version: text('version').notNull(),
+    bundleId: uuid('bundle_id'),
+    status: text('status').notNull().default('warming'),
+    activatedAt: timestamp('activated_at', { withTimezone: true, mode: 'date' }),
+    retiredAt: timestamp('retired_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'tile_versions_bundle_id_fkey',
+      columns: [table.bundleId],
+      foreignColumns: [dataBundles.id],
+    }).onDelete('set null'),
+    unique('tile_versions_version_key').on(table.version),
+    check('tile_versions_version_check', sql`${table.version} ~ '^[a-z0-9]{6,24}$'`),
+    check('tile_versions_status_check', sql`${table.status} in ('warming', 'current', 'retired')`),
+    uniqueIndex('tile_versions_one_current')
+      .on(sql`(true)`)
+      .where(sql`${table.status} = 'current'`),
+  ],
+);
+
+export type TileVersionRow = typeof tileVersions.$inferSelect;
+export type NewTileVersionRow = typeof tileVersions.$inferInsert;

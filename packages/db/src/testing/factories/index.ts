@@ -47,12 +47,16 @@ export {
   insertFilingTrack,
   insertOffice,
   insertOfficePower,
+  insertOfficeScoreSnapshot,
   insertResult,
+  insertSearchSynonym,
   makeElection,
   makeFilingTrack,
   makeOffice,
   makeOfficePower,
+  makeOfficeScoreSnapshot,
   makeResult,
+  makeSearchSynonym,
   setOfficeIssues,
 } from './civic.ts';
 export type { FilingTrackOverrides, OfficeIssuePick } from './civic.ts';
@@ -76,10 +80,15 @@ export type { CandidacyFilingOverrides, CandidacyOverrides } from './people.ts';
 export {
   insertBundleChange,
   insertDataBundle,
+  insertTileVersion,
   makeBundleChange,
   makeDataBundle,
+  makeTileVersion,
+  tileVersionOf,
 } from './bundles.ts';
 export type { BundleChangeOverrides } from './bundles.ts';
+export { insertSearchLogRow, makeSearchLogRow } from './feed.ts';
+export type { SearchLogRowOverrides } from './feed.ts';
 export {
   insertAdminAction,
   insertBookmark,
