@@ -181,7 +181,7 @@ describe('picking a file', () => {
     releaseDate: '2022-11-03',
     version: '1.1',
     guestbook,
-    files: names.map((name, i) => ({ id: i + 1, name, md5: null })),
+    files: names.map((name, i) => ({ id: i + 1, name, md5: null, originalName: null })),
   });
   const TITLE_2024 = 'Precinct-Level Returns 2024 by Individual State';
 
@@ -358,7 +358,10 @@ function json(value: unknown): Answer {
 }
 
 /** A Dataverse holding one 2024 by-state release with the ZZ file; `file` answers its download. */
-function dataverse(file: Answer, opts: { md5?: string | null; guestbookId?: number | null } = {}) {
+function dataverse(
+  file: Answer,
+  opts: { md5?: string | null; guestbookId?: number | null; originalFileName?: string } = {},
+) {
   return (url: string): Answer | undefined => {
     if (url === DATAVERSE_SEARCH_URL) {
       return json({
@@ -387,7 +390,13 @@ function dataverse(file: Answer, opts: { md5?: string | null; guestbookId?: numb
               {
                 dataFile: {
                   id: FILE_ID,
-                  filename: FILE_NAME,
+                  filename:
+                    opts.originalFileName === undefined
+                      ? FILE_NAME
+                      : '2024-zz-precinct-general.tab',
+                  ...(opts.originalFileName === undefined
+                    ? {}
+                    : { originalFileName: opts.originalFileName, tabularData: true }),
                   ...(opts.md5 === undefined || opts.md5 === null ? {} : { md5: opts.md5 }),
                 },
               },
@@ -410,8 +419,12 @@ function dataverse(file: Answer, opts: { md5?: string | null; guestbookId?: numb
         },
       });
     }
-    if (url === FILE_URL) {
+    if (url === (opts.originalFileName === undefined ? FILE_URL : `${FILE_URL}?format=original`)) {
       return file;
+    }
+    if (url === FILE_URL) {
+      // Dataverse's `.tab` conversion of an ingested table: never the file read.
+      return { kind: 'body', contentType: 'text/tab-separated-values', body: 'converted\n' };
     }
     return undefined;
   };
@@ -445,7 +458,11 @@ describe('loadMedslYear', () => {
       'dataverse.harvard.edu',
       'dataverse.harvard.edu',
     ]);
-    expect(fetcher.requests.at(-1)).toMatchObject({ url: FILE_URL, mode: 'download' });
+    expect(fetcher.requests.at(-1)).toMatchObject({
+      url: FILE_URL,
+      mode: 'download',
+      key: `datasets/medsl-precinct-2024/2026-05-01/${FILE_NAME}.part-${ctx.runId}`,
+    });
     expect(datasetEntry(ctx, 'medsl-precinct-2024', '2026-05-01')).toMatchObject({
       edition: '2026-05-01',
       source_url: 'https://doi.org/10.7910/DVN/FIXTURE',
@@ -454,6 +471,38 @@ describe('loadMedslYear', () => {
     const lines = await linesFrom(year);
     expect(lines[0]).toBe(csv.split('\n')[0]);
     expect(lines).toHaveLength(32);
+  });
+
+  it('an ingested table is downloaded in its original format, stored under its original name and checked against its MD5', async () => {
+    const csv = await readFile(join(FIXTURES, 'zz-medsl.fixtures.csv'), 'utf8');
+    const md5 = createHash('md5').update(csv).digest('hex');
+    const { ctx, fetcher, bucket } = scriptedRun(
+      dataverse(
+        { kind: 'body', contentType: 'text/csv', body: csv },
+        { md5, originalFileName: FILE_NAME },
+      ),
+    );
+    const year = await loadMedslYear(ctx, 2024, 'ZZ');
+    expect(year).toMatchObject({ status: 'ok', edition: '2026-05-01' });
+    const downloads = fetcher.requests.filter((request) => request.mode === 'download');
+    expect(downloads.map((request) => request.url)).toEqual([`${FILE_URL}?format=original`]);
+    const stored = await bucket.getBytes(`datasets/medsl-precinct-2024/2026-05-01/${FILE_NAME}`);
+    expect(stored === null ? null : createHash('md5').update(stored).digest('hex')).toBe(md5);
+    expect(
+      await bucket.getBytes('datasets/medsl-precinct-2024/2026-05-01/2024-zz-precinct-general.tab'),
+    ).toBeNull();
+    if (year.status !== 'ok') throw new Error('not ok');
+    expect(await linesFrom(year)).toHaveLength(32);
+    const otherMd5 = scriptedRun(
+      dataverse(
+        { kind: 'body', contentType: 'text/csv', body: csv },
+        { md5: 'f'.repeat(32), originalFileName: FILE_NAME },
+      ),
+    );
+    await expect(loadMedslYear(otherMd5.ctx, 2024, 'ZZ')).resolves.toMatchObject({
+      status: 'needs_seed',
+      detail: `not_the_file;file=${FILE_NAME};doi=${DOI};url=${FILE_URL}?format=original`,
+    });
   });
 
   it('a body that is not the file is needs_seed, and a refused request is failed', async () => {

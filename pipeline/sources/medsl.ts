@@ -295,8 +295,12 @@ function stem(name: string): string {
 
 export type DataverseFile = {
   readonly id: number;
+  /** The name Dataverse publishes; for an ingested table, the name of its `.tab` conversion. */
   readonly name: string;
+  /** The checksum of the uploaded file (for an ingested table, of the original upload). */
   readonly md5: string | null;
+  /** The name of the original upload when Dataverse ingested the file, else null (D-922). */
+  readonly originalName: string | null;
 };
 export type DataverseDataset = {
   readonly doi: string;
@@ -439,6 +443,7 @@ const DatasetSchema = z.looseObject({
           dataFile: z.looseObject({
             id: z.int().min(1),
             filename: z.string().min(1).max(300),
+            originalFileName: z.string().min(1).max(300).nullable().optional(),
             md5: z.string().optional(),
             checksum: z.looseObject({ type: z.string(), value: z.string() }).optional(),
           }),
@@ -641,6 +646,7 @@ function dataverseCatalog(ctx: RunContext): Promise<readonly DataverseDataset[]>
           files: version.files.map(({ dataFile }) => ({
             id: dataFile.id,
             name: dataFile.filename,
+            originalName: dataFile.originalFileName ?? null,
             md5:
               dataFile.md5 ??
               (dataFile.checksum?.type.toUpperCase() === 'MD5' ? dataFile.checksum.value : null),
@@ -672,14 +678,19 @@ async function loadDataverse(
   const { dataset, file } = picked;
   const edition = dataset.releaseDate;
   const sourceUrl = `https://doi.org/${dataset.doi.slice('doi:'.length)}`;
-  const fileUrl = `${DATAVERSE}/api/access/datafile/${String(file.id)}`;
-  const where = `file=${file.name};doi=${dataset.doi};url=${fileUrl}`;
+  // An ingested table is read as it was uploaded, never as Dataverse's `.tab` conversion, and its
+  // MD5 is that of the upload (D-922).
+  const fileName = file.originalName ?? file.name;
+  const fileUrl = `${DATAVERSE}/api/access/datafile/${String(file.id)}${
+    file.originalName === null ? '' : '?format=original'
+  }`;
+  const where = `file=${fileName};doi=${dataset.doi};url=${fileUrl}`;
   // A file the owner seeded (`datasets seed`) is read as it is and never fetched over.
   const record = await readEditionRecord(ctx, datasetId, edition);
-  const seededKey = bucketKeys.dataset(datasetId, edition, file.name);
+  const seededKey = bucketKeys.dataset(datasetId, edition, fileName);
   const seeded =
     record?.seeded === true &&
-    record.files.some((entry) => entry.name === file.name) &&
+    record.files.some((entry) => entry.name === fileName) &&
     (await ctx.bucket.head(seededKey)) !== null;
   let key: string;
   if (seeded) {
@@ -687,7 +698,7 @@ async function loadDataverse(
   } else {
     const got = await download(
       ctx,
-      { dataset: datasetId, edition, url: fileUrl, file: file.name, sourceUrl },
+      { dataset: datasetId, edition, url: fileUrl, file: fileName, sourceUrl },
       dataset.guestbook,
     );
     if (!('key' in got)) {
@@ -700,7 +711,7 @@ async function loadDataverse(
       return { status: 'needs_seed', datasetId, detail: `not_the_file;${where}` };
     }
   }
-  return { status: 'ok', datasetId, edition, sourceUrl, lines: storedLines(ctx, key, file.name) };
+  return { status: 'ok', datasetId, edition, sourceUrl, lines: storedLines(ctx, key, fileName) };
 }
 
 /**
