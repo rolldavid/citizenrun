@@ -127,6 +127,10 @@ export async function setLocation(
 
   // Step 6.
   await deps.db.transaction(async (tx) => {
+    // The user's row is locked first, so a second update sent at the same time waits for this one
+    // and then replaces its districts instead of adding to them.
+    // index: users_pkey
+    await tx.execute(sql`select 1 from users where id = ${viewer.userId} for update`);
     // index: user_districts_pkey
     await tx.execute(sql`delete from user_districts where user_id = ${viewer.userId}`);
     if (districtIds.length > 0) {

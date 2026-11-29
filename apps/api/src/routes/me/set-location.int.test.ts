@@ -238,6 +238,21 @@ describe('PUT /v1/me/location', () => {
     expect(again.exactDistrictCount).toBe(4);
   });
 
+  it('two updates sent at once store the districts of one of them', async () => {
+    const { user, auth } = await signedInUser();
+    const other = locationBody(30.0, -39.875, 'exact');
+    await expectResult(await put(other, { auth }));
+    const otherIds = await storedIds(user.id);
+    expect(otherIds).not.toEqual(pointDistrictIds());
+    for (let round = 0; round < 4; round += 1) {
+      const answers = await Promise.all([put(pointBody(), { auth }), put(other, { auth })]);
+      for (const answer of answers) {
+        expect(answer.status).toBe(200);
+      }
+      expect([pointDistrictIds(), otherIds]).toContainEqual(await storedIds(user.id));
+    }
+  });
+
   it('ZIP gives an approximate location', async () => {
     await insertZipCentroid(testApp.deps.db, { lat: ZIP_POINT.lat, lng: ZIP_POINT.lng });
     const { user, auth } = await signedInUser();
