@@ -1,0 +1,230 @@
+import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../lib/bucket.ts';
+import { captureLogger } from '../testing/capture-log.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { writeFindings } from './findings-file.ts';
+import {
+  QueueEntrySchema,
+  QueueUnionMismatch,
+  compareQueue,
+  findingsExist,
+  mergeIncoming,
+  queueKey,
+  readQueue,
+  unionEntries,
+  writeIncoming,
+  writeQueue,
+} from './queue.ts';
+import type { QueueEntry } from './queue.ts';
+import { fixtureEntry, fixtureFindingsFile, quietLog } from './queue.fixtures.ts';
+
+const HASH_A = 'a'.repeat(64);
+const HASH_B = 'b'.repeat(64);
+const HASH_C = 'c'.repeat(64);
+const HASH_D = 'd'.repeat(64);
+const HASH_E = 'e'.repeat(64);
+
+function boardRef(ref: string, key: string, label: string) {
+  return { ref, kind: 'office' as const, key, label };
+}
+
+describe('queue order', () => {
+  it('orders by urgency, then population, then hash', () => {
+    const e1 = fixtureEntry({ text_sha256: HASH_C, urgency_days: 3, population: 10 });
+    const e2 = fixtureEntry({ text_sha256: HASH_B, urgency_days: 3, population: 500 });
+    const e3 = fixtureEntry({ text_sha256: HASH_D, urgency_days: null, population: 9_999 });
+    const e4 = fixtureEntry({ text_sha256: HASH_E, urgency_days: 40, population: null });
+    const e5 = fixtureEntry({ text_sha256: HASH_A, urgency_days: 3, population: 500 });
+    const sorted = [e1, e2, e3, e4, e5].sort(compareQueue);
+    expect(sorted).toEqual([e5, e2, e1, e4, e3]);
+  });
+
+  it('puts pass A before pass B of one text', () => {
+    const a = fixtureEntry({ text_sha256: HASH_A, pass: 'A' });
+    const b = fixtureEntry({ text_sha256: HASH_A, pass: 'B' });
+    expect([b, a].sort(compareQueue)).toEqual([a, b]);
+  });
+
+  it('resubmitted entries come first', () => {
+    const urgent = fixtureEntry({ text_sha256: HASH_A, urgency_days: 0, population: 1_000_000 });
+    const resubmitted = fixtureEntry({
+      text_sha256: HASH_B,
+      urgency_days: null,
+      population: null,
+      resubmit: true,
+    });
+    expect([urgent, resubmitted].sort(compareQueue)).toEqual([resubmitted, urgent]);
+  });
+});
+
+describe('union', () => {
+  const first = fixtureEntry({
+    text_sha256: HASH_A,
+    jurisdiction_keys: ['census:000001'],
+    refs: [boardRef('o1', 'fixture-b', 'Fixture B board, Fixture County, 3 seats')],
+    fields: ['seats'],
+    urgency_days: 10,
+    population: 100,
+    est_input_tokens: 1000,
+    enqueued_at: '2026-11-18T10:00:00.000Z',
+  });
+  const second = fixtureEntry({
+    text_sha256: HASH_A,
+    url: 'https://fixture.example.gov/zz/boards-new',
+    jurisdiction_keys: ['census:000002'],
+    refs: [boardRef('o1', 'fixture-a', 'Fixture A board, Fixture County, 5 seats')],
+    fields: ['seats', 'pay_amount'],
+    urgency_days: 5,
+    population: 900,
+    est_input_tokens: 900,
+    enqueued_at: '2026-11-19T10:00:00.000Z',
+  });
+
+  it('union keeps one entry per text and pass with every jurisdiction and renumbered refs', async () => {
+    const bucket = createMemoryBucket();
+    await writeQueue(bucket, [first]);
+    await writeIncoming(bucket, 'ZZ', 'run-2', [second]);
+    const counts = await mergeIncoming(bucket, quietLog());
+    expect(counts).toEqual({ files: 1, merged: 1, skippedDone: 0 });
+    const queue = await readQueue(bucket);
+    expect(queue).toHaveLength(1);
+    const merged = queue[0];
+    expect(merged?.jurisdiction_keys).toEqual(['census:000001', 'census:000002']);
+    expect(merged?.refs).toEqual([
+      boardRef('o1', 'fixture-a', 'Fixture A board, Fixture County, 5 seats'),
+      boardRef('o2', 'fixture-b', 'Fixture B board, Fixture County, 3 seats'),
+    ]);
+    expect(merged?.fields).toEqual(['pay_amount', 'seats']);
+    expect(merged?.urgency_days).toBe(5);
+    expect(merged?.population).toBe(900);
+    expect(merged?.enqueued_at).toBe('2026-11-19T10:00:00.000Z');
+    expect(merged?.url).toBe('https://fixture.example.gov/zz/boards-new');
+    // The larger estimate (1,000) plus the lines the other entry adds, at 2.5 characters a token:
+    // the new ref, the new ref's two fields and the old ref's new field.
+    const added =
+      'o1: Fixture A board, Fixture County, 5 seats\n'.length +
+      'o1.pay_amount: dollars, digits with optional cents (52941.00)\n'.length +
+      'o1.seats: integer\n'.length +
+      'o2.pay_amount: dollars, digits with optional cents (52941.00)\n'.length;
+    expect(merged?.est_input_tokens).toBe(1000 + Math.ceil(added / 2.5));
+  });
+
+  it('keeps nulls only when both are null and the flags of either', () => {
+    const merged = unionEntries(
+      { ...first, urgency_days: null, population: null, resubmit: true },
+      { ...second, urgency_days: null, population: 7, not_before: '2026-12-01' },
+    );
+    expect(merged.urgency_days).toBeNull();
+    expect(merged.population).toBe(7);
+    expect(merged.resubmit).toBe(true);
+    expect(merged.not_before).toBe('2026-12-01');
+    expect(QueueEntrySchema.safeParse(merged).success).toBe(true);
+  });
+
+  it('pass B is replaced, not renumbered', () => {
+    const older = fixtureEntry({
+      text_sha256: HASH_A,
+      pass: 'B',
+      refs: [boardRef('o2', 'fixture-b', 'Fixture B board, Fixture County, 3 seats')],
+      fields: ['pay_amount'],
+      enqueued_at: '2026-11-18T10:00:00.000Z',
+    });
+    const newer = fixtureEntry({
+      text_sha256: HASH_A,
+      pass: 'B',
+      refs: [boardRef('o3', 'fixture-c', 'Fixture C board, Fixture County, 7 seats')],
+      fields: ['filing_fee'],
+      enqueued_at: '2026-11-19T10:00:00.000Z',
+    });
+    expect(unionEntries(older, newer)).toEqual(newer);
+    expect(unionEntries(newer, older)).toEqual(newer);
+  });
+
+  it('refuses entries of different texts, passes, contents or states', () => {
+    expect(() => unionEntries(first, { ...second, text_sha256: HASH_B })).toThrow(
+      QueueUnionMismatch,
+    );
+    expect(() => unionEntries(first, { ...second, pass: 'B' })).toThrow(QueueUnionMismatch);
+    expect(() => unionEntries(first, { ...second, content: 'pdf' })).toThrow(QueueUnionMismatch);
+    expect(() => unionEntries(first, { ...second, state: 'YY' })).toThrow(QueueUnionMismatch);
+  });
+});
+
+describe('merge', () => {
+  it('merge skips an incoming entry whose findings exist', async () => {
+    const bucket = createMemoryBucket();
+    const entry = fixtureEntry({ text_sha256: HASH_A });
+    await writeFindings(bucket, fixtureFindingsFile(entry));
+    expect(await findingsExist(bucket, HASH_A, 'A')).toBe(true);
+    expect(await findingsExist(bucket, HASH_A, 'B')).toBe(false);
+    await writeIncoming(bucket, 'ZZ', 'run-1', [entry]);
+    const counts = await mergeIncoming(bucket, quietLog());
+    expect(counts).toEqual({ files: 1, merged: 0, skippedDone: 1 });
+    expect(await readQueue(bucket)).toEqual([]);
+  });
+
+  it("merge deletes the incoming files it merged and writeIncoming removes the state's older files", async () => {
+    const bucket = createMemoryBucket();
+    const zz1 = fixtureEntry({ text_sha256: HASH_A });
+    const zz2 = fixtureEntry({ text_sha256: HASH_B });
+    const yy = fixtureEntry({ text_sha256: HASH_C, state: 'YY' });
+    await writeIncoming(bucket, 'ZZ', 'run-1', [zz1]);
+    await writeIncoming(bucket, 'YY', 'run-1', [yy]);
+    await writeIncoming(bucket, 'ZZ', 'run-2', [zz1, zz2]);
+    expect(bucket.keys().filter((key) => key.startsWith('pipeline-state/ai/incoming/'))).toEqual([
+      bucketKeys.aiQueueIncoming('YY', 'run-1'),
+      bucketKeys.aiQueueIncoming('ZZ', 'run-2'),
+    ]);
+    const { log, lines } = captureLogger();
+    expect(await mergeIncoming(bucket, log)).toEqual({ files: 2, merged: 3, skippedDone: 0 });
+    expect(bucket.keys().filter((key) => key.startsWith('pipeline-state/ai/incoming/'))).toEqual(
+      [],
+    );
+    expect((await readQueue(bucket)).map(queueKey)).toEqual([
+      `${HASH_A}|A`,
+      `${HASH_B}|A`,
+      `${HASH_C}|A`,
+    ]);
+    const merged = lines.find((line) => line.parsed.event === 'ai_queue.merged');
+    expect(merged?.parsed).toMatchObject({ files: 2, merged: 3, skippedDone: 0 });
+  });
+
+  it('a second merge of the same files changes nothing', async () => {
+    const bucket = createMemoryBucket();
+    const entries: QueueEntry[] = [
+      fixtureEntry({ text_sha256: HASH_A, jurisdiction_keys: ['census:000002'] }),
+      fixtureEntry({ text_sha256: HASH_B }),
+    ];
+    await writeQueue(bucket, [fixtureEntry({ text_sha256: HASH_A })]);
+    await writeIncoming(bucket, 'ZZ', 'run-1', entries);
+    await mergeIncoming(bucket, quietLog());
+    const once = await readQueue(bucket);
+    // A crash between the queue write and the delete leaves the same file to merge again.
+    await writeIncoming(bucket, 'ZZ', 'run-1', entries);
+    await mergeIncoming(bucket, quietLog());
+    expect(await readQueue(bucket)).toEqual(once);
+    expect(await mergeIncoming(bucket, quietLog())).toEqual({
+      files: 0,
+      merged: 0,
+      skippedDone: 0,
+    });
+    expect(await readQueue(bucket)).toEqual(once);
+  });
+
+  it('writes the queue in queue order and reads an absent queue as empty', async () => {
+    const bucket = createMemoryBucket();
+    expect(await readQueue(bucket)).toEqual([]);
+    const late = fixtureEntry({ text_sha256: HASH_A, urgency_days: 50 });
+    const soon = fixtureEntry({ text_sha256: HASH_B, urgency_days: 1 });
+    await writeQueue(bucket, [late, soon]);
+    expect(await readQueue(bucket)).toEqual([soon, late]);
+  });
+
+  it('refuses to write an entry outside the schema', async () => {
+    const bucket = createMemoryBucket();
+    await expect(
+      writeQueue(bucket, [fixtureEntry({ est_input_tokens: 60_001 })]),
+    ).rejects.toThrow();
+    expect(bucket.keys()).toEqual([]);
+  });
+});

@@ -1,3 +1,4 @@
+import { AI_SHARE_USD } from '@citizenrun/ai';
 import { EnvError, createLogger, parseEnv } from '@citizenrun/shared';
 import type { LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -50,6 +51,14 @@ export const PipelineEnvSchema = z.object({
   FEC_API_KEY: z.string().max(MAX_VALUE_LENGTH).optional(),
   // D-869: the throwaway PostGIS server of the block sums, in place of the fixed default.
   PIPELINE_SCRATCH_URL: postgresUrl.optional(),
+  // D-562: the `pipeline` workspace key; without it the AI commands skip.
+  ANTHROPIC_API_KEY: z.string().max(MAX_VALUE_LENGTH).optional(),
+  // D-283: the pipeline's monthly AI budget in dollars, never above its share.
+  AI_BUDGET_USD: z
+    .string()
+    .regex(/^\d{1,3}(\.\d{1,2})?$/)
+    .refine((value) => Number(value) <= AI_SHARE_USD.pipeline)
+    .optional(),
 });
 
 export type PipelineEnv = Readonly<{
@@ -64,14 +73,19 @@ export type PipelineEnv = Readonly<{
   FEC_API_KEY: string | null;
   /** The scratch PostGIS server when set on this machine (D-869); null means the fixed default. */
   PIPELINE_SCRATCH_URL: string | null;
+  /** The `pipeline` workspace key (OI-anthropic-workspaces); null skips the AI commands (D-562). */
+  ANTHROPIC_API_KEY: string | null;
+  /** The month's AI budget in dollars, at most AI_SHARE_USD.pipeline; only the AI commands need it. */
+  AI_BUDGET_USD: number | null;
   /** True only when CI is `true` (GitHub Actions); only the fetcher reads it. */
   isCi: boolean;
 }>;
 
 /**
  * Parses the pipeline's environment. An empty value counts as unset. Throws EnvError naming each
- * bad variable, never a value. While FEC_API_KEY (OI-datagov-key) is unset it logs one
- * `env.input_missing` line, which names the variable and never holds a value (D-416).
+ * bad variable, never a value. While FEC_API_KEY (OI-datagov-key) or ANTHROPIC_API_KEY
+ * (OI-anthropic-workspaces) is unset it logs one `env.input_missing` line for it, which names the
+ * variable and never holds a value (D-416). AI_BUDGET_USD above the pipeline's share fails here.
  * `source` defaults to the process environment, read only here.
  */
 export function loadEnv(
@@ -96,11 +110,22 @@ export function loadEnv(
     PIPELINE_RUN_ID: parsed.PIPELINE_RUN_ID ?? null,
     FEC_API_KEY: parsed.FEC_API_KEY ?? null,
     PIPELINE_SCRATCH_URL: parsed.PIPELINE_SCRATCH_URL ?? null,
+    ANTHROPIC_API_KEY: parsed.ANTHROPIC_API_KEY ?? null,
+    AI_BUDGET_USD: parsed.AI_BUDGET_USD === undefined ? null : Number(parsed.AI_BUDGET_USD),
     isCi: parsed.CI === 'true',
   });
+  const missing: { variable: string; ownerInput: string }[] = [];
   if (env.FEC_API_KEY === null) {
+    missing.push({ variable: 'FEC_API_KEY', ownerInput: 'OI-datagov-key' });
+  }
+  if (env.ANTHROPIC_API_KEY === null) {
+    missing.push({ variable: 'ANTHROPIC_API_KEY', ownerInput: 'OI-anthropic-workspaces' });
+  }
+  if (missing.length > 0) {
     const logger = log ?? createLogger({ service: 'pipeline', level: env.LOG_LEVEL });
-    logger.warn('env.input_missing', { variable: 'FEC_API_KEY', ownerInput: 'OI-datagov-key' });
+    for (const line of missing) {
+      logger.warn('env.input_missing', line);
+    }
   }
   return env;
 }

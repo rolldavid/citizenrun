@@ -25,8 +25,23 @@ function readExample(): Record<string, string> {
   return values;
 }
 
-function missingLines(lines: readonly { raw: string; parsed: Record<string, unknown> }[]) {
-  return lines.filter((line) => line.parsed.event === 'env.input_missing');
+function missingLines(
+  lines: readonly { raw: string; parsed: Record<string, unknown> }[],
+  variable = 'FEC_API_KEY',
+) {
+  return lines.filter(
+    (line) => line.parsed.event === 'env.input_missing' && line.parsed.variable === variable,
+  );
+}
+
+function envErrorMessage(attempt: () => unknown): string {
+  try {
+    attempt();
+  } catch (error) {
+    expect(error).toBeInstanceOf(EnvError);
+    return error instanceof Error ? error.message : '';
+  }
+  return '';
 }
 
 describe('loadEnv', () => {
@@ -43,6 +58,8 @@ describe('loadEnv', () => {
     expect(env.DATA_BUCKET).toBe('data');
     expect(env.LOG_LEVEL).toBe('debug');
     expect(env.FEC_API_KEY).toBeNull();
+    expect(env.ANTHROPIC_API_KEY).toBeNull();
+    expect(env.AI_BUDGET_USD).toBe(42);
   });
 
   it('FEC_API_KEY unset is null and logged once', () => {
@@ -152,5 +169,70 @@ describe('loadEnv', () => {
     expect(env.S3_FORCE_PATH_STYLE).toBe(false);
     expect(env.PIPELINE_RUN_ID).toBeNull();
     expect(Object.isFrozen(env)).toBe(true);
+  });
+
+  it('ANTHROPIC_API_KEY unset is null and logged once', () => {
+    const { log, lines } = captureLogger();
+    const env = loadEnv(BASE, log);
+    expect(env.ANTHROPIC_API_KEY).toBeNull();
+    const missing = missingLines(lines, 'ANTHROPIC_API_KEY');
+    expect(missing).toHaveLength(1);
+    expect(missing[0]?.parsed).toMatchObject({
+      level: 'warn',
+      variable: 'ANTHROPIC_API_KEY',
+      ownerInput: 'OI-anthropic-workspaces',
+    });
+    expect(Object.keys(missing[0]?.parsed ?? {}).sort()).toEqual(
+      ['event', 'level', 'ownerInput', 'service', 'time', 'variable'].sort(),
+    );
+    for (const value of Object.values(BASE)) {
+      expect(missing[0]?.raw).not.toContain(value);
+    }
+  });
+
+  it('an empty key counts as unset', () => {
+    const { log, lines } = captureLogger();
+    expect(loadEnv({ ...BASE, ANTHROPIC_API_KEY: '' }, log).ANTHROPIC_API_KEY).toBeNull();
+    expect(missingLines(lines, 'ANTHROPIC_API_KEY')).toHaveLength(1);
+  });
+
+  it('a set key is returned and not logged', () => {
+    const { log, lines } = captureLogger();
+    const env = loadEnv({ ...BASE, ANTHROPIC_API_KEY: 'fixture-ai-key' }, log);
+    expect(env.ANTHROPIC_API_KEY).toBe('fixture-ai-key');
+    expect(missingLines(lines, 'ANTHROPIC_API_KEY')).toEqual([]);
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('fixture-ai-key');
+  });
+
+  it('a key longer than 512 characters fails naming the variable and never its value', () => {
+    const { log } = captureLogger();
+    const value = 'k'.repeat(513);
+    const message = envErrorMessage(() => loadEnv({ ...BASE, ANTHROPIC_API_KEY: value }, log));
+    expect(message).toContain('ANTHROPIC_API_KEY');
+    expect(message).not.toContain(value);
+  });
+
+  it('AI_BUDGET_USD parses 42 and 41.5', () => {
+    const { log } = captureLogger();
+    expect(loadEnv({ ...BASE, AI_BUDGET_USD: '42' }, log).AI_BUDGET_USD).toBe(42);
+    expect(loadEnv({ ...BASE, AI_BUDGET_USD: '41.5' }, log).AI_BUDGET_USD).toBe(41.5);
+    expect(loadEnv({ ...BASE, AI_BUDGET_USD: '0.01' }, log).AI_BUDGET_USD).toBe(0.01);
+  });
+
+  it('AI_BUDGET_USD of 43 fails naming the variable', () => {
+    const { log } = captureLogger();
+    for (const value of ['43', '42.01', '1000', '4.123', '-1', 'forty']) {
+      const message = envErrorMessage(() => loadEnv({ ...BASE, AI_BUDGET_USD: value }, log));
+      expect(message).toContain('AI_BUDGET_USD');
+      expect(message).not.toContain(value);
+    }
+  });
+
+  it('crawl-style use needs no budget', () => {
+    const { log } = captureLogger();
+    const env = loadEnv(BASE, log);
+    expect(env.AI_BUDGET_USD).toBeNull();
+    expect(env.ANTHROPIC_API_KEY).toBeNull();
+    expect(loadEnv({ ...BASE, AI_BUDGET_USD: '' }, log).AI_BUDGET_USD).toBeNull();
   });
 });

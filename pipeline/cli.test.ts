@@ -8,10 +8,38 @@ import type { BundleRunResult } from './bundle/writer.ts';
 import { commandNames, defaultCliDeps, main } from './cli.ts';
 import type { BundleOptions, CliDeps } from './cli.ts';
 import { loadEnv } from './env.ts';
+import { aiCommands } from './extract/commands.ts';
+import type * as BucketModule from './lib/bucket.ts';
+import type { DataBucket } from './lib/bucket.ts';
 import { repoRoot } from './lib/paths.ts';
 import type { StageModule } from './lib/runner.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { captureLogger } from './testing/capture-log.ts';
+import { FakeAi } from './testing/fakes/ai.ts';
+
+// Every bucket the command line makes records each call made on it.
+const bucketCalls = vi.hoisted(() => ({ calls: [] as string[] }));
+vi.mock('./lib/bucket.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof BucketModule>();
+  return {
+    ...actual,
+    createDataBucket: (...args: Parameters<typeof actual.createDataBucket>): DataBucket => {
+      const inner = actual.createDataBucket(...args);
+      return new Proxy(inner, {
+        get(target, prop, receiver) {
+          const value: unknown = Reflect.get(target, prop, receiver);
+          if (typeof prop === 'string' && prop !== 'dryRunCounts' && typeof value === 'function') {
+            return (...callArgs: unknown[]) => {
+              bucketCalls.calls.push(prop);
+              return (value as (...a: unknown[]) => unknown).apply(target, callArgs);
+            };
+          }
+          return value;
+        },
+      });
+    },
+  };
+});
 
 const FIXTURE_ENV: Readonly<Record<string, string>> = {
   DATA_BUCKET: 'fixture-bucket',
@@ -26,9 +54,21 @@ const FIXTURE_ENV: Readonly<Record<string, string>> = {
 let dir: string;
 let printed: string[];
 
+/** The AI commands, as the command line registers them; a later one needs no edit here. */
+const AI_COMMAND_NAMES = aiCommands({ aiFor: () => new FakeAi() }).map((command) => command.name);
+/** The words an AI command needs besides its name. */
+const AI_COMMAND_ARGS: Readonly<Record<string, readonly string[]>> = {
+  'ai-calibrate': ['--pages', '200'],
+};
+
+function aiArgv(name: string): string[] {
+  return [name, ...(AI_COMMAND_ARGS[name] ?? [])];
+}
+
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'pipeline-cli-'));
   printed = [];
+  bucketCalls.calls.length = 0;
   vi.spyOn(console, 'log').mockImplementation((...parts: unknown[]) => {
     printed.push(parts.map(String).join(' '));
   });
@@ -92,6 +132,7 @@ describe('the command line', () => {
         'housekeeping',
         'home-copy',
         'datasets seed',
+        ...AI_COMMAND_NAMES,
       ].sort(),
     );
   });
@@ -317,5 +358,77 @@ describe('bundle', () => {
     const run = bundleDeps({ status: 'unchanged' });
     expect(await main(['bundle', '--kind', 'filings'], run.deps)).toBe(2);
     expect(run.calls).toEqual([]);
+  });
+});
+
+describe('the AI commands', () => {
+  it('every AI command is registered without a fetcher', async () => {
+    expect(AI_COMMAND_NAMES).toEqual(expect.arrayContaining(['ai-submit', 'ai-calibrate']));
+    for (const name of AI_COMMAND_NAMES) {
+      expect(commandNames()).toContain(name);
+      const { deps } = fixtureDeps({
+        makeFetcher: () => Promise.reject(new Error('an AI command builds no fetcher')),
+      });
+      expect(await main(aiArgv(name), deps)).toBe(0);
+    }
+  });
+
+  it('with no key each AI command logs ai.skipped and exits 0 and the bucket is untouched', async () => {
+    for (const name of AI_COMMAND_NAMES) {
+      const { deps, lines } = fixtureDeps();
+      expect(await main(aiArgv(name), deps)).toBe(0);
+      expect(events(lines, 'ai.skipped')).toEqual([
+        expect.objectContaining({ level: 'warn', command: name, reason: 'no_key' }),
+      ]);
+      expect(events(lines, 'env.input_missing')).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            variable: 'ANTHROPIC_API_KEY',
+            ownerInput: 'OI-anthropic-workspaces',
+          }),
+        ]),
+      );
+    }
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('with a key and no budget each AI command exits 2 naming AI_BUDGET_USD', async () => {
+    for (const name of AI_COMMAND_NAMES) {
+      const { deps, lines } = fixtureDeps({
+        loadEnv: (envLog) =>
+          loadEnv({ ...FIXTURE_ENV, ANTHROPIC_API_KEY: 'fixture-ai-key' }, envLog),
+      });
+      expect(await main(aiArgv(name), deps)).toBe(2);
+      expect(events(lines, 'env.invalid')).toEqual([
+        expect.objectContaining({ level: 'error', variables: ['AI_BUDGET_USD'] }),
+      ]);
+      expect(lines.map((line) => line.raw).join('\n')).not.toContain('fixture-ai-key');
+    }
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('a budget above the pipeline share fails the environment with exit 2', async () => {
+    const { deps } = fixtureDeps({
+      loadEnv: (envLog) =>
+        loadEnv(
+          { ...FIXTURE_ENV, ANTHROPIC_API_KEY: 'fixture-ai-key', AI_BUDGET_USD: '43' },
+          envLog,
+        ),
+    });
+    expect(await main(['ai-submit'], deps)).toBe(2);
+  });
+
+  it('ai-calibrate refuses --pages 0', async () => {
+    const { deps, lines } = fixtureDeps({
+      loadEnv: (envLog) =>
+        loadEnv(
+          { ...FIXTURE_ENV, ANTHROPIC_API_KEY: 'fixture-ai-key', AI_BUDGET_USD: '42' },
+          envLog,
+        ),
+    });
+    expect(await main(['ai-calibrate', '--pages', '0'], deps)).toBe(2);
+    expect(await main(['ai-calibrate', '--pages', '1001'], deps)).toBe(2);
+    expect(events(lines, 'cli.usage')).toHaveLength(2);
+    expect(bucketCalls.calls).toEqual([]);
   });
 });

@@ -142,6 +142,7 @@ const RUN_ID = /^[A-Za-z0-9-]{1,64}$/;
 const STAGE = /^s\d{2}-[a-z]+(-[a-z]+)*$/;
 const PASS = /^[A-Za-z0-9]{1,8}$/;
 const BATCH_ID = /^[A-Za-z0-9_-]{1,100}$/;
+const AI_RUN_ID = /^[A-Za-z0-9-]{1,60}$/;
 const HHMMSS = /^([01]\d|2[0-3])[0-5]\d[0-5]\d$/;
 const PART = /^[0-9]{1,10}$/;
 const VERSION = /^(sample-)?\d{8}T\d{6}Z-[a-z]+$/;
@@ -179,6 +180,7 @@ const stage = (value: StageId): string => check(value, STAGE, 'stage id');
 const slug = (value: string): string => check(value, SLUG, 'id');
 const month = (value: string): string => check(value, MONTH, 'month');
 const batchId = (value: string): string => check(value, BATCH_ID, 'batch id');
+const aiRunId = (value: string): string => check(value, AI_RUN_ID, 'run id');
 
 function relPath(value: string): string {
   const segments = value.split('/');
@@ -266,6 +268,17 @@ export const bucketKeys = Object.freeze({
     return `ai-batches/pending-${runId(run)}-${String(n)}/manifest.json`;
   },
   calibrationReport: (id: string) => `reports/calibration/${batchId(id)}.json`,
+  /** One crawl run's queue entries for a state; only the AI commands merge them (PIPE-ai-runner). */
+  aiQueueIncoming: (st: string, run: string) =>
+    `pipeline-state/ai/incoming/${state(st)}/${aiRunId(run)}.ndjson.gz`,
+  /** A batch's manifest written before the batch exists (D-284); `n` counts the run's batches from 1. */
+  aiBatchPendingManifest: (run: string, n: number) => {
+    if (!Number.isSafeInteger(n) || n < 1) {
+      throw new BucketKeyError('not a valid batch number');
+    }
+    return `ai-batches/pending-${aiRunId(run)}-${String(n)}/manifest.json`;
+  },
+  calibrationPointer: () => 'pipeline-state/ai/calibration.json',
 
   // Listing prefixes.
   rawFilingsPrefix: (st?: string) =>
@@ -276,6 +289,11 @@ export const bucketKeys = Object.freeze({
   pagesPrefix: () => 'pipeline-state/pages/',
   aiBatchesPrefix: () => 'ai-batches/',
   aiLedgerPrefix: () => 'ai-ledger/',
+  aiQueueIncomingPrefix: (st?: string) =>
+    st === undefined ? 'pipeline-state/ai/incoming/' : `pipeline-state/ai/incoming/${state(st)}/`,
+  aiBatchPendingPrefix: () => 'ai-batches/pending-',
+  aiBatchOpenPrefix: () => 'ai-batches/open/',
+  aiLedgerRunPrefix: (m: string) => `ai-ledger/${month(m)}/pipeline/`,
   stageOutPrefix: (s: StageId, st: string) => `stage-out/${stage(s)}/${state(st)}/`,
   bundlesPrefix: () => 'bundles/',
   bundlesIndexPrefix: () => 'bundles/index/',

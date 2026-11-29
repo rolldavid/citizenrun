@@ -34,6 +34,8 @@ const ENV: PipelineEnv = Object.freeze({
   PIPELINE_RUN_ID: 'fixture-run',
   FEC_API_KEY: null,
   PIPELINE_SCRATCH_URL: null,
+  ANTHROPIC_API_KEY: null,
+  AI_BUDGET_USD: null,
   isCi: false,
 });
 

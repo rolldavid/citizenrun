@@ -69,6 +69,8 @@ export const FIXTURE_ENV: PipelineEnv = Object.freeze({
   LOG_LEVEL: 'error',
   PIPELINE_RUN_ID: null,
   PIPELINE_SCRATCH_URL: null,
+  ANTHROPIC_API_KEY: null,
+  AI_BUDGET_USD: null,
   FEC_API_KEY: null,
   isCi: false,
 });

@@ -1,0 +1,348 @@
+// The AI queue (PIPE-ai-runner "Queue", D-285): one entry per text unit and pass. The crawl writes
+// per-state incoming files; only the AI commands merge them into the queue, so it has one writer.
+import {
+  EXTRACTION_FIELDS,
+  FIELD_FORMATS,
+  PROMPT_TOKEN_LIMIT,
+  allowedFieldKeys,
+  estimateTokens,
+} from '@citizenrun/ai';
+import type { ExtractionField } from '@citizenrun/ai';
+import {
+  IsoDateSchema,
+  IsoInstantSchema,
+  SafeUrlSchema,
+  SourceKeySchema,
+  StateCodeSchema,
+  text,
+} from '@citizenrun/shared';
+import type { Logger } from '@citizenrun/shared';
+import { z } from 'zod';
+import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import { encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
+
+export const QueueRefSchema = z.strictObject({
+  ref: z.string().regex(/^[oc]\d{1,3}$/),
+  kind: z.enum(['office', 'contest']),
+  key: z.string().min(1).max(300),
+  label: text(300),
+});
+export type QueueRef = z.infer<typeof QueueRefSchema>;
+
+export const QueueEntrySchema = z.strictObject({
+  text_sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  pass: z.enum(['A', 'B']),
+  url: SafeUrlSchema,
+  state: StateCodeSchema,
+  jurisdiction_keys: z.array(SourceKeySchema).min(1).max(50),
+  refs: z.array(QueueRefSchema).min(1).max(200),
+  fields: z.array(z.enum(EXTRACTION_FIELDS)).min(1).max(19),
+  urgency_days: z.int().min(0).nullable(),
+  population: z.int().min(0).nullable(),
+  est_input_tokens: z.int().min(1).max(PROMPT_TOKEN_LIMIT),
+  enqueued_at: IsoInstantSchema,
+  content: z.enum(['text', 'pdf']),
+  resubmit: z.literal(true).optional(),
+  not_before: IsoDateSchema.optional(),
+});
+export type QueueEntry = z.infer<typeof QueueEntrySchema>;
+
+const NDJSON_GZ_TYPE = 'application/gzip';
+const INCOMING_SUFFIX = '.ndjson.gz';
+
+/** `<text_sha256>|<pass>`: the queue holds one entry per key. */
+export function queueKey(e: Pick<QueueEntry, 'text_sha256' | 'pass'>): string {
+  return `${e.text_sha256}|${e.pass}`;
+}
+
+function byString(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** Nulls last; `dir` 1 ascending, -1 descending. */
+function byNullable(a: number | null, b: number | null, dir: 1 | -1): number {
+  if (a === b) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return (a - b) * dir;
+}
+
+/** Resubmitted first; urgency ascending; population descending; hash; pass A before B (D-285). */
+export function compareQueue(a: QueueEntry, b: QueueEntry): number {
+  const resubmit = Number(b.resubmit === true) - Number(a.resubmit === true);
+  if (resubmit !== 0) return resubmit;
+  const urgency = byNullable(a.urgency_days, b.urgency_days, 1);
+  if (urgency !== 0) return urgency;
+  const population = byNullable(a.population, b.population, -1);
+  if (population !== 0) return population;
+  const hash = byString(a.text_sha256, b.text_sha256);
+  if (hash !== 0) return hash;
+  return byString(a.pass, b.pass);
+}
+
+/** A union of two entries that do not share their text, pass, content or state. */
+export class QueueUnionMismatch extends Error {
+  override readonly name = 'QueueUnionMismatch';
+
+  constructor() {
+    super('only entries of one text, pass, content and state are combined');
+  }
+}
+
+function minNullable(a: number | null, b: number | null): number | null {
+  if (a === null) return b;
+  if (b === null) return a;
+  return Math.min(a, b);
+}
+
+function maxNullable(a: number | null, b: number | null): number | null {
+  if (a === null) return b;
+  if (b === null) return a;
+  return Math.max(a, b);
+}
+
+/** Office refs o1..oN by key, then contest refs c1..cM by key. */
+function renumber(refs: readonly QueueRef[]): QueueRef[] {
+  const sorted = (kind: QueueRef['kind']) =>
+    refs.filter((r) => r.kind === kind).sort((a, b) => byString(a.key, b.key));
+  return [
+    ...sorted('office').map((r, i) => ({ ...r, ref: `o${String(i + 1)}` })),
+    ...sorted('contest').map((r, i) => ({ ...r, ref: `c${String(i + 1)}` })),
+  ];
+}
+
+/** Characters of the ref and field lines a union adds to the larger entry's prompt. */
+function addedChars(
+  base: QueueEntry,
+  refs: readonly QueueRef[],
+  fields: readonly ExtractionField[],
+): number {
+  const baseRefKeys = new Set(base.refs.map((r) => r.key));
+  const baseFields = new Set(base.fields);
+  const baseRefs = refs.filter((r) => baseRefKeys.has(r.key));
+  // The pairs the base already asked for, by ref key and field.
+  const asked = new Set(
+    allowedFieldKeys(baseRefs, [...baseFields]).map((key) => {
+      const dot = key.indexOf('.');
+      const ref = baseRefs.find((r) => r.ref === key.slice(0, dot));
+      return `${ref?.key ?? ''}|${key.slice(dot + 1)}`;
+    }),
+  );
+  let chars = 0;
+  for (const ref of refs) {
+    if (!baseRefKeys.has(ref.key)) {
+      chars += `${ref.ref}: ${ref.label}\n`.length;
+    }
+  }
+  for (const key of allowedFieldKeys(refs, fields)) {
+    const dot = key.indexOf('.');
+    const ref = refs.find((r) => r.ref === key.slice(0, dot));
+    const field = key.slice(dot + 1) as ExtractionField;
+    if (!asked.has(`${ref?.key ?? ''}|${field}`)) {
+      chars += `${key}: ${FIELD_FORMATS[field]}\n`.length;
+    }
+  }
+  return chars;
+}
+
+/**
+ * Combines two entries of one text and pass (PIPE-ai-runner "Queue"): pass A takes the union of
+ * jurisdictions, refs (renumbered) and fields; pass B keeps the newer entry.
+ */
+export function unionEntries(a: QueueEntry, b: QueueEntry): QueueEntry {
+  if (
+    a.text_sha256 !== b.text_sha256 ||
+    a.pass !== b.pass ||
+    a.content !== b.content ||
+    a.state !== b.state
+  ) {
+    throw new QueueUnionMismatch();
+  }
+  const [older, newer] = a.enqueued_at > b.enqueued_at ? [b, a] : [a, b];
+  if (a.pass === 'B') {
+    return newer;
+  }
+  const refsByKey = new Map<string, QueueRef>();
+  for (const ref of [...older.refs, ...newer.refs]) {
+    refsByKey.set(ref.key, ref);
+  }
+  const refs = renumber([...refsByKey.values()]);
+  const fieldSet = new Set<ExtractionField>([...a.fields, ...b.fields]);
+  const fields = EXTRACTION_FIELDS.filter((field) => fieldSet.has(field));
+  const larger = a.est_input_tokens >= b.est_input_tokens ? a : b;
+  // Submit recomputes the exact figure from the text before it reserves; the queue's bound holds.
+  const estimate = Math.min(
+    PROMPT_TOKEN_LIMIT,
+    larger.est_input_tokens + estimateTokens(addedChars(larger, refs, fields)),
+  );
+  const resubmit = a.resubmit === true || b.resubmit === true;
+  const notBefore =
+    a.not_before === undefined
+      ? b.not_before
+      : b.not_before === undefined || a.not_before > b.not_before
+        ? a.not_before
+        : b.not_before;
+  return {
+    text_sha256: a.text_sha256,
+    pass: a.pass,
+    url: newer.url,
+    state: a.state,
+    jurisdiction_keys: [...new Set([...a.jurisdiction_keys, ...b.jurisdiction_keys])].sort(
+      byString,
+    ),
+    refs,
+    fields,
+    urgency_days: minNullable(a.urgency_days, b.urgency_days),
+    population: maxNullable(a.population, b.population),
+    est_input_tokens: estimate,
+    enqueued_at: newer.enqueued_at,
+    content: a.content,
+    ...(resubmit ? { resubmit: true as const } : {}),
+    ...(notBefore === undefined ? {} : { not_before: notBefore }),
+  };
+}
+
+async function readEntries(bucket: DataBucket, key: string): Promise<QueueEntry[] | null> {
+  const found = await bucket.getStream(key);
+  if (found === null) {
+    return null;
+  }
+  const entries: QueueEntry[] = [];
+  for await (const entry of readNdjsonGz(found.body, QueueEntrySchema)) {
+    entries.push(entry);
+  }
+  return entries;
+}
+
+function encodeEntries(entries: readonly QueueEntry[]): Uint8Array {
+  return encodeNdjsonGz(entries.map((entry) => QueueEntrySchema.parse(entry)));
+}
+
+/** The queue; an absent file is empty. */
+export async function readQueue(bucket: DataBucket): Promise<QueueEntry[]> {
+  return (await readEntries(bucket, bucketKeys.aiQueue())) ?? [];
+}
+
+/** Writes the queue in queue order, each entry validated first. */
+export async function writeQueue(
+  bucket: DataBucket,
+  entries: readonly QueueEntry[],
+): Promise<void> {
+  const sorted = [...entries].sort(compareQueue);
+  await bucket.putBytes(bucketKeys.aiQueue(), encodeEntries(sorted), NDJSON_GZ_TYPE);
+}
+
+/**
+ * The crawl's write: the state's entries under this run's incoming key, then every older incoming
+ * file of the state deleted, since the new one holds every unit of the state still needing a pass.
+ */
+export async function writeIncoming(
+  bucket: DataBucket,
+  state: string,
+  runId: string,
+  entries: readonly QueueEntry[],
+): Promise<void> {
+  const key = bucketKeys.aiQueueIncoming(state, runId);
+  await bucket.putBytes(key, encodeEntries(entries), NDJSON_GZ_TYPE);
+  const older: string[] = [];
+  for await (const info of bucket.list(bucketKeys.aiQueueIncomingPrefix(state))) {
+    if (info.key !== key) {
+      older.push(info.key);
+    }
+  }
+  if (older.length > 0) {
+    await bucket.delete(older);
+  }
+}
+
+/** True when the text and pass already have a findings file (D-285 rule 2). */
+export async function findingsExist(
+  bucket: DataBucket,
+  textSha256: string,
+  pass: 'A' | 'B',
+): Promise<boolean> {
+  return (await bucket.head(bucketKeys.findings(textSha256, pass))) !== null;
+}
+
+export type MergeCounts = {
+  readonly files: number;
+  readonly merged: number;
+  readonly skippedDone: number;
+};
+
+/**
+ * The incoming files merged into the queue in memory: the merged queue, the keys read and the
+ * counts. Nothing is written; `mergeIncoming` writes and deletes.
+ */
+export async function mergedQueue(
+  bucket: DataBucket,
+  log: Logger,
+): Promise<{ readonly queue: QueueEntry[]; readonly keys: readonly string[] } & MergeCounts> {
+  const listed: string[] = [];
+  for await (const info of bucket.list(bucketKeys.aiQueueIncomingPrefix())) {
+    if (info.key.endsWith(INCOMING_SUFFIX)) {
+      listed.push(info.key);
+    }
+  }
+  listed.sort(byString);
+  const byKey = new Map<string, QueueEntry>();
+  for (const entry of await readQueue(bucket)) {
+    byKey.set(queueKey(entry), entry);
+  }
+  const keys: string[] = [];
+  let merged = 0;
+  let skippedDone = 0;
+  let refused = 0;
+  for (const key of listed) {
+    // A key the crawl replaced between the list and the read is skipped.
+    const entries = await readEntries(bucket, key);
+    if (entries === null) {
+      continue;
+    }
+    keys.push(key);
+    for (const entry of entries) {
+      if (await findingsExist(bucket, entry.text_sha256, entry.pass)) {
+        skippedDone += 1;
+        continue;
+      }
+      const id = queueKey(entry);
+      const existing = byKey.get(id);
+      if (existing === undefined) {
+        byKey.set(id, entry);
+        merged += 1;
+        continue;
+      }
+      const union = unionEntries(existing, entry);
+      if (QueueEntrySchema.safeParse(union).success) {
+        byKey.set(id, union);
+        merged += 1;
+      } else {
+        // A union past the schema's bounds (jurisdictions or refs) keeps the queued entry.
+        refused += 1;
+      }
+    }
+  }
+  if (refused > 0) {
+    log.warn('ai_queue.union_refused', { entries: refused });
+  }
+  return { queue: [...byKey.values()], keys, files: keys.length, merged, skippedDone };
+}
+
+/**
+ * Run first by every AI command, never by the crawl: merges the incoming files, writes the queue,
+ * then deletes the files read. A crash between the write and the delete repeats an idempotent union.
+ */
+export async function mergeIncoming(
+  bucket: DataBucket,
+  log: Logger,
+): Promise<{ readonly files: number; readonly merged: number; readonly skippedDone: number }> {
+  const result = await mergedQueue(bucket, log);
+  if (result.keys.length > 0) {
+    await writeQueue(bucket, result.queue);
+    await bucket.delete(result.keys);
+  }
+  const counts = { files: result.files, merged: result.merged, skippedDone: result.skippedDone };
+  log.info('ai_queue.merged', counts);
+  return counts;
+}

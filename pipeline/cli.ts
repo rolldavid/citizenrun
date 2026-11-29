@@ -3,6 +3,7 @@
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createAiClient } from '@citizenrun/ai';
 import { rulesFor } from '@citizenrun/rules';
 import { createLogger } from '@citizenrun/shared';
 import type { LogLevel, Logger } from '@citizenrun/shared';
@@ -20,6 +21,7 @@ import {
 import type { SampleOptions, SampleResult } from './bundle/sample.ts';
 import { runSnapshots, snapshotsExitCode } from './crawlers/archiver.ts';
 import { EnvError, loadEnv } from './env.ts';
+import { aiCommands } from './extract/commands.ts';
 import type { PipelineEnv } from './env.ts';
 import { parseArgs, UsageError } from './lib/args.ts';
 import type { ParsedArgs } from './lib/args.ts';
@@ -85,7 +87,7 @@ export type CliDeps = {
   ) => Promise<PipelineFetcher | null>;
 };
 
-type Command = {
+export type Command = {
   name: string;
   /** The command's line in `--help`: its name and options. */
   usage: string;
@@ -330,6 +332,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     }),
     bundleCommand(deps),
     sampleCommand(deps),
+    ...aiCommands({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     {
       name: 'datasets seed',
       usage: SEED_LINE,
