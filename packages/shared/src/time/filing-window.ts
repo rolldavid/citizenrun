@@ -15,9 +15,18 @@ export type FilingWindowState =
   | { state: 'open'; daysLeft: number; closesTime: string | null }
   | { state: 'closed'; closedDaysAgo: number };
 
-/** Where a filing window stands at `now`, counted in the jurisdiction's zone; `unknown` when the closing date is null. */
+/** A closing time as 'HH:MM' on the 24-hour clock, the only form compared as text below. */
+const CLOSING_TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/u;
+
+/**
+ * Where a filing window stands at `now`, counted in the jurisdiction's zone; `unknown` when the
+ * closing date is null. RangeError for a closing time that is not 'HH:MM'.
+ */
 export function filingWindowState(input: FilingWindowInput, now: Date): FilingWindowState {
   const { opensOn, closesOn, closesTime, zone } = input;
+  if (closesTime !== null && !CLOSING_TIME.test(closesTime)) {
+    throw new RangeError('A closing time is written HH:MM.');
+  }
   if (closesOn === null) {
     return { state: 'unknown' };
   }

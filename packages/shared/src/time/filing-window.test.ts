@@ -112,6 +112,19 @@ describe('filingWindowState', () => {
     });
   });
 
+  it('a closing time that is not HH:MM is refused', () => {
+    const now = new Date('2027-07-17T15:59:00Z');
+    expect(() => filingWindowState({ ...NEW_YORK_TRACK, closesTime: '12:00:00' }, now)).toThrow(
+      RangeError,
+    );
+    expect(() => filingWindowState({ ...NEW_YORK_TRACK, closesTime: '9:00' }, now)).toThrow(
+      RangeError,
+    );
+    expect(() => filingWindowState({ ...NEW_YORK_TRACK, closesTime: '24:00' }, now)).toThrow(
+      RangeError,
+    );
+  });
+
   it('a missing zone counts in Eastern time', async () => {
     await eachZone(() => {
       const input: FilingWindowInput = { ...NEW_YORK_TRACK, zone: null };
