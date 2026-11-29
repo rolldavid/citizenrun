@@ -16,15 +16,32 @@ import type { StageModule } from './lib/runner.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { captureLogger } from './testing/capture-log.ts';
 import { FakeAi } from './testing/fakes/ai.ts';
+import type { MemoryBucket } from './testing/memory-bucket.ts';
+import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
+import type { FetchRequest } from './lib/fetch/types.ts';
+import { dueStates, sortedStateCodes } from './stages/s06-crawl.ts';
 
-// Every bucket the command line makes records each call made on it.
-const bucketCalls = vi.hoisted(() => ({ calls: [] as string[] }));
+// Every bucket the command line makes records each call made on it. With `memory` set, the command
+// line gets an empty memory bucket in place of the store, kept in `made`.
+const bucketCalls = vi.hoisted(() => ({
+  calls: [] as string[],
+  memory: false,
+  made: [] as MemoryBucket[],
+}));
 vi.mock('./lib/bucket.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof BucketModule>();
+  const { createMemoryBucket } = await import('./testing/memory-bucket.ts');
   return {
     ...actual,
     createDataBucket: (...args: Parameters<typeof actual.createDataBucket>): DataBucket => {
-      const inner = actual.createDataBucket(...args);
+      let inner: DataBucket;
+      if (bucketCalls.memory) {
+        const memory = createMemoryBucket({ dryRun: args[1].dryRun });
+        bucketCalls.made.push(memory);
+        inner = memory;
+      } else {
+        inner = actual.createDataBucket(...args);
+      }
       return new Proxy(inner, {
         get(target, prop, receiver) {
           const value: unknown = Reflect.get(target, prop, receiver);
@@ -69,6 +86,8 @@ beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'pipeline-cli-'));
   printed = [];
   bucketCalls.calls.length = 0;
+  bucketCalls.memory = false;
+  bucketCalls.made.length = 0;
   vi.spyOn(console, 'log').mockImplementation((...parts: unknown[]) => {
     printed.push(parts.map(String).join(' '));
   });
@@ -132,6 +151,7 @@ describe('the command line', () => {
         'housekeeping',
         'home-copy',
         'datasets seed',
+        'crawl',
         ...AI_COMMAND_NAMES,
       ].sort(),
     );
@@ -430,5 +450,80 @@ describe('the AI commands', () => {
     expect(await main(['ai-calibrate', '--pages', '1001'], deps)).toBe(2);
     expect(events(lines, 'cli.usage')).toHaveLength(2);
     expect(bucketCalls.calls).toEqual([]);
+  });
+});
+
+/** A fetcher that records every request and must never be asked for one. */
+function recordingFetcher(): { fetcher: PipelineFetcher; requests: FetchRequest[] } {
+  const requests: FetchRequest[] = [];
+  const refuse = (req: FetchRequest) => {
+    requests.push(req);
+    return Promise.reject(new Error('no request is made'));
+  };
+  const fetcher = {
+    fetch: refuse,
+    download: refuse,
+  } as unknown as PipelineFetcher;
+  return { fetcher, requests };
+}
+
+describe('crawl', () => {
+  it('crawl --due --plan-out writes the due states and crawls nothing', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps({
+      makeFetcher: () => Promise.reject(new Error('no fetcher for a plan')),
+    });
+    const out = join(dir, 'plan.json');
+    expect(await main(['crawl', '--state', 'all', '--due', '--plan-out', out], deps)).toBe(0);
+    // With no stage 5 output no state has an open window: the weekday's seven or eight states.
+    const expected = dueStates(sortedStateCodes(), new Set(), new Date());
+    expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: expected });
+    expect(expected.length).toBeGreaterThanOrEqual(7);
+    expect(bucketCalls.calls.filter((call) => call.startsWith('put'))).toEqual([]);
+  });
+
+  it('crawl --state NC --plan-out writes NC on any weekday', async () => {
+    const { deps } = fixtureDeps({
+      makeFetcher: () => Promise.reject(new Error('no fetcher for a plan')),
+    });
+    const out = join(dir, 'plan.json');
+    expect(await main(['crawl', '--state', 'NC', '--plan-out', out], deps)).toBe(0);
+    expect(await readFile(out, 'utf8')).toBe('{"states":["NC"]}\n');
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('--budget-minutes 400 is refused', async () => {
+    const { deps } = fixtureDeps();
+    expect(await main(['crawl', '--state', 'NC', '--budget-minutes', '400'], deps)).toBe(2);
+    expect(await main(['crawl', '--state', 'NC', '--budget-minutes', '0'], deps)).toBe(2);
+    expect(await main(['crawl', '--state', 'US', '--plan-out', join(dir, 'p.json')], deps)).toBe(2);
+    expect(await main(['crawl', '--due', '--due'], deps)).toBe(2);
+    expect(await main(['crawl', '--due=yes', '--plan-out', join(dir, 'p.json')], deps)).toBe(2);
+    expect(await main(['expand', '--due'], deps)).toBe(2);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('crawl --state NC --dry-run fetches and writes nothing', async () => {
+    bucketCalls.memory = true;
+    const recording = recordingFetcher();
+    const { deps, lines } = fixtureDeps({ makeFetcher: () => Promise.resolve(recording.fetcher) });
+    expect(
+      await main(['crawl', '--state', 'NC', '--dry-run', '--budget-minutes', '30'], deps),
+    ).toBe(0);
+    expect(recording.requests).toEqual([]);
+    expect(events(lines, 'crawl.dry_run')).toEqual([
+      expect.objectContaining({
+        state: 'NC',
+        jurisdictions: 0,
+        crawlable: 0,
+        noOffices: 0,
+        calendarPages: 0,
+        rosterPages: 0,
+      }),
+    ]);
+    const [bucket] = bucketCalls.made;
+    expect(bucket?.keys()).toEqual([]);
+    expect([...(bucket?.dryRunCounts() ?? new Map()).keys()]).toEqual([]);
+    expect(printed).toEqual([]);
   });
 });

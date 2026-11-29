@@ -54,6 +54,13 @@ import { checkTemplates, s03Templates } from './stages/s03-templates.ts';
 import type { S03Deps } from './stages/s03-templates.ts';
 import { s04Expand } from './stages/s04-expand.ts';
 import { s05Deadlines } from './stages/s05-deadlines.ts';
+import {
+  DEFAULT_CRAWL_BUDGET_MINUTES,
+  dueStates,
+  makeS06Crawl,
+  openWindowStates,
+  sortedStateCodes,
+} from './stages/s06-crawl.ts';
 import { s09People } from './stages/s09-people.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { defaultTemplatesDir } from './templates/load.ts';
@@ -300,6 +307,58 @@ function sampleCommand(deps: CliDeps): Command {
   };
 }
 
+const CRAWL_USAGE =
+  'crawl [--state <ST,ST|all>] [--due] [--budget-minutes <1-330>] [--dry-run] [--plan-out <path>]';
+const DUE = 'due';
+const BUDGET_MINUTES = 'budget-minutes';
+/** The value main gives the `due` flag for the `--due` switch; parseArgs never gives an empty value. */
+const SWITCH_ON = '';
+
+/**
+ * `crawl` (PIPE-crawl-extract): the selected states, or with `--due` the day's due states; with
+ * `--plan-out` it writes them and crawls nothing, because `states(ctx)` cannot express the due rule.
+ */
+function crawlCommand(): Command {
+  return {
+    name: 'crawl',
+    usage: CRAWL_USAGE,
+    needsFetcher: (args) => !args.flags.has(PLAN_OUT),
+    async run(ctx, args) {
+      const allowed = new Set([PLAN_OUT, DUE, BUDGET_MINUTES]);
+      const due = args.flags.get(DUE);
+      const minutesText = args.flags.get(BUDGET_MINUTES) ?? String(DEFAULT_CRAWL_BUDGET_MINUTES);
+      const minutes = /^\d{1,3}$/.test(minutesText) ? Number(minutesText) : Number.NaN;
+      const states = args.states;
+      if (
+        [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
+        (due !== undefined && due !== SWITCH_ON) ||
+        !(minutes >= 1 && minutes <= DEFAULT_CRAWL_BUDGET_MINUTES) ||
+        (states !== null && states !== 'all' && states.includes('US'))
+      ) {
+        console.error(`usage: pnpm run pipeline ${CRAWL_USAGE}`);
+        return 2;
+      }
+      const all = sortedStateCodes();
+      const chosen =
+        states === null || states === 'all' ? all : all.filter((c) => states.includes(c));
+      const selection =
+        due === undefined ? chosen : dueStates(chosen, await openWindowStates(ctx), ctx.now);
+      const planOut = args.flags.get(PLAN_OUT);
+      if (planOut !== undefined) {
+        writeFileSync(planOut, `${JSON.stringify({ states: selection })}\n`);
+        return 0;
+      }
+      const module = makeS06Crawl({
+        budgetMs: minutes * 60_000,
+        clock: systemClock,
+        dryRun: args.dryRun,
+      });
+      const { exitCode } = await runStage(module, ctx, selection, { dryRun: args.dryRun });
+      return exitCode;
+    },
+  };
+}
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -330,6 +389,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: true,
       module: stages.people,
     }),
+    crawlCommand(),
     bundleCommand(deps),
     sampleCommand(deps),
     ...aiCommands({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
@@ -638,7 +698,8 @@ export async function main(
   const commands = buildCommands(deps);
   const help = takeSwitch(argv, 'help');
   const check = help === null ? null : takeSwitch(help.argv, 'check');
-  if (help === null || check === null) {
+  const due = check === null ? null : takeSwitch(check.argv, DUE);
+  if (help === null || check === null || due === null) {
     console.error(usage(commands));
     return 2;
   }
@@ -648,7 +709,14 @@ export async function main(
   }
   let args: ParsedArgs;
   try {
-    args = parseArgs(check.argv);
+    args = parseArgs(due.argv);
+    if (due.on) {
+      // `--due` takes no value; the crawl reads it as the flag `due` with the switch's value.
+      if (args.flags.has(DUE)) {
+        throw new UsageError('--due is given twice');
+      }
+      args = { ...args, flags: new Map([...args.flags, [DUE, SWITCH_ON]]) };
+    }
   } catch (error) {
     if (error instanceof UsageError) {
       console.error(error.message);
