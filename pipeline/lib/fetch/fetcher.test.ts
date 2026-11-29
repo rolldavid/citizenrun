@@ -571,6 +571,31 @@ describe('blocked hosts are marked, not evaded', () => {
     expect(await bucket.head(bucketKeys.fetchQueue(HOST))).toBeNull();
   });
 
+  it('a redirect to a host that never answers leaves that host uncontacted', async () => {
+    const other = 'b.example.test';
+    let calls = 0;
+    const { fetcher } = await makeFetcher({
+      handler: site((url) => {
+        if (url.hostname === HOST) {
+          return { status: 301, headers: { location: `https://${other}/moved` } };
+        }
+        calls += 1;
+        return calls === 1 ? 'network_error' : { status: 403, body: 'Forbidden' };
+      }),
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'dataset' })).toEqual({
+      kind: 'error',
+      status: null,
+      reason: 'network',
+    });
+    // The redirect's 301 is not the new host's answer, so its first answer is still a 403 on the first request.
+    expect(await fetcher.fetch({ url: `https://${other}/x`, class: 'dataset' })).toEqual({
+      kind: 'challenge',
+      status: 403,
+    });
+    expect(fetcher.stoppedHosts()).toEqual([other]);
+  });
+
   it('a 403 on the first request blocks', async () => {
     const { fetcher, bucket } = await makeFetcher({
       isCi: true,

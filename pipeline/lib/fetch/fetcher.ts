@@ -352,6 +352,8 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     firstRequest: boolean,
     trace: Trace,
   ): Promise<Attempt> => {
+    // The status of an earlier hop or attempt is not this request's answer.
+    trace.status = null;
     const controller = new AbortController();
     let timedOut = false;
     const abortForTime = () => {
