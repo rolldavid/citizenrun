@@ -99,6 +99,43 @@ describe('assemble', () => {
     expect(state?.counts['holder_office_missing']).toBe(1);
   });
 
+  it('a local roster person a kept stage 9 holder names is admitted, with the facts of stage 6', () => {
+    const slug = 'zz-fixture-county-board-of-commissioners';
+    const key = `roster:${slug}:fixture alder`;
+    const fact = {
+      table: 'offices' as const,
+      key: slug,
+      field: 'hours_per_week',
+      value: 10,
+      origin: 's06-extract' as const,
+      evidence: {
+        kind: 'page' as const,
+        value: 10,
+        source_url: 'https://example.test/zz/county',
+        quote: 'Commissioners meet about ten hours a week.',
+        rule_citation: null,
+        checked_at: '2026-11-20T00:00:00.000Z',
+      },
+    };
+    const out = assemble(
+      inputs({
+        ...stateInputs({
+          expand: { meta: stageMeta('s04-expand'), offices: [office(slug)] },
+          people: {
+            people: [person(key, { origin: { created_by: 'bundle', key, datasets: ['crawl'] } })],
+            officeholders: [holder(slug, key)],
+          },
+        }),
+        extractFacts: [fact, { ...fact, key: 'zz-gone' }],
+      }),
+    );
+    const state = out.states[0];
+    expect(state?.rows.people.map((p) => p.source_key)).toEqual([key]);
+    expect(state?.rows.officeholders.map((h) => h.person_key)).toEqual([key]);
+    expect(state?.facts).toEqual([fact]);
+    expect(state?.counts['fact_row_missing']).toBe(1);
+  });
+
   it("a key in two stages' jurisdictions fails integrity", () => {
     const out = assemble(
       inputs(

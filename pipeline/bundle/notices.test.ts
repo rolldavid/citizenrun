@@ -1,0 +1,428 @@
+import type { BElection, BFilingTrack } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import type { NoticeRow } from '../extract/stage6-files.ts';
+import { settleDeadlineNotices } from './notices.ts';
+import type { NoticeOffice, NoticeSettleInput } from './notices.ts';
+import { election, track } from './testing/rows.ts';
+
+// Every civic row is a ZZ fixture; every expected value is written by hand.
+const TODAY = '2026-07-01';
+const NOW = new Date('2026-07-01T12:00:00.000Z');
+const STAGE4 = '2026-06-30T00:00:00.000Z';
+const COMPUTED_AT = '2026-06-01T00:00:00.000Z';
+const STATUTE_URL = 'https://example.test/zz/code';
+const STATUTE_QUOTE = 'Candidates file no later than the twelfth Friday before the election.';
+const CLERK_URL = 'https://example.test/zz/clerk/notice';
+const CLERK_QUOTE = 'Filing closes August 14, 2026 at noon.';
+const NOTICE_AT = '2026-06-20T08:00:00.000Z';
+const UNIT_A = 'a'.repeat(64);
+const UNIT_B = 'b'.repeat(64);
+const UNIT_C = 'c'.repeat(64);
+
+const COUNTY = 'zz-fixture-county-board-of-commissioners';
+const CITY = 'zz-fixture-city-council';
+const SHERIFF = 'zz-fixture-county-sheriff';
+const GENERAL = `${COUNTY}|2026-11-03|general|`;
+
+const OFFICES: ReadonlyMap<string, NoticeOffice> = new Map([
+  [
+    COUNTY,
+    { jurisdictionKey: 'census:990001', jurisdictionKind: 'county', partisan: false, state: 'ZZ' },
+  ],
+  [
+    CITY,
+    { jurisdictionKey: 'census:990002', jurisdictionKind: 'city', partisan: false, state: 'ZZ' },
+  ],
+  [
+    SHERIFF,
+    { jurisdictionKey: 'census:990001', jurisdictionKind: 'county', partisan: true, state: 'ZZ' },
+  ],
+]);
+
+function computed(electionKey: string, extra: Partial<BFilingTrack> = {}): BFilingTrack {
+  return track(electionKey, {
+    opens_on: '2026-08-03',
+    closes_on: '2026-08-14',
+    source_url: STATUTE_URL,
+    quote: STATUTE_QUOTE,
+    rule_citation: 'Fixture Code 1-1',
+    confidence: 'medium',
+    checked_at: COMPUTED_AT,
+    ...extra,
+  });
+}
+
+function notice(extra: Partial<NoticeRow>): NoticeRow {
+  return {
+    ref_kind: 'office',
+    ref_key: COUNTY,
+    unit_sha256: UNIT_A,
+    url: CLERK_URL,
+    field: 'filing_closes',
+    value: '2026-08-14',
+    election_date: '2026-11-03',
+    evidence_kind: 'notice',
+    quote: CLERK_QUOTE,
+    checked_at: NOTICE_AT,
+    ...extra,
+  };
+}
+
+function settle(extra: Partial<NoticeSettleInput>) {
+  return settleDeadlineNotices({
+    today: TODAY,
+    now: NOW,
+    elections: [election(COUNTY, '2026-11-03')],
+    tracks: [computed(GENERAL)],
+    offices: OFFICES,
+    notices: [],
+    stage4FinishedAt: STAGE4,
+    ...extra,
+  });
+}
+
+function trackOf(out: { tracks: readonly BFilingTrack[] }, key: string): BFilingTrack | undefined {
+  return out.tracks.find((t) => t.source_key === key);
+}
+
+function electionOf(out: { elections: readonly BElection[] }, key: string): BElection | undefined {
+  return out.elections.find((e) => e.source_key === key);
+}
+
+describe('settleDeadlineNotices', () => {
+  it('an equal scraped closing date gives both at High', () => {
+    const out = settle({ notices: [notice({})] });
+    expect(trackOf(out, `${GENERAL}|nonpartisan`)).toEqual({
+      ...computed(GENERAL),
+      basis: 'both',
+      confidence: 'high',
+      source_url: CLERK_URL,
+      quote: CLERK_QUOTE,
+      rule_citation: 'Fixture Code 1-1',
+      checked_at: NOTICE_AT,
+      // The opening date keeps the statute's proof, now as its own entry.
+      field_meta: {
+        opens_on: {
+          source_url: STATUTE_URL,
+          quote: STATUTE_QUOTE,
+          confidence: 'medium',
+          checked_at: COMPUTED_AT,
+          rule_citation: 'Fixture Code 1-1',
+        },
+      },
+    });
+    expect(electionOf(out, GENERAL)?.deadline_conflict).toBeNull();
+    expect(out.counts).toEqual({ notice_matched: 1 });
+  });
+
+  it('a different scraped date writes a conflict and keeps the earlier date at Low', () => {
+    const earlier = settle({ notices: [notice({ value: '2026-08-07' })] });
+    expect(trackOf(earlier, `${GENERAL}|nonpartisan`)).toMatchObject({
+      closes_on: '2026-08-07',
+      confidence: 'low',
+      basis: 'scraped',
+      source_url: CLERK_URL,
+      quote: CLERK_QUOTE,
+      rule_citation: null,
+      checked_at: NOTICE_AT,
+    });
+    expect(electionOf(earlier, GENERAL)?.deadline_conflict).toEqual([
+      {
+        track: 'nonpartisan',
+        field: 'closes_on',
+        computed: { value: '2026-08-14', rule_citation: 'Fixture Code 1-1' },
+        scraped: {
+          value: '2026-08-07',
+          source_url: CLERK_URL,
+          quote: CLERK_QUOTE,
+          checked_at: NOTICE_AT,
+        },
+      },
+    ]);
+    expect(earlier.counts).toEqual({ deadline_conflict: 1 });
+
+    // A later scraped date never moves the deadline out.
+    const later = settle({ notices: [notice({ value: '2026-08-21' })] });
+    expect(trackOf(later, `${GENERAL}|nonpartisan`)).toMatchObject({
+      closes_on: '2026-08-14',
+      confidence: 'low',
+      basis: 'computed',
+      source_url: STATUTE_URL,
+      quote: STATUTE_QUOTE,
+      rule_citation: 'Fixture Code 1-1',
+      checked_at: COMPUTED_AT,
+    });
+    expect(electionOf(later, GENERAL)?.deadline_conflict).toHaveLength(1);
+    expect(electionOf(later, GENERAL)?.deadline_conflict?.[0]?.scraped.value).toBe('2026-08-21');
+  });
+
+  it('an opening date notice goes into field_meta', () => {
+    const out = settle({ notices: [notice({ field: 'filing_opens', value: '2026-08-03' })] });
+    expect(trackOf(out, `${GENERAL}|nonpartisan`)).toEqual({
+      ...computed(GENERAL),
+      basis: 'both',
+      field_meta: {
+        opens_on: {
+          source_url: CLERK_URL,
+          quote: CLERK_QUOTE,
+          confidence: 'high',
+          checked_at: NOTICE_AT,
+          rule_citation: 'Fixture Code 1-1',
+        },
+      },
+    });
+  });
+
+  it('a closing time is set only with its date', () => {
+    const out = settle({
+      notices: [
+        // No closing date from this unit: the hour belongs to no known date.
+        notice({ unit_sha256: UNIT_B, field: 'filing_closes_time', value: '17:00' }),
+        // This unit's closing date lost to the computed one, so its hour is not used either.
+        notice({ unit_sha256: UNIT_C, value: '2026-08-21' }),
+        notice({ unit_sha256: UNIT_C, field: 'filing_closes_time', value: '16:30' }),
+      ],
+    });
+    expect(trackOf(out, `${GENERAL}|nonpartisan`)?.closes_time).toBeNull();
+    expect(trackOf(out, `${GENERAL}|nonpartisan`)?.field_meta['closes_time']).toBeUndefined();
+    expect(out.counts['notice_time_without_date']).toBe(2);
+  });
+
+  it('a closing time of noon from a notice with no computed time is medium', () => {
+    const out = settle({
+      notices: [notice({}), notice({ field: 'filing_closes_time', value: '12:00' })],
+    });
+    const settled = trackOf(out, `${GENERAL}|nonpartisan`);
+    expect(settled?.closes_time).toBe('12:00');
+    expect(settled?.field_meta['closes_time']).toEqual({
+      source_url: CLERK_URL,
+      quote: CLERK_QUOTE,
+      confidence: 'medium',
+      checked_at: NOTICE_AT,
+    });
+    expect(settled?.basis).toBe('both');
+  });
+
+  it('a contest key maps to every election of its scope', () => {
+    const cityGeneral = `${CITY}|2026-11-03|general|`;
+    const out = settle({
+      elections: [election(COUNTY, '2026-11-03'), election(CITY, '2026-11-03')],
+      tracks: [computed(GENERAL), computed(cityGeneral)],
+      notices: [
+        notice({
+          ref_kind: 'contest',
+          ref_key: 'contest|2026-11-03|general|nonpartisan|county',
+          election_date: null,
+        }),
+      ],
+    });
+    expect(trackOf(out, `${GENERAL}|nonpartisan`)?.basis).toBe('both');
+    expect(trackOf(out, `${GENERAL}|nonpartisan`)?.confidence).toBe('high');
+    expect(trackOf(out, `${cityGeneral}|nonpartisan`)).toEqual(computed(cityGeneral));
+  });
+
+  it("an office notice with no date targets the next election's first track", () => {
+    const past = `${COUNTY}|2025-11-04|general|`;
+    const primary = `${COUNTY}|2026-11-03|primary|`;
+    const next = `${COUNTY}|2027-11-02|general|`;
+    const independent: BFilingTrack = {
+      ...computed(GENERAL),
+      source_key: `${GENERAL}|independent`,
+      track: 'independent',
+    };
+    const out = settle({
+      elections: [
+        election(COUNTY, '2025-11-04'),
+        election(COUNTY, '2026-11-03', { source_key: primary, kind: 'primary' }),
+        election(COUNTY, '2026-11-03'),
+        election(COUNTY, '2027-11-02'),
+      ],
+      tracks: [computed(past), computed(primary), independent, computed(GENERAL), computed(next)],
+      notices: [notice({ election_date: null })],
+    });
+    expect(trackOf(out, `${GENERAL}|nonpartisan`)?.basis).toBe('both');
+    for (const key of [`${GENERAL}|independent`, `${past}|nonpartisan`, `${primary}|nonpartisan`]) {
+      expect(trackOf(out, key)?.basis).toBe('computed');
+    }
+    expect(trackOf(out, `${next}|nonpartisan`)).toEqual(computed(next));
+  });
+
+  it('a scanned notice drives nothing', () => {
+    const out = settle({ notices: [notice({ evidence_kind: 'scanned', value: '2026-08-07' })] });
+    expect(trackOf(out, `${GENERAL}|nonpartisan`)).toEqual(computed(GENERAL));
+    expect(electionOf(out, GENERAL)?.deadline_conflict).toBeNull();
+    expect(out.counts).toEqual({ notice_scanned: 1 });
+  });
+
+  it('a contest date mismatch is left out', () => {
+    const before = election(COUNTY, '2026-11-03');
+    const out = settle({
+      elections: [before],
+      notices: [
+        notice({
+          ref_kind: 'contest',
+          ref_key: 'contest|2026-11-03|general|nonpartisan|county',
+          field: 'election_date',
+          value: '2026-11-04',
+          election_date: null,
+        }),
+      ],
+    });
+    expect(electionOf(out, GENERAL)).toEqual(before);
+    expect(out.counts).toEqual({ notice_date_mismatch: 1 });
+  });
+
+  it('more than 20 conflicts are counted', () => {
+    const dates = Array.from({ length: 22 }, (_, i) =>
+      new Date(Date.UTC(2026, 7, 15 + i)).toISOString().slice(0, 10),
+    );
+    expect(dates[0]).toBe('2026-08-15');
+    expect(dates[21]).toBe('2026-09-05');
+    const out = settle({
+      tracks: [computed(GENERAL, { opens_on: null })],
+      notices: dates.map((value, i) =>
+        notice({ value, unit_sha256: i.toString(16).padStart(64, '0') }),
+      ),
+    });
+    expect(electionOf(out, GENERAL)?.deadline_conflict).toHaveLength(20);
+    expect(out.counts).toEqual({ deadline_conflict: 22, conflict_overflow: 2 });
+    expect(trackOf(out, `${GENERAL}|nonpartisan`)?.closes_on).toBe('2026-08-14');
+  });
+
+  it('an equal election date notice raises the election date to high and never changes it', () => {
+    const statute = {
+      source_url: 'https://example.test/zz/schedule',
+      quote:
+        'The general election is held on the first Tuesday after the first Monday in November.',
+      confidence: 'medium' as const,
+      checked_at: COMPUTED_AT,
+    };
+    const out = settle({
+      elections: [election(COUNTY, '2026-11-03', { field_meta: { election_date: statute } })],
+      notices: [notice({ field: 'election_date', value: '2026-11-03' })],
+    });
+    const settled = electionOf(out, GENERAL);
+    expect(settled?.election_date).toBe('2026-11-03');
+    expect(settled?.field_meta['election_date']).toEqual({
+      source_url: 'https://example.test/zz/schedule',
+      quote:
+        'The general election is held on the first Tuesday after the first Monday in November.',
+      confidence: 'high',
+      checked_at: NOTICE_AT,
+    });
+    expect(out.settledElectionDates).toEqual([GENERAL]);
+  });
+
+  it("a nonpartisan office's unknown election is created with a scraped nonpartisan track at medium", () => {
+    const opensQuote = 'Filing opens January 4, 2027.';
+    const closesQuote = 'Filing closes January 29, 2027.';
+    const dateQuote = 'The municipal election is April 6, 2027.';
+    const out = settle({
+      notices: [
+        notice({
+          ref_key: CITY,
+          field: 'election_date',
+          value: '2027-04-06',
+          election_date: '2027-04-06',
+          quote: dateQuote,
+        }),
+        notice({
+          ref_key: CITY,
+          field: 'filing_opens',
+          value: '2027-01-04',
+          election_date: '2027-04-06',
+          quote: opensQuote,
+        }),
+        notice({
+          ref_key: CITY,
+          field: 'filing_closes',
+          value: '2027-01-29',
+          election_date: '2027-04-06',
+          quote: closesQuote,
+        }),
+      ],
+    });
+    const key = `${CITY}|2027-04-06|general|`;
+    expect(out.createdElections).toEqual([
+      {
+        source_key: key,
+        office_key: CITY,
+        election_date: '2027-04-06',
+        kind: 'general',
+        party: null,
+        // An April date in a year that is not a presidential year (D-329).
+        turnout_class: 'spring_local',
+        deadline_conflict: null,
+        field_meta: {
+          election_date: {
+            source_url: CLERK_URL,
+            quote: dateQuote,
+            confidence: 'medium',
+            checked_at: NOTICE_AT,
+          },
+        },
+      },
+    ]);
+    expect(out.createdTracks).toEqual([
+      {
+        source_key: `${key}|nonpartisan`,
+        election_key: key,
+        track: 'nonpartisan',
+        opens_on: '2027-01-04',
+        closes_on: '2027-01-29',
+        closes_time: null,
+        petition_opens: null,
+        petition_due: null,
+        fee_cents: null,
+        signatures: null,
+        where_to_file: null,
+        basis: 'scraped',
+        source_url: CLERK_URL,
+        quote: closesQuote,
+        rule_citation: null,
+        confidence: 'medium',
+        checked_at: NOTICE_AT,
+        field_meta: {
+          opens_on: {
+            source_url: CLERK_URL,
+            quote: opensQuote,
+            confidence: 'medium',
+            checked_at: NOTICE_AT,
+          },
+        },
+      },
+    ]);
+    expect(out.counts['notice_created']).toBe(1);
+  });
+
+  it("a partisan office's is not", () => {
+    const out = settle({
+      notices: [
+        notice({
+          ref_key: SHERIFF,
+          field: 'election_date',
+          value: '2027-04-06',
+          election_date: '2027-04-06',
+        }),
+        notice({
+          ref_key: SHERIFF,
+          field: 'filing_closes',
+          value: '2027-01-29',
+          election_date: '2027-04-06',
+        }),
+      ],
+    });
+    expect(out.createdElections).toEqual([]);
+    expect(out.createdTracks).toEqual([]);
+    expect(out.counts).toEqual({ notice_unmatched: 2 });
+  });
+
+  it('a settled track that would close after its election is dropped', () => {
+    const out = settle({
+      tracks: [computed(GENERAL, { opens_on: null, closes_on: null })],
+      notices: [notice({ value: '2026-11-10' })],
+    });
+    expect(trackOf(out, `${GENERAL}|nonpartisan`)).toBeUndefined();
+    expect(out.counts['rule_implausible']).toBe(1);
+  });
+});

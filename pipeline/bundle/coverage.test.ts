@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { assemble } from './assemble.ts';
 import { CoverageStatsSchema, coverageStats } from './coverage.ts';
 import type { CoverageInput } from './coverage.ts';
+import { extractionCounts } from './inputs.ts';
 import type { BundleInputs, StateInputs } from './inputs.ts';
 import {
   district,
@@ -253,5 +254,39 @@ describe('coverageStats', () => {
       const bad = { ...stats, states: { ZZ: { ...entry, ...extra } } };
       expect(CoverageStatsSchema.safeParse(bad).success).toBe(false);
     }
+  });
+
+  it('ai counts come from the extract check and the stopped file', () => {
+    const meta = stageMeta('s06-extract', 'ZZ', {
+      checks: [
+        { name: 'units_busy', passed: true, detail: 'passed' },
+        {
+          name: 'extraction',
+          passed: true,
+          detail: 'units_extracted=12 units_queued=30 facts=4 notices=2 holders=1 pass_disagree=1',
+        },
+      ],
+    });
+    const extraction = extractionCounts(meta);
+    expect(extraction).toEqual({ unitsExtracted: 12, unitsQueued: 30 });
+    const state: StateInputs = { ...zz(), extraction };
+    const stats = coverageStats(input(bundleInputs([state], { aiStopped: true })));
+    expect(stats.states['ZZ']?.ai).toEqual({
+      units_extracted: 12,
+      units_queued: 30,
+      budget_exhausted: true,
+    });
+  });
+
+  it('a state with no stage 6 output reports zeros', () => {
+    expect(extractionCounts(null)).toBeNull();
+    expect(extractionCounts(stageMeta('s06-extract'))).toBeNull();
+    const state: StateInputs = { ...zz(), extractFacts: [], notices: [], extraction: null };
+    const stats = coverageStats(input(bundleInputs([state], { aiStopped: false })));
+    expect(stats.states['ZZ']?.ai).toEqual({
+      units_extracted: 0,
+      units_queued: 0,
+      budget_exhausted: false,
+    });
   });
 });

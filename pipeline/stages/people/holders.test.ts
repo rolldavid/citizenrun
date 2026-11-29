@@ -109,6 +109,8 @@ function input(overrides: Partial<PeopleInput> = {}): PeopleInput {
     executives: [GOVERNOR, FORMER],
     wikidata: new Map([['treasurer', [TREASURER]]]),
     parties,
+    holderRows: [],
+    photoTerms: [],
     ...overrides,
   };
 }

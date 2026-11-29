@@ -215,7 +215,11 @@ function stateStats(
     rules: ctx.rules.get(input.state) ?? null,
     filing_adapter: { id: null, status: 'none', reason: 'no_adapter' },
     blocked_hosts: [...input.blockedHosts],
-    ai: { units_extracted: 0, units_queued: 0, budget_exhausted: false },
+    ai: {
+      units_extracted: input.extraction?.unitsExtracted ?? 0,
+      units_queued: input.extraction?.unitsQueued ?? 0,
+      budget_exhausted: ctx.inputs.aiStopped ?? false,
+    },
     quotes_ungrounded: input.templates.quotes.filter((quote) => !quote.grounded).length,
     reported,
   };

@@ -1,17 +1,27 @@
 import type { MeetingTime } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import type { NoticeRow } from '../extract/stage6-files.ts';
 import type { Evidence } from '../lib/confidence.ts';
 import type { Fact } from '../lib/facts.ts';
 import { emptyRows } from './assemble.ts';
 import type { AssembledRows, OriginIndex } from './assemble.ts';
 import {
+  applyDeadlineNotices,
   applyFreshness,
   applyPlausibility,
   deriveFitsDayJob,
   freshenRows,
   mergeFacts,
 } from './merge.ts';
-import { FIXTURE_URL, election, office, officeRef, proof, track } from './testing/rows.ts';
+import {
+  FIXTURE_URL,
+  election,
+  jurisdiction,
+  office,
+  officeRef,
+  proof,
+  track,
+} from './testing/rows.ts';
 
 const NOW = new Date('2026-11-26T12:00:00.000Z');
 const DAY = 86_400_000;
@@ -86,6 +96,177 @@ describe('mergeFacts', () => {
     expect(mergeFacts(rows, [fact('filing_fee_cents', 1)], ORIGINS, NOW).rows.offices).toEqual(
       rows.offices,
     );
+  });
+});
+
+describe('stage 6 facts', () => {
+  const PAY_PAGE = 'https://example.test/zz/county/pay';
+  const PAY_PAGE_2 = 'https://example.test/zz/county/budget';
+  const PAY_QUOTE = 'Each commissioner receives an annual salary of $12,000.';
+
+  function pageFact(kind: 'page' | 'page_two_pass', url: string, value = 1_200_000): Fact {
+    return {
+      table: 'offices',
+      key: SLUG,
+      field: 'pay_annual_cents',
+      value,
+      origin: 's06-extract',
+      evidence: {
+        kind,
+        value,
+        source_url: url,
+        quote: PAY_QUOTE,
+        rule_citation: null,
+        checked_at: ago(3),
+      },
+    };
+  }
+
+  it('stage 6 page facts merge by PIPE-confidence', () => {
+    // A page value alone: one grounded source, Medium, with the page's proof.
+    const alone = mergeFacts(
+      rowsWith({ offices: [office(SLUG)] }),
+      [pageFact('page', PAY_PAGE)],
+      ORIGINS,
+      NOW,
+    );
+    expect(alone.rows.offices[0]?.pay_annual_cents).toBe(1_200_000);
+    expect(alone.rows.offices[0]?.field_meta['pay_annual_cents']).toEqual({
+      source_url: PAY_PAGE,
+      quote: PAY_QUOTE,
+      confidence: 'medium',
+      checked_at: ago(3),
+    });
+    expect(alone.conflicts).toBe(0);
+
+    // The same value from two pages: two sources, High.
+    const two = mergeFacts(
+      rowsWith({ offices: [office(SLUG)] }),
+      [pageFact('page', PAY_PAGE), pageFact('page', PAY_PAGE_2)],
+      ORIGINS,
+      NOW,
+    );
+    expect(two.rows.offices[0]?.field_meta['pay_annual_cents']?.confidence).toBe('high');
+
+    // Against a grounded statute value: the statute wins at Medium and the conflict is counted.
+    const statute = office(SLUG, {
+      pay_annual_cents: 1_000_000,
+      field_meta: { pay_annual_cents: proof({ source_url: FIXTURE_URL, checked_at: ago(5) }) },
+    });
+    const against = mergeFacts(
+      rowsWith({ offices: [statute] }),
+      [pageFact('page', PAY_PAGE)],
+      ORIGINS,
+      NOW,
+    );
+    expect(against.rows.offices[0]?.pay_annual_cents).toBe(1_000_000);
+    expect(against.rows.offices[0]?.field_meta['pay_annual_cents']).toMatchObject({
+      source_url: FIXTURE_URL,
+      confidence: 'medium',
+    });
+    expect(against.conflicts).toBe(1);
+
+    // Two agreeing passes on one page are one source: Medium, never High (D-073).
+    const twoPass = mergeFacts(
+      rowsWith({ offices: [office(SLUG)] }),
+      [pageFact('page_two_pass', PAY_PAGE)],
+      ORIGINS,
+      NOW,
+    );
+    expect(twoPass.rows.offices[0]?.field_meta['pay_annual_cents']?.confidence).toBe('medium');
+  });
+
+  it('applyDeadlineNotices runs before mergeFacts and appends created rows', () => {
+    const CITY = 'zz-fixture-city-council';
+    const general = `${SLUG}|2026-11-03|general|`;
+    const notice = (extra: Partial<NoticeRow>): NoticeRow => ({
+      ref_kind: 'office',
+      ref_key: SLUG,
+      unit_sha256: 'a'.repeat(64),
+      url: 'https://example.test/zz/clerk/notice',
+      field: 'filing_closes',
+      value: '2026-08-14',
+      election_date: '2026-11-03',
+      evidence_kind: 'notice',
+      quote: 'Filing closes August 14, 2026.',
+      checked_at: ago(2),
+      ...extra,
+    });
+    const rows = rowsWith({
+      jurisdictions: [
+        jurisdiction('census:990001', { kind: 'county' }),
+        jurisdiction('census:990002', { kind: 'city', name: 'Fixture City' }),
+      ],
+      offices: [
+        office(SLUG, { jurisdiction_key: 'census:990001', partisan: false }),
+        office(CITY, { jurisdiction_key: 'census:990002', partisan: false }),
+      ],
+      elections: [election(SLUG, '2026-11-03')],
+      filing_tracks: [
+        track(general, { opens_on: null, closes_on: '2026-08-14', checked_at: ago(30) }),
+      ],
+    });
+    const noticed = applyDeadlineNotices(
+      rows,
+      [notice({}), notice({ ref_key: CITY, value: '2027-01-29', election_date: '2027-04-06' })],
+      TODAY,
+      NOW,
+      new Map([['ZZ', ago(1)]]),
+    );
+    expect(noticed.rows.elections.map((e) => e.source_key)).toEqual([
+      general,
+      `${CITY}|2027-04-06|general|`,
+    ]);
+    expect(noticed.rows.filing_tracks.map((t) => [t.source_key, t.basis, t.confidence])).toEqual([
+      [`${general}|nonpartisan`, 'both', 'high'],
+      [`${CITY}|2027-04-06|general||nonpartisan`, 'scraped', 'medium'],
+    ]);
+    expect(noticed.counts).toEqual({ notice_matched: 1, notice_filled: 1, notice_created: 1 });
+    // The merge then runs on the settled rows and keeps them.
+    const merged = mergeFacts(noticed.rows, [fact('filing_fee_cents', 45_000)], ORIGINS, NOW);
+    expect(merged.rows.filing_tracks).toEqual(noticed.rows.filing_tracks);
+    expect(merged.rows.elections).toEqual(noticed.rows.elections);
+    expect(merged.rows.offices[0]?.filing_fee_cents).toBe(45_000);
+    // With no notices nothing changes.
+    expect(applyDeadlineNotices(rows, [], TODAY, NOW, new Map()).rows).toBe(rows);
+  });
+
+  it('an election date resolved from a notice is freshened once, not twice', () => {
+    const general = `${SLUG}|2026-11-03|general|`;
+    const old = proof({ source_url: 'https://example.test/zz/schedule', checked_at: ago(400) });
+    const rows = rowsWith({
+      jurisdictions: [jurisdiction('census:990001', { kind: 'county' })],
+      offices: [office(SLUG, { jurisdiction_key: 'census:990001', partisan: false })],
+      elections: [election(SLUG, '2026-11-03', { field_meta: { election_date: old } })],
+    });
+    const noticed = applyDeadlineNotices(
+      rows,
+      [
+        {
+          ref_kind: 'office',
+          ref_key: SLUG,
+          unit_sha256: 'a'.repeat(64),
+          url: 'https://example.test/zz/clerk/notice',
+          field: 'election_date',
+          value: '2026-11-03',
+          election_date: '2026-11-03',
+          evidence_kind: 'notice',
+          quote: 'The general election is November 3, 2026.',
+          checked_at: ago(200),
+        },
+      ],
+      TODAY,
+      NOW,
+      new Map([['ZZ', ago(1)]]),
+    );
+    // Two sources give High; 200 days since the newest check drops it to Medium once.
+    expect(noticed.rows.elections[0]?.field_meta['election_date']?.confidence).toBe('medium');
+    expect(noticed.settled).toEqual([`elections|${general}|election_date`]);
+    const fresh = freshenRows(noticed.rows, [], NOW, noticed.settled);
+    expect(fresh.elections[0]?.field_meta['election_date']?.confidence).toBe('medium');
+    expect(
+      freshenRows(noticed.rows, [], NOW).elections[0]?.field_meta['election_date']?.confidence,
+    ).toBe('low');
   });
 });
 

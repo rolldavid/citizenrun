@@ -171,7 +171,8 @@ function assembleState(input: StateInputs): {
     deadlines.meta,
   );
 
-  // People: stage 2's people, plus stage 9's statewide people a kept stage 9 holder names.
+  // People: stage 2's people, plus every stage 9 person a kept stage 9 holder names (statewide
+  // holders and the `roster:` people of stage 6's rosters alike).
   const officeKeys = new Set(rows.offices.map((office) => office.source_key));
   const keptHolders = s09.officeholders.filter((holder) => officeKeys.has(holder.office_key));
   counts.holder_office_missing = s09.officeholders.length - keptHolders.length;
@@ -210,7 +211,8 @@ function assembleState(input: StateInputs): {
   for (const holder of rows.officeholders) keys.add(`officeholders|${holder.source_key}`);
   for (const power of rows.office_powers) keys.add(`office_powers|${power.source_key}`);
   const facts: Fact[] = [];
-  for (const fact of [...coops.facts, ...deadlines.facts]) {
+  // Stage 6's office facts reach the merge as ordinary facts (PIPE-confidence ranks them).
+  for (const fact of [...coops.facts, ...deadlines.facts, ...(input.extractFacts ?? [])]) {
     if (keys.has(`${fact.table}|${fact.key}`)) {
       facts.push(fact);
     } else {

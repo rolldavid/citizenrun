@@ -31,6 +31,9 @@ import type {
   BZipCentroid,
 } from '@citizenrun/shared';
 import { z } from 'zod';
+import { ledgerMonth, readStopped } from '../extract/ledger.ts';
+import { NoticeRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
+import type { NoticeRow } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { loadBoundarySources } from '../lib/data-files.ts';
 import type { BoundarySource } from '../lib/data-files.ts';
@@ -131,7 +134,16 @@ export type StateInputs = {
   };
   /** Hosts marked `blocked_from_ci` whose queue names the state, and challenged quote hosts. */
   readonly blockedHosts: readonly string[];
+  /** Stage 6's office facts from the newest complete `s06-extract` output; none without one. */
+  readonly extractFacts?: readonly Fact[];
+  /** Stage 6's scraped deadline notices (PIPE-deadline-notices); none without an output. */
+  readonly notices?: readonly NoticeRow[];
+  /** The `extraction` check of that output; null without one (the coverage then reports zeros). */
+  readonly extraction?: ExtractionCounts | null;
 };
+
+/** The share extracted (PIPE-coverage-stats `ai`), from the `extraction` check of `s06-extract`. */
+export type ExtractionCounts = { readonly unitsExtracted: number; readonly unitsQueued: number };
 
 export type BundleInputs = {
   /** The states with a complete stage 1 output, sorted. */
@@ -145,7 +157,23 @@ export type BundleInputs = {
   /** Listing rows with a non-empty web address, by state FIPS, from the edition stage 1 used. */
   readonly listingWebsites: ReadonlyMap<string, number>;
   readonly boundarySources: readonly BoundarySource[];
+  /** The month's `pipeline-stopped.json` exists: the AI budget is exhausted (coverage `ai`). */
+  readonly aiStopped?: boolean;
 };
+
+const EXTRACTION_CHECK = 'extraction';
+const UNITS_EXTRACTED = /(?:^|\s)units_extracted=(\d+)(?:\s|$)/;
+const UNITS_QUEUED = /(?:^|\s)units_queued=(\d+)(?:\s|$)/;
+
+/** `units_extracted` and `units_queued` of an `s06-extract` output's `extraction` check, or null. */
+export function extractionCounts(meta: StageMeta | null): ExtractionCounts | null {
+  const detail = meta?.checks.find((check) => check.name === EXTRACTION_CHECK)?.detail;
+  if (detail === undefined) return null;
+  const extracted = UNITS_EXTRACTED.exec(detail)?.[1];
+  const queued = UNITS_QUEUED.exec(detail)?.[1];
+  if (extracted === undefined || queued === undefined) return null;
+  return { unitsExtracted: Number(extracted), unitsQueued: Number(queued) };
+}
 
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
@@ -235,6 +263,7 @@ async function readState(
   const expand = await stageReader(ctx, 's04-expand', state);
   const deadlines = await stageReader(ctx, 's05-deadlines', state);
   const people = await stageReader(ctx, 's09-people', state);
+  const extract = await stageReader(ctx, 's06-extract', state);
   const districts = await base.rows('districts', BDistrictSchema);
   const stateDistrict = districts.find((row) => row.source_key.startsWith('tiger:state:'));
   const quotes = await templates.rows(S03_FILES.quotes, QuoteRowSchema);
@@ -309,6 +338,9 @@ async function readState(
       assets: await people.rows('assets', AssetRowSchema),
     },
     blockedHosts: [...hosts].sort(byteOrder),
+    extractFacts: await extract.rows(S06_EXTRACT_FILES.facts, FactSchema),
+    notices: await extract.rows(S06_EXTRACT_FILES.notices, NoticeRowSchema),
+    extraction: extractionCounts(extract.meta),
   };
 }
 
@@ -352,5 +384,6 @@ export async function readInputs(
     givenNameMeta: given.meta,
     listingWebsites: await listingWebsites(ctx, editions),
     boundarySources: await loadBoundarySources(),
+    aiStopped: (await readStopped(ctx.bucket, ledgerMonth(ctx.now))) !== null,
   };
 }

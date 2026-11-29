@@ -1,15 +1,18 @@
 // The pure core of stage 9's holders (PIPE-people-photos): stage 2's people re-emitted, the
 // statewide holders of a template's statewide offices (D-315) from the Open States executive files
-// and Wikidata, every person's aliases, and the photo candidates.
+// and Wikidata, the holders of stage 6's roster findings, every person's aliases, and the photo
+// candidates.
 import {
   BOfficeholderSchema,
   BPersonAliasSchema,
   BPersonSchema,
+  nameKey,
   parseName,
   personSlug,
 } from '@citizenrun/shared';
 import type { BOfficeholder, BPerson, BPersonAlias } from '@citizenrun/shared';
-import type { PartiesFile } from '../../lib/data-files.ts';
+import type { HolderRow } from '../../extract/stage6-files.ts';
+import type { PartiesFile, PhotoTermsEntry } from '../../lib/data-files.ts';
 import { normaliseParty } from '../../lib/party.ts';
 import { executiveOfficeType, isCurrentRole } from '../../sources/openstates-executive.ts';
 import type { ExecutiveOfficeType, ExecutivePerson } from '../../sources/openstates-executive.ts';
@@ -20,6 +23,7 @@ import type { OfficeEntry } from '../../templates/schema.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { PersonSourceRow } from '../shared/person-source.ts';
 import type { PhotoCandidate } from './photos.ts';
+import { rosterHolders } from './roster.ts';
 
 export type PeopleInput = {
   readonly state: string;
@@ -29,10 +33,12 @@ export type PeopleInput = {
   readonly knownSources: readonly PersonSourceRow[];
   readonly coopPeople: readonly BPerson[]; // stage-out/s02-coops/<ST>/
   readonly template: TemplateOutput | null; // stage-out/s03-templates/<ST>/
-  readonly officeRefs: readonly OfficeRefRow[]; // stage-out/s04-expand/<ST>/
+  readonly officeRefs: readonly OfficeRefRow[]; // stage-out/s02-known, s02-coops and s04-expand/<ST>/
   readonly executives: readonly ExecutivePerson[]; // already filtered to the state's folder
   readonly wikidata: ReadonlyMap<string, readonly WikidataHolder[]>; // by template entry key
   readonly parties: PartiesFile; // data/parties.yaml, for normaliseParty
+  readonly holderRows: readonly HolderRow[]; // stage-out/s06-extract/<ST>/holders
+  readonly photoTerms: readonly PhotoTermsEntry[]; // data/photo_terms.yaml
 };
 
 export type HoldersOutput = {
@@ -179,9 +185,10 @@ function officeholder(ref: OfficeRefRow, personKey: string): BOfficeholder {
 }
 
 /**
- * Stage 9's people, aliases, statewide officeholders and photo candidates for one state. Stage 2's
- * people are re-emitted unchanged (their officeholders stay stage 2's); a statewide office with
- * more holders than seats gets none (never a guess); co-op directors get no photo candidate.
+ * Stage 9's people, aliases, statewide and roster officeholders and photo candidates for one state.
+ * Stage 2's people are re-emitted unchanged (their officeholders stay stage 2's); a statewide office
+ * with more holders than seats gets none (never a guess); co-op directors and roster people get no
+ * photo candidate (D-333).
  */
 export function buildHolders(input: PeopleInput): HoldersOutput {
   const counts: Record<string, number> = {
@@ -270,7 +277,42 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
     }
   }
 
+  // Stage 6's rosters, with the statewide holders found above (D-315).
+  const statewideHolders = new Map<string, { personKey: string; nameKey: string | null }[]>();
+  for (const row of officeholders.values()) {
+    const person = people.get(row.person_key);
+    const list = statewideHolders.get(row.office_key) ?? [];
+    list.push({
+      personKey: row.person_key,
+      nameKey: person === undefined ? null : nameKey(person.first_name, person.last_name),
+    });
+    statewideHolders.set(row.office_key, list);
+  }
+  const roster = rosterHolders({
+    state: input.state,
+    holderRows: input.holderRows,
+    officeRefs: input.officeRefs,
+    statewideHolders,
+    photoTerms: input.photoTerms,
+  });
+  for (const person of roster.people) {
+    if (!people.has(person.source_key)) {
+      people.set(person.source_key, person);
+    }
+  }
+  for (const row of roster.officeholders) {
+    if (!officeholders.has(row.source_key)) {
+      officeholders.set(row.source_key, row);
+    }
+  }
+  for (const [name, value] of Object.entries(roster.counts)) {
+    counts[name] = (counts[name] ?? 0) + value;
+  }
+
   const aliases = new Map<string, BPersonAlias>();
+  for (const alias of roster.aliases) {
+    aliases.set(alias.source_key, alias);
+  }
   for (const person of people.values()) {
     const values = [
       person.name,

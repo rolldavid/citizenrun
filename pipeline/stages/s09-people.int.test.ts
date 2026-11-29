@@ -31,7 +31,7 @@ import {
 } from '../__fixtures__/s09/zz-s09.ts';
 import type { Answer } from '../__fixtures__/s09/zz-s09.ts';
 import { S09_FILES, makeS09People } from './s09-people.ts';
-import { OFFICE_REFS_FILE } from './shared/office-ref.ts';
+import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import { PERSON_SOURCES_FILE } from './shared/person-source.ts';
 
 const COMMIT = '6c96e49451833e745fb4f529bb631fa04ae1148a';
@@ -288,6 +288,108 @@ describe('stage 9', () => {
     expect(kept[0]?.photo).toEqual(senator?.photo);
     expect((await readStageMeta(bucket, 's09-people', 'ZZ'))?.checks[0]?.detail).toBe(
       'step1=0 step2=0 step3=0 reused=1 none=2 missing=1 no_page_image=2',
+    );
+  });
+
+  it("run('ZZ') with stage 6 holders writes the roster people, officeholders and aliases and the holders check", async () => {
+    const { bucket } = await getTestBucket('data');
+    await seedInputs(bucket);
+    const commission = 'zz-fixture-county-board-of-commissioners';
+    const local = OfficeRefRowSchema.parse({
+      ...zzStatewideRef('county-commission', 'county-commission', 3),
+      slug: commission,
+      identity: `census:990001|${commission}|census:990001`,
+      template_key: null,
+      jurisdiction_key: 'census:990001',
+      jurisdiction_kind: 'county',
+      district_key: 'tiger:county:99001',
+      partisan: false,
+    });
+    const holder = (office: string, name: string, kind: 'page' | 'scanned' = 'page') => ({
+      office_key: office,
+      name,
+      unit_sha256: 'a'.repeat(64),
+      url: 'https://example.test/zz/roster',
+      quote: 'Fixture roster quote.',
+      evidence_kind: kind,
+      checked_at: '2026-11-20T00:00:00.000Z',
+    });
+    const seedCtx = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { runId: testRunId() },
+    );
+    for (const stage of [
+      writer('s04-expand', {
+        [OFFICE_REFS_FILE]: [
+          zzStatewideRef('governor', 'governor'),
+          zzStatewideRef('treasurer', 'state-treasurer'),
+          local,
+        ],
+      }),
+      writer('s06-extract', {
+        facts: [],
+        notices: [],
+        holders: [
+          holder(commission, 'Fixture Ann Alder'),
+          holder(commission, 'Fixture Ben Birch'),
+          holder(commission, 'Fixture Cal Cedar', 'scanned'),
+          holder('zz-treasurer', 'Fixture Pat Treasurer'),
+          holder('zz-governor', 'Fixture Other Governor'),
+        ],
+      }),
+    ]) {
+      expect((await runStage(stage, seedCtx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    }
+    const fetcher = scriptFetcher(bucket, await script());
+    const ctx = s09Context(bucket, fetcher, { runId: testRunId() });
+    const module = makeS09People({
+      fecApiKey: () => null,
+      nicknamesUrl: () => Promise.reject(new Error('not read for a state')),
+    });
+    expect(await module.states(ctx)).toEqual(['ZZ', 'US']);
+    const result = await runStage(module, ctx, ['ZZ'], { dryRun: false });
+    expect(result.exitCode).toBe(0);
+
+    const alder = `roster:${commission}:fixture alder`;
+    const birch = `roster:${commission}:fixture birch`;
+    const people = await rows(bucket, 'ZZ', S09_FILES.people, BPersonSchema);
+    expect(people.map((p) => p.source_key)).toEqual([
+      'bioguide:Z000001',
+      'irs990:990000001:fixture director',
+      GOVERNOR_KEY,
+      alder,
+      birch,
+      'wikidata:Q99999002',
+    ]);
+    expect(people.find((p) => p.source_key === alder)).toMatchObject({
+      name: 'Fixture Ann Alder',
+      photo: null,
+      origin: { created_by: 'bundle', key: alder, datasets: ['crawl'] },
+    });
+    const holders = await rows(bucket, 'ZZ', S09_FILES.officeholders, BOfficeholderSchema);
+    expect(holders.map((row) => row.source_key)).toEqual([
+      `${commission}|${alder}|`,
+      `${commission}|${birch}|`,
+      `zz-governor|${GOVERNOR_KEY}|`,
+      'zz-treasurer|wikidata:Q99999002|',
+    ]);
+    const aliases = await rows(bucket, 'ZZ', S09_FILES.personAliases, BPersonAliasSchema);
+    expect(aliases.filter((a) => a.person_key === alder).map((a) => a.alias)).toEqual([
+      'Fixture Alder',
+      'Fixture Ann Alder',
+    ]);
+    const meta = await readStageMeta(bucket, 's09-people', 'ZZ');
+    expect(meta?.checks.find((check) => check.name === 'holders')?.detail).toBe(
+      'statewide=2 wikidata_ambiguous=0 executives=1 executive_ambiguous=0 wikidata=1 ' +
+        'wikidata_failed=0 roster_local=2 roster_statewide=0 roster_confirmed=1 ' +
+        'roster_mismatch=1 roster_ambiguous=0 holder_scanned=1 holder_unnamed=0 ' +
+        'holder_dataset_office=0 holder_personal=0 holder_office_unknown=0 ' +
+        'photo_terms_unsupported=0',
+    );
+    // Roster people are no photo candidates: the photos check is the same as without them.
+    expect(meta?.checks.find((check) => check.name === 'photos')?.detail).toBe(
+      'step1=0 step2=0 step3=1 reused=0 none=2 missing=1 no_page_image=2',
     );
   });
 

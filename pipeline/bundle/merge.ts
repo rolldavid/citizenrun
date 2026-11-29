@@ -2,6 +2,7 @@
 // plausibility. Values that fail are dropped, never replaced.
 import { fitsDayJob } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, BOffice, FieldMetaRow } from '@citizenrun/shared';
+import type { NoticeRow } from '../extract/stage6-files.ts';
 import { FRESHNESS_DAYS } from '../lib/confidence.ts';
 import { factKey, groupFacts, mergeFacts as mergeTableFacts } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
@@ -18,6 +19,8 @@ import {
 import { metaToEvidence } from '../stages/shared/evidence.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssembledRows, OriginIndex } from './assemble.ts';
+import { settleDeadlineNotices } from './notices.ts';
+import type { NoticeOffice } from './notices.ts';
 
 const MS_PER_DAY = 86_400_000;
 
@@ -73,6 +76,91 @@ export function mergeFacts(
   return { rows: out, conflicts };
 }
 
+function bytes(a: string, b: string): number {
+  return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+}
+
+/**
+ * PIPE-deadline-notices over one state's assembled rows, before `mergeFacts`: each state's notices
+ * settle its tracks and election dates, the state's elections and tracks are replaced and the
+ * created ones appended. `stage4FinishedAt` is by state. `settled` lists the fact keys of the
+ * election dates resolved here, for `freshenRows`.
+ */
+export function applyDeadlineNotices(
+  rows: AssembledRows,
+  notices: readonly NoticeRow[],
+  today: string,
+  now: Date,
+  stage4FinishedAt: ReadonlyMap<string, string>,
+): { rows: AssembledRows; counts: Record<string, number>; settled: readonly string[] } {
+  if (notices.length === 0) return { rows, counts: {}, settled: [] };
+  const jurisdictions = new Map(rows.jurisdictions.map((row) => [row.source_key, row]));
+  const offices = new Map<string, NoticeOffice>();
+  const officeState = new Map<string, string>();
+  for (const office of rows.offices) {
+    const jurisdiction = jurisdictions.get(office.jurisdiction_key);
+    if (jurisdiction === undefined) continue;
+    offices.set(office.slug, {
+      jurisdictionKey: office.jurisdiction_key,
+      jurisdictionKind: jurisdiction.kind,
+      partisan: office.partisan,
+      state: jurisdiction.state,
+    });
+    officeState.set(office.slug, jurisdiction.state);
+  }
+  const states = [...new Set(officeState.values())].sort(bytes);
+  const electionState = new Map(
+    rows.elections.map((election) => [election.source_key, officeState.get(election.office_key)]),
+  );
+  const counts: Record<string, number> = {};
+  const settled: string[] = [];
+  let elections: BElection[] = rows.elections.filter(
+    (election) => electionState.get(election.source_key) === undefined,
+  );
+  let tracks: BFilingTrack[] = rows.filing_tracks.filter(
+    (track) => electionState.get(track.election_key) === undefined,
+  );
+  const created: { elections: BElection[]; tracks: BFilingTrack[] } = { elections: [], tracks: [] };
+  for (const state of states) {
+    const stateElections = rows.elections.filter(
+      (election) => electionState.get(election.source_key) === state,
+    );
+    const result = settleDeadlineNotices({
+      today,
+      now,
+      elections: stateElections,
+      tracks: rows.filing_tracks.filter((track) => electionState.get(track.election_key) === state),
+      offices: new Map([...offices].filter(([, office]) => office.state === state)),
+      notices,
+      stage4FinishedAt: stage4FinishedAt.get(state) ?? now.toISOString(),
+    });
+    elections = [...elections, ...result.elections];
+    tracks = [...tracks, ...result.tracks];
+    created.elections.push(...result.createdElections);
+    created.tracks.push(...result.createdTracks);
+    for (const [name, value] of Object.entries(result.counts)) {
+      counts[name] = (counts[name] ?? 0) + value;
+    }
+    for (const key of result.settledElectionDates) {
+      settled.push(factKey({ table: 'elections', key, field: 'election_date' }));
+    }
+  }
+  // Rows keep the order they came in; the writer sorts every file by key.
+  const order = new Map(rows.elections.map((election, i) => [election.source_key, i]));
+  const trackOrder = new Map(rows.filing_tracks.map((track, i) => [track.source_key, i]));
+  elections.sort((a, b) => (order.get(a.source_key) ?? 0) - (order.get(b.source_key) ?? 0));
+  tracks.sort((a, b) => (trackOrder.get(a.source_key) ?? 0) - (trackOrder.get(b.source_key) ?? 0));
+  return {
+    rows: {
+      ...rows,
+      elections: [...elections, ...created.elections],
+      filing_tracks: [...tracks, ...created.tracks],
+    },
+    counts,
+    settled,
+  };
+}
+
 function stale(checkedAt: string, now: Date): boolean {
   return now.getTime() - Date.parse(checkedAt) > FRESHNESS_DAYS * MS_PER_DAY;
 }
@@ -102,11 +190,16 @@ function freshMap(
 
 /**
  * Freshness once per bundle: every `field_meta` entry the merge did not produce (those of the
- * fields `facts` name were resolved with freshness already), and the row confidence of every
- * office power and filing track.
+ * fields `facts` name, and the `settled` keys of `applyDeadlineNotices`, were resolved with
+ * freshness already), and the row confidence of every office power and filing track.
  */
-export function freshenRows(rows: AssembledRows, facts: readonly Fact[], now: Date): AssembledRows {
-  const merged = new Set(facts.map((fact) => factKey(fact)));
+export function freshenRows(
+  rows: AssembledRows,
+  facts: readonly Fact[],
+  now: Date,
+  settled: readonly string[] = [],
+): AssembledRows {
+  const merged = new Set([...facts.map((fact) => factKey(fact)), ...settled]);
   const out: AssembledRows = { ...rows };
   for (const table of META_TABLES) {
     (out as Record<MetaTable, unknown[]>)[table] = rows[table].map((row) => ({

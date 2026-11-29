@@ -53,7 +53,13 @@ import { encodeFile } from './files.ts';
 import { planGeometry } from './geometry.ts';
 import { baseStates, readInputs } from './inputs.ts';
 import type { BundleInputs } from './inputs.ts';
-import { applyPlausibility, deriveFitsDayJob, freshenRows, mergeFacts } from './merge.ts';
+import {
+  applyDeadlineNotices,
+  applyPlausibility,
+  deriveFitsDayJob,
+  freshenRows,
+  mergeFacts,
+} from './merge.ts';
 
 export type BundleDeps = {
   /** default: `pnpm --filter @citizenrun/rules test` in the repository root; exit code only, output not logged */
@@ -384,14 +390,28 @@ export async function runBundle(
   }
   const inputs = await readInputs(ctx, await baseStates(ctx));
 
-  // 4. Assembly, facts, freshness, "keeps a day job?" and plausibility, per state.
+  // 4. Assembly, deadline notices, facts (stage 6's among them), freshness, "keeps a day job?"
+  // and plausibility, per state.
   const assembled = assemble(inputs);
+  const stateInputs = new Map(inputs.states.map((input) => [input.state, input]));
   const states = assembled.states.map((state) => {
-    const merged = mergeFacts(state.rows, state.facts, state.origins, ctx.now);
-    const fresh = freshenRows(merged.rows, state.facts, ctx.now);
+    const input = stateInputs.get(state.state);
+    const finished = input?.expand.meta?.finished_at;
+    const noticed = applyDeadlineNotices(
+      state.rows,
+      input?.notices ?? [],
+      ctx.today,
+      ctx.now,
+      new Map(finished === undefined ? [] : [[state.state, finished]]),
+    );
+    const merged = mergeFacts(noticed.rows, state.facts, state.origins, ctx.now);
+    const fresh = freshenRows(merged.rows, state.facts, ctx.now, noticed.settled);
     const derived = { ...fresh, offices: fresh.offices.map(deriveFitsDayJob) };
     const plausible = applyPlausibility(derived, assembled.officeRefs, ctx.today);
     const counts: Record<string, number> = { ...state.counts, ...plausible.dropped };
+    for (const [name, value] of Object.entries(noticed.counts)) {
+      counts[name] = (counts[name] ?? 0) + value;
+    }
     counts.confidence_conflict = merged.conflicts;
     return { state: state.state, rows: plausible.rows, counts };
   });

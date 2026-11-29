@@ -2,8 +2,9 @@
 // every person's aliases and, under `US`, the national given-name aliases.
 import { BPersonSchema } from '@citizenrun/shared';
 import type { BPerson, PhotoRecord } from '@citizenrun/shared';
+import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
-import { loadParties, loadSources } from '../lib/data-files.ts';
+import { loadParties, loadPhotoTerms, loadSources } from '../lib/data-files.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { DatasetUnavailableError, datasetEntry } from '../sources/dataset.ts';
 import { NICKNAMES_DATASET, NicknamesUnpinnedError, loadNicknames } from '../sources/nicknames.ts';
@@ -14,6 +15,7 @@ import type { WikidataHolder } from '../sources/wikidata.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { buildHolders, executiveRoleOf, statewideOffices } from './people/holders.ts';
 import { ASSET_PREFIX, photosDetail, resolvePhotos } from './people/photos.ts';
+import { ROSTER_COUNTS } from './people/roster.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import { PERSON_SOURCES_FILE, PersonSourceRowSchema } from './shared/person-source.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from './shared/stage-io.ts';
@@ -148,8 +150,17 @@ async function runState(
     [];
   const coopPeople = (await loadStageRows(ctx, 's02-coops', state, 'people', BPersonSchema)) ?? [];
   const template = await readTemplateOutput(ctx, state);
-  const officeRefs =
-    (await loadStageRows(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? [];
+  // Stage 4's refs find the statewide offices; stage 2's mark the offices that keep their dataset
+  // holders when a roster names them.
+  const officeRefs = [
+    ...((await loadStageRows(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ??
+      []),
+    ...((await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? []),
+    ...((await loadStageRows(ctx, 's02-coops', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? []),
+  ];
+  const holderRows =
+    (await loadStageRows(ctx, 's06-extract', state, S06_EXTRACT_FILES.holders, HolderRowSchema)) ??
+    [];
   const offices = statewideOffices(state, template, officeRefs);
   const datasets: Record<string, StageResult['datasets'][string]> = {};
 
@@ -208,6 +219,8 @@ async function runState(
     executives,
     wikidata,
     parties: await loadParties(),
+    holderRows,
+    photoTerms: await loadPhotoTerms(),
   });
   const outcomes = await resolvePhotos(
     ctx,
@@ -238,7 +251,8 @@ async function runState(
         detail:
           `statewide=${count('statewide')} wikidata_ambiguous=${count('wikidata_ambiguous')} ` +
           `executives=${count('executives')} executive_ambiguous=${count('executive_ambiguous')} ` +
-          `wikidata=${count('wikidata')} wikidata_failed=${String(wikidataFailed)}`,
+          `wikidata=${count('wikidata')} wikidata_failed=${String(wikidataFailed)} ` +
+          ROSTER_COUNTS.map((name) => `${name}=${count(name)}`).join(' '),
       },
     ],
     datasets,
@@ -255,6 +269,7 @@ export function makeS09People(deps: S09Deps): StageModule {
       const found = new Set([
         ...(await listStageStates(ctx, 's02-known')),
         ...(await listStageStates(ctx, 's02-coops')),
+        ...(await listStageStates(ctx, 's06-extract')),
       ]);
       found.delete('US');
       return [...[...found].sort(), 'US'];

@@ -17,12 +17,15 @@ import {
   BundleManifestSchema,
   BundlePointerSchema,
 } from '@citizenrun/shared';
-import type { BundleManifest } from '@citizenrun/shared';
+import type { BElection, BFilingTrack, BOffice, BundleManifest } from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { ZZ_RULES_IMPLAUSIBLE } from '../__fixtures__/s05/zz-rules-implausible.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import type { NoticeRow } from '../extract/stage6-files.ts';
+import type { Fact } from '../lib/facts.ts';
+import { runStage } from '../lib/runner.ts';
 import { loadSlugRegistry, saveSlugRegistry } from '../lib/slug.ts';
 import { OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
@@ -31,6 +34,7 @@ import { getTestBucket, resetStorage, testRunId } from '../testing/setup.ts';
 import { CoverageStatsSchema } from './coverage.ts';
 import {
   ZZ_TEMPLATE_FIXTURE,
+  fixtureStage,
   rewriteStageOutput,
   writeZzStageOutputs,
   zzBundleDeps,
@@ -98,6 +102,39 @@ async function manifestOf(bucket: DataBucket, version: string): Promise<BundleMa
 async function expectNothingPublished(bucket: DataBucket): Promise<void> {
   expect(await keys(bucket, 'bundles/')).toEqual([bucketKeys.loaderInfo()]);
   expect(await keys(bucket, 'reports/')).toEqual([]);
+}
+
+async function bundleRows<T>(
+  bucket: DataBucket,
+  version: string,
+  name: string,
+  schema: z.ZodType<T>,
+): Promise<T[]> {
+  const bytes = await bucket.getBytes(`bundles/${version}/${name}.ndjson.gz`);
+  return gunzipSync(bytes ?? new Uint8Array())
+    .toString('utf8')
+    .split('\n')
+    .filter((line) => line !== '')
+    .map((line) => schema.parse(JSON.parse(line)));
+}
+
+const TRACK_ORDER = ['nonpartisan', 'party_primary', 'independent', 'write_in', 'incumbent'];
+
+/** Writes a complete s06-extract output for ZZ with the given rows and extraction check. */
+async function writeExtract(
+  bucket: DataBucket,
+  at: string,
+  rows: { facts: Fact[]; notices: NoticeRow[] },
+  detail: string,
+): Promise<void> {
+  const module = fixtureStage(
+    's06-extract',
+    'ZZ',
+    { facts: rows.facts, notices: rows.notices, holders: [] },
+    { checks: [{ name: 'extraction', passed: true, detail }] },
+  );
+  const result = await runStage(module, await context(bucket, at), ['ZZ'], { dryRun: false });
+  expect(result.exitCode).toBe(0);
 }
 
 const FULL = { kind: 'full', dryRun: false, states: 'all' } as const;
@@ -512,5 +549,175 @@ describe('the bundle writer', () => {
     expect(await keys(bucket, 'pipeline-state/slugs/')).toEqual(
       before.filter((k) => k.startsWith('pipeline-state/slugs/')),
     );
+  });
+
+  it('a bundle with stage 6 outputs carries a both-basis track, a conflict and a page fact, and passes every check', async () => {
+    const { bucket, deps } = await setup();
+    const ctx = await context(bucket, T1);
+    const elections =
+      (await loadStageRows(ctx, 's04-expand', 'ZZ', 'elections', BElectionSchema)) ?? [];
+    const tracks =
+      (await loadStageRows(ctx, 's05-deadlines', 'ZZ', 'filing_tracks', BFilingTrackSchema)) ?? [];
+    const offices = (await loadStageRows(ctx, 's04-expand', 'ZZ', 'offices', BOfficeSchema)) ?? [];
+    const refs =
+      (await loadStageRows(ctx, 's04-expand', 'ZZ', 'office_refs', OfficeRefRowSchema)) ?? [];
+    // An upcoming general election whose first track has a computed closing date, per office: the
+    // track an office notice for that date settles.
+    const targets: { election: BElection; track: BFilingTrack }[] = [];
+    for (const election of [...elections].sort((a, b) => (a.source_key < b.source_key ? -1 : 1))) {
+      if (election.kind !== 'general' || election.election_date < '2026-11-26') continue;
+      if (targets.some((t) => t.election.office_key === election.office_key)) continue;
+      const sameDay = elections.filter(
+        (e) => e.office_key === election.office_key && e.election_date === election.election_date,
+      );
+      if (sameDay.some((e) => e.kind !== 'general')) continue;
+      const own = tracks.filter((t) => t.election_key === election.source_key);
+      const first = TRACK_ORDER.map((kind) => own.find((t) => t.track === kind)).find(
+        (t) => t !== undefined,
+      );
+      if (first?.closes_on !== null && first !== undefined) {
+        targets.push({ election, track: first });
+      }
+    }
+    const [matched, conflicted] = targets;
+    expect(matched).toBeDefined();
+    expect(conflicted).toBeDefined();
+    if (matched === undefined || conflicted === undefined) return;
+    const closes = conflicted.track.closes_on ?? '';
+    const later = new Date(Date.parse(`${closes}T00:00:00Z`) + 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    const notice = (target: { election: BElection }, value: string, path: string): NoticeRow => ({
+      ref_kind: 'office',
+      ref_key: target.election.office_key,
+      unit_sha256: 'a'.repeat(64),
+      url: `https://example.test/zz/clerk/${path}`,
+      field: 'filing_closes',
+      value,
+      election_date: target.election.election_date,
+      evidence_kind: 'notice',
+      quote: 'Fixture notice quote.',
+      checked_at: '2026-11-20T00:00:00.000Z',
+    });
+    const payless = offices.find(
+      (o: BOffice) =>
+        o.pay_annual_cents === null &&
+        o.pay_amount_cents === null &&
+        refs.find((r) => r.slug === o.slug)?.pay_range === null,
+    );
+    expect(payless).toBeDefined();
+    const pageUrl = 'https://example.test/zz/county/pay';
+    const fact: Fact = {
+      table: 'offices',
+      key: payless?.slug ?? '',
+      field: 'pay_annual_cents',
+      value: 1_200_000,
+      origin: 's06-extract',
+      evidence: {
+        kind: 'page',
+        value: 1_200_000,
+        source_url: pageUrl,
+        quote: 'Each member is paid $12,000 a year.',
+        rule_citation: null,
+        checked_at: '2026-11-20T00:00:00.000Z',
+      },
+    };
+    await writeExtract(
+      bucket,
+      T1,
+      {
+        facts: [fact],
+        notices: [
+          notice(matched, matched.track.closes_on ?? '', 'match'),
+          notice(conflicted, later, 'later'),
+        ],
+      },
+      'units_extracted=2 units_queued=5 facts=1 notices=2 holders=0',
+    );
+
+    const result = await runBundle(await context(bucket, T2), NO_RERUN, deps);
+    expect(result).toMatchObject({ status: 'published', fullVersion: '20261126T160001Z-full' });
+    const version = '20261126T160001Z-full';
+    const manifest = await manifestOf(bucket, version);
+    expect(manifest.checks.every((check) => check.passed)).toBe(true);
+
+    const bundleTracks = await bundleRows(bucket, version, 'filing_tracks', BFilingTrackSchema);
+    expect(bundleTracks.find((t) => t.source_key === matched.track.source_key)).toMatchObject({
+      closes_on: matched.track.closes_on,
+      basis: 'both',
+      confidence: 'high',
+      source_url: 'https://example.test/zz/clerk/match',
+      quote: 'Fixture notice quote.',
+      rule_citation: matched.track.rule_citation,
+    });
+    expect(bundleTracks.find((t) => t.source_key === conflicted.track.source_key)).toMatchObject({
+      closes_on: closes,
+      basis: 'computed',
+      confidence: 'low',
+    });
+    const bundleElections = await bundleRows(bucket, version, 'elections', BElectionSchema);
+    expect(
+      bundleElections.find((e) => e.source_key === conflicted.election.source_key)
+        ?.deadline_conflict,
+    ).toEqual([
+      {
+        track: conflicted.track.track,
+        field: 'closes_on',
+        computed: { value: closes, rule_citation: conflicted.track.rule_citation },
+        scraped: {
+          value: later,
+          source_url: 'https://example.test/zz/clerk/later',
+          quote: 'Fixture notice quote.',
+          checked_at: '2026-11-20T00:00:00.000Z',
+        },
+      },
+    ]);
+    const bundleOffices = await bundleRows(bucket, version, 'offices', BOfficeSchema);
+    const paid = bundleOffices.find((o) => o.slug === payless?.slug);
+    expect(paid?.pay_annual_cents).toBe(1_200_000);
+    expect(paid?.field_meta['pay_annual_cents']).toMatchObject({
+      source_url: pageUrl,
+      confidence: 'medium',
+    });
+
+    const coverage = CoverageStatsSchema.parse(
+      await json(bucket, `reports/coverage/${version}.json`),
+    );
+    expect(coverage.states['ZZ']?.ai).toEqual({
+      units_extracted: 2,
+      units_queued: 5,
+      budget_exhausted: false,
+    });
+    expect(coverage.states['ZZ']?.reported).toMatchObject({
+      notice_matched: 1,
+      deadline_conflict: 1,
+    });
+  });
+
+  it('a bundle with no stage 6 output is unchanged from before', async () => {
+    const { bucket, deps } = await setup();
+    const before = await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    expect(before.status).toBe('published');
+    const coverage = CoverageStatsSchema.parse(
+      await json(bucket, 'reports/coverage/20261126T160000Z-full.json'),
+    );
+    expect(coverage.states['ZZ']?.ai).toEqual({
+      units_extracted: 0,
+      units_queued: 0,
+      budget_exhausted: false,
+    });
+    // An empty stage 6 output (no key, no findings) changes no byte of any file.
+    await writeExtract(
+      bucket,
+      T1,
+      { facts: [], notices: [] },
+      'units_extracted=0 units_queued=0 facts=0 notices=0 holders=0',
+    );
+    expect((await runBundle(await context(bucket, T2), NO_RERUN, deps)).status).toBe('published');
+    for (const name of ELEVEN) {
+      const a = await bucket.getBytes(`bundles/20261126T160000Z-full/${name}.ndjson.gz`);
+      const b = await bucket.getBytes(`bundles/20261126T160001Z-full/${name}.ndjson.gz`);
+      expect(Buffer.from(a ?? []).equals(Buffer.from(b ?? []))).toBe(true);
+    }
   });
 });
