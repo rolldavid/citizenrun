@@ -1,4 +1,5 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,9 +10,11 @@ import { commandNames, defaultCliDeps, main } from './cli.ts';
 import type { BundleOptions, CliDeps } from './cli.ts';
 import { loadEnv } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
+import { phrasesDraftCommand } from './extract/phrases-draft.ts';
 import type * as BucketModule from './lib/bucket.ts';
 import type { DataBucket } from './lib/bucket.ts';
-import { repoRoot } from './lib/paths.ts';
+import { validateDataFiles } from './lib/data-files.ts';
+import { dataDir, repoRoot } from './lib/paths.ts';
 import type { StageModule } from './lib/runner.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { captureLogger } from './testing/capture-log.ts';
@@ -72,7 +75,10 @@ let dir: string;
 let printed: string[];
 
 /** The AI commands, as the command line registers them; a later one needs no edit here. */
-const AI_COMMAND_NAMES = aiCommands({ aiFor: () => new FakeAi() }).map((command) => command.name);
+const AI_COMMAND_NAMES = [
+  ...aiCommands({ aiFor: () => new FakeAi() }),
+  phrasesDraftCommand({ aiFor: () => new FakeAi() }),
+].map((command) => command.name);
 /** The words an AI command needs besides its name. */
 const AI_COMMAND_ARGS: Readonly<Record<string, readonly string[]>> = {
   'ai-calibrate': ['--pages', '200'],
@@ -384,7 +390,9 @@ describe('bundle', () => {
 
 describe('the AI commands', () => {
   it('every AI command is registered without a fetcher', async () => {
-    expect(AI_COMMAND_NAMES).toEqual(expect.arrayContaining(['ai-submit', 'ai-calibrate']));
+    expect(AI_COMMAND_NAMES).toEqual(
+      expect.arrayContaining(['ai-submit', 'ai-calibrate', 'phrases-draft']),
+    );
     for (const name of AI_COMMAND_NAMES) {
       expect(commandNames()).toContain(name);
       const { deps } = fixtureDeps({
@@ -526,5 +534,67 @@ describe('crawl', () => {
     expect(bucket?.keys()).toEqual([]);
     expect([...(bucket?.dryRunCounts() ?? new Map()).keys()]).toEqual([]);
     expect(printed).toEqual([]);
+  });
+});
+
+describe('phrases-draft', () => {
+  it('phrases-draft is registered with its out option', async () => {
+    expect(commandNames()).toContain('phrases-draft');
+    const { deps } = fixtureDeps();
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain('  phrases-draft [--out <path>]');
+  });
+
+  it('phrases-draft exits 0 without a key and writes nothing', async () => {
+    const { deps, lines } = fixtureDeps();
+    const out = join(dir, 'phrases-draft.yaml');
+    expect(await main(['phrases-draft', '--out', out], deps)).toBe(0);
+    expect(existsSync(out)).toBe(false);
+    expect(bucketCalls.calls).toEqual([]);
+    expect(events(lines, 'ai.skipped')).toEqual([
+      expect.objectContaining({ command: 'phrases-draft', reason: 'no_key' }),
+    ]);
+  });
+
+  it('an out path in a missing folder exits 2 before any request', async () => {
+    bucketCalls.memory = true;
+    const { deps, lines } = fixtureDeps({
+      loadEnv: (envLog) =>
+        loadEnv(
+          { ...FIXTURE_ENV, ANTHROPIC_API_KEY: 'fixture-ai-key', AI_BUDGET_USD: '42' },
+          envLog,
+        ),
+    });
+    const out = join(dir, 'missing', 'phrases-draft.yaml');
+    expect(await main(['phrases-draft', '--out', out], deps)).toBe(2);
+    expect(await main(['phrases-draft', '--state', 'NC'], deps)).toBe(2);
+    expect(await main(['phrases-draft', '--dry-run'], deps)).toBe(2);
+    expect(events(lines, 'cli.usage')).toHaveLength(3);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+});
+
+describe('the data files at the start of every command', () => {
+  it('a phrase file with an altered seed stops any command with exit 1 naming the power', async () => {
+    const copy = join(dir, 'data');
+    await cp(dataDir(), copy, { recursive: true });
+    const file = join(copy, 'power-phrases.yaml');
+    const text = await readFile(file, 'utf8');
+    await writeFile(file, text.replace('who decides sentences', 'who decides the sentences'));
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errors.push(parts.map(String).join(' '));
+    });
+    const { deps } = fixtureDeps({ validateDataFiles: () => validateDataFiles(copy) });
+    expect(await main(['--help'], deps)).toBe(1);
+    expect(await main(['phrases-draft'], deps)).toBe(1);
+    expect(await main(['housekeeping', '--dry-run'], deps)).toBe(1);
+    expect(await main(['waves', '--json'], deps)).toBe(1);
+    expect(errors).toEqual(
+      Array.from({ length: 4 }, () =>
+        expect.stringContaining('bail-and-sentencing: the first three phrases are not its seed'),
+      ),
+    );
+    expect(bucketCalls.calls).toEqual([]);
   });
 });

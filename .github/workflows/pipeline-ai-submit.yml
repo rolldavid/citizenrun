@@ -8,7 +8,7 @@ on:
       command:
         description: Command to run
         type: choice
-        options: [ai-submit, ai-calibrate]
+        options: [ai-submit, ai-calibrate, phrases-draft]
         default: ai-submit
       states:
         description: Not used by the AI commands
@@ -25,8 +25,8 @@ concurrency:
 # Every job reads the staging Environment's data bucket and AI key, so it runs once staging exists
 # (D-561). Each job also joins the group pipeline-ai, which it shares with pipeline-ai-collect.yml,
 # so the AI ledger has one writer (D-283; PIPE-ai-ledger). Without the key the command logs
-# ai.skipped and the job passes (D-562). Logs print counts only, and no job uploads an artifact
-# (D-116).
+# ai.skipped and the job passes (D-562). Logs print counts only (D-116); only the phrases-draft job
+# uploads an artifact, which holds public phrases only.
 jobs:
   ai-submit:
     if: vars.RAILWAY_STAGING_READY == 'true' && (github.event_name == 'schedule' || inputs.command == 'ai-submit')
@@ -72,3 +72,33 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm run pipeline ai-calibrate --pages 200
+
+  # The plain-language question drafts, by dispatch only (PIPE-data-phrases).
+  phrases-draft:
+    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'phrases-draft'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 30
+    concurrency:
+      group: pipeline-ai
+      cancel-in-progress: false
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      AI_BUDGET_USD: ${{ vars.AI_BUDGET_USD }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm run pipeline phrases-draft --out "$RUNNER_TEMP/phrases-draft.yaml"
+      # A run without the key writes no file.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phrases-draft
+          path: ${{ runner.temp }}/phrases-draft.yaml
+          retention-days: 7
+          if-no-files-found: ignore

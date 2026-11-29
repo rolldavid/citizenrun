@@ -1,0 +1,36 @@
+- { term: light, expands_to: [electric, electricity] }
+- { term: power, expands_to: [electric, electricity] }
+- { term: energy, expands_to: [electric, power] }
+- { term: electricity, expands_to: [electric] }
+- { term: cops, expands_to: [police] }
+- { term: cop, expands_to: [police] }
+- { term: da, expands_to: [district attorney, prosecutor] }
+- { term: prosecutor, expands_to: [district attorney] }
+- { term: landlord, expands_to: [rent, tenant] }
+- { term: landlords, expands_to: [rent, tenant] }
+- { term: eviction, expands_to: [evict, housing court] }
+- { term: evictions, expands_to: [evict, housing court] }
+- { term: taxes, expands_to: [tax, tax rate] }
+- { term: tax break, expands_to: [abatement, incentive] }
+- { term: tax breaks, expands_to: [abatement, incentive] }
+- { term: subsidies, expands_to: [abatement, incentive] }
+- { term: bus, expands_to: [transit] }
+- { term: buses, expands_to: [transit] }
+- { term: train, expands_to: [transit] }
+- { term: subway, expands_to: [transit] }
+- { term: teacher, expands_to: [school] }
+- { term: teachers, expands_to: [school] }
+- { term: water bill, expands_to: [water rate] }
+- { term: minimum wage, expands_to: [wage] }
+- { term: ballot, expands_to: [election, voting] }
+- { term: polling place, expands_to: [election, poll] }
+- { term: hospitals, expands_to: [hospital] }
+- { term: insurance, expands_to: [insurer] }
+- { term: weapons, expands_to: [military, defense] }
+- { term: war, expands_to: [military] }
+- { term: fracking, expands_to: [oil, gas, drilling] }
+- { term: pipeline, expands_to: [oil, gas] }
+- { term: data center, expands_to: [data center, large load] }
+- { term: datacenter, expands_to: [data center, large load] }
+- { term: bike lanes, expands_to: [street, transportation] }
+- { term: potholes, expands_to: [street, transportation] }

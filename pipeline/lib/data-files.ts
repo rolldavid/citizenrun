@@ -2,6 +2,7 @@
 // one loader each.
 import { join } from 'node:path';
 import {
+  BSearchSynonymSchema,
   IanaZoneSchema,
   IsoDateSchema,
   PartySchema,
@@ -14,6 +15,13 @@ import {
   text,
 } from '@citizenrun/shared';
 import { z } from 'zod';
+import {
+  PHRASES_MAX,
+  PHRASES_MIN,
+  SEED_PHRASES,
+  phraseKey,
+  phraseProblem,
+} from './data-files-phrases.ts';
 import type { SourceHostRules } from './fetch/hosts.ts';
 import { dataDir } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
@@ -575,24 +583,224 @@ export function loadWaveDates(dir: string = dataDir()): Promise<readonly WaveDat
   return load(dir, REGISTER_FILES.waveDates.file, REGISTER_FILES.waveDates.schema);
 }
 
-/**
- * Reads and validates every register file under `dir`, as every pipeline command does before it
- * starts. Throws one DataFileError with every file's problems.
- */
-export async function validateDataFiles(dir: string = dataDir()): Promise<void> {
-  const registers: readonly { file: string; schema: z.ZodType }[] = Object.values(REGISTER_FILES);
-  const results = await Promise.allSettled(
-    registers.map(({ file, schema }) => readYamlFile(join(dir, file), schema)),
-  );
+// --- data/powers.yaml and data/issues.yaml (PIPE-data-powers, PIPE-data-issues) ---
+
+const HexColorSchema = z.string().regex(/^#[0-9A-F]{6}$/, 'not an upper-case #RRGGBB color');
+
+export const PowerRowSchema = z.strictObject({
+  id: RefIdSchema,
+  name: text(200),
+  description: text(500),
+  issues: z.array(RefIdSchema).min(1).max(19),
+});
+export type PowerRow = z.infer<typeof PowerRowSchema>;
+
+export const IssueRowSchema = z.strictObject({
+  id: RefIdSchema,
+  name: text(200),
+  sort: z.int().min(1).max(100),
+  icon: RefIdSchema,
+  color_light: HexColorSchema,
+  color_dark: HexColorSchema,
+});
+export type IssueRow = z.infer<typeof IssueRowSchema>;
+
+/** A list of rows keyed by `id`, each id once. */
+function uniqueIds<T extends { id: string }>(row: z.ZodType<T>, max: number) {
+  return z
+    .array(row)
+    .max(max)
+    .superRefine((rows, ctx) => {
+      const seen = new Set<string>();
+      rows.forEach((entry, i) => {
+        if (seen.has(entry.id)) {
+          ctx.addIssue({ code: 'custom', path: [i, 'id'], message: 'duplicate id' });
+        }
+        seen.add(entry.id);
+      });
+    });
+}
+
+export const PowersFileSchema = uniqueIds(PowerRowSchema, 100);
+export const IssuesFileSchema = uniqueIds(IssueRowSchema, 100);
+
+export function loadPowers(dir: string = dataDir()): Promise<readonly PowerRow[]> {
+  return load(dir, 'powers.yaml', PowersFileSchema);
+}
+
+export function loadIssues(dir: string = dataDir()): Promise<readonly IssueRow[]> {
+  return load(dir, 'issues.yaml', IssuesFileSchema);
+}
+
+// --- data/power-phrases.yaml and data/search-synonyms.yaml (PIPE-data-phrases) ---
+
+export const PowerPhrasesRowSchema = z.strictObject({
+  power_id: RefIdSchema,
+  phrases: z.array(text(200)).min(PHRASES_MIN).max(PHRASES_MAX),
+});
+export const PowerPhrasesFileSchema = z.array(PowerPhrasesRowSchema);
+export const SearchSynonymRowSchema = z.strictObject({
+  term: BSearchSynonymSchema.shape.term,
+  expands_to: BSearchSynonymSchema.shape.expands_to,
+});
+export const SearchSynonymsFileSchema = z.array(SearchSynonymRowSchema);
+export type PowerPhrasesRow = z.infer<typeof PowerPhrasesRowSchema>;
+export type SearchSynonymRow = z.infer<typeof SearchSynonymRowSchema>;
+
+const POWER_PHRASES_FILE = 'power-phrases.yaml';
+const SEARCH_SYNONYMS_FILE = 'search-synonyms.yaml';
+
+/** The power ids of the file against those of data/powers.yaml, in that file's order. */
+function powerIdProblems(fileIds: readonly string[], powerIds: readonly string[]): string[] {
   const problems: string[] = [];
-  for (const result of results) {
-    if (result.status === 'fulfilled') {
-      continue;
+  const known = new Set(powerIds);
+  const seen = new Set<string>();
+  for (const id of fileIds) {
+    if (!known.has(id)) {
+      problems.push(`${id}: not a power of data/powers.yaml`);
+    } else if (seen.has(id)) {
+      problems.push(`${id}: listed twice`);
     }
-    if (!(result.reason instanceof DataFileError)) {
-      throw result.reason;
+    seen.add(id);
+  }
+  for (const id of powerIds) {
+    if (!seen.has(id)) {
+      problems.push(`${id}: missing`);
     }
-    problems.push(...result.reason.problems);
+  }
+  if (problems.length === 0) {
+    const at = fileIds.findIndex((id, i) => id !== powerIds[i]);
+    if (at !== -1) {
+      problems.push(
+        `${fileIds[at] ?? ''}: out of order, row ${String(at + 1)} should be ${powerIds[at] ?? ''}`,
+      );
+    }
+  }
+  return problems;
+}
+
+/** Every rule of the phrase file against the power ids of data/powers.yaml; returns the problems found, empty when valid. */
+export function checkPowerPhrases(
+  rows: readonly PowerPhrasesRow[],
+  powerIds: readonly string[],
+): readonly string[] {
+  const problems = powerIdProblems(
+    rows.map((row) => row.power_id),
+    powerIds,
+  );
+  const keys = new Map<string, string>();
+  for (const row of rows) {
+    const id = row.power_id;
+    const seeds = SEED_PHRASES[id];
+    if (seeds !== undefined && !seeds.every((seed, i) => row.phrases[i] === seed)) {
+      problems.push(`${id}: the first three phrases are not its seed phrases`);
+    }
+    row.phrases.forEach((phrase, i) => {
+      const where = `${id}: phrase ${String(i + 1)}`;
+      const problem = phraseProblem(phrase);
+      if (problem !== null) {
+        problems.push(`${where}: ${problem}`);
+      }
+      const key = phraseKey(phrase);
+      const first = keys.get(key);
+      if (first !== undefined) {
+        problems.push(`${where}: repeats ${first}`);
+      } else {
+        keys.set(key, where);
+      }
+    });
+  }
+  return problems;
+}
+
+export function checkSearchSynonyms(rows: readonly SearchSynonymRow[]): readonly string[] {
+  const problems: string[] = [];
+  const terms = new Set<string>();
+  rows.forEach((row, i) => {
+    const where = `row ${String(i + 1)} (${row.term})`;
+    if (terms.has(row.term)) {
+      problems.push(`${where}: the term is listed twice`);
+    }
+    terms.add(row.term);
+    // A term may expand to itself; a value is listed once.
+    if (new Set(row.expands_to).size !== row.expands_to.length) {
+      problems.push(`${where}: expands_to repeats a value`);
+    }
+    const bundleRow = { source_key: row.term, term: row.term, expands_to: row.expands_to };
+    if (!BSearchSynonymSchema.safeParse(bundleRow).success) {
+      problems.push(`${where}: not a valid search_synonyms row`);
+    }
+  });
+  return problems;
+}
+
+/** Throws the file's DataFileError, each problem prefixed by the file, when any is found. */
+function refuseProblems(file: string, problems: readonly string[]): void {
+  if (problems.length > 0) {
+    throw new DataFileError(problems.map((problem) => `data/${file}: ${problem}`));
+  }
+}
+
+export async function loadPowerPhrases(
+  dir: string = dataDir(),
+): Promise<readonly PowerPhrasesRow[]> {
+  const [rows, powers] = await Promise.all([
+    readYamlFile(join(dir, POWER_PHRASES_FILE), PowerPhrasesFileSchema),
+    loadPowers(dir),
+  ]);
+  refuseProblems(
+    POWER_PHRASES_FILE,
+    checkPowerPhrases(
+      rows,
+      powers.map((power) => power.id),
+    ),
+  );
+  return deepFreeze(rows);
+}
+
+export async function loadSearchSynonyms(
+  dir: string = dataDir(),
+): Promise<readonly SearchSynonymRow[]> {
+  const rows = await readYamlFile(join(dir, SEARCH_SYNONYMS_FILE), SearchSynonymsFileSchema);
+  refuseProblems(SEARCH_SYNONYMS_FILE, checkSearchSynonyms(rows));
+  return deepFreeze(rows);
+}
+
+// --- the start of every command ---
+
+/** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
+export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise<unknown>>> =
+  Object.freeze({
+    sources: loadSources,
+    photoTerms: loadPhotoTerms,
+    boundarySources: loadBoundarySources,
+    registries: loadRegistries,
+    coopEinOverrides: loadCoopEinOverrides,
+    countyNameOverrides: loadCountyNameOverrides,
+    unitOverrides: loadUnitOverrides,
+    nicknameSupplement: loadNicknameSupplement,
+    snapshotSources: loadSnapshotSources,
+    timezones: loadTimezones,
+    parties: loadParties,
+    waveDates: loadWaveDates,
+    powers: loadPowers,
+    issues: loadIssues,
+    powerPhrases: loadPowerPhrases,
+    searchSynonyms: loadSearchSynonyms,
+  });
+
+/** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */
+export async function validateDataFiles(dir: string = dataDir()): Promise<void> {
+  const problems: string[] = [];
+  for (const loadFile of Object.values(DATA_FILE_LOADERS)) {
+    try {
+      await loadFile(dir);
+    } catch (error) {
+      if (!(error instanceof DataFileError)) {
+        throw error;
+      }
+      problems.push(...error.problems);
+    }
   }
   if (problems.length > 0) {
     throw new DataFileError(problems);

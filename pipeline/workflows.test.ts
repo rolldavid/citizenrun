@@ -370,6 +370,10 @@ const AI_ENV = {
   AI_BUDGET_USD: '${{ vars.AI_BUDGET_USD }}',
 };
 const ONE_WRITER = { group: 'pipeline-ai', 'cancel-in-progress': false };
+/** The label stage6Jobs gives the phrases-draft job. */
+const PHRASES_JOB = 'pipeline-ai-submit.yml phrases-draft';
+/** The pin every workflow of the repository uses for actions/upload-artifact. */
+const UPLOAD_ARTIFACT = 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9';
 
 type Job = Workflow['jobs'][string];
 
@@ -444,7 +448,7 @@ describe('the stage 6 workflows', () => {
       command: {
         description: expect.any(String),
         type: 'choice',
-        options: ['ai-submit', 'ai-calibrate'],
+        options: ['ai-submit', 'ai-calibrate', 'phrases-draft'],
         default: 'ai-submit',
       },
       states,
@@ -453,17 +457,21 @@ describe('the stage 6 workflows', () => {
 
   it('has its jobs, each with its time limit and command', () => {
     expect(Object.keys(crawl.jobs)).toEqual(['plan', 'crawl']);
-    expect(Object.keys(submit.jobs)).toEqual(['ai-submit', 'ai-calibrate']);
+    expect(Object.keys(submit.jobs)).toEqual(['ai-submit', 'ai-calibrate', 'phrases-draft']);
     expect(Object.keys(collect.jobs)).toEqual(['ai-collect']);
     expect(job(crawl, 'plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'crawl')['timeout-minutes']).toBe(360);
     expect(job(submit, 'ai-submit')['timeout-minutes']).toBe(60);
     expect(job(submit, 'ai-calibrate')['timeout-minutes']).toBe(60);
+    expect(job(submit, 'phrases-draft')['timeout-minutes']).toBe(30);
     // An hourly collect ends before the next one starts.
     expect(job(collect, 'ai-collect')['timeout-minutes']).toBe(50);
     expect(runs(crawl, 'crawl')).toEqual(['pnpm run pipeline crawl --state "$STATE"']);
     expect(runs(submit, 'ai-submit')).toEqual(['pnpm run pipeline ai-submit']);
     expect(runs(submit, 'ai-calibrate')).toEqual(['pnpm run pipeline ai-calibrate --pages 200']);
+    expect(runs(submit, 'phrases-draft')).toEqual([
+      'pnpm run pipeline phrases-draft --out "$RUNNER_TEMP/phrases-draft.yaml"',
+    ]);
     expect(runs(collect, 'ai-collect')).toEqual(['pnpm run pipeline ai-collect']);
   });
 
@@ -490,7 +498,8 @@ describe('the stage 6 workflows', () => {
     for (const [label, entry] of stage6Jobs()) {
       expect(entry.steps[0]?.uses, label).toBe(CHECKOUT);
       expect(entry.steps[1]?.uses, label).toBe('./.github/actions/setup');
-      expect(entry.steps.length, label).toBe(3);
+      // The phrases-draft job also uploads its draft after the command.
+      expect(entry.steps.length, label).toBe(label === PHRASES_JOB ? 4 : 3);
       expect(entry.steps[2]?.uses, label).toBeUndefined();
       expect(entry.steps[2]?.run, label).toMatch(/^(if .*; then )?pnpm run pipeline /);
     }
@@ -623,13 +632,16 @@ describe('the stage 6 workflows', () => {
     }
   });
 
-  it('no job uploads an artifact', () => {
-    for (const [file, flow] of STAGE6) {
+  it('no job but phrases-draft uploads an artifact', () => {
+    for (const file of ['pipeline-crawl.yml', 'pipeline-ai-collect.yml']) {
       expect(text(file), file).not.toMatch(/upload-artifact|actions\/\w*artifact/);
-      for (const entry of Object.values(flow.jobs)) {
-        for (const step of entry.steps) {
-          expect(step.uses ?? '', file).not.toMatch(/artifact/);
-        }
+    }
+    for (const [label, entry] of stage6Jobs()) {
+      if (label === PHRASES_JOB) {
+        continue;
+      }
+      for (const step of entry.steps) {
+        expect(step.uses ?? '', label).not.toMatch(/artifact/);
       }
     }
   });
@@ -664,6 +676,68 @@ describe('the stage 6 workflows', () => {
       for (const line of lines) {
         expect(line, file).toMatch(/\$\{\{ secrets\.[A-Z_]+ \}\}/);
       }
+    }
+  });
+});
+
+describe('the phrases-draft dispatch', () => {
+  it('pipeline-ai-submit.yml offers phrases-draft as a dispatch command', () => {
+    const command = submit.on.workflow_dispatch.inputs.command;
+    expect(command?.options).toContain('phrases-draft');
+    expect(command?.default).toBe('ai-submit');
+    expect(command?.options).toEqual(['ai-submit', 'ai-calibrate', 'phrases-draft']);
+  });
+
+  it('the phrases-draft job runs only on that dispatch, with the staging condition and the pipeline key, and uploads one artifact kept 7 days', () => {
+    const entry = job(submit, 'phrases-draft');
+    expect(entry.if).toBe(
+      `${READY} && github.event_name == 'workflow_dispatch' && inputs.command == 'phrases-draft'`,
+    );
+    expect(entry['runs-on']).toBe('ubuntu-24.04');
+    expect(entry.environment).toBe('staging');
+    expect(entry.concurrency).toEqual(ONE_WRITER);
+    expect(entry.env).toEqual(AI_ENV);
+    expect(entry.env?.ANTHROPIC_API_KEY).toBe('${{ secrets.ANTHROPIC_API_KEY }}');
+    const uploads = entry.steps.filter((step) => (step.uses ?? '').includes('upload-artifact'));
+    expect(uploads).toHaveLength(1);
+    expect(entry.steps[3]).toEqual({
+      uses: UPLOAD_ARTIFACT,
+      with: {
+        name: 'phrases-draft',
+        path: '${{ runner.temp }}/phrases-draft.yaml',
+        'retention-days': 7,
+        'if-no-files-found': 'ignore',
+      },
+    });
+  });
+
+  it('the ai-submit and ai-calibrate jobs do not run for phrases-draft', () => {
+    expect(job(submit, 'ai-submit').if).toBe(
+      `${READY} && (github.event_name == 'schedule' || inputs.command == 'ai-submit')`,
+    );
+    expect(job(submit, 'ai-calibrate').if).toBe(
+      `${READY} && github.event_name == 'workflow_dispatch' && inputs.command == 'ai-calibrate'`,
+    );
+    for (const id of ['ai-submit', 'ai-calibrate']) {
+      expect(job(submit, id).if).not.toContain('phrases-draft');
+    }
+    // A schedule never drafts phrases.
+    expect(job(submit, 'phrases-draft').if).not.toContain('schedule');
+  });
+
+  it('every action of the file is pinned to a 40-character SHA', () => {
+    const lines = text('pipeline-ai-submit.yml')
+      .split('\n')
+      .filter((row) => /uses: (?!\.\/)/.test(row));
+    expect(lines).toHaveLength(4);
+    for (const line of lines) {
+      expect(line).toMatch(
+        /uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/,
+      );
+    }
+    // The upload pin is the one the repository's other workflows use.
+    for (const file of ['ci.yml', 'pipeline-snapshots.yml']) {
+      expect(text(file), file).toContain(`${UPLOAD_ARTIFACT} # v7.0.2`);
     }
   });
 });

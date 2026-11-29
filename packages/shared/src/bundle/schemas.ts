@@ -339,3 +339,20 @@ export const BGivenNameAliasSchema = z.strictObject({
   source: z.enum(['nicknames', 'supplement']), // 'admin' rows are written only by the admin tool
 });
 export type BGivenNameAlias = z.infer<typeof BGivenNameAliasSchema>;
+
+export const BPowerPhrasesSchema = z.strictObject({
+  source_key: RefIdSchema, // the power id
+  power_id: RefIdSchema,
+  phrases: z.array(text(200)).min(20).max(40), // D-292: 20 to 40 reviewed phrasings
+});
+export type BPowerPhrases = z.infer<typeof BPowerPhrasesSchema>;
+
+export const BSearchSynonymSchema = z.strictObject({
+  source_key: z.string().regex(/^[a-z][a-z0-9 '-]{0,59}$/),
+  term: z.string().regex(/^[a-z][a-z0-9 '-]{0,59}$/),
+  expands_to: z
+    .array(z.string().regex(/^[a-z][a-z0-9 '-]{0,59}$/))
+    .min(1)
+    .max(20),
+});
+export type BSearchSynonym = z.infer<typeof BSearchSynonymSchema>;

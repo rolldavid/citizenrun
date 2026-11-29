@@ -1,0 +1,1312 @@
+- power_id: zoning-land-use
+  phrases:
+    - who approves a data center
+    - who decides what gets built
+    - who decides zoning near me
+    - who decides what can be built in my neighborhood
+    - who approves new buildings in my neighborhood
+    - who decides where a data center can go
+    - who approves building permits
+    - who changes the zoning on my street
+    - who can rezone land near my home
+    - who approves the land use plan for my city
+    - who decides if apartments can be built here
+    - who votes on rezoning requests
+    - who approves a new warehouse near my house
+    - who decides where housing can be built
+    - who sets the zoning rules for my town
+    - who decides how tall buildings can be
+    - who approves new subdivisions in my county
+    - who decides if a factory can open near homes
+    - who approves site plans for new development
+    - who decides what my land can be used for
+    - how do I find out who approves zoning changes
+    - who do I ask about a building permit
+    - who can I complain to about a zoning decision
+    - who is in charge of zoning in my city
+    - who decides if a lot can be split
+    - who approves variances from zoning rules
+    - who updates the comprehensive plan for land use
+    - can my city block a data center through zoning
+    - who decides where stores and offices can go
+    - who approves plans to build on farmland
+- power_id: rent-tenant-rules
+  phrases:
+    - who can limit rent increases
+    - who sets tenant protections
+    - who decides rent control
+    - who can cap rent increases in my city
+    - who can stop big rent increases
+    - who decides how much my rent can go up
+    - who sets rules on rent hikes
+    - who can pass rent stabilization
+    - who decides if my city has rent control
+    - who makes rules to protect renters
+    - who sets rules for security deposits
+    - who decides how much notice a landlord must give
+    - who writes the rules for renters and landlords
+    - who decides rent rules in my town
+    - who sets limits on yearly rent increases
+    - who can require a reason before ending a lease
+    - who decides tenant rights in my city
+    - who regulates rent in my neighborhood
+    - who can freeze rents
+    - who sets rules on late fees for rent
+    - who decides if landlords must renew leases
+    - what office sets local rent rules
+    - who do I ask about rent control in my city
+    - can my city limit how much rent goes up
+    - who sets rules for repairs landlords must make
+    - who can create a tenant bill of rights
+    - how do I find out who sets rent rules
+    - who decides if rent stabilization applies to my building
+    - who sets the rules on application fees for renters
+    - who decides how often rent can be raised
+- power_id: housing-court
+  phrases:
+    - who decides eviction cases
+    - who hears eviction cases
+    - who rules on landlord disputes
+    - who handles eviction cases
+    - who handles evictions in my county
+    - which judge hears my eviction case
+    - who decides if I can be evicted
+    - who rules on eviction filings
+    - who hears disputes between tenants and landlords
+    - where are eviction cases decided
+    - who decides if a landlord can evict a tenant
+    - who hears cases about unpaid rent
+    - who decides housing court cases
+    - who rules on repair disputes with my landlord
+    - who orders a tenant to move out
+    - who decides security deposit disputes
+    - who hears housing cases in my county
+    - who can delay an eviction
+    - who rules on habitability complaints
+    - who decides if a lease was broken
+    - what court handles evictions
+    - who decides landlord tenant cases
+    - who hears cases about unsafe housing conditions
+    - who signs eviction orders
+    - who decides when an eviction can go ahead
+    - who handles disputes over lease terms
+    - how do I find out which court hears eviction cases
+    - who judges cases about back rent
+    - who can stop an eviction in court
+    - who decides cases when a landlord sues a tenant
+- power_id: building-energy-codes
+  phrases:
+    - who sets building codes
+    - who sets energy rules for new buildings
+    - who can require solar on new buildings
+    - who adopts building and energy codes
+    - who adopts the energy code for buildings
+    - who updates the building code
+    - who decides insulation rules for new homes
+    - who can require electric heat in new buildings
+    - who sets energy efficiency standards for buildings
+    - who decides if new homes need heat pumps
+    - who sets rules for renovating old buildings
+    - who adopts the local building code
+    - who decides the energy code in my city
+    - who can ban gas hookups in new buildings
+    - who sets construction standards for new houses
+    - who requires buildings to save energy
+    - who decides what codes new buildings must meet
+    - who sets fire and safety codes for buildings
+    - who can require electric car chargers in new buildings
+    - who sets the energy rules for remodels
+    - who decides building standards in my county
+    - who adopts green building rules
+    - who decides if my town updates its energy code
+    - what office adopts building codes
+    - how do I find out which building code applies
+    - who can require solar panels on new homes
+    - who sets rules for energy use in large buildings
+    - who decides window and insulation standards
+    - who chooses which version of the building code to use
+    - who sets wiring and plumbing codes
+- power_id: utility-rates
+  phrases:
+    - who sets my electric rates
+    - who decides my power bill
+    - who approves utility rate increases
+    - who decides how much I pay for electricity
+    - who controls how much my electricity costs
+    - what makes my electric bill so expensive
+    - who approves a rate hike on my electric bill
+    - who sets gas rates for my home
+    - who regulates my electric company
+    - who decides my gas bill
+    - who approves what utilities charge
+    - who controls my electric rates
+    - who sets the price of electricity
+    - who decides electricity rates in my state
+    - who approves my utility's rate increase
+    - who decides the monthly fee on my electric bill
+    - who can change my electric rates
+    - who sets utility rates for my home
+    - who reviews electric rate requests
+    - who decides how much my heating bill costs
+    - who oversees my gas and electric company
+    - who regulates the price of natural gas for homes
+    - who decides fixed charges on utility bills
+    - how do I find out who sets my electric rates
+    - who do I complain to about my electric bill
+    - what agency sets electricity prices
+    - who approves electric rate cases
+    - who decides what my electric company can charge
+    - who controls the cost of my light bill
+    - who decides why my electric bill went up
+- power_id: utility-resource-plans
+  phrases:
+    - who approves new power plants
+    - who decides clean energy plans
+    - who decides if a coal plant closes
+    - who approves utility plans for new power plants
+    - who decides when old power plants close
+    - who approves building a gas power plant
+    - who sets clean energy targets for utilities
+    - who approves a utility's plan to build solar farms
+    - who decides how my utility makes electricity
+    - who reviews my utility's long term energy plan
+    - who decides if a nuclear plant gets built
+    - who approves new transmission lines
+    - who decides the energy mix of my utility
+    - who can make utilities use more renewable energy
+    - who approves battery storage projects for utilities
+    - who decides if my utility keeps burning coal
+    - who approves integrated resource plans
+    - who decides how fast utilities move to clean energy
+    - who decides where my electricity comes from
+    - who approves plans to retire power plants
+    - who sets renewable energy requirements
+    - who approves new gas plants in my state
+    - who decides if a power plant can be built near me
+    - what office reviews utility power plant plans
+    - who decides how utilities plan for future demand
+    - who decides which power plants my utility builds
+    - who approves utility spending on new generation
+    - how do I find out who approves power plants
+    - who oversees utility energy planning in my state
+    - who can require utilities to close coal plants
+- power_id: large-load-contracts
+  phrases:
+    - who decides who pays for data center power
+    - who makes data centers pay for grid upgrades
+    - who approves big power contracts
+    - who decides who covers grid upgrades for data centers
+    - who pays for new power lines to data centers
+    - who sets the terms for data center electricity
+    - who decides if households share data center grid costs
+    - who approves electricity contracts for large factories
+    - who decides what big electricity customers pay for the grid
+    - who sets special tariffs for large loads
+    - who approves deals between utilities and data centers
+    - who decides cost sharing for data center hookups
+    - who reviews power contracts for crypto mines
+    - who decides if a data center can connect to the grid
+    - who sets rules for large electricity customers
+    - who approves long term power deals for data centers
+    - who decides grid costs for large customers
+    - who makes data centers cover their own grid costs
+    - who decides who pays for new substations
+    - who approves special contracts for large power customers
+    - who decides how data center power costs are split
+    - what office reviews data center power agreements
+    - how do I find out who approves data center power deals
+    - who can require data centers to pay upfront for the grid
+    - who regulates large load interconnection
+    - who decides if data centers get discounted electricity
+    - who sets collateral rules for large power users
+    - who decides the cost of serving a data center
+    - who approves power deals for AI data centers
+    - who decides if new data centers raise grid costs for others
+- power_id: public-power-governance
+  phrases:
+    - who runs my electric co-op
+    - who sets co-op electric rates
+    - who decides utility shutoffs
+    - who runs my public power utility
+    - who sets rates for my city-owned utility
+    - who sits on my electric co-op board
+    - who decides if my co-op buys more solar
+    - who decides shutoff rules for my public utility
+    - who can stop shutoffs during a heat wave
+    - who elects the electric cooperative board
+    - who decides where my co-op buys its power
+    - who sets the rates at my municipal utility
+    - who decides when my power can be shut off
+    - who governs my rural electric cooperative
+    - who decides co-op member refunds
+    - who runs the public utility in my town
+    - who approves my co-op's budget
+    - who decides winter shutoff protections
+    - who decides if my public utility builds a power plant
+    - who sets late fees at my electric co-op
+    - who chooses the power supplier for my co-op
+    - who can vote in my electric co-op election
+    - who decides disconnection rules for unpaid bills
+    - who controls my city's electric utility
+    - who sets the monthly charge at my co-op
+    - how do I find out who sits on my co-op board
+    - who oversees the municipal power company
+    - what board runs my public power district
+    - who decides if my co-op raises its rates
+    - who decides payment plans before a shutoff
+- power_id: oil-gas-permits
+  phrases:
+    - who approves drilling permits
+    - who regulates oil and gas
+    - who approves pipelines
+    - who approves oil and gas pipelines
+    - who approves a new oil pipeline near me
+    - who issues permits for fracking
+    - who regulates fracking in my state
+    - who decides where wells can be drilled
+    - who inspects oil and gas wells
+    - who makes drillers plug old wells
+    - who approves gas pipelines through my county
+    - who enforces rules on oil field spills
+    - who regulates flaring at oil wells
+    - who sets setbacks between wells and homes
+    - who decides if a pipeline can cross my land
+    - who fines oil companies for violations
+    - who permits wastewater injection wells
+    - who regulates natural gas drilling
+    - who approves new drilling near my town
+    - who oversees oil and gas production
+    - who sets rules for pipeline safety
+    - who can stop a drilling permit
+    - who regulates methane leaks from wells
+    - what office issues oil and gas permits
+    - how do I find out who approves a pipeline
+    - who do I complain to about a gas well
+    - who decides spacing rules for oil wells
+    - who approves permits for carbon dioxide pipelines
+    - who regulates the oil and gas industry in my state
+    - who decides how drilling sites are cleaned up
+- power_id: state-land-leasing
+  phrases:
+    - who leases public land for drilling
+    - who decides grazing leases
+    - who manages state land
+    - who leases state land for oil and gas
+    - who decides mining leases on public land
+    - who rents out state land for grazing
+    - who manages state trust lands
+    - who decides if public land is leased for wind farms
+    - who sets royalty rates on state land
+    - who sells leases for minerals on state land
+    - who decides how state land earns money for schools
+    - who leases public land for solar projects
+    - who manages state-owned forests and rangeland
+    - who decides lease terms for ranchers on public land
+    - who auctions oil leases on state land
+    - who decides how public lands are used for energy
+    - who manages school trust land
+    - who leases state land for timber
+    - who collects rent from public land leases
+    - who decides if state land can be mined
+    - who oversees the state land office
+    - who leases state waters for offshore drilling
+    - what office manages public lands in my state
+    - how do I find out who leases state land
+    - who decides grazing fees on state land
+    - who sets the rules for leasing public land
+    - who can lease public land for carbon storage
+    - who decides land swaps of state land
+    - who manages mineral rights owned by my state
+    - who decides how long a public land lease lasts
+- power_id: tax-abatements
+  phrases:
+    - who gives tax breaks to corporations
+    - who approves incentive deals
+    - who decides tax abatements
+    - who approves tax breaks for new factories
+    - who gives incentives to companies to move here
+    - who decides corporate tax breaks in my city
+    - who signs economic development deals
+    - who approves tax abatements for a data center
+    - who decides if a company gets a property tax break
+    - who offers subsidies to businesses
+    - who votes on corporate incentive packages
+    - who approves payment in lieu of taxes deals
+    - who decides business tax incentives in my county
+    - who can give a company a tax exemption
+    - who approves tax increment financing
+    - who negotiates incentive deals with big companies
+    - who decides if businesses get tax credits for jobs
+    - who approves tax breaks for developers
+    - who can claw back a company's tax break
+    - who reviews corporate subsidy deals
+    - who decides how long a tax abatement lasts
+    - who grants enterprise zone tax breaks
+    - who decides tax breaks for warehouses
+    - what office approves business incentives
+    - how do I find out who approved a tax break
+    - who can turn down a corporate tax break
+    - who decides incentives for a new plant
+    - who approves job creation incentives
+    - who sets the terms of a company's tax deal
+    - who decides development incentives in my town
+- power_id: school-tax-abatements
+  phrases:
+    - who approves tax breaks that cut school funding
+    - who signs abatement deals that affect schools
+    - who decides school tax breaks
+    - who approves abatements that reduce school revenue
+    - who decides if a data center pays school taxes
+    - who can refuse a tax break that affects schools
+    - who approves school property tax abatements
+    - who decides tax deals that lower school budgets
+    - who votes on tax breaks for my school district
+    - who signs off on abatements for school taxes
+    - who decides if a company is exempt from school taxes
+    - who agrees to tax breaks that affect school funding
+    - who approves value limitation agreements for schools
+    - who decides if my school district gives a tax abatement
+    - who approves payment in lieu of taxes for schools
+    - who decides how abatements affect school revenue
+    - who on the school board votes on tax breaks
+    - who can approve tax incentives that cut school money
+    - who decides school revenue lost to tax breaks
+    - who reviews tax abatement requests that affect schools
+    - who approves tax deals between schools and companies
+    - who decides abatements for a factory in my school district
+    - what board approves school tax abatements
+    - how do I find out who approved a school tax break
+    - who decides if a company pays full school taxes
+    - who approves tax breaks that shrink school budgets
+    - who negotiates abatement deals with my school district
+    - who decides tax exemptions that affect teachers' pay
+    - who votes on corporate abatements for schools
+    - who can agree to give up school tax revenue
+- power_id: property-assessment
+  phrases:
+    - who sets my property value
+    - who decides my home assessment
+    - who assesses property for taxes
+    - who decides what my property is worth
+    - who determines my property value for taxes
+    - who decides my home's assessed value
+    - who values my house for property taxes
+    - who sets the assessed value of my land
+    - who decides how much my home is worth for taxes
+    - who reassesses property in my county
+    - who decides commercial property values
+    - who sets the value of a data center for taxes
+    - who estimates my home value for the tax bill
+    - who decides when homes get reassessed
+    - who keeps property values consistent across my county
+    - who sends my property assessment notice
+    - who values business property for taxes
+    - who decides farm land values for taxes
+    - who decides if my property value goes up
+    - who measures my house for tax purposes
+    - who sets valuations for the property tax roll
+    - who decides the market value of my home for taxes
+    - who assesses rental properties
+    - who sets my condo's assessed value
+    - what office assesses homes in my county
+    - how do I find out my home's assessed value
+    - who decides property values for my town
+    - who decides homestead exemptions
+    - who values factories and warehouses for taxes
+    - who decides how much my land is valued at
+- power_id: assessment-appeals
+  phrases:
+    - who hears property tax appeals
+    - how do I appeal my assessment
+    - who equalizes property values
+    - how do I appeal my home assessment
+    - how can I challenge my property assessment
+    - who hears appeals of property values
+    - who decides my property assessment appeal
+    - where do I appeal my property value
+    - who reviews assessment complaints
+    - who can lower my assessed value on appeal
+    - who rules on property tax appeals in my county
+    - how do I contest my property valuation
+    - who decides if my assessment was too high
+    - who hears appeals from homeowners about values
+    - who evens out property values across owners
+    - who equalizes assessments between towns
+    - who decides commercial property assessment appeals
+    - where do I file a property value appeal
+    - who hears disputes over home valuations
+    - who decides if my assessment gets changed
+    - what board hears assessment appeals
+    - who reviews appeals of farm land values
+    - who balances assessments across my county
+    - how do I dispute my assessed value
+    - who decides appeals of business property values
+    - who hears informal assessment reviews
+    - who decides the deadline to appeal my assessment
+    - who can change my property value after an appeal
+    - who adjusts property values to keep them even
+    - who hears appeals of reassessment notices
+- power_id: property-tax-levy
+  phrases:
+    - who sets my property tax rate
+    - who decides property tax levies
+    - who raises property taxes
+    - who sets the tax rate on my home
+    - who decides how much property tax I pay
+    - who votes on the property tax levy
+    - who sets the millage rate
+    - who decides the mill levy in my county
+    - who can lower property taxes
+    - who decides the total property tax levy
+    - who approves a property tax increase
+    - who sets the tax rate for my school district
+    - who decides property tax rates in my city
+    - who puts a tax levy on the ballot
+    - who sets the county property tax rate
+    - who decides how much property tax is collected
+    - who can freeze property tax rates
+    - who sets rates on my property tax bill
+    - who decides if property taxes go up this year
+    - who adopts the annual property tax rate
+    - who approves special property tax levies
+    - who sets the property tax rate for my town
+    - what office sets property tax rates
+    - how do I find out who raised my property taxes
+    - who decides the levy for my fire district
+    - who decides the rollback rate for property taxes
+    - who votes to raise the property tax rate
+    - who sets the property tax rate for local services
+    - who decides the levy that funds my library
+    - who decides the property tax rate for my county
+- power_id: local-wage-labor-standards
+  phrases:
+    - who can raise the local minimum wage
+    - who sets paid sick leave rules
+    - who sets contractor labor standards
+    - who can raise the minimum wage in my town
+    - who sets the minimum wage for my city
+    - who decides the local minimum wage
+    - who can require paid sick days
+    - who sets paid family leave rules in my city
+    - who decides wage rules for city contractors
+    - who can pass a living wage law
+    - who sets advance scheduling rules for workers
+    - who decides prevailing wage for local projects
+    - who can require paid time off
+    - who sets labor standards for local contractors
+    - who decides wage rules for gig workers in my city
+    - who can raise wages for airport workers
+    - who sets the minimum pay for delivery workers
+    - who decides local rules on overtime
+    - who can pass a predictable scheduling law
+    - who sets wage standards for my county's contractors
+    - who decides local labor standards
+    - what office sets the minimum wage in my city
+    - how do I find out who sets my city's minimum wage
+    - who can require sick leave for part time workers
+    - who sets heat safety rules for local workers
+    - who decides wage floors for hotel workers
+    - who can raise pay for workers on city contracts
+    - who decides if my city has its own minimum wage
+    - who sets local rules on tipped wages
+    - who decides the hourly wage for city contractors
+- power_id: labor-law-enforcement
+  phrases:
+    - who enforces wage theft laws
+    - who enforces labor law
+    - who investigates unpaid wages
+    - who can I report wage theft to
+    - who investigates when my boss doesn't pay me
+    - who enforces overtime pay rules
+    - who helps workers recover stolen wages
+    - who enforces child labor laws
+    - who inspects workplaces for labor violations
+    - who handles complaints about unpaid overtime
+    - who enforces paid sick leave laws
+    - who acts against employers who withhold wages
+    - who enforces workers' rights in my state
+    - who fines employers for labor violations
+    - who enforces the law on final paychecks
+    - who investigates misclassified workers
+    - who collects back pay for workers
+    - who enforces prevailing wage laws
+    - who handles a wage claim
+    - who enforces rest and meal break laws
+    - who checks if employers follow labor law
+    - what office enforces wage laws in my state
+    - how do I file a wage complaint
+    - who do I call about not getting paid
+    - who enforces laws against retaliation at work
+    - who enforces labor laws for farm workers
+    - who investigates payroll fraud
+    - who protects workers from wage theft
+    - who enforces equal pay laws
+    - who sues employers over unpaid wages
+- power_id: public-employee-bargaining
+  phrases:
+    - who bargains with public workers
+    - who sets pay for city workers
+    - who negotiates teacher contracts
+    - who negotiates with city workers' unions
+    - who negotiates raises for city employees
+    - who approves contracts for public employees
+    - who sets salaries for county workers
+    - who bargains with the teachers union
+    - who decides pay for school staff
+    - who approves a union contract for firefighters
+    - who sets benefits for city employees
+    - who decides raises for public workers
+    - who signs labor contracts for my city
+    - who negotiates wages for sanitation workers
+    - who decides health benefits for county employees
+    - who approves pay increases for teachers
+    - who bargains over working conditions for public employees
+    - who sets the pay scale for government workers
+    - who decides if public workers get a raise
+    - who negotiates contracts for public nurses
+    - who approves collective bargaining agreements
+    - who sets pay for my town's employees
+    - who decides staffing levels in public union contracts
+    - what office negotiates with public employee unions
+    - how do I find out who negotiates contracts with city workers
+    - who decides the length of a public workers' contract
+    - who settles strikes by public workers
+    - who approves overtime rules for county employees
+    - who negotiates pay for school custodians
+    - who sets wages for public library workers
+- power_id: charging-decisions
+  phrases:
+    - who decides whether to prosecute
+    - who decides what charges to file
+    - who decides to drop charges
+    - who decides if someone gets charged with a crime
+    - who chooses which crimes to prosecute
+    - who decides to bring criminal charges
+    - who decides plea deals
+    - who can dismiss a criminal case
+    - who decides whether to charge an officer
+    - who prosecutes crimes in my county
+    - who decides if a teenager is charged as an adult
+    - who decides which cases go to trial
+    - who sets prosecution priorities
+    - who can decline to prosecute low level offenses
+    - who is the DA for my county
+    - who decides what charges a person faces
+    - who decides if the death penalty is sought
+    - who runs the prosecutor's office
+    - who decides charges after an arrest
+    - who reviews arrests before charges are filed
+    - who decides whether to retry a case
+    - who decides diversion instead of charges
+    - who files criminal charges in my city
+    - what office decides which cases to charge
+    - how do I find out who prosecutes cases here
+    - who decides if drug cases are prosecuted
+    - who decides whether to charge a crime as a felony
+    - who can reopen a criminal case
+    - who decides charges in juvenile cases
+    - who decides whether to prosecute shoplifting
+- power_id: jail-and-patrol
+  phrases:
+    - who runs the county jail
+    - who runs county law enforcement
+    - who is in charge of the sheriff's office
+    - who decides conditions inside the jail
+    - who runs the jail where people wait for trial
+    - who manages deputies who patrol rural areas
+    - who decides how inmates are treated in jail
+    - who patrols areas outside city limits
+    - who decides jail visiting rules
+    - who serves warrants in my county
+    - who runs law enforcement in unincorporated areas
+    - who decides if the jail works with immigration agents
+    - who is responsible for safety in the jail
+    - who decides medical care for people in jail
+    - who hires and supervises deputies
+    - who decides jail phone call fees
+    - who answers emergency calls in rural parts of my county
+    - who runs courthouse security
+    - who decides use of force rules for deputies
+    - who decides how many people are held in the jail
+    - who oversees the deputies in my county
+    - who runs the jail in my area
+    - what office runs the local jail
+    - how do I find out who runs the jail
+    - who decides body camera rules for deputies
+    - who is in charge of law enforcement outside towns
+    - who sets policy for the sheriff's deputies
+    - who decides programs for people held in jail
+    - who runs the jail's work release program
+    - who decides how deputies patrol my area
+- power_id: police-jail-budget
+  phrases:
+    - who sets the police budget
+    - who funds the jail
+    - who oversees the police
+    - who can fire the chief of police
+    - who hires the police chief
+    - who controls the police department
+    - who decides how much money the police get
+    - who votes on the police budget
+    - who can cut police funding
+    - who decides how many officers my city hires
+    - who sets up civilian oversight of police
+    - who controls the cops in my city
+    - who decides the jail budget
+    - who approves money for police equipment
+    - who decides police spending in my town
+    - who can create a police review board
+    - who decides if the police get more funding
+    - who holds the police department accountable
+    - who approves police contracts
+    - who decides spending on jails in my county
+    - who reviews police misconduct policies
+    - who appoints the police commissioner
+    - who decides what the police can buy
+    - who decides funding for jail programs
+    - who sets rules for police surveillance technology
+    - what office controls the police budget
+    - how do I find out who oversees the police
+    - who can remove the head of the police department
+    - who funds mental health responders instead of police
+    - who controls how much my city spends on police
+- power_id: bail-and-sentencing
+  phrases:
+    - who sets bail
+    - who decides sentences
+    - who decides who stays in jail before trial
+    - who sets bail amounts
+    - who decides if I can get out of jail before trial
+    - who decides how long a sentence is
+    - who sentences people convicted of crimes
+    - who decides probation instead of jail
+    - who sets conditions of release
+    - who decides if someone is held without bail
+    - which judge decides my sentence
+    - who decides pretrial release
+    - who can reduce a sentence
+    - who decides fines and fees in criminal cases
+    - who sends people to prison
+    - who decides bond for an arrested person
+    - who decides if a sentence is served at home
+    - who decides cash bail in my county
+    - who sets bond in criminal court
+    - who sentences people for drug crimes
+    - who decides if someone wears an ankle monitor
+    - who decides community service sentences
+    - who decides how long people wait in jail for trial
+    - what judge sets bail in my county
+    - how do I find out who sets bail here
+    - who decides parole eligibility at sentencing
+    - who decides sentences for juveniles
+    - who can lower bail
+    - who decides restitution in criminal cases
+    - who decides jail time for misdemeanors
+- power_id: public-hospital-governance
+  phrases:
+    - who runs the public hospital
+    - who decides charity care
+    - who governs the hospital district
+    - who runs my county hospital
+    - who decides financial aid at the public hospital
+    - who sets charity care rules for the public hospital
+    - who decides if the public hospital closes
+    - who sits on the public hospital board
+    - who decides free care at the county hospital
+    - who approves the public hospital budget
+    - who decides if the hospital opens a clinic
+    - who sets hospital billing policies for low income patients
+    - who decides if my local hospital keeps its maternity ward
+    - who runs the hospital owned by my county
+    - who decides hospital district taxes
+    - who oversees the safety net hospital
+    - who decides which services the public hospital offers
+    - who hires the public hospital's leaders
+    - who decides discounts for uninsured patients at the hospital
+    - who decides if the ICU at my hospital stays open
+    - who governs the public health system's hospitals
+    - who decides medical debt collection at the public hospital
+    - who approves hospital expansions in my hospital district
+    - who decides emergency room funding at the public hospital
+    - who is in charge of the public hospital
+    - what board governs my local hospital
+    - how do I find out who runs the public hospital
+    - who decides charity care eligibility
+    - who decides if the public hospital merges
+    - who sets prices at the public hospital
+- power_id: public-health-programs
+  phrases:
+    - who funds the health department
+    - who pays for care for the uninsured
+    - who runs public health programs
+    - who funds free clinics in my county
+    - who decides health department spending
+    - who pays for vaccines for people without insurance
+    - who funds mental health services in my county
+    - who decides public health budgets
+    - who pays for indigent care
+    - who funds addiction treatment programs
+    - who runs restaurant inspections
+    - who decides funding for community health centers
+    - who pays for care for people without insurance
+    - who funds the local health clinic
+    - who decides public health programs in my city
+    - who funds disease prevention programs
+    - who pays for health care for low income residents
+    - who decides funding for prenatal care programs
+    - who runs the county health department
+    - who decides spending on overdose prevention
+    - who pays for dental care for uninsured kids
+    - who funds public health nurses
+    - who decides if my county expands health programs
+    - what office funds health care for the uninsured
+    - how do I find out who runs the health department
+    - who decides health department fees
+    - who funds testing for infectious diseases
+    - who pays for health programs in my town
+    - who decides funding for the local board of health
+    - who funds lead testing for children
+- power_id: insurance-rate-review
+  phrases:
+    - who approves health insurance rates
+    - who regulates insurance companies
+    - who can reject insurance rate hikes
+    - who approves health insurance rate increases
+    - who reviews health insurance premium hikes
+    - who decides how much insurers can charge
+    - who regulates health insurers in my state
+    - who can deny a rate increase from my insurer
+    - who approves car insurance rates
+    - who approves home insurance rate increases
+    - who oversees insurance company rates
+    - who decides if my premiums can go up
+    - who reviews insurance rate filings
+    - who regulates premiums on the health exchange
+    - who can I complain to about my insurance company
+    - who decides insurance company rate requests
+    - who approves rate changes for health plans
+    - who regulates what insurers charge for coverage
+    - who reviews premium increases for small business plans
+    - who decides homeowners insurance rates
+    - who approves rates for renters insurance
+    - who protects consumers from insurance rate hikes
+    - who decides if my health premium increase is allowed
+    - who licenses insurance companies
+    - what office regulates insurance in my state
+    - how do I find out who approved my insurance rates
+    - who can lower health insurance premiums
+    - who sets rules for insurance rate increases
+    - who checks if insurance rates are justified
+    - who approves long term care insurance rate hikes
+- power_id: state-health-law
+  phrases:
+    - who decides Medicaid rules
+    - who can pass single payer in my state
+    - who can create a public option
+    - can my state pass Medicare for All
+    - who can create Medicare for All in my state
+    - who decides who qualifies for Medicaid
+    - who can expand Medicaid in my state
+    - who passes state health insurance laws
+    - who can create a state single payer system
+    - who decides what insurance plans must cover
+    - who can pass universal health care in my state
+    - who decides Medicaid funding in my state
+    - who writes state laws on health coverage
+    - who can require insurers to cover birth control
+    - who decides prescription drug price laws in my state
+    - who can set up a state health plan for everyone
+    - who passes laws on surprise medical bills
+    - who decides Medicaid work requirements
+    - who can cap insulin prices in my state
+    - who decides health care laws in my state
+    - who passes laws on hospital prices
+    - who decides state coverage mandates
+    - who can create a public health insurance option
+    - who decides Medicaid eligibility for immigrants
+    - which lawmakers can pass single payer here
+    - how do I find out who can pass Medicare for All here
+    - who decides state funding for health coverage
+    - who can lower drug prices in my state
+    - who decides if my state runs its own health exchange
+    - who passes Medicaid budget laws
+- power_id: federal-legislation
+  phrases:
+    - who votes on Medicare for All
+    - who votes on military aid
+    - who decides federal spending
+    - who votes on military aid to Israel
+    - who votes on the defense budget
+    - who votes on going to war
+    - who decides how much the military gets
+    - who votes on federal health care laws
+    - who can create Medicare for All
+    - who votes on the federal budget
+    - who decides foreign aid
+    - who votes on social security benefits
+    - who votes on weapons sales to other countries
+    - who decides federal taxes
+    - who votes on Medicare funding
+    - who decides if troops are sent abroad
+    - who approves arms sales
+    - who votes on national laws
+    - who decides federal funding for schools
+    - who decides the national debt limit
+    - who votes on war powers
+    - who votes on federal immigration law
+    - who decides federal spending on the military
+    - who votes to fund foreign wars
+    - who decides national health care policy
+    - which lawmakers vote on federal spending
+    - how do I find out who votes on military aid
+    - what office votes on national defense spending
+    - who decides federal aid to other countries
+    - who votes on sanctions against other countries
+- power_id: school-governance
+  phrases:
+    - who runs my school district
+    - who sets the school budget
+    - who hires the superintendent
+    - who hires the school district superintendent
+    - who can fire the school superintendent
+    - who decides school policies in my district
+    - who sets the budget for my kids' school
+    - who decides school start times
+    - who approves the school calendar
+    - who decides which schools close
+    - who sets school discipline policies
+    - who decides school boundaries
+    - who votes on the school district budget
+    - who decides what books are in school libraries
+    - who approves teacher pay raises
+    - who decides class sizes in my school district
+    - who runs public schools in my town
+    - who decides school lunch policies
+    - who decides if my school gets a new building
+    - who sets the dress code for my school district
+    - who decides school safety policies
+    - who approves charter schools in my district
+    - who decides curriculum in my school district
+    - who is in charge of my child's school district
+    - who decides school bus routes
+    - what board runs my local schools
+    - how do I find out who runs my school district
+    - who decides school bond proposals
+    - who decides whether to hire more teachers
+    - who decides school phone policies
+- power_id: state-education-policy
+  phrases:
+    - who sets statewide school standards
+    - who decides school funding rules
+    - who sets state education policy
+    - who decides what students must learn in my state
+    - who sets graduation requirements
+    - who decides statewide testing
+    - who sets the school funding formula in my state
+    - who decides teacher licensing rules
+    - who approves state curriculum standards
+    - who decides how my state funds schools
+    - who chooses statewide textbooks
+    - who sets standards for teacher certification
+    - who decides state rules for charter schools
+    - who sets academic standards for public schools
+    - who decides how schools are graded in my state
+    - who sets rules for school accountability
+    - who decides state rules for special education
+    - who adopts statewide science standards
+    - who sets the minimum number of school days
+    - who sets state rules for school choice programs
+    - who decides which tests students take each year
+    - who decides statewide rules on school discipline
+    - who decides state aid for local schools
+    - who sets education policy for all schools in my state
+    - what board sets school standards in my state
+    - how do I find out who sets state school rules
+    - who decides what history is taught statewide
+    - who sets rules for teacher evaluations
+    - who decides state funding for school construction
+    - who approves new state learning standards
+- power_id: water-supply-rates
+  phrases:
+    - who sets water rates
+    - who decides water use for data centers
+    - who allocates water
+    - who decides water rates for big water users
+    - who sets the price of water for large users
+    - who decides how much water a factory can take
+    - who sets my water bill
+    - who decides water rates for my home
+    - who approves water rate increases
+    - who decides who gets water during a drought
+    - who limits water use by big users
+    - who decides water allocations for farms
+    - who approves water contracts for data centers
+    - who decides how much groundwater can be pumped
+    - who manages my local water supply
+    - who sets rates for water and sewer service
+    - who decides watering restrictions for lawns
+    - who decides if a data center can use our water
+    - who decides water prices for businesses
+    - who decides new water connections for large customers
+    - who controls the water supply for my town
+    - who decides water rights for big users
+    - who sets fees for new water hookups
+    - who decides how reservoir water is shared
+    - what board sets water rates here
+    - how do I find out who sets my water rates
+    - who decides water conservation pricing
+    - who approves water sales to large companies
+    - who decides how much water industry can use
+    - who can raise my water rates
+- power_id: soil-water-conservation
+  phrases:
+    - who runs conservation programs
+    - who protects the watershed
+    - who directs soil and water conservation
+    - who runs soil conservation programs for farmers
+    - who helps farmers prevent soil erosion
+    - who manages watershed protection programs
+    - who funds conservation projects on farms
+    - who decides conservation grants for landowners
+    - who plans local flood prevention projects
+    - who runs programs to protect streams
+    - who helps landowners plant buffer strips
+    - who directs local conservation work
+    - who decides cost share for conservation practices
+    - who protects local water quality on farmland
+    - who runs tree planting programs
+    - who manages stormwater conservation programs
+    - who decides where conservation money goes
+    - who runs wetland restoration projects
+    - who helps ranchers protect rangeland soil
+    - who oversees erosion control programs
+    - who decides local soil health programs
+    - who manages invasive species programs
+    - who protects drinking water sources in my county
+    - who sets local conservation priorities
+    - what office runs conservation programs in my county
+    - how do I find out who runs soil and water programs
+    - who runs cover crop programs
+    - who decides conservation easements
+    - who helps farms reduce fertilizer runoff
+    - who leads watershed planning in my area
+- power_id: transit-service-fares
+  phrases:
+    - who sets bus fares
+    - who decides transit routes
+    - who plans new transit lines
+    - who sets train fares
+    - who decides bus routes in my city
+    - who decides how often my bus comes
+    - who sets subway fares
+    - who plans new light rail lines
+    - who decides if a bus route gets cut
+    - who approves transit fare increases
+    - who runs the bus system
+    - who decides transit service on weekends
+    - who plans new bus rapid transit
+    - who decides free fares for buses
+    - who decides where new train stations go
+    - who approves the transit capital plan
+    - who buys new buses and trains
+    - who decides reduced fares for seniors
+    - who runs public transit in my area
+    - who decides late night bus service
+    - who decides the transit budget
+    - who plans subway extensions
+    - who decides paratransit service
+    - who sets fares for the commuter train
+    - who decides transit routes to my neighborhood
+    - what board sets transit fares
+    - how do I find out who runs my bus system
+    - who decides when the trains run
+    - who approves new transit vehicles
+    - who decides transit stops near me
+- power_id: local-transport-funding
+  phrases:
+    - who funds bus lanes
+    - who decides street spending
+    - who pays for local transit
+    - who pays for bike lanes
+    - who funds new bike lanes on my street
+    - who fixes potholes
+    - who pays to repave my street
+    - who decides which roads get fixed
+    - who funds sidewalks in my neighborhood
+    - who decides where bike lanes go
+    - who funds street repairs in my city
+    - who pays for crosswalks and traffic signals
+    - who decides spending on roads in my town
+    - who funds protected bike lanes
+    - who decides the local transportation budget
+    - who decides money for local bus service
+    - who pays for road maintenance in my county
+    - who decides if my street gets speed bumps
+    - who funds safe routes to school
+    - who decides spending on traffic safety
+    - who funds bus shelters
+    - who decides how gas tax money is spent locally
+    - who pays for snow plowing on my street
+    - who approves transportation projects in my city
+    - who decides where new sidewalks are built
+    - what office funds street repairs
+    - how do I find out who fixes my street
+    - who decides funding for local transit service
+    - who pays for bridge repairs in my county
+    - who decides road projects near me
+- power_id: election-administration
+  phrases:
+    - who runs elections in my county
+    - who decides polling places
+    - who manages voter rolls
+    - who counts the votes in my county
+    - who mails out absentee ballots
+    - who decides where I vote
+    - who certifies election results in my county
+    - who keeps the voter registration list
+    - who removes people from the voter rolls
+    - who decides early voting locations
+    - who decides drop box locations
+    - who processes mail ballots
+    - who decides early voting hours
+    - who handles voter registration
+    - who checks signatures on mail ballots
+    - who runs the local elections office
+    - who tests voting machines
+    - who decides how many polling places my town has
+    - who sends out sample ballots
+    - who prints the ballots
+    - who audits election results
+    - who decides the hours polls are open
+    - who runs recounts in my county
+    - who decides if a polling place moves
+    - what office runs elections here
+    - how do I find out where my polling place is
+    - who updates voter addresses
+    - who decides how votes are counted
+    - who decides language help at the polls
+    - who reports election night results
+- power_id: election-rules-enforcement
+  phrases:
+    - who enforces campaign finance law
+    - who sets state election rules
+    - who oversees elections statewide
+    - who enforces campaign finance laws in my state
+    - who investigates campaign finance violations
+    - who sets voter identification rules
+    - who certifies statewide election results
+    - who decides which voting machines are allowed
+    - who enforces rules on campaign spending
+    - who oversees the state voter registration system
+    - who fines campaigns for breaking finance rules
+    - who sets rules for counting ballots statewide
+    - who decides statewide election procedures
+    - who certifies candidates for the statewide ballot
+    - who enforces disclosure rules for political ads
+    - who oversees county election officials
+    - who decides rules for mail voting in my state
+    - who audits campaign finance reports
+    - who enforces election law in my state
+    - who decides how recounts work statewide
+    - who regulates political action committees
+    - who sets ballot access rules for candidates
+    - who enforces limits on campaign donations statewide
+    - who runs the state elections office
+    - what office enforces campaign finance law
+    - how do I report a campaign finance violation
+    - who decides statewide rules for election observers
+    - who checks the accuracy of voter rolls statewide
+    - who approves statewide ballot wording
+    - who oversees lobbying disclosure
+- power_id: local-campaign-finance
+  phrases:
+    - who can create public financing for campaigns
+    - who sets local contribution limits
+    - who requires campaign disclosure
+    - who sets contribution limits for city campaigns
+    - who can limit campaign donations in my city
+    - who decides public matching funds for local candidates
+    - who can create small donor matching programs
+    - who sets disclosure rules for local campaigns
+    - who decides campaign finance rules in my city
+    - who can cap donations to mayoral candidates
+    - who sets spending limits for local races
+    - who can ban corporate contributions in local elections
+    - who decides local rules on campaign donations
+    - who can create democracy vouchers
+    - who sets rules for outside spending in city elections
+    - who decides how much a donor can give in my city
+    - who requires donors to be disclosed in local races
+    - who can pass public campaign financing in my town
+    - who sets contribution limits for county races
+    - who decides local lobbying disclosure rules
+    - who can limit contributions from developers
+    - who writes my city's campaign finance law
+    - who decides public funding for city candidates
+    - who sets rules on donations from city contractors
+    - what office sets local campaign finance rules
+    - how do I find out who sets campaign limits here
+    - who decides limits on campaign spending in my county
+    - who can require disclosure of independent spending
+    - who sets reporting rules for local campaigns
+    - who can create a local ethics board
+- power_id: party-nominations
+  phrases:
+    - who picks party nominees
+    - who chooses party delegates
+    - who fills party vacancies
+    - who chooses the party's nominees
+    - who picks candidates for my party
+    - who endorses candidates for the party
+    - who elects party officers
+    - who picks delegates to the national convention
+    - who fills a vacancy on the ballot for a party
+    - who decides party endorsements in my county
+    - who chooses the local party chair
+    - who replaces a nominee who drops out
+    - who sets the party's rules for primaries
+    - who decides who the party backs
+    - who picks the party's candidate in a special election
+    - who elects precinct committee members
+    - who decides the party platform
+    - who picks party leaders in my state
+    - who selects delegates for the presidential nomination
+    - who appoints a replacement when a lawmaker leaves office mid-term
+    - who runs the local party organization
+    - who decides which candidates the party supports
+    - who votes in party conventions
+    - what group picks my party's nominees
+    - how do I find out who runs my local party
+    - who chooses the party's nominee for the house
+    - who decides party rules for choosing candidates
+    - who elects the party's state committee
+    - who picks members of the party's executive board
+    - who decides how delegates are chosen
+- power_id: poll-worker-appointments
+  phrases:
+    - who appoints poll workers
+    - who names election board members
+    - who staffs the polls
+    - who picks the poll workers for my precinct
+    - who hires poll workers
+    - who chooses election judges
+    - who trains poll workers
+    - who appoints election inspectors
+    - who decides who works at my polling place
+    - who nominates poll workers from each party
+    - who appoints members of the county election board
+    - who names the people who run the polls
+    - who selects election officials for each precinct
+    - who recruits poll workers
+    - who decides how many poll workers a site gets
+    - who appoints the board that runs local elections
+    - who chooses poll watchers
+    - who appoints election board members in my county
+    - who staffs voting sites on election day
+    - who picks the chief judge at my polling place
+    - who decides poll worker pay
+    - who removes a poll worker
+    - who balances poll workers between parties
+    - who assigns poll workers to precincts
+    - what office appoints poll workers
+    - how do I become a poll worker
+    - how do I find out who staffs my polling place
+    - who appoints canvass board members
+    - who appoints the people who count ballots
+    - who appoints bipartisan election officials
+- power_id: public-fund-investment
+  phrases:
+    - who invests public money
+    - who decides if the state buys Israel Bonds
+    - who banks public funds
+    - who invests my state's money
+    - who decides where the state's money is invested
+    - who decides where public money is deposited
+    - who picks the banks that hold public money
+    - who decides if my city buys Israel Bonds
+    - who manages the state's cash
+    - who decides which bonds the state buys
+    - who invests my city's funds
+    - who can divest public funds from certain companies
+    - who decides how idle public cash is invested
+    - who manages the state's investment portfolio
+    - who chooses where tax money is banked
+    - who decides if public money goes into foreign bonds
+    - who invests money for my school district
+    - who decides investment policy for public funds
+    - who decides if the state invests in fossil fuels
+    - who safeguards public deposits
+    - who decides which banks my state uses
+    - who invests local government money
+    - who decides state investments in local banks
+    - who manages public money in my town
+    - what office invests public funds
+    - how do I find out who invests my state's money
+    - who decides where my city keeps its money
+    - who oversees the state's bank accounts
+    - who decides if my state sells its Israel Bonds
+    - who manages the rainy day fund investments
+- power_id: pension-investment
+  phrases:
+    - who decides how pensions are invested
+    - who can divest pension funds
+    - who decides if pensions invest in weapons makers
+    - who decides if pensions divest from fossil fuels
+    - who can pull pension funds out of weapons makers
+    - who manages public employee pensions
+    - who decides where teacher pensions are invested
+    - who votes on pension investment policy
+    - who sits on the pension board
+    - who decides if retirement funds invest in prisons
+    - who chooses pension fund managers
+    - who decides pension investments in private equity
+    - who can divest retirement funds from oil companies
+    - who decides how firefighter pensions are invested
+    - who oversees the public pension fund
+    - who decides pension fund votes at shareholder meetings
+    - who sets the pension fund's investment rules
+    - who decides if pensions sell certain stocks
+    - who can make the pension fund divest
+    - who decides if pension funds invest in Israel
+    - who manages retirement savings for public workers
+    - who decides climate risk in pension investments
+    - who decides pension investments for city employees
+    - who picks the investment firms for pensions
+    - what board invests public pensions
+    - how do I find out who invests my pension
+    - who decides how the teachers' retirement fund invests
+    - who reviews pension fund performance
+    - who decides pension investment in real estate
+    - who approves pension fund divestment
+- power_id: state-legislation
+  phrases:
+    - who can override local laws
+    - who passes state laws
+    - who writes the state budget
+    - who can override rent rules in my city
+    - who can stop my city from passing rent control
+    - who can block local wage laws
+    - who decides if cities can set their own rules
+    - who votes on the state budget
+    - who writes state law
+    - who can preempt city ordinances
+    - who decides if my county can raise taxes
+    - who passes laws that limit local action
+    - who can overturn my city's laws
+    - who can let cities pass rent control
+    - who decides state laws on data centers
+    - who votes on state tax breaks for companies
+    - who makes laws for my whole state
+    - who can limit what my city does about landlords
+    - who decides the state's spending
+    - who can change state law
+    - who votes on state laws that override my town
+    - who passes laws that free cities to act
+    - who votes on state laws about Israel
+    - which lawmakers can overrule local decisions
+    - how do I find out who writes state laws
+    - who decides state funding for cities and towns
+    - who can undo a local ordinance
+    - who controls what local governments are allowed to do
+    - who decides if my town can ban gas stoves
+    - who votes on state laws about local minimum wages

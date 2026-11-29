@@ -22,6 +22,7 @@ import type { SampleOptions, SampleResult } from './bundle/sample.ts';
 import { runSnapshots, snapshotsExitCode } from './crawlers/archiver.ts';
 import { EnvError, loadEnv } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
+import { phrasesDraftCommand } from './extract/phrases-draft.ts';
 import type { PipelineEnv } from './env.ts';
 import { parseArgs, UsageError } from './lib/args.ts';
 import type { ParsedArgs } from './lib/args.ts';
@@ -95,6 +96,8 @@ export type CliDeps = {
   readonly buildSample: (ctx: RunContext, opts: SampleOptions) => Promise<SampleResult>;
   readonly loadEnv: (log: Logger) => PipelineEnv;
   readonly makeLogger: (level: LogLevel) => Logger;
+  /** Every data file validated at the start of every command; throws DataFileError. */
+  readonly validateDataFiles: () => Promise<void>;
   /** The fetcher of a command that makes requests; null only in tests that make none. */
   readonly makeFetcher: (
     env: PipelineEnv,
@@ -435,6 +438,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     bundleCommand(deps),
     sampleCommand(deps),
     ...aiCommands({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
+    phrasesDraftCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     {
       name: 'datasets seed',
       usage: SEED_LINE,
@@ -652,6 +656,7 @@ export function defaultCliDeps(): CliDeps {
     buildSample,
     loadEnv: () => loadEnv(),
     makeLogger: (level) => createLogger({ service: 'pipeline', level }),
+    validateDataFiles: () => validateDataFiles(),
     async makeFetcher(env, bucket, log) {
       // Every outside request goes through the fetcher, which refuses to start without the policy.
       // The registers it enforces are loaded once per command run.
@@ -733,26 +738,24 @@ async function templatesCheck(deps: CliDeps): Promise<number> {
   return lines.every((line) => line.ok) ? 0 : 1;
 }
 
-/** Validates every register file; prints each problem and returns false when one fails. */
-async function dataFilesValid(): Promise<boolean> {
-  try {
-    await validateDataFiles();
-    return true;
-  } catch (error) {
-    if (error instanceof DataFileError) {
-      console.error(error.message);
-      return false;
-    }
-    throw error;
-  }
-}
-
 /** Runs one command and returns its exit code: 0 done, 1 failed, 2 usage or environment. */
 export async function main(
   argv: readonly string[],
   deps: CliDeps = defaultCliDeps(),
 ): Promise<number> {
   const commands = buildCommands(deps);
+  // A broken data file stops every command, help included, with every problem listed.
+  try {
+    await deps.validateDataFiles();
+  } catch (error) {
+    if (error instanceof DataFileError) {
+      for (const problem of error.problems) {
+        console.error(problem);
+      }
+      return 1;
+    }
+    throw error;
+  }
   const help = takeSwitch(argv, 'help');
   const check = help === null ? null : takeSwitch(help.argv, 'check');
   const due = check === null ? null : takeSwitch(check.argv, DUE);
@@ -793,19 +796,12 @@ export async function main(
       console.error(`usage: pnpm run pipeline ${TEMPLATES_CHECK_USAGE}`);
       return 2;
     }
-    if (!(await dataFilesValid())) {
-      return 1;
-    }
     return templatesCheck(deps);
   }
   const command = commands.find((entry) => entry.name === name);
   if (command === undefined) {
     console.error(usage(commands));
     return 2;
-  }
-  // Every data file is validated before any command starts.
-  if (!(await dataFilesValid())) {
-    return 1;
   }
   if (command.runWithoutEnv !== undefined) {
     return command.runWithoutEnv(args);

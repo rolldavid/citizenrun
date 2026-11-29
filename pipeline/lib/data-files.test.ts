@@ -1,6 +1,14 @@
+import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { BSearchSynonymSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { stringify } from 'yaml';
 import type { z } from 'zod';
+import { renderPhrasesYaml } from '../extract/phrases-draft.ts';
+import { SEED_PHRASES, phraseKey } from './data-files-phrases.ts';
 import {
+  DATA_FILE_LOADERS,
   REGISTER_FILES,
   SnapshotSourcesFileSchema,
   SourcesFileSchema,
@@ -8,23 +16,35 @@ import {
   UnitOverrideSchema,
   WaveDateRowSchema,
   WaveDatesSchema,
+  checkPowerPhrases,
+  checkSearchSynonyms,
   hasMarker,
   loadBoundarySources,
   loadCoopEinOverrides,
   loadCountyNameOverrides,
   loadNicknameSupplement,
+  loadIssues,
   loadParties,
   loadPhotoTerms,
+  loadPowerPhrases,
+  loadPowers,
   loadRegistries,
   loadSnapshotSources,
   loadSources,
   loadTimezones,
+  loadSearchSynonyms,
   loadUnitOverrides,
   loadWaveDates,
   sourceHostRules,
   validateDataFiles,
 } from './data-files.ts';
-import type { SnapshotSource, SourceEntry } from './data-files.ts';
+import type {
+  PowerPhrasesRow,
+  SearchSynonymRow,
+  SnapshotSource,
+  SourceEntry,
+} from './data-files.ts';
+import { dataDir } from './paths.ts';
 import { DataFileError, parseYamlWith } from './yaml.ts';
 
 function problemsOf<T>(text: string, schema: z.ZodType<T>): readonly string[] {
@@ -550,5 +570,334 @@ describe('the snapshot register and the never-requested hosts', () => {
   it('the host check sees a subdomain of a banned host', () => {
     expect(coveredBy('https://www.elections.il.gov/x', ['elections.il.gov'])).toBe(true);
     expect(coveredBy('https://elections.il.gov.example.test/x', ['elections.il.gov'])).toBe(false);
+  });
+});
+
+/** A copy of data/ in a temporary folder, with `files` written over it; removed by `done`. */
+async function dataCopy(files: Readonly<Record<string, string>>) {
+  const dir = await mkdtemp(join(tmpdir(), 'pipeline-data-'));
+  for (const file of Object.keys(DATA_FILE_LOADERS_FILES)) {
+    await copyFile(join(dataDir(), file), join(dir, file));
+  }
+  for (const [file, text] of Object.entries(files)) {
+    await writeFile(join(dir, file), text);
+  }
+  return { dir, done: () => rm(dir, { recursive: true, force: true }) };
+}
+
+/** The data files the start-of-command validation reads, by file name. */
+const DATA_FILE_LOADERS_FILES: Readonly<Record<string, true>> = Object.fromEntries(
+  [
+    ...Object.values(REGISTER_FILES).map((entry) => entry.file),
+    'powers.yaml',
+    'issues.yaml',
+    'power-phrases.yaml',
+    'search-synonyms.yaml',
+  ].map((file) => [file, true]),
+);
+
+/** The problems loadPowerPhrases reports for these rows, written as YAML. */
+async function phraseProblems(rows: readonly PowerPhrasesRow[]): Promise<readonly string[]> {
+  const copy = await dataCopy({ 'power-phrases.yaml': stringify(rows) });
+  try {
+    await loadPowerPhrases(copy.dir);
+  } catch (error) {
+    if (error instanceof DataFileError) {
+      return error.problems;
+    }
+    throw error;
+  } finally {
+    await copy.done();
+  }
+  return [];
+}
+
+/** The problems loadSearchSynonyms reports for this file text. */
+async function synonymProblems(text: string): Promise<readonly string[]> {
+  const copy = await dataCopy({ 'search-synonyms.yaml': text });
+  try {
+    await loadSearchSynonyms(copy.dir);
+  } catch (error) {
+    if (error instanceof DataFileError) {
+      return error.problems;
+    }
+    throw error;
+  } finally {
+    await copy.done();
+  }
+  return [];
+}
+
+/** A mutable copy of the committed phrase file. */
+async function committedPhrases(): Promise<PowerPhrasesRow[]> {
+  return structuredClone((await loadPowerPhrases()) as PowerPhrasesRow[]);
+}
+
+function rowOf(rows: PowerPhrasesRow[], powerId: string): PowerPhrasesRow {
+  const row = rows.find((entry) => entry.power_id === powerId);
+  if (row === undefined) {
+    throw new Error(`no row ${powerId}`);
+  }
+  return row;
+}
+
+describe('data/powers.yaml and data/issues.yaml', () => {
+  it('load with their row shapes', async () => {
+    const [powers, issues] = await Promise.all([loadPowers(), loadIssues()]);
+    expect(powers).toHaveLength(41);
+    expect(issues).toHaveLength(19);
+    const issueIds = new Set(issues.map((issue) => issue.id));
+    for (const power of powers) {
+      for (const issue of power.issues) {
+        expect(issueIds.has(issue), `${power.id} ${issue}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe('data/power-phrases.yaml', () => {
+  it('power-phrases.yaml is valid', async () => {
+    const rows = await loadPowerPhrases();
+    expect(rows).toHaveLength(41);
+    expect(Object.isFrozen(rows[0])).toBe(true);
+    const powers = await loadPowers();
+    expect(rows.map((row) => row.power_id)).toEqual(powers.map((power) => power.id));
+  });
+
+  it('every power has 20 to 40 phrases starting with its seeds', async () => {
+    for (const row of await loadPowerPhrases()) {
+      expect(row.phrases.length, row.power_id).toBeGreaterThanOrEqual(20);
+      expect(row.phrases.length, row.power_id).toBeLessThanOrEqual(40);
+      expect(row.phrases.slice(0, 3), row.power_id).toEqual(SEED_PHRASES[row.power_id]);
+    }
+  });
+
+  it('holds 30 phrases per power in the drafter format', async () => {
+    const rows = await loadPowerPhrases();
+    for (const row of rows) {
+      expect(row.phrases, row.power_id).toHaveLength(30);
+    }
+    expect(await readFile(join(dataDir(), 'power-phrases.yaml'), 'utf8')).toBe(
+      renderPhrasesYaml(rows),
+    );
+  });
+
+  it('no phrase appears twice in the file', async () => {
+    const all = (await loadPowerPhrases()).flatMap((row) => row.phrases);
+    expect(new Set(all.map(phraseKey)).size).toBe(all.length);
+  });
+
+  it('accepts the committed file through the loader of a copied folder', async () => {
+    expect(await phraseProblems(await committedPhrases())).toEqual([]);
+  });
+
+  it('a list of 19 phrases is refused', async () => {
+    const rows = await committedPhrases();
+    rowOf(rows, 'housing-court').phrases.splice(19);
+    expect(await phraseProblems(rows)).toEqual([
+      expect.stringMatching(/(^|\/)power-phrases\.yaml: \[2\]\.phrases \(line \d+\): /),
+    ]);
+  });
+
+  it('a list of 41 phrases is refused', async () => {
+    const rows = await committedPhrases();
+    const phrases = rowOf(rows, 'housing-court').phrases;
+    for (let i = 0; phrases.length < 41; i += 1) {
+      phrases.push(`who hears fixture housing case number ${String(i)}`);
+    }
+    expect(await phraseProblems(rows)).toEqual([
+      expect.stringMatching(/(^|\/)power-phrases\.yaml: \[2\]\.phrases \(line \d+\): /),
+    ]);
+  });
+
+  it('a missing power is refused', async () => {
+    const rows = (await committedPhrases()).filter((row) => row.power_id !== 'bail-and-sentencing');
+    expect(await phraseProblems(rows)).toEqual([
+      'data/power-phrases.yaml: bail-and-sentencing: missing',
+    ]);
+  });
+
+  it('powers out of order are refused', async () => {
+    const rows = await committedPhrases();
+    const [first, second] = rows.splice(0, 2);
+    if (first === undefined || second === undefined) {
+      throw new Error('fewer than two rows');
+    }
+    rows.unshift(second, first);
+    expect(await phraseProblems(rows)).toEqual([
+      'data/power-phrases.yaml: rent-tenant-rules: out of order, row 1 should be zoning-land-use',
+    ]);
+  });
+
+  it('a power listed twice or not in powers.yaml is refused', () => {
+    const rows: PowerPhrasesRow[] = [
+      { power_id: 'zoning-land-use', phrases: [] },
+      { power_id: 'zoning-land-use', phrases: [] },
+      { power_id: 'fixture-power', phrases: [] },
+    ];
+    expect(checkPowerPhrases(rows, ['zoning-land-use', 'housing-court'])).toEqual([
+      'zoning-land-use: listed twice',
+      'fixture-power: not a power of data/powers.yaml',
+      'housing-court: missing',
+      'zoning-land-use: the first three phrases are not its seed phrases',
+      'zoning-land-use: the first three phrases are not its seed phrases',
+    ]);
+  });
+
+  it('a changed seed is refused', async () => {
+    const rows = await committedPhrases();
+    rowOf(rows, 'jail-and-patrol').phrases[2] = 'who is in charge of the sheriffs office';
+    expect(await phraseProblems(rows)).toEqual([
+      'data/power-phrases.yaml: jail-and-patrol: the first three phrases are not its seed phrases',
+    ]);
+  });
+
+  it('a phrase repeated under a second power is refused', async () => {
+    const rows = await committedPhrases();
+    const repeated = rowOf(rows, 'zoning-land-use').phrases[5] ?? '';
+    rowOf(rows, 'housing-court').phrases[10] = repeated.toUpperCase().replace(/^WHO/, 'Who');
+    expect(await phraseProblems(rows)).toEqual([
+      'data/power-phrases.yaml: housing-court: phrase 11: repeats zoning-land-use: phrase 6',
+    ]);
+  });
+
+  it('a phrase that breaks the phrase rule is refused, naming the rule and not the text', async () => {
+    const rows = await committedPhrases();
+    rowOf(rows, 'utility-rates').phrases[4] = 'who decides';
+    rowOf(rows, 'utility-rates').phrases[5] = 'who decides my electric rates?';
+    const problems = await phraseProblems(rows);
+    expect(problems).toEqual([
+      'data/power-phrases.yaml: utility-rates: phrase 5: too_short',
+      'data/power-phrases.yaml: utility-rates: phrase 6: pattern',
+    ]);
+  });
+});
+
+/** The 36 starting rows of L-search-synonyms, in the table's order. */
+const STARTING_SYNONYMS: readonly SearchSynonymRow[] = [
+  { term: 'light', expands_to: ['electric', 'electricity'] },
+  { term: 'power', expands_to: ['electric', 'electricity'] },
+  { term: 'energy', expands_to: ['electric', 'power'] },
+  { term: 'electricity', expands_to: ['electric'] },
+  { term: 'cops', expands_to: ['police'] },
+  { term: 'cop', expands_to: ['police'] },
+  { term: 'da', expands_to: ['district attorney', 'prosecutor'] },
+  { term: 'prosecutor', expands_to: ['district attorney'] },
+  { term: 'landlord', expands_to: ['rent', 'tenant'] },
+  { term: 'landlords', expands_to: ['rent', 'tenant'] },
+  { term: 'eviction', expands_to: ['evict', 'housing court'] },
+  { term: 'evictions', expands_to: ['evict', 'housing court'] },
+  { term: 'taxes', expands_to: ['tax', 'tax rate'] },
+  { term: 'tax break', expands_to: ['abatement', 'incentive'] },
+  { term: 'tax breaks', expands_to: ['abatement', 'incentive'] },
+  { term: 'subsidies', expands_to: ['abatement', 'incentive'] },
+  { term: 'bus', expands_to: ['transit'] },
+  { term: 'buses', expands_to: ['transit'] },
+  { term: 'train', expands_to: ['transit'] },
+  { term: 'subway', expands_to: ['transit'] },
+  { term: 'teacher', expands_to: ['school'] },
+  { term: 'teachers', expands_to: ['school'] },
+  { term: 'water bill', expands_to: ['water rate'] },
+  { term: 'minimum wage', expands_to: ['wage'] },
+  { term: 'ballot', expands_to: ['election', 'voting'] },
+  { term: 'polling place', expands_to: ['election', 'poll'] },
+  { term: 'hospitals', expands_to: ['hospital'] },
+  { term: 'insurance', expands_to: ['insurer'] },
+  { term: 'weapons', expands_to: ['military', 'defense'] },
+  { term: 'war', expands_to: ['military'] },
+  { term: 'fracking', expands_to: ['oil', 'gas', 'drilling'] },
+  { term: 'pipeline', expands_to: ['oil', 'gas'] },
+  { term: 'data center', expands_to: ['data center', 'large load'] },
+  { term: 'datacenter', expands_to: ['data center', 'large load'] },
+  { term: 'bike lanes', expands_to: ['street', 'transportation'] },
+  { term: 'potholes', expands_to: ['street', 'transportation'] },
+];
+
+describe('data/search-synonyms.yaml', () => {
+  it('search-synonyms.yaml holds exactly the 36 starting terms', async () => {
+    expect(STARTING_SYNONYMS).toHaveLength(36);
+    expect(await loadSearchSynonyms()).toEqual(STARTING_SYNONYMS);
+  });
+
+  it('every synonym row is a valid bundle row', async () => {
+    for (const row of await loadSearchSynonyms()) {
+      expect(() =>
+        BSearchSynonymSchema.parse({
+          source_key: row.term,
+          term: row.term,
+          expands_to: row.expands_to,
+        }),
+      ).not.toThrow();
+    }
+  });
+
+  it('a term may expand to itself', () => {
+    expect(checkSearchSynonyms([{ term: 'data center', expands_to: ['data center'] }])).toEqual([]);
+  });
+
+  it('an upper-case term is refused', async () => {
+    const problems = await synonymProblems('- { term: Light, expands_to: [electric] }\n');
+    expect(problems).toEqual([
+      expect.stringMatching(/(^|\/)search-synonyms\.yaml: \[0\]\.term \(line 1\): /),
+    ]);
+  });
+
+  it('a duplicate term is refused', async () => {
+    const problems = await synonymProblems(
+      '- { term: light, expands_to: [electric] }\n- { term: light, expands_to: [electricity] }\n',
+    );
+    expect(problems).toEqual([
+      'data/search-synonyms.yaml: row 2 (light): the term is listed twice',
+    ]);
+  });
+
+  it('an empty expands_to is refused', async () => {
+    const problems = await synonymProblems('- { term: light, expands_to: [] }\n');
+    expect(problems).toEqual([
+      expect.stringMatching(/(^|\/)search-synonyms\.yaml: \[0\]\.expands_to \(line 1\): /),
+    ]);
+  });
+
+  it('a value repeated inside one expands_to is refused', () => {
+    expect(checkSearchSynonyms([{ term: 'light', expands_to: ['electric', 'electric'] }])).toEqual([
+      'row 1 (light): expands_to repeats a value',
+    ]);
+  });
+});
+
+describe('the start-of-command validation', () => {
+  it('validates every data file of the repository', async () => {
+    await expect(validateDataFiles()).resolves.toBeUndefined();
+    expect(Object.keys(DATA_FILE_LOADERS)).toEqual(
+      expect.arrayContaining(['sources', 'powers', 'issues', 'powerPhrases', 'searchSynonyms']),
+    );
+  });
+
+  it('validates every register file, the wave dates included', () => {
+    expect(Object.keys(DATA_FILE_LOADERS)).toEqual(
+      expect.arrayContaining([...Object.keys(REGISTER_FILES), 'waveDates']),
+    );
+  });
+
+  it('collects the problems of every broken file', async () => {
+    const rows = await committedPhrases();
+    rowOf(rows, 'state-legislation').phrases[0] = 'who can override city laws';
+    const copy = await dataCopy({
+      'power-phrases.yaml': renderPhrasesYaml(rows),
+      'search-synonyms.yaml': '- { term: light, expands_to: [] }\n',
+    });
+    try {
+      const failure = await validateDataFiles(copy.dir).then(
+        () => null,
+        (error: unknown) => error,
+      );
+      expect(failure).toBeInstanceOf(DataFileError);
+      expect((failure as DataFileError).problems).toEqual([
+        'data/power-phrases.yaml: state-legislation: the first three phrases are not its seed phrases',
+        expect.stringMatching(/(^|\/)search-synonyms\.yaml: \[0\]\.expands_to /),
+      ]);
+    } finally {
+      await copy.done();
+    }
   });
 });
