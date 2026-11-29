@@ -182,7 +182,8 @@ const OFFICE: OfficeDetail = {
     geometryQuality: 'exact',
   },
   outline: {
-    svg: 'M0 0 L1000 0 L1000 1000 L0 1000 Z',
+    // A county's shape spanning its square box, as PIPE-geometry writes one.
+    svg: 'M180 0 L720 40 L1000 260 L930 690 L640 1000 L210 930 L0 560 L60 190 Z',
     bbox: [-8800000, 4200000, -8780000, 4220000],
   },
   placeholder: false,
