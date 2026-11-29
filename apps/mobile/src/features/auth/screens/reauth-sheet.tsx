@@ -90,7 +90,7 @@ function ProviderButtons({
 }
 
 /**
- * The re-authentication sheet (R-122): a fresh sign-in before an export or a deletion, by the ways
+ * The re-authentication sheet: a fresh sign-in before an export or a deletion, by the ways
  * the account itself signs in. The email option sends a code to the account's own address, so the
  * sheet never asks for one. Once a code was sent, the six boxes stand in place of the options.
  */
