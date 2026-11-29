@@ -1,0 +1,92 @@
+import { EXTRACTION_FIELDS } from '@citizenrun/ai';
+import { describe, expect, it } from 'vitest';
+import { FIELD_FORMAT, OFFICE_COLUMN, canonicalValue } from './canonical.ts';
+
+describe('canonicalValue', () => {
+  it('turns dollars into integer cents by string arithmetic', () => {
+    expect(canonicalValue('pay_amount', '$52,941.50')).toEqual({ ok: true, value: 5_294_150 });
+    expect(canonicalValue('pay_amount', '52941')).toEqual({ ok: true, value: 5_294_100 });
+    expect(canonicalValue('pay_annual', '52941.5')).toEqual({ ok: true, value: 5_294_150 });
+    expect(canonicalValue('filing_fee', ' $ 0.07 ')).toEqual({ ok: true, value: 7 });
+    expect(canonicalValue('pay_amount', '52.5.1')).toEqual({ ok: false });
+    expect(canonicalValue('pay_amount', '1234567890')).toEqual({ ok: false });
+    expect(canonicalValue('pay_amount', '12.345')).toEqual({ ok: false });
+    expect(canonicalValue('pay_amount', '-5')).toEqual({ ok: false });
+  });
+
+  it('accepts only real calendar dates', () => {
+    expect(canonicalValue('election_date', '2027-05-03')).toEqual({
+      ok: true,
+      value: '2027-05-03',
+    });
+    expect(canonicalValue('filing_closes', '2028-02-29')).toEqual({
+      ok: true,
+      value: '2028-02-29',
+    });
+    expect(canonicalValue('filing_opens', '2027-02-30')).toEqual({ ok: false });
+    expect(canonicalValue('filing_opens', '2027-13-01')).toEqual({ ok: false });
+    expect(canonicalValue('filing_opens', '5/3/2027')).toEqual({ ok: false });
+  });
+
+  it('accepts 24-hour times from 00:00 to 23:59', () => {
+    expect(canonicalValue('filing_closes_time', '17:00')).toEqual({ ok: true, value: '17:00' });
+    expect(canonicalValue('filing_closes_time', '24:00')).toEqual({ ok: false });
+    expect(canonicalValue('filing_closes_time', '5:00')).toEqual({ ok: false });
+  });
+
+  it('reads integers and numbers', () => {
+    expect(canonicalValue('seats', '7')).toEqual({ ok: true, value: 7 });
+    expect(canonicalValue('signatures', '12345678')).toEqual({ ok: false });
+    expect(canonicalValue('seats', 'seven')).toEqual({ ok: false });
+    expect(canonicalValue('term_years', '2.5')).toEqual({ ok: true, value: 2.5 });
+    expect(canonicalValue('hours_per_week', '10.125')).toEqual({ ok: false });
+  });
+
+  it('reads the word lists sorted and unique', () => {
+    expect(canonicalValue('benefits', 'None')).toEqual({ ok: true, value: [] });
+    expect(canonicalValue('benefits', 'retirement, health, health')).toEqual({
+      ok: true,
+      value: ['health', 'retirement'],
+    });
+    expect(canonicalValue('benefits', 'health, none')).toEqual({ ok: false });
+    expect(canonicalValue('meeting_times', 'Evenings,daytime')).toEqual({
+      ok: true,
+      value: ['daytime', 'evenings'],
+    });
+    expect(canonicalValue('meeting_times', 'none')).toEqual({ ok: false });
+    expect(canonicalValue('pay_period', 'Meeting')).toEqual({ ok: true, value: 'meeting' });
+    expect(canonicalValue('pay_period', 'week')).toEqual({ ok: false });
+  });
+
+  it('reads yes and no', () => {
+    expect(canonicalValue('full_time', 'yes')).toEqual({ ok: true, value: true });
+    expect(canonicalValue('full_time', 'No')).toEqual({ ok: true, value: false });
+    expect(canonicalValue('full_time', 'sometimes')).toEqual({ ok: false });
+  });
+
+  it('collapses text and bounds its length', () => {
+    expect(canonicalValue('where_to_file', '  County\n Clerk’s   office ')).toEqual({
+      ok: true,
+      value: 'County Clerk’s office',
+    });
+    expect(canonicalValue('holder_name', 'F'.repeat(200))).toEqual({
+      ok: true,
+      value: 'F'.repeat(200),
+    });
+    expect(canonicalValue('holder_name', 'F'.repeat(201))).toEqual({ ok: false });
+    expect(canonicalValue('pay_change_note', 'x'.repeat(301))).toEqual({ ok: false });
+    expect(canonicalValue('where_to_file', '   ')).toEqual({ ok: false });
+  });
+
+  it('every field has a format and every non-date, non-holder field has an office column', () => {
+    const dates = new Set(['election_date', 'filing_opens', 'filing_closes', 'filing_closes_time']);
+    for (const field of EXTRACTION_FIELDS) {
+      expect(FIELD_FORMAT[field]).toBeDefined();
+      if (dates.has(field) || field === 'holder_name') {
+        expect(OFFICE_COLUMN[field]).toBeUndefined();
+      } else {
+        expect(OFFICE_COLUMN[field]).toMatch(/^[a-z][a-z0-9_]*$/);
+      }
+    }
+  });
+});

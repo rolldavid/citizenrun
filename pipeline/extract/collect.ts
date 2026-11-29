@@ -1,0 +1,738 @@
+// `ai-collect` (PIPE-ai-runner "Collect", D-284): adopt orphan batches, then for every ended batch
+// store its results, write a findings file per item, settle each reservation once in its own month,
+// put failed items back in the queue, queue pass B, rebuild the touched states' `s06-extract`
+// output, and write the ledger with the month total last.
+import { gunzipSync } from 'node:zlib';
+import {
+  ACT_ON_FIELDS,
+  AI_MODEL,
+  EXTRACTION_FIELDS,
+  LedgerSession,
+  PROMPT_TOKEN_LIMIT,
+  allowedFieldKeys,
+  costMicroUsd,
+  estimateExtractionTokens,
+  estimateSecondPassTokens,
+  monthState,
+  parseExtraction,
+  parseSecondPass,
+  shareMicroUsd,
+} from '@citizenrun/ai';
+import type {
+  AiBatchResult,
+  AiClient,
+  AiUsage,
+  ExtractionField,
+  ExtractionPage,
+  LedgerObject,
+  ReserveEntry,
+} from '@citizenrun/ai';
+import { newId } from '@citizenrun/shared';
+import { storeText } from '../crawlers/text-store.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import type { RunContext, StageId } from '../lib/runner.ts';
+import { readStageMeta } from '../lib/runner.ts';
+import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
+import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
+import { listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
+import {
+  listOpenMarkers,
+  readManifest,
+  writeBatchResults,
+  writeManifest,
+  writeOpenMarker,
+} from './batch-files.ts';
+import type { BatchResultLine, Manifest, ManifestItem } from './batch-files.ts';
+import { readFindings, writeFindings } from './findings-file.ts';
+import type { Finding, FindingsFile } from './findings-file.ts';
+import { keptFindings } from './findings.ts';
+import { ledgerMonth, readLedgerObjects, writeLedgerObject, writeMonthTotal } from './ledger.ts';
+import {
+  QueueEntrySchema,
+  QueueUnionMismatch,
+  queueKey,
+  readQueue,
+  unionEntries,
+  writeQueue,
+} from './queue.ts';
+import type { QueueEntry, QueueRef } from './queue.ts';
+import { findingsExist, mergeIncoming } from './queue.ts';
+
+export type CollectDeps = {
+  readonly ai: AiClient;
+  readonly budgetUsd: number;
+  readonly rebuildStates: (ctx: RunContext, states: readonly string[]) => Promise<void>;
+};
+
+export type CollectReport = {
+  readonly ended: number;
+  readonly open: number;
+  readonly items: number;
+  readonly settledMicroUsd: number;
+  readonly requeued: number;
+  readonly passB: number;
+  readonly adopted: number;
+  readonly states: readonly string[];
+  readonly exitCode: 0 | 1;
+};
+
+const MS_PER_DAY = 86_400_000;
+/** A listed batch older than this is not matched to a pending manifest (PIPE-ai-runner). */
+const ORPHAN_BATCH_MAX_DAYS = 29;
+/** A pending manifest older than this that matches no batch is deleted (PIPE-ai-runner). */
+const PENDING_MAX_DAYS = 30;
+/** The provider's most recent batches listed for orphan adoption. */
+const ORPHAN_LIST_LIMIT = 100;
+const MANIFEST_SUFFIX = '/manifest.json';
+/** The stages whose `office_refs` hold the offices of a state (PIPE-crawl-extract). */
+const OFFICE_STAGES: readonly StageId[] = ['s02-known', 's02-coops', 's04-expand'];
+
+const ZERO_USAGE: AiUsage = {
+  inputTokens: 0,
+  outputTokens: 0,
+  cacheWrite5mTokens: 0,
+  cacheWrite1hTokens: 0,
+  cacheReadTokens: 0,
+};
+
+function byString(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** `AiBatchResult` as a results line, copied so the stored line is exactly the received result. */
+function toResultLine(result: AiBatchResult): BatchResultLine {
+  switch (result.type) {
+    case 'succeeded': {
+      const outcome = result.outcome;
+      const usage = { ...outcome.usage };
+      switch (outcome.kind) {
+        case 'end_turn':
+          return {
+            customId: result.customId,
+            type: 'succeeded',
+            outcome: {
+              kind: 'end_turn',
+              blocks: outcome.blocks.map((block) => ({
+                text: block.text,
+                citedTexts: [...block.citedTexts],
+              })),
+              usage,
+            },
+          };
+        case 'other_stop':
+          return {
+            customId: result.customId,
+            type: 'succeeded',
+            outcome: { kind: 'other_stop', stopReason: outcome.stopReason, usage },
+          };
+        case 'refusal':
+        case 'max_tokens':
+          return {
+            customId: result.customId,
+            type: 'succeeded',
+            outcome: { kind: outcome.kind, usage },
+          };
+      }
+      break;
+    }
+    case 'errored':
+      return { customId: result.customId, type: 'errored', errorType: result.errorType };
+    case 'canceled':
+    case 'expired':
+      return { customId: result.customId, type: result.type };
+  }
+  throw new Error('a batch result of no known kind');
+}
+
+async function batchResultsOf(ai: AiClient, batchId: string): Promise<BatchResultLine[]> {
+  const lines: BatchResultLine[] = [];
+  for await (const result of ai.batchResults(batchId)) {
+    lines.push(toResultLine(result));
+  }
+  return lines;
+}
+
+/** The stored text a request sent, exactly as stored; null when it is not in the bucket. */
+async function readStoredText(ctx: RunContext, textSha256: string): Promise<string | null> {
+  const bytes = await ctx.bucket.getBytes(bucketKeys.textCache(textSha256));
+  return bytes === null ? null : gunzipSync(bytes).toString('utf8');
+}
+
+/** The first day of the UTC month after `now`, as `YYYY-MM-DD`. */
+function firstOfNextMonth(now: Date): string {
+  const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
+  return next.toISOString().slice(0, 10);
+}
+
+/** The text split at the line break nearest its middle, or at the middle character without one. */
+export function splitAtMiddle(text: string): readonly [string, string] {
+  const middle = Math.floor(text.length / 2);
+  let best = -1;
+  for (let i = text.indexOf('\n'); i !== -1; i = text.indexOf('\n', i + 1)) {
+    if (best === -1 || Math.abs(i - middle) < Math.abs(best - middle)) {
+      best = i;
+    }
+  }
+  if (best === -1) {
+    return [text.slice(0, middle), text.slice(middle)];
+  }
+  return [text.slice(0, best), text.slice(best + 1)];
+}
+
+function extractionRefs(refs: readonly QueueRef[]): ExtractionPage['refs'] {
+  return refs.map(({ ref, kind, label }) => ({ ref, kind, label }));
+}
+
+function textPage(
+  entry: QueueEntry,
+  refs: readonly QueueRef[],
+  fields: readonly ExtractionField[],
+  text: string,
+  today: string,
+): ExtractionPage {
+  return {
+    url: entry.url,
+    state: entry.state,
+    retrievedOn: today,
+    content: { kind: 'text', text },
+    refs: extractionRefs(refs),
+    fields,
+  };
+}
+
+/** `<ref>.<field>:` keys a pass B entry asked for: the act-on pairs its pass A file kept. */
+function secondPassKeys(entry: QueueEntry, passA: FindingsFile | null): string[] {
+  const kept = new Set((passA?.findings ?? []).map((f) => `${f.ref}.${f.field}`));
+  const keys: string[] = [];
+  for (const ref of entry.refs) {
+    for (const field of entry.fields) {
+      if (kept.has(`${ref.ref}.${field}`)) {
+        keys.push(`${ref.ref}.${field}`);
+      }
+    }
+  }
+  return keys;
+}
+
+/** The pass B entry of a pass A text with kept act-on findings, or null (PIPE-second-pass). */
+function passBEntry(
+  entry: QueueEntry,
+  findings: readonly Finding[],
+  text: string,
+  now: Date,
+): QueueEntry | null {
+  const actOn = findings.filter((f) => ACT_ON_FIELDS.has(f.field));
+  if (actOn.length === 0) {
+    return null;
+  }
+  const refIds = new Set(actOn.map((f) => f.ref));
+  const fieldSet = new Set<ExtractionField>(actOn.map((f) => f.field));
+  const refs = entry.refs.filter((ref) => refIds.has(ref.ref));
+  const fields = EXTRACTION_FIELDS.filter((field) => fieldSet.has(field));
+  const kept = new Set(actOn.map((f) => `${f.ref}.${f.field}`));
+  const lines: string[] = [];
+  for (const ref of refs) {
+    for (const field of fields) {
+      if (kept.has(`${ref.ref}.${field}`)) {
+        lines.push(`${ref.ref}.${field}:`);
+      }
+    }
+  }
+  const estimate = estimateSecondPassTokens(
+    textPage(entry, refs, fields, text, now.toISOString().slice(0, 10)),
+    lines,
+  );
+  if (estimate > PROMPT_TOKEN_LIMIT) {
+    return null;
+  }
+  return {
+    text_sha256: entry.text_sha256,
+    pass: 'B',
+    url: entry.url,
+    state: entry.state,
+    jurisdiction_keys: [...entry.jurisdiction_keys],
+    refs,
+    fields,
+    urgency_days: entry.urgency_days,
+    population: entry.population,
+    est_input_tokens: estimate,
+    enqueued_at: now.toISOString(),
+    content: 'text',
+  };
+}
+
+type FoundReservation = {
+  readonly month: string;
+  readonly entry: ReserveEntry;
+  readonly settled: boolean;
+};
+
+/** The ledger of the months collect reads and writes: objects, reservations and sessions. */
+class CollectLedger {
+  readonly #ctx: RunContext;
+  readonly #cap: number;
+  readonly #objects = new Map<string, readonly LedgerObject[]>();
+  readonly #sessions = new Map<string, LedgerSession>();
+  readonly #settledNow = new Set<string>();
+  settledMicroUsd = 0;
+
+  constructor(ctx: RunContext, budgetUsd: number) {
+    this.#ctx = ctx;
+    this.#cap = shareMicroUsd(budgetUsd);
+  }
+
+  async load(month: string): Promise<readonly LedgerObject[]> {
+    let objects = this.#objects.get(month);
+    if (objects === undefined) {
+      objects = await readLedgerObjects(this.#ctx.bucket, month);
+      this.#objects.set(month, objects);
+    }
+    return objects;
+  }
+
+  /** The reservation of a batch item in the loaded months; an open one before a settled one. */
+  find(batchId: string, customId: string): FoundReservation | null {
+    let settledOne: FoundReservation | null = null;
+    for (const [month, objects] of this.#objects) {
+      const settled = new Set<string>();
+      for (const object of objects) {
+        for (const entry of object.entries) {
+          if (entry.kind === 'settle') settled.add(entry.reservation_id);
+        }
+      }
+      for (const object of objects) {
+        for (const entry of object.entries) {
+          if (
+            entry.kind !== 'reserve' ||
+            entry.batch_id !== batchId ||
+            entry.custom_id !== customId
+          ) {
+            continue;
+          }
+          if (!settled.has(entry.reservation_id)) {
+            return { month, entry, settled: false };
+          }
+          settledOne ??= { month, entry, settled: true };
+        }
+      }
+    }
+    return settledOne;
+  }
+
+  async session(month: string): Promise<LedgerSession> {
+    let session = this.#sessions.get(month);
+    if (session === undefined) {
+      session = new LedgerSession({
+        runId: this.#ctx.runId,
+        workflow: 'ai-collect',
+        now: this.#ctx.now,
+        capMicroUsd: this.#cap,
+        state: monthState(await this.load(month)),
+        newId,
+      });
+      this.#sessions.set(month, session);
+    }
+    return session;
+  }
+
+  /**
+   * Settles the item's reservation in its month, once: a reservation with a settle entry is left
+   * alone; an item with none gets the manifest's reservation, in the manifest's month, first.
+   */
+  async settle(
+    manifest: Manifest,
+    batchId: string,
+    item: ManifestItem,
+    usage: AiUsage,
+    microUsd: number,
+  ): Promise<void> {
+    const manifestMonth = ledgerMonth(new Date(manifest.created_at));
+    await this.load(manifestMonth);
+    const found = this.find(batchId, item.custom_id);
+    if (found?.settled === true) {
+      return;
+    }
+    let month: string;
+    let reservationId: string;
+    if (found === null) {
+      month = manifestMonth;
+      reservationId = (await this.session(month)).recordReserve(
+        item.custom_id,
+        batchId,
+        item.reserved_micro_usd,
+      );
+    } else {
+      month = found.month;
+      reservationId = found.entry.reservation_id;
+    }
+    if (this.#settledNow.has(reservationId)) {
+      return;
+    }
+    this.#settledNow.add(reservationId);
+    (await this.session(month)).settle(reservationId, { microUsd, usage });
+    this.settledMicroUsd += microUsd;
+  }
+
+  /** Each month's object, then the month totals last (PIPE-ai-ledger). */
+  async writeObjects(): Promise<readonly string[]> {
+    const written: string[] = [];
+    for (const [month, session] of [...this.#sessions].sort((a, b) => byString(a[0], b[0]))) {
+      const object = session.toObject();
+      if (object !== null) {
+        await writeLedgerObject(this.#ctx.bucket, month, object);
+        written.push(month);
+      }
+    }
+    return written;
+  }
+}
+
+/** The offices of a state by slug, from the stages that create offices. */
+async function officeRefsOf(
+  ctx: RunContext,
+  state: string,
+): Promise<ReadonlyMap<string, OfficeRefRow>> {
+  const refs = new Map<string, OfficeRefRow>();
+  for (const stage of OFFICE_STAGES) {
+    for (const row of (await loadStageRows(
+      ctx,
+      stage,
+      state,
+      OFFICE_REFS_FILE,
+      OfficeRefRowSchema,
+    )) ?? []) {
+      if (!refs.has(row.slug)) {
+        refs.set(row.slug, row);
+      }
+    }
+  }
+  return refs;
+}
+
+/**
+ * Collect step 1: a pending manifest whose custom ids are exactly an ended, recent, unmanifested
+ * batch's result ids is adopted; one older than 30 days that matches nothing is deleted. Returns
+ * the results read from the adopted batches, by batch id.
+ */
+async function adoptOrphans(
+  ctx: RunContext,
+  ai: AiClient,
+): Promise<{ readonly adopted: number; readonly results: Map<string, BatchResultLine[]> }> {
+  const { bucket, log } = ctx;
+  const results = new Map<string, BatchResultLine[]>();
+  const pendingKeys: string[] = [];
+  for await (const info of bucket.list(bucketKeys.aiBatchPendingPrefix())) {
+    if (info.key.endsWith(MANIFEST_SUFFIX)) {
+      pendingKeys.push(info.key);
+    }
+  }
+  if (pendingKeys.length === 0) {
+    return { adopted: 0, results };
+  }
+  pendingKeys.sort(byString);
+  const pending = new Map<string, Manifest>();
+  for (const key of pendingKeys) {
+    const manifest = await readManifest(bucket, key);
+    if (manifest !== null) {
+      pending.set(key, manifest);
+    }
+  }
+  let adopted = 0;
+  const now = ctx.now.getTime();
+  for (const batch of await ai.listBatches({ limit: ORPHAN_LIST_LIMIT })) {
+    if (pending.size === 0) break;
+    const age = now - Date.parse(batch.createdAt);
+    if (batch.status !== 'ended' || !(age <= ORPHAN_BATCH_MAX_DAYS * MS_PER_DAY)) continue;
+    if ((await bucket.head(bucketKeys.aiBatchManifest(batch.batchId))) !== null) continue;
+    const lines = await batchResultsOf(ai, batch.batchId);
+    const ids = new Set(lines.map((line) => line.customId));
+    const match = [...pending].find(
+      ([, manifest]) =>
+        manifest.items.length === ids.size &&
+        manifest.items.every((item) => ids.has(item.custom_id)),
+    );
+    if (match === undefined) continue;
+    const [key, manifest] = match;
+    await writeManifest(bucket, bucketKeys.aiBatchManifest(batch.batchId), {
+      ...manifest,
+      batch_id: batch.batchId,
+    });
+    await writeOpenMarker(bucket, {
+      batch_id: batch.batchId,
+      created_at: manifest.created_at,
+      purpose: manifest.purpose,
+      items: manifest.items.length,
+    });
+    await bucket.delete([key]);
+    pending.delete(key);
+    results.set(batch.batchId, lines);
+    adopted += 1;
+    log.info('ai_collect.orphan_adopted', { batchId: batch.batchId });
+  }
+  const stale = [...pending]
+    .filter(([, manifest]) => now - Date.parse(manifest.created_at) > PENDING_MAX_DAYS * MS_PER_DAY)
+    .map(([key]) => key);
+  if (stale.length > 0) {
+    await bucket.delete(stale);
+    log.info('ai_collect.pending_deleted', { manifests: stale.length });
+  }
+  return { adopted, results };
+}
+
+/** Crawl states whose page index changed after their `s06-extract` output, or which have none. */
+async function recheckedStates(ctx: RunContext): Promise<string[]> {
+  const states: string[] = [];
+  for (const state of await listStageStates(ctx, 's06-crawl')) {
+    const meta = await readStageMeta(ctx.bucket, 's06-extract', state);
+    if (meta === null) {
+      states.push(state);
+      continue;
+    }
+    const index = await ctx.bucket.head(bucketKeys.pages(state));
+    if (index !== null && index.lastModified.getTime() > Date.parse(meta.finished_at)) {
+      states.push(state);
+    }
+  }
+  return states;
+}
+
+/** PIPE-ai-runner "Collect", steps 1 to 5, in order. */
+export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<CollectReport> {
+  const { bucket, log } = ctx;
+  const { ai } = deps;
+  await mergeIncoming(bucket, log);
+  const orphans = await adoptOrphans(ctx, ai);
+
+  const ledger = new CollectLedger(ctx, deps.budgetUsd);
+  const thisMonth = ledgerMonth(ctx.now);
+  const lastMonth = ledgerMonth(
+    new Date(Date.UTC(ctx.now.getUTCFullYear(), ctx.now.getUTCMonth() - 1, 1)),
+  );
+  await ledger.load(thisMonth);
+  await ledger.load(lastMonth);
+
+  const officeRefs = new Map<string, ReadonlyMap<string, OfficeRefRow>>();
+  const officeRefsFor = async (state: string) => {
+    let refs = officeRefs.get(state);
+    if (refs === undefined) {
+      refs = await officeRefsOf(ctx, state);
+      officeRefs.set(state, refs);
+    }
+    return refs;
+  };
+
+  const toQueue: QueueEntry[] = [];
+  const processed: string[] = [];
+  const touched = new Set<string>();
+  let ended = 0;
+  let open = 0;
+  let items = 0;
+  let requeued = 0;
+  let passB = 0;
+  let missingResults = 0;
+  let textMissing = 0;
+  let exitCode: 0 | 1 = 0;
+  const nextMonth = firstOfNextMonth(ctx.now);
+
+  for (const batchId of await listOpenMarkers(bucket)) {
+    const info = await ai.retrieveBatch(batchId);
+    if (info.status !== 'ended') {
+      open += 1;
+      continue;
+    }
+    const manifest = await readManifest(bucket, bucketKeys.aiBatchManifest(batchId));
+    if (manifest === null) {
+      log.error('ai_collect.manifest_missing', { batchId });
+      exitCode = 1;
+      continue;
+    }
+    // Collect step 2: the results are stored as received before any findings file is written.
+    const lines = orphans.results.get(batchId) ?? (await batchResultsOf(ai, batchId));
+    await writeBatchResults(bucket, batchId, lines);
+    const byCustomId = new Map(lines.map((line) => [line.customId, line]));
+    ended += 1;
+
+    for (const item of manifest.items) {
+      items += 1;
+      const entry = item.entry;
+      touched.add(entry.state);
+      const result = byCustomId.get(item.custom_id);
+      const base = {
+        text_sha256: item.text_sha256,
+        pass: item.pass,
+        url: entry.url,
+        state: entry.state,
+        jurisdiction_keys: entry.jurisdiction_keys,
+        refs: item.refs,
+        fields: item.fields,
+        content: entry.content,
+        batch_id: batchId,
+        custom_id: item.custom_id,
+        model: AI_MODEL,
+        prompt_version: manifest.prompt_versions[item.pass],
+        collected_at: ctx.now.toISOString(),
+      };
+      if (result === undefined || result.type !== 'succeeded') {
+        // errored, canceled or expired (or absent): settled at 0 and put back in the queue.
+        if (result === undefined) missingResults += 1;
+        await ledger.settle(manifest, batchId, item, ZERO_USAGE, 0);
+        toQueue.push(result?.type === 'expired' ? { ...entry, resubmit: true } : entry);
+        requeued += 1;
+        continue;
+      }
+      const outcome = result.outcome;
+      const cost = costMicroUsd(AI_MODEL, 'batch', outcome.usage);
+      if (outcome.kind === 'refusal') {
+        // D-284: a refusal is recorded as "no value".
+        await writeFindings(bucket, { ...base, status: 'no_value', findings: [], dropped: {} });
+      } else if (outcome.kind === 'other_stop') {
+        await writeFindings(bucket, { ...base, status: 'invalid', findings: [], dropped: {} });
+      } else if (outcome.kind === 'max_tokens') {
+        await writeFindings(bucket, { ...base, status: 'truncated', findings: [], dropped: {} });
+        if (item.pass === 'A' && entry.content === 'text') {
+          const text = await readStoredText(ctx, item.text_sha256);
+          if (text === null) {
+            textMissing += 1;
+          } else {
+            // P8-42: two halves, each its own text unit, waiting for the next month.
+            for (const half of splitAtMiddle(text)) {
+              if (half === '') continue;
+              const sha = await storeText(bucket, half);
+              toQueue.push({
+                text_sha256: sha,
+                pass: 'A',
+                url: entry.url,
+                state: entry.state,
+                jurisdiction_keys: [...entry.jurisdiction_keys],
+                refs: [...item.refs],
+                fields: [...item.fields],
+                urgency_days: entry.urgency_days,
+                population: entry.population,
+                est_input_tokens: estimateExtractionTokens(
+                  textPage(entry, item.refs, item.fields, half, ctx.today),
+                ),
+                enqueued_at: ctx.now.toISOString(),
+                content: 'text',
+                not_before: nextMonth,
+              });
+              requeued += 1;
+            }
+          }
+        }
+      } else {
+        let text: string | null = null;
+        if (entry.content === 'text') {
+          text = await readStoredText(ctx, item.text_sha256);
+          if (text === null) {
+            // Grounding reads only the text that was sent; without it nothing grounds.
+            textMissing += 1;
+            text = '';
+          }
+        }
+        const refs = extractionRefs(item.refs);
+        const parsed =
+          item.pass === 'A'
+            ? parseExtraction(outcome, allowedFieldKeys(refs, item.fields))
+            : parseSecondPass(
+                outcome,
+                secondPassKeys(entry, await readFindings(bucket, item.text_sha256, 'A')),
+              );
+        const kept =
+          parsed.kind === 'invalid'
+            ? { findings: [], dropped: {} }
+            : keptFindings(parsed, item.pass, text, {
+                today: ctx.today,
+                refsByRef: new Map(item.refs.map((ref) => [ref.ref, ref])),
+                officeRefs: await officeRefsFor(entry.state),
+              });
+        const status = parsed.kind === 'invalid' ? 'invalid' : 'ok';
+        await writeFindings(bucket, {
+          ...base,
+          status,
+          findings: kept.findings,
+          dropped: kept.dropped,
+        });
+        if (
+          status === 'ok' &&
+          item.pass === 'A' &&
+          entry.content === 'text' &&
+          text !== null &&
+          !(await findingsExist(bucket, item.text_sha256, 'B'))
+        ) {
+          // Native PDFs get no pass B: scanned documents are not citable (PIPE-second-pass).
+          const second = passBEntry(entry, kept.findings, text, ctx.now);
+          if (second !== null) {
+            toQueue.push(second);
+            passB += 1;
+          }
+        }
+      }
+      await ledger.settle(manifest, batchId, item, outcome.usage, cost);
+    }
+    processed.push(batchId);
+  }
+
+  // Collect step 6: the queue is written once with every re-queued and pass B entry.
+  if (toQueue.length > 0) {
+    const queue = new Map((await readQueue(bucket)).map((entry) => [queueKey(entry), entry]));
+    for (const entry of toQueue) {
+      const key = queueKey(entry);
+      const existing = queue.get(key);
+      if (existing === undefined) {
+        queue.set(key, entry);
+        continue;
+      }
+      try {
+        const union = unionEntries(existing, entry);
+        if (QueueEntrySchema.safeParse(union).success) {
+          queue.set(key, union);
+        }
+      } catch (error) {
+        if (!(error instanceof QueueUnionMismatch)) throw error;
+      }
+    }
+    await writeQueue(bucket, [...queue.values()]);
+  }
+
+  // Collect step 5: facts rebuilt from all findings of the touched and re-checked states.
+  const states = [...new Set([...touched, ...(await recheckedStates(ctx))])].sort(byString);
+  if (states.length > 0) {
+    await deps.rebuildStates(ctx, states);
+  }
+
+  // Collect step 4: the ledger objects, then the markers, then each month's total last.
+  const months = await ledger.writeObjects();
+  const markers = processed.map((id) => bucketKeys.aiBatchOpen(id));
+  if (markers.length > 0) {
+    await bucket.delete(markers);
+  }
+  for (const month of months) {
+    await writeMonthTotal(bucket, month, ctx.now);
+  }
+
+  const report: CollectReport = {
+    ended,
+    open,
+    items,
+    settledMicroUsd: ledger.settledMicroUsd,
+    requeued,
+    passB,
+    adopted: orphans.adopted,
+    states,
+    exitCode,
+  };
+  log.info('ai_collect.done', {
+    ended,
+    open,
+    items,
+    settledMicroUsd: report.settledMicroUsd,
+    requeued,
+    passB,
+    adopted: orphans.adopted,
+    states: states.length,
+    missingResults,
+    textMissing,
+    exitCode,
+  });
+  return report;
+}

@@ -1,11 +1,58 @@
+import type { AiClient } from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
 import { EnvError } from '../env.ts';
 import { parseArgs } from '../lib/args.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import { readStageMeta } from '../lib/runner.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { FakeAi } from '../testing/fakes/ai.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { writeOpenMarker } from './batch-files.ts';
 import { aiCommands, requireAiBudget, skipWithoutKey } from './commands.ts';
-import { fixtureContext } from './queue.fixtures.ts';
+import { customIdFor } from './prompts.ts';
+import { writeQueue } from './queue.ts';
+import { FIXTURE_NOW, fixtureContext, storedEntry } from './queue.fixtures.ts';
+import { runSubmit } from './submit.ts';
+
+/** Records every method called on the bucket, reads and writes alike. */
+function watchedBucket(inner: DataBucket): { bucket: DataBucket; calls: string[] } {
+  const calls: string[] = [];
+  const bucket = new Proxy(inner, {
+    get(target, prop, receiver) {
+      const value: unknown = Reflect.get(target, prop, receiver);
+      if (typeof prop === 'string' && typeof value === 'function') {
+        return (...args: unknown[]) => {
+          calls.push(prop);
+          return (value as (...a: unknown[]) => unknown).apply(target, args);
+        };
+      }
+      return value;
+    },
+  });
+  return { bucket, calls };
+}
+
+/** A client every call of which is recorded and refused. */
+function refusingAi(calls: string[]): AiClient {
+  const refuse = (name: string) => () => {
+    calls.push(name);
+    throw new Error('no provider call is expected');
+  };
+  return {
+    createMessage: refuse('createMessage'),
+    createBatch: refuse('createBatch'),
+    retrieveBatch: refuse('retrieveBatch'),
+    batchResults: refuse('batchResults'),
+    listBatches: refuse('listBatches'),
+  };
+}
+
+function command(name: string, ai: AiClient | null) {
+  const found = aiCommands({ aiFor: () => ai }).find((c) => c.name === name);
+  if (found === undefined) throw new Error(`no ${name} command`);
+  return found;
+}
 
 function withEnv(
   ctx: ReturnType<typeof fixtureContext>,
@@ -43,9 +90,13 @@ describe('the AI commands', () => {
     expect(() => requireAiBudget(unset)).toThrow(/AI_BUDGET_USD/);
   });
 
-  it('aiCommands gives ai-submit and ai-calibrate without a fetcher', () => {
+  it('aiCommands also gives ai-collect without a fetcher', () => {
     const commands = aiCommands({ aiFor: () => new FakeAi() });
-    expect(commands.map((command) => command.name)).toEqual(['ai-submit', 'ai-calibrate']);
+    expect(commands.map((command) => command.name)).toEqual([
+      'ai-submit',
+      'ai-calibrate',
+      'ai-collect',
+    ]);
     for (const command of commands) {
       expect(command.needsFetcher(parseArgs([command.name]))).toBe(false);
     }
@@ -78,5 +129,77 @@ describe('the AI commands', () => {
       );
     }
     expect(await calibrate?.run(ctx, parseArgs(['ai-calibrate']), null)).toBe(2);
+    const collect = command('ai-collect', new FakeAi());
+    expect(await collect.run(ctx, parseArgs(['ai-collect', '--pages', '3']), null)).toBe(2);
+    expect(await collect.run(ctx, parseArgs(['ai-collect', '--state', 'NC']), null)).toBe(2);
+  });
+
+  it('ai-collect without a key logs ai.skipped and exits 0 before any bucket call', async () => {
+    const { bucket, calls } = watchedBucket(createMemoryBucket());
+    const { log, lines } = captureLogger();
+    const ctx = withEnv(fixtureContext(bucket, { log }), { ANTHROPIC_API_KEY: null });
+    lines.length = 0;
+    const aiCalls: string[] = [];
+    expect(
+      await command('ai-collect', refusingAi(aiCalls)).run(ctx, parseArgs(['ai-collect']), null),
+    ).toBe(0);
+    expect(lines.map((line) => line.parsed)).toEqual([
+      expect.objectContaining({ event: 'ai.skipped', command: 'ai-collect', reason: 'no_key' }),
+    ]);
+    expect(calls).toEqual([]);
+    expect(aiCalls).toEqual([]);
+  });
+
+  it('ai-collect --dry-run lists the open markers and calls the client never', async () => {
+    const inner = createMemoryBucket();
+    for (const batchId of ['msgbatch_fixture_1', 'msgbatch_fixture_2']) {
+      await writeOpenMarker(inner, {
+        batch_id: batchId,
+        created_at: FIXTURE_NOW.toISOString(),
+        purpose: 'extract',
+        items: 1,
+      });
+    }
+    const before = inner.keys();
+    const { bucket, calls } = watchedBucket(inner);
+    const { log, lines } = captureLogger();
+    const aiCalls: string[] = [];
+    const exit = await command('ai-collect', refusingAi(aiCalls)).run(
+      fixtureContext(bucket, { log }),
+      parseArgs(['ai-collect', '--dry-run']),
+      null,
+    );
+    expect(exit).toBe(0);
+    expect(aiCalls).toEqual([]);
+    expect(lines.find((line) => line.parsed.event === 'ai_collect.dry_run')?.parsed).toMatchObject({
+      open: 2,
+    });
+    expect(calls.filter((name) => name !== 'list')).toEqual([]);
+    expect(inner.keys()).toEqual(before);
+  });
+
+  it('ai-collect rebuilds s06-extract for the states it processed', async () => {
+    const bucket = createMemoryBucket();
+    const entry = await storedEntry(bucket, 'Council members are paid $52,941 per year.');
+    await writeQueue(bucket, [entry]);
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    ai.script(customIdFor(entry), { kind: 'findings', findings: [] });
+    await runSubmit(fixtureContext(bucket, { runId: 'submit-1' }), {
+      ai,
+      budgetUsd: 42,
+      purpose: 'extract',
+    });
+    ai.endAllBatches();
+    expect(await readStageMeta(bucket, 's06-extract', 'ZZ')).toBeNull();
+    const exit = await command('ai-collect', ai).run(
+      fixtureContext(bucket, { runId: 'collect-1' }),
+      parseArgs(['ai-collect']),
+      null,
+    );
+    expect(exit).toBe(0);
+    const meta = await readStageMeta(bucket, 's06-extract', 'ZZ');
+    expect(meta?.run_id).toBe('collect-1');
+    expect(meta?.files.map((file) => file.name)).toEqual(['facts', 'notices', 'holders']);
+    expect(await bucket.head(bucketKeys.findings(entry.text_sha256, 'A'))).not.toBeNull();
   });
 });

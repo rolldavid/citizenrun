@@ -6,8 +6,12 @@ import { EnvError } from '../env.ts';
 import type { PipelineEnv } from '../env.ts';
 import type { ParsedArgs } from '../lib/args.ts';
 import { repoRoot } from '../lib/paths.ts';
+import { runStage } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { s06Extract } from '../stages/s06-extract.ts';
+import { listOpenMarkers } from './batch-files.ts';
 import { MAX_CALIBRATION_PAGES, runCalibrate } from './calibrate.ts';
+import { runCollect } from './collect.ts';
 import { runSubmit } from './submit.ts';
 
 export type AiCommandDeps = { readonly aiFor: (env: PipelineEnv) => AiClient | null };
@@ -59,6 +63,7 @@ function aiSetup(
 
 const SUBMIT_USAGE = 'ai-submit [--dry-run]';
 const CALIBRATE_USAGE = 'ai-calibrate --pages <1-1000> [--dry-run]';
+const COLLECT_USAGE = 'ai-collect [--dry-run]';
 const PAGES = /^[1-9]\d{0,3}$/;
 
 function parsePages(args: ParsedArgs): number | null {
@@ -70,7 +75,7 @@ function parsePages(args: ParsedArgs): number | null {
   return pages <= MAX_CALIBRATION_PAGES ? pages : null;
 }
 
-/** `ai-submit` and `ai-calibrate`; the command line registers every command this returns. */
+/** `ai-submit`, `ai-calibrate` and `ai-collect`; the command line registers every command this returns. */
 export function aiCommands(deps: AiCommandDeps): readonly Command[] {
   return [
     {
@@ -114,6 +119,37 @@ export function aiCommands(deps: AiCommandDeps): readonly Command[] {
         }
         const result = await runCalibrate(ctx, { ...setup, pages, repoRoot: repoRoot() });
         return result.exitCode;
+      },
+    },
+    {
+      name: 'ai-collect',
+      usage: COLLECT_USAGE,
+      needsFetcher: () => false,
+      async run(ctx, args) {
+        if (args.flags.size > 0 || args.states !== null) {
+          return usageError(ctx, 'ai-collect', COLLECT_USAGE);
+        }
+        if (skipWithoutKey(ctx, 'ai-collect')) {
+          return 0;
+        }
+        const setup = aiSetup(ctx, deps);
+        if (setup === 2) {
+          return 2;
+        }
+        const dryRun = args.dryRun || ctx.bucket.dryRun;
+        if (dryRun) {
+          // No provider call and no bucket write: the open batches a collect would check.
+          const open = await listOpenMarkers(ctx.bucket);
+          ctx.log.info('ai_collect.dry_run', { open: open.length });
+          return 0;
+        }
+        const report = await runCollect(ctx, {
+          ...setup,
+          rebuildStates: async (runCtx, states) => {
+            await runStage(s06Extract, runCtx, states, { dryRun });
+          },
+        });
+        return report.exitCode;
       },
     },
   ];
