@@ -12,7 +12,7 @@ import type {
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { size } from '@/ui/tokens';
+import { color, size } from '@/ui/tokens';
 
 import { OfficeScreenView } from './office-screen';
 
@@ -681,6 +681,12 @@ describe('OfficeScreenView', () => {
     expect(home.getAttribute('role') ?? home.tagName.toLowerCase()).toMatch(/^(link|a)$/u);
     expect(home.getAttribute('href')).toBe('/');
     expect(nameOf(home)).toBe('See your offices');
+    // The one button of an empty state is a primary one.
+    const brand = document.createElement('span');
+    brand.style.color = color.light.brand;
+    expect(home.querySelector<HTMLElement>('[style*="min-height"]')?.style.backgroundColor).toBe(
+      brand.style.color,
+    );
     expect(screen.queryByTestId('office.actions')).toBeNull();
   });
 

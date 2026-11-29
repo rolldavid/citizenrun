@@ -260,7 +260,6 @@ function OfficeStates({ vm }: { vm: OfficeViewModel }): JSX.Element {
               action={{
                 label: t('office:notFound.home'),
                 href: '/',
-                variant: 'secondary',
                 testID: OFFICE_TEST_IDS.notFoundAction,
               }}
             />
