@@ -74,6 +74,7 @@ import {
 import { s07Money } from './stages/s07-money.ts';
 import { s07Results } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
+import { s11Lean } from './stages/s11-lean.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { defaultTemplatesDir } from './templates/load.ts';
 
@@ -87,7 +88,8 @@ export type StageCommandName =
   | 'deadlines'
   | 'people'
   | 'results'
-  | 'money';
+  | 'money'
+  | 'lean';
 
 export type BundleOptions = Parameters<typeof runBundle>[1];
 
@@ -456,6 +458,12 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: true,
       module: stages.money,
     }),
+    stageCommand({
+      name: 'lean',
+      states: 'ST,ST|all',
+      needsFetcher: true,
+      module: stages.lean,
+    }),
     crawlCommand(),
     bundleCommand(deps),
     sampleCommand(deps),
@@ -669,6 +677,7 @@ export function defaultCliDeps(): CliDeps {
       people: s09People,
       results: s07Results,
       money: s07Money,
+      lean: s11Lean,
     },
     templates: {
       templatesDir: defaultTemplatesDir(),

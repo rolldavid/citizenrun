@@ -28,7 +28,7 @@
   attribution: U.S. Census Bureau
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: Layer files are chosen by listing each layer directory. robots.txt of www2.census.gov allows the directory.
+  notes: Layer files are chosen by listing each layer directory. robots.txt of www2.census.gov allows the directory. Block assignment files, checked on 2026-11-29 at https://www.census.gov/geographies/reference-files/time-series/geo/block-assignment-files.html and https://www2.census.gov/geo/docs/maps-data/data/ - the 2020 files (baf2020/BlockAssign_ST<fips>_<ST>.zip, posted January and February 2021) assign 2020 blocks to the 116th Congress and the 2018 state legislative districts; rel2020/cd-sld, rel2022 and rel2024 hold only area, population and county relationship files. Not published for this vintage for cd120, sldu or sldl (2026), so the lean takes those districts' blocks by internal point.
 
 - id: cb-state
   kind: dataset
@@ -331,6 +331,36 @@
   robots_checked_on: 2026-11-29
   ci_status: unknown
   notes: 'Verified on 2026-11-29 against the description page: pipe-delimited, no header, line feed line ends, 30 columns in this order: 1 CAND_ID, 2 CAND_NAME, 3 CAND_ICI, 4 PTY_CD, 5 CAND_PTY_AFFILIATION, 6 TTL_RECEIPTS, 7 TRANS_FROM_AUTH, 8 TTL_DISB, 9 TRANS_TO_AUTH, 10 COH_BOP, 11 COH_COP, 12 CAND_CONTRIB, 13 CAND_LOANS, 14 OTHER_LOANS, 15 CAND_LOAN_REPAY, 16 OTHER_LOAN_REPAY, 17 DEBTS_OWED_BY, 18 TTL_INDIV_CONTRIB, 19 CAND_OFFICE_ST, 20 CAND_OFFICE_DISTRICT, 21 SPEC_ELECTION, 22 PRIM_ELECTION, 23 RUN_ELECTION, 24 GEN_ELECTION, 25 GEN_ELECTION_PRECENT, 26 OTHER_POL_CMTE_CONTRIB, 27 POL_PTY_CONTRIB, 28 CVG_END_DT (MM/DD/YYYY), 29 INDIV_REFUNDS, 30 CMTE_REFUNDS. The bulk-data page links one file per two-year cycle at https://www.fec.gov/files/bulk-downloads/<cycle>/weball<yy>.zip; weball26.zip holds one member, weball26.txt. Only CAND_ID, CAND_ICI, COH_COP, CAND_OFFICE_ST, CAND_OFFICE_DISTRICT and CVG_END_DT are kept. No key is needed. robots.txt of www.fec.gov allows both pages and the files; the file links redirect to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
+
+- id: vest
+  kind: dataset
+  name: 2020 Precinct-Level Election Results
+  publisher: Voting and Election Science Team
+  url: https://doi.org/10.7910/DVN/K7760H
+  terms_url: https://doi.org/10.7910/DVN/K7760H
+  terms_read_on: 2026-11-29
+  basis: 'The Harvard Dataverse page of the dataset gives its terms of use as "Creative Commons Attribution license (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)"; use requires the credit below.'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Voting and Election Science Team, 2020, "2020 Precinct-Level Election Results", https://doi.org/10.7910/DVN/K7760H, Harvard Dataverse, V49; CC BY 4.0'
+  robots_checked_on: 2026-11-29
+  ci_status: unknown
+  notes: DOI 10.7910/DVN/K7760H, version 49.0, released 2026-10-03, with no guestbook. One zipped shapefile per state named <state>_2020.zip (51 files, with .shp, .shx, .dbf, .prj and .cpg members), plus ky_2020_vtd_estimates.zip, nj_2020_vtd_estimates.zip and documentation.txt, which are not read. The presidential votes are the one field starting G20PRED (Democratic) and the one starting G20PRER (Republican); in the District of Columbia file they are G20PREDBID and G20PRERTRU. No other field is read.
+  hosts: [doi.org, dataverse.harvard.edu]
+
+- id: medsl-county-president
+  kind: dataset
+  name: County Presidential Election Returns 2000-2024
+  publisher: MIT Election Data and Science Lab
+  url: https://doi.org/10.7910/DVN/VOQCHQ
+  terms_url: https://doi.org/10.7910/DVN/VOQCHQ
+  terms_read_on: 2026-11-29
+  basis: The Harvard Dataverse page of the dataset gives its licence as CC0 1.0 Universal, a public domain dedication; no attribution is required, and the lab is credited as a courtesy.
+  licence_spdx: CC0-1.0
+  attribution: 'MIT Election Data and Science Lab, 2018, "County Presidential Election Returns 2000-2024", https://doi.org/10.7910/DVN/VOQCHQ, Harvard Dataverse, V20'
+  robots_checked_on: 2026-11-29
+  ci_status: unknown
+  notes: DOI 10.7910/DVN/VOQCHQ, version 20.0, released 2026-02-25. The dataset asks for a guestbook answer before a file is downloaded, so its file is seeded by hand. The county returns are countypres_2000-2024.csv (file id 13573089, ingested and served as countypres_2000-2024.tab; the original is read). Its variables, read from the file's DDI metadata on 2026-11-29 because the codebook is behind the guestbook, are state, county_name, year, state_po, county_fips, office, candidate, party, candidatevotes, totalvotes, version and mode; year, state_po, county_fips, office, party, candidatevotes and mode are read. sources-president.csv and the codebook are not read.
+  hosts: [doi.org, dataverse.harvard.edu]
 
 # --- photo sources ---
 

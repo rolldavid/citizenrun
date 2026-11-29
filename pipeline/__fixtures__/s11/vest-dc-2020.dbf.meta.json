@@ -1,0 +1,10 @@
+{
+  "url": "https://dataverse.harvard.edu/api/access/datafile/4750435",
+  "fetchedAt": "2026-11-29T22:32:38.674Z",
+  "sha256": "6aae6b2f71eb873c7a71a7b82796a47452695ee5bb51dd02d664e881453893ca",
+  "contentType": "application/x-dbf",
+  "originalSha256": "db441e3e07c4201362d3c1b1f51e6d82afd31826d6e1dc221881fa24b4c24419",
+  "transformations": [
+    "the .dbf member only"
+  ]
+}

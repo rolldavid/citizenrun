@@ -1,0 +1,11 @@
+{
+  "url": "https://dataverse.harvard.edu/api/access/datafile/4750435",
+  "fetchedAt": "2026-11-29T22:32:38.674Z",
+  "sha256": "db268ec5bd050882830cd98d07ce0ce761c6fc4afa5a10cae00fb02e507df05d",
+  "contentType": "application/x-dbf",
+  "originalSha256": "db441e3e07c4201362d3c1b1f51e6d82afd31826d6e1dc221881fa24b4c24419",
+  "transformations": [
+    "the .dbf member only",
+    "the field G20PREDBID copied under a second name, G20PREDCPY, and written with the DBF writer of mapshaper 0.7"
+  ]
+}

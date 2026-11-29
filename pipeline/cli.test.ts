@@ -151,6 +151,7 @@ describe('the command line', () => {
         'people',
         'results',
         'money',
+        'lean',
         'bundle',
         'sample-bundle',
         'snapshots',
@@ -250,6 +251,28 @@ describe('the command line', () => {
     const out = join(dir, 'plan.json');
     expect(await main(['money', '--state', 'WA,TX', '--plan-out', out], deps)).toBe(0);
     expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['TX', 'WA'] });
+    expect(stub.runs()).toBe(0);
+  });
+
+  it('lean is registered', async () => {
+    expect(commandNames()).toContain('lean');
+    expect(defaultCliDeps().stages.lean.id).toBe('s11-lean');
+    const { deps } = fixtureDeps();
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      '  lean [--state <ST,ST|all>] [--dry-run] [--plan-out <path>]',
+    );
+  });
+
+  it('lean --plan-out writes the states and runs nothing', async () => {
+    const stub = stubStage(['NC', 'TX', 'WA']);
+    const { deps } = fixtureDeps({
+      stages: { ...defaultCliDeps().stages, lean: stub.module },
+      makeFetcher: () => Promise.reject(new Error('no fetcher for a plan')),
+    });
+    const out = join(dir, 'plan.json');
+    expect(await main(['lean', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
+    expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['NC', 'WA'] });
     expect(stub.runs()).toBe(0);
   });
 

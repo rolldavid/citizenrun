@@ -1,0 +1,5 @@
+{
+  "url": "https://example.test/zz/county-president",
+  "fixture": true,
+  "synthetic": "Hand-written ZZ rows in the column layout of the county presidential returns; every name is a fixture name."
+}

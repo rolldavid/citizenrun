@@ -79,6 +79,11 @@ const BOTH: readonly [string, Workflow][] = [
   ['pipeline-bundle.yml', bundle],
 ];
 
+const PG_CLIENT = [
+  'sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y',
+  'sudo apt-get install -y --no-install-recommends postgresql-client-17',
+  'echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"',
+] as const;
 const YEARLY = '23 6 20 10 *';
 const WEEKLY = '41 5 * * 1';
 const MONTHLY = '13 4 1 * *';
@@ -110,17 +115,18 @@ describe('pipeline-base.yml', () => {
     const inputs = base.on.workflow_dispatch.inputs;
     expect(inputs.command).toMatchObject({
       type: 'choice',
-      options: ['base', 'known', 'coops', 'people', 'housekeeping'],
+      options: ['base', 'known', 'coops', 'people', 'housekeeping', 'lean'],
       default: 'base',
     });
     expect(inputs.states).toMatchObject({ type: 'string', default: 'all' });
   });
 
-  it('has the seven jobs, each with its trigger and time limit', () => {
+  it('has the eight jobs, each with its trigger and time limit', () => {
     expect(Object.keys(base.jobs)).toEqual([
       'plan',
       'base',
       'base-us',
+      'lean',
       'known',
       'people',
       'housekeeping',
@@ -130,6 +136,7 @@ describe('pipeline-base.yml', () => {
       plan: [YEARLY, 'base', 15],
       base: [YEARLY, 'base', 360],
       'base-us': [YEARLY, 'base', 120],
+      lean: [YEARLY, 'lean', 360],
       known: [WEEKLY, 'known', 180],
       people: [WEEKLY, 'people', 300],
       housekeeping: [WEEKLY, 'housekeeping', 60],
@@ -145,16 +152,17 @@ describe('pipeline-base.yml', () => {
     expect(job(base, 'base-us').needs).toEqual(['plan', 'base']);
     expect(job(base, 'people').needs).toBe('known');
     expect(job(base, 'base').needs).toBe('plan');
-    for (const id of ['base-us', 'people']) {
+    expect(job(base, 'lean').needs).toEqual(['plan', 'base-us']);
+    for (const id of ['base-us', 'people', 'lean']) {
       expect(job(base, id).if).toMatch(/^\$\{\{ !cancelled\(\) && /);
     }
   });
 
-  it('the plan job writes the states of the base stage for the matrix', () => {
+  it('the plan job writes the states of the base stage, or of lean on a lean dispatch, for the matrix', () => {
     const plan = job(base, 'plan');
     expect(plan.outputs).toEqual({ states: '${{ steps.plan.outputs.states }}' });
     expect(runs(base, 'plan')).toEqual([
-      'pnpm run pipeline base --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"\n' +
+      'pnpm run pipeline "${{ inputs.command == \'lean\' && \'lean\' || \'base\' }}" --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"\n' +
         'echo "states=$(jq -c .states "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"',
     ]);
   });
@@ -168,12 +176,13 @@ describe('pipeline-base.yml', () => {
     expect(runs(base, 'base')).toEqual(['pnpm run pipeline base --state "${{ matrix.state }}"']);
   });
 
-  it('the base job has the postgres service and no other job has a service', () => {
+  it('the base and lean jobs have the postgres service and no other job has a service', () => {
     const services = job(base, 'base').services;
     expect(Object.keys(services ?? {})).toEqual(['postgres']);
     expect(services?.postgres?.image).toMatch(/^postgis\/postgis:17-3\.7@sha256:[0-9a-f]{64}$/);
+    expect(job(base, 'lean').services).toEqual(services);
     for (const [id, entry] of Object.entries(base.jobs)) {
-      if (id !== 'base') {
+      if (id !== 'base' && id !== 'lean') {
         expect(entry.services, id).toBeUndefined();
       }
     }
@@ -181,6 +190,10 @@ describe('pipeline-base.yml', () => {
 
   it('each job runs its command', () => {
     expect(runs(base, 'base-us')).toEqual(['pnpm run pipeline base --state US']);
+    expect(runs(base, 'lean')).toEqual([
+      ...PG_CLIENT,
+      'pnpm run pipeline lean --state "${{ matrix.state }}"',
+    ]);
     expect(runs(base, 'known')).toEqual(['pnpm run pipeline known --state "$STATES"']);
     expect(runs(base, 'people')).toEqual([
       'pnpm run pipeline people --state "$STATES"',
@@ -204,6 +217,141 @@ describe('pipeline-base.yml', () => {
     }
     expect(job(base, 'people').env?.FEC_API_KEY).toBe('${{ secrets.FEC_API_KEY }}');
     expect(JSON.stringify(bundle)).not.toContain('FEC_API_KEY');
+  });
+});
+
+/**
+ * Whether a job's `if:` holds for an event: the expression with the event's values put in, read by
+ * a small reader of `&&`, `||`, `==`, `!=`, parentheses and quoted strings. It reads only the
+ * names these conditions use and throws on anything else.
+ */
+function holds(
+  expression: string,
+  event: { schedule: string; name: string; command: string; planResult?: string },
+): boolean {
+  const values: Record<string, string> = {
+    '!cancelled()': 'true',
+    'vars.RAILWAY_STAGING_READY': "'true'",
+    'github.event.schedule': `'${event.schedule}'`,
+    'github.event_name': `'${event.name}'`,
+    'inputs.command': `'${event.command}'`,
+    'needs.plan.outputs.states': `'["NC"]'`,
+    'needs.plan.result': `'${event.planResult ?? 'success'}'`,
+  };
+  let code = expression
+    .trim()
+    .replace(/^\$\{\{\s*/, '')
+    .replace(/\s*\}\}$/, '');
+  for (const [name, value] of Object.entries(values)) {
+    code = code.split(name).join(value);
+  }
+  const tokens = code.match(/'[^']*'|&&|\|\||==|!=|\(|\)|true|\S+/g) ?? [];
+  let at = 0;
+  const next = (): string => {
+    const token = tokens[at];
+    if (token === undefined) throw new Error(`an incomplete condition: ${expression}`);
+    at += 1;
+    return token;
+  };
+  const atom = (): string | boolean => {
+    const token = next();
+    if (token === '(') {
+      const value = or();
+      if (next() !== ')') throw new Error(`an unclosed group in: ${expression}`);
+      return value;
+    }
+    if (token === 'true') return true;
+    if (token.startsWith("'")) return token.slice(1, -1);
+    throw new Error(`an unread name ${token} in: ${expression}`);
+  };
+  const compare = (): string | boolean => {
+    const left = atom();
+    const op = tokens[at];
+    if (op === '==' || op === '!=') {
+      at += 1;
+      const right = atom();
+      return op === '==' ? left === right : left !== right;
+    }
+    return left;
+  };
+  const and = (): string | boolean => {
+    let value = compare();
+    while (tokens[at] === '&&') {
+      at += 1;
+      const right = compare();
+      value = Boolean(value) && Boolean(right);
+    }
+    return value;
+  };
+  const or = (): string | boolean => {
+    let value = and();
+    while (tokens[at] === '||') {
+      at += 1;
+      const right = and();
+      value = Boolean(value) || Boolean(right);
+    }
+    return value;
+  };
+  const result = or();
+  if (at !== tokens.length) throw new Error(`an unread end of: ${expression}`);
+  return Boolean(result);
+}
+
+describe('the lean job of pipeline-base.yml', () => {
+  it('pipeline-base.yml has a lean job after base-us with the postgres service and the staging condition', () => {
+    const lean = job(base, 'lean');
+    expect(lean.needs).toEqual(['plan', 'base-us']);
+    expect(lean['runs-on']).toBe('ubuntu-24.04');
+    expect(lean.environment).toBe('staging');
+    expect(lean['timeout-minutes']).toBe(360);
+    expect(lean.if).toContain(READY);
+    expect(lean.if).toContain("needs.plan.result == 'success'");
+    expect(lean.if).toMatch(/^\$\{\{ !cancelled\(\) && /);
+    expect(lean.services?.postgres).toEqual(job(base, 'base').services?.postgres);
+    expect(runs(base, 'lean').at(-1)).toBe('pnpm run pipeline lean --state "${{ matrix.state }}"');
+    expect(lean.env).toMatchObject({
+      DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
+      PIPELINE_RUN_ID: '${{ github.run_id }}-${{ github.run_attempt }}',
+    });
+    expect(JSON.stringify(lean)).not.toMatch(/FEC_API_KEY|ANTHROPIC|artifact/);
+    // It runs on the yearly schedule after base-us, and when base-us was skipped by a dispatch.
+    expect(holds(lean.if, { schedule: YEARLY, name: 'schedule', command: '' })).toBe(true);
+    expect(holds(lean.if, { schedule: WEEKLY, name: 'schedule', command: '' })).toBe(false);
+    expect(
+      holds(lean.if, { schedule: YEARLY, name: 'schedule', command: '', planResult: 'failure' }),
+    ).toBe(false);
+  });
+
+  it('the lean matrix runs at most 20 at once and does not fail fast', () => {
+    expect(job(base, 'lean').strategy).toEqual({
+      matrix: { state: '${{ fromJSON(needs.plan.outputs.states) }}' },
+      'max-parallel': 20,
+      'fail-fast': false,
+    });
+  });
+
+  it('the dispatch command offers lean', () => {
+    expect(base.on.workflow_dispatch.inputs.command?.options).toContain('lean');
+  });
+
+  it('a lean dispatch runs only plan and lean', () => {
+    const dispatch = { schedule: '', name: 'workflow_dispatch', command: 'lean' };
+    const running = Object.entries(base.jobs)
+      .filter(([, entry]) => holds(entry.if, dispatch))
+      .map(([id]) => id);
+    expect(running).toEqual(['plan', 'lean']);
+    // A base dispatch and the yearly run do not run lean on their own command's plan alone.
+    const baseDispatch = { schedule: '', name: 'workflow_dispatch', command: 'base' };
+    expect(
+      Object.entries(base.jobs)
+        .filter(([, entry]) => holds(entry.if, baseDispatch))
+        .map(([id]) => id),
+    ).toEqual(['plan', 'base', 'base-us']);
+    expect(
+      Object.entries(base.jobs)
+        .filter(([, entry]) => holds(entry.if, { schedule: YEARLY, name: 'schedule', command: '' }))
+        .map(([id]) => id),
+    ).toEqual(['plan', 'base', 'base-us', 'lean']);
   });
 });
 
@@ -268,9 +416,17 @@ describe('both pipeline workflows', () => {
       for (const [id, entry] of Object.entries(flow.jobs)) {
         expect(entry.steps[0]?.uses, `${file} ${id}`).toMatch(/^actions\/checkout@/);
         expect(entry.steps[1]?.uses, `${file} ${id}`).toBe('./.github/actions/setup');
-        for (const step of entry.steps.slice(2)) {
+        // A job with the PostGIS service first installs the PostgreSQL 17 client.
+        const steps = entry.steps.slice(2);
+        const client = steps
+          .map((step) => step.run?.trim() ?? '')
+          .filter((run) => (PG_CLIENT as readonly string[]).includes(run));
+        expect(client.length === 0 || entry.services !== undefined, `${file} ${id}`).toBe(true);
+        for (const step of steps) {
           expect(step.uses, `${file} ${id}`).toBeUndefined();
-          expect(step.run, `${file} ${id}`).toMatch(/^pnpm /);
+          if (!(PG_CLIENT as readonly string[]).includes(step.run?.trim() ?? '')) {
+            expect(step.run, `${file} ${id}`).toMatch(/^pnpm /);
+          }
         }
       }
     }
