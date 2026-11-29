@@ -2,9 +2,10 @@
 //   pnpm exec tsx scripts/migration-compat.ts --base <ref>
 // Checks out <ref> in a temporary git worktree, installs it, and runs its API and worker
 // integration tests with TEST_MIGRATIONS_DIR set to this checkout's migrations. The tests of
-// packages/db are left out: they check the schema the old code was written against. Every
-// command runs without a shell, from an argument array.
-import { existsSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
+// packages/db are left out: they check the schema the old code was written against. So are the old
+// code's table-catalog tests of LEFT_OUT_TESTS (D-916). Every command runs without a shell, from an
+// argument array.
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +21,43 @@ export type Cmd = { argv: readonly string[]; cwd: string; env?: Readonly<Record<
 export type CompatPlan = { setup: Cmd[]; run: Cmd; cleanup: Cmd[] };
 
 const USAGE = 'usage: pnpm exec tsx scripts/migration-compat.ts --base <ref>';
+
+/** One test of the old code left out of the run: its file and its describe and test names. */
+export type LeftOutTest = { file: string; describe: string; test: string };
+
+/**
+ * The old code's tests that assert the full list of the database's tables (D-916). Each fails by
+ * design for any table a later milestone adds and says nothing about whether the old code keeps
+ * working on the new schema. The new code's own copies still run in the normal suite. Listed by
+ * file and name, never by pattern; one of the same kind added later is listed here.
+ */
+export const LEFT_OUT_TESTS: readonly LeftOutTest[] = [
+  {
+    file: 'apps/worker/src/jobs/account/delete.int.test.ts',
+    describe: 'J-account.delete',
+    test: 'every table is classified',
+  },
+  {
+    file: 'apps/worker/src/jobs/cleanup/retention.int.test.ts',
+    describe: 'J-cleanup.retention',
+    test: 'every table with a retention rule has a case',
+  },
+];
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** The test name pattern that runs every test but the given ones, matched by full name. */
+export function leftOutPattern(tests: readonly LeftOutTest[]): string {
+  const names = tests.map((left) => escapeRegExp(`${left.describe} > ${left.test}`));
+  return `^(?!(?:${names.join('|')})$)`;
+}
+
+/** The run with the given tests left out; unchanged when there are none. */
+export function withLeftOut(run: Cmd, tests: readonly LeftOutTest[]): Cmd {
+  return tests.length === 0 ? run : { ...run, argv: [...run.argv, '-t', leftOutPattern(tests)] };
+}
 
 /** A command-line mistake; the script prints the one-line usage and exits 2. */
 export class UsageError extends Error {
@@ -104,6 +142,8 @@ export type CompatDeps = {
   out: (line: string) => void;
   err: (line: string) => void;
   now: () => number;
+  /** A file's text, or null when it cannot be read. */
+  readText: (path: string) => string | null;
 };
 
 function defaultDeps(): CompatDeps {
@@ -137,6 +177,13 @@ function defaultDeps(): CompatDeps {
       process.stderr.write(`${line}\n`);
     },
     now: () => performance.now(),
+    readText: (path) => {
+      try {
+        return readFileSync(path, 'utf8');
+      } catch {
+        return null;
+      }
+    },
   };
 }
 
@@ -190,7 +237,16 @@ export async function main(
       }
     }
     if (ready) {
-      code = (await deps.exec(plan.run, true)).code;
+      // A listed test is left out only where the base's file holds it, so a test of the same name
+      // in another file still runs.
+      const leftOut = LEFT_OUT_TESTS.filter((left) => {
+        const text = deps.readText(join(worktree, left.file));
+        return text?.includes(`'${left.test}'`) === true;
+      });
+      for (const left of leftOut) {
+        deps.out(`migration-compat leaves out ${left.file}: ${left.describe} > ${left.test}`);
+      }
+      code = (await deps.exec(withLeftOut(plan.run, leftOut), true)).code;
     }
   } finally {
     for (const cmd of plan.cleanup) {

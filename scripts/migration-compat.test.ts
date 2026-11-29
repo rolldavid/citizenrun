@@ -1,6 +1,14 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { UsageError, buildPlan, main, parseArgs, pgDumpMajor } from './migration-compat.ts';
+import {
+  LEFT_OUT_TESTS,
+  UsageError,
+  buildPlan,
+  leftOutPattern,
+  main,
+  parseArgs,
+  pgDumpMajor,
+} from './migration-compat.ts';
 import type { Cmd, CompatDeps } from './migration-compat.ts';
 
 const SHA = 'a'.repeat(40);
@@ -25,7 +33,13 @@ type Fake = { deps: CompatDeps; calls: Cmd[]; out: string[]; err: string[]; remo
 
 // A runner that answers pg_dump and git rev-parse, fails the test run with `runCode`, and records
 // every command.
-function fakeDeps(options: { runCode?: number; env?: Record<string, string> } = {}): Fake {
+function fakeDeps(
+  options: {
+    runCode?: number;
+    env?: Record<string, string>;
+    files?: Readonly<Record<string, string>>;
+  } = {},
+): Fake {
   const calls: Cmd[] = [];
   const out: string[] = [];
   const err: string[] = [];
@@ -58,6 +72,7 @@ function fakeDeps(options: { runCode?: number; env?: Record<string, string> } = 
       err.push(line);
     },
     now: () => 0,
+    readText: (path) => options.files?.[path] ?? null,
   };
   return { deps, calls, out, err, removed };
 }
@@ -175,5 +190,41 @@ describe('migration-compat', () => {
     expect(await main(['--base', 'no-such-ref'], noCommit.deps)).toBe(1);
     expect(noCommit.err.join('\n')).toContain('no-such-ref');
     expect(noCommit.calls.some((cmd) => cmd.argv.includes('worktree'))).toBe(false);
+  });
+
+  it("leaves out the old code's table-list tests by file and name, and nothing else", async () => {
+    const delete_ = LEFT_OUT_TESTS.find((left) => left.describe === 'J-account.delete');
+    const retention = LEFT_OUT_TESTS.find((left) => left.describe === 'J-cleanup.retention');
+    expect(delete_?.file).toBe('apps/worker/src/jobs/account/delete.int.test.ts');
+    expect(retention?.file).toBe('apps/worker/src/jobs/cleanup/retention.int.test.ts');
+    const files = Object.fromEntries(
+      LEFT_OUT_TESTS.map((left) => [join(WORKTREE, left.file), `it('${left.test}', () => {})`]),
+    );
+    const fake = fakeDeps({ files });
+    expect(await main(['--base', 'main'], fake.deps)).toBe(0);
+    const run = fake.calls.find((cmd) => cmd.argv.includes('test:integration'));
+    const pattern = leftOutPattern(LEFT_OUT_TESTS);
+    expect(run?.argv).toEqual([...TEST_RUN, '-t', pattern]);
+    for (const left of LEFT_OUT_TESTS) {
+      expect(fake.out).toContain(
+        `migration-compat leaves out ${left.file}: ${left.describe} > ${left.test}`,
+      );
+    }
+    const matches = (name: string): boolean => new RegExp(pattern).test(name);
+    expect(matches('J-account.delete > every table is classified')).toBe(false);
+    expect(matches('J-cleanup.retention > every table with a retention rule has a case')).toBe(
+      false,
+    );
+    expect(matches('J-account.delete > deletes the account')).toBe(true);
+    expect(matches('J-other > every table is classified')).toBe(true);
+    expect(matches('J-account.delete > every table is classified twice')).toBe(true);
+  });
+
+  it('leaves out nothing the base does not hold', async () => {
+    const fake = fakeDeps();
+    expect(await main(['--base', 'main'], fake.deps)).toBe(0);
+    const run = fake.calls.find((cmd) => cmd.argv.includes('test:integration'));
+    expect(run?.argv).toEqual(TEST_RUN);
+    expect(fake.out.filter((line) => line.includes('leaves out'))).toEqual([]);
   });
 });
