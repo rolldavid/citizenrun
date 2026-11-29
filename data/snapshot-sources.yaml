@@ -171,15 +171,6 @@
     page: https://s1.sos.mo.gov/candidatesonweb/
     link_pattern: '/candidatesonweb/DisplayCandidatesPlacement\.aspx\?ElectionCode=\d+$'
 
-- source: mt-sos
-  state: MT
-  always: true
-  recipe:
-    kind: playwright_export
-    url: https://candidatefiling.mt.gov/candidatefiling/CandidateList.aspx?e={election_id}
-    election_ids_from: https://candidatefiling.mt.gov/candidatefiling/CandidateList.aspx
-    export_button_text: Export to CSV
-
 - source: nj-sos-primary-us-senate
   state: NJ
   always: true
