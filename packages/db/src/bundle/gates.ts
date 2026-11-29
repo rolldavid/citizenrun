@@ -8,7 +8,7 @@ import type { Db } from '../client.ts';
 import { assetFormatOk } from './assets.ts';
 import type { MediaAssetWriter } from './assets.ts';
 import { BundleChecksumError, BundlePathError } from './errors.ts';
-import { resolveRelative } from './paths.ts';
+import { assetShaFromPath, resolveRelative } from './paths.ts';
 import type { BundleReader } from './reader.ts';
 import type { StageReport } from './stage.ts';
 import type { GateResult } from './stats.ts';
@@ -505,6 +505,12 @@ export async function assetsGate(
       mediaKey,
       present,
     });
+    // The file's name is its content hash: a path that names another hash, or another kind, fails.
+    const named = assetShaFromPath(asset.path);
+    if (named?.kind !== asset.kind || named.sha256 !== asset.sha256) {
+      entries.push(`${asset.kind} ${asset.sha256}`);
+      continue;
+    }
     if (present) {
       continue; // verified when it was first written; its name is its content hash
     }

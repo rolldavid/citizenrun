@@ -738,6 +738,36 @@ describe('loadBundle', () => {
     expect(stats.holds).toEqual([]);
   });
 
+  it('an asset whose path names another hash than its own rejects at the assets gate', async () => {
+    const db = getTestDb();
+    const photo = await zzPhotoJpeg();
+    const sha = sha256(photo);
+    const named = 'b'.repeat(64);
+    const path = `assets/photos/${named}.jpg`;
+    await putTestObject('data', path, photo, 'image/jpeg');
+    const fixture: FixtureBundleInput = {
+      ...input(0, zzBundle({ today: TODAY, photoSha: named })),
+      manifest: {
+        assets: [
+          {
+            path: `../../${path}`,
+            sha256: sha,
+            kind: 'photo',
+            bytes: photo.length,
+            content_type: 'image/jpeg',
+          },
+        ],
+      },
+    };
+    const before = await snapshotCivic(db);
+    const { result } = await loadFixture(db, fixture, { now: NOW });
+    expect(result.status).toBe('rejected');
+    expect(result.stats.gates.filter((gate) => !gate.passed)).toEqual([
+      { name: 'assets', passed: false, detail: `photo ${sha}` },
+    ]);
+    expect(await snapshotCivic(db)).toEqual(before);
+  });
+
   it('a failed asset copy rejects at the assets gate', async () => {
     const db = getTestDb();
     const photo = await zzPhotoJpeg();
