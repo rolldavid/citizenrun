@@ -252,6 +252,22 @@ describe('runSnapshots', () => {
     expect(sidecar).toMatchObject({ unchanged: true, sha256: sha256(LIST_BODY), url: LIST_URL });
   });
 
+  it('a previous body stored under another extension still makes the copy unchanged', async () => {
+    const { ctx, bucket } = setup({ now: '2026-11-16T05:53:12.000Z' });
+    // The reachability probe stores the list it downloads as an ordinary snapshot, named .bin.
+    await seedPrevious(
+      bucket,
+      'raw/filings/NC/2026-11-16/nc-sbe/041000Z.bin',
+      'raw/filings/NC/2026-11-16/nc-sbe/041000Z.json',
+      LIST_BODY,
+    );
+    const outcomes = await run(ctx, [getEntry()]);
+    expect(outcomes).toEqual([
+      { source: 'nc-sbe', state: 'NC', result: 'unchanged', reason: null, bytes: 65 },
+    ]);
+    expect(bucket.keys()).not.toContain('raw/filings/NC/2026-11-16/nc-sbe/055312Z.csv');
+  });
+
   it('a changed body is stored under raw/filings/<ST>/<today>/<source>/<HHMMSS>Z.<ext> with its sidecar', async () => {
     const { ctx, bucket } = setup({
       now: '2026-11-16T05:53:12.000Z',

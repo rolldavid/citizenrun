@@ -115,11 +115,13 @@ function fromFetchResult(
 
 /**
  * The sidecar of this source's previous stored body: the greatest key under the state's prefix
- * whose source folder is `source`, with the same part (or none) and extension, other than `current`.
+ * whose source folder is `source`, with the same part (or none) and any extension, other than
+ * `current`: the reachability probe names its copy of a list `.bin`, and the same bytes are the same
+ * snapshot whatever their extension.
  */
 async function previousSidecar(
   ctx: RunContext,
-  opts: { state: string; source: string; part: string | null; ext: string; current: string },
+  opts: { state: string; source: string; part: string | null; current: string },
 ): Promise<SnapshotSidecar | null> {
   let best: string | null = null;
   for await (const info of ctx.bucket.list(bucketKeys.rawFilingsPrefix(opts.state))) {
@@ -128,7 +130,7 @@ async function previousSidecar(
       continue;
     }
     const match = BODY_NAME.exec(segments[5] ?? '');
-    if (match === null || match[2] === 'json' || match[2] !== opts.ext) {
+    if (match === null || match[2] === 'json') {
       continue;
     }
     if ((match[1] ?? null) !== opts.part) {
@@ -172,7 +174,6 @@ async function finishSnapshot(ctx: RunContext, stored: Stored): Promise<Snapshot
     state: stored.state,
     source: stored.source,
     part: stored.part,
-    ext: stored.ext,
     current: stored.key,
   });
   const unchanged = previous !== null && previous.sha256 === stored.sha256;
