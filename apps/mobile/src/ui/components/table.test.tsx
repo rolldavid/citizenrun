@@ -70,6 +70,31 @@ function focus(element: HTMLElement): void {
   });
 }
 
+/**
+ * Tells a view how wide it is, as the page does once it is laid out. jsdom lays nothing out, so
+ * the handler the page keeps on the element is called directly:
+ * https://github.com/necolas/react-native-web/blob/0.21.2/packages/react-native-web/src/modules/useElementLayout/index.js
+ */
+function layOut(element: Element, width: number): void {
+  const handler: unknown = Reflect.get(element, '__reactLayoutHandler');
+  if (typeof handler !== 'function') {
+    throw new Error('the view listens for no layout');
+  }
+  act(() => {
+    Reflect.apply(handler, element, [
+      { nativeEvent: { layout: { x: 0, y: 0, width, height: 0 } } },
+    ]);
+  });
+}
+
+/** Lays a table out: its scroller in a box this wide, holding rows that wide. */
+function layOutTable(table: HTMLElement, box: number, rows: number): HTMLElement {
+  const scroller = table.firstElementChild as HTMLElement;
+  layOut(scroller, box);
+  layOut(scroller.firstElementChild as HTMLElement, rows);
+  return scroller;
+}
+
 describe('Table', () => {
   it('renders every state', () => {
     setViewport(...COMPACT);
@@ -484,5 +509,65 @@ describe('Table', () => {
     // The rows are as wide as the table's box at least, inside a scroller that goes sideways.
     const scroller = pressable.firstElementChild as HTMLElement;
     expect(window.getComputedStyle(scroller).overflowX).toBe('auto');
+  });
+
+  it('a table that scrolls sideways with no row to focus is a keyboard stop', () => {
+    setViewport(...COMPACT);
+    for (const theme of ['light', 'dark'] as const) {
+      const table = draw(STATES.wide, { theme });
+      const scroller = table.firstElementChild as HTMLElement;
+      // Before the page is laid out nothing is known to scroll.
+      expect(scroller.getAttribute('tabindex')).toBeNull();
+      // Six columns in a phone's width: the scroller takes focus, so its arrow keys scroll it.
+      layOutTable(table, 328, 712);
+      expect(scroller.getAttribute('tabindex')).toBe('0');
+      expect(table.style.outlineStyle).toBe('');
+      focus(scroller);
+      expect(document.activeElement).toBe(scroller);
+      // The focus ring stands round the card.
+      expect(table.style.outlineStyle).toBe('solid');
+      expect(table.style.outlineWidth).toBe(`${String(rule.focus)}px`);
+      expect(table.style.outlineOffset).toBe(`${String(rule.focusGap)}px`);
+      expect(table.style.outlineColor).toBe(written(color[theme].focusRing));
+      expect(table.style.borderRadius).toBe(`${String(radius.card)}px`);
+      act(() => {
+        scroller.blur();
+      });
+      expect(table.style.outlineStyle).toBe('');
+      // Wide enough for its columns, the table scrolls nothing and is no stop.
+      layOutTable(table, 712, 712);
+      expect(scroller.getAttribute('tabindex')).toBeNull();
+    }
+    // Rows that open something are the stops, and the keyboard scrolls the table from them.
+    const pressable = draw(STATES.pressable);
+    expect(layOutTable(pressable, 200, 712).getAttribute('tabindex')).toBeNull();
+    // A table whose columns fit is no stop either.
+    const results = draw({
+      ...STATES.results,
+      rows: STATES.results.rows.map((row) => ({ id: row.id, cells: row.cells })),
+    });
+    expect(layOutTable(results, 328, 328).getAttribute('tabindex')).toBeNull();
+    // Focus on a control inside a cell is not the table's: the card shows no ring for it.
+    const holding = draw({
+      ...STATES.wide,
+      rows: [
+        {
+          id: '2023-general',
+          cells: {
+            ...STATES.wide.rows[0].cells,
+            winner: (
+              <button type="button" data-testid="probe.inside">
+                Carol Wynn
+              </button>
+            ),
+          },
+        },
+      ],
+    });
+    layOutTable(holding, 328, 712);
+    focus(within(holding).getByTestId('probe.inside'));
+    expect(holding.style.outlineStyle).toBe('');
+    focus(holding.firstElementChild as HTMLElement);
+    expect(holding.style.outlineStyle).toBe('solid');
   });
 });

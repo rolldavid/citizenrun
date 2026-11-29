@@ -2,7 +2,7 @@ import { isValidElement, useRef, useState } from 'react';
 import type { JSX, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { KeyDownEvent, ViewInstance, ViewStyle } from 'react-native';
+import type { FocusEvent, KeyDownEvent, ViewInstance, ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedScrollHandler,
   useAnimatedStyle,
@@ -12,6 +12,7 @@ import { isWorkletFunction } from 'react-native-worklets';
 
 import type { DisplayValue } from '@/ui/display-value';
 import { elevationStyle } from '@/ui/elevation';
+import { focusRingStyle } from '@/ui/focus';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
@@ -103,13 +104,19 @@ function wordsOf(value: DisplayValue, about: (value: string) => string): string 
  * every other row on the ground of the page, numbers right-aligned in fixed-width digits, and the unknown tag where a value is not
  * known. When the columns do not fit, the table scrolls sideways inside its own box and its
  * first column stays. A row that opens something is one target; Up and Down move focus between
- * such rows, and the focused row shows a bar at its left edge.
+ * such rows, and the focused row shows a bar at its left edge. A table that scrolls sideways and
+ * has no such row is itself a stop for the keyboard, whose arrow keys then bring every column
+ * into view; it shows the focus ring round its card.
  */
 export function Table({ columns, rows, caption, empty, testID }: TableProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
   const targets = useRef(new Map<string, ViewInstance>());
   const [focusedRow, setFocusedRow] = useState<string | null>(null);
+  // How wide the scroller's own box is, and how wide the rows inside it are.
+  const [boxWidth, setBoxWidth] = useState(0);
+  const [rowsWidth, setRowsWidth] = useState(0);
+  const [scrollerFocused, setScrollerFocused] = useState(false);
 
   // The sideways offset moves the first column back by as much, on the UI thread (DS-motion).
   const offset = useSharedValue(0);
@@ -129,6 +136,9 @@ export function Table({ columns, rows, caption, empty, testID }: TableProps): JS
 
   const about = (value: string): string => t('aboutValue', { value });
   const opens = rows.filter((row) => row.onPress !== undefined || row.href !== undefined);
+  // The columns do not fit and no row takes focus: the scroller takes it, so a keyboard can scroll.
+  const keyboardStop = opens.length === 0 && Math.round(rowsWidth) > Math.round(boxWidth);
+  const ringed = keyboardStop && scrollerFocused;
 
   /** Up and Down move focus to the next or the previous row that opens something. */
   const onRowKeyDown = (rowId: string, event: KeyDownEvent): void => {
@@ -216,12 +226,35 @@ export function Table({ columns, rows, caption, empty, testID }: TableProps): JS
     <View
       role="table"
       aria-label={caption}
-      style={[CARD, elevationStyle(theme.name, 'card'), { backgroundColor: theme.color.surface }]}
+      style={[
+        CARD,
+        elevationStyle(theme.name, 'card'),
+        { backgroundColor: theme.color.surface },
+        ringed ? focusRingStyle(theme, radius.card) : null,
+      ]}
       testID={testID}
     >
       <Animated.ScrollView
         horizontal={true}
         onScroll={onScroll}
+        onLayout={(event) => {
+          setBoxWidth(event.nativeEvent.layout.width);
+        }}
+        onContentSizeChange={(width) => {
+          setRowsWidth(width);
+        }}
+        {...(keyboardStop
+          ? {
+              tabIndex: 0 as const,
+              // Focus on a control inside a cell is that control's, not the table's.
+              onFocus: (event: FocusEvent) => {
+                setScrollerFocused(event.target === event.currentTarget);
+              },
+              onBlur: () => {
+                setScrollerFocused(false);
+              },
+            }
+          : {})}
         contentContainerStyle={opens.length === 0 ? CONTENT : [CONTENT, RING_ROOM]}
       >
         <View role="row" style={LINE}>
