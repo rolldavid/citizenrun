@@ -344,7 +344,7 @@
   attribution: 'Voting and Election Science Team, 2020, "2020 Precinct-Level Election Results", https://doi.org/10.7910/DVN/K7760H, Harvard Dataverse, V49; CC BY 4.0'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: DOI 10.7910/DVN/K7760H, version 49.0, released 2026-10-03, with no guestbook. One zipped shapefile per state named <state>_2020.zip (51 files, with .shp, .shx, .dbf, .prj and .cpg members), plus ky_2020_vtd_estimates.zip, nj_2020_vtd_estimates.zip and documentation.txt, which are not read. The presidential votes are the one field starting G20PRED (Democratic) and the one starting G20PRER (Republican); in the District of Columbia file they are G20PREDBID and G20PRERTRU. No other field is read.
+  notes: DOI 10.7910/DVN/K7760H, version 49.0, released 2026-10-03, with no guestbook. One zipped shapefile per state named <state>_2020.zip (51 files, with .shp, .shx, .dbf, .prj and .cpg members), plus ky_2020_vtd_estimates.zip, nj_2020_vtd_estimates.zip and documentation.txt, which are not read. The access API redirects each download to dvn-cloud-iqss.s3.amazonaws.com, which has no robots.txt. The presidential votes are the one field starting G20PRED (Democratic) and the one starting G20PRER (Republican); in the District of Columbia file they are G20PREDBID and G20PRERTRU. No other field is read.
   hosts: [doi.org, dataverse.harvard.edu]
 
 - id: medsl-county-president
