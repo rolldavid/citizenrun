@@ -54,4 +54,20 @@ describe('os_name_key', () => {
       expect({ first, last, key: nameKey(first, last) }).toEqual({ first, last, key: expected });
     }
   });
+
+  it('the mirror equals the database on every character of the basic plane', async () => {
+    const db = getTestDb();
+    const rows = await db.execute<{ c: number; key: string | null }>(
+      sql`select c, os_name_key(chr(c), 'x') as key
+            from generate_series(1, 65535) as c
+           where c not between 55296 and 57343
+           order by c`,
+      'objects',
+    );
+    expect(rows).toHaveLength(63_487);
+    const differences = rows
+      .map(({ c, key }) => ({ c, database: key, mirror: nameKey(String.fromCodePoint(c), 'x') }))
+      .filter(({ database, mirror }) => database !== mirror);
+    expect(differences).toEqual([]);
+  });
 });

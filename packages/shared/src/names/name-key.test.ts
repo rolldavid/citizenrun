@@ -57,6 +57,16 @@ describe('nameKey', () => {
     expect(nameKey('Æsa Œuvre', 'Đorđe Þór Ðan Kıvanç')).toBe('aesa oeuvre dorde thor dan kivanc');
   });
 
+  it('maps letters as the database unaccent rules do, past the decomposable ones', () => {
+    expect(nameKey('Ħasan', 'Ŧomić')).toBe('hasan tomic');
+    expect(nameKey('Ŀuka', 'Ŋgata')).toBe('luka ngata');
+    expect(nameKey('Ĳsbrand', 'ſmith')).toBe('ijsbrand smith');
+  });
+
+  it('drops a letter the database unaccent rules leave alone', () => {
+    expect(nameKey('Ǽsa', 'Ǿlsen')).toBe('sa lsen');
+  });
+
   it('keeps digits and drops other symbols', () => {
     expect(nameKey('Agent 47', 'Smith!')).toBe('agent 47 smith');
   });
