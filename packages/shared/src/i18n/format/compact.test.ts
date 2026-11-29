@@ -24,6 +24,14 @@ describe('formatCompact', () => {
     });
   }
 
+  it('a value that rounds to a thousand of its unit moves to the next unit', () => {
+    expect(formatCompact(999_500, 'en', t)).toBe('1M');
+    expect(formatCompact(999_949, 'en', t)).toBe('1M');
+    expect(formatCompact(999_499, 'en', t)).toBe('999K');
+    expect(formatCompact(999_500_000, 'en', t)).toBe('1B');
+    expect(formatCompact(-999_500, 'en', t)).toBe('-1M');
+  });
+
   it('a negative value keeps its sign', () => {
     expect(formatCompact(-12_345, 'en', t)).toBe('-12.3K');
     expect(formatCompact(-999, 'en', t)).toBe('-999');

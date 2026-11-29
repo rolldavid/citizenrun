@@ -10,8 +10,8 @@ const BIG_NUMBER_COMPACT_FROM = 100_000;
 const THOUSAND = 1_000;
 const MILLION = 1_000_000;
 const BILLION = 1_000_000_000;
-/** In tenths of a unit: from here the next unit is used (L-format-compact). */
-const NEXT_UNIT_FROM_TENTHS = 10_000;
+/** Whole units: from here the next unit is used, so no unit shows a thousand of itself (L-format-compact). */
+const NEXT_UNIT_FROM_WHOLE = 1_000;
 /** In tenths of a unit: from here the whole number is shown, with no decimal (L-format-compact). */
 const WHOLE_FROM_TENTHS = 1_000;
 
@@ -52,7 +52,9 @@ export function formatCompact(value: number, locale: string, t: TFunction): stri
   let unit = unitFor(a);
   let tenths = roundDiv(a * 10, unit);
   const next = nextUnit(unit);
-  if (tenths >= NEXT_UNIT_FROM_TENTHS && next !== null) {
+  // Step 3 moves at 10,000 tenths; the whole number of step 4 reaches 1,000 a little earlier
+  // (999,500 is 999.5K), so the move is decided on the whole number, which covers both.
+  if (roundDiv(a, unit) >= NEXT_UNIT_FROM_WHOLE && next !== null) {
     unit = next;
     tenths = roundDiv(a * 10, unit);
   }
