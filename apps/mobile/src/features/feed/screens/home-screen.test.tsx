@@ -12,7 +12,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import { motion } from '@/ui/motion';
-import { space } from '@/ui/tokens';
+import { color, space } from '@/ui/tokens';
 
 import { HomeScreenView } from './home-screen';
 
@@ -331,6 +331,15 @@ describe('HomeScreenView', () => {
     expect(
       screen.getByTestId('feed.list').querySelectorAll('[data-part="separator"]'),
     ).toHaveLength(2);
+  });
+
+  it("draws the empty state's next step as the one primary button", () => {
+    draw(fixtures.homeOfficesEmpty);
+    const action = screen.getByTestId('feed.offices-empty-action');
+    const box = action.querySelector<HTMLElement>('[style*="min-height"]');
+    const brand = document.createElement('span');
+    brand.style.color = color.light.brand;
+    expect(box?.style.backgroundColor).toBe(brand.style.color);
   });
 
   it('offers to set a location when empty', () => {

@@ -276,7 +276,6 @@ function NoOffices({ data }: { data: HomeOfficesData }): JSX.Element {
         action={{
           label: t('feed:offices.setLocation'),
           href: data.setLocationHref,
-          variant: 'secondary',
           testID: `${TEST_IDS.empty}-action`,
         }}
         testID={TEST_IDS.empty}
