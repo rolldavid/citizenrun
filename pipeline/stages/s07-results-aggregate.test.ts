@@ -29,7 +29,7 @@ const X: {
   electionKeys: ReadonlySet<string>;
 } = {
   turnoutClass: 'presidential_general',
-  sourceUrl: 'https://github.com/MEDSL/2024-elections-official',
+  sourceUrl: 'https://doi.org/10.7910/DVN/NYTPDU',
   checkedAt: CHECKED_AT,
   electionKeys: new Set<string>(),
 };
@@ -187,6 +187,25 @@ describe('values', () => {
     expect(row.total_votes).toBe(1230);
     expect(row.candidates?.map((c) => c.name)).not.toContain('WRITEIN');
     expect(row.candidates?.map((c) => c.name)).not.toContain('UNDERVOTES');
+  });
+
+  it('BLANKS and TOTAL VOTES CAST rows are never a candidate and never a winner', () => {
+    // Vermont's 2024 file writes both as candidate rows; TOTAL VOTES CAST outnumbers every candidate.
+    const tally = new ContestTally('zz-fixture-office', '2024-11-05', 'general', null);
+    for (const [candidate, votes] of [
+      ['Fixture Alpha', 600],
+      ['Fixture Bravo', 300],
+      ['BLANKS', 100],
+      ['Total Votes Cast', 1000],
+    ] as const) {
+      tally.add({ candidate, votes, writein: false, magnitude: 1, party: null });
+    }
+    const row = built(tally.input());
+    expect(row.total_votes).toBe(900);
+    expect(row.candidates).toEqual([
+      { name: 'Fixture Alpha', party: null, votes: 600, winner: true },
+      { name: 'Fixture Bravo', party: null, votes: 300, winner: false },
+    ]);
   });
 
   it('a write-in who wins is listed and one who loses is not', async () => {

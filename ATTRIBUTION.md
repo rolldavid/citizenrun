@@ -25,7 +25,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2018 by Individual State", https://doi.org/10.7910/DVN/NVQYMG, Harvard Dataverse, V1: https://doi.org/
 - MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2020 by Individual State", https://doi.org/10.7910/DVN/NT66Z3, Harvard Dataverse, V8: https://doi.org/
 - MIT Election Data + Science Lab, 2025, "Precinct-Level Returns 2022 by Individual State", https://doi.org/10.7910/DVN/UYQIEP, Harvard Dataverse, V5: https://doi.org/
-- MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1: https://github.com/
+- MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1: https://doi.org/
 - U.S. Census Bureau: https://www2.census.gov/
 - U.S. Census Bureau: https://www2.census.gov/
 - Federal Election Commission: https://www.fec.gov/

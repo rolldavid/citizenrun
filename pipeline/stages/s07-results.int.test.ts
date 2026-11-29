@@ -1,6 +1,7 @@
 // Stage 7's results step against the storage harness: a scripted fetcher serves the hand-written ZZ
-// file as the 2024 file, finds no other year and lists no past TIGER file, so every House row is
-// district_overlap. The scratch database helper is the real one.
+// file as the 2024 file of a Dataverse by-state release, finds no other year and lists no past
+// TIGER file, so every House row is district_overlap. The scratch database helper is the real one.
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BDistrictSchema, BGeometrySchema, BResultSchema } from '@citizenrun/shared';
@@ -29,9 +30,9 @@ import { OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 
 const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
-const COMMIT = 'c'.repeat(40);
-const API = 'https://api.github.com/repos/MEDSL/2024-elections-official';
-const ZZ_PATH = 'individual_states/2024-zz-precinct-general.csv';
+const DATAVERSE = 'https://dataverse.harvard.edu';
+const DOI = 'doi:10.7910/DVN/FIXTURE';
+const ZZ_FILE_ID = 4242;
 const NOW = new Date('2026-11-29T12:00:00.000Z');
 const HASH = '0'.repeat(64);
 
@@ -57,22 +58,42 @@ function json(value: unknown): Answer {
   return { kind: 'body', contentType: 'application/json', body: JSON.stringify(value) };
 }
 
-/** The fetcher of a run: the ZZ file as the 2024 file when `withFile`, nothing else found. */
+/**
+ * The fetcher of a run: a 2024 by-state release holding the ZZ file when `withFile` (else only a
+ * Washington file), nothing else found.
+ */
 function script(csv: string, withFile: boolean) {
+  const md5 = createHash('md5').update(csv).digest('hex');
   return (url: string): Answer | undefined => {
-    if (url === `${API}/commits/main`) {
-      return json({ sha: COMMIT, commit: { committer: { date: '2026-05-04T17:13:22Z' } } });
+    if (url.startsWith(`${DATAVERSE}/api/search`)) {
+      return json({
+        status: 'OK',
+        data: {
+          items: [{ name: 'Precinct-Level Returns 2024 by Individual State', global_id: DOI }],
+        },
+      });
     }
-    if (url === `${API}/git/trees/${COMMIT}?recursive=1`) {
-      return json({ tree: withFile ? [{ path: ZZ_PATH, type: 'blob' }] : [] });
+    if (url === `${DATAVERSE}/api/datasets/:persistentId/?persistentId=${DOI}`) {
+      return json({
+        status: 'OK',
+        data: {
+          latestVersion: {
+            releaseTime: '2026-05-04T17:13:22Z',
+            versionNumber: 1,
+            versionMinorNumber: 0,
+            files: [
+              { dataFile: { id: 1, filename: 'README.md' } },
+              { dataFile: { id: 2, filename: '2024-wa-precinct-general.tab' } },
+              ...(withFile
+                ? [{ dataFile: { id: ZZ_FILE_ID, filename: '2024-zz-precinct-general.csv', md5 } }]
+                : []),
+            ],
+          },
+        },
+      });
     }
-    if (
-      url === `https://raw.githubusercontent.com/MEDSL/2024-elections-official/${COMMIT}/${ZZ_PATH}`
-    ) {
+    if (url === `${DATAVERSE}/api/access/datafile/${String(ZZ_FILE_ID)}`) {
       return { kind: 'body', contentType: 'text/plain; charset=utf-8', body: csv };
-    }
-    if (url.startsWith('https://dataverse.harvard.edu/api/search')) {
-      return json({ status: 'OK', data: { items: [] } });
     }
     if (url.startsWith('https://www2.census.gov/geo/tiger/')) {
       return {
@@ -237,7 +258,7 @@ describe('s07-results', () => {
       margin_votes: 200,
       certified: true,
       checked_at: NOW.toISOString(),
-      source_url: `https://github.com/MEDSL/2024-elections-official/blob/${COMMIT}/${ZZ_PATH}`,
+      source_url: 'https://doi.org/10.7910/DVN/FIXTURE',
     });
     const unmapped = await rows(bucket, 'unmapped', UnmappedRowSchema);
     expect(unmapped.map((row) => [row.source_key, row.rows])).toEqual([
@@ -361,7 +382,7 @@ describe('s07-results', () => {
     expect(failed?.checks.find((check) => check.name === 'dataset:medsl-precinct-2024')).toEqual({
       name: 'dataset:medsl-precinct-2024',
       passed: false,
-      detail: 'not_found:no_file',
+      detail: `not_found:no_file:${DOI}`,
     });
   });
 });

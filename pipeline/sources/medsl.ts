@@ -1,8 +1,8 @@
 // MEDSL precinct-level returns by individual state for the general elections of 2018 to 2024
-// (PIPE-results-money; D-322, D-331, D-332): the 2024 files from the lab's GitHub
-// repository, the other years from the Harvard Dataverse. Every request goes through the fetcher,
-// every file through ensureDatasetFile; a file behind a guestbook form is never fetched past the
-// form (needs_seed). Local returns are never read (D-322).
+// (PIPE-results-money; D-322, D-331, D-332, D-922): every year from its by-state release on the
+// Harvard Dataverse. Every request goes through the fetcher, every file through ensureDatasetFile;
+// a file behind a guestbook is never fetched past the guestbook (needs_seed). Local returns are
+// never read (D-322).
 import { createHash } from 'node:crypto';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
@@ -11,7 +11,7 @@ import type { CsvError } from 'csv-parse';
 import { parse as parseSync } from 'csv-parse/sync';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
-import type { FetchResult } from '../lib/fetch/types.ts';
+import type { FetchResult, Fetcher } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { listZip, openZipEntry } from '../lib/zip.ts';
@@ -78,13 +78,8 @@ export type MedslYearSource =
       readonly detail: string;
     };
 
-export const GITHUB_REPOSITORY = 'MEDSL/2024-elections-official';
-const GITHUB_API = `https://api.github.com/repos/${GITHUB_REPOSITORY}`;
-const RAW_HOST = `https://raw.githubusercontent.com/${GITHUB_REPOSITORY}`;
-const MEDIA_HOST = `https://media.githubusercontent.com/media/${GITHUB_REPOSITORY}`;
 const DATAVERSE = 'https://dataverse.harvard.edu';
 export const DATAVERSE_SEARCH_URL = `${DATAVERSE}/api/search?q=precinct&subtree=medsl&type=dataset&per_page=100`;
-const LFS_POINTER = 'version https://git-lfs.github.com/spec/v1';
 const ZIP_SIGNATURE = [0x50, 0x4b, 0x03, 0x04] as const;
 /** The largest state file of a year is several hundred megabytes. */
 const MEDSL_MAX_BYTES = 1_000_000_000;
@@ -282,41 +277,20 @@ function tokens(name: string): readonly string[] {
   return name.split(TOKEN_SPLIT);
 }
 
-/** True when a path's segment or file name holds the token `local` (D-322). */
-function isLocal(path: string): boolean {
-  return path.split('/').some((segment) => tokens(segment).includes('local'));
+/** True when a file name holds the token `local` (D-322). */
+function isLocal(name: string): boolean {
+  return tokens(name).includes('local');
 }
 
-function baseName(path: string): string {
-  return path.slice(path.lastIndexOf('/') + 1);
+/** A README, a codebook or another document: never a state's returns (D-922). */
+function isDocument(name: string): boolean {
+  return /^(readme|codebook)/i.test(name) || /\.(md|pdf)$/i.test(name);
 }
 
-/**
- * The 2024 file of a state among the repository's paths: after dropping local returns, the one
- * path whose file name holds the lower-case state code and the word `precinct` as tokens and ends
- * `.csv` or `.zip`. Zero or several matches give `not_found` with the matching paths.
- */
-export function pick2024Path(
-  paths: readonly string[],
-  state: string,
-): { path: string } | { notFound: string } {
-  const code = state.toLowerCase();
-  const matches = paths.filter((path) => {
-    if (isLocal(path)) {
-      return false;
-    }
-    const name = baseName(path);
-    const parts = tokens(name);
-    return parts.includes(code) && parts.includes('precinct') && /\.(csv|zip)$/.test(name);
-  });
-  const [only] = matches;
-  if (only !== undefined && matches.length === 1) {
-    return { path: only };
-  }
-  return {
-    notFound:
-      matches.length === 0 ? 'no_file' : `several:${matches.slice(0, DETAIL_ITEMS).join(',')}`,
-  };
+/** The file name without its extension (D-922). */
+function stem(name: string): string {
+  const dot = name.lastIndexOf('.');
+  return dot > 0 ? name.slice(0, dot) : name;
 }
 
 export type DataverseFile = {
@@ -329,89 +303,117 @@ export type DataverseDataset = {
   readonly title: string;
   readonly releaseDate: string;
   readonly version: string;
+  /** True when the dataset's metadata names a guestbook. */
+  readonly guestbook: boolean;
   readonly files: readonly DataverseFile[];
 };
 
-/** The state codes a file name holds as tokens, lower- or upper-case. */
+/**
+ * The state codes a file name holds as tokens (D-922): on the name without its extension, the
+ * lower- or upper-case code bounded by `-`, `_`, `.` or either end, directly followed or not by a
+ * two-digit year (`nc24`).
+ */
 function stateTokens(name: string, codes: ReadonlySet<string>): readonly string[] {
   const found = new Set<string>();
-  for (const part of tokens(name)) {
-    if (/^[a-z]{2}$/.test(part) || /^[A-Z]{2}$/.test(part)) {
-      const code = part.toUpperCase();
-      if (codes.has(code)) {
-        found.add(code);
-      }
+  for (const part of tokens(stem(name))) {
+    const match = /^([a-z]{2}|[A-Z]{2})(\d{2})?$/.exec(part);
+    const code = match?.[1]?.toUpperCase();
+    if (code !== undefined && codes.has(code)) {
+      found.add(code);
     }
   }
   return [...found];
 }
 
-/**
- * The by-individual-state release among a year's datasets: after dropping local files, at least
- * one file name holds a state token, every file name holding a state token holds exactly one, and
- * no state has two files.
- */
-export function isByStateRelease(dataset: DataverseDataset, codes: ReadonlySet<string>): boolean {
-  const perState = new Map<string, number>();
-  let any = false;
-  for (const file of dataset.files) {
-    if (isLocal(file.name)) {
-      continue;
-    }
-    const found = stateTokens(file.name, codes);
-    if (found.length === 0) {
-      continue;
-    }
-    if (found.length > 1) {
-      return false;
-    }
-    any = true;
-    const code = found[0] ?? '';
-    perState.set(code, (perState.get(code) ?? 0) + 1);
-  }
-  return any && [...perState.values()].every((count) => count === 1);
+/** The files a pick reads: local returns and documents dropped. */
+function candidateFiles(dataset: DataverseDataset): readonly DataverseFile[] {
+  return dataset.files.filter((file) => !isLocal(file.name) && !isDocument(file.name));
 }
 
-/** The state's file of the year's one by-state release, or why there is none. */
+/**
+ * The states of a by-individual-state release (D-922): after dropping local returns and documents,
+ * at least one file name holds a state token and every file name holding a state token holds
+ * exactly one. Null when the dataset does not qualify.
+ */
+export function byStateCoverage(
+  dataset: DataverseDataset,
+  codes: ReadonlySet<string>,
+): ReadonlySet<string> | null {
+  const states = new Set<string>();
+  for (const file of candidateFiles(dataset)) {
+    const found = stateTokens(file.name, codes);
+    if (found.length > 1) {
+      return null;
+    }
+    const [code] = found;
+    if (code !== undefined) {
+      states.add(code);
+    }
+  }
+  return states.size === 0 ? null : states;
+}
+
+/** True when the dataset is a by-individual-state release (see byStateCoverage). */
+export function isByStateRelease(dataset: DataverseDataset, codes: ReadonlySet<string>): boolean {
+  return byStateCoverage(dataset, codes) !== null;
+}
+
+/**
+ * The state's file of the year's by-state release, or why there is none (D-922). Of several
+ * qualifying datasets the one covering the most states is used; a tie is `not_found` with their
+ * DOIs. Of several files of the state the one with the shortest name without its extension is
+ * taken when exactly one is shortest; otherwise the state is `not_found` with the file names.
+ */
 export function pickDataverseFile(
   datasets: readonly DataverseDataset[],
   year: number,
   state: string,
   codes: ReadonlySet<string>,
 ): { dataset: DataverseDataset; file: DataverseFile } | { notFound: string } {
-  const ofYear = datasets.filter(
-    (dataset) => dataset.title.includes(String(year)) && dataset.title.includes('Precinct'),
-  );
-  const releases = ofYear.filter((dataset) => isByStateRelease(dataset, codes));
-  const [release] = releases;
-  if (release === undefined) {
+  const releases = datasets.flatMap((dataset) => {
+    if (!dataset.title.includes(String(year)) || !dataset.title.includes('Precinct')) {
+      return [];
+    }
+    const states = byStateCoverage(dataset, codes);
+    return states === null ? [] : [{ dataset, states: states.size }];
+  });
+  const most = Math.max(0, ...releases.map((release) => release.states));
+  const top = releases.filter((release) => release.states === most);
+  const [first] = top;
+  if (first === undefined) {
     return { notFound: 'no_dataset' };
   }
-  if (releases.length > 1) {
+  if (top.length > 1) {
     return {
-      notFound: `several:${releases
+      notFound: `several:${top
         .slice(0, DETAIL_ITEMS)
-        .map((dataset) => dataset.doi)
+        .map((release) => release.dataset.doi)
         .join(',')}`,
     };
   }
-  const file = release.files.find(
-    (entry) => !isLocal(entry.name) && stateTokens(entry.name, codes).includes(state),
+  const release = first.dataset;
+  const files = candidateFiles(release).filter((entry) =>
+    stateTokens(entry.name, codes).includes(state),
   );
-  return file === undefined ? { notFound: `no_file:${release.doi}` } : { dataset: release, file };
+  const shortest = Math.min(...files.map((entry) => stem(entry.name).length));
+  const picked = files.filter((entry) => stem(entry.name).length === shortest);
+  const [file] = picked;
+  if (file === undefined) {
+    return { notFound: `no_file:${release.doi}` };
+  }
+  if (picked.length > 1) {
+    return {
+      notFound: `several:${files
+        .slice(0, DETAIL_ITEMS)
+        .map((entry) => entry.name)
+        .join(',')}`,
+    };
+  }
+  return { dataset: release, file };
 }
 
 // --- requests ---
 
-const CommitSchema = z.looseObject({
-  sha: z.string().regex(/^[0-9a-f]{40}$/),
-  commit: z.looseObject({
-    committer: z.looseObject({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}T/) }),
-  }),
-});
-const TreeSchema = z.looseObject({
-  tree: z.array(z.looseObject({ path: z.string().min(1).max(500), type: z.string() })),
-});
 const SearchSchema = z.looseObject({
   data: z.looseObject({
     items: z.array(
@@ -422,9 +424,13 @@ const SearchSchema = z.looseObject({
     ),
   }),
 });
+/** A guestbook id: Dataverse writes it on the dataset and on its version when one is set. */
+const GuestbookIdSchema = z.int().nullable().optional();
 const DatasetSchema = z.looseObject({
   data: z.looseObject({
+    guestbookId: GuestbookIdSchema,
     latestVersion: z.looseObject({
+      guestbookId: GuestbookIdSchema,
       releaseTime: z.string().regex(/^\d{4}-\d{2}-\d{2}/),
       versionNumber: z.int().min(0).optional(),
       versionMinorNumber: z.int().min(0).optional(),
@@ -548,67 +554,62 @@ function storedLines(ctx: RunContext, key: string, name: string): () => AsyncIte
 
 type Downloaded = { key: string } | { status: 'needs_seed' | 'failed'; detail: string };
 
-async function download(ctx: RunContext, opts: EnsureDatasetFileOptions): Promise<Downloaded> {
-  const result = await ensureDatasetFile(ctx, { ...opts, maxBytes: MEDSL_MAX_BYTES });
-  if ('key' in result) {
-    return { key: result.key };
+type StatusRecorder = {
+  /** The run context with a fetcher that keeps the HTTP status of each failed download. */
+  readonly ctx: RunContext;
+  /** The status of the last download of a URL that ended in an error, by URL. */
+  readonly statuses: Map<string, number | null>;
+};
+const recorders = new WeakMap<RunContext, StatusRecorder>();
+
+/** One recorder per run context, so a download's HTTP status can be told apart (D-922). */
+function recorder(ctx: RunContext): StatusRecorder {
+  let found = recorders.get(ctx);
+  if (found === undefined) {
+    const statuses = new Map<string, number | null>();
+    const fetcher: Fetcher = {
+      fetch: (req) => ctx.fetcher.fetch(req),
+      async download(req, key) {
+        const result = await ctx.fetcher.download(req, key);
+        if (result.kind === 'error') {
+          statuses.set(req.url, result.status);
+        } else {
+          statuses.delete(req.url);
+        }
+        return result;
+      },
+    };
+    found = { ctx: Object.freeze({ ...ctx, fetcher }), statuses };
+    recorders.set(ctx, found);
   }
-  return 'needsSeed' in result
-    ? { status: 'needs_seed', detail: 'not_the_file' }
-    : { status: 'failed', detail: result.failed };
+  return found;
 }
 
-const DATASET_2024 = 'medsl-precinct-2024';
-
-async function load2024(ctx: RunContext, state: string): Promise<MedslYearSource> {
-  const commit = await fetchJson(ctx, `${GITHUB_API}/commits/main`, CommitSchema);
-  const tree = await fetchJson(
-    ctx,
-    `${GITHUB_API}/git/trees/${commit.sha}?recursive=1`,
-    TreeSchema,
-  );
-  const picked = pick2024Path(
-    tree.tree.filter((entry) => entry.type === 'blob').map((entry) => entry.path),
-    state,
-  );
-  if ('notFound' in picked) {
-    return { status: 'not_found', datasetId: DATASET_2024, detail: picked.notFound };
+/**
+ * Downloads one file of a dataset. When the dataset's metadata names a guestbook, Dataverse
+ * answers the file request with HTTP 400: that is `needs_seed` with detail `guestbook` (08 14.2
+ * item 9; D-922), never a guestbook response. A 400 on a dataset with no guestbook stays `failed`.
+ */
+async function download(
+  ctx: RunContext,
+  opts: EnsureDatasetFileOptions,
+  guestbook: boolean,
+): Promise<Downloaded> {
+  const recording = recorder(ctx);
+  const result = await ensureDatasetFile(recording.ctx, { ...opts, maxBytes: MEDSL_MAX_BYTES });
+  if ('key' in result) {
+    // The edition record was written through the recording context; read it into this one so
+    // `datasetEntry` finds it.
+    await readEditionRecord(ctx, opts.dataset, opts.edition);
+    return { key: result.key };
   }
-  const edition = commit.commit.committer.date.slice(0, 10);
-  const file = baseName(picked.path);
-  const encoded = picked.path.split('/').map(encodeURIComponent).join('/');
-  const sourceUrl = `https://github.com/${GITHUB_REPOSITORY}/blob/${commit.sha}/${encoded}`;
-  const base = { dataset: DATASET_2024, edition, file, sourceUrl } as const;
-  let got = await download(ctx, { ...base, url: `${RAW_HOST}/${commit.sha}/${encoded}` });
-  if ('key' in got) {
-    const head = Buffer.from(await headOf(ctx, got.key)).toString('utf8');
-    if (head.startsWith(LFS_POINTER)) {
-      // The raw host serves a pointer for a file stored with Git LFS; the media host serves the
-      // file. A context of its own lets the same file be fetched again in this run.
-      got = await download(
-        { ...ctx },
-        {
-          ...base,
-          url: `${MEDIA_HOST}/${commit.sha}/${encoded}`,
-          unconditional: true,
-        },
-      );
-    }
+  if ('needsSeed' in result) {
+    return { status: 'needs_seed', detail: 'not_the_file' };
   }
-  if (!('key' in got)) {
-    return { status: got.status, datasetId: DATASET_2024, detail: `${got.detail};file=${file}` };
+  if (guestbook && recording.statuses.get(opts.url) === 400) {
+    return { status: 'needs_seed', detail: 'guestbook' };
   }
-  if (!looksLikeMedslFile(await headOf(ctx, got.key))) {
-    await ctx.bucket.delete([got.key]);
-    return { status: 'needs_seed', datasetId: DATASET_2024, detail: `not_the_file;file=${file}` };
-  }
-  return {
-    status: 'ok',
-    datasetId: DATASET_2024,
-    edition,
-    sourceUrl,
-    lines: storedLines(ctx, got.key, file),
-  };
+  return { status: 'failed', detail: result.failed };
 }
 
 const catalogs = new WeakMap<RunContext, Promise<readonly DataverseDataset[]>>();
@@ -635,6 +636,8 @@ function dataverseCatalog(ctx: RunContext): Promise<readonly DataverseDataset[]>
           title: item.name,
           releaseDate: version.releaseTime.slice(0, 10),
           version: `${String(version.versionNumber ?? 0)}.${String(version.versionMinorNumber ?? 0)}`,
+          guestbook:
+            (meta.data.guestbookId ?? null) !== null || (version.guestbookId ?? null) !== null,
           files: version.files.map(({ dataFile }) => ({
             id: dataFile.id,
             name: dataFile.filename,
@@ -656,11 +659,13 @@ function dataverseCatalog(ctx: RunContext): Promise<readonly DataverseDataset[]>
 
 async function loadDataverse(
   ctx: RunContext,
-  year: Exclude<MedslYear, 2024>,
+  year: MedslYear,
   state: string,
 ): Promise<MedslYearSource> {
   const datasetId = `medsl-precinct-${String(year)}`;
-  const picked = pickDataverseFile(await dataverseCatalog(ctx), year, state, STATE_CODES);
+  // The state asked for is always a code, so a fixture state reads like the others.
+  const codes = new Set([...STATE_CODES, state]);
+  const picked = pickDataverseFile(await dataverseCatalog(ctx), year, state, codes);
   if ('notFound' in picked) {
     return { status: 'not_found', datasetId, detail: picked.notFound };
   }
@@ -680,13 +685,11 @@ async function loadDataverse(
   if (seeded) {
     key = seededKey;
   } else {
-    const got = await download(ctx, {
-      dataset: datasetId,
-      edition,
-      url: fileUrl,
-      file: file.name,
-      sourceUrl,
-    });
+    const got = await download(
+      ctx,
+      { dataset: datasetId, edition, url: fileUrl, file: file.name, sourceUrl },
+      dataset.guestbook,
+    );
     if (!('key' in got)) {
       return { status: got.status, datasetId, detail: `${got.detail};${where}` };
     }
@@ -702,8 +705,8 @@ async function loadDataverse(
 
 /**
  * Finds, downloads (ensureDatasetFile) and opens the state's file of one year. A request that
- * fails is `failed` with its reason; a body that is not the file (a guestbook form) is
- * `needs_seed`; a year or state with no file is `not_found`.
+ * fails is `failed` with its reason; a body that is not the file, or a file behind a guestbook,
+ * is `needs_seed`; a year or state with no file is `not_found`.
  */
 export async function loadMedslYear(
   ctx: RunContext,
@@ -712,7 +715,7 @@ export async function loadMedslYear(
 ): Promise<MedslYearSource> {
   const datasetId = `medsl-precinct-${String(year)}`;
   try {
-    return year === 2024 ? await load2024(ctx, state) : await loadDataverse(ctx, year, state);
+    return await loadDataverse(ctx, year, state);
   } catch (error) {
     if (error instanceof MedslRequestError) {
       return { status: 'failed', datasetId, detail: error.reason };

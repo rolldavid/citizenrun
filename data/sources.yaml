@@ -277,18 +277,18 @@
 
 - id: medsl-precinct-2024
   kind: dataset
-  name: 2024 precinct-level election returns (MEDSL/2024-elections-official)
+  name: Precinct-Level Returns 2024 by Individual State
   publisher: MIT Election Data and Science Lab
-  url: https://github.com/MEDSL/2024-elections-official
+  url: https://doi.org/10.7910/DVN/NYTPDU
   terms_url: https://doi.org/10.7910/DVN/NYTPDU
   terms_read_on: 2026-11-29
-  basis: The repository's README points to the lab's 2024 precincts Harvard Dataverse for citation, where the same returns are released under CC0 1.0 Universal, a public domain dedication; no attribution is required.
+  basis: The Harvard Dataverse page of the dataset gives its licence as CC0 1.0 Universal, a public domain dedication; no attribution is required.
   licence_spdx: CC0-1.0
   attribution: 'MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: Read at commit df531089c78e6d0098db1a6bfb3849a066a06995 of main (2026-05-04). The state files are individual_states/<state>24.zip, each holding one <state>24.csv. Its codebook lists the non-vote markers OVERVOTES and UNDERVOTES and the write-in total WRITE-IN. Some states write votes and magnitude with a zero fraction (198.0). api.github.com and raw.githubusercontent.com have no robots.txt (404).
-  hosts: [github.com, api.github.com, raw.githubusercontent.com, media.githubusercontent.com]
+  notes: DOI 10.7910/DVN/NYTPDU, version 1.0, released 2026-05-01, with no guestbook. The state files are 2024-<state>-precinct-general.csv or .tab. The lab's 2024 codebook lists the non-vote markers OVERVOTES and UNDERVOTES and the write-in total WRITE-IN; Vermont's file also writes BLANKS and TOTAL VOTES CAST as candidate rows. Some states write votes and magnitude with a zero fraction (198.0). robots.txt of dataverse.harvard.edu answered 202 with no rules.
+  hosts: [doi.org, dataverse.harvard.edu]
 
 - id: tiger-cd-past
   kind: dataset

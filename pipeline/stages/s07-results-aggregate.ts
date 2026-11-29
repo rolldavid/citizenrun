@@ -3,7 +3,7 @@
 import { BResultSchema, looksPersonal } from '@citizenrun/shared';
 import type { BResult, ElectionKind, TurnoutClass } from '@citizenrun/shared';
 
-/** Under and over votes and blanks: never a candidate, never counted. */
+/** Under and over votes, blanks and totals: never a candidate, never counted (D-922). */
 export const NON_CANDIDATE_NAMES: ReadonlySet<string> = new Set([
   'UNDERVOTES',
   'UNDERVOTE',
@@ -12,8 +12,10 @@ export const NON_CANDIDATE_NAMES: ReadonlySet<string> = new Set([
   'OVERVOTE',
   'OVER VOTES',
   'BLANK',
+  'BLANKS',
   'BLANK VOTES',
   'TOTAL VOTES',
+  'TOTAL VOTES CAST',
   'SPOILED',
   'VOID',
 ]);

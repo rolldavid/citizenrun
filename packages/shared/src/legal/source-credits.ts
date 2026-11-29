@@ -19,7 +19,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2018 by Individual State", https://doi.org/10.7910/DVN/NVQYMG, Harvard Dataverse, V1', url: 'https://doi.org/' },
   { name: 'MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2020 by Individual State", https://doi.org/10.7910/DVN/NT66Z3, Harvard Dataverse, V8', url: 'https://doi.org/' },
   { name: 'MIT Election Data + Science Lab, 2025, "Precinct-Level Returns 2022 by Individual State", https://doi.org/10.7910/DVN/UYQIEP, Harvard Dataverse, V5', url: 'https://doi.org/' },
-  { name: 'MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1', url: 'https://github.com/' },
+  { name: 'MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1', url: 'https://doi.org/' },
   { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },
   { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },
   { name: 'Federal Election Commission', url: 'https://www.fec.gov/' },
