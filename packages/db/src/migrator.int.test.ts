@@ -19,6 +19,9 @@ const EXTENSIONS = 'citext,pg_trgm,postgis,unaccent';
 // A little longer than the session's 5-second lock_timeout, which would end a runner's wait on
 // the advisory lock if the runner did not exempt that wait.
 const LOCK_HELD_MS = 5_500;
+// A case that migrates a scratch database from empty takes one to ten seconds alone and has passed
+// the project's 20 seconds inside a full parallel run, so it has three times that.
+const FROM_EMPTY_MS = 60_000;
 
 let scratchCount = 0;
 
@@ -108,7 +111,7 @@ function migrationCount(): number {
 }
 
 describe('runMigrations', () => {
-  it('applies every migration from empty', async () => {
+  it('applies every migration from empty', { timeout: FROM_EMPTY_MS }, async () => {
     await withScratchDatabase(async (url) => {
       await expect(runMigrations(url)).resolves.toEqual({ applied: migrationCount() });
       const extensions = await queryOne<{ names: string }>(
@@ -126,7 +129,7 @@ describe('runMigrations', () => {
     });
   });
 
-  it('holds the session settings', async () => {
+  it('holds the session settings', { timeout: FROM_EMPTY_MS }, async () => {
     await withScratchDatabase(async (url) => {
       const lines: string[] = [];
       const logger = createLogger({
@@ -151,7 +154,7 @@ describe('runMigrations', () => {
     });
   });
 
-  it('a second runner waits on the lock', async () => {
+  it('a second runner waits on the lock', { timeout: FROM_EMPTY_MS }, async () => {
     await withScratchDatabase(async (url) => {
       const holder = await connectHarnessClient(url, 'os-test-lock-holder');
       let running: Promise<{ applied: number }> | null = null;

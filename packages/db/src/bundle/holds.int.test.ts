@@ -81,12 +81,16 @@ async function check(label: string): Promise<void> {
   expect(await listTestKeys('media', 'civic/')).toEqual(keys);
 }
 
+// Each case loads two bundles of up to 600 elections: about two seconds alone, past the project's
+// 20 seconds on a loaded machine.
+const TWO_LOADS_MS = 60_000;
+
 beforeEach(async () => {
   await resetStorage();
   await clearStaging(getTestDb());
 });
 
-describe('the holds', () => {
+describe('the holds', { timeout: TWO_LOADS_MS }, () => {
   it('lists each side of each hold', () => {
     expect(HOLD_FAULTS.map((fault) => [fault.label, fault.hold])).toEqual([
       ['future-deadlines-over', 'future_deadlines'],
