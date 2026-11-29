@@ -295,7 +295,7 @@ export async function downloadDataverseFile(
 /** The `.shp`, `.shx`, `.dbf`, `.prj` and `.cpg` members of a zipped shapefile as mapshaper inputs. */
 export async function shapefileInputs(
   zipPath: string,
-): Promise<{ inputs: Record<string, Uint8Array> } | { missing: string }> {
+): Promise<{ inputs: Record<string, Uint8Array | string> } | { missing: string }> {
   const names = (await listZip(zipPath)).map((entry) => entry.name);
   const shp = names.filter((name) => name.toLowerCase().endsWith('.shp'));
   const [only] = shp;
@@ -303,7 +303,7 @@ export async function shapefileInputs(
     return { missing: shp.length === 0 ? 'shp' : 'one_shp' };
   }
   const base = only.slice(0, -'.shp'.length).toLowerCase();
-  const inputs: Record<string, Uint8Array> = {};
+  const inputs: Record<string, Uint8Array | string> = {};
   for (const part of SHAPEFILE_PARTS) {
     const name = names.find((entry) => entry.toLowerCase() === `${base}.${part}`);
     if (name === undefined) {
@@ -316,7 +316,11 @@ export async function shapefileInputs(
     for await (const chunk of await openZipEntry(zipPath, name)) {
       chunks.push(chunk as Buffer);
     }
-    inputs[`in.${part}`] = new Uint8Array(Buffer.concat(chunks));
+    // mapshaper reads the projection and code page files as text.
+    inputs[`in.${part}`] =
+      part === 'prj' || part === 'cpg'
+        ? Buffer.concat(chunks).toString('latin1')
+        : new Uint8Array(Buffer.concat(chunks));
   }
   return { inputs };
 }

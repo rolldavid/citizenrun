@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import mapshaper from 'mapshaper';
 import { describe, expect, it } from 'vitest';
+import { storedZip } from '../lib/zip.fixtures.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import { scriptedRun } from './dataset.fixtures.ts';
 import { readDbfBytes } from './tiger.ts';
@@ -144,6 +146,91 @@ describe('vestFromFeatures', () => {
     expect(hex.slice(0, 18)).toBe('010600000001000000');
     expect(hex.slice(18, 28)).toBe('0103000000');
     expect(geometryWkbHex({ type: 'MultiPolygon', coordinates: [square.coordinates] })).toBe(hex);
+  });
+});
+
+/** A zipped shapefile of two fixture precincts written by mapshaper, with its `.prj`. */
+async function fixtureShapefile(withPrj = true): Promise<Buffer> {
+  const square = (x0: number, x1: number) => ({
+    type: 'Polygon',
+    coordinates: [
+      [
+        [-100 + x0 * 0.01, 40],
+        [-100 + x1 * 0.01, 40],
+        [-100 + x1 * 0.01, 40.01],
+        [-100 + x0 * 0.01, 40.01],
+        [-100 + x0 * 0.01, 40],
+      ],
+    ],
+  });
+  const json = {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        properties: { NAME: 'FIXTURE ONE', G20PREDFIX: 60, G20PRERFIX: 40, G20USSDFIX: 1 },
+        geometry: square(0, 1),
+      },
+      {
+        type: 'Feature',
+        properties: { NAME: 'FIXTURE TWO', G20PREDFIX: 45, G20PRERFIX: 55, G20USSDFIX: 2 },
+        geometry: square(1, 2),
+      },
+    ],
+  };
+  const out = await mapshaper.applyCommands('-i zz.json -proj init=wgs84 -o zz_2020.shp', {
+    'zz.json': json,
+  });
+  return storedZip(
+    Object.entries(out)
+      .filter(([name]) => withPrj || !name.endsWith('.prj'))
+      .map(([name, data]) => ({
+        name,
+        data: typeof data === 'string' ? new TextEncoder().encode(data) : data,
+      })),
+  );
+}
+
+describe('loadVestState', () => {
+  it('reads the two vote fields and the shapes in WGS84 from the file and its .prj', async () => {
+    const zip = await fixtureShapefile();
+    const { ctx, bucket } = scriptedRun((url) =>
+      url === dataverseMetadataUrl(VEST_DOI)
+        ? {
+            kind: 'body',
+            contentType: 'application/json',
+            body: metadata({ id: 4750435, name: 'dc_2020.zip', md5: md5(zip) }),
+          }
+        : url === 'https://dataverse.harvard.edu/api/access/datafile/4750435'
+          ? { kind: 'body', contentType: 'application/zipped-shapefile', body: zip }
+          : undefined,
+    );
+    const state = await loadVestState(ctx, 'DC');
+    if (state.status !== 'ok') throw new Error(`${state.status}: ${state.detail}`);
+    expect(state.edition).toBe('2026-10-03');
+    expect(state.totals).toEqual({ dem: 105, rep: 95 });
+    expect(state.precincts.map((p) => [p.pid, p.dem, p.rep])).toEqual([
+      ['p000000', 60, 40],
+      ['p000001', 45, 55],
+    ]);
+    expect(state.precincts.every((p) => p.wkbHex.startsWith('0106000000'))).toBe(true);
+    expect(bucket.keys()).toContain('datasets/vest/2026-10-03/dc_2020.zip');
+  });
+
+  it('a file without a .prj fails, because its coordinates could be in any system', async () => {
+    const zip = await fixtureShapefile(false);
+    const { ctx } = scriptedRun((url) =>
+      url === dataverseMetadataUrl(VEST_DOI)
+        ? {
+            kind: 'body',
+            contentType: 'application/json',
+            body: metadata({ id: 1, name: 'dc_2020.zip', md5: md5(zip) }),
+          }
+        : url === 'https://dataverse.harvard.edu/api/access/datafile/1'
+          ? { kind: 'body', contentType: 'application/zip', body: zip }
+          : undefined,
+    );
+    expect(await loadVestState(ctx, 'DC')).toEqual({ status: 'failed', detail: 'no_prj' });
   });
 });
 
