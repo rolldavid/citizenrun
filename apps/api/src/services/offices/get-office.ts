@@ -39,7 +39,7 @@ function isoInstant(column: SQL): SQL {
   return sql`to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
 }
 
-/** The detail columns, with the stored Impact factors and the populations behind S (T:559, D-312). */
+/** The detail columns, with the stored Impact factors and the populations behind S (D-312). */
 type DetailRead = OfficeDetailRow & {
   scale: number | null;
   pivot: number | null;

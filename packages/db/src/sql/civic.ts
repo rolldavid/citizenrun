@@ -543,7 +543,7 @@ function numberKey(k: string | null): number | null {
   return k === null ? null : toNumber(k);
 }
 
-/** The bound expression of the ranked sorts: Opportunity's is rank_base, Impact's S × P × T (02 5.3). */
+/** The bound expression of the ranked sorts: Opportunity's is rank_base, Impact's S × P × T. */
 function boundExpr(sort: 'opportunity' | 'impact'): SQL {
   return sort === 'opportunity' ? sql`o.rank_base` : sql`(o.scale * o.pivot * o.term_factor)`;
 }

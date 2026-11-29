@@ -128,7 +128,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** `offices.ease_inputs` in camelCase (02 4.2); a stored value that fails its schema is a server fault, never a guess. */
+/** `offices.ease_inputs` in camelCase; a stored value that fails its schema is a server fault, never a guess. */
 function easeInputsOf(stored: unknown): OfficeDetail['easeInputs'] {
   if (stored === null || stored === undefined) {
     return null;

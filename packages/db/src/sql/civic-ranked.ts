@@ -5,7 +5,7 @@ import { officeListFilterSql } from './civic.ts';
 import type { OfficeListFilters } from './civic.ts';
 import { opportunitySql, personalImpactSql } from './impact.ts';
 
-// The bound scan of L-office-list step 3 (02 5.3, R-026): the rounds that read each state's next
+// The bound scan of L-office-list step 3: the rounds that read each state's next
 // rows of `offices_state_rank` or `offices_state_spt` in index order and score them with
 // L-impact-sql, and the read of the rows whose sort value is null. The caller decides when a page is
 // certain (apps/api's bound-scan.ts). Placeholders and retired offices are never read.

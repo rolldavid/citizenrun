@@ -15,7 +15,7 @@ import {
 } from '../testing/index.ts';
 import { opportunitySql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
 
-// TEST-impact-sql: L-impact-sql in SQL equals contracts/05's `impact` and `impactForIssue` on the
+// TEST-impact-sql: L-impact-sql in SQL equals the shared `impact` and `impactForIssue` on the
 // same seeded fixtures, within 1e-9, the cap at 100 included.
 
 const SEED = 20270101;

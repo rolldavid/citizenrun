@@ -2,7 +2,7 @@ import { rankedNullRows, rankedScanRound } from '@citizenrun/db';
 import type { Db, OfficeListFilters, RankedSort, RankedStateCursor } from '@citizenrun/db';
 import type { Logger } from '@citizenrun/shared';
 
-// The bound scan of L-office-list step 3 (02 5.3, R-026, PB-11): a personal `opportunity` or
+// The bound scan of L-office-list step 3 (PB-11): a personal `opportunity` or
 // `impact` list over a state or the nation, exact without scoring every office. Each round reads
 // the next rows of every state still being read; the page is certain once its (limit + 1)th value
 // is strictly above every bound still unread.

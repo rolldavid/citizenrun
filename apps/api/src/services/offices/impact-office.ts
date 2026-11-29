@@ -10,7 +10,7 @@ import {
 import type { OfficeDetail, UserIssue } from '@citizenrun/shared';
 
 // L-impact-office: the office page's Impact block, the headline issue with its own weight and the
-// inputs of the "why" panel. The numbers are contracts/05's functions; nothing here computes a sort
+// inputs of the "why" panel. The numbers are the shared scoring functions; nothing here computes a sort
 // key (the lists use L-impact-sql).
 
 export type ImpactBlockInput = {
@@ -107,7 +107,7 @@ function sortOf(issueSort: ReadonlyMap<string, number>, issueId: string): number
   return sort;
 }
 
-/** The office page's headlineIssue and impactInputs (L-impact-office rules 1 to 5, R-159). */
+/** The office page's headlineIssue and impactInputs (L-impact-office rules 1 to 5). */
 export function buildImpactBlock(
   input: ImpactBlockInput,
 ): Pick<OfficeDetail, 'headlineIssue' | 'impactInputs'> {
@@ -135,7 +135,7 @@ export function buildImpactBlock(
             },
           ];
   }
-  // T:559: the district's population, else the jurisdiction's, with the source of the same row.
+  // The district's population, else the jurisdiction's, with the source of the same row.
   const fromDistrict = input.districtPopulation !== null;
   return {
     headlineIssue: headlineOf(input, relevance),
