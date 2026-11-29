@@ -1,0 +1,11 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/weball26.zip",
+  "fetchedAt": "2026-11-29T22:00:14.261Z",
+  "sha256": "90c6bdf9eaece76b4cdd15a6f62d4f31cff19bd66d7282a54374d14475b7c970",
+  "contentType": "text/plain",
+  "originalSha256": "aa1d05552cf34c9bda8ab796048d947661d5724b6a2b5f0f778ccc6cbafcaaa7",
+  "transformations": [
+    "weball26.txt taken from the zip archive",
+    "kept the incumbent line of weball26-excerpt.txt with its last field and the separator before it removed"
+  ]
+}

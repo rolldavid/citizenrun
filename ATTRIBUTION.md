@@ -28,6 +28,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1: https://github.com/
 - U.S. Census Bureau: https://www2.census.gov/
 - U.S. Census Bureau: https://www2.census.gov/
+- Federal Election Commission: https://www.fec.gov/
 - The unitedstates project, images: https://unitedstates.github.io/
 - Library of Congress: https://api.congress.gov/
 - Wikimedia Foundation: https://en.wikipedia.org/

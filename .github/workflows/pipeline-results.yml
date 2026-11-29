@@ -1,0 +1,126 @@
+name: pipeline-results
+
+on:
+  schedule:
+    - cron: '37 11 * * *' # results and money run on Mondays; a dispatch runs on any day
+  workflow_dispatch:
+    inputs:
+      command:
+        description: Job to run
+        type: choice
+        options: [all, results, money]
+        default: all
+      states:
+        description: State codes separated by commas, or all
+        type: string
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-results
+  cancel-in-progress: false
+
+# Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
+# Logs print counts only, and no job uploads an artifact (D-116).
+jobs:
+  plan:
+    if: vars.RAILWAY_STAGING_READY == 'true'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 15
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      STATES: ${{ inputs.states || 'all' }}
+    outputs:
+      run_results: ${{ steps.plan.outputs.run_results }}
+      run_money: ${{ steps.plan.outputs.run_money }}
+      states: ${{ steps.plan.outputs.states }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          COMMAND: ${{ inputs.command }}
+        run: |
+          # MEDSL and the FEC file are read on Mondays (D-324: FEC weekly); a dispatch picks its jobs.
+          if [ "$EVENT" = "schedule" ]; then
+            if [ "$(date -u +%u)" = "1" ]; then run_results=true; run_money=true; else run_results=false; run_money=false; fi
+          else
+            case "$COMMAND" in
+              all) run_results=true; run_money=true ;;
+              results) run_results=true; run_money=false ;;
+              money) run_results=false; run_money=true ;;
+              *) run_results=false; run_money=false ;;
+            esac
+          fi
+          pnpm run pipeline results --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"
+          {
+            echo "run_results=$run_results"
+            echo "run_money=$run_money"
+            echo "states=$(jq -c .states "$RUNNER_TEMP/plan.json")"
+          } >> "$GITHUB_OUTPUT"
+
+  results:
+    needs: plan
+    if: vars.RAILWAY_STAGING_READY == 'true' && needs.plan.outputs.run_results == 'true' && needs.plan.outputs.states != '[]'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 360
+    strategy:
+      matrix:
+        state: ${{ fromJSON(needs.plan.outputs.states) }}
+      max-parallel: 20
+      fail-fast: false
+    # The district overlap runs in a scratch database on this PostGIS server.
+    services:
+      postgres:
+        image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60
+        env: { POSTGRES_DB: citizenrun, POSTGRES_USER: citizenrun, POSTGRES_PASSWORD: citizenrun }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U citizenrun -d citizenrun" --health-interval 10s
+          --health-timeout 5s --health-retries 10 --shm-size 512m
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      STATES: ${{ inputs.states || 'all' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The PostgreSQL 17 client, so psql matches the server.
+      - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+      - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
+      - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+      - run: pnpm run pipeline results --state "${{ matrix.state }}"
+
+  money:
+    needs: plan
+    if: vars.RAILWAY_STAGING_READY == 'true' && needs.plan.outputs.run_money == 'true'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 60
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      STATES: ${{ inputs.states || 'all' }}
+      FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm run pipeline money --state "$STATES"

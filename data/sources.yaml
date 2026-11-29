@@ -318,6 +318,20 @@
   ci_status: unknown
   notes: Each of TIGER2018, TIGER2020, TIGER2022 and TIGER2024 holds tl_<year>_<fips>_sldu.zip and tl_<year>_<fips>_sldl.zip per state; Nebraska and DC have no SLDL file. robots.txt of www2.census.gov allows the directories.
 
+- id: fec-weball
+  kind: dataset
+  name: All candidates file
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/campaign-finance-data/all-candidates-file-description/
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-11-29
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; this file holds candidate summary totals and no contributor.
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-11-29
+  ci_status: unknown
+  notes: 'Verified on 2026-11-29 against the description page: pipe-delimited, no header, line feed line ends, 30 columns in this order: 1 CAND_ID, 2 CAND_NAME, 3 CAND_ICI, 4 PTY_CD, 5 CAND_PTY_AFFILIATION, 6 TTL_RECEIPTS, 7 TRANS_FROM_AUTH, 8 TTL_DISB, 9 TRANS_TO_AUTH, 10 COH_BOP, 11 COH_COP, 12 CAND_CONTRIB, 13 CAND_LOANS, 14 OTHER_LOANS, 15 CAND_LOAN_REPAY, 16 OTHER_LOAN_REPAY, 17 DEBTS_OWED_BY, 18 TTL_INDIV_CONTRIB, 19 CAND_OFFICE_ST, 20 CAND_OFFICE_DISTRICT, 21 SPEC_ELECTION, 22 PRIM_ELECTION, 23 RUN_ELECTION, 24 GEN_ELECTION, 25 GEN_ELECTION_PRECENT, 26 OTHER_POL_CMTE_CONTRIB, 27 POL_PTY_CONTRIB, 28 CVG_END_DT (MM/DD/YYYY), 29 INDIV_REFUNDS, 30 CMTE_REFUNDS. The bulk-data page links one file per two-year cycle at https://www.fec.gov/files/bulk-downloads/<cycle>/weball<yy>.zip; weball26.zip holds one member, weball26.txt. Only CAND_ID, CAND_ICI, COH_COP, CAND_OFFICE_ST, CAND_OFFICE_DISTRICT and CVG_END_DT are kept. No key is needed. robots.txt of www.fec.gov allows both pages and the files.'
+
 # --- photo sources ---
 
 - id: congress-portraits

@@ -150,6 +150,7 @@ describe('the command line', () => {
         'deadlines',
         'people',
         'results',
+        'money',
         'bundle',
         'sample-bundle',
         'snapshots',
@@ -227,6 +228,28 @@ describe('the command line', () => {
     const out = join(dir, 'plan.json');
     expect(await main(['results', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
     expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['NC', 'WA'] });
+    expect(stub.runs()).toBe(0);
+  });
+
+  it('money is registered', async () => {
+    expect(commandNames()).toContain('money');
+    expect(defaultCliDeps().stages.money.id).toBe('s07-money');
+    const { deps } = fixtureDeps();
+    expect(await main(['--help'], deps)).toBe(0);
+    const help = printed.join('\n');
+    expect(help).toContain('  money [--state <ST,ST|all>] [--dry-run] [--plan-out <path>]');
+    expect(help).toContain('  results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>]');
+  });
+
+  it('money --plan-out writes the states and runs nothing', async () => {
+    const stub = stubStage(['NC', 'TX', 'WA']);
+    const { deps } = fixtureDeps({
+      stages: { ...defaultCliDeps().stages, money: stub.module },
+      makeFetcher: () => Promise.reject(new Error('no fetcher for a plan')),
+    });
+    const out = join(dir, 'plan.json');
+    expect(await main(['money', '--state', 'WA,TX', '--plan-out', out], deps)).toBe(0);
+    expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['TX', 'WA'] });
     expect(stub.runs()).toBe(0);
   });
 

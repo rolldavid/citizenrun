@@ -1,0 +1,11 @@
+{
+  "url": "https://unitedstates.github.io/congress-legislators/legislators-current.csv",
+  "fetchedAt": "2026-11-29T22:00:14.261Z",
+  "sha256": "8017b22dc54ed28172b02a3f134396c30672f9ce9db3b7f42d2bda29a6c8d89c",
+  "contentType": "text/csv",
+  "originalSha256": "428f54db6f95ec9cea75942ab37815412df4baa60afa1f614f40f7cd57017bf6",
+  "transformations": [
+    "kept the header and three member rows",
+    "removed every column but bioguide_id and fec_ids"
+  ]
+}

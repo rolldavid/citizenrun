@@ -22,6 +22,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1', url: 'https://github.com/' },
   { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },
   { name: 'U.S. Census Bureau', url: 'https://www2.census.gov/' },
+  { name: 'Federal Election Commission', url: 'https://www.fec.gov/' },
   { name: 'The unitedstates project, images', url: 'https://unitedstates.github.io/' },
   { name: 'Library of Congress', url: 'https://api.congress.gov/' },
   { name: 'Wikimedia Foundation', url: 'https://en.wikipedia.org/' },

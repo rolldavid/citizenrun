@@ -71,6 +71,7 @@ import {
   openWindowStates,
   sortedStateCodes,
 } from './stages/s06-crawl.ts';
+import { s07Money } from './stages/s07-money.ts';
 import { s07Results } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
@@ -78,7 +79,15 @@ import { defaultTemplatesDir } from './templates/load.ts';
 
 /** The commands that run one stage module over states, each with `--plan-out`. */
 export type StageCommandName =
-  'base' | 'known' | 'coops' | 'templates' | 'expand' | 'deadlines' | 'people' | 'results';
+  | 'base'
+  | 'known'
+  | 'coops'
+  | 'templates'
+  | 'expand'
+  | 'deadlines'
+  | 'people'
+  | 'results'
+  | 'money';
 
 export type BundleOptions = Parameters<typeof runBundle>[1];
 
@@ -441,6 +450,12 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: true,
       module: stages.results,
     }),
+    stageCommand({
+      name: 'money',
+      states: 'ST,ST|all',
+      needsFetcher: true,
+      module: stages.money,
+    }),
     crawlCommand(),
     bundleCommand(deps),
     sampleCommand(deps),
@@ -653,6 +668,7 @@ export function defaultCliDeps(): CliDeps {
       deadlines: s05Deadlines,
       people: s09People,
       results: s07Results,
+      money: s07Money,
     },
     templates: {
       templatesDir: defaultTemplatesDir(),
