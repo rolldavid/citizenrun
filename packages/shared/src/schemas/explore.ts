@@ -45,6 +45,8 @@ export const ListOfficesQuerySchema = z
     fitsDayJob: BooleanText.optional(),
     maxHours: z.coerce.number().int().min(1).max(80).optional(),
     deadlineWithin: z.coerce.number().int().min(1).max(365).optional(),
+    minImpact: z.coerce.number().int().min(0).max(100).optional(),
+    minEase: z.coerce.number().int().min(0).max(100).optional(),
     q: z.string().trim().min(1).max(100).optional(),
     sort: OfficeSortSchema.default('opportunity'),
     cursor: z.string().max(512).optional(),
@@ -71,6 +73,10 @@ export type OfficeListQuery = {
   fitsDayJob?: boolean;
   maxHours?: number;
   deadlineWithin?: number;
+  /** The viewer's Impact at least this (L-office-list step 4). */
+  minImpact?: number;
+  /** `ease` at least this. */
+  minEase?: number;
   q?: string;
   sort: OfficeSort;
   cursor?: string;
@@ -116,6 +122,8 @@ export function parseOfficeListQuery(raw: ListOfficesQuery): OfficeListQuery {
     ...(raw.fitsDayJob === undefined ? {} : { fitsDayJob: raw.fitsDayJob === 'true' }),
     ...(raw.maxHours === undefined ? {} : { maxHours: raw.maxHours }),
     ...(raw.deadlineWithin === undefined ? {} : { deadlineWithin: raw.deadlineWithin }),
+    ...(raw.minImpact === undefined ? {} : { minImpact: raw.minImpact }),
+    ...(raw.minEase === undefined ? {} : { minEase: raw.minEase }),
     ...(raw.q === undefined ? {} : { q: raw.q }),
     sort: raw.sort,
     ...(raw.cursor === undefined ? {} : { cursor: raw.cursor }),

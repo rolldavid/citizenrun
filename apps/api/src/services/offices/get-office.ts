@@ -1,6 +1,12 @@
 import type { Db } from '@citizenrun/db';
-import { localDateTimeIn } from '@citizenrun/shared';
-import type { CandidacyView, ElectionView, OfficeDetail, ResultView } from '@citizenrun/shared';
+import { FieldMetaRowSchema, localDateTimeIn } from '@citizenrun/shared';
+import type {
+  CandidacyView,
+  ElectionView,
+  OfficeDetail,
+  ResultView,
+  UserIssue,
+} from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
@@ -8,11 +14,12 @@ import {
   civicReadContextOf,
   loadCandidacyViews,
   loadElectionViews,
-  loadOfficeSummaries,
+  loadOfficeSummaryEntries,
   loadResultViews,
 } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
+import { buildImpactBlock } from './impact-office.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
 import { buildOfficeDetail } from './office-detail.ts';
 import type { OfficeDetailRow } from './office-detail.ts';
@@ -32,9 +39,20 @@ function isoInstant(column: SQL): SQL {
   return sql`to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
 }
 
-async function readDetailRow(db: Db, officeId: string): Promise<OfficeDetailRow | null> {
+/** The detail columns, with the stored Impact factors and the populations behind S (T:559, D-312). */
+type DetailRead = OfficeDetailRow & {
+  scale: number | null;
+  pivot: number | null;
+  termFactor: number | null;
+  districtPopulation: number | null;
+  districtPopulationMeta: unknown;
+  jurisdictionPopulation: number | null;
+  jurisdictionPopulationMeta: unknown;
+};
+
+async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | null> {
   // index: offices_pkey, office_types_pkey, jurisdictions_pkey, districts_pkey
-  const rows = await db.execute<OfficeDetailRow>(
+  const rows = await db.execute<DetailRead>(
     sql`select t.name as "officeTypeName",
                o.term_years::float8 as "termYears",
                o.term_limit_terms as "termLimitTerms",
@@ -55,7 +73,14 @@ async function readDetailRow(db: Db, officeId: string): Promise<OfficeDetailRow 
                j.budget_year as "budgetYear",
                j.field_meta as "jurisdictionFieldMeta",
                d.lean::float8 as lean,
-               d.lean_basis as "leanBasis"
+               d.lean_basis as "leanBasis",
+               o.scale::float8 as scale,
+               o.pivot::float8 as pivot,
+               o.term_factor::float8 as "termFactor",
+               d.population as "districtPopulation",
+               d.field_meta -> 'population' as "districtPopulationMeta",
+               j.population as "jurisdictionPopulation",
+               j.field_meta -> 'population' as "jurisdictionPopulationMeta"
         from offices o
         join office_types t on t.id = o.office_type_id
         join jurisdictions j on j.id = o.jurisdiction_id
@@ -64,6 +89,38 @@ async function readDetailRow(db: Db, officeId: string): Promise<OfficeDetailRow 
     'objects',
   );
   return rows[0] ?? null;
+}
+
+/** The viewer's user_issues with each issue's sort, in sort order; [] for a null viewer. */
+async function readViewerIssues(
+  db: Db,
+  viewerId: string | null,
+): Promise<Array<UserIssue & { sort: number }>> {
+  if (viewerId === null) {
+    return [];
+  }
+  // index: user_issues_pkey, issues_pkey
+  return db.execute<UserIssue & { sort: number }>(
+    sql`select ui.issue_id as "issueId", ui.starred, i.sort
+        from user_issues ui
+        join issues i on i.id = ui.issue_id
+        where ui.user_id = ${viewerId}::uuid
+        order by i.sort`,
+    'objects',
+  );
+}
+
+/** `population_source` of a stored population proof (D-312); a proof that does not parse is logged and gives null. */
+function populationSourceOf(stored: unknown, ctx: CivicReadContext): string | null {
+  if (stored === null || stored === undefined) {
+    return null;
+  }
+  const parsed = FieldMetaRowSchema.safeParse(stored);
+  if (!parsed.success) {
+    ctx.log.warn('civic.field_meta_invalid', { column: 'population' });
+    return null;
+  }
+  return parsed.data.population_source ?? null;
 }
 
 async function readPowers(db: Db, officeId: string): Promise<OfficeDetail['powers']> {
@@ -277,35 +334,57 @@ export async function loadOfficeDetail(
     return null;
   }
   const ctx = civicReadContextOf(deps);
-  const summaries = await loadOfficeSummaries(db, {
+  const summaries = await loadOfficeSummaryEntries(db, {
     ids: [office.id],
     viewerId,
     singleIssueId: input.singleIssueId,
     now,
     ctx,
   });
-  const summary = summaries.get(office.id);
-  if (summary === undefined) {
+  const entry = summaries.get(office.id);
+  if (entry === undefined) {
     return null;
   }
+  const { summary } = entry;
   const today = localDateTimeIn(office.timezone, now).date;
   const officeId = office.id;
-  const [row, powers, issueRelevance, elections, results, holders, candidates] = await Promise.all([
-    readDetailRow(db, officeId),
-    readPowers(db, officeId),
-    readIssueRelevance(db, officeId),
-    readElections(db, { officeId, today, nextId: summary.nextElection?.id ?? null, now, ctx }),
-    readResults(db, officeId),
-    readOfficeholders(db, { officeId, viewerId, now, ctx }),
-    readCandidates(db, { officeId, today, viewerId, now, ctx }),
-  ]);
+  const [row, powers, issueRelevance, elections, results, holders, candidates, viewerIssues] =
+    await Promise.all([
+      readDetailRow(db, officeId),
+      readPowers(db, officeId),
+      readIssueRelevance(db, officeId),
+      readElections(db, { officeId, today, nextId: summary.nextElection?.id ?? null, now, ctx }),
+      readResults(db, officeId),
+      readOfficeholders(db, { officeId, viewerId, now, ctx }),
+      readCandidates(db, { officeId, today, viewerId, now, ctx }),
+      readViewerIssues(db, viewerId),
+    ]);
   if (row === null) {
     return null;
   }
+  const personal = summary.impactMode === 'personal';
+  const impact = buildImpactBlock({
+    mode: summary.impactMode,
+    viewerIssues: personal ? viewerIssues : [],
+    impactIssueId: summary.impactIssueId,
+    headlineIssueId: summary.headlineIssueId,
+    impactExact: entry.impactExact,
+    officeIssues: issueRelevance,
+    issueSort: new Map(viewerIssues.map((issue) => [issue.issueId, issue.sort])),
+    officePowers: powers,
+    scale: row.scale,
+    pivot: row.pivot,
+    termFactor: row.termFactor,
+    districtPopulation: row.districtPopulation,
+    districtPopulationSource: populationSourceOf(row.districtPopulationMeta, ctx),
+    jurisdictionPopulation: row.jurisdictionPopulation,
+    jurisdictionPopulationSource: populationSourceOf(row.jurisdictionPopulationMeta, ctx),
+  });
   return buildOfficeDetail(
     {
       summary,
       row,
+      impact,
       powers,
       issueRelevance,
       nextElectionDetail: elections.next,

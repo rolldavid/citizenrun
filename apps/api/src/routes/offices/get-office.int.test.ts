@@ -12,14 +12,17 @@ import {
   insertResult,
   insertUser,
   setOfficeIssues,
+  setUserIssues,
 } from '@citizenrun/db/testing';
 import {
+  EASE_WEIGHTS,
   ERROR_CODES,
   ErrorEnvelopeSchema,
   OfficeDetailSchema,
   OfficeSummarySchema,
+  scoreOffice,
 } from '@citizenrun/shared';
-import type { ErrorCode, OfficeDetail } from '@citizenrun/shared';
+import type { ErrorCode, OfficeDetail, OfficeScoringInput } from '@citizenrun/shared';
 import { asc, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { civicReadContextOf, loadOfficeSummaries } from '../../services/civic/loaders.ts';
@@ -654,5 +657,342 @@ describe('GET /v1/offices/:idOrSlug', () => {
     expect(OfficeSummarySchema.parse(detail)).toEqual(
       OfficeSummarySchema.parse(summaries.get(office.id)),
     );
+  });
+});
+
+// E-OFF-01's score cases: the scores of the office page.
+describe('GET /v1/offices/:idOrSlug scores', () => {
+  // S = 0.8, P = 1, T = 1, as J-score.offices would store them.
+  const SCORED = { scale: '0.8', pivot: '1', termFactor: '1', ease: '50' } as const;
+  const E3_CHECKED_AT = '2027-01-04T00:00:00.000Z';
+  const E3_NOW = new Date('2027-11-15T18:00:00.000Z');
+
+  function e3Proof(input: string): { sourceUrl: string; checkedAt: string } {
+    return { sourceUrl: `https://example.test/fixture-${input}`, checkedAt: E3_CHECKED_AT };
+  }
+
+  function e3Result(
+    electionDate: string,
+    winnerVotes: number,
+    totalVotes: number,
+    marginVotes: number,
+  ): OfficeScoringInput['results'][number] {
+    return {
+      id: `fixture-result-${electionDate}`,
+      electionDate,
+      kind: 'general',
+      party: null,
+      turnoutClass: 'odd_year_general',
+      totalVotes,
+      winnerVotes,
+      marginVotes,
+      contested: true,
+      certified: true,
+      sourceUrl: `https://example.test/fixture-result-${electionDate}`,
+      checkedAt: E3_CHECKED_AT,
+    };
+  }
+
+  /** Fixture Office E3: a single-seat city council of 100,000 people, every Ease input known, 20 days to file. */
+  const E3: OfficeScoringInput = {
+    officeTypeId: 'city-council',
+    partisan: false,
+    placeholder: false,
+    seats: 1,
+    bodySize: 1,
+    seatsUpNext: 1,
+    termYears: 4,
+    vacantSeatsUpNext: 0,
+    districtPopulation: 100_000,
+    jurisdictionPopulation: null,
+    population18: null,
+    geometryQuality: 'exact',
+    electorateKind: 'public',
+    electorateCount: null,
+    leanPoints: null,
+    leanBasis: null,
+    signaturesRequired: 500,
+    filingFeeCents: 150_000,
+    notarizationCents: null,
+    requiredAdsCents: null,
+    elections: [
+      {
+        id: 'g',
+        electionDate: '2028-11-07',
+        kind: 'general',
+        party: null,
+        filingOpens: '2027-11-01',
+        filingDeadline: '2027-12-05',
+        filingDeadlineTime: null,
+        turnoutClass: 'presidential_general',
+      },
+    ],
+    results: [e3Result('2027-11-02', 1_850, 3_700, 296), e3Result('2023-11-07', 1_700, 3_400, 0)],
+    holders: [
+      {
+        personId: 'fixture-holder',
+        since: '2020-01-06',
+        until: null,
+        seatUpNext: null,
+        termLimited: false,
+        notRunning: false,
+        cashOnHandCents: 12_500_000,
+        cashAsOf: '2027-09-30',
+        cashSourceUrl: 'https://example.test/fixture-cash',
+      },
+    ],
+    zone: 'America/Chicago',
+    proofs: {
+      signatures: e3Proof('signatures'),
+      fee: e3Proof('fee'),
+      vacancy: e3Proof('vacancy'),
+      lean: e3Proof('lean'),
+      population18: { checkedAt: E3_CHECKED_AT },
+      deadline: e3Proof('deadline'),
+    },
+  };
+
+  it('signed in with issues, impact equals the SQL', async () => {
+    const ids = await issueIds();
+    const starred = at(ids, 2);
+    const other = at(ids, 6);
+    const office = await cityOffice(SCORED);
+    await setOfficeIssues(testApp.deps.db, office.id, [
+      { issueId: starred, relevance: 3 },
+      { issueId: other, relevance: 2 },
+    ]);
+    const { userId, auth } = await signedIn();
+    await setUserIssues(testApp.deps.db, userId, [
+      { issueId: other, starred: false },
+      { issueId: starred, starred: true },
+    ]);
+    const detail = await detailOf(office.slug, { auth });
+    // 100 × (1 − 0.1 × (1 − 0.7 × 2 ÷ 3)) × 0.8 = 75.73…, sent as 76; Opportunity 37.87…, sent as 38.
+    expect(detail.impact).toBe(76);
+    expect(detail.opportunity).toBe(38);
+    expect(detail.impactMode).toBe('personal');
+    expect(detail.impactIssueId).toBeNull();
+    expect(detail.headlineIssueId).toBe(starred);
+    // 100 × 0.9 × 3 ÷ 3 × 0.8 = 72.
+    expect(detail.headlineIssue).toMatchObject({
+      issueId: starred,
+      a: 0.9,
+      relevance: 3,
+      impact: 72,
+      impactLabel: 'high',
+    });
+    expect(detail.impactInputs).toEqual({
+      issues: [
+        { issueId: starred, starred: true, a: 0.9, relevance: 3 },
+        { issueId: other, starred: false, a: 0.7, relevance: 2 },
+      ],
+      scale: 0.8,
+      pivot: 1,
+      termFactor: 1,
+      population: null,
+      populationSource: null,
+      label: 'high',
+    });
+  });
+
+  it('logged out, impact is the strongest issue at a = 0.9', async () => {
+    const ids = await issueIds();
+    const office = await cityOffice({ ...SCORED, termFactor: '1.25' });
+    await setOfficeIssues(testApp.deps.db, office.id, [
+      { issueId: at(ids, 1), relevance: 1 },
+      { issueId: at(ids, 4), relevance: 2 },
+    ]);
+    const detail = await detailOf(office.slug);
+    // round(min(100, 100 × 0.9 × 2 ÷ 3 × 0.8 × 1 × 1.25)) = 60; Opportunity 30.
+    expect(detail.impactMode).toBe('single_issue');
+    expect(detail.impactIssueId).toBe(at(ids, 4));
+    expect(detail.impact).toBe(60);
+    expect(detail.opportunity).toBe(30);
+    expect(detail.headlineIssue).toMatchObject({ issueId: at(ids, 4), a: 0.9, impact: 60 });
+    expect(detail.impactInputs.issues).toEqual([
+      { issueId: at(ids, 4), starred: false, a: 0.9, relevance: 2 },
+    ]);
+  });
+
+  it('?issue=<id> switches the issue', async () => {
+    const ids = await issueIds();
+    const office = await cityOffice({ ...SCORED, termFactor: '1.25' });
+    await setOfficeIssues(testApp.deps.db, office.id, [
+      { issueId: at(ids, 1), relevance: 1 },
+      { issueId: at(ids, 4), relevance: 2 },
+    ]);
+    const chosen = await detailOf(office.slug, { query: { issue: at(ids, 1) } });
+    // round(min(100, 100 × 0.9 × 1 ÷ 3 × 0.8 × 1 × 1.25)) = 30.
+    expect(chosen.impactIssueId).toBe(at(ids, 1));
+    expect(chosen.impact).toBe(30);
+    expect(chosen.headlineIssue).toMatchObject({ issueId: at(ids, 1), relevance: 1, impact: 30 });
+    // An issue the office does not touch: Impact 0 and no headline issue.
+    const absent = await detailOf(office.slug, { query: { issue: at(ids, 9) } });
+    expect(absent.impactIssueId).toBe(at(ids, 9));
+    expect(absent.impact).toBe(0);
+    expect(absent.headlineIssueId).toBeNull();
+    expect(absent.headlineIssue).toBeNull();
+    expect(absent.impactInputs.issues).toEqual([
+      { issueId: at(ids, 9), starred: false, a: 0.9, relevance: 0 },
+    ]);
+  });
+
+  it('ease inputs are the stored rows in camelCase', async () => {
+    const scores = scoreOffice(E3, EASE_WEIGHTS, E3_NOW);
+    const stored = scores.easeInputs;
+    if (stored === null) {
+      throw new Error('E3 has ease inputs.');
+    }
+    const office = await cityOffice({ easeInputs: stored });
+    const detail = await detailOf(office.slug);
+    expect(detail.easeInputs).toHaveLength(8);
+    expect(detail.easeInputs).toEqual(
+      stored.map((row) => ({
+        key: row.key,
+        value: row.value,
+        known: row.known,
+        sourceUrl: row.source_url,
+        checkedAt: row.checked_at,
+        contribution: row.contribution,
+        note: row.note ?? null,
+      })),
+    );
+    expect(detail.easeInputs?.some((row) => row.note === null)).toBe(true);
+  });
+
+  it('effort sends costCents', async () => {
+    const { effort } = scoreOffice(E3, EASE_WEIGHTS, E3_NOW);
+    const office = await cityOffice({ effort });
+    const detail = await detailOf(office.slug);
+    expect(detail.effort?.costCents).toBe(692_760);
+    expect(detail.effort?.hours).toBe(1_151);
+    expect(detail.effort?.assumptions).toHaveLength(6);
+    expect(detail.effort?.assumptions).toEqual(effort?.assumptions);
+    expect(detail.costToRunCents).toBe(692_760);
+  });
+
+  it('lean is approximate unless precinct', async () => {
+    const county = await cityOffice({}, { district: { lean: '12.5', leanBasis: 'county' } });
+    expect((await detailOf(county.slug)).lean).toEqual({
+      points: 12.5,
+      basis: 'county',
+      approximate: true,
+    });
+    const precinct = await cityOffice({}, { district: { lean: '-4', leanBasis: 'precinct' } });
+    expect((await detailOf(precinct.slug)).lean).toEqual({
+      points: -4,
+      basis: 'precinct',
+      approximate: false,
+    });
+    const none = await cityOffice();
+    expect((await detailOf(none.slug)).lean).toEqual({
+      points: null,
+      basis: null,
+      approximate: false,
+    });
+  });
+
+  it('votes basis follows votes_estimated', async () => {
+    const estimate = await cityOffice({ votesToWin: 1_200, votesEstimated: true });
+    expect((await detailOf(estimate.slug)).votesBasis).toBe('estimate');
+    const results = await cityOffice({ votesToWin: 1_851, votesEstimated: false });
+    expect((await detailOf(results.slug)).votesBasis).toBe('results');
+    const none = await cityOffice();
+    expect((await detailOf(none.slug)).votesBasis).toBeNull();
+  });
+
+  it('population and its source come from the district, else the jurisdiction', async () => {
+    const proof = { ...PROOF, population_source: 'acs5' } as const;
+    const district = await cityOffice(SCORED, {
+      jurisdiction: {
+        population: 2_700_000,
+        fieldMeta: { population: { ...PROOF, population_source: 'census-gus' } },
+      },
+      district: { population: 52_000, fieldMeta: { population: proof } },
+    });
+    expect((await detailOf(district.slug)).impactInputs).toMatchObject({
+      population: 52_000,
+      populationSource: 'acs5',
+    });
+    const jurisdiction = await cityOffice(SCORED, {
+      jurisdiction: {
+        population: 2_700_000,
+        fieldMeta: { population: { ...PROOF, population_source: 'census-gus' } },
+      },
+    });
+    expect((await detailOf(jurisdiction.slug)).impactInputs).toMatchObject({
+      population: 2_700_000,
+      populationSource: 'census-gus',
+    });
+  });
+
+  it('an unscored office sends not known scores', async () => {
+    const ids = await issueIds();
+    const office = await cityOffice();
+    await setOfficeIssues(testApp.deps.db, office.id, [{ issueId: at(ids, 0), relevance: 3 }]);
+    const { userId, auth } = await signedIn();
+    await setUserIssues(testApp.deps.db, userId, [{ issueId: at(ids, 0), starred: true }]);
+    for (const options of [{}, { auth }]) {
+      const detail = await detailOf(office.slug, options);
+      expect(detail).toMatchObject({
+        impact: null,
+        opportunity: null,
+        ease: null,
+        easeConfidence: null,
+        costToRunCents: null,
+        votesToWin: null,
+        votesBasis: null,
+        headlineIssue: null,
+        easeInputs: null,
+        effort: null,
+        entrenched: null,
+        decidedIn: null,
+      });
+      expect(detail.impactInputs).toMatchObject({
+        scale: null,
+        pivot: null,
+        termFactor: null,
+        label: null,
+      });
+    }
+  });
+
+  it("no response holds another user's issues", async () => {
+    const ids = await issueIds();
+    const office = await cityOffice(SCORED);
+    await setOfficeIssues(
+      testApp.deps.db,
+      office.id,
+      ids.slice(0, 6).map((issueId) => ({ issueId, relevance: 2 as const })),
+    );
+    // A's issues are the first three, B's the next two: no response to B or to no one holds A's.
+    const a = await signedIn();
+    await setUserIssues(testApp.deps.db, a.userId, [
+      { issueId: at(ids, 0), starred: true },
+      { issueId: at(ids, 1), starred: false },
+      { issueId: at(ids, 2), starred: false },
+    ]);
+    const b = await signedIn();
+    await setUserIssues(testApp.deps.db, b.userId, [
+      { issueId: at(ids, 3), starred: false },
+      { issueId: at(ids, 4), starred: true },
+    ]);
+    const own = await detailOf(office.slug, { auth: a.auth });
+    expect(own.impactInputs.issues.map((issue) => issue.issueId)).toEqual(ids.slice(0, 3));
+    const forB = await detailOf(office.slug, { auth: b.auth });
+    expect(forB.impactInputs.issues).toEqual([
+      { issueId: at(ids, 3), starred: false, a: 0.7, relevance: 2 },
+      { issueId: at(ids, 4), starred: true, a: 0.9, relevance: 2 },
+    ]);
+    expect(forB.headlineIssueId).toBe(at(ids, 4));
+    const loggedOut = await detailOf(office.slug);
+    expect(loggedOut.impactInputs.issues).toHaveLength(1);
+    expect(loggedOut.impactInputs.issues[0]?.starred).toBe(false);
+    for (const detail of [forB, loggedOut]) {
+      expect(
+        detail.impactInputs.issues.some((issue) => issue.starred && issue.issueId === at(ids, 0)),
+      ).toBe(false);
+      expect(JSON.stringify(detail)).not.toContain(a.userId);
+    }
   });
 });

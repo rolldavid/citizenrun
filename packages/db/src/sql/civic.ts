@@ -1,7 +1,12 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { BuildAliasTable } from 'drizzle-orm/pg-core';
-import { assertNever } from '@citizenrun/shared';
+import {
+  assertNever,
+  IMPACT_WEIGHT_OTHER,
+  IMPACT_WEIGHT_STARRED,
+  roundHalfAwayFromZero,
+} from '@citizenrun/shared';
 import type {
   Confidence,
   ElectionKind,
@@ -16,6 +21,7 @@ import type { Db, Tx } from '../client.ts';
 import type { elections, offices } from '../schema/civic.ts';
 import type { districts, jurisdictions } from '../schema/geo.ts';
 import type { people } from '../schema/people.ts';
+import { opportunitySql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
 
 // The query helpers of A4: a list of civic rows leaves retired rows out. Each is built from the
 // columns of the table or alias it is given, so `alias(offices, 'o')` gets `"o"."retired_at"`.
@@ -56,11 +62,6 @@ export function activePeople(p: PeopleTable): SQL {
 
 // ---------------------------------------------------------------------------------------------------
 // L-office-summary
-
-// L-headline-issue
-export const HEADLINE_WEIGHT_STARRED = 0.9;
-// L-headline-issue
-export const HEADLINE_WEIGHT_OTHER = 0.7;
 
 /** One next-election candidate of an office as the statement returns it (snake_case, dates as text). */
 export type OfficeElectionCandidateRow = {
@@ -127,6 +128,20 @@ export type OfficeSummaryRow = {
   districtOutlineBbox: number[] | null;
   /** The viewer has at least one user_issues row; false for a null viewer. */
   hasIssues: boolean;
+  /** `personal` when the viewer has a user_issues row, else `single_issue` (L-impact-office rule 2). */
+  impactMode: 'personal' | 'single_issue';
+  /** The viewer's Impact, unrounded (L-impact-sql or its single-issue form); null when the office is not scored. Never sent. */
+  impactExact: number | null;
+  /** Impact × ease ÷ 100, unrounded; null when either is null. Never sent. */
+  opportunityExact: number | null;
+  /** impactExact as sent: rounded half away from zero (PB-04, L-rounding). */
+  impact: number | null;
+  /** opportunityExact as sent. */
+  opportunity: number | null;
+  /** Single-issue mode: the given issue, else the office's strongest; null in personal mode. */
+  impactIssueId: string | null;
+  /** Single-issue mode: the issue of impactIssueId when the office's relevance for it is above 0; null in personal mode. */
+  singleIssueHeadlineId: string | null;
   /** The stored next election alone, or the candidates of the two uncertain days and the first certain one. */
   electionCandidates: OfficeElectionCandidateRow[];
   /** The latest election_date of the office's non-retired elections. */
@@ -159,6 +174,10 @@ type OfficeSummaryDbRow = Omit<
   | 'filingFeeCents'
   | 'costToRunCents'
   | 'ease'
+  | 'impactExact'
+  | 'opportunityExact'
+  | 'impact'
+  | 'opportunity'
   | 'districtTileId'
   | 'districtOutlineBbox'
 > & {
@@ -168,6 +187,8 @@ type OfficeSummaryDbRow = Omit<
   filingFeeCents: NumericText | null;
   costToRunCents: NumericText | null;
   ease: NumericText | null;
+  impactExact: NumericText | null;
+  opportunityExact: NumericText | null;
   districtTileId: NumericText;
   districtOutlineBbox: NumericText[] | null;
 };
@@ -203,17 +224,24 @@ export async function officeSummaryRows(
   input: {
     officeIds: readonly string[];
     viewerId: string | null;
-    /** The issue of single-issue Impact; no column of this statement reads it until Impact is scored. */
+    /** The issue of single-issue Impact (L-impact-office rule 3); null takes the office's strongest. */
     singleIssueId: string | null;
     todayPagoPago: string;
   },
 ): Promise<OfficeSummaryRow[]> {
-  const { officeIds, viewerId, todayPagoPago } = input;
+  const { officeIds, viewerId, singleIssueId, todayPagoPago } = input;
   if (officeIds.length === 0) {
     return [];
   }
   const viewer = sql`${viewerId}::uuid`;
   const today = sql`${todayPagoPago}::date`;
+  const single = sql`${singleIssueId}::text`;
+  // L-office-summary step 2: the mode is read once per statement (vi); a null viewer is single-issue.
+  const singleImpact = singleIssueImpactSql('o', 'oi1');
+  const impact =
+    viewerId === null
+      ? singleImpact
+      : sql`(case when vi.has_issues then ${personalImpactSql(viewerId, 'o')} else ${singleImpact} end)`;
   // A single-seat office: seats = 1 and body_size null or 1 (L-holders-up-next).
   const singleSeat = sql`(o.seats = 1 and (o.body_size is null or o.body_size = 1))`;
   // The Pago Pago date keeps every deadline still open somewhere; the exact test is
@@ -252,8 +280,8 @@ export async function officeSummaryRows(
           o.full_time as "fullTime",
           o.signatures_required as "signaturesRequired",
           o.filing_fee_cents as "filingFeeCents",
-          o.effort ->> 'dollars' as "costToRunCents",
-          o.ease as "ease",
+          (o.effort ->> 'dollars')::float8 as "costToRunCents",
+          o.ease::float8 as "ease",
           o.ease_confidence as "easeConfidence",
           o.votes_to_win as "votesToWin",
           o.votes_low as "votesLow",
@@ -276,6 +304,11 @@ export async function officeSummaryRows(
           d.outline_svg as "districtOutlineSvg",
           d.outline_bbox as "districtOutlineBbox",
           vi.has_issues as "hasIssues",
+          case when vi.has_issues then 'personal' else 'single_issue' end as "impactMode",
+          (${impact})::float8 as "impactExact",
+          (${opportunitySql(impact, 'o')})::float8 as "opportunityExact",
+          case when vi.has_issues then null else coalesce(${single}, oi1.issue_id) end as "impactIssueId",
+          case when vi.has_issues then null else oi1.issue_id end as "singleIssueHeadlineId",
           coalesce(nx.candidates, '[]'::jsonb) as "electionCandidates",
           (select max(e3.election_date) from elections e3
             where e3.office_id = o.id and e3.retired_at is null)::text as "lastElectionDate",
@@ -374,11 +407,19 @@ export async function officeSummaryRows(
           join office_issues oi on oi.office_id = o.id and oi.issue_id = ui.issue_id
           join issues i on i.id = ui.issue_id
           where ui.user_id = ${viewer}
-          order by (case when ui.starred then ${HEADLINE_WEIGHT_STARRED}::float8
-                         else ${HEADLINE_WEIGHT_OTHER}::float8 end) * oi.relevance desc,
+          order by (case when ui.starred then ${IMPACT_WEIGHT_STARRED}::float8
+                         else ${IMPACT_WEIGHT_OTHER}::float8 end) * oi.relevance desc,
                    ui.starred desc, i.sort
           limit 1
         ) hi on true
+        left join lateral (
+          select oi.issue_id, oi.relevance
+          from office_issues oi
+          join issues i on i.id = oi.issue_id
+          where oi.office_id = o.id and (${single} is null or oi.issue_id = ${single})
+          order by oi.relevance desc, i.sort
+          limit 1
+        ) oi1 on true
         left join lateral (
           select oh.person_id, oh.since
           from officeholders oh
@@ -397,18 +438,26 @@ export async function officeSummaryRows(
         where o.id = any(${sql.param(officeIds)}::uuid[])`,
     'objects',
   );
-  return rows.map((row) => ({
-    ...row,
-    payAnnualCents: nullable(row.payAnnualCents, toSafeInteger),
-    payAmountCents: nullable(row.payAmountCents, toSafeInteger),
-    hoursPerWeek: nullable(row.hoursPerWeek, toNumber),
-    filingFeeCents: nullable(row.filingFeeCents, toSafeInteger),
-    costToRunCents: nullable(row.costToRunCents, toSafeInteger),
-    ease: nullable(row.ease, toNumber),
-    districtTileId: toSafeInteger(row.districtTileId),
-    districtOutlineBbox:
-      row.districtOutlineBbox === null ? null : row.districtOutlineBbox.map(toNumber),
-  }));
+  return rows.map((row) => {
+    const impactExact = nullable(row.impactExact, toNumber);
+    const opportunityExact = nullable(row.opportunityExact, toNumber);
+    return {
+      ...row,
+      payAnnualCents: nullable(row.payAnnualCents, toSafeInteger),
+      payAmountCents: nullable(row.payAmountCents, toSafeInteger),
+      hoursPerWeek: nullable(row.hoursPerWeek, toNumber),
+      filingFeeCents: nullable(row.filingFeeCents, toSafeInteger),
+      costToRunCents: nullable(row.costToRunCents, toSafeInteger),
+      ease: nullable(row.ease, toNumber),
+      impactExact,
+      opportunityExact,
+      impact: impactExact === null ? null : roundHalfAwayFromZero(impactExact),
+      opportunity: opportunityExact === null ? null : roundHalfAwayFromZero(opportunityExact),
+      districtTileId: toSafeInteger(row.districtTileId),
+      districtOutlineBbox:
+        row.districtOutlineBbox === null ? null : row.districtOutlineBbox.map(toNumber),
+    };
+  });
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -427,8 +476,21 @@ export type OfficeListFilters = {
   fitsDayJob: boolean;
   maxHours: number | null;
   deadlineWithinDays: number | null;
+  /** The viewer's Impact (the mode's expression) at least this; absent is no filter. */
+  minImpact?: number | null;
+  /** `ease` at least this; absent is no filter. */
+  minEase?: number | null;
   q: string | null;
 };
+
+/**
+ * The viewer whose Impact a list sorts and filters by, in the mode read once per request
+ * (L-impact-office rule 2): personal with the viewer's id, or single-issue. A list given no viewer
+ * is single-issue.
+ */
+export type OfficeListViewer = { personal: true; viewerId: string } | { personal: false };
+
+const SINGLE_ISSUE: OfficeListViewer = { personal: false };
 
 /** The parts of the set path's candidate set (step 2), intersected; null is not given. */
 export type OfficeListSet = {
@@ -463,9 +525,15 @@ type OfficeListDbRow = {
   total: number | null;
 };
 
-/** The sort key of an office row: its expression (null when the sort has no key yet), direction and how a cursor key is bound. */
+/**
+ * The sort key of an office row: `order` is the expression rows are ordered by, `cmp` the one the
+ * keyset compares and the cursor's key is read from (the same but for the ranked path's PB-12 sorts,
+ * which order by the index's own expression and compare its float8 value); null when the sort has
+ * no key.
+ */
 type SortKey = {
-  expr: SQL | null;
+  order: SQL | null;
+  cmp: SQL | null;
   direction: 'asc' | 'desc';
   bind: (k: number | string) => SQL;
   read: (k: string | null) => number | string | null;
@@ -475,43 +543,94 @@ function numberKey(k: string | null): number | null {
   return k === null ? null : toNumber(k);
 }
 
-function noKey(): null {
-  return null;
+/** The bound expression of the ranked sorts: Opportunity's is rank_base, Impact's S × P × T (02 5.3). */
+function boundExpr(sort: 'opportunity' | 'impact'): SQL {
+  return sort === 'opportunity' ? sql`o.rank_base` : sql`(o.scale * o.pivot * o.term_factor)`;
+}
+
+/** The viewer's Impact of `o` in the mode of the request; the single-issue form reads `oi1` (strongestIssueJoin). */
+function impactOf(viewer: OfficeListViewer): SQL {
+  return viewer.personal
+    ? personalImpactSql(viewer.viewerId, 'o')
+    : singleIssueImpactSql('o', 'oi1');
+}
+
+/** The office's strongest issue as `oi1`: the highest relevance, ties by issues.sort (L-impact-office rule 3). */
+const strongestIssueJoin = sql`left join lateral (
+          select oi.issue_id, oi.relevance
+          from office_issues oi
+          join issues i on i.id = oi.issue_id
+          where oi.office_id = o.id
+          order by oi.relevance desc, i.sort
+          limit 1
+        ) oi1 on true`;
+
+/** The `oi1` join when the statement reads the single-issue Impact, else nothing. */
+function impactJoin(viewer: OfficeListViewer, filters: OfficeListFilters): SQL {
+  return !viewer.personal && (filters.minImpact ?? null) !== null ? strongestIssueJoin : sql``;
 }
 
 /**
- * The key of a sort while no office is scored (so `opportunity` and `impact` have
- * none and order by id). On the set path a stale deadline sorts with the unknown ones.
+ * The key of a sort (step 5). Personal Opportunity and Impact are the exact values; a viewer with no
+ * user_issues row is ordered by rank_base or S × P × T instead (PB-12). Every score key is compared
+ * as float8, so a cursor's key never changes type between pages. On the set path a stale deadline
+ * sorts with the unknown ones.
  */
-function sortKeyOf(sort: OfficeListSort, todayPagoPago: string, path: 'set' | 'ranked'): SortKey {
+function sortKeyOf(
+  sort: OfficeListSort,
+  todayPagoPago: string,
+  path: 'set' | 'ranked',
+  viewer: OfficeListViewer,
+): SortKey {
   switch (sort) {
     case 'opportunity':
-    case 'impact':
-      return { expr: null, direction: 'desc', bind: (k) => sql`${k}`, read: noKey };
+    case 'impact': {
+      const float = (k: number | string): SQL => sql`${k}::float8`;
+      if (viewer.personal) {
+        const impact = personalImpactSql(viewer.viewerId, 'o');
+        const exact = sort === 'opportunity' ? opportunitySql(impact, 'o') : impact;
+        const value = sql`(${exact})::float8`;
+        return { order: value, cmp: value, direction: 'desc', bind: float, read: numberKey };
+      }
+      const bound = boundExpr(sort);
+      const value = sql`(${bound})::float8`;
+      return {
+        order: path === 'ranked' ? bound : value,
+        cmp: value,
+        direction: 'desc',
+        bind: float,
+        read: numberKey,
+      };
+    }
     case 'ease':
       return {
-        expr: sql`o.ease`,
+        order: sql`o.ease`,
+        cmp: sql`o.ease`,
         direction: 'desc',
         bind: (k) => sql`${k}::numeric`,
         read: numberKey,
       };
     case 'pay':
       return {
-        expr: sql`o.pay_annual_cents`,
+        order: sql`o.pay_annual_cents`,
+        cmp: sql`o.pay_annual_cents`,
         direction: 'desc',
         bind: (k) => sql`${k}::bigint`,
         read: numberKey,
       };
-    case 'deadline':
+    case 'deadline': {
+      const deadline =
+        path === 'set'
+          ? sql`(case when o.next_filing_deadline >= ${todayPagoPago}::date then o.next_filing_deadline end)`
+          : sql`o.next_filing_deadline`;
       return {
-        expr:
-          path === 'set'
-            ? sql`(case when o.next_filing_deadline >= ${todayPagoPago}::date then o.next_filing_deadline end)`
-            : sql`o.next_filing_deadline`,
+        order: deadline,
+        cmp: deadline,
         direction: 'asc',
         bind: (k) => sql`${k}::date`,
         read: (k) => k,
       };
+    }
     default:
       return assertNever(sort);
   }
@@ -551,8 +670,15 @@ function setPredicate(set: OfficeListSet, keepPlaceholders: boolean): SQL {
   return sql.join(parts, sql` and `);
 }
 
-/** The filters of step 4 over `o`, `t` (office type) and `j` (jurisdiction); a nullable column never matches null. */
-function filterPredicate(filters: OfficeListFilters, todayPagoPago: string): SQL[] {
+/**
+ * The filters of step 4 over `o`, `t` (office type) and `j` (jurisdiction); a nullable column never
+ * matches null. `impact` is the mode's Impact expression, which `minImpact` reads.
+ */
+export function officeListFilterSql(
+  filters: OfficeListFilters,
+  todayPagoPago: string,
+  impact: SQL,
+): SQL[] {
   const parts: SQL[] = [];
   if (filters.issueIds !== null) {
     // index: office_issues_pkey
@@ -587,6 +713,15 @@ function filterPredicate(filters: OfficeListFilters, todayPagoPago: string): SQL
           and o.next_filing_deadline <= ${todayPagoPago}::date + ${filters.deadlineWithinDays}::int + 1`,
     );
   }
+  const minImpact = filters.minImpact ?? null;
+  if (minImpact !== null) {
+    // A null Impact (an office not scored) never matches.
+    parts.push(sql`(${impact}) >= ${minImpact}::numeric`);
+  }
+  const minEase = filters.minEase ?? null;
+  if (minEase !== null) {
+    parts.push(sql`o.ease >= ${minEase}::numeric`);
+  }
   if (filters.q !== null) {
     // index: offices_search, offices_title_trgm
     parts.push(
@@ -603,14 +738,14 @@ function afterPredicate(key: SortKey, after: OfficeListAfter, keepPlaceholders: 
   }
   const id = sql`${after.id}::uuid`;
   let condition: SQL;
-  if (key.expr === null) {
+  if (key.cmp === null) {
     condition = sql`o.id > ${id}`;
   } else if (after.k === null) {
-    condition = sql`(${key.expr} is null and o.id > ${id})`;
+    condition = sql`(${key.cmp} is null and o.id > ${id})`;
   } else {
     const k = key.bind(after.k);
-    const beyond = key.direction === 'desc' ? sql`${key.expr} < ${k}` : sql`${key.expr} > ${k}`;
-    condition = sql`(${beyond} or (${key.expr} = ${k} and o.id > ${id}) or ${key.expr} is null)`;
+    const beyond = key.direction === 'desc' ? sql`${key.cmp} < ${k}` : sql`${key.cmp} > ${k}`;
+    condition = sql`(${beyond} or (${key.cmp} = ${k} and o.id > ${id}) or ${key.cmp} is null)`;
   }
   if (keepPlaceholders) {
     const p = sql`${after.p}::boolean`;
@@ -654,6 +789,7 @@ export async function countSetCandidates(
 /**
  * One page of the set path (steps 2, 4 and 5): `limit + 1` rows after `after`, placeholders last
  * when kept; with `withTotal` the same statement counts every match before the limit (D-518).
+ * Personal Opportunity and Impact are computed for every candidate in this one statement.
  */
 export async function officeListSetPage(
   db: Db | Tx,
@@ -662,17 +798,20 @@ export async function officeListSetPage(
     keepPlaceholders: boolean;
     filters: OfficeListFilters;
     sort: OfficeListSort;
+    /** Absent is single-issue mode. */
+    viewer?: OfficeListViewer;
     todayPagoPago: string;
     after: OfficeListAfter;
     limit: number;
     withTotal: boolean;
   },
 ): Promise<OfficeListRow[]> {
-  const key = sortKeyOf(input.sort, input.todayPagoPago, 'set');
+  const viewer = input.viewer ?? SINGLE_ISSUE;
+  const key = sortKeyOf(input.sort, input.todayPagoPago, 'set', viewer);
   const where = sql.join(
     [
       setPredicate(input.set, input.keepPlaceholders),
-      ...filterPredicate(input.filters, input.todayPagoPago),
+      ...officeListFilterSql(input.filters, input.todayPagoPago, impactOf(viewer)),
       ...afterPredicate(key, input.after, input.keepPlaceholders),
     ],
     sql` and `,
@@ -680,16 +819,16 @@ export async function officeListSetPage(
   const order = sql.join(
     [
       ...(input.keepPlaceholders ? [sql`o.placeholder asc`] : []),
-      ...(key.expr === null ? [] : [keyOrder(key.expr, key.direction)]),
+      ...(key.order === null ? [] : [keyOrder(key.order, key.direction)]),
       sql`o.id`,
     ],
     sql`, `,
   );
   const total = input.withTotal ? sql`(count(*) over ())::int` : sql`null::int`;
-  // index: offices_pkey, office_types_pkey, jurisdictions_pkey
+  // index: offices_pkey, office_types_pkey, jurisdictions_pkey, office_issues_pkey, user_issues_pkey
   const rows = await db.execute<OfficeListDbRow>(
     sql`select o.id,
-               ${key.expr ?? sql`null`}::text as k,
+               ${key.cmp ?? sql`null`}::text as k,
                o.placeholder as p,
                o.next_filing_deadline::text as "nextFilingDeadline",
                j.timezone,
@@ -697,6 +836,7 @@ export async function officeListSetPage(
         from offices o
         join office_types t on t.id = o.office_type_id
         join jurisdictions j on j.id = o.jurisdiction_id
+        ${impactJoin(viewer, input.filters)}
         where ${where}
         order by ${order}
         limit ${input.limit + 1}`,
@@ -707,7 +847,10 @@ export async function officeListSetPage(
 
 /**
  * One page of the ranked path (steps 3 to 5) over one state or many, placeholders excluded:
- * `limit + 1` rows after `after` on the index of the sort; `total` is null (D-518).
+ * `limit + 1` rows after `after` on the index of the sort; `total` is null (D-518). Serves every
+ * sort whose index order is the sort order: `ease`, `pay`, `deadline`, and `opportunity` and
+ * `impact` for a viewer with no user_issues row (PB-12). A personal `opportunity` or `impact` list
+ * is the bound scan's (civic-ranked.ts).
  */
 export async function officeListRankedPage(
   db: Db | Tx,
@@ -715,15 +858,21 @@ export async function officeListRankedPage(
     states: readonly string[];
     filters: OfficeListFilters;
     sort: OfficeListSort;
+    /** Absent is single-issue mode. */
+    viewer?: OfficeListViewer;
     todayPagoPago: string;
     after: OfficeListAfter;
     limit: number;
   },
 ): Promise<OfficeListRow[]> {
+  const viewer = input.viewer ?? SINGLE_ISSUE;
+  if (viewer.personal && (input.sort === 'opportunity' || input.sort === 'impact')) {
+    throw new Error('A personal opportunity or impact list is read by the bound scan.');
+  }
   if (input.states.length === 0) {
     return [];
   }
-  const key = sortKeyOf(input.sort, input.todayPagoPago, 'ranked');
+  const key = sortKeyOf(input.sort, input.todayPagoPago, 'ranked', viewer);
   const inner = (state: SQL): SQL => {
     const where = sql.join(
       [
@@ -733,15 +882,15 @@ export async function officeListRankedPage(
         ...(input.sort === 'deadline'
           ? [sql`o.next_filing_deadline >= ${input.todayPagoPago}::date`]
           : []),
-        ...filterPredicate(input.filters, input.todayPagoPago),
+        ...officeListFilterSql(input.filters, input.todayPagoPago, impactOf(viewer)),
         ...afterPredicate(key, input.after, false),
       ],
       sql` and `,
     );
-    const order = key.expr === null ? sql`o.id` : sql`${keyOrder(key.expr, key.direction)}, o.id`;
+    const order = key.order === null ? sql`o.id` : sql`${keyOrder(key.order, key.direction)}, o.id`;
     return sql`select o.id,
-                      ${key.expr ?? sql`null::text`} as sk,
-                      ${key.expr ?? sql`null`}::text as k,
+                      ${key.order ?? sql`null::text`} as sk,
+                      ${key.cmp ?? sql`null`}::text as k,
                       o.placeholder as p,
                       o.next_filing_deadline::text as "nextFilingDeadline",
                       j.timezone,
@@ -749,19 +898,22 @@ export async function officeListRankedPage(
                from offices o
                join office_types t on t.id = o.office_type_id
                join jurisdictions j on j.id = o.jurisdiction_id
+               ${impactJoin(viewer, input.filters)}
                where ${where}
                order by ${order}
                limit ${input.limit + 1}`;
   };
   const [only] = input.states;
   if (input.states.length === 1 && only !== undefined) {
-    // index: offices_state_ease, offices_state_pay, offices_state_deadline, offices_pkey
+    // index: offices_state_ease, offices_state_pay, offices_state_deadline, offices_state_rank,
+    // offices_state_spt, offices_pkey
     const rows = await db.execute<OfficeListDbRow>(inner(sql`${only}`), 'objects');
     return toOfficeListRows(rows, key);
   }
   const outerOrder =
-    key.expr === null ? sql`x.id` : sql`${keyOrder(sql`x.sk`, key.direction)}, x.id`;
-  // index: state_rules_pkey, offices_state_ease, offices_state_pay, offices_state_deadline
+    key.order === null ? sql`x.id` : sql`${keyOrder(sql`x.sk`, key.direction)}, x.id`;
+  // index: state_rules_pkey, offices_state_ease, offices_state_pay, offices_state_deadline,
+  // offices_state_rank, offices_state_spt
   const rows = await db.execute<OfficeListDbRow>(
     sql`select x.id, x.k, x.p, x."nextFilingDeadline", x.timezone, x.total
         from state_rules s

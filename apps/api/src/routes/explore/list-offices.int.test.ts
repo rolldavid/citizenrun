@@ -12,11 +12,24 @@ import {
   makeOffice,
   setOfficeIssues,
   setUserDistricts,
+  setUserIssues,
 } from '@citizenrun/db/testing';
-import { ERROR_CODES, ErrorEnvelopeSchema, OfficeListPageSchema } from '@citizenrun/shared';
+import {
+  ERROR_CODES,
+  ErrorEnvelopeSchema,
+  impactForIssue,
+  OfficeListPageSchema,
+  roundHalfAwayFromZero,
+} from '@citizenrun/shared';
 import type { ErrorCode, OfficeListPage, OfficeSort } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  bruteForceOrder,
+  insertRankedFixture,
+  RANKED_SEED,
+} from '../../services/explore/testing/ranked-fixture.ts';
+import type { RankedFixture } from '../../services/explore/testing/ranked-fixture.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -709,5 +722,231 @@ describe('GET /v1/offices', () => {
     for (const [sort, key] of cases) {
       await expectEnvelope(await list(auth, { sort, cursor: made(sort, key) }), 'invalid_cursor');
     }
+  });
+});
+
+// E-EXP-01's cases on scored offices: the ranked fixture of the bound scan's tests.
+describe(`GET /v1/offices on scored offices (seed ${String(RANKED_SEED)})`, () => {
+  const RANKED: readonly (readonly ['opportunity' | 'impact', 'state' | 'nation'])[] = [
+    ['opportunity', 'state'],
+    ['impact', 'state'],
+    ['opportunity', 'nation'],
+    ['impact', 'nation'],
+  ];
+
+  async function authOf(user: { id: string }): Promise<TestAuth> {
+    const expiresAt = new Date(NOW.getTime() + 90 * 86_400_000);
+    return signIn(testApp.deps.db, user, 'bearer', { expiresAt });
+  }
+
+  async function everyState(): Promise<string[]> {
+    const rows = await testApp.deps.db.execute<{ state: string }>(
+      sql`select state::text as state from state_rules order by state`,
+      'objects',
+    );
+    return rows.map((row) => row.state);
+  }
+
+  function scopeQuery(scope: 'state' | 'nation'): Record<string, string> {
+    return scope === 'state' ? { scope: 'state', state: 'ZY' } : { scope: 'nation' };
+  }
+
+  async function statesOf(scope: 'state' | 'nation'): Promise<string[]> {
+    return scope === 'state' ? ['ZY'] : everyState();
+  }
+
+  /** Every page of a query's ids, following nextCursor. */
+  async function allIds(auth: TestAuth, query: Record<string, string>): Promise<string[]> {
+    return (await allPages(auth, query)).flat();
+  }
+
+  /** ZY's offices a ranked list may show, ordered by a stored column desc nulls last, then id (PB-12). */
+  async function storedOrder(column: 'rank_base' | 'spt'): Promise<string[]> {
+    const key =
+      column === 'rank_base' ? sql`o.rank_base` : sql`(o.scale * o.pivot * o.term_factor)`;
+    const rows = await testApp.deps.db.execute<{ id: string }>(
+      sql`select o.id from offices o
+          where o.state = 'ZY' and o.retired_at is null and not o.placeholder
+          order by ${key} desc nulls last, o.id`,
+      'objects',
+    );
+    return rows.map((row) => row.id);
+  }
+
+  let fixture: RankedFixture;
+
+  beforeEach(async () => {
+    fixture = await insertRankedFixture(testApp.deps.db);
+  });
+
+  it('the ranked list equals the brute-force order', async () => {
+    const auth = await authOf(fixture.viewer);
+    for (const [sort, scope] of RANKED) {
+      const label = `${sort} ${scope}`;
+      const page = await pageOf(auth, { sort, ...scopeQuery(scope) });
+      const expected = await bruteForceOrder(testApp.deps.db, {
+        sort,
+        viewerId: fixture.viewer.id,
+        states: await statesOf(scope),
+      });
+      expect(idsOf(page), label).toEqual(expected.slice(0, 20).map((row) => row.id));
+      expect(page.nextCursor, label).not.toBeNull();
+      for (const [index, item] of page.items.entries()) {
+        expect(item.impactMode, label).toBe('personal');
+        const key = expected[index]?.key ?? null;
+        expect(item[sort], label).toBe(key === null ? null : roundHalfAwayFromZero(key));
+      }
+    }
+  });
+
+  it('placeholders and retired offices never appear in a ranked list', async () => {
+    const hidden = new Set(fixture.offices.filter((office) => office.hidden).map((o) => o.id));
+    expect(hidden.size).toBe(6);
+    const withIssues = await authOf(fixture.viewer);
+    const { auth: withoutIssues } = await viewer();
+    for (const auth of [withIssues, withoutIssues]) {
+      for (const [sort, scope] of RANKED) {
+        const page = await pageOf(auth, { sort, ...scopeQuery(scope) });
+        expect(page.items, `${sort} ${scope}`).toHaveLength(20);
+        expect(
+          idsOf(page).some((id) => hidden.has(id)),
+          `${sort} ${scope}`,
+        ).toBe(false);
+      }
+    }
+  });
+
+  it('a viewer without issues is ordered by rank base', async () => {
+    const { auth } = await viewer();
+    const opportunity = await allIds(auth, {
+      sort: 'opportunity',
+      limit: '9',
+      ...scopeQuery('state'),
+    });
+    expect(opportunity).toEqual(await storedOrder('rank_base'));
+    const impact = await allIds(auth, { sort: 'impact', limit: '9', ...scopeQuery('state') });
+    expect(impact).toEqual(await storedOrder('spt'));
+    const page = await pageOf(auth, { sort: 'opportunity', ...scopeQuery('nation') });
+    expect(page.items.every((item) => item.impactMode === 'single_issue')).toBe(true);
+    // minImpact reads the single-issue Impact: the office's strongest issue at a = 0.9.
+    const strongest = (relevance: ReadonlyMap<string, 1 | 2 | 3>): 0 | 1 | 2 | 3 =>
+      Math.max(0, ...relevance.values()) as 0 | 1 | 2 | 3;
+    const passing = new Set(
+      fixture.offices
+        .filter((office) => office.state === 'ZY' && !office.hidden)
+        .filter((office) => {
+          const value = impactForIssue(
+            strongest(office.relevance),
+            office.scale,
+            office.pivot,
+            office.termFactor,
+          );
+          return value !== null && value >= 30;
+        })
+        .map((office) => office.id),
+    );
+    expect(passing.size).toBeGreaterThan(0);
+    const filtered = await allIds(auth, {
+      sort: 'opportunity',
+      minImpact: '30',
+      limit: '9',
+      ...scopeQuery('state'),
+    });
+    expect(filtered).toEqual((await storedOrder('rank_base')).filter((id) => passing.has(id)));
+  });
+
+  it('the ranked path has no total', async () => {
+    const auth = await authOf(fixture.viewer);
+    for (const [sort, scope] of RANKED) {
+      expect(
+        (await pageOf(auth, { sort, ...scopeQuery(scope) })).total,
+        `${sort} ${scope}`,
+      ).toBeNull();
+    }
+  });
+
+  it('Impact and Opportunity are whole numbers', async () => {
+    const withIssues = await authOf(fixture.viewer);
+    const { auth: withoutIssues } = await viewer();
+    let seen = 0;
+    for (const auth of [withIssues, withoutIssues]) {
+      for (const [sort, scope] of RANKED) {
+        for (const item of (await pageOf(auth, { sort, ...scopeQuery(scope) })).items) {
+          for (const value of [item.impact, item.opportunity]) {
+            if (value !== null) {
+              expect(Number.isInteger(value)).toBe(true);
+              seen += 1;
+            }
+          }
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it('a cursor from another sort is refused on the ranked path', async () => {
+    const auth = await authOf(fixture.viewer);
+    const first = await pageOf(auth, { sort: 'opportunity', ...scopeQuery('nation') });
+    const cursor = first.nextCursor ?? '';
+    expect(cursor).not.toBe('');
+    const next = await pageOf(auth, { sort: 'opportunity', cursor, ...scopeQuery('nation') });
+    expect(idsOf(next).some((id) => idsOf(first).includes(id))).toBe(false);
+    await expectEnvelope(
+      await list(auth, { sort: 'impact', cursor, ...scopeQuery('nation') }),
+      'invalid_cursor',
+    );
+    await expectEnvelope(
+      await list(auth, { sort: 'opportunity', cursor: `${cursor}!`, ...scopeQuery('nation') }),
+      'invalid_cursor',
+    );
+  });
+});
+
+describe('GET /v1/offices score filters', () => {
+  it('minImpact and minEase never match a null', async () => {
+    const { db } = testApp.deps;
+    const district = await insertDistrict(db);
+    const scored = await insertOffice(db, {
+      districtId: district.id,
+      scale: '0.8',
+      pivot: '1',
+      termFactor: '1',
+      ease: '40',
+      rankBase: '0.32',
+    });
+    const unscored = await insertOffice(db, { districtId: district.id });
+    const { userId, auth } = await viewer([district.id]);
+    const [issue] = await db.execute<{ id: string }>(
+      sql`select id from issues order by sort limit 1`,
+      'objects',
+    );
+    for (const withIssues of [false, true]) {
+      if (withIssues) {
+        await setUserIssues(db, userId, [{ issueId: issue?.id ?? '', starred: true }]);
+      }
+      const label = withIssues ? 'personal' : 'single issue';
+      const all = idsOf(await pageOf(auth));
+      expect(all.sort(), label).toEqual([scored.id, unscored.id].sort());
+      // The scored office has no issue row: its Impact is 0, which minImpact=0 keeps.
+      expect(idsOf(await pageOf(auth, { minImpact: '0' })), label).toEqual([scored.id]);
+      expect(idsOf(await pageOf(auth, { minEase: '0' })), label).toEqual([scored.id]);
+      expect(idsOf(await pageOf(auth, { minEase: '41' })), label).toEqual([]);
+      expect(idsOf(await pageOf(auth, { minImpact: '1' })), label).toEqual([]);
+    }
+  });
+
+  it('the set path counts with score filters', async () => {
+    const { db } = testApp.deps;
+    const district = await insertDistrict(db);
+    const eases = ['10', '50', '50', '90', null];
+    for (const ease of eases) {
+      await insertOffice(db, { districtId: district.id, ease });
+    }
+    const { auth } = await viewer([district.id]);
+    expect((await pageOf(auth, { scope: 'mine', limit: '1' })).total).toBe(5);
+    const filtered = await pageOf(auth, { scope: 'mine', minEase: '50', limit: '1' });
+    expect(filtered.total).toBe(3);
+    expect(filtered.items).toHaveLength(1);
+    expect((await pageOf(auth, { scope: 'mine', minEase: '91' })).total).toBe(0);
   });
 });

@@ -18,6 +18,7 @@ import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { civicReadContextOf, loadOfficeSummaries } from '../civic/loaders.ts';
+import { boundScanPage } from './bound-scan.ts';
 import { officeListCursorOf, readOfficeListCursor } from './office-list-cursor.ts';
 
 // E-EXP-01 with L-office-list: the set path for a district, a jurisdiction or the
@@ -28,6 +29,38 @@ import { officeListCursorOf, readOfficeListCursor } from './office-list-cursor.t
 const PREFILTER_ZONE = 'Pacific/Pago_Pago';
 
 type Scope = 'mine' | 'state' | 'nation';
+
+/** Whether the viewer has a user_issues row: personal Impact, else single-issue (E-EXP-01 step 2). */
+async function hasIssues(db: Db, userId: string): Promise<boolean> {
+  // index: user_issues_pkey
+  const rows = await db.execute<{ found: boolean }>(
+    sql`select exists (select 1 from user_issues where user_id = ${userId}::uuid) as found`,
+    'objects',
+  );
+  return rows[0]?.found === true;
+}
+
+type StoredDeadline = { nextFilingDeadline: string | null; timezone: string | null };
+
+/** The stored deadline and zone of each id, for the exact day test of rows the bound scan returned. */
+async function deadlinesOf(db: Db, ids: readonly string[]): Promise<Map<string, StoredDeadline>> {
+  if (ids.length === 0) {
+    return new Map();
+  }
+  // index: offices_pkey, jurisdictions_pkey
+  const rows = await db.execute<{
+    id: string;
+    nextFilingDeadline: string | null;
+    timezone: string | null;
+  }>(
+    sql`select o.id, o.next_filing_deadline::text as "nextFilingDeadline", j.timezone
+        from offices o
+        join jurisdictions j on j.id = o.jurisdiction_id
+        where o.id = any(${sql.param(ids)}::uuid[])`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.id, row]));
+}
 
 async function hasDistricts(db: Db, userId: string): Promise<boolean> {
   // index: user_districts_pkey
@@ -90,6 +123,8 @@ function filtersOf(query: OfficeListQuery): OfficeListFilters {
     fitsDayJob: query.fitsDayJob === true,
     maxHours: query.maxHours ?? null,
     deadlineWithinDays: query.deadlineWithin ?? null,
+    minImpact: query.minImpact ?? null,
+    minEase: query.minEase ?? null,
     q: query.q ?? null,
   };
 }
@@ -125,6 +160,10 @@ export async function listOffices(
 
   const todayPagoPago = localDateTimeIn(PREFILTER_ZONE, now).date;
   const filters = filtersOf(query);
+  const personal = await hasIssues(db, viewer.userId);
+  const listViewer = personal
+    ? { personal: true as const, viewerId: viewer.userId }
+    : { personal: false as const };
   const deadlineWithin = query.deadlineWithin ?? null;
   const setPath =
     query.district !== undefined || query.jurisdiction !== undefined || scope === 'mine';
@@ -151,6 +190,7 @@ export async function listOffices(
         keepPlaceholders,
         filters,
         sort: query.sort,
+        viewer: listViewer,
         todayPagoPago,
         after,
         limit: query.limit,
@@ -158,15 +198,57 @@ export async function listOffices(
       });
   } else {
     const states = scope === 'state' && state !== null ? [state] : await everyState(db);
-    fetchPage = (after) =>
-      officeListRankedPage(db, {
-        states,
-        filters,
-        sort: query.sort,
-        todayPagoPago,
-        after,
-        limit: query.limit,
-      });
+    const sort = query.sort;
+    if (personal && (sort === 'opportunity' || sort === 'impact')) {
+      // L-office-list step 3: the bound scan; the page is exact without scoring every office.
+      fetchPage = async (after) => {
+        // readOfficeListCursor admits only a number or null for these sorts.
+        const k = after?.k ?? null;
+        if (typeof k === 'string') {
+          throw new ApiError('invalid_cursor');
+        }
+        const rows = await boundScanPage(db, {
+          sort,
+          scope: scope === 'state' ? 'state' : 'nation',
+          states,
+          viewerId: viewer.userId,
+          filters,
+          cursor: after === null ? null : { k, id: after.id },
+          limit: query.limit,
+          todayPagoPago,
+          log: deps.logger,
+        });
+        const deadlines =
+          deadlineWithin === null
+            ? new Map<string, StoredDeadline>()
+            : await deadlinesOf(
+                db,
+                rows.map((row) => row.id),
+              );
+        return rows.map((row) => {
+          const stored = deadlines.get(row.id);
+          return {
+            id: row.id,
+            k: row.key,
+            p: false,
+            nextFilingDeadline: stored?.nextFilingDeadline ?? null,
+            timezone: stored?.timezone ?? null,
+            total: null,
+          };
+        });
+      };
+    } else {
+      fetchPage = (after) =>
+        officeListRankedPage(db, {
+          states,
+          filters,
+          sort,
+          viewer: listViewer,
+          todayPagoPago,
+          after,
+          limit: query.limit,
+        });
+    }
   }
 
   const withTotal = countable && cursor === null && deadlineWithin === null;

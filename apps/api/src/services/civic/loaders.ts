@@ -1,6 +1,12 @@
 import { officeSummaryRows } from '@citizenrun/db';
 import type { Db, OfficeSummaryRow, Tx } from '@citizenrun/db';
-import { fieldMetaEntries, localDateTimeIn, roundDiv, toFieldMeta } from '@citizenrun/shared';
+import {
+  fieldMetaEntries,
+  localDateTimeIn,
+  roundDiv,
+  roundHalfAwayFromZero,
+  toFieldMeta,
+} from '@citizenrun/shared';
 import type {
   CandidacyStatus,
   CandidacyView,
@@ -111,12 +117,16 @@ function openSeatOf(row: OfficeSummaryRow): OfficeSummary['openSeat'] {
   return null;
 }
 
+/** A value sent rounded (PB-04, L-rounding); null stays null. */
+function rounded(value: number | null): number | null {
+  return value === null ? null : roundHalfAwayFromZero(value);
+}
+
 function toOfficeSummary(
   row: OfficeSummaryRow,
   input: {
     now: Date;
     ctx: CivicReadContext;
-    singleIssueId: string | null;
     persons: ReadonlyMap<string, PersonSummary>;
   },
 ): OfficeSummary {
@@ -148,8 +158,7 @@ function toOfficeSummary(
       fieldMeta.filingDeadline = proof;
     }
   }
-  const personal = row.hasIssues;
-  const impactIssueId = personal ? null : (input.singleIssueId ?? row.strongestIssueId);
+  const personal = row.impactMode === 'personal';
   const featured =
     row.featuredPersonId === null ? undefined : input.persons.get(row.featuredPersonId);
   return {
@@ -194,11 +203,11 @@ function toOfficeSummary(
     costToRunCents: row.costToRunCents,
     ease: row.ease,
     easeConfidence: row.easeConfidence,
-    // Impact and Opportunity stay null until offices are scored.
-    impact: null,
-    impactMode: personal ? 'personal' : 'single_issue',
-    impactIssueId,
-    opportunity: null,
+    // Sorting and filtering use the unrounded values; the response carries whole numbers (PB-04).
+    impact: rounded(row.impactExact),
+    impactMode: row.impactMode,
+    impactIssueId: row.impactIssueId,
+    opportunity: rounded(row.opportunityExact),
     votesToWin: row.votesToWin,
     votesLow: row.votesLow,
     votesHigh: row.votesHigh,
@@ -224,7 +233,7 @@ function toOfficeSummary(
       },
       input.now,
     ),
-    headlineIssueId: personal ? row.headlineIssueId : impactIssueId,
+    headlineIssueId: personal ? row.headlineIssueId : row.singleIssueHeadlineId,
     issues: row.issues,
     featuredOfficeholder: featured ?? null,
     featuredHolderSince: featured === undefined ? null : row.featuredHolderSince,
@@ -241,6 +250,9 @@ function toOfficeSummary(
   };
 }
 
+/** An OfficeSummary with the unrounded Impact it was built from, which is never sent. */
+export type OfficeSummaryEntry = { summary: OfficeSummary; impactExact: number | null };
+
 /** OfficeSummary of each id with the viewer's flags (L-office-summary); viewerId null gives single-issue mode and flags false. */
 export async function loadOfficeSummaries(
   db: Db | Tx,
@@ -252,6 +264,21 @@ export async function loadOfficeSummaries(
     singleIssueId?: string | null;
   },
 ): Promise<Map<string, OfficeSummary>> {
+  const entries = await loadOfficeSummaryEntries(db, input);
+  return new Map([...entries].map(([id, entry]) => [id, entry.summary]));
+}
+
+/** loadOfficeSummaries with each summary's unrounded Impact beside it, for the office page's Impact block (L-impact-office). */
+export async function loadOfficeSummaryEntries(
+  db: Db | Tx,
+  input: {
+    ids: readonly string[];
+    viewerId: string | null;
+    now: Date;
+    ctx: CivicReadContext;
+    singleIssueId?: string | null;
+  },
+): Promise<Map<string, OfficeSummaryEntry>> {
   const singleIssueId = input.singleIssueId ?? null;
   const rows = await officeSummaryRows(db, {
     officeIds: [...new Set(input.ids)],
@@ -271,12 +298,12 @@ export async function loadOfficeSummaries(
           now: input.now,
           ctx: input.ctx,
         });
-  const result = new Map<string, OfficeSummary>();
+  const result = new Map<string, OfficeSummaryEntry>();
   for (const row of rows) {
-    result.set(
-      row.id,
-      toOfficeSummary(row, { now: input.now, ctx: input.ctx, singleIssueId, persons }),
-    );
+    result.set(row.id, {
+      summary: toOfficeSummary(row, { now: input.now, ctx: input.ctx, persons }),
+      impactExact: row.impactExact,
+    });
   }
   return result;
 }

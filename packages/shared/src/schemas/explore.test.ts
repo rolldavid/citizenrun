@@ -79,15 +79,18 @@ describe('ListOfficesQuery', () => {
     expect(ListOfficesQuerySchema.safeParse({ sort: 'name' }).success).toBe(false);
   });
 
-  it('no score filter is accepted', () => {
-    const query = ListOfficesQuerySchema.parse({ minImpact: '5', minEase: '7' });
-    expect(query).not.toHaveProperty('minImpact');
-    expect(query).not.toHaveProperty('minEase');
-    expect(parseOfficeListQuery(query)).toEqual({
-      includeContained: true,
-      sort: 'opportunity',
-      limit: 20,
+  it('minImpact and minEase parse as integers 0 to 100', () => {
+    expect(parsed({ minImpact: '40' }).minImpact).toBe(40);
+    expect(parsed({ minImpact: '0', minEase: '100' })).toMatchObject({
+      minImpact: 0,
+      minEase: 100,
     });
+    expect(parsed({})).not.toHaveProperty('minImpact');
+    expect(parsed({})).not.toHaveProperty('minEase');
+    expect(issuesAt({ minEase: '101' }, 'minEase')).toHaveLength(1);
+    expect(issuesAt({ minImpact: '-1' }, 'minImpact')).toHaveLength(1);
+    expect(issuesAt({ minImpact: '4.5' }, 'minImpact')).toHaveLength(1);
+    expect(issuesAt({ minImpact: 'high' }, 'minImpact')).toHaveLength(1);
   });
 
   it('numbers and text keep their bounds', () => {

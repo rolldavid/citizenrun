@@ -31,8 +31,6 @@ export {
   activeOffices,
   activePeople,
   countSetCandidates,
-  HEADLINE_WEIGHT_OTHER,
-  HEADLINE_WEIGHT_STARRED,
   officeListRankedPage,
   officeListSetPage,
   officeSummaryRows,
@@ -47,6 +45,14 @@ export type {
   OfficeListSort,
   OfficeSummaryRow,
 } from './sql/civic.ts';
+export { personalImpactSql, singleIssueImpactSql, opportunitySql } from './sql/impact.ts';
+export {
+  rankedScanRound,
+  rankedNullRows,
+  type RankedSort,
+  type RankedStateCursor,
+  type RankedRound,
+} from './sql/civic-ranked.ts';
 export { refreshOfficeSearch } from './sql/office-search.ts';
 export { recomputeHeadlineDeadlines } from './sql/headline-deadline.ts';
 export { lookupDistrictsAtPoint } from './sql/point-lookup.ts';

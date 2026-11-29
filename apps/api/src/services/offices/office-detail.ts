@@ -1,5 +1,7 @@
 import {
+  EaseInputsSchema,
   effectiveHourlyCents,
+  EffortSchema,
   fieldMetaEntries,
   termPayCents,
   toFieldMeta,
@@ -25,24 +27,6 @@ export type StoredEligibility = {
   confidence: Confidence;
 };
 
-/** One stored `offices.ease_inputs` term. */
-export type StoredEaseInput = {
-  key: NonNullable<OfficeDetail['easeInputs']>[number]['key'];
-  value: number | null;
-  known: boolean;
-  source_url?: string | null;
-  checked_at?: string | null;
-  contribution: number;
-  note?: string | null;
-};
-
-/** The stored `offices.effort`; `dollars` holds integer cents. */
-export type StoredEffort = {
-  hours: number;
-  dollars: number;
-  assumptions: Array<{ key: string; value: number | null; unit: string }>;
-};
-
 /** The detail columns of one office with its type, jurisdiction and district (E-OFF-01 read a). */
 export type OfficeDetailRow = {
   officeTypeName: string;
@@ -57,8 +41,10 @@ export type OfficeDetailRow = {
   eligibility: StoredEligibility[] | null;
   entrenched: boolean | null;
   decidedIn: OfficeDetail['decidedIn'];
-  effort: StoredEffort | null;
-  easeInputs: StoredEaseInput[] | null;
+  /** `offices.effort` as stored (EffortSchema); `dollars` holds integer cents. */
+  effort: unknown;
+  /** `offices.ease_inputs` as stored (EaseInputsSchema). */
+  easeInputs: unknown;
   changedAt: string;
   fieldMeta: unknown;
   budgetCents: number | null;
@@ -72,6 +58,8 @@ export type OfficeDetailRow = {
 export type OfficeDetailInput = {
   summary: OfficeSummary;
   row: OfficeDetailRow;
+  /** L-impact-office's block (buildImpactBlock). */
+  impact: Pick<OfficeDetail, 'headlineIssue' | 'impactInputs'>;
   powers: OfficeDetail['powers'];
   issueRelevance: OfficeDetail['issueRelevance'];
   nextElectionDetail: ElectionView | null;
@@ -140,7 +128,47 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** The office page of one office (E-OFF-01). `onInvalidProof` hears each stored proof that does not parse. */
+/** `offices.ease_inputs` in camelCase (02 4.2); a stored value that fails its schema is a server fault, never a guess. */
+function easeInputsOf(stored: unknown): OfficeDetail['easeInputs'] {
+  if (stored === null || stored === undefined) {
+    return null;
+  }
+  const parsed = EaseInputsSchema.safeParse(stored);
+  if (!parsed.success) {
+    throw new Error('A stored ease_inputs value does not parse.');
+  }
+  return parsed.data.map((item) => ({
+    key: item.key,
+    value: item.value,
+    known: item.known,
+    sourceUrl: item.source_url,
+    checkedAt: item.checked_at,
+    contribution: item.contribution,
+    note: item.note ?? null,
+  }));
+}
+
+/** `offices.effort` with `costCents` the stored `dollars` unchanged, which holds integer cents (PB-05). */
+function effortOf(stored: unknown): OfficeDetail['effort'] {
+  if (stored === null || stored === undefined) {
+    return null;
+  }
+  const parsed = EffortSchema.safeParse(stored);
+  if (!parsed.success) {
+    throw new Error('A stored effort value does not parse.');
+  }
+  return {
+    hours: parsed.data.hours,
+    costCents: parsed.data.dollars,
+    assumptions: parsed.data.assumptions.map((item) => ({
+      key: item.key,
+      value: item.value,
+      unit: item.unit,
+    })),
+  };
+}
+
+/** The office page of one office (E-OFF-01). `onInvalidProof` hears each stored proof that does not parse; a stored score that fails its schema throws. */
 export function buildOfficeDetail(
   input: OfficeDetailInput,
   onInvalidProof: (column: string) => void = () => undefined,
@@ -212,29 +240,9 @@ export function buildOfficeDetail(
     budget: { cents: row.budgetCents, year: row.budgetYear, meta: budgetMeta },
     powers: input.powers,
     issueRelevance: input.issueRelevance,
-    // Impact keys are filled once offices are scored; until then these are their empty forms.
-    headlineIssue: null,
-    impactInputs: {
-      issues: [],
-      scale: null,
-      pivot: null,
-      termFactor: null,
-      population: null,
-      populationSource: null,
-      label: null,
-    },
-    easeInputs:
-      row.easeInputs === null
-        ? null
-        : row.easeInputs.map((item) => ({
-            key: item.key,
-            value: item.value,
-            known: item.known,
-            sourceUrl: item.source_url ?? null,
-            checkedAt: item.checked_at ?? null,
-            contribution: item.contribution,
-            note: item.note ?? null,
-          })),
+    headlineIssue: input.impact.headlineIssue,
+    impactInputs: input.impact.impactInputs,
+    easeInputs: easeInputsOf(row.easeInputs),
     entrenched: row.entrenched,
     decidedIn: row.decidedIn,
     // With no basis there is no lean to qualify (D-323).
@@ -244,19 +252,7 @@ export function buildOfficeDetail(
       approximate: row.leanBasis !== null && row.leanBasis !== 'precinct',
     },
     votesBasis: votesBasisOf(summary),
-    // `dollars` holds integer cents, sent unchanged (PB-05).
-    effort:
-      row.effort === null
-        ? null
-        : {
-            hours: row.effort.hours,
-            costCents: row.effort.dollars,
-            assumptions: row.effort.assumptions.map((item) => ({
-              key: item.key,
-              value: item.value,
-              unit: item.unit,
-            })),
-          },
+    effort: effortOf(row.effort),
     nextElectionDetail: input.nextElectionDetail,
     upcomingElections: input.upcomingElections,
     results: input.results,

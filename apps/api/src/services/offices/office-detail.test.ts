@@ -108,10 +108,37 @@ function row(overrides: Partial<OfficeDetailRow> = {}): OfficeDetailRow {
   };
 }
 
+// The Impact block of an office that is not scored (buildImpactBlock's own cases are in impact-office.test.ts).
+const UNSCORED_IMPACT: OfficeDetailInput['impact'] = {
+  headlineIssue: null,
+  impactInputs: {
+    issues: [],
+    scale: null,
+    pivot: null,
+    termFactor: null,
+    population: null,
+    populationSource: null,
+    label: null,
+  },
+};
+
+// The eight stored rows of offices.ease_inputs, in their order (L-ease-inputs).
+const EASE_KEYS = [
+  'votes_to_win',
+  'uncontested',
+  'open_seat',
+  'margin_pct',
+  'incumbent_cash',
+  'ballot_cost',
+  'deadline_pressure',
+  'lean',
+] as const;
+
 function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
   return {
     summary: summary(),
     row: row(),
+    impact: UNSCORED_IMPACT,
     powers: [],
     issueRelevance: [],
     nextElectionDetail: null,
@@ -198,7 +225,7 @@ describe('buildOfficeDetail', () => {
     const assumptions = [
       { key: 'conversations_per_vote', value: 3, unit: 'conversations' },
       { key: 'filing_fee', value: null, unit: 'cents' },
-    ];
+    ] as const;
     const detail = buildOfficeDetail(
       input({ row: row({ effort: { hours: 120, dollars: 254_300, assumptions } }) }),
     );
@@ -230,9 +257,26 @@ describe('buildOfficeDetail', () => {
               confidence: 'high',
             },
           ],
-          easeInputs: [
-            { key: 'lean', value: 4, known: true, contribution: 0.2, note: 'lean_approximate' },
-          ],
+          easeInputs: EASE_KEYS.map((key) =>
+            key === 'lean'
+              ? {
+                  key,
+                  value: 4,
+                  known: true,
+                  source_url: 'https://example.test/fixture-lean',
+                  checked_at: '2027-01-04T00:00:00.000Z',
+                  contribution: 0.2,
+                  note: 'lean_approximate',
+                }
+              : {
+                  key,
+                  value: null,
+                  known: false,
+                  source_url: null,
+                  checked_at: null,
+                  contribution: 0,
+                },
+          ),
         }),
       }),
     );
@@ -245,17 +289,25 @@ describe('buildOfficeDetail', () => {
         confidence: 'high',
       },
     ]);
-    expect(detail.easeInputs).toEqual([
-      {
-        key: 'lean',
-        value: 4,
-        known: true,
-        sourceUrl: null,
-        checkedAt: null,
-        contribution: 0.2,
-        note: 'lean_approximate',
-      },
-    ]);
+    expect(detail.easeInputs).toHaveLength(8);
+    expect(detail.easeInputs?.at(-1)).toEqual({
+      key: 'lean',
+      value: 4,
+      known: true,
+      sourceUrl: 'https://example.test/fixture-lean',
+      checkedAt: '2027-01-04T00:00:00.000Z',
+      contribution: 0.2,
+      note: 'lean_approximate',
+    });
+    expect(detail.easeInputs?.[0]).toEqual({
+      key: 'votes_to_win',
+      value: null,
+      known: false,
+      sourceUrl: null,
+      checkedAt: null,
+      contribution: 0,
+      note: null,
+    });
     const empty = buildOfficeDetail(input());
     expect(empty.eligibility).toBeNull();
     expect(empty.easeInputs).toBeNull();
@@ -290,18 +342,39 @@ describe('buildOfficeDetail', () => {
     expect(budget.budget.meta).toMatchObject({ confidence: 'medium' });
   });
 
+  it('a stored score that fails its schema is a server fault', () => {
+    expect(() =>
+      buildOfficeDetail(
+        input({ row: row({ easeInputs: [{ key: 'lean', value: 4, known: true }] }) }),
+      ),
+    ).toThrow();
+    expect(() =>
+      buildOfficeDetail(
+        input({ row: row({ effort: { hours: 1.5, dollars: 10, assumptions: [] } }) }),
+      ),
+    ).toThrow();
+  });
+
+  it('the Impact block is sent as built', () => {
+    const impact: OfficeDetailInput['impact'] = {
+      headlineIssue: {
+        issueId: 'fixture-issue',
+        a: 0.9,
+        relevance: 3,
+        impact: 72,
+        impactLabel: 'high',
+        powerId: null,
+        powerName: null,
+      },
+      impactInputs: { ...UNSCORED_IMPACT.impactInputs, scale: 0.8, pivot: 1, termFactor: 1 },
+    };
+    const detail = buildOfficeDetail(input({ impact }));
+    expect(detail.headlineIssue).toEqual(impact.headlineIssue);
+    expect(detail.impactInputs).toEqual(impact.impactInputs);
+  });
+
   it('later keys have their empty forms', () => {
     const detail = buildOfficeDetail(input());
-    expect(detail.headlineIssue).toBeNull();
-    expect(detail.impactInputs).toEqual({
-      issues: [],
-      scale: null,
-      pivot: null,
-      termFactor: null,
-      population: null,
-      populationSource: null,
-      label: null,
-    });
     expect(detail.declaredRunners).toEqual([]);
     expect(detail.declaredRunnersCount).toBe(0);
     expect(detail.viewer.running).toBe(false);

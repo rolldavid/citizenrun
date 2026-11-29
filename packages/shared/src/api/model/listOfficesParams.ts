@@ -39,6 +39,18 @@ export type ListOfficesParams = {
    */
   deadlineWithin?: number;
   /**
+   * @minimum 0
+   * @maximum 100
+   * @nullable
+   */
+  minImpact?: number | null;
+  /**
+   * @minimum 0
+   * @maximum 100
+   * @nullable
+   */
+  minEase?: number | null;
+  /**
    * @minLength 1
    * @maxLength 100
    */
