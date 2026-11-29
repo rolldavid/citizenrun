@@ -1,9 +1,14 @@
 import { expect, it } from 'vitest';
 import { z } from 'zod';
-import { BucketJsonError } from '../lib/bucket.ts';
+import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 
 const FixtureSchema = z.strictObject({ name: z.string(), count: z.int() });
+
+/** Fixture keys, built by `bucketKeys` like every other key (PIPE-bucket-layout). */
+const json = (file: string): string => bucketKeys.dataset('fixture', '1', file);
+const listed = (id: string, edition: string): string => bucketKeys.dataset(id, edition, 'x');
+const cached = bucketKeys.rawCache('0'.repeat(64), 'bin');
 
 /** A bucket under test and the parsed lines its logger wrote. */
 export type BucketUnderTest = {
@@ -18,28 +23,28 @@ export type BucketUnderTest = {
 export function bucketContractCases(make: () => Promise<BucketUnderTest>): void {
   it('json round trip with its schema', async () => {
     const { bucket } = await make();
-    await bucket.putJson('pipeline-state/fixture.json', { name: 'a', count: 2 }, FixtureSchema);
-    expect(await bucket.getJson('pipeline-state/fixture.json', FixtureSchema)).toEqual({
+    await bucket.putJson(json('fixture.json'), { name: 'a', count: 2 }, FixtureSchema);
+    expect(await bucket.getJson(json('fixture.json'), FixtureSchema)).toEqual({
       name: 'a',
       count: 2,
     });
-    const info = await bucket.head('pipeline-state/fixture.json');
+    const info = await bucket.head(json('fixture.json'));
     expect(info?.contentType).toBe('application/json');
-    expect(await bucket.getJson('pipeline-state/absent.json', FixtureSchema)).toBeNull();
+    expect(await bucket.getJson(json('absent.json'), FixtureSchema)).toBeNull();
     await expect(
-      bucket.putJson('pipeline-state/bad.json', { name: 'a' } as never, FixtureSchema),
+      bucket.putJson(json('bad.json'), { name: 'a' } as never, FixtureSchema),
     ).rejects.toThrow();
-    expect(await bucket.head('pipeline-state/bad.json')).toBeNull();
+    expect(await bucket.head(json('bad.json'))).toBeNull();
   });
 
   it('a stored object that fails the schema throws with its key', async () => {
     const { bucket } = await make();
-    await bucket.putBytes('pipeline-state/x.json', Buffer.from('{"name":1}'), 'application/json');
-    const attempt = bucket.getJson('pipeline-state/x.json', FixtureSchema);
+    await bucket.putBytes(json('x.json'), Buffer.from('{"name":1}'), 'application/json');
+    const attempt = bucket.getJson(json('x.json'), FixtureSchema);
     await expect(attempt).rejects.toBeInstanceOf(BucketJsonError);
-    await expect(attempt).rejects.toMatchObject({ objectKey: 'pipeline-state/x.json' });
-    await bucket.putBytes('pipeline-state/y.json', Buffer.from('not json'), 'application/json');
-    await expect(bucket.getJson('pipeline-state/y.json', FixtureSchema)).rejects.toBeInstanceOf(
+    await expect(attempt).rejects.toMatchObject({ objectKey: json('x.json') });
+    await bucket.putBytes(json('y.json'), Buffer.from('not json'), 'application/json');
+    await expect(bucket.getJson(json('y.json'), FixtureSchema)).rejects.toBeInstanceOf(
       BucketJsonError,
     );
   });
@@ -61,20 +66,20 @@ export function bucketContractCases(make: () => Promise<BucketUnderTest>): void 
 
   it('lists a prefix and deletes keys', async () => {
     const { bucket } = await make();
-    for (const key of ['datasets/a/1/x', 'datasets/a/2/x', 'datasets/b/1/x', 'cache/raw/z']) {
+    for (const key of [listed('a', '1'), listed('a', '2'), listed('b', '1'), cached]) {
       await bucket.putBytes(key, Buffer.from(key), 'text/plain');
     }
-    const listed: string[] = [];
-    for await (const info of bucket.list('datasets/a/')) {
-      listed.push(info.key);
+    const found: string[] = [];
+    for await (const info of bucket.list(bucketKeys.datasetPrefix('a'))) {
+      found.push(info.key);
       expect(info.size).toBe(info.key.length);
       expect(info.lastModified).toBeInstanceOf(Date);
     }
-    expect(listed.sort()).toEqual(['datasets/a/1/x', 'datasets/a/2/x']);
-    await bucket.delete(['datasets/a/1/x', 'cache/raw/z']);
+    expect(found.sort()).toEqual([listed('a', '1'), listed('a', '2')]);
+    await bucket.delete([listed('a', '1'), cached]);
     await bucket.delete([]);
-    expect(await bucket.head('datasets/a/1/x')).toBeNull();
-    expect(await bucket.head('cache/raw/z')).toBeNull();
-    expect(await bucket.head('datasets/b/1/x')).not.toBeNull();
+    expect(await bucket.head(listed('a', '1'))).toBeNull();
+    expect(await bucket.head(cached)).toBeNull();
+    expect(await bucket.head(listed('b', '1'))).not.toBeNull();
   });
 }
