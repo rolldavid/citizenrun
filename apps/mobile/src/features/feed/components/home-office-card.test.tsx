@@ -159,10 +159,16 @@ describe('HomeOfficeCard', () => {
     expect(label).toContain('Pays $52,900 a year.');
     expect(label).toContain('Filing closes in 110 days, on Friday, March 5, 2027.');
     // The canvas is drawn, and no screen reader walks into it.
-    const drawing = box.querySelector('svg');
-    expect(drawing).not.toBeNull();
-    expect(drawing?.closest('[aria-hidden="true"]')).not.toBeNull();
-    expect(box.contains(drawing?.closest('[aria-hidden="true"]') ?? null)).toBe(true);
+    const canvas = box.parentElement?.previousElementSibling ?? null;
+    expect(canvas?.getAttribute('aria-hidden')).toBe('true');
+    const lines = [...(canvas?.querySelectorAll('svg text') ?? [])].map((line) => line.textContent);
+    // The name opens with the office and the place as the canvas draws them.
+    expect(lines).toEqual(expect.arrayContaining(['County', 'Treasurer', 'Fixture County, ZZ']));
+    // The link lies over the canvas and shows no words of its own, so nothing it shows is missing
+    // from its name.
+    expect(box.contains(canvas)).toBe(false);
+    expect(box.querySelector('svg')).toBeNull();
+    expect(box.textContent).toBe('');
     // The header never says the office's name: the canvas does.
     const card = screen.getByTestId('feed.office-card');
     const words = [...card.querySelectorAll<HTMLElement>('[dir="auto"]')].map(
@@ -187,7 +193,10 @@ describe('HomeOfficeCard', () => {
     );
     // A canvas is never drawn in a fallback face; the box still says what it will show.
     const waiting = screen.getByTestId('feed.office-card-box');
-    expect(waiting.querySelector('svg')).toBeNull();
+    const ground = waiting.parentElement?.previousElementSibling ?? null;
+    expect(ground?.getAttribute('aria-hidden')).toBe('true');
+    expect(ground?.querySelector('svg')).toBeNull();
+    expect(screen.getByTestId('feed.office-card').querySelector('svg text')).toBeNull();
     expect(waiting.getAttribute('aria-label')).toContain('County Treasurer, Fixture County, ZZ.');
     expect(draw().querySelector('svg text')).not.toBeNull();
   });

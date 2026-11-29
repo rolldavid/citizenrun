@@ -51,7 +51,10 @@ export type ScreenProps = {
   appBar?: AppBarProps | null;
   /** Default 'column'. */
   width?: 'feed' | 'column' | 'profile' | 'page' | 'split' | 'longForm' | 'full';
-  /** Default true; false when the child is a C-List or a map. */
+  /**
+   * Default true; false when the child is a C-List or a map. Under the bar of Home a screen that
+   * does not scroll hands its top to the C-List inside it, which draws it above its first item.
+   */
   scroll?: boolean;
   /** The right column at expanded, beside a 'feed' or a 'page'. */
   aside?: ReactNode;
@@ -150,6 +153,27 @@ const ScreenScrollContext = createContext<ScreenScrollProps | null>(null);
  */
 export function useScreenScrollProps(): ScreenScrollProps | null {
   return useContext(ScreenScrollContext);
+}
+
+const ScreenTopContext = createContext<ReactNode>(null);
+
+/**
+ * For the C-List of a screen that does not scroll itself (`scroll={false}`) under the bar of Home:
+ * what stands above the content and scrolls away with it, for the list to draw above its first
+ * item. It is the bar, the shell's banner and the offline line, in that order. Null on every other
+ * screen, which keeps its top to itself.
+ */
+export function useScreenTop(): ReactNode {
+  return useContext(ScreenTopContext);
+}
+
+/** The margins that take a block drawn inside a box back out to the edges of the box. */
+function outOf(box: ViewStyle): ViewStyle {
+  const out = (own: ViewStyle['paddingLeft']): number => {
+    const padding = own ?? box.paddingHorizontal;
+    return typeof padding === 'number' ? 0 - padding : 0;
+  };
+  return { marginLeft: out(box.paddingLeft), marginRight: out(box.paddingRight) };
 }
 
 type Block = { key: string; node: ReactNode };
@@ -287,12 +311,15 @@ function barBoxFor(frame: Frame, layout: Layout): ViewStyle | null {
  * C-Screen: the frame of one screen inside the shell's content slot. From the top: the app bar, or
  * the top inset alone where the screen has no bar, the shell's banner, the offline line, the
  * children at the width asked for, and a footer that the keyboard pushes up. At expanded the right
- * column stands beside the main column and scrolls by itself. Its content is the page's `main`
- * where no shell above marks one. It gives the side insets it reads to the layout of everything
- * under it. The first time it is shown in a visit, the top-level blocks of a screen that scrolls
- * enter in turn (MO-entrance); a screen whose child fills it marks the visit and leaves the
- * entrance to that child's own blocks. It tells what is under it whether its navigator has it in
- * front, so the ambient motion of a screen that another one covers stops (MO-drift).
+ * column stands beside the main column and scrolls by itself. The bar of Home is not sticky: it
+ * scrolls away with the page, with the banner and the offline line under it, in the screen's own
+ * scroll area or, on a screen that does not scroll, in the C-List inside it (`useScreenTop`), and
+ * the top inset stays covered. Its content is the page's `main` where no shell above marks one.
+ * It gives the side insets it reads to the layout of everything under it. The first time it is
+ * shown in a visit, the top-level blocks of a screen that scrolls enter in turn (MO-entrance); a
+ * screen whose child fills it marks the visit and leaves the entrance to that child's own blocks.
+ * It tells what is under it whether its navigator has it in front, so the ambient motion of a
+ * screen that another one covers stops (MO-drift).
  */
 export function Screen({
   appBar,
@@ -407,7 +434,7 @@ export function Screen({
       </View>
     );
   // The bar of Home scrolls away with the page; every other bar stays.
-  const barScrolls = appBar?.variant === 'home' && scroll;
+  const barScrolls = appBar?.variant === 'home';
 
   const offlineLine = offline ? (
     <View style={[frame.line, OFFLINE]}>
@@ -426,6 +453,16 @@ export function Screen({
       />
     </View>
   ) : null;
+  // On a screen that does not scroll, what scrolls away is drawn by the list inside it. The list
+  // stands in the screen's box, and the top runs the width of the column as it does above a box.
+  const listTop =
+    barScrolls && !scroll ? (
+      <View style={outOf(frame.box)}>
+        {bar}
+        {shell.banner}
+        {offlineLine}
+      </View>
+    ) : null;
 
   return (
     // A touch held anywhere on the screen holds the ambient motion of its gradient surfaces (MO-drift).
@@ -461,9 +498,13 @@ export function Screen({
                         </ScrollView>
                       ) : (
                         <View style={frame.column}>
-                          {shell.banner}
-                          {offlineLine}
-                          <View style={[frame.box, FILL]}>{children}</View>
+                          {listTop === null ? shell.banner : null}
+                          {listTop === null ? offlineLine : null}
+                          <View style={[frame.box, FILL]}>
+                            <ScreenTopContext.Provider value={listTop}>
+                              {children}
+                            </ScreenTopContext.Provider>
+                          </View>
                         </View>
                       )}
                       {showsAside ? <RightColumn>{aside}</RightColumn> : null}

@@ -1,3 +1,4 @@
+import { daysUntil } from '@citizenrun/shared';
 import { act, renderHook } from '@testing-library/react';
 import type { JSX, ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
@@ -10,7 +11,7 @@ import { useOfficeCanvas } from './use-office-canvas';
 
 /** Noon on Sunday, November 15 in New York: the time the fixture office is written for. */
 const NOW = new Date('2026-11-15T17:00:00.000Z');
-const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+const ONE_HOUR_MS = 60 * 60 * 1000;
 
 function Wrapper({ children }: { children: ReactNode }): JSX.Element {
   return <I18nextProvider i18n={getI18n()}>{children}</I18nextProvider>;
@@ -74,12 +75,26 @@ describe('useOfficeCanvas', () => {
     rerender({ office });
     expect(result.current).toBe(again);
 
-    // Past local midnight the day count is a day shorter, so the page is built again.
+    // The clock ticks at the device's midnight and the days are counted in the office's time
+    // zone. A day and a half on, the device's last midnight is a later day there whatever zone
+    // the device keeps, so the count is shorter and the page is built again.
     act(() => {
-      vi.advanceTimersByTime(ONE_DAY_MS);
+      vi.advanceTimersByTime(36 * ONE_HOUR_MS);
     });
     expect(result.current).not.toBe(again);
     expect(again.alt).toContain('Filing closes in 110 days');
-    expect(result.current.alt).toContain('Filing closes in 109 days');
+    const deadline = office.filingDeadline;
+    if (deadline === null) {
+      throw new Error('the fixture office has no filing deadline');
+    }
+    const ticked = new Date();
+    ticked.setHours(0, 0, 0, 0);
+    const days = daysUntil(deadline.date, deadline.timezone, ticked);
+    expect([108, 109]).toContain(days);
+    expect(result.current.alt).toContain(`Filing closes in ${String(days)} days`);
+    // It stays the same page until the next midnight.
+    const after = result.current;
+    rerender({ office });
+    expect(result.current).toBe(after);
   });
 });

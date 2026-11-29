@@ -369,8 +369,10 @@ describe('HomeScreenView', () => {
     const card = screen.getByTestId('feed.office-card');
     // The canvas says what is not known, and so does its alt text.
     const box = screen.getByTestId('feed.office-card-box');
-    const drawn = [...box.querySelectorAll('svg text')].map((line) => line.textContent);
+    const drawn = [...card.querySelectorAll('svg text')].map((line) => line.textContent);
     expect(drawn.filter((line) => /not known yet/iu.test(line)).length).toBeGreaterThan(0);
+    // With no election on record the canvas gives no reason for it: never that filing has closed.
+    expect(drawn.filter((line) => /closed/iu.test(line))).toEqual([]);
     expect(box.getAttribute('aria-label')).toContain('Pay not known yet.');
     expect(box.getAttribute('aria-label')).toContain('Filing deadline not known yet.');
     // Under it the closing line says it once, and nothing is said about a cost.
@@ -385,17 +387,29 @@ describe('HomeScreenView', () => {
   });
 
   it('shows the offline notice over a cached list', () => {
-    const root = draw(fixtures.homeOfficesStale);
-    const notice = within(root).getByRole('status');
+    const follows = (earlier: Element, later: Element): boolean =>
+      (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    // On a phone it stands under the home bar and scrolls away with it: above the first card, in
+    // what the list scrolls, with the cards as they were.
+    let root = draw(fixtures.homeOfficesStale);
+    let notice = within(root).getByRole('status');
     expect(notice.textContent).toBe('No connection. This may be out of date.');
-    // Above the list, with the cards as they were.
-    const list = screen.getByTestId('feed.list');
-    expect(list.contains(notice)).toBe(false);
-    expect((notice.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).toBe(
-      true,
-    );
+    expect(listPart('header').contains(notice)).toBe(true);
+    const [first] = screen.getAllByTestId('feed.office-card');
+    expect(first !== undefined && follows(notice, first)).toBe(true);
     expect(screen.getAllByTestId('feed.office-card')).toHaveLength(3);
     expect(screen.getAllByTestId('feed.item-follow')).toHaveLength(3);
+
+    // With no bar to scroll away it stays above the list.
+    for (const viewport of [MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      root = draw(fixtures.homeOfficesStale);
+      notice = within(root).getByRole('status');
+      const list = screen.getByTestId('feed.list');
+      expect(list.contains(notice)).toBe(false);
+      expect(follows(notice, list)).toBe(true);
+      expect(screen.getAllByTestId('feed.office-card')).toHaveLength(3);
+    }
 
     draw(fixtures.homeOfficesMine);
     expect(screen.queryByRole('status')).toBeNull();
@@ -419,8 +433,8 @@ describe('HomeScreenView', () => {
     expect(pay.parentElement).not.toBe(filing.parentElement);
     expect(pay.parentElement?.textContent).toContain('Pay: example.test, Nov 9.');
     expect(filing.parentElement?.textContent).toContain('Filing: example.test, Nov 9.');
-    const [firstBox] = screen.getAllByTestId('feed.office-card-box');
-    const canvas = [...(firstBox?.querySelectorAll('svg text') ?? [])].map(
+    const [firstCard] = screen.getAllByTestId('feed.office-card');
+    const canvas = [...(firstCard?.querySelectorAll('svg text') ?? [])].map(
       (line) => line.textContent,
     );
     expect(canvas).toContain('Pay: example.test, Nov 9.');
@@ -540,5 +554,33 @@ describe('HomeScreenView', () => {
         expect(within(root).queryByRole('img', { name: BRAND.displayName })).toBeNull();
       }
     }
+  });
+
+  it('lets the home bar scroll away with the offices', () => {
+    const follows = (earlier: Element, later: Element): boolean =>
+      (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    // The bar is not sticky: it is the first thing the list scrolls, above the nationwide notice.
+    draw(fixtures.homeOfficesNation);
+    const mark = within(listPart('header')).getByRole('img', { name: BRAND.displayName });
+    const notice = screen.getByTestId('feed.offices-nationwide');
+    expect(listPart('header').contains(notice)).toBe(true);
+    expect(follows(mark, notice)).toBe(true);
+    expect(screen.getAllByRole('img', { name: BRAND.displayName })).toEqual([mark]);
+
+    // The offline line scrolls away under it.
+    draw(fixtures.homeOfficesStale);
+    const stale = listPart('header');
+    const offline = within(stale).getByText('No connection. This may be out of date.');
+    expect(follows(within(stale).getByRole('img', { name: BRAND.displayName }), offline)).toBe(
+      true,
+    );
+    expect(screen.getAllByText('No connection. This may be out of date.')).toEqual([offline]);
+
+    // While the first page loads the bar stands above the skeletons, in the list's own frame.
+    draw(fixtures.homeOfficesLoading);
+    const loading = screen.getByTestId('feed.list');
+    const waiting = within(loading).getByRole('img', { name: BRAND.displayName });
+    const [skeleton] = within(loading).getAllByRole('progressbar');
+    expect(skeleton !== undefined && follows(waiting, skeleton)).toBe(true);
   });
 });

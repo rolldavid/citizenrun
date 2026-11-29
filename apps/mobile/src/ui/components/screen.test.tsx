@@ -19,7 +19,7 @@ import { color, gutter, size, space } from '@/ui/tokens';
 
 import { Hero } from './hero';
 import { InteractionPreview } from './pressable';
-import { Screen, ScreenVisit } from './screen';
+import { Screen, ScreenVisit, useScreenTop } from './screen';
 import type { ScreenProps } from './screen';
 import { GROUND, PREVIEW, STATES } from './screen.fixtures';
 import { Text } from './text';
@@ -140,6 +140,16 @@ function boxOf(content: HTMLElement, scrolls = true): HTMLElement {
 /** True when `later` comes after `earlier` in the document. */
 function follows(earlier: Element, later: Element): boolean {
   return (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
+/** Stands for the list of a screen that does not scroll: it draws the top the screen hands it. */
+function ListProbe(): JSX.Element {
+  return (
+    <View testID="probe.list">
+      {useScreenTop()}
+      <Text role="body">First office</Text>
+    </View>
+  );
 }
 
 /** Writes out the height that is covered at the bottom edge now. */
@@ -419,16 +429,53 @@ describe('Screen', () => {
     const area = scrollOf(STATES.screenAppBar.testID);
     expect(area.contains(title)).toBe(false);
     expect(follows(title, area)).toBe(true);
+  });
 
-    // On a screen that does not scroll the bar of Home stands above the content.
-    draw(<Screen {...STATES.homeAppBar} scroll={false} />);
+  it('hands the bar of Home to the list of a screen that does not scroll', () => {
+    setViewport(...COMPACT);
+    const banner = <Text role="body">Suspended</Text>;
+    const listed = { scroll: false, offline: true, children: <ListProbe /> } as const;
+    draw(inShell({ banner }, { ...STATES.homeAppBar, ...listed }));
+    const root = screen.getByTestId(STATES.homeAppBar.testID);
+    const list = screen.getByTestId('probe.list');
     expect(screen.queryByTestId(`${STATES.homeAppBar.testID}-scroll`)).toBeNull();
-    expect(
-      follows(
-        screen.getByRole('img'),
-        screen.getByText('Filing opens Mon, Jan 12 and closes Fri, Mar 6.'),
-      ),
-    ).toBe(true);
+    // The bar, the banner and the offline line are the list's to draw above its first item, in
+    // that order, so they scroll away with it. The screen draws none of them above the list.
+    const marks = within(root).getAllByRole('img');
+    const suspended = screen.getAllByText('Suspended');
+    const offline = screen.getAllByText(OFFLINE);
+    const first = screen.getByText('First office');
+    expect(marks).toHaveLength(1);
+    expect(suspended).toHaveLength(1);
+    expect(offline).toHaveLength(1);
+    const top = [marks[0], suspended[0], offline[0]].filter((part) => part !== undefined);
+    expect(top).toHaveLength(3);
+    for (const part of top) {
+      expect(list.contains(part)).toBe(true);
+    }
+    for (const [index, part] of [...top, first].entries()) {
+      const next = [...top, first][index + 1];
+      expect(next === undefined || follows(part, next), String(index)).toBe(true);
+    }
+
+    // A bar that stays hands nothing over: the screen keeps its top above the list.
+    draw(inShell({ banner }, { ...STATES.screenAppBar, ...listed }));
+    const under = screen.getByTestId('probe.list');
+    const title = screen.getByRole('heading', { level: 1, name: 'Wren County' });
+    for (const part of [title, screen.getByText('Suspended'), screen.getByText(OFFLINE)]) {
+      expect(under.contains(part)).toBe(false);
+      expect(follows(part, under)).toBe(true);
+    }
+    // A screen that scrolls holds the bar of Home in its own scroll area, and hands nothing over.
+    draw(
+      <Screen {...STATES.homeAppBar} offline={true}>
+        <ListProbe />
+      </Screen>,
+    );
+    const scrolled = screen.getByTestId('probe.list');
+    expect(within(scrolled).queryByRole('img')).toBeNull();
+    expect(scrolled.contains(screen.getByText(OFFLINE))).toBe(false);
+    expect(scrollOf(STATES.homeAppBar.testID).contains(screen.getByRole('img'))).toBe(true);
   });
 
   it('sets a screen bar as wide as the content under it from medium up', () => {
@@ -508,7 +555,10 @@ describe('Screen', () => {
     expect(home[0]?.getAttribute('aria-hidden')).toBe('true');
     // A bar that stays fills the inset itself.
     expect(covers(onPhone(STATES.screenAppBar))).toHaveLength(0);
-    expect(covers(onPhone({ ...STATES.homeAppBar, scroll: false }))).toHaveLength(0);
+    // In the list of a screen that does not scroll the bar of Home scrolls away too.
+    const listed = covers(onPhone({ ...STATES.homeAppBar, scroll: false }));
+    expect(listed).toHaveLength(1);
+    expect(listed[0]?.style.height).toBe('47px');
   });
 
   it('keeps the top inset clear where it draws no bar', () => {

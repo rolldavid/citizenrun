@@ -69,6 +69,18 @@ describe('buildRunAgainstModel', () => {
     expect(unknown.big).toEqual({ kind: 'unknown', phrase: 'not known yet', caption: 'pay' });
     expect(unknown.sources).toEqual([]);
 
+    // No election and no dates: no election line, and the unknown is said in the figures alone.
+    const noDates = modelOf(RUN_AGAINST_FIXTURES.datesNotKnown);
+    expect(noDates.top.electionLine).toBe('');
+    expect(noDates.facts[1]).toMatchObject({
+      kind: 'phrase',
+      phrase: 'not known yet',
+      label: 'Days to file',
+    });
+    expect(altText(RUN_AGAINST_FIXTURES.datesNotKnown, t, FIXTURE_CTX)).toContain(
+      'Filing deadline not known yet.',
+    );
+
     const low = modelOf(RUN_AGAINST_FIXTURES.lowConfidence);
     expect(low.big).toMatchObject({ value: '$52,900', aboutWord: 'about' });
     expect(low.facts[1]).toMatchObject({ value: '12', aboutWord: null });

@@ -45,6 +45,15 @@ const LOW_PROOF: FieldMeta = {
   ruleCitation: null,
 };
 
+/** The proof of the pay: a quoted budget line, at high confidence. */
+const PAY_PROOF: FieldMeta = {
+  sourceUrl: 'https://elections.wrencounty.example/budget-2026',
+  quote: 'The treasurer is paid $52,900 a year.',
+  confidence: 'high',
+  checkedAt: CHECKED_AT,
+  ruleCitation: null,
+};
+
 /** The County Treasurer of Fixture Wren County, ZZ: every act-on value known. */
 export const FIXTURE_OFFICE: OfficeSummary = {
   id: 'fixture-office-1',
@@ -113,13 +122,7 @@ export const FIXTURE_OFFICE: OfficeSummary = {
   featuredHolderSince: '2019-01-07',
   openSeat: null,
   fieldMeta: {
-    payAnnualCents: {
-      sourceUrl: 'https://elections.wrencounty.example/budget-2026',
-      quote: 'The treasurer is paid $52,900 a year.',
-      confidence: 'high',
-      checkedAt: CHECKED_AT,
-      ruleCitation: null,
-    },
+    payAnnualCents: PAY_PROOF,
     hoursPerWeek: LOW_PROOF,
     filingDeadline: {
       sourceUrl: 'https://elections.wrencounty.example/calendar',
@@ -141,7 +144,7 @@ function dataFor(office: OfficeSummary): RunAgainstData {
 /** The run-against canvas: one fixture per state of the card. */
 export const RUN_AGAINST_FIXTURES: Readonly<
   Record<
-    'known' | 'allUnknown' | 'lowConfidence' | 'longTitle' | 'titleNotDrawable',
+    'known' | 'allUnknown' | 'datesNotKnown' | 'lowConfidence' | 'longTitle' | 'titleNotDrawable',
     RunAgainstData
   >
 > = {
@@ -168,6 +171,14 @@ export const RUN_AGAINST_FIXTURES: Readonly<
     headlineIssueId: null,
     issues: [],
     fieldMeta: {},
+  }),
+  // No election on record and no filing dates: the canvas draws no election line.
+  datesNotKnown: dataFor({
+    ...FIXTURE_OFFICE,
+    nextElection: null,
+    filingDeadline: null,
+    filingStatus: 'dates_not_known',
+    fieldMeta: { payAnnualCents: PAY_PROOF },
   }),
   // The pay and the filing deadline at low confidence: each figure takes the estimate word.
   lowConfidence: dataFor({

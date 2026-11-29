@@ -107,13 +107,13 @@ function metaOf(card: HTMLElement): HTMLElement {
   return meta;
 }
 
-/** The 4:5 ground inside a card's box. */
-function groundOf(box: HTMLElement): HTMLElement {
-  const ground = [box, ...box.querySelectorAll<HTMLElement>('*')].find((part) =>
+/** The 4:5 ground of a card's box: what holds its canvas. */
+function groundOf(card: HTMLElement): HTMLElement {
+  const ground = [card, ...card.querySelectorAll<HTMLElement>('*')].find((part) =>
     /aspect-ratio: ?0\.8\b/.test(part.getAttribute('style') ?? ''),
   );
   if (ground === undefined) {
-    throw new Error('the box draws no 4:5 ground');
+    throw new Error('the card draws no 4:5 ground');
   }
   return ground;
 }
@@ -139,7 +139,7 @@ describe('CardShell', () => {
             expect(parseFloat(title.style.fontSize), name).toBeCloseTo(
               (typography.label.style.fontSize ?? 0) * scale,
             );
-            const ground = groundOf(screen.getByTestId(`${props.testID}-box`));
+            const ground = groundOf(card);
             expect(ground.style.backgroundColor, name).toBe(written(color[theme].surface));
             expect(ground.querySelector('svg'), name).not.toBeNull();
             // No rule runs round the box, and what it holds is cut to its edges.
@@ -220,11 +220,17 @@ describe('CardShell', () => {
       for (const state of STATE_NAMES) {
         if (state === 'loading') continue;
         const props = ALL[state];
-        draw(props, { reducedMotion });
+        const card = draw(props, { reducedMotion });
         const box = screen.getByTestId(`${props.testID}-box`);
+        const ground = groundOf(card);
         fireEvent.pointerDown(box);
         fireEvent.mouseDown(box);
-        for (const part of [box, ...box.querySelectorAll<HTMLElement>('*')]) {
+        for (const part of [
+          box,
+          ...box.querySelectorAll<HTMLElement>('*'),
+          ground,
+          ...ground.querySelectorAll<HTMLElement>('*'),
+        ]) {
           expect(part.style.transform, state).toBe('');
           expect(part.style.transition, state).toBe('');
           expect(part.style.animationName, state).toBe('');
@@ -286,18 +292,38 @@ describe('CardShell', () => {
   });
 
   it('the box is a link named by its alt text', () => {
-    draw(STATES.canvas);
+    const card = draw(STATES.canvas);
     const box = screen.getByRole('link', { name: FIXTURE_ALT_TEXT.known });
     expect(box.getAttribute('data-testid')).toBe('gallery.card-shell-canvas-box');
     expect(box.getAttribute('href')).toBe(OFFICE_PAGE);
     expect(screen.getAllByRole('link')).toEqual([box]);
-    // The canvas inside reaches no screen reader.
-    const ground = groundOf(box);
+    // The canvas reaches no screen reader.
+    const ground = groundOf(card);
     expect(ground.getAttribute('aria-hidden')).toBe('true');
     expect(ground.querySelector('svg')).not.toBeNull();
+    expect(ground.querySelector('svg text')).not.toBeNull();
     // 4:5 at the layout's canvas width: the phone's window less the feed gap at each side.
     expect(ground.getAttribute('style')).toMatch(/aspect-ratio: ?0\.8\b/);
-    expect(ground.style.width).toBe(`${String(PHONE.width - 2 * space.feedGap)}px`);
+    const width = PHONE.width - 2 * space.feedGap;
+    expect(ground.style.width).toBe(`${String(width)}px`);
+    // The link holds none of the canvas: it shows no words of its own that its name would have to
+    // repeat, and the words the canvas draws stay a picture's.
+    expect(box.contains(ground)).toBe(false);
+    expect(ground.contains(box)).toBe(false);
+    expect(box.querySelector('svg')).toBeNull();
+    expect(box.textContent).toBe('');
+    // It lies over the canvas, edge to edge, and is as large as the box.
+    const over = box.parentElement;
+    expect(over?.previousElementSibling).toBe(ground);
+    expect(over?.style.position).toBe('absolute');
+    for (const edge of ['top', 'right', 'bottom', 'left'] as const) {
+      expect(over?.style[edge], edge).toBe('0px');
+    }
+    const filled = box.firstElementChild;
+    expect(filled instanceof HTMLElement ? filled.style.width : '').toBe(`${String(width)}px`);
+    expect(filled instanceof HTMLElement ? filled.style.height : '').toBe(
+      `${String(width / 0.8)}px`,
+    );
   });
 
   it('no href, no link', () => {
@@ -365,7 +391,7 @@ describe('CardShell', () => {
     expect(headerOf(phone).style.paddingRight).toBe(inside);
     expect(metaOf(phone).style.paddingLeft).toBe(inside);
     expect(metaOf(phone).style.paddingRight).toBe(inside);
-    expect(groundOf(screen.getByTestId('gallery.card-shell-canvas-box')).style.width).toBe('366px');
+    expect(groundOf(phone).style.width).toBe('366px');
     expect(phone.style.width).toBe('366px');
     expect(phone.style.marginLeft).toBe(`${String(space.feedGap)}px`);
     expect(phone.style.marginRight).toBe(`${String(space.feedGap)}px`);
@@ -388,7 +414,7 @@ describe('CardShell', () => {
     expect(metaOf(desktop).style.paddingLeft).toBe(inside);
     expect(metaOf(desktop).style.paddingRight).toBe(inside);
     expect(desktop.style.marginLeft).toBe('0px');
-    const ground = groundOf(screen.getByTestId('gallery.card-shell-canvas-box'));
+    const ground = groundOf(desktop);
     expect(parseFloat(ground.style.width)).toBeCloseTo(canvasWidth);
     expect(parseFloat(ground.style.width)).toBeLessThan(DESKTOP.width);
     expect(parseFloat(desktop.style.width)).toBeCloseTo(canvasWidth);

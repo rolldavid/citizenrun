@@ -78,6 +78,15 @@ function headerOf(card: HTMLElement): HTMLElement {
   return header;
 }
 
+/** The canvas of a card's box: the picture the box's link lies over, hidden from screen readers. */
+function canvasOf(testID: string): HTMLElement {
+  const canvas = screen.getByTestId(`${testID}-box`).parentElement?.previousElementSibling;
+  if (!(canvas instanceof HTMLElement) || canvas.getAttribute('aria-hidden') !== 'true') {
+    throw new Error('the box lies over no canvas');
+  }
+  return canvas;
+}
+
 /** True when `first` comes before `second` in the page. */
 function before(first: HTMLElement, second: HTMLElement): boolean {
   return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
@@ -100,10 +109,7 @@ describe('OfficeCard', () => {
           // The reason, the canvas, the action row and the three rows every card has.
           const reason = within(headerOf(card)).getByText(props.header.reason);
           expect(reason.style.color, name).toBe(written(color[theme].text));
-          expect(
-            screen.getByTestId(`${props.testID}-box`).querySelector('svg'),
-            name,
-          ).not.toBeNull();
+          expect(canvasOf(props.testID).querySelector('svg'), name).not.toBeNull();
           expect(screen.getByTestId(props.actions.testID), name).toBeTruthy();
           const closing = within(screen.getByTestId(`${props.testID}-closing`)).getByText(
             props.closingLine,
@@ -126,9 +132,7 @@ describe('OfficeCard', () => {
   it('the canvas draws its text without pair kerning', () => {
     const props = ALL.known;
     draw(props);
-    const lines = [
-      ...screen.getByTestId(`${props.testID}-box`).querySelectorAll<SVGTextElement>('svg text'),
-    ];
+    const lines = [...canvasOf(props.testID).querySelectorAll<SVGTextElement>('svg text')];
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines) {
       // The browser reads the style; the attribute is what the server's renderer reads.
@@ -234,9 +238,15 @@ describe('OfficeCard', () => {
         const props = ALL[state];
         draw(props, { reducedMotion });
         const box = screen.getByTestId(`${props.testID}-box`);
+        const canvas = canvasOf(props.testID);
         fireEvent.pointerDown(box);
         fireEvent.mouseDown(box);
-        for (const part of [box, ...box.querySelectorAll<HTMLElement>('*')]) {
+        for (const part of [
+          box,
+          ...box.querySelectorAll<HTMLElement>('*'),
+          canvas,
+          ...canvas.querySelectorAll<HTMLElement>('*'),
+        ]) {
           expect(part.style.transform, state).toBe('');
           expect(part.style.transition, state).toBe('');
           expect(part.style.animationName, state).toBe('');
@@ -264,7 +274,7 @@ describe('OfficeCard', () => {
       const box = screen.getByTestId('gallery.office-card-unknown-box');
       expect(box.getAttribute('aria-label')).toBe(FIXTURE_ALT_TEXT.allUnknown);
       expect(box.getAttribute('aria-label')).toContain(UNKNOWN);
-      expect(box.textContent).toContain(UNKNOWN);
+      expect(canvasOf('gallery.office-card-unknown').textContent).toContain(UNKNOWN);
       const closing = within(card).getByText(STATES.unknown.closingLine);
       expect(closing.textContent).toContain(UNKNOWN);
       expect(closing.style.color).toBe(written(color[theme].text));
@@ -278,8 +288,9 @@ describe('OfficeCard', () => {
       draw(STATES.about, { theme });
       const about = screen.getByTestId('gallery.office-card-about-box');
       expect(about.getAttribute('aria-label')).toContain('About 2,100 votes to win');
-      expect(about.textContent).toContain('about');
-      expect(about.textContent).not.toContain(UNKNOWN);
+      const drawn = canvasOf('gallery.office-card-about').textContent;
+      expect(drawn).toContain('about');
+      expect(drawn).not.toContain(UNKNOWN);
       expect(
         within(screen.getByTestId('gallery.office-card-about-source')).getByText(
           'Low confidence · Sources',
@@ -380,6 +391,10 @@ describe('OfficeCard', () => {
     const box = screen.getByRole('link', { name: FIXTURE_ALT_TEXT.known });
     expect(box.getAttribute('href')).toBe(OFFICE_PAGE);
     expect(box.getAttribute('data-testid')).toBe('gallery.office-card-known-box');
+    // The link shows no words of its own: what the canvas draws is a picture beside it, so the
+    // link's name, the alt text, has no visible label it would have to repeat word for word.
+    expect(box.textContent).toBe('');
+    expect(canvasOf('gallery.office-card-known').querySelector('svg text')).not.toBeNull();
   });
 
   it('the action row passes through', () => {

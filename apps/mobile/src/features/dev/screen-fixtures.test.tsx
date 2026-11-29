@@ -33,7 +33,8 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 // TEST-i18n `pseudo-locale renders`: every screen fixture, drawn in a pseudo-locale, shows no text
 // that did not come through t(). The whole document is read, so a sheet or dialog drawn in a portal
-// outside the render container is judged too.
+// outside the render container is judged too. A canvas sets each of its strings as lines of its
+// own, wrapped and cut to fit, so its lines are judged a string at a time.
 
 /** A pseudo-locale string: 40% longer and bracketed, so text that escaped t() stands out. */
 function pseudo(value: string): string {
@@ -56,14 +57,17 @@ const EXPANDED = [1440, 900] as const;
 
 const LETTER = /\p{L}/u;
 const BRACKETED = /^\[[\s\S]*\]$/u;
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+/** What a canvas ends a line with when it cuts it to fit. */
+const CUT = '…';
 
 /**
- * True when the text is one pseudo string: it opens with a bracket whose matching close is its last
- * character. "[A~] typed [B~]" is not, so text typed by hand between two strings is never accepted.
+ * Where the bracket that opens the text is closed: the index of its matching close, -1 when it is
+ * never closed, and null for text that opens with no bracket.
  */
-function whollyBracketed(text: string): boolean {
-  if (!text.startsWith('[') || !text.endsWith(']')) {
-    return false;
+function bracketEnd(text: string): number | null {
+  if (!text.startsWith('[')) {
+    return null;
   }
   let depth = 0;
   for (let index = 0; index < text.length; index += 1) {
@@ -73,11 +77,100 @@ function whollyBracketed(text: string): boolean {
     } else if (character === ']') {
       depth -= 1;
       if (depth === 0) {
-        return index === text.length - 1;
+        return index;
       }
     }
   }
-  return false;
+  return -1;
+}
+
+/**
+ * True when the text is one pseudo string: it opens with a bracket whose matching close is its last
+ * character. "[A~] typed [B~]" is not, so text typed by hand between two strings is never accepted.
+ */
+function whollyBracketed(text: string): boolean {
+  return bracketEnd(text) === text.length - 1;
+}
+
+/** The canvas a text node is a line of: the drawing around the svg `text` element that holds it. */
+function canvasOf(node: Node): Element | null {
+  const line = node.parentElement;
+  if (line === null || line.namespaceURI !== SVG_NAMESPACE || line.localName !== 'text') {
+    return null;
+  }
+  return line.closest('svg');
+}
+
+/**
+ * How many lines of a canvas, from `start`, are one pseudo string: the lines it was wrapped into,
+ * up to the one that closes its bracket, or the one it was cut at with its bracket still open.
+ * Null when the lines there are no such string: text before the bracket, or after its close.
+ */
+function translatedLines(lines: readonly string[], start: number): number | null {
+  let joined = '';
+  for (let end = start; end < lines.length; end += 1) {
+    const line = lines[end] ?? '';
+    joined = end === start ? line : `${joined} ${line}`;
+    const closed = bracketEnd(joined);
+    if (closed === null) {
+      return null;
+    }
+    if (closed !== -1) {
+      return closed === joined.length - 1 ? end - start + 1 : null;
+    }
+    if (line.endsWith(CUT)) {
+      return end - start + 1;
+    }
+  }
+  return null;
+}
+
+/**
+ * How many lines of a canvas, from `start`, are one of the fixture's own strings: the lines it was
+ * wrapped into, whole, or cut after its first words. The longest such run; null when there is none.
+ */
+function dataLines(
+  lines: readonly string[],
+  start: number,
+  data: ReadonlySet<string>,
+): number | null {
+  let joined = '';
+  let longest: number | null = null;
+  for (let end = start; end < lines.length; end += 1) {
+    const line = lines[end] ?? '';
+    joined = end === start ? line : `${joined} ${line}`;
+    const stem = line.endsWith(CUT) ? joined.slice(0, -CUT.length).trimEnd() : null;
+    const cutFrom =
+      stem !== null &&
+      stem !== '' &&
+      [...data].some((value) => value.length > stem.length && value.startsWith(stem));
+    if (data.has(joined) || cutFrom) {
+      longest = end - start + 1;
+    }
+  }
+  return longest;
+}
+
+/**
+ * The lines of one canvas that are neither translated nor the fixture's data. A canvas wraps a
+ * string at its spaces into lines of their own and ends a line it cuts with an ellipsis, so its
+ * lines are read a string at a time: the lines of one pseudo string joined, then the lines of one
+ * of the fixture's strings joined. A line that belongs to neither is reported when it holds a letter.
+ */
+function untranslatedCanvasLines(lines: readonly string[], data: ReadonlySet<string>): string[] {
+  // A canvas sets a string with every run of white space as one space.
+  const written = new Set([...data].map((value) => value.replace(/\s+/gu, ' ').trim()));
+  const found: string[] = [];
+  let index = 0;
+  while (index < lines.length) {
+    const line = lines[index] ?? '';
+    const run = translatedLines(lines, index) ?? dataLines(lines, index, written);
+    if (run === null && LETTER.test(line)) {
+      found.push(line);
+    }
+    index += run ?? 1;
+  }
+  return found;
 }
 
 /**
@@ -99,13 +192,21 @@ function insideTranslatedSentence(node: Node, root: Node): boolean {
 /**
  * Every text node under the root that holds a letter, is not wholly bracketed, is not a part of a
  * bracketed sentence and is not one of the `data` strings (the fixture's own values: a name, a bio, an
- * email address, the brand's name).
+ * email address, the brand's name). The lines of a canvas are judged together, a string at a time.
  */
 function untranslatedText(root: Node, data: ReadonlySet<string> = new Set()): string[] {
   const found: string[] = [];
+  const canvases = new Map<Element, string[]>();
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
     const text = (node.textContent ?? '').trim();
+    const canvas = canvasOf(node);
+    if (canvas !== null) {
+      if (text !== '') {
+        canvases.set(canvas, [...(canvases.get(canvas) ?? []), text]);
+      }
+      continue;
+    }
     if (
       LETTER.test(text) &&
       !BRACKETED.test(text) &&
@@ -115,8 +216,20 @@ function untranslatedText(root: Node, data: ReadonlySet<string> = new Set()): st
       found.push(text);
     }
   }
+  for (const lines of canvases.values()) {
+    found.push(...untranslatedCanvasLines(lines, data));
+  }
   return found;
 }
+
+/** The lines an address suggestion's row draws its label as: up to its first ', ', and the rest. */
+function suggestionRowLines(label: string): string[] {
+  const at = label.indexOf(', ');
+  return at === -1 ? [label] : [label.slice(0, at), label.slice(at + 2)];
+}
+
+/** What every root layout fixture is drawn around: Home, with the offices of the viewer's districts. */
+const UNDER_ROOT_LAYOUT = { screen: 'home', fixture: 'homeOfficesMine' } as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -124,7 +237,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /**
  * The strings a fixture carries as data: every string in the props its entry draws the view with,
- * the initials an avatar draws from a person's name and handle (or name alone), the domain of every https URL, and the brand's name.
+ * the initials an avatar draws from a person's name and handle (or name alone), the domain of every
+ * https URL, the two lines an address suggestion's label is drawn as, and the brand's name. A root
+ * layout fixture carries the data of the Home it is drawn around as well.
  */
 function fixtureData(screen: string, fixture: string): Set<string> {
   const data = new Set<string>([BRAND.displayName]);
@@ -155,12 +270,26 @@ function fixtureData(screen: string, fixture: string): Set<string> {
       // initials come from the name alone.
       data.add(avatarInitials(name, handle));
     }
+    // An address suggestion's row shows its label as two lines: up to the first comma, and the rest.
+    const suggestions = value['suggestions'];
+    const offered: unknown = isRecord(suggestions) ? suggestions['items'] : null;
+    for (const suggestion of Array.isArray(offered) ? (offered as unknown[]) : []) {
+      const label = isRecord(suggestion) ? suggestion['label'] : null;
+      for (const line of typeof label === 'string' ? suggestionRowLines(label) : []) {
+        data.add(line.trim());
+      }
+    }
     for (const child of Object.values(value)) {
       visit(child);
     }
   };
   if (element !== null && isValidElement(element)) {
     visit(element.props);
+  }
+  if (screen === 'root-layout') {
+    for (const value of fixtureData(UNDER_ROOT_LAYOUT.screen, UNDER_ROOT_LAYOUT.fixture)) {
+      data.add(value);
+    }
   }
   return data;
 }
@@ -225,6 +354,73 @@ describe('pseudo-locale renders', () => {
     const container = document.createElement('div');
     container.innerHTML = '<p>[Read the~~] <a>Terms</a> [today~~]</p>';
     expect(untranslatedText(container)).toEqual(['Terms']);
+  });
+
+  it('reads the lines a canvas wraps one translated string into as that string', () => {
+    const container = document.createElement('div');
+    container.innerHTML =
+      '<svg><text>[Fixture County,</text><text>ZZ~~~~~~~~]</text><text>$52,900</text>' +
+      '<text>[a year~~~]</text></svg>';
+    expect(untranslatedText(container)).toEqual([]);
+    // A translated string cut to fit ends with an ellipsis and its bracket still open.
+    container.innerHTML =
+      '<svg><text>[Election Apr 6, 2027~…</text><text>[Fixture Soil and Water</text>' +
+      '<text>Conservation District,…</text></svg>';
+    expect(untranslatedText(container)).toEqual([]);
+  });
+
+  it("reads the lines a canvas wraps one of the fixture's strings into as that string", () => {
+    const container = document.createElement('div');
+    const data = new Set(['County Treasurer', 'Soil and Water Conservation District Supervisor']);
+    container.innerHTML = '<svg><text>County</text><text>Treasurer</text></svg>';
+    expect(untranslatedText(container, data)).toEqual([]);
+    // Cut to fit: the first words of the fixture's string, then an ellipsis.
+    container.innerHTML = '<svg><text>Soil and Water</text><text>Conservation…</text></svg>';
+    expect(untranslatedText(container, data)).toEqual([]);
+    // The longest run is the string: a first line that is data by itself does not end it.
+    container.innerHTML = '<svg><text>County</text><text>Treasurer</text></svg>';
+    expect(untranslatedText(container, new Set([...data, 'County']))).toEqual([]);
+    // Without the fixture's string the same lines are text of no source.
+    expect(untranslatedText(container)).toEqual(['County', 'Treasurer']);
+  });
+
+  it('finds text typed by hand in a canvas', () => {
+    const container = document.createElement('div');
+    const data = new Set(['County Treasurer']);
+    container.innerHTML =
+      '<svg><text>County</text><text>Treasurer</text><text>Typed by hand</text>' +
+      '<text>[Translated~~~]</text><text>Cut by hand…</text><text>42</text></svg>';
+    expect(untranslatedText(container, data)).toEqual(['Typed by hand', 'Cut by hand…']);
+    // Text before a pseudo string, after its close, or after a cut one is not a part of it.
+    container.innerHTML =
+      '<svg><text>Typed [Translated~~~]</text><text>[Translated~~~] typed</text>' +
+      '<text>[Election Apr 6~…</text><text>typed</text></svg>';
+    expect(untranslatedText(container)).toEqual([
+      'Typed [Translated~~~]',
+      '[Translated~~~] typed',
+      'typed',
+    ]);
+    // Lines are joined inside one canvas only, and never outside one.
+    container.innerHTML =
+      '<svg><text>County</text></svg><svg><text>Treasurer</text></svg>' +
+      '<p>[Fixture County,</p><p>ZZ~~~~]</p><p>County</p><p>Treasurer</p>';
+    expect(untranslatedText(container, data)).toEqual([
+      '[Fixture County,',
+      'ZZ~~~~]',
+      'County',
+      'Treasurer',
+      'County',
+      'Treasurer',
+    ]);
+  });
+
+  it("accepts the two lines of an address suggestion's label", () => {
+    const data = fixtureData('onboarding-location', 'locationSuggestions');
+    for (const line of ['100 Fixture Street', 'Fixture City, ZZ 00001', '00001', 'ZZ']) {
+      expect(data.has(line), line).toBe(true);
+    }
+    // Only what a suggestion's label is drawn as: no other fixture string is taken apart.
+    expect(fixtureData('onboarding-location', 'locationIdle').has('ZZ')).toBe(false);
   });
 
   it("accepts only the fixture's own data and the brand's name", () => {

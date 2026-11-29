@@ -18,6 +18,7 @@ import { radius, rule, space } from '@/ui/tokens';
 
 import { FeedRule } from './feed-rule';
 import { Notice } from './notice';
+import { useScreenTop } from './screen';
 import { Skeleton } from './skeleton';
 
 /** An item's video: its media key and its playable URL. */
@@ -363,6 +364,8 @@ function Skeletons({
  * inside a cell, and a next page asked for only while ready. It draws its own loading, more,
  * failed, end and empty states, keeps its scroll offset under `restoreKey`, goes back to its top
  * when its tab is chosen again, and with `videoOf` makes one video cell at a time the active one.
+ * Where its screen hands it a top that scrolls away (the bar of Home), it draws that above
+ * everything of its own, in every state.
  */
 export function List<T>({
   items,
@@ -388,6 +391,8 @@ export function List<T>({
   const theme = useTheme();
   const { t } = useTranslation(['common', 'errors']);
   const reducedMotion = useReducedMotion();
+  // What the screen draws above its content and lets scroll away: null on most screens.
+  const top = useScreenTop();
   const listRef = useRef<FlashListRef<T>>(null);
   // MO-tab-restore: the tab this list belongs to is the one that was active when it first drew.
   const [tab] = useState(shell.active);
@@ -404,6 +409,7 @@ export function List<T>({
   if (status === 'loading') {
     return (
       <View style={CLIPPED} testID={testID}>
+        {top}
         <Skeletons shape={loadingShape} count={LOADING_COUNT} columns={columns} />
       </View>
     );
@@ -411,6 +417,7 @@ export function List<T>({
   if (status === 'ready' && items.length === 0) {
     return (
       <View style={ROOT} testID={testID}>
+        {top}
         {empty}
       </View>
     );
@@ -459,7 +466,16 @@ export function List<T>({
           keyExtractor={keyOf}
           {...(typeOf === undefined ? {} : { getItemType: typeOf })}
           numColumns={columns}
-          ListHeaderComponent={header}
+          ListHeaderComponent={
+            top === null || top === undefined ? (
+              header
+            ) : (
+              <>
+                {top}
+                {header}
+              </>
+            )
+          }
           ListFooterComponent={footer()}
           ItemSeparatorComponent={separatorOf(separator)}
           onEndReached={() => {

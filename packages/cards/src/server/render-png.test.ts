@@ -571,11 +571,12 @@ describe('plain canvas markup', () => {
     );
   }
 
-  it('covers the hello card and the five office fixtures', () => {
+  it('covers the hello card and the six office fixtures', () => {
     expect(CARD_FIXTURES.map((fixture) => fixture.name)).toEqual([
       'hello',
       'run-against known',
       'run-against allUnknown',
+      'run-against datesNotKnown',
       'run-against lowConfidence',
       'run-against longTitle',
       'run-against titleNotDrawable',

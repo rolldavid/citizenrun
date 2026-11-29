@@ -25,6 +25,7 @@ import {
 import type { ListProps } from './list';
 import { GROUND, PREVIEW, STATES } from './list.fixtures';
 import { InteractionPreview } from './pressable';
+import { Screen } from './screen';
 import { Text } from './text';
 
 type FlashListProps<T> = FlashListModule.FlashListProps<T>;
@@ -321,6 +322,72 @@ describe('List', () => {
     expect(within(full).getAllByRole('progressbar')).toHaveLength(3);
     expect(full.textContent).toBe('');
     expect(flash.props).toHaveLength(0);
+  });
+
+  it('draws the top its screen hands it above everything of its own, in every state', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const offline = 'No connection. This may be out of date.';
+    // A screen that does not scroll under the bar of Home: the bar and the offline line are the
+    // list's to draw, so they scroll away with its items.
+    const under = (props: ListProps<Row>): HTMLElement => {
+      draw(
+        <Screen
+          appBar={{ variant: 'home', unreadMessages: 0, onOpenMessages: null }}
+          scroll={false}
+          offline={true}
+          testID="probe.screen"
+        >
+          <List<Row> {...props} />
+        </Screen>,
+      );
+      return screen.getByTestId(props.testID);
+    };
+    const before = (earlier: Element, later: Element): boolean =>
+      (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    /** The bar's mark and the offline line, both inside the list, in that order. */
+    const topOf = (list: HTMLElement): Element => {
+      const mark = within(list).getByRole('img');
+      const line = within(list).getByText(offline);
+      expect(before(mark, line)).toBe(true);
+      // Drawn once: the screen keeps none of it above the list.
+      expect(screen.getAllByRole('img')).toEqual([mark]);
+      expect(screen.getAllByText(offline)).toEqual([line]);
+      return line;
+    };
+
+    const loading = under(STATES.loading);
+    const skeletons = within(loading).getAllByRole('progressbar');
+    expect(skeletons).toHaveLength(3);
+    expect(skeletons[0] !== undefined && before(topOf(loading), skeletons[0])).toBe(true);
+
+    // Above the list's own header, in what the library scrolls.
+    const ready = under({ ...STATES.ready, header: <Text role="body">Offices</Text> });
+    const header = within(ready).getByText('Offices');
+    const standIn = ready.querySelector('[data-stand-in="list"]');
+    expect(standIn?.contains(topOf(ready))).toBe(true);
+    expect(before(topOf(ready), header)).toBe(true);
+    expect(before(header, within(ready).getByText('County Clerk'))).toBe(true);
+
+    const empty = under(STATES.empty);
+    expect(before(topOf(empty), within(empty).getByRole('heading', { level: 2 }))).toBe(true);
+
+    // On its own, and on a screen whose bar stays, the list draws nothing but its own.
+    const alone = drawState('ready');
+    expect(within(alone).queryByRole('img')).toBeNull();
+    draw(
+      <Screen
+        appBar={{ variant: 'screen', title: 'Wren County', onBack: null }}
+        scroll={false}
+        offline={true}
+        testID="probe.screen"
+      >
+        <List<Row> {...STATES.ready} />
+      </Screen>,
+    );
+    const kept = screen.getByTestId(STATES.ready.testID);
+    expect(within(kept).queryByText(offline)).toBeNull();
+    expect(before(screen.getByText(offline), kept)).toBe(true);
   });
 
   it('loading sets grid cells side by side in the columns of the list', () => {

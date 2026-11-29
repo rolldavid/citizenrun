@@ -105,6 +105,18 @@ describe('office text', () => {
     expect(
       electionLineText(officeWith({ nextElection: null, filingStatus: 'closed' }), t, FIXTURE_CTX),
     ).toBe('Filing has closed');
+    // With no election and no word on why, the line says nothing: never that filing has closed.
+    for (const filingStatus of [
+      'dates_not_known',
+      'not_open_yet',
+      'open',
+      'opens_not_known',
+    ] as const) {
+      expect(
+        electionLineText(officeWith({ nextElection: null, filingStatus }), t, FIXTURE_CTX),
+        filingStatus,
+      ).toBe('');
+    }
   });
 
   it('holder lines', () => {

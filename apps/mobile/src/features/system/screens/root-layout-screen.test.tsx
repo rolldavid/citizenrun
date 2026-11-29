@@ -41,7 +41,8 @@ const FIXTURE_NAMES = [
   'rootAgreements',
 ] as const;
 
-const HOME_TITLE = 'Your feed starts here.';
+/** Why Home shows the offices of its fixture: the header of each of its cards. */
+const HOME_REASON = 'In your districts';
 
 const NARROW = [360, 740] as const;
 const COMPACT = [390, 844] as const;
@@ -167,10 +168,15 @@ describe('RootLayoutScreenView', () => {
     expect(home.textContent).toBe('Home');
     expect(home.getAttribute('aria-current')).toBe('page');
     expect(screen.getByTestId('shell.rail-explore').getAttribute('aria-current')).toBeNull();
-    // One page: the shell's slot is the main landmark, and the screen's title its one heading.
+    // One page: the shell's slot is the main landmark, and Home's list of offices stands in it.
+    // A list of cards has no heading of its own, so the page has no second title to compete.
     expect(screen.getAllByRole('main')).toHaveLength(1);
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole('main').contains(screen.getByTestId('feed.home'))).toBe(true);
+    expect(screen.queryAllByRole('heading', { level: 1 })).toHaveLength(0);
+    const shown = screen.getByTestId('feed.home');
+    expect(screen.getByRole('main').contains(shown)).toBe(true);
+    expect(within(shown).getByTestId('feed.list')).toBeTruthy();
+    expect(within(shown).getAllByTestId('feed.office-card').length).toBeGreaterThan(0);
+    expect(within(shown).getAllByText(HOME_REASON).length).toBeGreaterThan(0);
   });
 
   it('starting draws the shell and no screen', () => {
@@ -203,7 +209,11 @@ describe('RootLayoutScreenView', () => {
       expect(screen.getAllByRole('heading', { level: 1 })).toEqual([
         update.querySelector('[role="heading"], h1'),
       ]);
-      expect(screen.queryByRole('heading', { name: HOME_TITLE })).toBeNull();
+      // Home's cards are drawn under it, and none of their links can be reached.
+      const hidden = screen.getByTestId('feed.home');
+      expect(within(hidden).getAllByTestId('feed.office-card').length).toBeGreaterThan(0);
+      expect(within(hidden).queryAllByRole('link')).toHaveLength(0);
+      expect(within(hidden).queryAllByRole('button')).toHaveLength(0);
     }
   });
 
@@ -233,7 +243,10 @@ describe('RootLayoutScreenView', () => {
     const sheet = screen.getByTestId('system.agreements');
     expect(sheet.textContent).toContain('We updated our terms.');
     const home = screen.getByTestId('feed.home');
-    expect(within(home).getByText(HOME_TITLE)).toBeTruthy();
+    // Home is whole under the sheet: its list of office cards, each with its reason.
+    expect(within(home).getByTestId('feed.list')).toBeTruthy();
+    expect(within(home).getAllByTestId('feed.office-card').length).toBeGreaterThan(0);
+    expect(within(home).getAllByText(HOME_REASON).length).toBeGreaterThan(0);
     // The stack keeps its place and its chrome: the sheet is modal by itself.
     const stack = stackBox(home);
     expect(stack.getAttribute('aria-hidden')).not.toBe('true');

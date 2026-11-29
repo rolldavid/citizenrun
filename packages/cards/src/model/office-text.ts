@@ -79,13 +79,27 @@ export function placeAltText(office: OfficeSummary, t: TFunction): string {
   return placeOf(office.jurisdiction.name.trim(), office, t);
 }
 
-/** The election line: the next election by its kind with its date, or why there is none. */
+/**
+ * The election line: the next election by its kind with its date. With no election it says why
+ * only where the office does: none is scheduled, or filing has closed. Every other office with no
+ * election gets '', and the canvas draws no line: a reason with no source is never stated.
+ */
 export function electionLineText(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const election = office.nextElection;
   if (election === null) {
-    return office.filingStatus === 'no_election'
-      ? t('cards:election.none')
-      : t('cards:election.filingClosed');
+    switch (office.filingStatus) {
+      case 'no_election':
+        return t('cards:election.none');
+      case 'closed':
+        return t('cards:election.filingClosed');
+      case 'dates_not_known':
+      case 'not_open_yet':
+      case 'open':
+      case 'opens_not_known':
+        return '';
+      default:
+        return assertNever(office.filingStatus);
+    }
   }
   const date = formatDate(election.electionDate, ctx.locale, 'medium');
   switch (election.kind) {

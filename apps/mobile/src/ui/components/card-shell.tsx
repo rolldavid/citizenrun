@@ -49,14 +49,18 @@ const WORDS: ViewStyle = { flex: 1, minWidth: 0, marginLeft: space.x3 };
 const MENU: ViewStyle = { marginLeft: space.x2 };
 const META: ViewStyle = { rowGap: space.x2, paddingBottom: space.cardPadding };
 const CARD: ViewStyle = { borderRadius: radius.card };
+// The box's link lies over its canvas, edge to edge.
+const OVER_BOX: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 
 /**
  * C-CardShell: the one frame of every feed item. A header row that says why the item is shown, a
  * 4:5 box, the action row, then the meta rows, read in that order. The canvas in the box is a
  * still: a screen reader hears the box's alt text in its place, and a tap on the box opens its
- * page with no press scale. The card is a raised surface with rounded corners at every width; on a
- * phone it stands the feed gap inside each screen edge. Its box is cut to its own edges, nothing
- * is drawn over it and no rule runs round it.
+ * page with no press scale. The box's link lies over the canvas and holds none of it, so the
+ * words a canvas draws are a picture's and never the link's own text, which its name would have
+ * to repeat. The card is a raised surface with rounded corners at every width; on a phone it
+ * stands the feed gap inside each screen edge. Its box is cut to its own edges, nothing is drawn
+ * over it and no rule runs round it.
  */
 export function CardShell({
   header,
@@ -152,18 +156,24 @@ export function CardShell({
           {canvas}
         </View>
       ) : (
-        // A card's box navigates without a press scale (MO-press).
-        <Pressable
-          role="link"
-          href={href}
-          label={box.altText}
-          feedback="none"
-          hover="none"
-          radius={radius.none}
-          testID={`${testID}-box`}
-        >
+        <View>
           {canvas}
-        </Pressable>
+          <View style={OVER_BOX}>
+            {/* A card's box navigates without a press scale (MO-press). */}
+            <Pressable
+              role="link"
+              href={href}
+              label={box.altText}
+              feedback="none"
+              hover="none"
+              radius={radius.none}
+              testID={`${testID}-box`}
+            >
+              {/* The link is as large as the box it lies over. */}
+              <View style={{ width, height: width / BOX_RATIO }} />
+            </Pressable>
+          </View>
+        </View>
       )}
       {actions}
       <View style={[META, { paddingHorizontal: sides }]}>{meta}</View>
