@@ -360,6 +360,56 @@ describe('UnitOverrideSchema', () => {
   });
 });
 
+describe('the adapter and reason fields of a source', () => {
+  const noAdapter = { kind: 'adapter', adapter: 'none', reason: 'no_list' };
+
+  it('accepts adapter none with a reason, and needs no terms then', () => {
+    expect(problemsOf(sourceYaml(noAdapter), SourcesFileSchema)).toEqual([]);
+    expect(
+      problemsOf(
+        sourceYaml({
+          ...noAdapter,
+          terms_url: 'null',
+          terms_read_on: 'null',
+          robots_checked_on: 'null',
+        }),
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+  });
+
+  it('requires a reason with adapter none', () => {
+    const problems = problemsOf(
+      sourceYaml({ kind: 'adapter', adapter: 'none' }),
+      SourcesFileSchema,
+    );
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/\[0\]\.reason .*reason/);
+  });
+
+  it('refuses a reason without adapter none', () => {
+    const problems = problemsOf(
+      sourceYaml({ kind: 'crawl_host', reason: 'robots' }),
+      SourcesFileSchema,
+    );
+    expect(problems).toEqual([expect.stringMatching(/\[0\]\.reason /)]);
+  });
+
+  it('refuses adapter none on a row that is not an adapter', () => {
+    const problems = problemsOf(
+      sourceYaml({ kind: 'crawl_host', adapter: 'none', reason: 'no_list' }),
+      SourcesFileSchema,
+    );
+    expect(problems).toEqual([expect.stringMatching(/\[0\]\.adapter .*kind adapter$/)]);
+  });
+
+  it('refuses a reason outside the list', () => {
+    expect(
+      problemsOf(sourceYaml({ ...noAdapter, reason: 'no_copy' }), SourcesFileSchema),
+    ).not.toEqual([]);
+  });
+});
+
 /** The hosts of a URL that a forbidden or never-requested host covers: the host or a subdomain of it. */
 function coveredBy(url: string, hosts: readonly string[]): boolean {
   const host = new URL(url).hostname.toLowerCase();

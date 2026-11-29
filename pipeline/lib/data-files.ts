@@ -39,6 +39,16 @@ const SOURCE_KINDS = ['dataset', 'adapter', 'crawl_host', 'photo_source'] as con
 const KINDS_WITH_TERMS: ReadonlySet<string> = new Set(['dataset', 'adapter', 'photo_source']);
 /** The start of an adapter's notes when its host challenged the terms and robots check. */
 const CHALLENGED = /^Host challenged the check on (\d{4}-\d{2}-\d{2})/;
+/** Why a source the plan looked at is not read (PIPE-filing-adapters-wave). */
+const NO_ADAPTER_REASONS = [
+  'no_list',
+  'pdf_only',
+  'robots',
+  'terms',
+  'login_required',
+  'blocked',
+  'not_reachable',
+] as const;
 
 // --- data/sources.yaml ---
 
@@ -59,6 +69,8 @@ export const SourceEntrySchema = z.strictObject({
   hosts: z.array(HostnameSchema).min(1).max(10).optional(),
   forbidden: z.boolean().default(false),
   results_host: z.boolean().default(false),
+  adapter: z.literal('none').optional(),
+  reason: z.enum(NO_ADAPTER_REASONS).optional(),
 });
 export type SourceEntry = z.infer<typeof SourceEntrySchema>;
 
@@ -72,7 +84,23 @@ export const SourcesFileSchema = z
         ctx.addIssue({ code: 'custom', path: [i, 'id'], message: 'duplicate source id' });
       }
       seen.add(entry.id);
-      if (!KINDS_WITH_TERMS.has(entry.kind) || entry.forbidden) {
+      const isNoAdapter = entry.adapter === 'none';
+      if (isNoAdapter !== (entry.reason !== undefined)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'reason'],
+          message: 'reason is present exactly when adapter is none',
+        });
+      }
+      if (isNoAdapter && entry.kind !== 'adapter') {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'adapter'],
+          message: 'a row with adapter none has kind adapter',
+        });
+      }
+      // A source that is not read records no terms (PIPE-data-registers).
+      if (!KINDS_WITH_TERMS.has(entry.kind) || entry.forbidden || isNoAdapter) {
         return;
       }
       const challenged = entry.kind === 'adapter' ? CHALLENGED.exec(entry.notes ?? '') : null;
