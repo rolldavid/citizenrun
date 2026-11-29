@@ -22,6 +22,12 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Wikimedia Foundation: https://query.wikidata.org/
 - Carlton Northern: https://raw.githubusercontent.com/
 - Office of the Federal Register and U.S. Government Publishing Office: https://www.govinfo.gov/
+- MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2018 by Individual State", https://doi.org/10.7910/DVN/NVQYMG, Harvard Dataverse, V1: https://doi.org/
+- MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2020 by Individual State", https://doi.org/10.7910/DVN/NT66Z3, Harvard Dataverse, V8: https://doi.org/
+- MIT Election Data + Science Lab, 2025, "Precinct-Level Returns 2022 by Individual State", https://doi.org/10.7910/DVN/UYQIEP, Harvard Dataverse, V5: https://doi.org/
+- MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1: https://github.com/
+- U.S. Census Bureau: https://www2.census.gov/
+- U.S. Census Bureau: https://www2.census.gov/
 - The unitedstates project, images: https://unitedstates.github.io/
 - Library of Congress: https://api.congress.gov/
 - Wikimedia Foundation: https://en.wikipedia.org/

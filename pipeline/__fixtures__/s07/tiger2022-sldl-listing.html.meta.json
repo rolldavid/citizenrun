@@ -1,0 +1,10 @@
+{
+  "url": "https://www2.census.gov/geo/tiger/TIGER2022/SLDL/",
+  "fetchedAt": "2026-11-29T21:35:10.653Z",
+  "sha256": "c78d70078cd285512514f076c8e94cff9cb8a4ad90f2c7cebcb5573fb9a4cf77",
+  "contentType": "text/html;charset=ISO-8859-1",
+  "originalSha256": "8fdfdb749e9fa121991e8b791c7b64d75ba36512881c27e1d02122f936720c33",
+  "transformations": [
+    "line endings written as LF: the page mixes CRLF and LF, and the repository stores text files with LF"
+  ]
+}

@@ -766,6 +766,88 @@ export async function loadSearchSynonyms(
   return deepFreeze(rows);
 }
 
+// --- data/medsl-office-map.yaml (PIPE-data-registers, PIPE-results-money) ---
+
+export const MedslOfficeMapRowSchema = z.strictObject({
+  state: StateCodeSchema,
+  office: text(200),
+  office_type_id: RefIdSchema,
+});
+export const MedslOfficeMapFileSchema = z.array(MedslOfficeMapRowSchema);
+export type MedslOfficeMapRow = z.infer<typeof MedslOfficeMapRowSchema>;
+
+const MEDSL_OFFICE_MAP_FILE = 'medsl-office-map.yaml';
+const OFFICE_TYPES_FILE = 'office-types.yaml';
+const PIPELINE_STATE_CODES: ReadonlySet<string> = new Set(PIPELINE_STATES.map((row) => row.code));
+const OfficeTypeIdsSchema = z.array(z.looseObject({ id: RefIdSchema }));
+
+function byteCompare(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** True for an office string as MEDSL writes it after parsing: upper-case, single spaces, trimmed. */
+function isMedslOfficeString(office: string): boolean {
+  return office === office.toUpperCase() && office === office.trim() && !/ {2}|[^\S ]/.test(office);
+}
+
+/**
+ * Every rule of the office map against the office type ids of data/office-types.yaml: a state of
+ * the 51, an upper-case office string with single spaces, a known office type, each (state,
+ * office) pair once, rows sorted by state, then office. Returns the problems, empty when valid.
+ */
+export function checkMedslOfficeMap(
+  rows: readonly MedslOfficeMapRow[],
+  officeTypeIds: ReadonlySet<string>,
+): readonly string[] {
+  const problems: string[] = [];
+  const seen = new Set<string>();
+  rows.forEach((row, i) => {
+    const where = `row ${String(i + 1)} (${row.state})`;
+    if (!PIPELINE_STATE_CODES.has(row.state)) {
+      problems.push(`${where}: not one of the 50 states or DC`);
+    }
+    if (!isMedslOfficeString(row.office)) {
+      problems.push(`${where}: the office is not upper-case with single spaces`);
+    }
+    if (!officeTypeIds.has(row.office_type_id)) {
+      problems.push(
+        `${where}: ${row.office_type_id} is not an office type of data/office-types.yaml`,
+      );
+    }
+    const pair = `${row.state}|${row.office}`;
+    if (seen.has(pair)) {
+      problems.push(`${where}: the state and office pair is listed twice`);
+    }
+    seen.add(pair);
+    const previous = rows[i - 1];
+    if (
+      previous !== undefined &&
+      (byteCompare(previous.state, row.state) > 0 ||
+        (previous.state === row.state && byteCompare(previous.office, row.office) > 0))
+    ) {
+      problems.push(`${where}: out of order; rows are sorted by state, then office`);
+    }
+  });
+  return problems;
+}
+
+/** The ids of data/office-types.yaml. */
+async function loadOfficeTypeIds(dir: string): Promise<ReadonlySet<string>> {
+  const rows = await readYamlFile(join(dir, OFFICE_TYPES_FILE), OfficeTypeIdsSchema);
+  return new Set(rows.map((row) => row.id));
+}
+
+export async function loadMedslOfficeMap(
+  dir: string = dataDir(),
+): Promise<readonly MedslOfficeMapRow[]> {
+  const [rows, officeTypeIds] = await Promise.all([
+    readYamlFile(join(dir, MEDSL_OFFICE_MAP_FILE), MedslOfficeMapFileSchema),
+    loadOfficeTypeIds(dir),
+  ]);
+  refuseProblems(MEDSL_OFFICE_MAP_FILE, checkMedslOfficeMap(rows, officeTypeIds));
+  return deepFreeze(rows);
+}
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -787,6 +869,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     issues: loadIssues,
     powerPhrases: loadPowerPhrases,
     searchSynonyms: loadSearchSynonyms,
+    medslOfficeMap: loadMedslOfficeMap,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

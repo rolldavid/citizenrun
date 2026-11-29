@@ -16,6 +16,7 @@ import {
   UnitOverrideSchema,
   WaveDateRowSchema,
   WaveDatesSchema,
+  checkMedslOfficeMap,
   checkPowerPhrases,
   checkSearchSynonyms,
   hasMarker,
@@ -24,6 +25,7 @@ import {
   loadCountyNameOverrides,
   loadNicknameSupplement,
   loadIssues,
+  loadMedslOfficeMap,
   loadParties,
   loadPhotoTerms,
   loadPowerPhrases,
@@ -593,6 +595,8 @@ const DATA_FILE_LOADERS_FILES: Readonly<Record<string, true>> = Object.fromEntri
     'issues.yaml',
     'power-phrases.yaml',
     'search-synonyms.yaml',
+    'medsl-office-map.yaml',
+    'office-types.yaml',
   ].map((file) => [file, true]),
 );
 
@@ -862,6 +866,92 @@ describe('data/search-synonyms.yaml', () => {
     expect(checkSearchSynonyms([{ term: 'light', expands_to: ['electric', 'electric'] }])).toEqual([
       'row 1 (light): expands_to repeats a value',
     ]);
+  });
+});
+
+describe('data/medsl-office-map.yaml', () => {
+  const TYPES: ReadonlySet<string> = new Set(['state-senate', 'state-house', 'governor']);
+
+  /** The problems loadMedslOfficeMap reports for this file text. */
+  async function mapProblems(text: string): Promise<readonly string[]> {
+    const copy = await dataCopy({ 'medsl-office-map.yaml': text });
+    try {
+      await loadMedslOfficeMap(copy.dir);
+    } catch (error) {
+      if (error instanceof DataFileError) {
+        return error.problems;
+      }
+      throw error;
+    } finally {
+      await copy.done();
+    }
+    return [];
+  }
+
+  it('medsl-office-map.yaml is valid', async () => {
+    const rows = await loadMedslOfficeMap();
+    expect(Object.isFrozen(rows)).toBe(true);
+    expect(Object.keys(DATA_FILE_LOADERS)).toContain('medslOfficeMap');
+  });
+
+  it('a duplicate state and office pair is refused', async () => {
+    expect(
+      await mapProblems(
+        [
+          '- { state: NC, office: STATE SENATE, office_type_id: state-senate }',
+          '- { state: NC, office: STATE SENATE, office_type_id: state-senate }',
+        ].join('\n'),
+      ),
+    ).toEqual([
+      'data/medsl-office-map.yaml: row 2 (NC): the state and office pair is listed twice',
+    ]);
+  });
+
+  it('an unknown office type is refused', async () => {
+    expect(
+      await mapProblems('- { state: NC, office: STATE SENATE, office_type_id: fixture-type }\n'),
+    ).toEqual([
+      'data/medsl-office-map.yaml: row 1 (NC): fixture-type is not an office type of data/office-types.yaml',
+    ]);
+  });
+
+  it('a lower-case office string is refused', async () => {
+    expect(
+      await mapProblems('- { state: NC, office: State Senate, office_type_id: state-senate }\n'),
+    ).toEqual([
+      'data/medsl-office-map.yaml: row 1 (NC): the office is not upper-case with single spaces',
+    ]);
+  });
+
+  it('double spaces, an untrimmed string, a state outside the 51 and rows out of order are refused', () => {
+    expect(
+      checkMedslOfficeMap(
+        [
+          { state: 'WA', office: 'STATE  SENATE', office_type_id: 'state-senate' },
+          { state: 'NC', office: ' GOVERNOR', office_type_id: 'governor' },
+          { state: 'ZZ', office: 'STATE HOUSE', office_type_id: 'state-house' },
+        ],
+        TYPES,
+      ),
+    ).toEqual([
+      'row 1 (WA): the office is not upper-case with single spaces',
+      'row 2 (NC): the office is not upper-case with single spaces',
+      'row 2 (NC): out of order; rows are sorted by state, then office',
+      'row 3 (ZZ): not one of the 50 states or DC',
+    ]);
+  });
+
+  it('sorted rows with known types pass', () => {
+    expect(
+      checkMedslOfficeMap(
+        [
+          { state: 'NC', office: 'GOVERNOR', office_type_id: 'governor' },
+          { state: 'NC', office: 'STATE HOUSE', office_type_id: 'state-house' },
+          { state: 'WA', office: 'STATE SENATE', office_type_id: 'state-senate' },
+        ],
+        TYPES,
+      ),
+    ).toEqual([]);
   });
 });
 

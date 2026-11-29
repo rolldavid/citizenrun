@@ -1,0 +1,302 @@
+// Stage 7's aggregation (PIPE-results-money): each contest's votes summed over
+// precincts and modes, then one B-results row with its winners, margin and contested flag.
+import { BResultSchema, looksPersonal } from '@citizenrun/shared';
+import type { BResult, ElectionKind, TurnoutClass } from '@citizenrun/shared';
+
+/** Under and over votes and blanks: never a candidate, never counted. */
+export const NON_CANDIDATE_NAMES: ReadonlySet<string> = new Set([
+  'UNDERVOTES',
+  'UNDERVOTE',
+  'UNDER VOTES',
+  'OVERVOTES',
+  'OVERVOTE',
+  'OVER VOTES',
+  'BLANK',
+  'BLANK VOTES',
+  'TOTAL VOTES',
+  'SPOILED',
+  'VOID',
+]);
+
+/** Write-ins reported as one row: counted in total_votes, never a candidate. */
+export const AGGREGATE_WRITEIN_NAMES: ReadonlySet<string> = new Set([
+  'WRITEIN',
+  'WRITE-IN',
+  'WRITE IN',
+  'WRITE-INS',
+  'SCATTERING',
+]);
+
+/** The most candidates a result lists (B-results). */
+export const MAX_CANDIDATES = 200;
+
+/** special -> 'special'; GEN -> general; PRI -> primary; RUNOFF -> general_runoff; else null. */
+export function medslKind(stage: string, special: boolean): ElectionKind | null {
+  if (special) {
+    return 'special';
+  }
+  switch (stage) {
+    case 'GEN':
+      return 'general';
+    case 'PRI':
+      return 'primary';
+    case 'RUNOFF':
+      return 'general_runoff';
+    default:
+      return null;
+  }
+}
+
+/** How a candidate name is treated: a candidate, a non-vote marker, or an aggregate write-in total. */
+export function nameRole(name: string): 'candidate' | 'non_vote' | 'aggregate_writein' {
+  const upper = name.trim().replace(/\s+/g, ' ').toUpperCase();
+  if (NON_CANDIDATE_NAMES.has(upper)) {
+    return 'non_vote';
+  }
+  return AGGREGATE_WRITEIN_NAMES.has(upper) ? 'aggregate_writein' : 'candidate';
+}
+
+export type ContestInput = {
+  slug: string;
+  date: string;
+  kind: ElectionKind;
+  party: string | null;
+  magnitudes: readonly (number | null)[];
+  candidates: ReadonlyMap<string, { votes: number; party: string | null; writein: boolean }>;
+  aggregateWriteinVotes: number;
+};
+
+export type ResultBuild = { row: BResult } | { skip: 'magnitude' | 'tie' | 'personal_pattern' };
+
+/** A built row with the MEDSL strings of its contest, for the unmapped file. */
+export type BuiltContest = {
+  row: BResult;
+  origin: { year: number; dataverse: string; office: string; district: string; rows: number };
+};
+
+/** One row's part in a contest, its party already a party key. */
+export type TallyRow = {
+  candidate: string;
+  votes: number;
+  writein: boolean;
+  magnitude: number | null;
+  party: string | null;
+};
+
+/**
+ * A contest's votes summed over precincts and modes: non-vote markers are never counted, an
+ * aggregate write-in row counts only towards total_votes, every row's magnitude is kept.
+ */
+export class ContestTally {
+  readonly magnitudes = new Set<number | null>();
+  readonly candidates = new Map<
+    string,
+    { votes: number; parties: Set<string>; writein: boolean }
+  >();
+  aggregateWriteinVotes = 0;
+  rows = 0;
+  readonly slug: string;
+  readonly date: string;
+  readonly kind: ElectionKind;
+  readonly party: string | null;
+
+  constructor(slug: string, date: string, kind: ElectionKind, party: string | null) {
+    this.slug = slug;
+    this.date = date;
+    this.kind = kind;
+    this.party = party;
+  }
+
+  add(row: TallyRow): void {
+    this.rows += 1;
+    this.magnitudes.add(row.magnitude);
+    const role = nameRole(row.candidate);
+    if (role === 'non_vote') {
+      return;
+    }
+    if (role === 'aggregate_writein') {
+      this.aggregateWriteinVotes += row.votes;
+      return;
+    }
+    const known = this.candidates.get(row.candidate) ?? {
+      votes: 0,
+      parties: new Set<string>(),
+      writein: true,
+    };
+    known.votes += row.votes;
+    known.writein = known.writein && row.writein;
+    if (row.party !== null) {
+      known.parties.add(row.party);
+    }
+    this.candidates.set(row.candidate, known);
+  }
+
+  /** The contest as buildResult takes it; a candidate whose rows carry two parties gets none. */
+  input(): ContestInput {
+    const candidates = new Map<string, { votes: number; party: string | null; writein: boolean }>();
+    for (const [name, value] of this.candidates) {
+      const [only] = value.parties;
+      candidates.set(name, {
+        votes: value.votes,
+        party: only !== undefined && value.parties.size === 1 ? only : null,
+        writein: value.writein,
+      });
+    }
+    return {
+      slug: this.slug,
+      date: this.date,
+      kind: this.kind,
+      party: this.party,
+      magnitudes: [...this.magnitudes],
+      candidates,
+      aggregateWriteinVotes: this.aggregateWriteinVotes,
+    };
+  }
+}
+
+type Ranked = { name: string; votes: number; party: string | null; writein: boolean };
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** Candidates by votes descending, then name in byte order. */
+function ranked(c: ContestInput): Ranked[] {
+  return [...c.candidates.entries()]
+    .map(([name, value]) => ({ name, ...value }))
+    .sort((a, b) => b.votes - a.votes || byteOrder(a.name, b.name));
+}
+
+/** The contest's one magnitude, or null when its rows disagree or carry none. */
+function contestMagnitude(c: ContestInput): number | null {
+  const [first] = c.magnitudes;
+  if (first === undefined || first === null) {
+    return null;
+  }
+  return c.magnitudes.every((value) => value === first) ? first : null;
+}
+
+/** The source key of a result: `<slug>|<date>|<kind>|<party or empty>`. */
+export function resultKey(c: Pick<ContestInput, 'slug' | 'date' | 'kind' | 'party'>): string {
+  return `${c.slug}|${c.date}|${c.kind}|${c.party ?? ''}`;
+}
+
+/** True when the contest lists more candidates than a result holds, so the list is cut. */
+export function candidatesCut(c: ContestInput): boolean {
+  const magnitude = contestMagnitude(c) ?? 0;
+  const listed = ranked(c).filter((candidate, i) => !candidate.writein || i < magnitude);
+  return listed.length > MAX_CANDIDATES;
+}
+
+/**
+ * One contest's B-results row: winners are the first `magnitude` candidates by votes, then name;
+ * a tie at the last winning place, magnitudes that disagree, or a name that looks like personal
+ * data skip the contest.
+ */
+export function buildResult(
+  c: ContestInput,
+  x: {
+    turnoutClass: TurnoutClass;
+    sourceUrl: string;
+    checkedAt: string;
+    electionKeys: ReadonlySet<string>;
+  },
+): ResultBuild {
+  const magnitude = contestMagnitude(c);
+  if (magnitude === null) {
+    return { skip: 'magnitude' };
+  }
+  const order = ranked(c);
+  if (order.some((candidate) => looksPersonal(candidate.name))) {
+    return { skip: 'personal_pattern' };
+  }
+  const last = order[magnitude - 1];
+  const next = order[magnitude];
+  if (last !== undefined && next !== undefined && last.votes === next.votes) {
+    return { skip: 'tie' };
+  }
+  const winners = order.slice(0, magnitude);
+  const lowestWinner = winners[winners.length - 1];
+  const total =
+    order.reduce((sum, candidate) => sum + candidate.votes, 0) + c.aggregateWriteinVotes;
+  const listed = order
+    .map((candidate, i) => ({ ...candidate, winner: i < magnitude }))
+    .filter((candidate) => !candidate.writein || candidate.winner)
+    .slice(0, MAX_CANDIDATES);
+  const sourceKey = resultKey(c);
+  const row = BResultSchema.parse({
+    source_key: sourceKey,
+    office_key: c.slug,
+    election_key: x.electionKeys.has(sourceKey) ? sourceKey : null,
+    election_date: c.date,
+    kind: c.kind,
+    party: c.party,
+    turnout_class: x.turnoutClass,
+    total_votes: total,
+    winner_votes: lowestWinner?.votes ?? null,
+    margin_votes:
+      lowestWinner === undefined || next === undefined ? null : lowestWinner.votes - next.votes,
+    contested: order.filter((candidate) => !candidate.writein).length > magnitude,
+    candidates: listed.map((candidate) => ({
+      name: candidate.name,
+      party: candidate.party,
+      votes: candidate.votes,
+      winner: candidate.winner,
+    })),
+    certified: true,
+    source_url: x.sourceUrl,
+    checked_at: x.checkedAt,
+  });
+  return { row };
+}
+
+function winnerNames(row: BResult): readonly string[] {
+  return (row.candidates ?? []).filter((candidate) => candidate.winner).map((c) => c.name);
+}
+
+/**
+ * PIPE-results-money: a special Senate contest whose winner also won the state's regular Senate
+ * contest on the same date is senate_special_ambiguous. Names are compared byte for byte.
+ */
+export function dropSpecialsWonByRegularWinner(
+  built: readonly BuiltContest[],
+  senateSlugs: ReadonlySet<string>,
+): { kept: readonly BuiltContest[]; unmatched: readonly BuiltContest[] } {
+  const regularWinners = new Map<string, Set<string>>();
+  for (const { row } of built) {
+    if (row.kind === 'special' || !senateSlugs.has(row.office_key)) {
+      continue;
+    }
+    const names = regularWinners.get(row.election_date) ?? new Set<string>();
+    for (const name of winnerNames(row)) {
+      names.add(name);
+    }
+    regularWinners.set(row.election_date, names);
+  }
+  const kept: BuiltContest[] = [];
+  const unmatched: BuiltContest[] = [];
+  for (const contest of built) {
+    const { row } = contest;
+    const regular = regularWinners.get(row.election_date);
+    const isSpecialSenate = row.kind === 'special' && senateSlugs.has(row.office_key);
+    if (isSpecialSenate && regular !== undefined && winnerNames(row).some((n) => regular.has(n))) {
+      unmatched.push(contest);
+    } else {
+      kept.push(contest);
+    }
+  }
+  return { kept, unmatched };
+}
+
+/** Two contests that build the same source key (two office strings mapped to one office): both are dropped. */
+export function dropDuplicateContests(built: readonly BuiltContest[]): {
+  kept: readonly BuiltContest[];
+  dropped: number;
+} {
+  const perKey = new Map<string, number>();
+  for (const { row } of built) {
+    perKey.set(row.source_key, (perKey.get(row.source_key) ?? 0) + 1);
+  }
+  const kept = built.filter(({ row }) => perKey.get(row.source_key) === 1);
+  return { kept, dropped: built.length - kept.length };
+}

@@ -1,0 +1,367 @@
+// Stage 7's results step against the storage harness: a scripted fetcher serves the hand-written ZZ
+// file as the 2024 file, finds no other year and lists no past TIGER file, so every House row is
+// district_overlap. The scratch database helper is the real one.
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { BDistrictSchema, BGeometrySchema, BResultSchema } from '@citizenrun/shared';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { ZodType } from 'zod';
+import type { PipelineEnv } from '../env.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import { quietLogger } from '../lib/fetch/test-fakes.ts';
+import {
+  StageFailedSchema,
+  createRunContext,
+  readStageMeta,
+  readStageRows,
+  runStage,
+} from '../lib/runner.ts';
+import type { RunContext, StageId, StageModule } from '../lib/runner.ts';
+import { withScratchDb } from '../lib/scratch-db.ts';
+import { multiPolygonToWkb, toHex } from '../lib/wkb.ts';
+import { scriptedFetcher } from '../sources/dataset.fixtures.ts';
+import type { Answer } from '../sources/dataset.fixtures.ts';
+import type { MemoryBucket } from '../testing/memory-bucket.ts';
+import { getTestBucket, resetStorage, testRunId, testScratchUrl } from '../testing/setup.ts';
+import { CoverageRowSchema, UnmappedRowSchema, makeS07Results } from './s07-results.ts';
+import { OfficeRefRowSchema } from './shared/office-ref.ts';
+import type { OfficeRefRow } from './shared/office-ref.ts';
+
+const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
+const COMMIT = 'c'.repeat(40);
+const API = 'https://api.github.com/repos/MEDSL/2024-elections-official';
+const ZZ_PATH = 'individual_states/2024-zz-precinct-general.csv';
+const NOW = new Date('2026-11-29T12:00:00.000Z');
+const HASH = '0'.repeat(64);
+
+function env(runId: string): PipelineEnv {
+  return Object.freeze({
+    DATA_BUCKET: 'fixture',
+    DATA_ENDPOINT: 'http://localhost:8333',
+    DATA_REGION: 'us-east-1',
+    DATA_ACCESS_KEY_ID: 'fixture',
+    DATA_SECRET_ACCESS_KEY: 'fixture',
+    S3_FORCE_PATH_STYLE: true,
+    LOG_LEVEL: 'error',
+    PIPELINE_RUN_ID: runId,
+    FEC_API_KEY: null,
+    PIPELINE_SCRATCH_URL: testScratchUrl(),
+    ANTHROPIC_API_KEY: null,
+    AI_BUDGET_USD: null,
+    isCi: false,
+  });
+}
+
+function json(value: unknown): Answer {
+  return { kind: 'body', contentType: 'application/json', body: JSON.stringify(value) };
+}
+
+/** The fetcher of a run: the ZZ file as the 2024 file when `withFile`, nothing else found. */
+function script(csv: string, withFile: boolean) {
+  return (url: string): Answer | undefined => {
+    if (url === `${API}/commits/main`) {
+      return json({ sha: COMMIT, commit: { committer: { date: '2026-05-04T17:13:22Z' } } });
+    }
+    if (url === `${API}/git/trees/${COMMIT}?recursive=1`) {
+      return json({ tree: withFile ? [{ path: ZZ_PATH, type: 'blob' }] : [] });
+    }
+    if (
+      url === `https://raw.githubusercontent.com/MEDSL/2024-elections-official/${COMMIT}/${ZZ_PATH}`
+    ) {
+      return { kind: 'body', contentType: 'text/plain; charset=utf-8', body: csv };
+    }
+    if (url.startsWith('https://dataverse.harvard.edu/api/search')) {
+      return json({ status: 'OK', data: { items: [] } });
+    }
+    if (url.startsWith('https://www2.census.gov/geo/tiger/')) {
+      return {
+        kind: 'body',
+        contentType: 'text/html',
+        body: '<html><body><pre></pre></body></html>',
+      };
+    }
+    return undefined;
+  };
+}
+
+function context(bucket: DataBucket, csv: string, withFile: boolean): RunContext {
+  // The scripted fetcher stores bodies through the bucket the same way the memory bucket does.
+  const fetcher = scriptedFetcher(bucket as MemoryBucket, script(csv, withFile));
+  return createRunContext({ env: env(testRunId()), now: NOW, bucket, fetcher, log: quietLogger() });
+}
+
+/** Writes a stage's output for ZZ through the runner, as that stage would. */
+async function writeStage(
+  ctx: RunContext,
+  id: StageId,
+  files: Readonly<Record<string, readonly Readonly<Record<string, unknown>>[]>>,
+): Promise<void> {
+  const module: StageModule = {
+    id,
+    milestone: 2,
+    blockingChecks: [],
+    states: () => Promise.resolve(['ZZ']),
+    async run(_ctx, _state, opts) {
+      const written = [];
+      for (const [name, rows] of Object.entries(files)) {
+        written.push(await opts.out.writeRows(name, rows));
+      }
+      return { files: written, checks: [], datasets: {} };
+    },
+  };
+  const { exitCode } = await runStage(module, ctx, ['ZZ'], { dryRun: false });
+  expect(exitCode).toBe(0);
+}
+
+function ref(slug: string, typeId: string, districtKey: string): OfficeRefRow {
+  return OfficeRefRowSchema.parse({
+    slug,
+    identity: `state:ZZ|${typeId}|${districtKey}`,
+    origin: 's02-known',
+    template_key: null,
+    office_type_id: typeId,
+    jurisdiction_key: 'state:ZZ',
+    jurisdiction_kind: 'state',
+    district_key: districtKey,
+    county_geoid: null,
+    party: null,
+    party_selection: null,
+    partisan: true,
+    schedule: null,
+    track_set: null,
+    stagger: [],
+    stagger_group: null,
+    seats: 1,
+    body_size: null,
+    term_years: null,
+    pay_annual_cents: null,
+    pay_range: null,
+    template_seats: null,
+    population: null,
+  });
+}
+
+function district(key: string, level: 'state' | 'federal') {
+  return BDistrictSchema.parse({
+    source_key: key,
+    jurisdiction_key: 'state:ZZ',
+    name: `Fixture ${key}`,
+    level,
+    geometry_quality: 'exact',
+    geom_hash: HASH,
+    population: null,
+    population_18: null,
+    lean: null,
+    lean_basis: null,
+    field_meta: {},
+  });
+}
+
+const BOX = toHex(
+  multiPolygonToWkb([
+    [
+      [
+        [-100, 40],
+        [-99, 40],
+        [-99, 41],
+        [-100, 41],
+        [-100, 40],
+      ],
+    ],
+  ]),
+);
+
+async function seed(ctx: RunContext): Promise<void> {
+  await writeStage(ctx, 's02-known', {
+    office_refs: [
+      ref('zz-us-senator-class-1', 'us-senate', 'tiger:state:99'),
+      ref('zz-us-senator-class-2', 'us-senate', 'tiger:state:99'),
+      ref('zz-us-representative-district-1', 'us-house', 'tiger:cd:9901'),
+    ],
+  });
+  await writeStage(ctx, 's01-base', {
+    districts: [district('tiger:state:99', 'state'), district('tiger:cd:9901', 'federal')],
+    geometry: [
+      BGeometrySchema.parse({
+        source_key: 'tiger:cd:9901',
+        lookup_wkb: BOX,
+        display_wkb: null,
+        label_point: null,
+        outline_svg: null,
+        outline_bbox: null,
+        geom_hash: HASH,
+      }),
+    ],
+  });
+}
+
+async function rows<T>(bucket: DataBucket, name: string, schema: ZodType<T>): Promise<T[]> {
+  const out: T[] = [];
+  for await (const row of readStageRows(bucket, 's07-results', 'ZZ', name, schema)) {
+    out.push(row);
+  }
+  return out;
+}
+
+let csv: string;
+
+beforeEach(async () => {
+  await resetStorage();
+  csv = await readFile(join(FIXTURES, 'zz-medsl.fixtures.csv'), 'utf8');
+});
+
+const stage = makeS07Results({ withScratchDb });
+
+describe('s07-results', () => {
+  it('run writes results, unmapped and coverage for ZZ', async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = context(bucket, csv, true);
+    await seed(ctx);
+    expect(await stage.states(ctx)).toEqual(['ZZ']);
+    const { exitCode, summaries } = await runStage(stage, ctx, ['ZZ'], { dryRun: false });
+    expect(summaries.map((s) => [s.errorClass, s.failedChecks])).toEqual([[null, []]]);
+    expect(exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's07-results', 'ZZ');
+    expect(meta?.files.map((file) => file.name)).toEqual(['results', 'unmapped', 'coverage']);
+    expect(Object.keys(meta?.datasets ?? {})).toEqual(['medsl-precinct-2024']);
+    expect(meta?.datasets['medsl-precinct-2024']).toMatchObject({ edition: '2026-05-04' });
+    const results = await rows(bucket, 'results', BResultSchema);
+    expect(results.map((row) => [row.source_key, row.turnout_class, row.winner_votes])).toEqual([
+      ['zz-us-senator-class-1|2018-11-06|general|', 'midterm_general', 600],
+      ['zz-us-senator-class-1|2024-11-05|general|', 'presidential_general', 700],
+      ['zz-us-senator-class-2|2018-11-06|special|', 'standalone_local', 550],
+    ]);
+    expect(results[0]).toMatchObject({
+      total_votes: 1000,
+      margin_votes: 200,
+      certified: true,
+      checked_at: NOW.toISOString(),
+      source_url: `https://github.com/MEDSL/2024-elections-official/blob/${COMMIT}/${ZZ_PATH}`,
+    });
+    const unmapped = await rows(bucket, 'unmapped', UnmappedRowSchema);
+    expect(unmapped.map((row) => [row.source_key, row.rows])).toEqual([
+      ['2024|HOUSE|US HOUSE|001|district_overlap', 4],
+      ['2024|HOUSE|US HOUSE|002|district_overlap', 2],
+      ['2024|HOUSE|US HOUSE|003|district_overlap', 2],
+      ['2024|SENATE|US SENATE|STATEWIDE|senate_special_ambiguous', 2],
+      ['2024|STATE|STATE HOUSE|004|office_string', 6],
+      ['2024|STATE|STATE HOUSE|005|office_string', 2],
+    ]);
+    const coverage = new Map(
+      (await rows(bucket, 'coverage', CoverageRowSchema)).map((row) => [row.name, row.value]),
+    );
+    expect(Object.fromEntries(coverage)).toMatchObject({
+      'rows_read:2024': 31,
+      'rows_skipped:bad_bool': 1,
+      'rows_skipped:bad_date': 1,
+      'rows_skipped:bad_votes': 1,
+      'rows_skipped:other_state': 1,
+      contests: 4,
+      results: 3,
+      'unmapped:district_overlap': 3,
+      'unmapped:office_string': 2,
+      'unmapped:senate_special_ambiguous': 1,
+      duplicate_contest: 0,
+    });
+    const checks = new Map(meta?.checks.map((check) => [check.name, check]));
+    expect(checks.get('medsl_years')).toEqual({
+      name: 'medsl_years',
+      passed: true,
+      detail: '2024',
+    });
+    expect(checks.get('tiger_past:2024:cd')).toMatchObject({
+      passed: false,
+      detail: 'missing:no_file',
+    });
+  });
+
+  it('the LOCAL and PRESIDENT rows produce no result', async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = context(bucket, csv, true);
+    await seed(ctx);
+    await runStage(stage, ctx, ['ZZ'], { dryRun: false });
+    const results = await rows(bucket, 'results', BResultSchema);
+    const unmapped = await rows(bucket, 'unmapped', UnmappedRowSchema);
+    const all = JSON.stringify([results, unmapped]);
+    for (const text of [
+      'CITY COUNCIL',
+      'US PRESIDENT',
+      'Fixture Whiskey',
+      'Fixture Xray',
+      'LOCAL',
+      'PRESIDENT|',
+    ]) {
+      expect(all).not.toContain(text);
+    }
+  });
+
+  it('the 2018 special maps to the class 2 office and the 2024 special won by the regular winner is unmapped as senate_special_ambiguous', async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = context(bucket, csv, true);
+    await seed(ctx);
+    await runStage(stage, ctx, ['ZZ'], { dryRun: false });
+    const results = await rows(bucket, 'results', BResultSchema);
+    const special2018 = results.find(
+      (row) => row.source_key === 'zz-us-senator-class-2|2018-11-06|special|',
+    );
+    expect(special2018?.candidates?.find((c) => c.winner)?.name).toBe('Fixture Gamma');
+    expect(
+      results.some((row) => row.election_date === '2024-11-05' && row.kind === 'special'),
+    ).toBe(false);
+    const unmapped = await rows(bucket, 'unmapped', UnmappedRowSchema);
+    expect(unmapped.filter((row) => row.reason === 'senate_special_ambiguous')).toEqual([
+      {
+        source_key: '2024|SENATE|US SENATE|STATEWIDE|senate_special_ambiguous',
+        year: 2024,
+        dataverse: 'SENATE',
+        office: 'US SENATE',
+        district: 'STATEWIDE',
+        reason: 'senate_special_ambiguous',
+        rows: 2,
+      },
+    ]);
+    const coverage = await rows(bucket, 'coverage', CoverageRowSchema);
+    expect(coverage.find((row) => row.name === 'unmapped:senate_special_ambiguous')?.value).toBe(1);
+  });
+
+  it('a year not found is a passed-false dataset check and the stage still writes', async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = context(bucket, csv, true);
+    await seed(ctx);
+    await runStage(stage, ctx, ['ZZ'], { dryRun: false });
+    const meta = await readStageMeta(bucket, 's07-results', 'ZZ');
+    const checks = new Map(meta?.checks.map((check) => [check.name, check]));
+    for (const year of ['2018', '2020', '2022']) {
+      expect(checks.get(`dataset:medsl-precinct-${year}`)).toEqual({
+        name: `dataset:medsl-precinct-${year}`,
+        passed: false,
+        detail: 'not_found:no_dataset',
+      });
+    }
+    expect(checks.get('dataset:medsl-precinct-2024')).toMatchObject({ passed: true, detail: 'ok' });
+    expect(meta?.files.find((file) => file.name === 'results')?.rows).toBe(3);
+  });
+
+  it('with no year read the state keeps its previous output', async () => {
+    const { bucket } = await getTestBucket('data');
+    const first = context(bucket, csv, true);
+    await seed(first);
+    await runStage(stage, first, ['ZZ'], { dryRun: false });
+    const before = await readStageMeta(bucket, 's07-results', 'ZZ');
+    const second = context(bucket, csv, false);
+    const { exitCode, summaries } = await runStage(stage, second, ['ZZ'], { dryRun: false });
+    expect(exitCode).toBe(1);
+    expect(summaries[0]?.failedChecks).toEqual(['medsl_years']);
+    expect(await readStageMeta(bucket, 's07-results', 'ZZ')).toEqual(before);
+    const failed = await bucket.getJson(
+      bucketKeys.stageFailed('s07-results', 'ZZ', second.runId),
+      StageFailedSchema,
+    );
+    expect(failed?.checks.find((check) => check.name === 'dataset:medsl-precinct-2024')).toEqual({
+      name: 'dataset:medsl-precinct-2024',
+      passed: false,
+      detail: 'not_found:no_file',
+    });
+  });
+});

@@ -1,0 +1,383 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { looksPersonal } from '@citizenrun/shared';
+import type { BResult, ElectionKind, TurnoutClass } from '@citizenrun/shared';
+import { classifyTurnout } from '@citizenrun/rules';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { loadParties } from '../lib/data-files.ts';
+import type { PartiesFile } from '../lib/data-files.ts';
+import { normaliseParty } from '../lib/party.ts';
+import { readMedslRows } from '../sources/medsl.ts';
+import type { MedslRow } from '../sources/medsl.ts';
+import { readSavedSample } from '../testing/saved-sample.ts';
+import {
+  ContestTally,
+  buildResult,
+  dropDuplicateContests,
+  dropSpecialsWonByRegularWinner,
+  medslKind,
+} from './s07-results-aggregate.ts';
+import type { BuiltContest, ContestInput } from './s07-results-aggregate.ts';
+import { concurrentTopOffice, emptyDateOffices } from './s07-results-map.ts';
+
+const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
+const CHECKED_AT = '2026-11-29T12:00:00.000Z';
+const X: {
+  turnoutClass: TurnoutClass;
+  sourceUrl: string;
+  checkedAt: string;
+  electionKeys: ReadonlySet<string>;
+} = {
+  turnoutClass: 'presidential_general',
+  sourceUrl: 'https://github.com/MEDSL/2024-elections-official',
+  checkedAt: CHECKED_AT,
+  electionKeys: new Set<string>(),
+};
+
+let parties: PartiesFile;
+
+beforeAll(async () => {
+  parties = await loadParties();
+});
+
+function linesOf(text: string): AsyncIterable<string> {
+  const lines = text.split('\n');
+  if (lines[lines.length - 1] === '') lines.pop();
+  return (async function* () {
+    await Promise.resolve();
+    yield* lines;
+  })();
+}
+
+async function rowsOf(text: string, state: string): Promise<MedslRow[]> {
+  const out: MedslRow[] = [];
+  for await (const item of readMedslRows(linesOf(text), state)) {
+    if (!('skip' in item)) out.push(item);
+  }
+  return out;
+}
+
+async function excerpt(name: string): Promise<string> {
+  return Buffer.from((await readSavedSample(join(FIXTURES, name))).bytes).toString('utf8');
+}
+
+function partyOf(label: string): string | null {
+  return label === '' || label === 'OTHER' ? null : normaliseParty(label, parties);
+}
+
+/** A tally of rows as the stage builds it. */
+function tallyOf(
+  rows: readonly MedslRow[],
+  slug: string,
+  opts: { kind?: ElectionKind; party?: string | null } = {},
+): ContestTally {
+  const [first] = rows;
+  const tally = new ContestTally(
+    slug,
+    first?.date ?? '2024-11-05',
+    opts.kind ?? 'general',
+    opts.party ?? null,
+  );
+  for (const row of rows) {
+    tally.add({
+      candidate: row.candidate,
+      votes: row.votes,
+      writein: row.writein,
+      magnitude: row.magnitude,
+      party: partyOf(row.partySimplified),
+    });
+  }
+  return tally;
+}
+
+function built(c: ContestInput, x: Partial<typeof X> = {}): BResult {
+  const result = buildResult(c, { ...X, ...x });
+  if (!('row' in result)) throw new Error(`skipped: ${result.skip}`);
+  return result.row;
+}
+
+/** A contest of fixture candidates: name -> votes, with options. */
+function contest(
+  votes: Readonly<Record<string, number>>,
+  opts: Partial<ContestInput> & { writeins?: readonly string[] } = {},
+): ContestInput {
+  const candidates = new Map(
+    Object.entries(votes).map(([name, v]) => [
+      name,
+      { votes: v, party: null, writein: opts.writeins?.includes(name) ?? false },
+    ]),
+  );
+  return {
+    slug: 'zz-fixture-office',
+    date: '2024-11-05',
+    kind: 'general',
+    party: null,
+    magnitudes: [1],
+    candidates,
+    aggregateWriteinVotes: 0,
+    ...opts,
+  };
+}
+
+describe('the saved excerpts', () => {
+  it('the saved House excerpt aggregates to the hand-computed totals', async () => {
+    const rows = await rowsOf(await excerpt('medsl-2024-nc-house-excerpt.csv'), 'NC');
+    const row = built(tallyOf(rows, 'nc-us-representative-district-12').input());
+    expect(row).toMatchObject({
+      source_key: 'nc-us-representative-district-12|2024-11-05|general|',
+      total_votes: 350767,
+      winner_votes: 259636,
+      margin_votes: 168505,
+      contested: true,
+      certified: true,
+      party: null,
+    });
+    expect(row.candidates).toEqual([
+      { name: 'ALMA S ADAMS', party: 'democratic', votes: 259636, winner: true },
+      { name: 'ADDUL ALI', party: 'republican', votes: 91131, winner: false },
+    ]);
+  });
+
+  it('a two-seat district gives the second-highest total as winner_votes', async () => {
+    const rows = await rowsOf(await excerpt('medsl-2024-az-state-house-excerpt.csv'), 'AZ');
+    const row = built(tallyOf(rows, 'az-state-representative-district-17').input());
+    expect(row).toMatchObject({
+      total_votes: 17441,
+      winner_votes: 5964,
+      margin_votes: 721,
+      contested: true,
+    });
+    expect(row.candidates).toEqual([
+      { name: 'RACHEL JONES', party: null, votes: 6206, winner: true },
+      { name: 'CORY MCGARR', party: null, votes: 5964, winner: true },
+      { name: 'KEVIN VOLK', party: null, votes: 5243, winner: false },
+    ]);
+  });
+
+  it('no output row holds a street address pattern', async () => {
+    const zz = await readFile(join(FIXTURES, 'zz-medsl.fixtures.csv'), 'utf8');
+    const groups = new Map<string, MedslRow[]>();
+    for (const row of await rowsOf(zz, 'ZZ')) {
+      const key = `${row.dataverse}|${row.office}|${row.district}|${row.stage}|${String(row.special)}|${row.date}`;
+      groups.set(key, [...(groups.get(key) ?? []), row]);
+    }
+    const contests = [
+      await rowsOf(await excerpt('medsl-2024-nc-house-excerpt.csv'), 'NC'),
+      await rowsOf(await excerpt('medsl-2024-az-state-house-excerpt.csv'), 'AZ'),
+      ...groups.values(),
+    ];
+    const strings: string[] = [];
+    contests.forEach((rows, i) => {
+      const result = buildResult(tallyOf(rows, `zz-fixture-office-${String(i + 1)}`).input(), X);
+      if ('row' in result) {
+        strings.push(...JSON.stringify(result.row).split('"'));
+      }
+    });
+    expect(strings.length).toBeGreaterThan(50);
+    expect(strings.filter((value) => looksPersonal(value))).toEqual([]);
+  });
+});
+
+describe('values', () => {
+  it('under votes are not counted and an aggregate write-in is counted but never a candidate', async () => {
+    const zz = await readFile(join(FIXTURES, 'zz-medsl.fixtures.csv'), 'utf8');
+    const rows = (await rowsOf(zz, 'ZZ')).filter((row) => row.district === '004');
+    const row = built(tallyOf(rows, 'zz-state-representative-district-4').input());
+    // 500 + 300 + 400 + 10 named, 20 in the aggregate write-in row; the 50 under votes are not counted.
+    expect(row.total_votes).toBe(1230);
+    expect(row.candidates?.map((c) => c.name)).not.toContain('WRITEIN');
+    expect(row.candidates?.map((c) => c.name)).not.toContain('UNDERVOTES');
+  });
+
+  it('a write-in who wins is listed and one who loses is not', async () => {
+    const zz = await readFile(join(FIXTURES, 'zz-medsl.fixtures.csv'), 'utf8');
+    const rows = (await rowsOf(zz, 'ZZ')).filter((row) => row.district === '004');
+    const row = built(tallyOf(rows, 'zz-state-representative-district-4').input());
+    expect(row.candidates).toEqual([
+      { name: 'Fixture Papa', party: 'democratic', votes: 500, winner: true },
+      { name: 'Fixture Romeo', party: null, votes: 400, winner: true },
+      { name: 'Fixture Quebec', party: 'republican', votes: 300, winner: false },
+    ]);
+    expect(row).toMatchObject({ winner_votes: 400, margin_votes: 100, contested: false });
+  });
+
+  it('a tie at the last winning place skips the contest', () => {
+    expect(buildResult(contest({ 'Fixture November': 250, 'Fixture Oscar': 250 }), X)).toEqual({
+      skip: 'tie',
+    });
+    // A tie below the last winning place decides nothing and is kept.
+    const row = built(contest({ 'Fixture A': 300, 'Fixture B': 100, 'Fixture C': 100 }));
+    expect(row).toMatchObject({ winner_votes: 300, margin_votes: 200 });
+    expect(row.candidates?.map((c) => c.name)).toEqual(['Fixture A', 'Fixture B', 'Fixture C']);
+  });
+
+  it('differing magnitudes skip the contest', () => {
+    const votes = { 'Fixture A': 3, 'Fixture B': 1 };
+    expect(buildResult(contest(votes, { magnitudes: [1, 2] }), X)).toEqual({ skip: 'magnitude' });
+    expect(buildResult(contest(votes, { magnitudes: [null] }), X)).toEqual({ skip: 'magnitude' });
+    expect(buildResult(contest(votes, { magnitudes: [] }), X)).toEqual({ skip: 'magnitude' });
+  });
+
+  it('a candidate whose rows carry two parties gets none', () => {
+    const tally = new ContestTally('zz-fixture-office', '2024-11-05', 'general', null);
+    tally.add({
+      candidate: 'Fixture A',
+      votes: 2,
+      writein: false,
+      magnitude: 1,
+      party: 'democratic',
+    });
+    tally.add({
+      candidate: 'Fixture A',
+      votes: 3,
+      writein: false,
+      magnitude: 1,
+      party: 'working_families',
+    });
+    tally.add({ candidate: 'Fixture B', votes: 1, writein: false, magnitude: 1, party: null });
+    tally.add({
+      candidate: 'Fixture B',
+      votes: 1,
+      writein: false,
+      magnitude: 1,
+      party: 'republican',
+    });
+    expect(built(tally.input()).candidates).toEqual([
+      { name: 'Fixture A', party: null, votes: 5, winner: true },
+      { name: 'Fixture B', party: 'republican', votes: 2, winner: false },
+    ]);
+  });
+});
+
+describe('kinds, parties and turnout', () => {
+  it('a primary contest carries its normalised party and a general carries none', () => {
+    const primary = built(
+      contest(
+        { 'Fixture Sierra': 120, 'Fixture Tango': 80 },
+        { kind: 'primary', party: partyOf('DEMOCRAT'), date: '2024-03-05' },
+      ),
+      { turnoutClass: 'primary' },
+    );
+    expect(primary).toMatchObject({
+      source_key: 'zz-fixture-office|2024-03-05|primary|democratic',
+      party: 'democratic',
+      kind: 'primary',
+    });
+    const general = built(contest({ 'Fixture Sierra': 120, 'Fixture Tango': 80 }));
+    expect(general).toMatchObject({
+      source_key: 'zz-fixture-office|2024-11-05|general|',
+      party: null,
+    });
+  });
+
+  it('RUNOFF is general_runoff and a special is special whatever its stage', () => {
+    expect(medslKind('RUNOFF', false)).toBe('general_runoff');
+    expect(medslKind('GEN', false)).toBe('general');
+    expect(medslKind('PRI', false)).toBe('primary');
+    expect(medslKind('PRI', true)).toBe('special');
+    expect(medslKind('RUNOFF', true)).toBe('special');
+    expect(medslKind('RECOUNT', false)).toBeNull();
+  });
+
+  it('turnout class comes from classifyTurnout with the concurrent office', () => {
+    const seen = emptyDateOffices();
+    seen.federal = true;
+    const turnout = (date: string, kind: ElectionKind) =>
+      classifyTurnout({
+        date,
+        state: 'ZZ',
+        kind,
+        party: null,
+        concurrentTopOffice: concurrentTopOffice(seen),
+      });
+    expect(turnout('2018-11-06', 'general')).toBe('midterm_general');
+    expect(turnout('2018-11-06', 'special')).toBe('standalone_local');
+    expect(turnout('2018-12-04', 'general_runoff')).toBe('runoff');
+    const row = built(contest({ 'Fixture A': 3, 'Fixture B': 1 }, { date: '2018-11-06' }), {
+      turnoutClass: turnout('2018-11-06', 'general'),
+    });
+    expect(row.turnout_class).toBe('midterm_general');
+  });
+
+  it('election_key is set only when the elections file holds the key', () => {
+    const c = contest({ 'Fixture A': 3, 'Fixture B': 1 });
+    expect(built(c).election_key).toBeNull();
+    expect(
+      built(c, { electionKeys: new Set(['zz-fixture-office|2024-11-05|general|']) }).election_key,
+    ).toBe('zz-fixture-office|2024-11-05|general|');
+  });
+});
+
+describe('dropping contests', () => {
+  const SENATE = new Set(['zz-us-senator-class-1', 'zz-us-senator-class-2']);
+  const origin = {
+    year: 2024,
+    dataverse: 'SENATE',
+    office: 'US SENATE',
+    district: 'STATEWIDE',
+    rows: 2,
+  };
+
+  function senate(
+    slug: string,
+    kind: ElectionKind,
+    winner: string,
+    date = '2024-11-05',
+  ): BuiltContest {
+    return {
+      row: built(contest({ [winner]: 700, 'Fixture Runner Up': 300 }, { slug, kind, date }), {
+        turnoutClass: kind === 'special' ? 'standalone_local' : 'presidential_general',
+      }),
+      origin: { ...origin, rows: kind === 'special' ? 2 : 3 },
+    };
+  }
+
+  it("a special Senate contest won by the regular contest's winner is unmatched", () => {
+    const regular = senate('zz-us-senator-class-1', 'general', 'Fixture Senator One');
+    const special = senate('zz-us-senator-class-2', 'special', 'Fixture Senator One');
+    const out = dropSpecialsWonByRegularWinner([regular, special], SENATE);
+    expect(out.kept).toEqual([regular]);
+    expect(out.unmatched).toEqual([special]);
+
+    const other = senate('zz-us-senator-class-2', 'special', 'Fixture Senator Two');
+    expect(dropSpecialsWonByRegularWinner([regular, other], SENATE)).toEqual({
+      kept: [regular, other],
+      unmatched: [],
+    });
+
+    const otherDate = senate(
+      'zz-us-senator-class-2',
+      'special',
+      'Fixture Senator One',
+      '2024-12-03',
+    );
+    expect(dropSpecialsWonByRegularWinner([regular, otherDate], SENATE).unmatched).toEqual([]);
+
+    // A regular contest skipped as a tie has no winners, so it drops no special.
+    const tied = buildResult(
+      contest(
+        { 'Fixture Senator One': 500, 'Fixture Runner Up': 500 },
+        { slug: 'zz-us-senator-class-1' },
+      ),
+      X,
+    );
+    expect(tied).toEqual({ skip: 'tie' });
+    expect(dropSpecialsWonByRegularWinner([special], SENATE)).toEqual({
+      kept: [special],
+      unmatched: [],
+    });
+  });
+
+  it('a duplicated source key drops both contests', () => {
+    const one = senate('zz-us-senator-class-1', 'general', 'Fixture Alpha');
+    const two = senate('zz-us-senator-class-1', 'general', 'Fixture Beta');
+    const three = senate('zz-us-senator-class-2', 'general', 'Fixture Gamma');
+    expect(dropDuplicateContests([one, two, three])).toEqual({ kept: [three], dropped: 2 });
+  });
+
+  it('a candidate name with a street address skips the contest', () => {
+    expect(buildResult(contest({ 'Fixture 12 Main Street': 5, 'Fixture B': 1 }), X)).toEqual({
+      skip: 'personal_pattern',
+    });
+  });
+});

@@ -230,6 +230,94 @@
   notes: Read from the annual edition of Title 49, volume 1, revised as of 2025-10-01, on GovInfo. On 2026-11-26 www.ecfr.gov sent the same part to unblock.federalregister.gov, whose robots.txt disallows it.
   hosts: [www.govinfo.gov]
 
+- id: medsl-precinct-2018
+  kind: dataset
+  name: Precinct-Level Returns 2018 by Individual State
+  publisher: MIT Election Data and Science Lab
+  url: https://doi.org/10.7910/DVN/NVQYMG
+  terms_url: https://doi.org/10.7910/DVN/NVQYMG
+  terms_read_on: 2026-11-29
+  basis: The Harvard Dataverse page of the dataset gives its licence as CC0 1.0 Universal, a public domain dedication; no attribution is required.
+  licence_spdx: CC0-1.0
+  attribution: 'MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2018 by Individual State", https://doi.org/10.7910/DVN/NVQYMG, Harvard Dataverse, V1'
+  robots_checked_on: 2026-11-29
+  ci_status: unknown
+  notes: DOI 10.7910/DVN/NVQYMG, version 1.1, released 2022-11-03. The dataset asks for a guestbook answer before a file is downloaded (its access API answers 400), so its files are seeded by hand. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). robots.txt of dataverse.harvard.edu answered 202 with no rules.
+  hosts: [doi.org, dataverse.harvard.edu]
+
+- id: medsl-precinct-2020
+  kind: dataset
+  name: Precinct-Level Returns 2020 by Individual State
+  publisher: MIT Election Data and Science Lab
+  url: https://doi.org/10.7910/DVN/NT66Z3
+  terms_url: https://doi.org/10.7910/DVN/NT66Z3
+  terms_read_on: 2026-11-29
+  basis: The Harvard Dataverse page of the dataset gives its licence as CC0 1.0 Universal, a public domain dedication; no attribution is required.
+  licence_spdx: CC0-1.0
+  attribution: 'MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2020 by Individual State", https://doi.org/10.7910/DVN/NT66Z3, Harvard Dataverse, V8'
+  robots_checked_on: 2026-11-29
+  ci_status: unknown
+  notes: DOI 10.7910/DVN/NT66Z3, version 8.0, released 2026-03-02. The dataset asks for a guestbook answer before a file is downloaded (its access API answers 400), so its files are seeded by hand. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). North Carolina has two files, 2020-nc-precinct-general.csv and 2020-nc-precinct-general-sorted.csv.
+  hosts: [doi.org, dataverse.harvard.edu]
+
+- id: medsl-precinct-2022
+  kind: dataset
+  name: Precinct-Level Returns 2022 by Individual State
+  publisher: MIT Election Data and Science Lab
+  url: https://doi.org/10.7910/DVN/UYQIEP
+  terms_url: https://doi.org/10.7910/DVN/UYQIEP
+  terms_read_on: 2026-11-29
+  basis: The Harvard Dataverse page of the dataset gives its licence as CC0 1.0 Universal, a public domain dedication; no attribution is required.
+  licence_spdx: CC0-1.0
+  attribution: 'MIT Election Data + Science Lab, 2025, "Precinct-Level Returns 2022 by Individual State", https://doi.org/10.7910/DVN/UYQIEP, Harvard Dataverse, V5'
+  robots_checked_on: 2026-11-29
+  ci_status: unknown
+  notes: DOI 10.7910/DVN/UYQIEP, version 5.0, released 2026-09-18, with no guestbook. Its codebook lists no non-vote marker beyond SCATTERING, which it counts as a write-in. File names vary by state (for example NC-cleaned-final3.tab, ak22_cleaned.tab, colorado_cleaned.tab).
+  hosts: [doi.org, dataverse.harvard.edu]
+
+- id: medsl-precinct-2024
+  kind: dataset
+  name: 2024 precinct-level election returns (MEDSL/2024-elections-official)
+  publisher: MIT Election Data and Science Lab
+  url: https://github.com/MEDSL/2024-elections-official
+  terms_url: https://doi.org/10.7910/DVN/NYTPDU
+  terms_read_on: 2026-11-29
+  basis: The repository's README points to the lab's 2024 precincts Harvard Dataverse for citation, where the same returns are released under CC0 1.0 Universal, a public domain dedication; no attribution is required.
+  licence_spdx: CC0-1.0
+  attribution: 'MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1'
+  robots_checked_on: 2026-11-29
+  ci_status: unknown
+  notes: Read at commit df531089c78e6d0098db1a6bfb3849a066a06995 of main (2026-05-04). The state files are individual_states/<state>24.zip, each holding one <state>24.csv. Its codebook lists the non-vote markers OVERVOTES and UNDERVOTES and the write-in total WRITE-IN. Some states write votes and magnitude with a zero fraction (198.0). api.github.com and raw.githubusercontent.com have no robots.txt (404).
+  hosts: [github.com, api.github.com, raw.githubusercontent.com, media.githubusercontent.com]
+
+- id: tiger-cd-past
+  kind: dataset
+  name: TIGER/Line Shapefiles 2018 to 2024, congressional districts
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/geo/tiger/
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-11-29
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-11-29
+  ci_status: unknown
+  notes: TIGER2018 and TIGER2020 hold tl_<year>_us_cd116.zip; TIGER2022 holds tl_2022_<fips>_cd118.zip and tl_2022_us_cd116.zip; TIGER2024 holds tl_2024_<fips>_cd119.zip. robots.txt of www2.census.gov allows the directories.
+
+- id: tiger-sld-past
+  kind: dataset
+  name: TIGER/Line Shapefiles 2018 to 2024, state legislative districts
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/geo/tiger/
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-11-29
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-11-29
+  ci_status: unknown
+  notes: Each of TIGER2018, TIGER2020, TIGER2022 and TIGER2024 holds tl_<year>_<fips>_sldu.zip and tl_<year>_<fips>_sldl.zip per state; Nebraska and DC have no SLDL file. robots.txt of www2.census.gov allows the directories.
+
 # --- photo sources ---
 
 - id: congress-portraits

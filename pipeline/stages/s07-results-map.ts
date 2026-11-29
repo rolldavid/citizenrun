@@ -1,0 +1,282 @@
+// Stage 7's office mapping (PIPE-results-money): a MEDSL row to the office whose result it
+// counts towards, or the reason it maps to none. Senate rows by class, House and legislative rows
+// through the two-way 99% district overlap, statewide rows through data/medsl-office-map.yaml and
+// the office's title. Nothing here is mapped by judgement.
+import type { ConcurrentTopOffice } from '@citizenrun/rules';
+import type { MedslRow } from '../sources/medsl.ts';
+import type { PastLayer } from '../sources/tiger-past.ts';
+
+export type MapOffice = { slug: string; officeTypeId: string; position: number | null };
+
+export type MapContext = {
+  readonly state: string;
+  readonly stateFips: string;
+  /** us-senate office slugs, from the '-class-<n>' suffix. */
+  readonly senateByClass: ReadonlyMap<1 | 2 | 3, string>;
+  /** By district_key. */
+  readonly officesByDistrict: ReadonlyMap<string, readonly MapOffice[]>;
+  /** Offices of jurisdiction state:<ST>, by office type. */
+  readonly statewideByType: ReadonlyMap<string, readonly { slug: string; title: string }[]>;
+  /** MEDSL office string -> office type id. */
+  readonly officeMap: ReadonlyMap<string, string>;
+  /** `${year}|${layer}|${pastGeoid}` -> current district key. */
+  readonly overlap: ReadonlyMap<string, string>;
+  /** `${year}|${layer}` -> past GEOIDs of the state. */
+  readonly pastFeatures: ReadonlyMap<string, readonly string[]>;
+};
+
+export type Unmapped =
+  | 'office_string'
+  | 'district_code'
+  | 'district_overlap'
+  | 'position'
+  | 'senate_special_ambiguous'
+  | 'statewide_ambiguous'
+  | 'no_office';
+
+const AT_LARGE: ReadonlySet<string> = new Set(['AT-LARGE', 'AT LARGE', 'STATEWIDE']);
+const DISTRICT_CODE = /^0*(\d{1,3})(?:\s*[-,]?\s*(?:POSITION|POS\.?)\s*(\d{1,2}))?$/;
+const CLASS_SUFFIX = /-class-([123])$/;
+const POSITION_SUFFIX = /-position-(\d+)$/;
+const LEGISLATIVE_LAYER: Readonly<Record<string, PastLayer>> = {
+  'state-senate': 'sldu',
+  'state-house': 'sldl',
+};
+
+/** The regular Senate class of a general election year: ((year - 2018) mod 6) / 2 + 1. */
+export function senateClassForYear(year: number): 1 | 2 | 3 {
+  const step = ((((year - 2018) % 6) + 6) % 6) / 2;
+  return step === 0 ? 1 : step === 1 ? 2 : 3;
+}
+
+/**
+ * The district number and position of a MEDSL district string: trimmed and upper-cased, digits
+ * with an optional `POSITION <n>`; `AT-LARGE`, `AT LARGE` and `STATEWIDE` are district 0. Null
+ * for anything else.
+ */
+export function parseDistrictCode(raw: string): { number: number; position: number | null } | null {
+  const text = raw.trim().toUpperCase().replace(/\s+/g, ' ');
+  if (AT_LARGE.has(text)) {
+    return { number: 0, position: null };
+  }
+  const match = DISTRICT_CODE.exec(text);
+  if (match?.[1] === undefined) {
+    return null;
+  }
+  return {
+    number: Number(match[1]),
+    position: match[2] === undefined ? null : Number(match[2]),
+  };
+}
+
+/** The class of a us-senate slug, from its `-class-<n>` suffix. */
+export function senateClassOfSlug(slug: string): 1 | 2 | 3 | null {
+  const found = CLASS_SUFFIX.exec(slug)?.[1];
+  return found === '1' ? 1 : found === '2' ? 2 : found === '3' ? 3 : null;
+}
+
+/** The position of a legislative office, from its slug's `-position-<n>` suffix, else null. */
+export function positionOfSlug(slug: string): number | null {
+  const found = POSITION_SUFFIX.exec(slug)?.[1];
+  return found === undefined ? null : Number(found);
+}
+
+/** Upper-case, every character outside A-Z and space removed, spaces collapsed. */
+export function titleKey(value: string): string {
+  return value
+    .toUpperCase()
+    .replace(/[^A-Z ]/g, '')
+    .replace(/ +/g, ' ')
+    .trim();
+}
+
+function senateOffice(row: MedslRow, ctx: MapContext): { slug: string } | { unmapped: Unmapped } {
+  const regular = senateClassForYear(row.year);
+  const regularSlug = ctx.senateByClass.get(regular);
+  if (!row.special) {
+    return regularSlug === undefined ? { unmapped: 'no_office' } : { slug: regularSlug };
+  }
+  // A special maps to the other seat only when the year has a regular seat and exactly one other.
+  const others = [...ctx.senateByClass.entries()].filter(
+    ([senateClass]) => senateClass !== regular,
+  );
+  const [other] = others;
+  if (regularSlug === undefined || other === undefined || others.length !== 1) {
+    return { unmapped: 'senate_special_ambiguous' };
+  }
+  return { slug: other[1] };
+}
+
+function currentDistrict(
+  ctx: MapContext,
+  year: number,
+  layer: PastLayer,
+  geoid: string,
+): string | undefined {
+  return ctx.overlap.get(`${String(year)}|${layer}|${geoid}`);
+}
+
+function houseOffice(row: MedslRow, ctx: MapContext): { slug: string } | { unmapped: Unmapped } {
+  const code = parseDistrictCode(row.district);
+  if (code === null || code.position !== null) {
+    return { unmapped: 'district_code' };
+  }
+  const features = ctx.pastFeatures.get(`${String(row.year)}|cd`) ?? [];
+  const [single] = features;
+  const geoid =
+    single !== undefined && features.length === 1
+      ? single
+      : `${ctx.stateFips}${String(code.number).padStart(2, '0')}`;
+  const key = currentDistrict(ctx, row.year, 'cd', geoid);
+  if (key === undefined) {
+    return { unmapped: 'district_overlap' };
+  }
+  const office = (ctx.officesByDistrict.get(key) ?? []).find((o) => o.officeTypeId === 'us-house');
+  return office === undefined ? { unmapped: 'no_office' } : { slug: office.slug };
+}
+
+function legislativeOffice(
+  row: MedslRow,
+  ctx: MapContext,
+  typeId: string,
+  layer: PastLayer,
+): { slug: string } | { unmapped: Unmapped } {
+  const code = parseDistrictCode(row.district);
+  if (code === null) {
+    return { unmapped: 'district_code' };
+  }
+  const geoid = `${ctx.stateFips}${String(code.number).padStart(3, '0')}`;
+  const key = currentDistrict(ctx, row.year, layer, geoid);
+  if (key === undefined) {
+    return { unmapped: 'district_overlap' };
+  }
+  const offices = (ctx.officesByDistrict.get(key) ?? []).filter((o) => o.officeTypeId === typeId);
+  const [only] = offices;
+  if (only === undefined) {
+    return { unmapped: 'no_office' };
+  }
+  if (offices.length === 1 && (code.position === null || code.position === only.position)) {
+    return { slug: only.slug };
+  }
+  // A chamber elected by numbered positions: the row takes the office of its position.
+  const match =
+    code.position === null ? undefined : offices.find((o) => o.position === code.position);
+  return match === undefined || offices.length === 1
+    ? { unmapped: 'position' }
+    : { slug: match.slug };
+}
+
+function statewideOffice(
+  row: MedslRow,
+  ctx: MapContext,
+  typeId: string,
+): { slug: string } | { unmapped: Unmapped } {
+  const offices = ctx.statewideByType.get(typeId) ?? [];
+  const [only] = offices;
+  if (only === undefined) {
+    return { unmapped: 'no_office' };
+  }
+  if (offices.length === 1) {
+    return { slug: only.slug };
+  }
+  // Several offices of one type are told apart by title.
+  const wanted = titleKey(row.office);
+  const matches = offices.filter((office) => titleKey(office.title) === wanted);
+  const [match] = matches;
+  return match === undefined || matches.length !== 1
+    ? { unmapped: 'statewide_ambiguous' }
+    : { slug: match.slug };
+}
+
+/** The office a row of the SENATE, HOUSE or STATE dataverse counts towards, or why none. */
+export function resolveOffice(
+  row: MedslRow,
+  ctx: MapContext,
+): { slug: string } | { unmapped: Unmapped } {
+  switch (row.dataverse) {
+    case 'SENATE':
+      return senateOffice(row, ctx);
+    case 'HOUSE':
+      return houseOffice(row, ctx);
+    case 'STATE': {
+      const typeId = ctx.officeMap.get(row.office);
+      if (typeId === undefined) {
+        return { unmapped: 'office_string' };
+      }
+      const layer = LEGISLATIVE_LAYER[typeId];
+      return layer === undefined
+        ? statewideOffice(row, ctx, typeId)
+        : legislativeOffice(row, ctx, typeId, layer);
+    }
+    default:
+      return { unmapped: 'office_string' };
+  }
+}
+
+// --- the concurrent top office (PIPE-turnout-class) ---
+
+/** What the rows of one date held, before filtering by dataverse. */
+export type DateOffices = {
+  president: boolean;
+  governor: boolean;
+  statewide: boolean;
+  legislature: boolean;
+  federal: boolean;
+};
+
+export function emptyDateOffices(): DateOffices {
+  return {
+    president: false,
+    governor: false,
+    statewide: false,
+    legislature: false,
+    federal: false,
+  };
+}
+
+const NOT_STATEWIDE: ReadonlySet<string> = new Set([
+  'state-senate',
+  'state-house',
+  'state-appellate-judge',
+]);
+
+/** Marks what one row says about its date's ballot. `levels` gives each office type's level. */
+export function noteDateOffice(
+  seen: DateOffices,
+  row: Pick<MedslRow, 'dataverse' | 'office'>,
+  officeMap: ReadonlyMap<string, string>,
+  levels: ReadonlyMap<string, string>,
+): void {
+  if (row.dataverse === 'PRESIDENT') {
+    seen.president = true;
+    return;
+  }
+  if (row.dataverse === 'SENATE' || row.dataverse === 'HOUSE') {
+    seen.federal = true;
+    return;
+  }
+  if (row.dataverse !== 'STATE') {
+    return;
+  }
+  const typeId = officeMap.get(row.office);
+  if (typeId === undefined) {
+    return;
+  }
+  if (typeId === 'governor') {
+    seen.governor = true;
+  } else if (typeId === 'state-senate' || typeId === 'state-house') {
+    seen.legislature = true;
+  } else if (levels.get(typeId) === 'state' && !NOT_STATEWIDE.has(typeId)) {
+    seen.statewide = true;
+  }
+}
+
+/** The first that applies: president, governor, statewide, legislature, federal, else local. */
+export function concurrentTopOffice(seen: DateOffices): ConcurrentTopOffice {
+  if (seen.president) return 'president';
+  if (seen.governor) return 'governor';
+  if (seen.statewide) return 'statewide';
+  if (seen.legislature) return 'legislature';
+  if (seen.federal) return 'federal';
+  return 'local';
+}

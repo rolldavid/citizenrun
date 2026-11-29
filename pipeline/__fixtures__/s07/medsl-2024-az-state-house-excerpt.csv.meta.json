@@ -1,0 +1,11 @@
+{
+  "url": "https://raw.githubusercontent.com/MEDSL/2024-elections-official/df531089c78e6d0098db1a6bfb3849a066a06995/individual_states/az24.zip",
+  "fetchedAt": "2026-11-29T21:33:42.081Z",
+  "sha256": "0c08f065383be2579c32190436eede5a1b4edca85ac7814ba28f96abfa2d73e6",
+  "contentType": "text/csv",
+  "originalSha256": "bff8059944b3f58f13228518f9fbeff58a556677d5ab05ab49ca5a4a524555a6",
+  "transformations": [
+    "az24.csv taken from the zip archive",
+    "kept the header line and every row of the STATE HOUSE contest of district 017, unchanged"
+  ]
+}

@@ -225,6 +225,35 @@ export const BElectionSchema = z.strictObject({
 });
 export type BElection = z.infer<typeof BElectionSchema>;
 
+export const BResultSchema = z.strictObject({
+  source_key: SourceKeySchema,
+  office_key: SlugSchema,
+  election_key: SourceKeySchema.nullable(),
+  election_date: IsoDateSchema,
+  kind: ElectionKindSchema,
+  party: PartySchema.nullable(),
+  turnout_class: TurnoutClassSchema,
+  total_votes: z.int().min(0).nullable(),
+  winner_votes: z.int().min(0).nullable(),
+  margin_votes: z.int().min(0).nullable(),
+  contested: z.boolean().nullable(),
+  candidates: z
+    .array(
+      z.strictObject({
+        name: text(200),
+        party: PartySchema.nullable(),
+        votes: z.int().min(0),
+        winner: z.boolean(),
+      }),
+    )
+    .max(200)
+    .nullable(),
+  certified: z.boolean(),
+  source_url: SafeUrlSchema.nullable(),
+  checked_at: IsoInstantSchema.nullable(),
+});
+export type BResult = z.infer<typeof BResultSchema>;
+
 export const BFilingTrackSchema = z
   .strictObject({
     source_key: SourceKeySchema,

@@ -1,0 +1,10 @@
+{
+  "url": "https://www2.census.gov/geo/tiger/TIGER2018/CD/",
+  "fetchedAt": "2026-11-29T21:35:08.550Z",
+  "sha256": "df3f79405b9b434e8bfdbb49b8f1565e961035d13a7bf86ab056bb6a421428c9",
+  "contentType": "text/html;charset=ISO-8859-1",
+  "originalSha256": "924e53906184f55bf69dba35b9a62c3579fc87c1112950f76def09e28a93ef66",
+  "transformations": [
+    "line endings written as LF: the page mixes CRLF and LF, and the repository stores text files with LF"
+  ]
+}

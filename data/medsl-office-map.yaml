@@ -1,0 +1,3 @@
+# MEDSL office strings, as the precinct returns write them, mapped to office types per state.
+# An entry exists only when the string names exactly one office type and the state holds an office of that type.
+[]

@@ -149,6 +149,7 @@ describe('the command line', () => {
         'expand',
         'deadlines',
         'people',
+        'results',
         'bundle',
         'sample-bundle',
         'snapshots',
@@ -205,6 +206,28 @@ describe('the command line', () => {
       makeFetcher: () => Promise.reject(new Error('no fetcher for a plan')),
     });
     expect(await main(['base', '--plan-out', join(dir, 'plan.json')], deps)).toBe(0);
+  });
+
+  it('results is registered', async () => {
+    expect(commandNames()).toContain('results');
+    expect(defaultCliDeps().stages.results.id).toBe('s07-results');
+    const { deps } = fixtureDeps();
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      '  results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>]',
+    );
+  });
+
+  it('results --plan-out writes the states and runs nothing', async () => {
+    const stub = stubStage(['NC', 'TX', 'WA']);
+    const { deps } = fixtureDeps({
+      stages: { ...defaultCliDeps().stages, results: stub.module },
+      makeFetcher: () => Promise.reject(new Error('no fetcher for a plan')),
+    });
+    const out = join(dir, 'plan.json');
+    expect(await main(['results', '--state', 'WA,NC', '--plan-out', out], deps)).toBe(0);
+    expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['NC', 'WA'] });
+    expect(stub.runs()).toBe(0);
   });
 
   it('a stage command refuses an unknown flag', async () => {

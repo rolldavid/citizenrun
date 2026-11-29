@@ -1,0 +1,12 @@
+{
+  "url": "https://raw.githubusercontent.com/MEDSL/2024-elections-official/df531089c78e6d0098db1a6bfb3849a066a06995/individual_states/nc24.zip",
+  "fetchedAt": "2026-11-29T21:33:42.081Z",
+  "sha256": "734cad24ae7fbb0eae9e544a6a6e7c31f052d6ea841f7a32d1e01b5cc809579e",
+  "contentType": "text/csv",
+  "originalSha256": "195f645d5555b6cd755b269d298d0a0be00caa5c9d68ce4ced3e8a9add22897a",
+  "transformations": [
+    "nc24.csv taken from the zip archive",
+    "kept the header line and every row of the US HOUSE contest of district 012, unchanged",
+    "renamed the header column votes to vote"
+  ]
+}

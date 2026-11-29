@@ -1,0 +1,338 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { readSavedSample } from '../testing/saved-sample.ts';
+import { scriptedRun } from './dataset.fixtures.ts';
+import type { Answer } from './dataset.fixtures.ts';
+import {
+  MEDSL_COLUMNS,
+  MedslHeaderError,
+  isByStateRelease,
+  loadMedslYear,
+  looksLikeMedslFile,
+  missingMedslColumns,
+  pick2024Path,
+  pickDataverseFile,
+  readMedslRows,
+} from './medsl.ts';
+import type { DataverseDataset, MedslRow, MedslSkip } from './medsl.ts';
+
+const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
+const CODES: ReadonlySet<string> = new Set(['NC', 'WA', 'MD', 'IN']);
+
+function linesOf(text: string): AsyncIterable<string> {
+  const lines = text.split('\n');
+  if (lines[lines.length - 1] === '') {
+    lines.pop();
+  }
+  return (async function* () {
+    await Promise.resolve();
+    yield* lines;
+  })();
+}
+
+async function sample(name: string): Promise<string> {
+  return Buffer.from((await readSavedSample(join(FIXTURES, name))).bytes).toString('utf8');
+}
+
+async function collect(text: string, state: string): Promise<(MedslRow | MedslSkip)[]> {
+  const out: (MedslRow | MedslSkip)[] = [];
+  for await (const item of readMedslRows(linesOf(text), state)) {
+    out.push(item);
+  }
+  return out;
+}
+
+const ROW_KEYS = [
+  'candidate',
+  'dataverse',
+  'date',
+  'district',
+  'magnitude',
+  'mode',
+  'office',
+  'partySimplified',
+  'precinctKey',
+  'special',
+  'stage',
+  'statePo',
+  'votes',
+  'writein',
+  'year',
+];
+
+describe('MEDSL header and rows', () => {
+  it('the header check passes on the saved excerpt and names the missing column on the renamed copy', async () => {
+    const excerpt = await sample('medsl-2024-nc-house-excerpt.csv');
+    const renamed = await sample('medsl-renamed-column.csv');
+    expect(missingMedslColumns((excerpt.split('\n')[0] ?? '').split(','))).toEqual([]);
+    expect(missingMedslColumns((renamed.split('\n')[0] ?? '').split(','))).toEqual(['votes']);
+    const failure = await collect(renamed, 'NC').then(
+      () => null,
+      (error: unknown) => error,
+    );
+    expect(failure).toBeInstanceOf(MedslHeaderError);
+    expect((failure as MedslHeaderError).missing).toEqual(['votes']);
+  });
+
+  it('rows are parsed with every field typed and other columns dropped', async () => {
+    const rows = await collect(await sample('medsl-2024-nc-house-excerpt.csv'), 'NC');
+    expect(rows.length).toBe(1184);
+    for (const row of rows) {
+      expect(Object.keys(row).sort()).toEqual(ROW_KEYS);
+    }
+    const [first] = rows as MedslRow[];
+    expect(first).toMatchObject({
+      year: 2024,
+      stage: 'GEN',
+      special: false,
+      statePo: 'NC',
+      office: 'US HOUSE',
+      district: '012',
+      writein: false,
+      magnitude: 1,
+      date: '2024-11-05',
+      dataverse: 'HOUSE',
+    });
+    expect(typeof first?.votes).toBe('number');
+    expect(first?.mode).toMatch(/^[A-Z ]+$/);
+    expect(first?.precinctKey).toMatch(/^37\d{3}\|37\d{3}\|/);
+  });
+
+  it('a row of another state, a bad boolean, a bad date and votes written as NA are skipped with their reasons', async () => {
+    const text = await readFile(join(FIXTURES, 'zz-medsl.fixtures.csv'), 'utf8');
+    const rows = await collect(text, 'ZZ');
+    const skips = rows.flatMap((row) => ('skip' in row ? [row.skip] : []));
+    expect(skips.sort()).toEqual(['bad_bool', 'bad_date', 'bad_votes', 'other_state']);
+    expect(rows.length).toBe(31);
+  });
+
+  it('a whole number written with a zero fraction is read and any other fraction is bad_votes', async () => {
+    const az = await collect(await sample('medsl-2024-az-state-house-excerpt.csv'), 'AZ');
+    expect(az.every((row) => !('skip' in row))).toBe(true);
+    expect((az[0] as MedslRow).magnitude).toBe(2);
+    const header = MEDSL_COLUMNS.join(',');
+    const line = (votes: string) =>
+      `2024,GEN,FALSE,ZZ,US HOUSE,001,Fixture Alpha,DEMOCRAT,FALSE,${votes},1,2024-11-05,HOUSE`;
+    const rows = await collect([header, line('12.0'), line('12.5'), line('-1')].join('\n'), 'ZZ');
+    expect(rows.map((row) => ('skip' in row ? row.skip : row.votes))).toEqual([
+      12,
+      'bad_votes',
+      'bad_votes',
+    ]);
+  });
+
+  it('a tab-separated file is read like a comma-separated one', async () => {
+    const tab = [
+      MEDSL_COLUMNS.join('\t'),
+      '2024\tGEN\tFALSE\tZZ\tus house\t001\tFixture  Alpha\tDEMOCRAT\tFALSE\t7\t\t2024-11-05\tHOUSE',
+    ].join('\n');
+    const [row] = (await collect(tab, 'ZZ')) as MedslRow[];
+    expect(row).toMatchObject({
+      office: 'US HOUSE',
+      candidate: 'Fixture Alpha',
+      votes: 7,
+      magnitude: null,
+      mode: null,
+      precinctKey: null,
+    });
+  });
+});
+
+describe('the body check', () => {
+  it('the body check refuses an HTML page and accepts a zip or a CSV with the header', async () => {
+    const excerpt = await sample('medsl-2024-nc-house-excerpt.csv');
+    expect(
+      looksLikeMedslFile(Buffer.from('<!DOCTYPE html><html><form>Guestbook</form></html>')),
+    ).toBe(false);
+    expect(looksLikeMedslFile(Buffer.from('{"status":"ERROR","message":"guestbook"}'))).toBe(false);
+    expect(looksLikeMedslFile(Uint8Array.from([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]))).toBe(true);
+    expect(looksLikeMedslFile(Buffer.from(`${excerpt.split('\n')[0] ?? ''}\n`))).toBe(true);
+    expect(looksLikeMedslFile(Buffer.from(`"${MEDSL_COLUMNS.join('"\t"')}"\n`))).toBe(true);
+  });
+});
+
+describe('picking a file', () => {
+  const TREE = [
+    'README.md',
+    'individual_states/2024-nc-precinct-general.csv',
+    'individual_states/2024-nc-local.csv',
+    'individual_states/2024-ncx-precinct.csv',
+    'individual_states/2024-wa-local-precinct-general.csv',
+    'individual_states/2024-wa-precinct-general.csv',
+  ];
+
+  it('the 2024 file is picked from a tree listing by state token and precinct', () => {
+    expect(pick2024Path(TREE, 'NC')).toEqual({
+      path: 'individual_states/2024-nc-precinct-general.csv',
+    });
+    expect(pick2024Path(TREE, 'WA')).toEqual({
+      path: 'individual_states/2024-wa-precinct-general.csv',
+    });
+    expect(pick2024Path([...TREE, 'individual_states/2024-nc-precinct-special.zip'], 'NC')).toEqual(
+      {
+        notFound:
+          'several:individual_states/2024-nc-precinct-general.csv,individual_states/2024-nc-precinct-special.zip',
+      },
+    );
+    expect(pick2024Path(['individual_states/nc24.zip'], 'NC')).toEqual({ notFound: 'no_file' });
+  });
+
+  const dataset = (doi: string, title: string, names: readonly string[]): DataverseDataset => ({
+    doi,
+    title,
+    releaseDate: '2022-11-03',
+    version: '1.1',
+    files: names.map((name, i) => ({ id: i + 1, name, md5: null })),
+  });
+
+  it('the year dataset is the by-state release with one file per state', () => {
+    const byState = dataset(
+      'doi:10.7910/DVN/FIXTURE1',
+      'Precinct-Level Returns 2018 by Individual State',
+      [
+        '2018-nc-precinct-general.csv',
+        '2018-wa-precinct-general.tab',
+        '2018-wa-local-precinct-general.tab',
+        'STATE_precinct_general.csv',
+      ],
+    );
+    const national = dataset('doi:10.7910/DVN/FIXTURE2', 'State Precinct-Level Returns 2018', [
+      'STATE_precinct_general.csv',
+    ]);
+    expect(isByStateRelease(byState, CODES)).toBe(true);
+    expect(isByStateRelease(national, CODES)).toBe(false);
+    expect(pickDataverseFile([byState, national], 2018, 'WA', CODES)).toMatchObject({
+      file: { name: '2018-wa-precinct-general.tab' },
+    });
+    expect(pickDataverseFile([byState, national], 2018, 'MD', CODES)).toEqual({
+      notFound: 'no_file:doi:10.7910/DVN/FIXTURE1',
+    });
+    expect(pickDataverseFile([byState, national], 2020, 'NC', CODES)).toEqual({
+      notFound: 'no_dataset',
+    });
+    const twice = dataset(
+      'doi:10.7910/DVN/FIXTURE3',
+      'Precinct-Level Returns 2018 by Individual State',
+      ['2018-nc-precinct-general.csv', '2018-nc-precinct-general-sorted.csv'],
+    );
+    expect(isByStateRelease(twice, CODES)).toBe(false);
+    const again = { ...byState, doi: 'doi:10.7910/DVN/FIXTURE4' };
+    expect(pickDataverseFile([byState, again], 2018, 'NC', CODES)).toEqual({
+      notFound: 'several:doi:10.7910/DVN/FIXTURE1,doi:10.7910/DVN/FIXTURE4',
+    });
+  });
+});
+
+const COMMIT = 'a'.repeat(40);
+const API = 'https://api.github.com/repos/MEDSL/2024-elections-official';
+const FILE_PATH = 'individual_states/2024-zz-precinct-general.csv';
+
+function github(rawAnswer: Answer, mediaAnswer: Answer | undefined) {
+  return (url: string): Answer | undefined => {
+    if (url === `${API}/commits/main`) {
+      return {
+        kind: 'body',
+        contentType: 'application/json',
+        body: JSON.stringify({
+          sha: COMMIT,
+          commit: { committer: { date: '2026-05-04T17:13:22Z' } },
+        }),
+      };
+    }
+    if (url === `${API}/git/trees/${COMMIT}?recursive=1`) {
+      return {
+        kind: 'body',
+        contentType: 'application/json',
+        body: JSON.stringify({ tree: [{ path: FILE_PATH, type: 'blob' }] }),
+      };
+    }
+    if (
+      url ===
+      `https://raw.githubusercontent.com/MEDSL/2024-elections-official/${COMMIT}/${FILE_PATH}`
+    ) {
+      return rawAnswer;
+    }
+    if (
+      url ===
+      `https://media.githubusercontent.com/media/MEDSL/2024-elections-official/${COMMIT}/${FILE_PATH}`
+    ) {
+      return mediaAnswer;
+    }
+    return undefined;
+  };
+}
+
+async function linesFrom(source: { lines: () => AsyncIterable<string> }): Promise<string[]> {
+  const out: string[] = [];
+  for await (const line of source.lines()) {
+    out.push(line);
+  }
+  return out;
+}
+
+describe('loadMedslYear', () => {
+  it('a Git LFS pointer body switches to the media host', async () => {
+    const csv = await readFile(join(FIXTURES, 'zz-medsl.fixtures.csv'), 'utf8');
+    const pointer = `version https://git-lfs.github.com/spec/v1\noid sha256:${'b'.repeat(64)}\nsize 4096\n`;
+    const { ctx, fetcher } = scriptedRun(
+      github(
+        { kind: 'body', contentType: 'text/plain; charset=utf-8', body: pointer },
+        { kind: 'body', contentType: 'text/plain; charset=utf-8', body: csv },
+      ),
+    );
+    const year = await loadMedslYear(ctx, 2024, 'ZZ');
+    expect(year).toMatchObject({
+      status: 'ok',
+      datasetId: 'medsl-precinct-2024',
+      edition: '2026-05-04',
+      sourceUrl: `https://github.com/MEDSL/2024-elections-official/blob/${COMMIT}/${FILE_PATH}`,
+    });
+    expect(fetcher.requests.map((request) => new URL(request.url).host)).toEqual([
+      'api.github.com',
+      'api.github.com',
+      'raw.githubusercontent.com',
+      'media.githubusercontent.com',
+    ]);
+    if (year.status !== 'ok') throw new Error('not ok');
+    const lines = await linesFrom(year);
+    expect(lines[0]).toBe(csv.split('\n')[0]);
+    expect(lines).toHaveLength(32);
+  });
+
+  it('a body that is not the file is needs_seed, and a refused request is failed', async () => {
+    const page = {
+      kind: 'body',
+      contentType: 'application/json',
+      body: '{"status":"ERROR"}',
+    } as const;
+    const gated = scriptedRun(github(page, undefined));
+    await expect(loadMedslYear(gated.ctx, 2024, 'ZZ')).resolves.toMatchObject({
+      status: 'needs_seed',
+      detail: 'not_the_file;file=2024-zz-precinct-general.csv',
+    });
+    const refused = scriptedRun(() => ({ kind: 'disallowed', reason: 'robots' }));
+    await expect(loadMedslYear(refused.ctx, 2024, 'ZZ')).resolves.toEqual({
+      status: 'failed',
+      datasetId: 'medsl-precinct-2024',
+      detail: 'robots',
+    });
+  });
+
+  it('a Dataverse year with no by-state release is not_found', async () => {
+    const { ctx } = scriptedRun((url) =>
+      url.startsWith('https://dataverse.harvard.edu/api/search')
+        ? {
+            kind: 'body',
+            contentType: 'application/json',
+            body: '{"status":"OK","data":{"items":[]}}',
+          }
+        : undefined,
+    );
+    await expect(loadMedslYear(ctx, 2018, 'NC')).resolves.toEqual({
+      status: 'not_found',
+      datasetId: 'medsl-precinct-2018',
+      detail: 'no_dataset',
+    });
+  });
+});
