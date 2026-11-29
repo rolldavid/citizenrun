@@ -56,6 +56,11 @@ export const bundleRevert: JobDefinition<'bundle.revert'> = {
       'objects',
     );
     if (row?.status === 'reverted') {
+      // A retry may follow an attempt that reverted and stopped before its follow-up, so it sends
+      // the rescoring again; a first attempt for a bundle reverted earlier sends nothing.
+      if (ctx.job.retryCount > 0) {
+        await ctx.enqueue('score.issues', { scope: 'all' });
+      }
       ctx.log.info('bundle.revert.skipped', { bundleId: row.id, status: row.status });
       return;
     }

@@ -1,4 +1,4 @@
-import { insertLoadingBundle } from '@citizenrun/db/bundle';
+import { insertLoadingBundle, revertBundle } from '@citizenrun/db/bundle';
 import {
   captureLogs,
   fixtureVersion,
@@ -187,6 +187,22 @@ describe('J-bundle.revert', () => {
     expect(
       captureLogs().lines.filter((line) => line.parsed.event === 'bundle.revert.skipped'),
     ).toHaveLength(1);
+  });
+
+  it('a retry that finds the bundle reverted still sends the rescoring', async () => {
+    const files = zzBundle({ today: TODAY, offices: 2 });
+    const bundleId = await loadThroughJob(input(0, files), NOW);
+    // An attempt that reverted and then stopped before it sent its follow-up.
+    await revertBundle(getTestDb(), bundleId, LATER);
+    expect(await scoreAllJobs()).toHaveLength(0);
+    const retry = await runJob(
+      bundleRevert,
+      { bundleId, adminId: ADMIN_ID },
+      { clock: new FakeClock(LATER), retryCount: 1 },
+    );
+    expect(retry.outcome).toBe('completed');
+    expect(await statusOf(bundleId)).toBe('reverted');
+    expect(await scoreAllJobs()).toHaveLength(1);
   });
 
   it('a busy lock re-sends the job', async () => {
