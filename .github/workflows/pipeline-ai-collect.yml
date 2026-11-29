@@ -1,0 +1,46 @@
+name: pipeline-ai-collect
+
+on:
+  schedule:
+    - cron: '17 * * * *' # hourly (D-284)
+  workflow_dispatch:
+    inputs:
+      states:
+        description: Not used by the AI commands
+        type: string
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-ai-collect
+  cancel-in-progress: false
+
+# The job reads the staging Environment's data bucket and AI key, so it runs once staging exists
+# (D-561). It also joins the group pipeline-ai, which it shares with pipeline-ai-submit.yml, so the
+# AI ledger has one writer (D-283; PIPE-ai-ledger). Without the key the command logs ai.skipped and
+# the job passes (D-562). Logs print counts only, and no job uploads an artifact (D-116).
+jobs:
+  ai-collect:
+    if: vars.RAILWAY_STAGING_READY == 'true'
+    runs-on: ubuntu-24.04
+    environment: staging
+    # An hourly run ends before the next one starts.
+    timeout-minutes: 50
+    concurrency:
+      group: pipeline-ai
+      cancel-in-progress: false
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      AI_BUDGET_USD: ${{ vars.AI_BUDGET_USD }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm run pipeline ai-collect

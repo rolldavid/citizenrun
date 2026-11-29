@@ -1,0 +1,74 @@
+name: pipeline-crawl
+
+on:
+  schedule:
+    - cron: '11 6 * * *' # daily; the plan job picks the states due (PIPE-wf-crawl)
+  workflow_dispatch:
+    inputs:
+      states:
+        description: State codes separated by commas, or all
+        type: string
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-crawl
+  cancel-in-progress: false
+
+# Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
+# Logs print counts only, and no job uploads an artifact (D-116).
+jobs:
+  plan:
+    if: vars.RAILWAY_STAGING_READY == 'true'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 15
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    outputs:
+      states: ${{ steps.plan.outputs.states }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The schedule crawls the states due today; a dispatch crawls the states it names, whatever
+      # the weekday. The input reaches the script only through env.
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          STATES: ${{ inputs.states || 'all' }}
+        run: |
+          if [ "$EVENT" = "schedule" ]; then pnpm run pipeline crawl --state all --due --plan-out "$RUNNER_TEMP/plan.json"; else pnpm run pipeline crawl --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"; fi
+          echo "states=$(jq -c .states "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+
+  crawl:
+    needs: plan
+    if: vars.RAILWAY_STAGING_READY == 'true' && needs.plan.outputs.states != '[]'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 360
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    strategy:
+      matrix:
+        state: ${{ fromJSON(needs.plan.outputs.states) }}
+      max-parallel: 20
+      fail-fast: false
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - env:
+          STATE: ${{ matrix.state }}
+        run: pnpm run pipeline crawl --state "$STATE"

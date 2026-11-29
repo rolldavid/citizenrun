@@ -1,4 +1,13 @@
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
@@ -57,6 +66,14 @@ function workflow(file: string): Workflow {
 
 const base = workflow('pipeline-base.yml');
 const bundle = workflow('pipeline-bundle.yml');
+const crawl = workflow('pipeline-crawl.yml');
+const submit = workflow('pipeline-ai-submit.yml');
+const collect = workflow('pipeline-ai-collect.yml');
+const STAGE6: readonly [string, Workflow][] = [
+  ['pipeline-crawl.yml', crawl],
+  ['pipeline-ai-submit.yml', submit],
+  ['pipeline-ai-collect.yml', collect],
+];
 const BOTH: readonly [string, Workflow][] = [
   ['pipeline-base.yml', base],
   ['pipeline-bundle.yml', bundle],
@@ -333,6 +350,319 @@ describe('both pipeline workflows', () => {
       // Every secret is read from the Environment by name; no value is written in the file.
       for (const line of body.split('\n').filter((row) => /secret|token|password/i.test(row))) {
         expect(line, file).toMatch(/\$\{\{ secrets\.[A-Z_]+ \}\}|POSTGRES_PASSWORD: citizenrun/);
+      }
+    }
+  });
+});
+
+const CHECKOUT = 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1';
+const DATA_ENV = {
+  DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
+  DATA_ENDPOINT: '${{ vars.DATA_ENDPOINT }}',
+  DATA_REGION: '${{ vars.DATA_REGION }}',
+  DATA_ACCESS_KEY_ID: '${{ secrets.DATA_ACCESS_KEY_ID }}',
+  DATA_SECRET_ACCESS_KEY: '${{ secrets.DATA_SECRET_ACCESS_KEY }}',
+  PIPELINE_RUN_ID: '${{ github.run_id }}-${{ github.run_attempt }}',
+};
+const AI_ENV = {
+  ...DATA_ENV,
+  ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}',
+  AI_BUDGET_USD: '${{ vars.AI_BUDGET_USD }}',
+};
+const ONE_WRITER = { group: 'pipeline-ai', 'cancel-in-progress': false };
+
+type Job = Workflow['jobs'][string];
+
+/** Every job of the three stage 6 workflows, labelled by file and id. */
+function stage6Jobs(): [string, Job][] {
+  return STAGE6.flatMap(([file, flow]) =>
+    Object.entries(flow.jobs).map(([id, entry]): [string, Job] => [`${file} ${id}`, entry]),
+  );
+}
+
+/**
+ * Runs the crawl plan step's script in bash as the runner would, with `pnpm` and `jq` replaced by
+ * stubs: the `pnpm` stub records its arguments and writes a plan file to its `--plan-out` path.
+ */
+function runPlanScript(event: string, states: string) {
+  const dir = mkdtempSync(join(tmpdir(), 'crawl-plan-'));
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  const calls = join(dir, 'calls.txt');
+  const output = join(dir, 'github-output.txt');
+  writeFileSync(
+    join(bin, 'pnpm'),
+    [
+      '#!/usr/bin/env bash',
+      'printf "%s\\n" "$@" >> "$STUB_CALLS"',
+      'out=""; prev=""',
+      'for arg in "$@"; do if [ "$prev" = "--plan-out" ]; then out="$arg"; fi; prev="$arg"; done',
+      'printf \'{"states":["ZZ"]}\' > "$out"',
+      '',
+    ].join('\n'),
+  );
+  writeFileSync(join(bin, 'jq'), ['#!/usr/bin/env bash', 'printf \'["ZZ"]\\n\'', ''].join('\n'));
+  chmodSync(join(bin, 'pnpm'), 0o755);
+  chmodSync(join(bin, 'jq'), 0o755);
+  const step = job(crawl, 'plan').steps.find((entry) => entry.id === 'plan');
+  if (step?.run === undefined) {
+    throw new Error('no plan step');
+  }
+  execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', step.run], {
+    env: {
+      PATH: `${bin}:/usr/bin:/bin`,
+      EVENT: event,
+      STATES: states,
+      RUNNER_TEMP: dir,
+      GITHUB_OUTPUT: output,
+      STUB_CALLS: calls,
+    },
+  });
+  return {
+    dir,
+    args: readFileSync(calls, 'utf8').split('\n').slice(0, -1),
+    output: readFileSync(output, 'utf8'),
+  };
+}
+
+describe('the stage 6 workflows', () => {
+  it('the crawl runs daily at 06:11 and the AI workflows at 13:47 and hourly at 17', () => {
+    expect(crawl.on.schedule.map((entry) => entry.cron)).toEqual(['11 6 * * *']);
+    expect(submit.on.schedule.map((entry) => entry.cron)).toEqual(['47 13 * * *']);
+    expect(collect.on.schedule.map((entry) => entry.cron)).toEqual(['17 * * * *']);
+    for (const [file, flow] of STAGE6) {
+      expect(Object.keys(flow.on).sort(), file).toEqual(['schedule', 'workflow_dispatch']);
+      expect(flow.name, file).toBe(file.replace(/\.yml$/, ''));
+    }
+  });
+
+  it('a dispatch takes its states, and the submit dispatch also chooses its command', () => {
+    const states = { description: expect.any(String), type: 'string', default: 'all' };
+    expect(crawl.on.workflow_dispatch.inputs).toEqual({ states });
+    expect(collect.on.workflow_dispatch.inputs).toEqual({ states });
+    expect(submit.on.workflow_dispatch.inputs).toEqual({
+      command: {
+        description: expect.any(String),
+        type: 'choice',
+        options: ['ai-submit', 'ai-calibrate'],
+        default: 'ai-submit',
+      },
+      states,
+    });
+  });
+
+  it('has its jobs, each with its time limit and command', () => {
+    expect(Object.keys(crawl.jobs)).toEqual(['plan', 'crawl']);
+    expect(Object.keys(submit.jobs)).toEqual(['ai-submit', 'ai-calibrate']);
+    expect(Object.keys(collect.jobs)).toEqual(['ai-collect']);
+    expect(job(crawl, 'plan')['timeout-minutes']).toBe(15);
+    expect(job(crawl, 'crawl')['timeout-minutes']).toBe(360);
+    expect(job(submit, 'ai-submit')['timeout-minutes']).toBe(60);
+    expect(job(submit, 'ai-calibrate')['timeout-minutes']).toBe(60);
+    // An hourly collect ends before the next one starts.
+    expect(job(collect, 'ai-collect')['timeout-minutes']).toBe(50);
+    expect(runs(crawl, 'crawl')).toEqual(['pnpm run pipeline crawl --state "$STATE"']);
+    expect(runs(submit, 'ai-submit')).toEqual(['pnpm run pipeline ai-submit']);
+    expect(runs(submit, 'ai-calibrate')).toEqual(['pnpm run pipeline ai-calibrate --pages 200']);
+    expect(runs(collect, 'ai-collect')).toEqual(['pnpm run pipeline ai-collect']);
+  });
+
+  it('every job runs on ubuntu-24.04 in the staging Environment with the RAILWAY_STAGING_READY condition', () => {
+    for (const [label, entry] of stage6Jobs()) {
+      expect(entry['runs-on'], label).toBe('ubuntu-24.04');
+      expect(entry.environment, label).toBe('staging');
+      expect(entry.if.startsWith(READY), label).toBe(true);
+    }
+    expect(job(crawl, 'plan').if).toBe(READY);
+    expect(job(collect, 'ai-collect').if).toBe(READY);
+    expect(job(crawl, 'crawl').if).toBe(`${READY} && needs.plan.outputs.states != '[]'`);
+    expect(job(crawl, 'crawl').needs).toBe('plan');
+  });
+
+  it('every job sets timeout-minutes of at most 360', () => {
+    for (const [label, entry] of stage6Jobs()) {
+      const minutes = entry['timeout-minutes'];
+      expect(Number.isInteger(minutes) && minutes > 0 && minutes <= 360, label).toBe(true);
+    }
+  });
+
+  it('every job checks out, sets up, then runs its command', () => {
+    for (const [label, entry] of stage6Jobs()) {
+      expect(entry.steps[0]?.uses, label).toBe(CHECKOUT);
+      expect(entry.steps[1]?.uses, label).toBe('./.github/actions/setup');
+      expect(entry.steps.length, label).toBe(3);
+      expect(entry.steps[2]?.uses, label).toBeUndefined();
+      expect(entry.steps[2]?.run, label).toMatch(/^(if .*; then )?pnpm run pipeline /);
+    }
+  });
+
+  it('uses only actions pinned to a 40-character SHA', () => {
+    for (const [file, flow] of STAGE6) {
+      for (const entry of Object.values(flow.jobs)) {
+        for (const step of entry.steps) {
+          if (step.uses !== undefined && !step.uses.startsWith('./')) {
+            expect(step.uses, file).toMatch(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_./-]+@[0-9a-f]{40}$/);
+          }
+        }
+      }
+      const lines = text(file)
+        .split('\n')
+        .filter((row) => /uses: (?!\.\/)/.test(row));
+      expect(lines.length, file).toBeGreaterThan(0);
+      for (const line of lines) {
+        expect(line, file).toMatch(/@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
+      }
+    }
+  });
+
+  it('permissions are read-only at the top', () => {
+    for (const [file, flow] of STAGE6) {
+      expect(flow.permissions, file).toEqual({ contents: 'read' });
+      for (const [id, entry] of Object.entries(flow.jobs)) {
+        expect(entry.permissions, `${file} ${id}`).toBeUndefined();
+      }
+    }
+  });
+
+  it("the crawl's group is its file name and both AI workflows share pipeline-ai, never cancelling in progress", () => {
+    // check-workflows requires a scheduled workflow's own group to be its name.
+    for (const [file, flow] of STAGE6) {
+      expect(flow.concurrency, file).toEqual({ group: flow.name, 'cancel-in-progress': false });
+    }
+    // The crawl writes no AI queue or ledger object, so it runs beside the AI jobs.
+    for (const entry of Object.values(crawl.jobs)) {
+      expect(entry.concurrency).toBeUndefined();
+    }
+    // Every AI job joins one group across both files, so the ledger has one writer (D-283).
+    for (const flow of [submit, collect]) {
+      for (const [id, entry] of Object.entries(flow.jobs)) {
+        expect(entry.concurrency, `${flow.name} ${id}`).toEqual(ONE_WRITER);
+      }
+    }
+  });
+
+  it('the crawl matrix runs at most 20 at once, does not fail fast, and runs in the Playwright container', () => {
+    expect(job(crawl, 'crawl').strategy).toEqual({
+      matrix: { state: '${{ fromJSON(needs.plan.outputs.states) }}' },
+      'max-parallel': 20,
+      'fail-fast': false,
+    });
+    const image = job(workflow('pipeline-snapshots.yml'), 'snapshots').container;
+    expect(image).toMatch(/^mcr\.microsoft\.com\/playwright:v\d+\.\d+\.\d+-noble$/);
+    expect(job(crawl, 'crawl').container).toBe(image);
+    expect(job(crawl, 'plan').container).toBeUndefined();
+    for (const flow of [submit, collect]) {
+      for (const entry of Object.values(flow.jobs)) {
+        expect(entry.container).toBeUndefined();
+        expect(entry.strategy).toBeUndefined();
+      }
+    }
+    expect(job(crawl, 'crawl').steps[2]?.env).toEqual({ STATE: '${{ matrix.state }}' });
+  });
+
+  it('the scheduled plan asks for the due states; a dispatch passes its states through env', () => {
+    const plan = job(crawl, 'plan');
+    expect(plan.outputs).toEqual({ states: '${{ steps.plan.outputs.states }}' });
+    expect(plan.steps[2]?.env).toEqual({
+      EVENT: '${{ github.event_name }}',
+      STATES: "${{ inputs.states || 'all' }}",
+    });
+
+    const scheduled = runPlanScript('schedule', 'NC');
+    expect(scheduled.args).toEqual([
+      'run',
+      'pipeline',
+      'crawl',
+      '--state',
+      'all',
+      '--due',
+      '--plan-out',
+      join(scheduled.dir, 'plan.json'),
+    ]);
+    expect(scheduled.output).toBe('states=["ZZ"]\n');
+
+    // A dispatch crawls the states it names, whatever the weekday: no --due.
+    const dispatched = runPlanScript('workflow_dispatch', 'NC,WA');
+    expect(dispatched.args).toEqual([
+      'run',
+      'pipeline',
+      'crawl',
+      '--state',
+      'NC,WA',
+      '--plan-out',
+      join(dispatched.dir, 'plan.json'),
+    ]);
+    expect(dispatched.output).toBe('states=["ZZ"]\n');
+
+    // An input that carries shell syntax stays one argument and runs nothing.
+    const hostile = 'NC"; touch "$RUNNER_TEMP/ran';
+    const injected = runPlanScript('workflow_dispatch', hostile);
+    expect(injected.args[4]).toBe(hostile);
+    expect(existsSync(join(injected.dir, 'ran'))).toBe(false);
+  });
+
+  it('the crawl jobs have the data bucket and the run id and nothing else', () => {
+    expect(job(crawl, 'plan').env).toEqual(DATA_ENV);
+    expect(job(crawl, 'crawl').env).toEqual(DATA_ENV);
+  });
+
+  it('only the AI jobs receive ANTHROPIC_API_KEY and AI_BUDGET_USD', () => {
+    for (const flow of [submit, collect]) {
+      expect(flow.env, flow.name).toBeUndefined();
+      for (const [id, entry] of Object.entries(flow.jobs)) {
+        expect(entry.env, `${flow.name} ${id}`).toEqual(AI_ENV);
+      }
+    }
+    expect(crawl.env).toBeUndefined();
+    expect(text('pipeline-crawl.yml')).not.toMatch(/ANTHROPIC|AI_BUDGET_USD|FEC_API_KEY/);
+    for (const file of ['pipeline-ai-submit.yml', 'pipeline-ai-collect.yml']) {
+      expect(text(file), file).not.toContain('FEC_API_KEY');
+    }
+    for (const file of ['pipeline-base.yml', 'pipeline-bundle.yml', 'pipeline-snapshots.yml']) {
+      expect(text(file), file).not.toMatch(/ANTHROPIC|AI_BUDGET_USD/);
+    }
+  });
+
+  it('no job uploads an artifact', () => {
+    for (const [file, flow] of STAGE6) {
+      expect(text(file), file).not.toMatch(/upload-artifact|actions\/\w*artifact/);
+      for (const entry of Object.values(flow.jobs)) {
+        for (const step of entry.steps) {
+          expect(step.uses ?? '', file).not.toMatch(/artifact/);
+        }
+      }
+    }
+  });
+
+  it('no run script interpolates an input directly', () => {
+    for (const [label, entry] of stage6Jobs()) {
+      for (const step of entry.steps) {
+        // Every value reaches a script through env, so no expression is spliced into the shell.
+        expect(step.run ?? '', label).not.toContain('${{');
+      }
+    }
+  });
+
+  it('ai-calibrate runs only when dispatched with that command', () => {
+    expect(job(submit, 'ai-calibrate').if).toBe(
+      `${READY} && github.event_name == 'workflow_dispatch' && inputs.command == 'ai-calibrate'`,
+    );
+    expect(job(submit, 'ai-submit').if).toBe(
+      `${READY} && (github.event_name == 'schedule' || inputs.command == 'ai-submit')`,
+    );
+  });
+
+  it('holds no pull_request_target and no secret value', () => {
+    for (const [file] of STAGE6) {
+      const body = text(file);
+      expect(body, file).not.toContain('pull_request_target');
+      // Every secret is read from the Environment by name; no value is written in the file.
+      const lines = body
+        .split('\n')
+        .filter((row) => !row.trim().startsWith('#') && /secret|token|password|key/i.test(row));
+      expect(lines.length, file).toBeGreaterThan(0);
+      for (const line of lines) {
+        expect(line, file).toMatch(/\$\{\{ secrets\.[A-Z_]+ \}\}/);
       }
     }
   });
