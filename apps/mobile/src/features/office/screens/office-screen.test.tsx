@@ -377,6 +377,37 @@ describe('OfficeScreenView', () => {
     expect(onReset).toHaveBeenCalledTimes(1);
   });
 
+  it('the report sheet starts its focus on the first option, not on its scroll area', () => {
+    setViewport(...EXPANDED);
+    draw(fixtures.officeReady);
+    fireEvent.click(screen.getByTestId('office.report-open'));
+    const first = screen.getByTestId('office.report-field-whole');
+    expect(first.getAttribute('role')).toBe('radio');
+    // The form's scroll area: the box round the options that scrolls.
+    let area: HTMLElement | null = screen.getByTestId('office.report-field');
+    while (area !== null && window.getComputedStyle(area).overflowY !== 'auto') {
+      area = area.parentElement;
+    }
+    if (area === null) {
+      throw new Error('the form stands in no scroll area');
+    }
+    expect(screen.getByTestId('office.report-sheet').contains(area)).toBe(true);
+    // A browser lets a script focus an area that scrolls; this document does not, so the test
+    // says it for the browser.
+    area.setAttribute('tabindex', '-1');
+    area.focus();
+    expect(document.activeElement).not.toBe(area);
+
+    // Focus that leaves the sheet is brought back to the first thing in it that takes one: the
+    // first option, which is the group's one stop, and never the scroll area before it.
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    outside.focus();
+    expect(document.activeElement).toBe(first);
+    outside.remove();
+    setViewport(...COMPACT);
+  });
+
   it('field report states', () => {
     setViewport(...COMPACT);
     const onReset = vi.fn();

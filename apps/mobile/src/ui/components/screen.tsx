@@ -1,5 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
-import { useIsFocused } from 'expo-router';
+import { useIsFocused, useNavigation } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
   Children,
@@ -8,6 +8,7 @@ import {
   isValidElement,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -113,6 +114,35 @@ function useVisit(): string {
   const around = useContext(VisitContext);
   const [own] = useState(nextVisit);
   return around ?? own;
+}
+
+/** What a screen reads of the navigators round it, to reach the stack screen that holds it. */
+type Navigator = {
+  /** One of a stack's own actions: a navigator of another kind has none of this name. */
+  popToTop?: unknown;
+  getParent(): Navigator | undefined;
+  setOptions(options: { statusBarStyle: 'light' | 'dark' }): void;
+};
+
+/**
+ * Sets the status bar's content, light or dark, for the screen in front. A phone's stack draws the
+ * status bar from the options of its top screen and asks nothing else, so the style is written
+ * there: on the nearest stack, which for a screen of a tab is the stack that holds the tabs. A
+ * stack is known by its actions, because the state an app opens with from a link names no kind
+ * of navigator. Only the screen in front writes, so a covered screen never sets the bar of the one
+ * over it, and a screen that comes back to the front sets its own again.
+ */
+function useStatusBarStyle(style: 'light' | 'dark', focused: boolean): void {
+  const navigation = useNavigation<Navigator>();
+  useEffect(() => {
+    if (!focused) return;
+    for (let at: Navigator | undefined = navigation; at !== undefined; at = at.getParent()) {
+      if (typeof at.popToTop === 'function') {
+        at.setOptions({ statusBarStyle: style });
+        return;
+      }
+    }
+  }, [navigation, style, focused]);
 }
 
 /** What a screen and the hero at its top tell each other (C-Hero). */
@@ -319,7 +349,8 @@ function barBoxFor(frame: Frame, layout: Layout): ViewStyle | null {
  * shown in a visit, the top-level blocks of a screen that scrolls enter in turn (MO-entrance); a
  * screen whose child fills it marks the visit and leaves the entrance to that child's own blocks.
  * It tells what is under it whether its navigator has it in front, so the ambient motion of a
- * screen that another one covers stops (MO-drift).
+ * screen that another one covers stops (MO-drift). While it is in front it sets the status bar's
+ * content for its place in the stack: the theme's, or light content on a hero under the bar.
  */
 export function Screen({
   appBar,
@@ -414,6 +445,9 @@ export function Screen({
   );
   // The status bar stands on the hero in its colors until the hero has scrolled away.
   const onHero = heroOnTop && !heroGone;
+  // The theme's style, or light content on a hero.
+  const barStyle = onHero || theme.name === 'dark' ? 'light' : 'dark';
+  useStatusBarStyle(barStyle, focused);
 
   // A screen with no bar keeps the top inset clear in the bar's place, unless a hero takes it.
   const barBox = appBar?.variant === 'screen' ? barBoxFor(frame, layout) : null;
@@ -467,8 +501,8 @@ export function Screen({
   return (
     // A touch held anywhere on the screen holds the ambient motion of its gradient surfaces (MO-drift).
     <View style={[FILL, { backgroundColor: theme.color.bg }]} testID={testID} {...ambientTouch}>
-      {/* The newest screen sets the status bar: the theme's style, or light content on a hero. */}
-      <StatusBar style={onHero || theme.name === 'dark' ? 'light' : 'dark'} />
+      {/* The same style for whatever reads the app's own status bar, as a layer over the screen does. */}
+      <StatusBar style={barStyle} />
       {barScrolls ? null : bar}
       <SideInsetsProvider left={insets.left} right={insets.right}>
         <ScreenFocusScope focused={focused}>

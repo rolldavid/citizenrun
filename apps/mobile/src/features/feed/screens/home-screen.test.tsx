@@ -83,8 +83,13 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
 // The screen's notice navigates through the router; the screen frame asks it whether it is in front.
 vi.mock('expo-router', async () => {
   const { routerModule } = await import('@/test/router-mock');
-  const { TestLink, useTestIsFocused } = await import('@/test/router');
-  return { ...routerModule, Link: TestLink, useIsFocused: useTestIsFocused };
+  const { TestLink, useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  return {
+    ...routerModule,
+    Link: TestLink,
+    useIsFocused: useTestIsFocused,
+    useNavigation: useTestNavigation,
+  };
 });
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks

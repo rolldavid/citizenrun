@@ -253,6 +253,68 @@ describe('PersonRow', () => {
     expect(plain.querySelectorAll('svg')).toHaveLength(0);
   });
 
+  it('a long line wraps and a tag never takes its width off the words, at 100% and at 130%', () => {
+    // A filing's line and a status word as long as the pages print them.
+    const filed: PersonRowProps = {
+      ...STATES.holder,
+      line: 'Filed Thu, Nov 12 · created from public filings',
+      tag: { label: 'Committee registered', variant: 'outline' },
+      testID: 'gallery.person-row-filed',
+    };
+    const rows: readonly PersonRowProps[] = [
+      STATES.holder,
+      STATES.withAction,
+      STATES.tagAndAction,
+      STATES.noPhoto,
+      STATES.notALink,
+      STATES.longName,
+      filed,
+    ];
+    for (const scale of [1, 1.3]) {
+      for (const fixture of rows) {
+        const where = `${fixture.testID} at ${String(scale)}`;
+        const frame = frameOf(draw(fixture, { textScale: scale }));
+        const line = within(frame).getByText(fixture.line ?? '');
+        // The line is held to no number of lines and is never cut with an ellipsis.
+        const drawn = window.getComputedStyle(line);
+        expect(drawn.webkitLineClamp, where).toBeFalsy();
+        expect(drawn.textOverflow, where).not.toBe('ellipsis');
+        expect(drawn.whiteSpace, where).not.toBe('nowrap');
+        // Nothing holds the row to a height: it grows with its words.
+        for (let box: HTMLElement | null = line; box !== null && box !== frame.parentElement;) {
+          expect(box.style.height, where).toBe('');
+          expect(box.style.maxHeight, where).toBe('');
+          box = box.parentElement;
+        }
+        if (fixture.tag === null || fixture.action !== null) {
+          continue;
+        }
+        // A tag at the right: the words and the tag stand in one row that wraps. The words are as
+        // wide as what they print, so a tag that does not fit beside them goes under them and
+        // they keep the whole measure.
+        const title = within(frame).getAllByText(fixture.name ?? '')[0];
+        const tag = within(frame).getByText(fixture.tag.label);
+        const words = [...frame.querySelectorAll<HTMLElement>('*')].find(
+          (part) =>
+            title !== undefined &&
+            part.contains(title) &&
+            part.contains(line) &&
+            !part.contains(tag),
+        );
+        const parts = words?.parentElement;
+        expect(parts?.contains(tag), where).toBe(true);
+        expect(parts?.style.flexDirection, where).toBe('row');
+        expect(parts?.style.flexWrap, where).toBe('wrap');
+        expect(parts?.style.minWidth, where).toBe('0px');
+        expect(words?.style.flexGrow, where).toBe('1');
+        expect(words?.style.flexShrink, where).toBe('1');
+        expect(words?.style.flexBasis, where).not.toBe('0%');
+        expect(words?.style.minWidth, where).toBe('0px');
+        expect(precedes(line, tag), where).toBe(true);
+      }
+    }
+  });
+
   it('not a link', () => {
     const row = draw(STATES.notALink);
     expect(screen.queryAllByRole('link')).toHaveLength(0);

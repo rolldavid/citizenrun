@@ -5,6 +5,7 @@ import type { ViewStyle } from 'react-native';
 import { space } from '@/ui/tokens';
 
 import { Avatar } from './avatar';
+import { WordSpace } from './fact-row';
 import { ListRow, RowNameContext } from './list-row';
 import type { ListRowProps } from './list-row';
 import { Tag } from './tag';
@@ -16,7 +17,7 @@ export type PersonRowProps = {
   name: string | null;
   /** In meta after the name; null for a person from public records. */
   handle: string | null;
-  /** One caption line: an office and place, a filing, a reason. */
+  /** A caption line: an office and place, a filing, a reason. It wraps where it is long. */
   line: string | null;
   /** A status or a party word (PC6A-14). */
   tag: { label: string; variant: 'solid' | 'outline' } | null;
@@ -41,9 +42,11 @@ const HANDLE: ViewStyle = { flex: 1, minWidth: 0 };
 
 /**
  * C-PersonRow: a person or an account as one row of C-ListRow. A round avatar, the name with the
- * handle after it, one caption line, and at the right the action, else the tag, else a chevron on a
- * link. With both a tag and an action the tag moves in front of the line. Every person gets the
- * same row: no adjective, no party color, no different look for a holder and a challenger.
+ * handle after it, a caption line, and at the right the action, else the tag, else a chevron on a
+ * link. With both a tag and an action the tag moves in front of the line. The line is never cut:
+ * it wraps and the row grows with it, at any text size, and a tag at the right goes under the words
+ * where the row cannot hold both. Every person gets the same row: no adjective, no party color, no
+ * different look for a holder and a challenger.
  */
 export function PersonRow({
   image,
@@ -69,8 +72,14 @@ export function PersonRow({
         </View>
       )}
     </View>
-  ) : (
-    line
+  ) : line === null ? null : (
+    // A string would be cut at one line: the line is given as text that wraps.
+    <>
+      <WordSpace />
+      <Text role="caption" tone="secondary">
+        {line}
+      </Text>
+    </>
   );
   // The name says everything the row prints, in the order it is drawn: the name or the handle, the
   // handle after a name, then the tag before the line when it shares the line, else after it.

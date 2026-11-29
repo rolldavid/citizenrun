@@ -26,7 +26,7 @@ export type ListRowProps = {
     /** A current setting. */
     | { kind: 'value'; text: string }
     | { kind: 'count'; value: number }
-    /** A C-Tag. */
+    /** A C-Tag: beside the words, or under them where the row cannot hold both on one line. */
     | { kind: 'tag'; node: ReactElement }
     /** A small C-Button, C-FollowButton or C-Checkbox; never a C-Switch. */
     | { kind: 'action'; node: ReactElement };
@@ -54,6 +54,18 @@ export const RowNameContext = createContext<string | null>(null);
 
 const LEADING: ViewStyle = { marginRight: space.x3 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+// The words, then a tag: beside them where both fit on one line, and under them where they do not,
+// so the words have the whole measure to wrap in and the tag never takes its width off them.
+const TAGGED: ViewStyle = {
+  flex: 1,
+  minWidth: 0,
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  columnGap: space.x3,
+  rowGap: space.x1,
+};
+const TAGGED_WORDS: ViewStyle = { flexGrow: 1, flexShrink: 1, minWidth: 0 };
 const TITLE_LINE: ViewStyle = { flexDirection: 'row', alignItems: 'baseline', gap: space.x1 };
 const TITLE: ViewStyle = { flexShrink: 1 };
 // The dot and the trailing element: 8 between them, 12 from the words.
@@ -146,13 +158,41 @@ function ListRowParts({
   const said = printed === null ? worded : `${worded}. ${printed}`;
   const name = unread ? t('ui.row.unread', { label: said }) : said;
   const action = trailing?.kind === 'action' ? trailing.node : null;
+  const tag = trailing?.kind === 'tag' ? trailing.node : null;
 
   const titleText = (
     <Text role="label" tone={destructive ? 'danger' : 'primary'} numberOfLines={2}>
       {title}
     </Text>
   );
-  /** The leading element and the words; `onFill` while the row shows its hover or pressed fill. */
+  const words = (
+    <View style={tag === null ? WORDS : TAGGED_WORDS}>
+      {titleSuffix === undefined ? (
+        titleText
+      ) : (
+        <View style={TITLE_LINE}>
+          <View style={TITLE}>{titleText}</View>
+          {titleSuffix}
+        </View>
+      )}
+      {typeof subtitle === 'string' ? (
+        <>
+          <WordSpace />
+          <Text role="caption" tone="secondary" numberOfLines={1}>
+            {subtitle}
+          </Text>
+        </>
+      ) : (
+        subtitle
+      )}
+      {/* The setting or the count stands after the words, in the tail. */}
+      {printed === null ? null : <WordSpace />}
+    </View>
+  );
+  /**
+   * The leading element and the words, with a tag in the words' own row; `onFill` while the row
+   * shows its hover or pressed fill.
+   */
   const body = (onFill: boolean): ReactNode => (
     <>
       {leading === undefined ? null : (
@@ -160,28 +200,17 @@ function ListRowParts({
           <HoverGroundContext.Provider value={onFill}>{leading}</HoverGroundContext.Provider>
         </View>
       )}
-      <View style={WORDS}>
-        {titleSuffix === undefined ? (
-          titleText
-        ) : (
-          <View style={TITLE_LINE}>
-            <View style={TITLE}>{titleText}</View>
-            {titleSuffix}
-          </View>
-        )}
-        {typeof subtitle === 'string' ? (
-          <>
+      {tag === null ? (
+        words
+      ) : (
+        <View style={TAGGED}>
+          {words}
+          <View>
             <WordSpace />
-            <Text role="caption" tone="secondary" numberOfLines={1}>
-              {subtitle}
-            </Text>
-          </>
-        ) : (
-          subtitle
-        )}
-        {/* The setting or the count stands after the words, in the tail. */}
-        {printed === null ? null : <WordSpace />}
-      </View>
+            {tag}
+          </View>
+        </View>
+      )}
     </>
   );
   const dot = unread ? (
@@ -192,8 +221,9 @@ function ListRowParts({
       importantForAccessibility="no-hide-descendants"
     />
   ) : null;
+  // A tag stands with the words, so it is no part of the tail.
   const last =
-    trailing === undefined ? null : trailing.kind === 'chevron' ? (
+    trailing === undefined || trailing.kind === 'tag' ? null : trailing.kind === 'chevron' ? (
       <Icon name="chevronRight" size="medium" tone="secondary" />
     ) : trailing.kind === 'value' ? (
       <Text role="caption" tone="secondary">
@@ -276,10 +306,11 @@ function ListRowParts({
 
 /**
  * C-ListRow: the row of every list. A leading element, a title over one caption line, and one
- * trailing element. Standing alone in a list it is a row card, a raised surface with rounded
- * corners; inside a card or a sheet it stands on that surface. No line is drawn under it in either
- * form. With `onPress` or `href` the whole row is one target that fills under a pointer and while
- * pressed. A row whose trailing element is an action is a target only
+ * trailing element. A trailing tag goes under the words where the row is too narrow to hold both
+ * on one line, and the row grows with it. Standing alone in a list it is a row card, a raised
+ * surface with rounded corners; inside a card or a sheet it stands on that surface. No line is
+ * drawn under it in either form. With `onPress` or `href` the whole row is one target that fills
+ * under a pointer and while pressed. A row whose trailing element is an action is a target only
  * with `href`, and then the action stands beside the link, never inside it.
  */
 export function ListRow(props: ListRowProps): JSX.Element {

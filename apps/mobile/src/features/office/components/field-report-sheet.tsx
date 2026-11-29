@@ -3,7 +3,7 @@ import type { TFunction } from '@citizenrun/shared';
 import { useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { FocusEvent, ViewStyle } from 'react-native';
 
 import type { OfficeFieldReport } from '@/features/office/view-models/office.types';
 import { Button } from '@/ui/components/button';
@@ -34,6 +34,19 @@ const WHOLE_OFFICE = 'whole';
 const DETENTS = ['content', 'full'] as const;
 const FORM: ViewStyle = { gap: space.x4, paddingTop: space.x2 };
 const SENT: ViewStyle = { alignItems: 'flex-start', gap: space.x4, paddingTop: space.x2 };
+
+/**
+ * Keeps the form's scroll area from holding the focus (DS-focus). A browser lets a script focus an
+ * area that scrolls, and a sheet starts its focus, and brings it back round from its last stop, on
+ * the first thing in it that takes one. The area gives the focus up, so it goes on to the first
+ * control of the form, which shows the focus ring.
+ */
+function passFocusOn(event: FocusEvent): void {
+  const area = event.currentTarget;
+  if (event.target === area && typeof area !== 'number') {
+    area.blur();
+  }
+}
 
 /** What was typed, with the space round it dropped; null when nothing is left. */
 function typed(text: string): string | null {
@@ -114,7 +127,7 @@ export function FieldReportSheet({
           />
         </View>
       ) : (
-        <ScrollView style={scroller} keyboardShouldPersistTaps="handled">
+        <ScrollView style={scroller} keyboardShouldPersistTaps="handled" onFocus={passFocusOn}>
           <View style={FORM}>
             <RadioGroup
               label={t('office:report.field')}

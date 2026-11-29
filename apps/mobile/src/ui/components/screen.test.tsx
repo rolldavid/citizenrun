@@ -6,7 +6,7 @@ import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
-import { setScreenFocused } from '@/test/router';
+import { navigatorOptionsCalls, setNavigators, setScreenFocused } from '@/test/router';
 import { ambientTouch, clearOncePerItem, useScreenFocused } from '@/ui/motion';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { ShellLayout } from '@/ui/shells/app-shell';
@@ -1097,6 +1097,114 @@ describe('a hero at the top of a screen (C-Hero)', () => {
     expect(padded(withBar())).toHaveLength(1);
     setViewport(...MEDIUM);
     expect(padded(withBar())).toHaveLength(0);
+  });
+
+  /** Scrolls the probe screen and lets the scroll area report it. */
+  function scrollPageTo(top: number): void {
+    const area = scrollOf('probe.screen');
+    area.scrollTop = top;
+    fireEvent.scroll(area);
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.fade);
+    });
+  }
+
+  /** The status bar styles written so far, with the navigator each was written to. */
+  function barStyles(): string[] {
+    return navigatorOptionsCalls.map(
+      ({ depth, kind, options }) =>
+        `${kind} ${String(depth)}: ${String(options['statusBarStyle'])}`,
+    );
+  }
+
+  it("writes the status bar style to the stack screen that holds it: the theme's, and light content on a hero", () => {
+    setViewport(...COMPACT);
+    // A screen with no hero takes the theme's style: dark content on the light ground.
+    draw(
+      <Screen testID="probe.screen" appBar={null}>
+        <Text role="body">Pays $52,900 a year.</Text>
+      </Screen>,
+    );
+    expect(barStyles().at(-1)).toBe('stack 0: dark');
+    setNavigators(['stack']);
+    draw(
+      <Screen testID="probe.screen" appBar={null}>
+        <Text role="body">Pays $52,900 a year.</Text>
+      </Screen>,
+      { theme: 'dark' },
+    );
+    expect(barStyles().at(-1)).toBe('stack 0: light');
+
+    // A hero under the status bar: light content in the light theme too.
+    setNavigators(['stack']);
+    onPhone();
+    expect(barStyles().at(-1)).toBe('stack 0: light');
+    // Once the hero has scrolled away the bar stands on the page ground, in the theme's style.
+    const content = measuredIn(screen.getByTestId(HERO))[1];
+    if (content === undefined) {
+      throw new Error('the hero measures nothing on its gradient');
+    }
+    layOut(content, 200);
+    scrollPageTo(160);
+    expect(barStyles().at(-1)).toBe('stack 0: dark');
+    scrollPageTo(0);
+    expect(barStyles().at(-1)).toBe('stack 0: light');
+
+    // Where the hero does not reach under the status bar the style is the theme's.
+    setNavigators(['stack']);
+    onPhone({ offline: true });
+    expect(barStyles().at(-1)).toBe('stack 0: dark');
+  });
+
+  it('a screen of a tab writes the status bar style to the stack that holds the tabs', () => {
+    setViewport(...COMPACT);
+    setNavigators(['tab', 'stack']);
+    onPhone();
+    expect(barStyles().length).toBeGreaterThan(0);
+    expect(new Set(barStyles().map((written) => written.split(':')[0]))).toEqual(
+      new Set(['stack 1']),
+    );
+    expect(barStyles().at(-1)).toBe('stack 1: light');
+    // A stack inside a stack: the nearest one, whose screen is on top.
+    setNavigators(['stack', 'stack']);
+    onPhone();
+    expect(barStyles().at(-1)).toBe('stack 0: light');
+    // With no stack round it a screen writes nothing, and draws.
+    setNavigators(['tab']);
+    onPhone();
+    expect(barStyles()).toEqual([]);
+    expect(screen.getByTestId(HERO)).toBeTruthy();
+  });
+
+  it('a covered screen leaves the status bar to the screen over it, and sets its own again in front', () => {
+    setViewport(...COMPACT);
+    // Drawn under another screen: it writes nothing.
+    act(() => {
+      setScreenFocused(false);
+    });
+    onPhone();
+    expect(barStyles()).toEqual([]);
+    // Back in front: its own style, light on its hero.
+    act(() => {
+      setScreenFocused(true);
+    });
+    expect(barStyles()).toEqual(['stack 0: light']);
+    // Covered again, what changes under the cover is not written: the hero scrolls away.
+    act(() => {
+      setScreenFocused(false);
+    });
+    const content = measuredIn(screen.getByTestId(HERO))[1];
+    if (content === undefined) {
+      throw new Error('the hero measures nothing on its gradient');
+    }
+    layOut(content, 200);
+    scrollPageTo(160);
+    expect(barStyles()).toEqual(['stack 0: light']);
+    // In front once more, it writes the style it has now.
+    act(() => {
+      setScreenFocused(true);
+    });
+    expect(barStyles()).toEqual(['stack 0: light', 'stack 0: dark']);
   });
 
   it('once the hero has scrolled away the status bar has the page ground again', () => {

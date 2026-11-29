@@ -16,6 +16,7 @@ import type { ListRowProps } from './list-row';
 import { GROUND, PREVIEW, STATES } from './list-row.fixtures';
 import { InteractionPreview } from './pressable';
 import type { InteractionPreviewState } from './pressable';
+import { Tag } from './tag';
 import { Text } from './text';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
@@ -335,6 +336,50 @@ describe('ListRow', () => {
     expect(dot?.nextElementSibling?.querySelector('svg path')?.getAttribute('d')).toBe(CHEVRON);
     expect(dot?.parentElement?.style.columnGap).toBe('8px');
     expect(dot?.parentElement?.style.marginLeft).toBe('12px');
+  });
+
+  it('a tag stands in the row of the words, which wraps, and every other trailing element in the tail', () => {
+    const row = draw({
+      subtitle: 'Holder since 2019',
+      trailing: { kind: 'tag', node: <Tag label="Independent" variant="outline" /> },
+    });
+    const title = screen.getByText('Notifications');
+    const line = screen.getByText('Holder since 2019');
+    const tag = screen.getByText('Independent');
+    // The words: the innermost box that holds the title and the line. The tag stands beside it.
+    const inner = [...row.querySelectorAll<HTMLElement>('*')]
+      .filter((part) => part.contains(title) && part.contains(line))
+      .at(-1);
+    const parts = inner?.parentElement;
+    expect(inner?.contains(tag)).toBe(false);
+    expect(parts?.contains(tag)).toBe(true);
+    // One row that wraps, 12 points between the words and a tag beside them, 4 over a tag under.
+    expect(parts?.style.flexDirection).toBe('row');
+    expect(parts?.style.flexWrap).toBe('wrap');
+    expect(parts?.style.alignItems).toBe('center');
+    expect(parts?.style.columnGap).toBe(`${String(space.x3)}px`);
+    expect(parts?.style.rowGap).toBe(`${String(space.x1)}px`);
+    expect(parts?.style.flexGrow).toBe('1');
+    expect(parts?.style.minWidth).toBe('0px');
+    // The words are as wide as what they print and give way, so the tag goes under words too
+    // wide to share the row and never takes its width off them.
+    expect(inner?.style.flexGrow).toBe('1');
+    expect(inner?.style.flexShrink).toBe('1');
+    expect(inner?.style.flexBasis).not.toBe('0%');
+    expect(inner?.style.minWidth).toBe('0px');
+    // No tail is left: the tag is not drawn twice.
+    expect(screen.getAllByText('Independent')).toHaveLength(1);
+    expect(parts?.nextElementSibling).toBeNull();
+
+    // A chevron keeps the tail, and the words take what it leaves.
+    const chevron = drawState('chevron');
+    const plain = [...chevron.querySelectorAll<HTMLElement>('*')].find(
+      (part) =>
+        part.style.minWidth === '0px' && part.contains(screen.getByText(STATES.chevron.title)),
+    );
+    expect(plain?.style.flexBasis).toBe('0%');
+    expect(plain?.style.flexWrap).toBe('');
+    expect((plain?.nextElementSibling as HTMLElement).style.marginLeft).toBe('12px');
   });
 
   it('the leading element stands 12 points before the words', () => {

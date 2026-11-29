@@ -9,7 +9,7 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import { setPageLoad } from '@/ui/first-screen';
 
 import { resetPlatformFakes } from './platform';
-import { setScreenFocused } from './router';
+import { setNavigators, setScreenFocused } from './router';
 
 vi.mock('@/platform/session', () => import('./platform/session'));
 vi.mock('@/platform/map', () => import('./platform/map'));
@@ -34,8 +34,8 @@ vi.mock('expo-status-bar', () => ({ StatusBar: () => null }));
 vi.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
 // The original expo-router does not import in jsdom; src/ui uses no other member of it.
 vi.mock('expo-router', async () => {
-  const { TestLink, useTestIsFocused } = await import('./router');
-  return { Link: TestLink, useIsFocused: useTestIsFocused };
+  const { TestLink, useTestIsFocused, useTestNavigation } = await import('./router');
+  return { Link: TestLink, useIsFocused: useTestIsFocused, useNavigation: useTestNavigation };
 });
 
 beforeEach(() => {
@@ -44,6 +44,8 @@ beforeEach(() => {
   setPageLoad('behind');
   // And in front: a test of a covered screen says so.
   setScreenFocused(true);
+  // On a route of the root stack: a test of a screen in a tab says so.
+  setNavigators(['stack']);
 });
 
 // Vitest's globals are off, so the library's automatic cleanup does not run.
