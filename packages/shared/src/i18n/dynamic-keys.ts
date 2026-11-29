@@ -11,6 +11,11 @@ const EMAIL_STATUS = 'built from Me.emailStatus';
 const OFFICE_TYPE_SHORT =
   "CARD-text-fold: the office type's short name drawn when an office title cannot be drawn";
 
+const EASE_NOTE = 'office:ease.note.<note in camelCase>, from ease_inputs[].note (L-ease-inputs)';
+const EFFORT_ROW =
+  "office:effort.<key> for each effort.assumptions[] row; filingFeeUnknown when the fee's value is null (L-ease-labels)";
+const IMPACT_LEVEL = 'common:impact.<ImpactLevel>, from impactLevel (L-impact-label)';
+
 export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'common:issueShort.rentHousing', reason: ISSUE_SHORT },
   { key: 'common:issueShort.utilityBills', reason: ISSUE_SHORT },
@@ -80,4 +85,22 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'cards:officeType.pensionBoard', reason: OFFICE_TYPE_SHORT },
   { key: 'cards:officeType.partyPrecinctCommittee', reason: OFFICE_TYPE_SHORT },
   { key: 'cards:officeType.partyCommittee', reason: OFFICE_TYPE_SHORT },
+  { key: 'office:ease.note.leanApproximate', reason: EASE_NOTE },
+  { key: 'office:ease.note.signaturesUnknown', reason: EASE_NOTE },
+  { key: 'office:ease.note.feeUnknown', reason: EASE_NOTE },
+  { key: 'office:ease.note.filingClosed', reason: EASE_NOTE },
+  { key: 'office:ease.note.votesEstimated', reason: EASE_NOTE },
+  { key: 'office:ease.note.primaryDecides', reason: EASE_NOTE },
+  { key: 'office:effort.conversationsPerVote', reason: EFFORT_ROW },
+  { key: 'office:effort.conversationsPerHour', reason: EFFORT_ROW },
+  { key: 'office:effort.paperworkHours', reason: EFFORT_ROW },
+  { key: 'office:effort.dollarsPerVote', reason: EFFORT_ROW },
+  { key: 'office:effort.dollarsFloor', reason: EFFORT_ROW },
+  { key: 'office:effort.filingFee', reason: EFFORT_ROW },
+  { key: 'office:effort.filingFeeUnknown', reason: EFFORT_ROW },
+  { key: 'office:effort.notarization', reason: EFFORT_ROW },
+  { key: 'office:effort.requiredAds', reason: EFFORT_ROW },
+  { key: 'common:impact.high', reason: IMPACT_LEVEL },
+  { key: 'common:impact.medium', reason: IMPACT_LEVEL },
+  { key: 'common:impact.low', reason: IMPACT_LEVEL },
 ];

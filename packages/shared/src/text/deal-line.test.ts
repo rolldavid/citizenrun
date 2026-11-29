@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { englishT } from '../i18n/format/english-t.fixtures.ts';
+import { impact, type UserIssue } from '../scoring/impact.ts';
+import { impactLevel } from '../scoring/impact-level.ts';
+import type { ScoringElection } from '../scoring/target-election.ts';
+import type { TurnoutClass } from '../scoring/turnout-class.ts';
+import {
+  votesToWin,
+  type ScoringResult,
+  type VotesInput,
+  type VotesOutput,
+} from '../scoring/votes.ts';
 import { dealLine } from './deal-line.ts';
 import type { DealInput } from './deal-line.ts';
 
@@ -12,6 +22,64 @@ const BASE: DealInput = {
   impact: { level: 'high', issueName: 'Rent and housing costs' },
   votes: { value: 2_100, about: false },
 };
+
+// The inputs of the Impact rows I2 and I6 and the votes rows V2, V3 and V6.
+const I2_ISSUES: UserIssue[] = [
+  { issueId: 'rent-housing', starred: true },
+  { issueId: 'transit', starred: false },
+];
+const I2_RELEVANCE = new Map<string, 1 | 2 | 3>([
+  ['rent-housing', 3],
+  ['transit', 2],
+]);
+const I6_ISSUES: UserIssue[] = [
+  { issueId: 'schools', starred: false },
+  { issueId: 'climate', starred: false },
+  { issueId: 'transit', starred: false },
+];
+const I6_RELEVANCE = new Map<string, 1 | 2 | 3>([['schools', 3]]);
+
+function target(turnoutClass: TurnoutClass): ScoringElection {
+  return {
+    id: 'fixture-election',
+    electionDate: '2028-11-07',
+    kind: 'general',
+    party: null,
+    filingOpens: null,
+    filingDeadline: null,
+    filingDeadlineTime: null,
+    turnoutClass,
+  };
+}
+
+function winner(winnerVotes: number, turnoutClass: TurnoutClass): ScoringResult {
+  return {
+    id: 'fixture-result',
+    electionDate: '2026-11-03',
+    kind: 'general',
+    party: null,
+    turnoutClass,
+    totalVotes: null,
+    winnerVotes,
+    marginVotes: null,
+    contested: null,
+    certified: true,
+    sourceUrl: null,
+    checkedAt: null,
+  };
+}
+
+function votesInput(overrides: Partial<VotesInput>): VotesInput {
+  return {
+    target: null,
+    results: [],
+    electorateKind: 'public',
+    electorateCount: null,
+    population18: null,
+    geometryQuality: 'exact',
+    ...overrides,
+  };
+}
 
 function withPay(pay: Partial<DealInput['pay']>): DealInput {
   return { ...BASE, pay: { ...BASE.pay, ...pay } };
@@ -210,5 +278,82 @@ describe('dealLine', () => {
         LOCALE,
       ),
     ).toEqual(['Pay not known yet.', 'Hours not known yet.', 'Votes to win not known yet.']);
+  });
+});
+
+describe('dealLine from scoring values', () => {
+  function impactLine(impactValue: number | null, issueName: string): string | undefined {
+    return dealLine(
+      { ...BASE, impact: { level: impactLevel(impactValue), issueName } },
+      t,
+      LOCALE,
+    )[2];
+  }
+
+  function votesLine(votes: VotesOutput): string | undefined {
+    return lastOf(withVotes({ value: votes.votesToWin, about: votes.votesEstimated === true }));
+  }
+
+  it("a scored office's impact sentence", () => {
+    const i2 = impact(I2_ISSUES, I2_RELEVANCE, 0.8, 1, 1);
+    expect(impactLevel(i2)).toBe('high');
+    expect(impactLine(i2, 'Rent and housing costs')).toBe('High impact on Rent and housing costs.');
+  });
+
+  it('a medium impact sentence', () => {
+    const i6 = impact(I6_ISSUES, I6_RELEVANCE, 0.5, 0.75, 1);
+    expect(impactLevel(i6)).toBe('medium');
+    expect(impactLine(i6, 'Fixture issue')).toBe('Medium impact on Fixture issue.');
+  });
+
+  it('an estimated votes sentence', () => {
+    const v3 = votesToWin(votesInput({ target: target('odd_year_general'), population18: 12_000 }));
+    expect(v3.votesEstimated).toBe(true);
+    expect(votesLine(v3)).toBe('About 1,320 votes win it.');
+  });
+
+  it('a results votes sentence', () => {
+    const v2 = votesToWin(
+      votesInput({
+        target: target('midterm_general'),
+        results: [winner(2_000, 'midterm_general')],
+      }),
+    );
+    expect(v2.votesEstimated).toBe(false);
+    expect(votesLine(v2)).toBe('2,200 votes win it.');
+  });
+
+  it('unknown votes', () => {
+    const v6 = votesToWin(votesInput({ target: target('standalone_local') }));
+    expect(v6.votesToWin).toBeNull();
+    expect(votesLine(v6)).toBe('Votes to win not known yet.');
+  });
+
+  it('the D-517 example from scoring values', () => {
+    const i2 = impact(I2_ISSUES, I2_RELEVANCE, 0.8, 1, 1);
+    // 9,545 × 40 × 5,500 ÷ 1,000,000 = 2,099.9, rounded up
+    const votes = votesToWin(
+      votesInput({ target: target('midterm_general'), population18: 9_545 }),
+    );
+    expect(votes.votesToWin).toBe(2_100);
+    const lines = dealLine(
+      {
+        pay: {
+          amountCents: 5_294_100,
+          period: 'year',
+          kind: 'salary',
+          benefits: ['health'],
+          about: false,
+        },
+        hours: { perWeek: 20, fullTime: false, about: true },
+        impact: { level: impactLevel(i2), issueName: 'Rent and housing costs' },
+        votes: { value: votes.votesToWin, about: votes.votesEstimated === true },
+      },
+      t,
+      LOCALE,
+    );
+    expect(lines.join(t('cards:deal.separator'))).toBe(
+      'Pays $52,941 a year plus benefits. About 20 hours a week. High impact on Rent and housing costs. About 2,100 votes win it.',
+    );
   });
 });

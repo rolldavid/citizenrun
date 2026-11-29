@@ -8,6 +8,17 @@ export const common = {
   save: 'Save',
   cancel: 'Cancel',
   confirmBeforeFiling: 'Confirm with your election office.',
+  impact: {
+    high: 'High',
+    medium: 'Medium',
+    low: 'Low',
+  },
+  lean: {
+    dem: 'D+{{points}}',
+    rep: 'R+{{points}}',
+    even: 'Even',
+    approximate: 'Approximate',
+  },
   list: {
     pair: '{{first}} and {{second}}',
     joiner: '{{head}}, {{next}}',

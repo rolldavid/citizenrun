@@ -1,5 +1,10 @@
 export { boardControl } from './board-control.ts';
 export type { BoardControl } from './board-control.ts';
+export { decidedIn, dominantParty, PRIMARY_DECIDES_MIN_POINTS } from './decided-in.ts';
+export { BALLOT_COST_HALF, ease, EASE_MAX, easeConfidence } from './ease.ts';
+export type { EaseInputs, EaseProofs, EaseResult } from './ease.ts';
+export { EASE_INPUT_KEYS, EaseInputRowSchema, EaseInputsSchema } from './ease-inputs.ts';
+export type { EaseInputKey, EaseInputRow, EaseNote } from './ease-inputs.ts';
 export { EASE_WEIGHTS, EaseWeightsSchema } from './ease-weights.ts';
 export type { EaseWeights } from './ease-weights.ts';
 export { effort, EffortSchema } from './effort.ts';
@@ -11,9 +16,12 @@ export {
   EFFORT_FLOOR_CENTS,
   EFFORT_PAPERWORK_HOURS,
 } from './effort-constants.ts';
+export { entrenched } from './entrenched.ts';
 export { pivot, scale, SINGLE_PERSON_OFFICE_TYPES, termFactor } from './factors.ts';
 export { headlineIssue, headlinePower } from './headline-issue.ts';
 export type { IssueRef } from './headline-issue.ts';
+export { holdersUpNext } from './holders.ts';
+export type { HolderUpNext, ScoringHolder } from './holders.ts';
 export { impact, impactForIssue } from './impact.ts';
 // UserIssue reaches the package root from the schemas, whose type is the same shape.
 export {
@@ -42,6 +50,9 @@ export { combineLean } from './lean.ts';
 export type { CountySwing } from './lean.ts';
 export { opportunity, rankBase } from './opportunity.ts';
 export { effectiveHourlyCents, termPayCents } from './pay.ts';
+export { scoreOffice } from './score-office.ts';
+export type { OfficeScores, OfficeScoringInput } from './score-office.ts';
+export { targetElection } from './target-election.ts';
 export type { ScoringElection, TargetElection } from './target-election.ts';
 export {
   TURNOUT_TABLE,

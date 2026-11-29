@@ -245,4 +245,26 @@ export const office = {
     daysLeft_one: '{{count}} day left to file',
     daysLeft_other: '{{count}} days left to file',
   },
+  ease: {
+    note: {
+      leanApproximate:
+        "Lean is approximate: it uses 2020 precinct results with the county's 2024 swing, or county results",
+      signaturesUnknown: 'Signatures needed not known yet',
+      feeUnknown: 'Filing fee not known yet',
+      filingClosed: 'Filing has closed for the next election',
+      votesEstimated: 'Estimated from population and typical turnout',
+      primaryDecides: 'The primary decides this one',
+    },
+  },
+  effort: {
+    conversationsPerVote: '{{value}} conversations for each vote needed',
+    conversationsPerHour: '{{value}} conversations an hour',
+    paperworkHours: '{{value}} hours of filing and paperwork',
+    dollarsPerVote: '{{amount}} for each vote needed',
+    dollarsFloor: 'At least {{amount}} in all',
+    filingFee: 'Filing fee: {{amount}}',
+    filingFeeUnknown: 'Filing fee not known yet',
+    notarization: 'Notarization: {{amount}}',
+    requiredAds: 'Required ads or notices: {{amount}}',
+  },
 } as const;
