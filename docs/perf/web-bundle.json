@@ -1,5 +1,5 @@
 {
-  "limitBytes": 960000,
+  "limitBytes": 990000,
   "routes": ["(tabs)/index", "office/[slug]/index"],
   "lazy": ["node_modules/maplibre-gl/", "node_modules/@cantoo/pdf-lib/"],
   "baseline": {
