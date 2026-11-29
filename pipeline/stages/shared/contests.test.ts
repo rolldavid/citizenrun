@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ZZ_RULES } from '../../templates/__fixtures__/zz-rules.ts';
-import { contestsInWindow, electionWindow, nextElecting } from './contests.ts';
+import type { StateRules } from '@citizenrun/rules';
+import { contestsInWindow, electionWindow, nextElecting, officeContests } from './contests.ts';
 import { OfficeRefRowSchema, toRulesOfficeRef } from './office-ref.ts';
 import type { OfficeRefRow } from './office-ref.ts';
 
@@ -65,12 +66,14 @@ describe('contestsInWindow', () => {
   });
 
   it('an office elected together counts every seat', () => {
+    // A two-year term: the schedule's every even year is each of the office's years.
     const sheriff = ref({
       template_key: 'sheriff',
       office_type_id: 'sheriff',
       stagger: [],
       seats: 1,
       body_size: null,
+      term_years: 2,
     });
     expect(
       summary(contestsInWindow(sheriff, 'ZZ', ZZ_RULES, TODAY)).filter((c) => c[1] === 'general'),
@@ -109,6 +112,7 @@ describe('contestsInWindow', () => {
       stagger: [],
       seats: 1,
       body_size: null,
+      term_years: 2,
     });
     expect(summary(contestsInWindow(council, 'ZZ', ZZ_RULES, TODAY))).toEqual([
       ['2025-11-04', 'general', null, 1],
@@ -135,10 +139,14 @@ describe('contestsInWindow', () => {
       stagger: [],
       seats: 1,
       body_size: null,
+      term_years: 2,
     });
 
-  it('a caucus party committee has no contests', () => {
-    expect(contestsInWindow(committee('caucus'), 'ZZ', ZZ_RULES, TODAY)).toEqual([]);
+  it('a caucus party committee has no contests, and its years are not counted unknown', () => {
+    expect(officeContests(committee('caucus'), 'ZZ', ZZ_RULES, TODAY)).toEqual({
+      contests: [],
+      yearsUnknown: false,
+    });
   });
 
   it("a primary-ballot party committee's contests carry its party", () => {
@@ -146,6 +154,160 @@ describe('contestsInWindow', () => {
       ['2026-05-05', 'primary', 'democratic', 1],
       ['2028-05-02', 'primary', 'democratic', 1],
     ]);
+  });
+});
+
+describe('officeContests: the years a cited source gives (D-923)', () => {
+  const sheriff = (overrides: Partial<OfficeRefRow>) =>
+    ref({
+      template_key: 'sheriff',
+      office_type_id: 'sheriff',
+      stagger: [],
+      seats: 1,
+      body_size: null,
+      ...overrides,
+    });
+
+  it('a four-year office on a two-year schedule with no stagger group has no contest', () => {
+    // The schedule elects every even year; which of them are the sheriff's no source says.
+    expect(officeContests(sheriff({ term_years: 4 }), 'ZZ', ZZ_RULES, TODAY)).toEqual({
+      contests: [],
+      yearsUnknown: true,
+    });
+    expect(officeContests(sheriff({ term_years: 6 }), 'ZZ', ZZ_RULES, TODAY).yearsUnknown).toBe(
+      true,
+    );
+    // An office with no term takes the rules' years as they are: no term to compare them with.
+    expect(
+      summary(contestsInWindow(sheriff({ term_years: null }), 'ZZ', ZZ_RULES, TODAY)).filter(
+        (c) => c[1] === 'general',
+      ),
+    ).toEqual([
+      ['2026-11-03', 'general', null, 1],
+      ['2028-11-07', 'general', null, 1],
+    ]);
+  });
+
+  it('a four-year office with a stagger group is elected only in the years the group names', () => {
+    const anchored = officeContests(
+      sheriff({ term_years: 4, stagger: [{ group: 'A', seats: 1, every: 4, first: 2022 }] }),
+      'ZZ',
+      ZZ_RULES,
+      TODAY,
+    );
+    expect(anchored.yearsUnknown).toBe(false);
+    expect(summary(anchored.contests).filter((c) => c[1] === 'general')).toEqual([
+      ['2026-11-03', 'general', null, 1],
+    ]);
+  });
+
+  it('a stagger group that elects a seat more often than its term anchors nothing', () => {
+    const senate = ref({
+      template_key: null,
+      office_type_id: 'state-senate',
+      jurisdiction_kind: 'state',
+      schedule: 'zz_state_general',
+      stagger: [{ group: 'A', seats: 1, every: 2, first: 2024 }],
+      stagger_group: 'A',
+      seats: 1,
+      body_size: null,
+      term_years: 4,
+    });
+    expect(officeContests(senate, 'ZZ', ZZ_RULES, TODAY)).toEqual({
+      contests: [],
+      yearsUnknown: true,
+    });
+    // With a second group that does match the term, only that group's years are kept.
+    const mixed = officeContests(
+      {
+        ...senate,
+        stagger: [
+          { group: 'A', seats: 1, every: 2, first: 2024 },
+          { group: 'B', seats: 1, every: 4, first: 2028 },
+        ],
+        seats: 2,
+      },
+      'ZZ',
+      ZZ_RULES,
+      TODAY,
+    );
+    expect(summary(mixed.contests).filter((c) => c[1] === 'general')).toEqual([
+      ['2028-11-07', 'general', null, 1],
+    ]);
+  });
+
+  it('an office whose next contest is past the window keeps its years known', () => {
+    const senator = ref({
+      template_key: null,
+      office_type_id: 'us-senate',
+      jurisdiction_kind: 'state',
+      schedule: 'zz_state_general',
+      stagger: [{ group: 'A', seats: 1, every: 6, first: 2030 }],
+      stagger_group: 'A',
+      seats: 1,
+      body_size: null,
+      term_years: 6,
+    });
+    expect(officeContests(senator, 'ZZ', ZZ_RULES, TODAY)).toEqual({
+      contests: [],
+      yearsUnknown: false,
+    });
+  });
+
+  it("a key table's years stand even when they come more often than the term", () => {
+    // A module that gives one template key its own cited years (a change of term, or two seats in
+    // one office) is not second-guessed; the same office under any other key has none.
+    const keyed: StateRules = {
+      ...ZZ_RULES,
+      contests: (input) => (input.office.templateKey === 'sheriff' ? ZZ_RULES.contests(input) : []),
+    };
+    const office = officeContests(sheriff({ term_years: 4 }), 'ZZ', keyed, TODAY);
+    expect(office.yearsUnknown).toBe(false);
+    expect(summary(office.contests).filter((c) => c[1] === 'general')).toEqual([
+      ['2026-11-03', 'general', null, 1],
+      ['2028-11-07', 'general', null, 1],
+    ]);
+    expect(
+      officeContests(sheriff({ term_years: 4, template_key: 'other' }), 'ZZ', keyed, TODAY),
+    ).toEqual({ contests: [], yearsUnknown: true });
+  });
+
+  it('an office the rules never elect has unknown years', () => {
+    const never: StateRules = { ...ZZ_RULES, contests: () => [] };
+    expect(officeContests(sheriff({ term_years: 4 }), 'ZZ', never, TODAY)).toEqual({
+      contests: [],
+      yearsUnknown: true,
+    });
+  });
+
+  it('a year outside the window that the rules do not serve is a year with no contest', () => {
+    const served: StateRules = {
+      ...ZZ_RULES,
+      contests: (input) => {
+        if (input.year < 2024 || input.year > 2032) {
+          throw new RangeError(`zz: no rules for ${String(input.year)}`);
+        }
+        return ZZ_RULES.contests(input);
+      },
+    };
+    expect(
+      summary(contestsInWindow(sheriff({ term_years: 2 }), 'ZZ', served, TODAY)).filter(
+        (c) => c[1] === 'general',
+      ),
+    ).toEqual([
+      ['2026-11-03', 'general', null, 1],
+      ['2028-11-07', 'general', null, 1],
+    ]);
+    // Inside the window the module's error still stops the stage.
+    const broken: StateRules = {
+      ...ZZ_RULES,
+      contests: () => {
+        throw new RangeError('zz: unknown schedule');
+      },
+    };
+    expect(() => officeContests(sheriff({ term_years: 2 }), 'ZZ', broken, TODAY)).toThrow(
+      RangeError,
+    );
   });
 });
 

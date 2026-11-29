@@ -482,15 +482,16 @@ function partisanCycle(year: number, withPrimaries: boolean): readonly ContestOu
 
 /**
  * A by-district office's contests in its key's election years only, its general citing the text
- * that sets those years (D-894); every other office's contests as its schedule gives them.
+ * that sets those years (D-894); none for a key no source gives years, so its next election reads
+ * "not known yet" (D-923). Every other office's contests as its schedule gives them.
  */
 function txContests(office: OfficeRef, year: number): readonly ContestOut[] {
-  const cycle =
-    KEYED_SCHEDULES.has(office.schedule) && KEYED_TYPES.has(office.officeTypeId)
-      ? KEY_CYCLES.get(office.templateKey)
-      : undefined;
-  if (cycle === undefined) {
+  if (!KEYED_SCHEDULES.has(office.schedule) || !KEYED_TYPES.has(office.officeTypeId)) {
     return scheduleContests(office, year);
+  }
+  const cycle = KEY_CYCLES.get(office.templateKey);
+  if (cycle === undefined) {
+    return [];
   }
   if (mod(year - cycle.first, cycle.every) !== 0) {
     return [];
@@ -616,7 +617,7 @@ function keyCycles(
 }
 
 /**
- * Template key to election years. A key not listed keeps its schedule's years. A body whose
+ * Template key to election years. A key not listed has no contest (D-923). A body whose
  * districts are elected in different years is one template entry per district, so the key names
  * the district.
  */

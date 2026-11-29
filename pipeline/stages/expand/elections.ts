@@ -5,7 +5,7 @@ import { BElectionSchema } from '@citizenrun/shared';
 import type { BElection } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import { resolve } from '../../lib/confidence.ts';
-import { contestsInWindow } from '../shared/contests.ts';
+import { officeContests } from '../shared/contests.ts';
 import type { WindowContest } from '../shared/contests.ts';
 import { computedEvidence } from '../shared/evidence.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -15,8 +15,8 @@ import type { DatedContest } from './turnout.ts';
 export type ElectionRef = { readonly ref: OfficeRefRow; readonly statewide: boolean };
 
 /**
- * The election rows of `refs`, and each office's contests by slug for its seats up next. With no
- * rules module there are none.
+ * The election rows of `refs`, each office's contests by slug for its seats up next, and the number
+ * of offices whose election years no cited source gives (D-923). With no rules module there are none.
  */
 export function buildElections(input: {
   readonly refs: readonly ElectionRef[];
@@ -28,16 +28,22 @@ export function buildElections(input: {
 }): {
   readonly elections: readonly BElection[];
   readonly contestsBySlug: ReadonlyMap<string, readonly WindowContest[]>;
+  readonly yearsUnknown: number;
 } {
   const contestsBySlug = new Map<string, readonly WindowContest[]>();
   const rules = input.rules;
   if (rules === null) {
-    return { elections: [], contestsBySlug };
+    return { elections: [], contestsBySlug, yearsUnknown: 0 };
   }
+  let yearsUnknown = 0;
   const dated: DatedContest[] = [];
   const pending: { ref: OfficeRefRow; contest: WindowContest }[] = [];
   for (const { ref, statewide } of input.refs) {
-    const contests = contestsInWindow(ref, input.state, rules, input.today);
+    const office = officeContests(ref, input.state, rules, input.today);
+    if (office.yearsUnknown) {
+      yearsUnknown += 1;
+    }
+    const contests = office.contests;
     contestsBySlug.set(ref.slug, contests);
     for (const contest of contests) {
       dated.push({
@@ -80,5 +86,5 @@ export function buildElections(input: {
       }),
     );
   }
-  return { elections, contestsBySlug };
+  return { elections, contestsBySlug, yearsUnknown };
 }

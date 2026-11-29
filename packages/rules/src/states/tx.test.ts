@@ -312,12 +312,21 @@ describe('TX deadline rules: the cases of the state', () => {
 
   it('the uniform May date is a Saturday', async () => {
     await eachZone(() => {
+      // A school trustee: a city council with no cited key has no contest at all (D-923).
+      const trustee = office({
+        templateKey: 'school-trustee',
+        officeTypeId: 'school-board',
+        jurisdictionKind: 'school_district',
+        schedule: 'tx_uniform_may',
+        trackSet: 'tx_local',
+      });
       for (let year = 2026; year <= 2030; year++) {
-        const contests = txRules.contests({ office: CITY_MAY, year });
+        const contests = txRules.contests({ office: trustee, year });
         expect(weekdayOf(only(contests).date)).toBe(SATURDAY);
       }
       // A county holds no election on the May date of an even-numbered year (§ 41.001(a)(2)).
       const county = office({
+        officeTypeId: 'county-row-other',
         jurisdictionKind: 'county',
         schedule: 'tx_uniform_may',
         trackSet: 'tx_local',
@@ -615,17 +624,29 @@ describe('TX by-district offices by template key (D-894)', () => {
     });
   });
 
-  it('a key with no cycle keeps the current behaviour', async () => {
+  it('a key with no cited cycle has no contest in any year (D-923)', async () => {
     await eachZone(() => {
-      expect(
-        generalYears(office({ ...COUNCIL_NOVEMBER, templateKey: 'houston-council' }), 2026, 2031),
-      ).toEqual([2026, 2027, 2028, 2029, 2030, 2031]);
-      expect(
-        generalYears(office({ ...COUNCIL_MAY, templateKey: 'fort-worth-council' }), 2026, 2031),
-      ).toEqual([2026, 2027, 2028, 2029, 2030, 2031]);
-      expect(
-        generalYears(office({ ...COMMISSIONER, templateKey: 'county-commissioner' }), 2026, 2031),
-      ).toEqual([2026, 2028, 2030]);
+      for (const entry of [
+        office({ ...COUNCIL_NOVEMBER, templateKey: 'houston-council' }),
+        office({ ...COUNCIL_MAY, templateKey: 'fort-worth-council' }),
+        office({ ...COMMISSIONER, templateKey: 'county-commissioner' }),
+      ]) {
+        for (let year = 2026; year <= 2031; year++) {
+          expect(
+            txRules.contests({ office: entry, year }),
+            `${entry.templateKey} ${String(year)}`,
+          ).toEqual([]);
+        }
+      }
+    });
+  });
+
+  it('a four-year commissioner is elected only in its cited years, every fourth year', async () => {
+    await eachZone(() => {
+      const precinct = (n: number) =>
+        office({ ...COMMISSIONER, templateKey: `county-commissioner-precinct-${String(n)}` });
+      expect(generalYears(precinct(2), 2024, 2034)).toEqual([2026, 2030, 2034]);
+      expect(generalYears(precinct(3), 2024, 2034)).toEqual([2024, 2028, 2032]);
     });
   });
 

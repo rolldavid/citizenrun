@@ -1,5 +1,5 @@
 import type { RulesFixture } from '../../types.ts';
-import { cityCouncil } from './offices.ts';
+import { cityCouncil, schoolTrustee } from './offices.ts';
 
 const MAY =
   'Saturday, May 6, 2028 – Uniform Election Date (Limited) … First Day to File for a Place on the General Election Ballot (Local Non-County Political Subdivisions Only)1 | Wednesday, January 19, 2028 … Last Day to File for a Place on the General Election Ballot (Local Non-County Political Subdivisions Only)2 | Friday, February 18, 2028 at 5:00 p.m.';
@@ -16,15 +16,15 @@ export const fixture: RulesFixture = {
   },
   contests: [
     {
-      id: 'tx-2028-may-city-contests',
-      office: cityCouncil('tx_uniform_may'),
+      id: 'tx-2028-may-local-contests',
+      office: schoolTrustee('tx_uniform_may'),
       year: 2028,
       expect: [{ date: '2028-05-06', kind: 'general', party: null }],
       quote: 'Saturday, May 6, 2028 – Uniform Election Date (Limited)',
     },
     {
-      id: 'tx-2028-november-city-contests',
-      office: cityCouncil('tx_uniform_november'),
+      id: 'tx-2028-november-local-contests',
+      office: schoolTrustee('tx_uniform_november'),
       year: 2028,
       expect: [{ date: '2028-11-07', kind: 'general', party: null }],
       quote: 'Tuesday, November 7, 2028 - Uniform Election Date',

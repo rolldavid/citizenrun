@@ -123,7 +123,9 @@ describe('stage 4', () => {
     expect(offices).toHaveLength(18);
     expect(refs.map((r) => r.slug)).toEqual(offices.map((o) => o.slug));
     expect(await rows(bucket, S04_FILES.jurisdictions, BJurisdictionSchema)).toHaveLength(6);
-    expect((await rows(bucket, S04_FILES.elections, BElectionSchema)).length).toBe(68);
+    // The ZZ template's sheriffs, statewide officers, trial judges, council districts and fire board
+    // have terms longer than their schedule's cycle and no stagger group: no election (D-923).
+    expect((await rows(bucket, S04_FILES.elections, BElectionSchema)).length).toBe(30);
     expect((await rows(bucket, S04_FILES.officePowers, BOfficePowerSchema)).length).toBeGreaterThan(
       0,
     );
@@ -143,6 +145,7 @@ describe('stage 4', () => {
     const check = meta?.checks.find((c) => c.name === 'expand');
     expect(check?.detail).toContain('union_population_unknown=0');
     expect(check?.detail).toContain('unit_without_district=0');
+    expect(check?.detail).toContain('election_years_unknown=9');
     expect(meta?.checks.filter((c) => !c.passed)).toEqual([]);
 
     // Without the block table the union's population is not known yet.

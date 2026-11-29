@@ -11,6 +11,7 @@ import { validateTemplateText } from '../../templates/validate.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { officeContests } from '../shared/contests.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import {
   electionsOf,
@@ -315,6 +316,35 @@ describe('VA pilot expansion', () => {
       ['2027-06-15', 'democratic'],
       ['2027-06-15', 'republican'],
     ]);
+  });
+
+  it('a board whose key no schedule gives has no contest and is counted (D-923)', () => {
+    // Every board key of Henrico and Richmond is in the Department of Elections' schedules, so none
+    // is counted here.
+    expect(run.expand.counts['election_years_unknown']).toBe(0);
+    const supervisor = officesOf(run, HENRICO).find(
+      (o) => o.title === 'Henrico County Supervisor, Varina',
+    );
+    const ref = run.expand.officeRefs.find((r) => r.slug === supervisor?.slug);
+    if (ref === undefined) {
+      throw new Error('no office ref for the supervisor');
+    }
+    // The same supervisor under a key no schedule names has no contest in any year.
+    expect(
+      officeContests(
+        { ...ref, template_key: 'henrico-board-of-supervisors' },
+        'VA',
+        vaRules,
+        TODAY,
+      ),
+    ).toEqual({ contests: [], yearsUnknown: true });
+    // The four-year constitutional officers keep their statewide cycle: counties 2027, cities 2029.
+    const years = (key: string, title: string) =>
+      electionsOf(run, officesOf(run, key).find((o) => o.title === title)?.slug ?? '')
+        .filter((e) => e.kind === 'general')
+        .map((e) => e.election_date);
+    expect(years(HENRICO, 'Henrico County Sheriff')).toEqual(['2027-11-02']);
+    expect(years(RICHMOND, 'Richmond city Sheriff')).toEqual(['2025-11-04', '2029-11-06']);
   });
 
   it('soil and water directors are elected in 2027', () => {

@@ -16,7 +16,6 @@ import {
   officesOf,
   placeholderCount,
   runPilotExpansion,
-  tracksOf,
 } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
 
@@ -243,37 +242,78 @@ describe('Louisiana pilot expansion', () => {
   });
 
   it('the published 2026 qualifying dates', () => {
+    // No source in the module gives the years of the Metropolitan Council District 1 or Public
+    // Service Commission District 1 (D-923), so the stage gives them no 2026 contest; the module
+    // still answers the published qualifying of a 2026 contest for the same offices.
+    const refOf = (office: BOffice) => {
+      const ref = run.expand.officeRefs.find((row) => row.slug === office.slug);
+      if (ref === undefined) {
+        throw new Error(`no office ref for ${office.title}`);
+      }
+      return toRulesOfficeRef(ref, 'LA');
+    };
     // packages/rules/src/__fixtures__/la/2026-general-parish-qualifying.fixtures.ts: the 2026 fall
     // qualifying period, 5 to 7 August 2026, closing at 4:30 p.m.
     const council = byTitle(
       BATON_ROUGE_CITY_PARISH,
       'Metropolitan Council of the Parish of East Baton Rouge and the City of Baton Rouge, District 1',
     );
-    const primary = electionsOf(run, council.source_key).find(
-      (e) => e.election_date === '2026-11-03' && e.kind === 'primary',
-    );
-    if (primary === undefined) {
-      throw new Error('no 2026 primary');
-    }
+    expect(electionsOf(run, council.source_key)).toEqual([]);
     expect(
-      tracksOf(run, primary.source_key).map((t) => [
-        t.track,
-        t.opens_on,
-        t.closes_on,
-        t.closes_time,
-      ]),
+      laRules
+        .filingTracks({
+          office: refOf(council),
+          contest: { date: '2026-11-03', kind: 'primary', party: null },
+        })
+        .map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.closesTime?.value]),
     ).toEqual([['nonpartisan', '2026-08-05', '2026-08-07', '16:30']]);
     // packages/rules/src/__fixtures__/la/2026-spring.fixtures.ts: party primary qualifying for the
     // 16 May 2026 primaries opened on 11 February 2026.
     const psc = byTitle('state:LA', 'Public Service Commission, District 1');
-    const partyPrimaries = electionsOf(run, psc.source_key).filter(
-      (e) => e.election_date === '2026-05-16' && e.kind === 'primary',
-    );
-    expect(partyPrimaries.map((e) => e.party)).toEqual(['democratic', 'republican']);
-    for (const e of partyPrimaries) {
-      expect(tracksOf(run, e.source_key).map((t) => [t.track, t.opens_on])).toEqual([
-        ['party_primary', '2026-02-11'],
-      ]);
+    expect(electionsOf(run, psc.source_key)).toEqual([]);
+    for (const party of ['democratic', 'republican']) {
+      expect(
+        laRules
+          .filingTracks({
+            office: refOf(psc),
+            contest: { date: '2026-05-16', kind: 'primary', party },
+          })
+          .map((t) => [t.track, t.opensOn?.value]),
+      ).toEqual([['party_primary', '2026-02-11']]);
+    }
+  });
+
+  it('offices whose election years no source gives have no contest and are counted (D-923)', () => {
+    // Written by hand from the template: the mayor-president and the twelve council districts
+    // (four-year terms) on the congressional schedule, the five Public Service Commission districts
+    // (six years) and the seven Supreme Court districts (ten years) on the congressional party
+    // primary schedule, which elects every two years and names none of their years.
+    const unknown: Record<string, number> = {
+      'ebr-mayor-president': 1,
+      'ebr-metropolitan-council': 12,
+      'public-service-commission': 5,
+      'supreme-court': 7,
+    };
+    const byKey: Record<string, number> = {};
+    for (const ref of run.expand.officeRefs) {
+      const office = run.expand.offices.find((o) => o.slug === ref.slug);
+      const key = ref.template_key ?? '';
+      if (key in unknown) {
+        byKey[key] = (byKey[key] ?? 0) + 1;
+        expect(electionsOf(run, ref.slug), office?.title).toEqual([]);
+        expect(office?.seats_up_next, office?.title).toBeNull();
+      }
+    }
+    expect(byKey).toEqual(unknown);
+    expect(run.expand.counts['election_years_unknown']).toBe(25);
+    // The four-year parish and statewide offices of the gubernatorial cycle keep 2027 only.
+    for (const office of officesOf(run, 'state:LA').filter(
+      (o) => o.office_type_id === 'governor' || o.office_type_id === 'state-education-board',
+    )) {
+      expect(
+        [...new Set(electionsOf(run, office.slug).map((e) => e.election_date.slice(0, 4)))],
+        office.title,
+      ).toEqual(['2027']);
     }
   });
 

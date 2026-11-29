@@ -1,7 +1,7 @@
-// The election window, the stagger filter and the next electing contest (PIPE-expand steps 8 and
-// 10, P8-20).
+// The election window, the stagger filter, the check that a cited source gives an office's election
+// years, and the next electing contest (PIPE-expand steps 8 and 10, P8-20, D-923).
 import { addDays, daysBefore } from '@citizenrun/rules';
-import type { ContestOut, StateRules } from '@citizenrun/rules';
+import type { ContestOut, OfficeRef, StateRules } from '@citizenrun/rules';
 import { toRulesOfficeRef } from './office-ref.ts';
 import type { OfficeRefRow } from './office-ref.ts';
 
@@ -61,45 +61,189 @@ function compareContests(a: WindowContest, b: WindowContest): number {
 }
 
 /**
- * The office's contests whose date lies in the window of `today`, with the seats up at each. A
- * staggered office keeps a contest only in a year one of its groups is elected, and its seats up
- * are those groups' seats. An office with no schedule, and a party committee not chosen on the
- * primary ballot (D-318), has none. A party committee's contests carry the office's party.
+ * Years before and after the window in which the rules are asked whether an office is ever elected:
+ * more than the longest term an office row holds (OfficeRefRowSchema's `term_years`) and the longest
+ * cycle a stagger group names.
  */
-export function contestsInWindow(
+const PROBE_YEARS = 15;
+
+export type OfficeContests = {
+  readonly contests: readonly WindowContest[];
+  /**
+   * No cited source gives the office's election years (D-923): the rules give it no contest in any
+   * year around the window, or give it one more often than its term with no stagger group to say
+   * which. Its contests are then none, and its next election and deadlines read "not known yet".
+   */
+  readonly yearsUnknown: boolean;
+};
+
+const NO_CONTESTS: OfficeContests = { contests: [], yearsUnknown: false };
+const YEARS_UNKNOWN: OfficeContests = { contests: [], yearsUnknown: true };
+
+/** The years of `contests` that elect (a general, or a contest that elects outright), else of any. */
+function electingYears(contests: readonly ContestOut[]): number[] {
+  const electing = contests.filter((c) => c.kind === 'general' || c.electsOutright);
+  const years = (electing.length > 0 ? electing : contests).map((c) => yearOf(c.date));
+  return [...new Set(years)].sort((a, b) => a - b);
+}
+
+type YearContests = (year: number) => readonly ContestOut[];
+
+/**
+ * The rules' contests of `office` by year, each year asked once. A year outside the window that
+ * the module does not serve (a RangeError) has none; inside the window the error stands.
+ */
+function rulesByYear(
+  rules: StateRules,
+  office: OfficeRef,
+  firstYear: number,
+  lastYear: number,
+): YearContests {
+  const byYear = new Map<number, readonly ContestOut[]>();
+  return (year) => {
+    let contests = byYear.get(year);
+    if (contests === undefined) {
+      try {
+        contests = rules.contests({ office, year });
+      } catch (error) {
+        if ((year >= firstYear && year <= lastYear) || !(error instanceof RangeError)) {
+          throw error;
+        }
+        contests = [];
+      }
+      byYear.set(year, contests);
+    }
+    return contests;
+  };
+}
+
+function contestsFrom(contestsOf: YearContests, from: number, to: number): ContestOut[] {
+  const all: ContestOut[] = [];
+  for (let year = from; year <= to; year += 1) {
+    all.push(...contestsOf(year));
+  }
+  return all;
+}
+
+/** A template key no module's table holds (template keys are kebab-case words). */
+const NO_TEMPLATE_KEY = '';
+
+/**
+ * Whether the rules give the office years of its own through its template key: from `from` to
+ * `to` its contests differ from those of the same office under a key no table holds. A module's
+ * key table cites the years it gives (D-894), a change of term included, so the term check does not
+ * second-guess them.
+ */
+function keyedYears(
+  contestsOf: YearContests,
+  unkeyedOf: YearContests,
+  from: number,
+  to: number,
+): boolean {
+  for (let year = from; year <= to; year += 1) {
+    if (JSON.stringify(contestsOf(year)) !== JSON.stringify(unkeyedOf(year))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Whether two electing years less than `term` apart have one of them in the window. */
+function electedMoreOftenThanTerm(
+  years: readonly number[],
+  term: number,
+  firstYear: number,
+  lastYear: number,
+): boolean {
+  const inWindow = (year: number) => year >= firstYear && year <= lastYear;
+  for (let i = 1; i < years.length; i += 1) {
+    const before = years[i - 1] ?? 0;
+    const after = years[i] ?? 0;
+    if (after - before < term && (inWindow(before) || inWindow(after))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * The office's contests whose date lies in the window of `today`, with the seats up at each, and
+ * whether its election years are unknown (D-923).
+ *
+ * A staggered office keeps a contest only in a year one of its groups is elected, and its seats up
+ * are those groups' seats; a group that would elect a seat more often than its term anchors
+ * nothing. An unstaggered office keeps its contests when its template key gives it years of its
+ * own, or when the rules elect it no more often than its term: a schedule's cycle shorter than the
+ * term does not say which of its years are the office's, and no year is guessed. An office with no
+ * schedule, and a party committee not chosen on the primary ballot (D-318), has none, and its years
+ * are not counted unknown. A party committee's contests carry the office's party.
+ */
+export function officeContests(
   ref: OfficeRefRow,
   state: string,
   rules: StateRules,
   today: string,
-): readonly WindowContest[] {
+): OfficeContests {
   const isPartyOffice = PARTY_OFFICE_TYPES.has(ref.office_type_id);
   if (ref.schedule === null || (isPartyOffice && ref.party_selection !== 'primary_ballot')) {
-    return [];
+    return NO_CONTESTS;
   }
   const office = toRulesOfficeRef(ref, state);
   const window = electionWindow(today);
+  const firstYear = window.years[0] ?? yearOf(window.from);
+  const lastYear = window.years[window.years.length - 1] ?? yearOf(window.to);
+  const term = ref.term_years;
+  const contestsOf = rulesByYear(rules, office, firstYear, lastYear);
+
+  const groups = ref.stagger.filter((g) => term === null || g.every >= term);
+  if (ref.stagger.length > 0 && groups.length === 0) {
+    return YEARS_UNKNOWN;
+  }
+  const inGroups = (date: string) =>
+    groups.filter((g) => mod(yearOf(date) - g.first, g.every) === 0);
+
+  if (groups.length === 0 && term !== null) {
+    const from = firstYear - term;
+    const to = lastYear + term;
+    const unkeyedOf = rulesByYear(
+      rules,
+      { ...office, templateKey: NO_TEMPLATE_KEY },
+      firstYear,
+      lastYear,
+    );
+    if (
+      electedMoreOftenThanTerm(
+        electingYears(contestsFrom(contestsOf, from, to)),
+        term,
+        firstYear,
+        lastYear,
+      ) &&
+      !keyedYears(contestsOf, unkeyedOf, from, to)
+    ) {
+      return YEARS_UNKNOWN;
+    }
+  }
+
   const kept: WindowContest[] = [];
   for (const year of window.years) {
-    for (const contest of rules.contests({ office, year })) {
+    for (const contest of contestsOf(year)) {
       if (contest.date < window.from || contest.date > window.to) {
         continue;
       }
       let seatsUp: number | null = ref.seats;
-      if (ref.stagger.length > 0) {
-        const groups = ref.stagger.filter(
-          (g) => mod(yearOf(contest.date) - g.first, g.every) === 0,
-        );
-        if (groups.length === 0) {
+      if (groups.length > 0) {
+        const elected = inGroups(contest.date);
+        if (elected.length === 0) {
           continue;
         }
-        seatsUp = groups.reduce((sum, g) => sum + g.seats, 0);
+        seatsUp = elected.reduce((sum, g) => sum + g.seats, 0);
       }
       kept.push({ ...contest, party: isPartyOffice ? ref.party : contest.party, seatsUp });
     }
   }
   kept.sort(compareContests);
   const seen = new Set<string>();
-  return kept.filter((contest) => {
+  const contests = kept.filter((contest) => {
     const key = JSON.stringify(contest);
     if (seen.has(key)) {
       return false;
@@ -107,6 +251,24 @@ export function contestsInWindow(
     seen.add(key);
     return true;
   });
+  if (contests.length > 0) {
+    return { contests, yearsUnknown: false };
+  }
+  // None in the window: the years are unknown when no year around it holds a contest either.
+  const ever = contestsFrom(contestsOf, firstYear - PROBE_YEARS, lastYear + PROBE_YEARS).some(
+    (contest) => groups.length === 0 || inGroups(contest.date).length > 0,
+  );
+  return ever ? NO_CONTESTS : YEARS_UNKNOWN;
+}
+
+/** The office's contests in the window of `today` (officeContests without the reason). */
+export function contestsInWindow(
+  ref: OfficeRefRow,
+  state: string,
+  rules: StateRules,
+  today: string,
+): readonly WindowContest[] {
+  return officeContests(ref, state, rules, today).contests;
 }
 
 /** The earliest contest on or after `today` that is a general or elects outright (D-329), or null. */

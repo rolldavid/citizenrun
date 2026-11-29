@@ -227,15 +227,15 @@ describe('WA pilot expansion', () => {
     ]);
   });
 
-  it('the 2025 local contests carry the published filing week', () => {
-    const [director] = officesByName('Olympia School District');
-    expect(director?.title).toBe('Olympia School District Director');
-    const general = electionsOf(run, director?.slug ?? '').find(
-      (e) => e.election_date === '2025-11-04' && e.kind === 'general',
+  it('the 2026 county contests carry the published filing week', () => {
+    const sheriff = officesOf(run, THURSTON).find((o) => o.title === 'Thurston County Sheriff');
+    const general = electionsOf(run, sheriff?.slug ?? '').find(
+      (e) => e.election_date === '2026-11-03' && e.kind === 'general',
     );
     expect(general).toBeDefined();
-    // packages/rules/src/__fixtures__/wa/2025-general.fixtures.ts: "Candidate filing week for the
-    // 2025 election cycle was held from May 5 through May 9, 2025." The 5 p.m. close is RCW 29A.24.050's.
+    // packages/rules/src/__fixtures__/wa/2026-general.fixtures.ts: "Monday, May 04, 2026 Official
+    // Candidate Filing Week opens … Friday, May 08, 2026 Final day for all candidates to file for
+    // office". The 5 p.m. close is RCW 29A.24.050's.
     expect(
       tracksOf(run, general?.source_key ?? '').map((t) => [
         t.track,
@@ -243,7 +243,63 @@ describe('WA pilot expansion', () => {
         t.closes_on,
         t.closes_time,
       ]),
-    ).toEqual([['nonpartisan', '2025-05-05', '2025-05-09', '17:00']]);
+    ).toEqual([['nonpartisan', '2026-05-04', '2026-05-08', '17:00']]);
+  });
+
+  it('a four-year county or state officer is elected only in its stagger group years (D-923)', () => {
+    // The template's groups: the county officers from 2022 and the statewide officers from 2024,
+    // every four years. The window runs from 2025-10-12 to 2029-11-15.
+    const generals = (slug: string) =>
+      electionsOf(run, slug)
+        .filter((e) => e.kind === 'general')
+        .map((e) => e.election_date);
+    for (const key of [THURSTON, MASON]) {
+      for (const office of officesOf(run, key).filter(
+        (o) => o.office_type_id !== 'county-commission',
+      )) {
+        expect(generals(office.slug), office.title).toEqual(['2026-11-03']);
+      }
+    }
+    for (const office of officesOf(run, 'state:WA')) {
+      expect(generals(office.slug), office.title).toEqual(['2028-11-07']);
+    }
+  });
+
+  it('offices whose election years no source gives have no contest and are counted (D-923)', () => {
+    // Written by hand from the template: four- and six-year terms on the two-year schedules with no
+    // stagger group (RCW 29A.04.321, 29A.04.330 give the day, not the office's years), a port
+    // commissioner with no stated term, and the public utility district commissioners.
+    const unknown: Record<string, number> = {
+      'county-commissioner': 3,
+      'thurston-county-commissioner': 5,
+      'school-director': 15,
+      'fire-commissioner': 16,
+      'water-sewer-commissioner': 5,
+      'cemetery-commissioner': 3,
+      'park-commissioner': 1,
+      'town-council': 1,
+      'town-mayor': 1,
+      'town-treasurer': 1,
+      'port-commissioner': 18,
+      'pud-commissioner': 9,
+    };
+    const byKey: Record<string, number> = {};
+    for (const ref of run.expand.officeRefs) {
+      const office = run.expand.offices.find((o) => o.slug === ref.slug);
+      const key = ref.template_key ?? '';
+      if (key in unknown) {
+        byKey[key] = (byKey[key] ?? 0) + 1;
+        expect(electionsOf(run, ref.slug), office?.title).toEqual([]);
+        expect(office?.seats_up_next, office?.title).toBeNull();
+      } else if (ref.schedule !== null) {
+        expect(electionsOf(run, ref.slug).length, office?.title).toBeGreaterThan(0);
+      }
+    }
+    expect(byKey).toEqual(unknown);
+    expect(run.expand.counts['election_years_unknown']).toBe(78);
+    const [director] = officesByName('Olympia School District');
+    expect(director?.title).toBe('Olympia School District Director');
+    expect(electionsOf(run, director?.slug ?? '')).toEqual([]);
   });
 
   it('precinct committee officers stand on the even-year primary', () => {

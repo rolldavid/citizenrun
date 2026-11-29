@@ -172,16 +172,32 @@ function primaryAndGeneral(year: number, generalCitation: Citation): readonly Co
 
 const isEven = (year: number): boolean => year % 2 === 0;
 
+/**
+ * The general election schedules give the day of an election and the parity of its year, never
+ * which of those years an office is elected in: that follows from the office's term and the years
+ * its template's stagger groups name (PIPE-expand step 8). An office with no stated term has no
+ * year any source gives, so it gets no contest and its next election reads "not known yet" (D-923).
+ */
+function electedOnCycle(office: OfficeRef): boolean {
+  return office.termYears !== null;
+}
+
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
   switch (office.schedule) {
     case STATE_GENERAL:
     case COUNTY_GENERAL:
-      return isEven(year) ? primaryAndGeneral(year, STATE_GENERAL_DAY) : [];
+      return isEven(year) && electedOnCycle(office)
+        ? primaryAndGeneral(year, STATE_GENERAL_DAY)
+        : [];
     case CHARTER_COUNTY_ODD_YEAR:
-      return isEven(year) ? [] : primaryAndGeneral(year, CHARTER_COUNTY_GENERAL_DAY);
+      return isEven(year) || !electedOnCycle(office)
+        ? []
+        : primaryAndGeneral(year, CHARTER_COUNTY_GENERAL_DAY);
     case LOCAL_ODD_YEAR:
-      return isEven(year) ? [] : primaryAndGeneral(year, LOCAL_GENERAL_DAY);
+      return isEven(year) || !electedOnCycle(office)
+        ? []
+        : primaryAndGeneral(year, LOCAL_GENERAL_DAY);
     case PUBLIC_UTILITY_DISTRICT:
       return publicUtilityDistrictContests(office, year);
     case STATE_PRIMARY:

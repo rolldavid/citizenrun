@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { txRules } from '@citizenrun/rules/states/tx';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { officeContests } from '../shared/contests.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import {
@@ -234,6 +235,23 @@ describe('the Texas pilot expansion', () => {
         '2028-11-07',
       ]);
     }
+  });
+
+  it('a by-district office whose key no source gives has no contest and is counted (D-923)', () => {
+    // Every by-district key of the two counties and Austin is cited, so none is counted here.
+    expect(run.expand.counts['election_years_unknown']).toBe(0);
+    // The same commissioner under a key the module's table does not hold has no contest.
+    const precinct = officesOf(run, TRAVIS).find(
+      (o) => o.title === 'Travis County Commissioner, Precinct 2',
+    );
+    const ref = run.expand.officeRefs.find((r) => r.slug === precinct?.slug);
+    if (ref === undefined) {
+      throw new Error('no office ref for the commissioner');
+    }
+    expect(officeContests(ref, 'TX', txRules, '2026-11-16').yearsUnknown).toBe(false);
+    expect(
+      officeContests({ ...ref, template_key: 'county-commissioner' }, 'TX', txRules, '2026-11-16'),
+    ).toEqual({ contests: [], yearsUnknown: true });
   });
 
   it('rules_plausible passed', () => {

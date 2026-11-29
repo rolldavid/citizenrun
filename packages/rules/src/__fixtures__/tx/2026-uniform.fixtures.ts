@@ -16,24 +16,26 @@ export const fixture: RulesFixture = {
   },
   contests: [
     {
-      id: 'tx-2026-may-city-contests',
-      office: cityCouncil('tx_uniform_may'),
+      id: 'tx-2026-may-local-contests',
+      office: schoolTrustee('tx_uniform_may'),
       year: 2026,
       expect: [{ date: '2026-05-02', kind: 'general', party: null }],
       quote: 'Saturday, May 2, 2026 – Uniform Election Date (Limited)',
     },
     {
-      id: 'tx-2026-november-city-contests',
-      office: cityCouncil('tx_uniform_november'),
+      id: 'tx-2026-november-local-contests',
+      office: schoolTrustee('tx_uniform_november'),
       year: 2026,
       expect: [{ date: '2026-11-03', kind: 'general', party: null }],
       quote: 'Tuesday, November 3, 2026 - Uniform Election Date',
     },
   ],
   cases: [
+    // The school trustee first: the never-roll proof walks the earliest case's office, and a city
+    // council with no cited key has no contest in any year (D-923).
     {
-      id: 'tx-2026-may-city',
-      office: cityCouncil('tx_uniform_may'),
+      id: 'tx-2026-may-school',
+      office: schoolTrustee('tx_uniform_may'),
       contest: { date: '2026-05-02', kind: 'general', party: null },
       expect: [
         {
@@ -46,8 +48,8 @@ export const fixture: RulesFixture = {
       quote: MAY,
     },
     {
-      id: 'tx-2026-may-school',
-      office: schoolTrustee('tx_uniform_may'),
+      id: 'tx-2026-may-city',
+      office: cityCouncil('tx_uniform_may'),
       contest: { date: '2026-05-02', kind: 'general', party: null },
       expect: [
         {

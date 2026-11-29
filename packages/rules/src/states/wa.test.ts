@@ -428,3 +428,59 @@ describe('WA public utility district commissioners', () => {
     });
   });
 });
+
+describe('WA offices whose election years no source gives (D-923)', () => {
+  it('an office with no stated term gets no contest on a general election schedule', async () => {
+    // A port commissioner's term is four or six years as each district sets, so the template
+    // states none: the odd-year schedule gives the day of an election, not which odd years.
+    await eachZone(() => {
+      const port = office({
+        templateKey: 'port-commissioner',
+        officeTypeId: 'special-district-other',
+        jurisdictionKind: 'special_district',
+        partisan: false,
+        schedule: 'wa_local_odd_year',
+        termYears: null,
+      });
+      for (const schedule of [
+        'wa_local_odd_year',
+        'wa_county_general',
+        'wa_state_general',
+        'wa_charter_county_odd_year',
+      ]) {
+        for (let year = 2024; year <= 2031; year++) {
+          expect(waRules.contests({ office: { ...port, schedule }, year })).toEqual([]);
+        }
+      }
+    });
+  });
+
+  it("an office with a stated term keeps its schedule's days", async () => {
+    await eachZone(() => {
+      const council = office({
+        templateKey: 'town-council',
+        officeTypeId: 'city-council',
+        jurisdictionKind: 'city',
+        partisan: false,
+        schedule: 'wa_local_odd_year',
+        termYears: 4,
+      });
+      expect(waRules.contests({ office: council, year: 2027 }).map((c) => c.date)).toEqual([
+        '2027-08-03',
+        '2027-11-02',
+      ]);
+      expect(waRules.contests({ office: council, year: 2028 })).toEqual([]);
+      // The precinct committee officer's even-year primary is cited by its own statute.
+      const officer = office({
+        templateKey: 'precinct-committee-officer',
+        officeTypeId: 'party-precinct-committee',
+        jurisdictionKind: 'party',
+        schedule: 'wa_state_primary',
+        termYears: null,
+      });
+      expect(waRules.contests({ office: officer, year: 2026 }).map((c) => c.kind)).toEqual([
+        'primary',
+      ]);
+    });
+  });
+});

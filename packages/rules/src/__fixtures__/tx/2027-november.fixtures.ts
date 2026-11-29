@@ -15,8 +15,8 @@ export const fixture: RulesFixture = {
   },
   contests: [
     {
-      id: 'tx-2027-november-city-contests',
-      office: cityCouncil('tx_uniform_november'),
+      id: 'tx-2027-november-local-contests',
+      office: schoolTrustee('tx_uniform_november'),
       year: 2027,
       expect: [{ date: '2027-11-02', kind: 'general', party: null }],
       quote: 'November 2, 2027 - Uniform Election Date',

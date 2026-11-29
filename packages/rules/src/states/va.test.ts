@@ -25,6 +25,20 @@ const JUNE_DEADLINE_NOT_YET_ROLLED: NotYetRolled = {
     'The third Tuesday in June is June 19, a legal holiday, first in 2029; no bulletin of 2022 to 2026 shows the deadline moved',
 };
 
+/**
+ * The same deadline on the va_nonpartisan track. Its cases name a school board, which has no contest
+ * without a cited key (D-923), and a soil and water conservation district, elected in the
+ * Department of Elections' cycle (2023, 2027, 2031, 2035), so no office of the cases is elected in
+ * 2029. The roll case is the next year June 19 is the third Tuesday in June, 2035, worked by hand
+ * the same way: the next business day is Wednesday, June 20, 2035.
+ */
+const NONPARTISAN_JUNE_DEADLINE_NOT_YET_ROLLED: NotYetRolled = {
+  ...JUNE_DEADLINE_NOT_YET_ROLLED,
+  rollCase: { year: 2035, field: 'closesOn', unrolled: '2035-06-19', expected: '2035-06-20' },
+  reason:
+    'The third Tuesday in June is June 19, a legal holiday, in 2029 and 2035; no office the nonpartisan cases name is elected in 2029, and no bulletin of 2022 to 2026 shows the deadline moved',
+};
+
 /** The rules the fixtures exercise. */
 const DECLARED_RULES: readonly RuleDeclaration[] = [
   {
@@ -50,7 +64,7 @@ const DECLARED_RULES: readonly RuleDeclaration[] = [
     id: 'va.va_nonpartisan.nonpartisan',
     trackSet: 'va_nonpartisan',
     track: 'nonpartisan',
-    rolled: JUNE_DEADLINE_NOT_YET_ROLLED,
+    rolled: NONPARTISAN_JUNE_DEADLINE_NOT_YET_ROLLED,
   },
 ];
 
@@ -374,6 +388,13 @@ const VA_KEY_YEARS: readonly {
     years: [2028],
   },
   {
+    // The at-large seat sits in the 2028 column of the city school board schedule.
+    keys: ['virginia-beach-school-board-at-large'],
+    officeTypeId: 'school-board',
+    jurisdictionKind: 'city',
+    years: [2028],
+  },
+  {
     keys: [2, 4, 6, 8, 9, 10].flatMap((n) => [
       `virginia-beach-city-council-district-${String(n)}`,
       `virginia-beach-school-board-district-${String(n)}`,
@@ -471,19 +492,28 @@ describe('VA by-district offices by template key (D-894)', () => {
     });
   });
 
-  it('a key with no cycle keeps the office type years', async () => {
+  it('a key with no cited cycle has no contest in any year (D-923)', async () => {
     await eachZone(() => {
       for (let year = 2026; year <= 2031; year++) {
-        const unkeyed = office({
-          templateKey: 'chesapeake-city-council',
-          officeTypeId: 'city-council',
-          jurisdictionKind: 'city',
-          schedule: 'va_november_general',
-          trackSet: 'va_nonpartisan',
-        });
-        const [general] = vaRules.contests({ office: unkeyed, year });
-        expect(general?.date).toBe(novemberElectionDay(year));
-        expect(general?.dateCitation.citation).toBe('Va. Code § 2.2-3300');
+        for (const [templateKey, officeTypeId, jurisdictionKind, schedule] of [
+          ['chesapeake-city-council', 'city-council', 'city', 'va_november_general'],
+          ['chesapeake-city-council', 'city-council', 'city', 'va_june_primary'],
+          ['school-board', 'school-board', 'school_district', 'va_november_general'],
+          ['fairfax-board-of-supervisors', 'county-commission', 'county', 'va_june_primary'],
+        ] as const) {
+          const unkeyed = office({
+            templateKey,
+            officeTypeId,
+            jurisdictionKind,
+            schedule,
+            trackSet: schedule === 'va_june_primary' ? 'va_partisan' : 'va_nonpartisan',
+            partisan: schedule === 'va_june_primary',
+          });
+          expect(
+            vaRules.contests({ office: unkeyed, year }),
+            `${templateKey} ${String(year)}`,
+          ).toEqual([]);
+        }
         // A keyed office's type alone does not move a statewide or constitutional cycle.
         const sheriff = office({
           templateKey: 'sheriff',

@@ -91,6 +91,7 @@ export const EXPAND_COUNTS = [
   'rules_missing',
   'elections',
   'union_population_unknown',
+  'election_years_unknown',
 ] as const;
 
 export const SLUG_UNIQUE = 'slug_unique';
@@ -262,7 +263,7 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
   if (input.rules === null) {
     counts['rules_missing'] = 1;
   }
-  const { elections, contestsBySlug } = buildElections({
+  const { elections, contestsBySlug, yearsUnknown } = buildElections({
     refs: [
       ...kept.map(({ draft, ref }) => ({ ref, statewide: draft.statewide })),
       ...input.knownRefs.map((ref) => ({ ref, statewide: false })),
@@ -301,6 +302,8 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
   }
   counts['offices'] = offices.length;
   counts['elections'] = elections.length;
+  // Offices whose election years no cited source gives: no contest, "not known yet" (D-923).
+  counts['election_years_unknown'] = yearsUnknown;
 
   return {
     offices: bySourceKey(offices),

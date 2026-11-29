@@ -396,7 +396,18 @@ describe('the bundle writer', () => {
 
   it('an implausible rule blocks the bundle', async () => {
     const { bucket } = await setup();
-    const deps = zzBundleDeps(await zzTemplatesDir(), { rules: ZZ_RULES_IMPLAUSIBLE });
+    // The implausible rule is on the nonpartisan track. A two-year fire board is elected at each
+    // odd-year general, so it has contests for the rule to act on; with the fixture's four-year term
+    // no source gives its years and it has none (D-923).
+    const text = (await readFile(ZZ_TEMPLATE_FIXTURE, 'utf8')).replace(
+      `          value: 4
+          source_url: https://example.test/zz/code
+          quote: 'Fixture text: fire commissioners serve terms of four years.'`,
+      `          value: 2
+          source_url: https://example.test/zz/code
+          quote: 'Fixture text: fire commissioners serve terms of two years.'`,
+    );
+    const deps = zzBundleDeps(await zzTemplatesDir(text), { rules: ZZ_RULES_IMPLAUSIBLE });
     const result = await runBundle(await context(bucket, T1), FULL, deps);
     expect(result).toMatchObject({ status: 'stopped', reason: 'checks_failed' });
     expect(result.status === 'stopped' ? result.failed : []).toContain('rules_plausible:ZZ');

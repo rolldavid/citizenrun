@@ -168,7 +168,8 @@ const CONSTITUTIONAL_FOUR_YEAR: ReadonlySet<string> = new Set([
 // column per year. The text layer runs each row's cells together; the column a cell sits in (by its
 // position on the page) gives the year. Every seat in these rows has a four-year term, so each key
 // is elected every fourth year, and the years before the schedule's first column follow the same
-// cycle. A key not in the table keeps the office type's years.
+// cycle. An office of these types whose key is not in the table has no contest, so its next
+// election reads "not known yet": each locality sets its years, and no year is guessed (D-923).
 
 const CALENDARS = `${ELECT}/media/boardpapers/calendar`;
 const CITY_COUNCIL_SCHEDULE = `${CALENDARS}/CityCncl26-31-November.pdf`;
@@ -275,7 +276,10 @@ const KEY_CYCLES: ReadonlyMap<string, KeyCycle> = new Map([
     NORFOLK_COUNCIL,
   ),
   ...keyCycles(
-    prefixed('virginia-beach-school-board-district', VIRGINIA_BEACH_ODD),
+    [
+      'virginia-beach-school-board-at-large',
+      ...prefixed('virginia-beach-school-board-district', VIRGINIA_BEACH_ODD),
+    ],
     2028,
     VIRGINIA_BEACH_SCHOOL,
   ),
@@ -318,9 +322,14 @@ function mod(a: number, n: number): number {
   return ((a % n) + n) % n;
 }
 
-/** Whether the office is elected in `year`; an office whose years each locality sets is asked every year. */
+/**
+ * Whether the office is elected in `year`. A council, school board or board of supervisors is
+ * elected only in its key's schedule years, and never when no schedule gives its key (D-923). Any
+ * other office whose years no statewide cycle sets is asked every year, and its template's stagger
+ * groups say which years are its own (PIPE-expand step 8).
+ */
 function electedIn(office: OfficeRef, year: number): boolean {
-  if (KEYED_TYPES.has(office.officeTypeId) && KEY_CYCLES.has(office.templateKey)) {
+  if (KEYED_TYPES.has(office.officeTypeId)) {
     return keyCycleIn(office, year) !== null;
   }
   const cycle = STATE_CYCLES[office.officeTypeId];

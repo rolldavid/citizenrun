@@ -132,7 +132,7 @@ describe('expandState', () => {
         1,
         'parent_fallback:census:990002:district-1',
         false,
-        1,
+        null,
       ],
       [
         'zz-fixture-city-city-council-district-2',
@@ -140,7 +140,7 @@ describe('expandState', () => {
         1,
         'parent_fallback:census:990002:district-2',
         false,
-        1,
+        null,
       ],
       [
         'zz-fixture-city-city-council-district-3',
@@ -148,7 +148,7 @@ describe('expandState', () => {
         1,
         'parent_fallback:census:990002:district-3',
         false,
-        1,
+        null,
       ],
       [
         'zz-fixture-county-board-of-commissioners',
@@ -158,14 +158,14 @@ describe('expandState', () => {
         false,
         2,
       ],
-      ['zz-fixture-county-sheriff', 'Fixture County Sheriff', 1, 'tiger:county:99001', false, 1],
+      ['zz-fixture-county-sheriff', 'Fixture County Sheriff', 1, 'tiger:county:99001', false, null],
       [
         'zz-fixture-fire-district-board-of-fire-commissioners',
         'Fixture Fire District Board of Fire Commissioners',
         3,
         'county_approx:census:990003',
         false,
-        3,
+        null,
       ],
       [
         'zz-fixture-library-district',
@@ -189,17 +189,17 @@ describe('expandState', () => {
         1,
         'tiger:county:99003',
         false,
-        1,
+        null,
       ],
-      ['zz-fixture-state-governor', 'Governor', 1, 'tiger:state:99', false, 1],
-      ['zz-fixture-state-state-treasurer', 'State Treasurer', 1, 'tiger:state:99', false, 1],
+      ['zz-fixture-state-governor', 'Governor', 1, 'tiger:state:99', false, null],
+      ['zz-fixture-state-state-treasurer', 'State Treasurer', 1, 'tiger:state:99', false, null],
       [
         'zz-fixture-state-trial-judge-fixture-east-counties',
         'Trial Judge, Fixture East Counties',
         2,
         'county_union:ZZ:east',
         false,
-        2,
+        null,
       ],
       [
         'zz-fixture-county-democratic-party-precinct-committee-member',
@@ -366,21 +366,16 @@ describe('expandState', () => {
         elections.push([`${slug}|${date}|${kind}|${party ?? ''}`, kind, party, turnout]);
       }
     };
+    // The staggered boards are elected in their groups' years. The sheriffs, the governor, the
+    // treasurer and the trial judges (four- and six-year terms on two-year schedules), the council
+    // districts and the fire board (four-year terms on the odd-year schedule) have no stagger group
+    // to say which of their schedule's years are theirs: no election, counted (D-923).
     for (const slug of [
       'zz-fixture-county-board-of-commissioners',
-      'zz-fixture-county-sheriff',
       'zz-fixture-second-county-board-of-commissioners',
-      'zz-fixture-second-county-sheriff',
-      'zz-fixture-state-governor',
-      'zz-fixture-state-state-treasurer',
     ]) {
       add(slug, PARTISAN_EVEN);
     }
-    add('zz-fixture-state-trial-judge-fixture-east-counties', NONPARTISAN_EVEN);
-    for (const n of [1, 2, 3]) {
-      add(`zz-fixture-city-city-council-district-${String(n)}`, LOCAL_ODD);
-    }
-    add('zz-fixture-fire-district-board-of-fire-commissioners', LOCAL_ODD);
     for (const [, , prefix] of PARTY_COUNTIES) {
       for (const [party, label] of PARTIES) {
         add(
@@ -391,7 +386,7 @@ describe('expandState', () => {
     }
     add('zz-state-senator-district-1', PARTISAN_EVEN.slice(0, 3));
     add('zz-state-senator-district-2', PARTISAN_EVEN.slice(3));
-    expect(elections).toHaveLength(68);
+    expect(elections).toHaveLength(30);
     expect(out.elections.map((e) => [e.source_key, e.kind, e.party, e.turnout_class])).toEqual(
       elections.sort((a, b) => Buffer.compare(Buffer.from(a[0]), Buffer.from(b[0]))),
     );
@@ -405,12 +400,68 @@ describe('expandState', () => {
       seats_vs_body: 0,
       stagger_by_district_unmapped: 0,
       rules_missing: 0,
-      elections: 68,
+      elections: 30,
       union_population_unknown: 0,
+      election_years_unknown: 9,
     });
     expect(check(out, 'expand')?.detail).toBe(
-      'offices=18 placeholder=1 inactive_unit_skipped=0 unit_without_district=0 seats_vs_body=0 stagger_by_district_unmapped=0 rules_missing=0 elections=68 union_population_unknown=0',
+      'offices=18 placeholder=1 inactive_unit_skipped=0 unit_without_district=0 seats_vs_body=0 stagger_by_district_unmapped=0 rules_missing=0 elections=30 union_population_unknown=0 election_years_unknown=9',
     );
+  });
+
+  it('an office whose term matches its schedule keeps every contest of the window', async () => {
+    const twoYears = (citation: string) => ({
+      value: 2,
+      source_url: 'https://example.test/zz/code',
+      quote: 'Fixture text: the office is held for two years.',
+      citation,
+    });
+    const out = await expandState(
+      await input({
+        templateEdit: (t) => {
+          for (const entry of [
+            t.government_types[0]?.offices[1],
+            t.government_types[1]?.offices[0],
+            t.special_districts[0]?.offices[0],
+            ...t.statewide,
+          ]) {
+            if (entry !== undefined) {
+              entry.term_years = twoYears('ZZ Fixture Code 99');
+            }
+          }
+        },
+      }),
+    );
+    const elections: [string, string, string | null, string][] = [];
+    const add = (slug: string, contests: readonly Contest[]) => {
+      for (const [date, kind, party, turnout] of contests) {
+        elections.push([`${slug}|${date}|${kind}|${party ?? ''}`, kind, party, turnout]);
+      }
+    };
+    for (const slug of [
+      'zz-fixture-county-sheriff',
+      'zz-fixture-second-county-sheriff',
+      'zz-fixture-state-governor',
+      'zz-fixture-state-state-treasurer',
+    ]) {
+      add(slug, PARTISAN_EVEN);
+    }
+    add('zz-fixture-state-trial-judge-fixture-east-counties', NONPARTISAN_EVEN);
+    for (const n of [1, 2, 3]) {
+      add(`zz-fixture-city-city-council-district-${String(n)}`, LOCAL_ODD);
+    }
+    add('zz-fixture-fire-district-board-of-fire-commissioners', LOCAL_ODD);
+    const slugs = new Set(elections.map((e) => e[0].split('|')[0]));
+    expect(
+      out.elections
+        .filter((e) => slugs.has(e.office_key))
+        .map((e) => [e.source_key, e.kind, e.party, e.turnout_class]),
+    ).toEqual(elections.sort((a, b) => Buffer.compare(Buffer.from(a[0]), Buffer.from(b[0]))));
+    expect(office(out, 'zz-fixture-county-sheriff').seats_up_next).toBe(1);
+    expect(office(out, 'zz-fixture-fire-district-board-of-fire-commissioners').seats_up_next).toBe(
+      3,
+    );
+    expect(out.counts['election_years_unknown']).toBe(0);
   });
 
   it("a county union's population is the sum of its counties' blocks", async () => {
@@ -578,6 +629,13 @@ describe('expandState', () => {
               source_url: 'https://example.test/zz/code',
               quote: 'Fixture text: fire commissioners serve terms of four years.',
               citation: 'ZZ Fixture Code 21',
+            };
+            // A two-year term, so the odd-year schedule gives the board its contests (D-923).
+            fire.term_years = {
+              value: 2,
+              source_url: 'https://example.test/zz/code',
+              quote: 'Fixture text: fire commissioners serve terms of two years.',
+              citation: 'ZZ Fixture Code 22',
             };
           }
         },
@@ -922,6 +980,9 @@ describe('expandState', () => {
     const council = out.offices.filter((o) => o.office_type_id === 'city-council');
     expect(council.map((o) => o.seats_up_next)).toEqual([null, null, null]);
     expect(out.counts['stagger_by_district_unmapped']).toBe(3);
-    expect(out.elections.filter((e) => e.office_key === council[0]?.slug)).toHaveLength(3);
+    // A district office carries no group, and the odd-year schedule elects more often than its
+    // four-year term: no election, its years counted unknown (D-923).
+    expect(out.elections.filter((e) => e.office_key === council[0]?.slug)).toHaveLength(0);
+    expect(out.counts['election_years_unknown']).toBe(9);
   });
 });
