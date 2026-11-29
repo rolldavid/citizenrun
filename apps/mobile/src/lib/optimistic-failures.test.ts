@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { reportOptimisticFailure, subscribeOptimisticFailures } from './optimistic-failures';
 import type { OptimisticFailure } from './optimistic-failures';
@@ -18,20 +18,23 @@ afterEach(() => {
 });
 
 describe('the optimistic failure store', () => {
-  it('delivers to every subscriber with a rising seq', () => {
+  it('delivers to every subscriber with a rising seq', async () => {
+    // A module instance of its own, so the seq starts at 0 whichever case ran before.
+    vi.resetModules();
+    const fresh = await import('./optimistic-failures');
     const first: OptimisticFailure[] = [];
     const second: OptimisticFailure[] = [];
-    listen((failure) => first.push(failure));
-    listen((failure) => second.push(failure));
+    subscriptions.push(fresh.subscribeOptimisticFailures((failure) => first.push(failure)));
+    subscriptions.push(fresh.subscribeOptimisticFailures((failure) => second.push(failure)));
 
-    reportOptimisticFailure({ action: 'follow', code: 'daily_limit_reached' });
-    reportOptimisticFailure({ action: 'unbookmark', code: 'unavailable' });
+    fresh.reportOptimisticFailure({ action: 'follow', code: 'daily_limit_reached' });
+    fresh.reportOptimisticFailure({ action: 'unbookmark', code: 'unavailable' });
 
     for (const received of [first, second]) {
       expect(received).toHaveLength(2);
       expect(received[0]).toMatchObject({ action: 'follow', code: 'daily_limit_reached' });
       expect(received[1]).toMatchObject({ action: 'unbookmark', code: 'unavailable' });
-      // The first reports of this file's own module instance.
+      // The first reports of this module instance.
       expect(received.map((each) => each.seq)).toEqual([1, 2]);
     }
   });

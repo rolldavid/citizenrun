@@ -6,6 +6,8 @@ import './match-media';
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 
+import { resetSystemState } from '@/features/system/data/system-state';
+import { resetSessionPresence } from '@/lib/session-state';
 import { setPageLoad } from '@/ui/first-screen';
 
 import { resetPlatformFakes } from './platform';
@@ -40,6 +42,9 @@ vi.mock('expo-router', async () => {
 
 beforeEach(() => {
   resetPlatformFakes();
+  // The app's module-level state starts each test as the app starts: not booted, no session known.
+  resetSystemState();
+  resetSessionPresence();
   // A test mounts its screen as a route change brings it; a test of the first screen starts a page load.
   setPageLoad('behind');
   // And in front: a test of a covered screen says so.
