@@ -23,6 +23,8 @@ const WITHDRAWAL =
 const COUNTY_FILERS =
   'Candidates for offices of State Senator, State House Representative, and all county and local offices must file their notice of candidacy with their county board of elections.';
 const BOARD_OF_EDUCATION = 'County Offices such as County Commissioner, Board of Education, etc.';
+const SHERIFF_CONTEST =
+  'Refer to the North Carolina Felony Disclosure Form below, except for the sheriff contest.';
 
 const FILING = {
   opensOn: '2025-12-01',
@@ -53,7 +55,7 @@ export const fixture: RulesFixture = {
       office: { ...OTHER_PARTISAN.sheriff, staggerGroup: null, termYears: 4 },
       year: 2026,
       expect: CONTESTS,
-      quote: ELECTION_DATES,
+      quote: `${ELECTION_DATES} … ${SHERIFF_CONTEST}`,
     },
   ],
   cases: [

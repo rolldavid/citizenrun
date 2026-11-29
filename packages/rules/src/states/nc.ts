@@ -668,6 +668,36 @@ const KEY_CYCLES: ReadonlyMap<string, readonly Cycle[]> = new Map([
 /** The office types the table keys; no other office reads the key. */
 const KEYED_TYPES: ReadonlySet<string> = new Set(['mayor', 'city-council']);
 
+// --- county officers elected for four years, by template key (D-894) ---
+
+/**
+ * G.S. 163-1(a) elects these officers "at the regular election for members of the General Assembly
+ * immediately preceding the termination of each regular term", for four years, so a seat is up in
+ * every other even year and the statute names no year. A key is elected only in the years a dated
+ * official source gives it; a key with none gets no contest, and its dates read "not known yet".
+ * The sheriff: the State Board's guide to the 2025-26 statewide primary and general elections
+ * names "the sheriff contest" among that cycle's filings, so 2026 and every four years after.
+ */
+const SHERIFF_TERM = cite(
+  'N.C.G.S. § 163-1(a)',
+  GS_163_1,
+  'Sheriff County At the regular election Four years, from the for members of the General first Monday in Assembly immediately December next after preceding the termination election of each regular term',
+  FROM_2020_CYCLE,
+);
+const FOUR_YEAR_COUNTY_TYPES: ReadonlySet<string> = new Set(['sheriff', 'county-row-other']);
+const COUNTY_OFFICER_CYCLES: ReadonlyMap<string, Cycle> = new Map([
+  ['sheriff', { first: 2026, every: 4, last: null, citation: SHERIFF_TERM }],
+]);
+
+/** The contests of a four-year county officer in `year`: none unless its key's cycle names the year. */
+function countyOfficerContests(office: OfficeRef, year: number): ContestOut[] {
+  const cycle = COUNTY_OFFICER_CYCLES.get(office.templateKey);
+  if (cycle === undefined || year < cycle.first || (year - cycle.first) % cycle.every !== 0) {
+    return [];
+  }
+  return stateCycle(office, year, cycle.citation);
+}
+
 type MunicipalYear = { readonly elected: boolean; readonly citation: Citation | null };
 
 /** Whether a municipal office is elected in `year`, and the charter text that says so when keyed. */
@@ -688,6 +718,9 @@ function municipalYear(office: OfficeRef, year: number): MunicipalYear {
 function ncContests(office: OfficeRef, year: number): readonly ContestOut[] {
   switch (office.schedule) {
     case 'nc_state_general':
+      if (FOUR_YEAR_COUNTY_TYPES.has(office.officeTypeId)) {
+        return countyOfficerContests(office, year);
+      }
       return year % 2 === 0 ? stateCycle(office, year, GENERAL_BIENNIAL) : [];
     case 'nc_state_general_quadrennial':
       return year % 4 === 0 ? stateCycle(office, year, GENERAL_QUADRENNIAL) : [];

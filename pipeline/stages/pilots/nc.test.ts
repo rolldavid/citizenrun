@@ -175,9 +175,27 @@ describe('North Carolina pilot expansion', () => {
     const partisan = run.expand.officeRefs.filter(
       (ref) => ref.partisan === true && ref.schedule !== 'nc_no_public_election',
     );
-    // Four row offices of each county, the Durham board and the ten Council of State offices.
+    // Three row offices of each county, the Durham board and the ten Council of State offices.
     expect(partisan.length).toBe(17);
-    for (const ref of partisan) {
+    // The row offices are elected for four years: the sheriff's next contest after 2026 is in 2030,
+    // past the window, and the clerk and the register have no cited year, so no contest at all.
+    const rowOffices: ReadonlySet<string | null> = new Set([
+      'sheriff',
+      'clerk-of-superior-court',
+      'register-of-deeds',
+    ]);
+    for (const ref of partisan.filter((r) => rowOffices.has(r.template_key))) {
+      const elections = electionsOf(run, ref.slug);
+      expect(
+        elections.filter((e) => e.election_date >= TODAY),
+        ref.slug,
+      ).toEqual([]);
+      if (ref.template_key !== 'sheriff') {
+        expect(elections, ref.slug).toEqual([]);
+      }
+    }
+    expect(partisan.filter((r) => rowOffices.has(r.template_key)).length).toBe(6);
+    for (const ref of partisan.filter((r) => !rowOffices.has(r.template_key))) {
       const elections = electionsOf(run, ref.slug);
       const nextGeneral = elections.find((e) => e.kind === 'general' && e.election_date >= TODAY);
       expect(nextGeneral, ref.slug).toBeDefined();

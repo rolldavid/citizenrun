@@ -132,6 +132,7 @@ const STATE_REP = office({
   trackSet: 'nc_partisan',
 });
 const SHERIFF = office({
+  templateKey: 'sheriff',
   officeTypeId: 'sheriff',
   jurisdictionKind: 'county',
   partisan: true,
@@ -365,6 +366,9 @@ describe('NC deadline rules: the cases of the state', () => {
         expect(check(ncRules.contests({ office: STATE_REP, year }), 'N.C.G.S. § 163-111(e)')).toBe(
           PARTIES.length,
         );
+      }
+      // The sheriff is elected for four years, in 2026 and 2030.
+      for (const year of [2026, 2030]) {
         expect(check(ncRules.contests({ office: SHERIFF, year }), 'N.C.G.S. § 163-111(e)')).toBe(
           PARTIES.length,
         );
@@ -664,6 +668,58 @@ describe('NC municipal offices by template key (D-894, D-895)', () => {
       expect(track.opensOn?.value).toBe('2026-07-06');
       expect(track.closesOn.value).toBe('2026-07-17');
       expect(track.closesTime?.value).toBe('12:00');
+    });
+  });
+});
+
+describe('NC county officers elected for four years', () => {
+  const countyOfficer = (templateKey: string, officeTypeId: string): OfficeRef =>
+    office({
+      templateKey,
+      officeTypeId,
+      jurisdictionKind: 'county',
+      partisan: true,
+      schedule: 'nc_state_general',
+      trackSet: 'nc_partisan',
+    });
+
+  it('a four-year county officer is elected only in the years a source gives its key', async () => {
+    await eachZone(() => {
+      expect(generalYears(SHERIFF, 2024, 2034)).toEqual([2026, 2030, 2034]);
+      for (const templateKey of ['clerk-of-superior-court', 'register-of-deeds', 'coroner']) {
+        const entry = countyOfficer(templateKey, 'county-row-other');
+        expect(generalYears(entry, 2024, 2034), templateKey).toEqual([]);
+        for (let year = 2024; year <= 2034; year++) {
+          expect(
+            ncRules.contests({ office: entry, year }),
+            `${templateKey} ${String(year)}`,
+          ).toEqual([]);
+        }
+      }
+      // A sheriff entry under another key has no cited year either.
+      expect(generalYears(countyOfficer('fixture-office', 'sheriff'), 2024, 2034)).toEqual([]);
+    });
+  });
+
+  it("the sheriff's general cites the sheriff's row of G.S. 163-1(a)", async () => {
+    await eachZone(() => {
+      const general = ncRules
+        .contests({ office: SHERIFF, year: 2026 })
+        .find((c) => c.kind === 'general');
+      expect(general?.date).toBe('2026-11-03');
+      expect(general?.dateCitation.citation).toBe('N.C.G.S. § 163-1(a)');
+      expect(general?.dateCitation.sourceUrl).toMatch(/^https:\/\//);
+      expect(general?.dateCitation.quote).toMatch(/^Sheriff County At the regular election/);
+      expect(general?.dateCitation.quote).toContain('preceding the termination');
+      expect(ncRules.contests({ office: SHERIFF, year: 2028 })).toEqual([]);
+    });
+  });
+
+  it('legislators and other biennial offices keep every even year', async () => {
+    await eachZone(() => {
+      expect(generalYears(STATE_REP, 2024, 2030)).toEqual([2024, 2026, 2028, 2030]);
+      const commission = countyOfficer('county-commissioner', 'county-commission');
+      expect(generalYears(commission, 2024, 2030)).toEqual([2024, 2026, 2028, 2030]);
     });
   });
 });
