@@ -50,44 +50,220 @@
     url: https://goelect.txelections.civixapps.com/ivis-cbp-ui/candidate-information
     export_button_text: '<not recorded: the app answered a block page>'
 
-- source: pa-dos
-  state: PA
-  always: false
-  windows: [{ from: 2027-02-16, to: 2027-03-09 }]
-  recipe:
-    kind: playwright_export
-    url: '<the candidate search under https://www.pavoterservices.pa.gov/ElectionInfo, not recorded: the host answered a block page>'
-    export_button_text: '<not recorded: the host answered a block page>'
-
 - source: ky-sos
   state: KY
-  always: false
-  windows: [{ from: 2026-11-26, to: 2027-01-08 }]
+  always: true
   recipe:
     kind: playwright_export
     url: https://web.sos.ky.gov/CandidateFilings/countyfilings.aspx
     export_button_text: Excel spreadsheet of All Candidates
 
-- source: ga-sos
-  state: GA
+- source: ak-elections
+  state: AK
   always: true
-  blocked: true
   recipe:
-    kind: get
-    url: '<not recorded: the host challenges automated requests>'
+    kind: discover_get
+    page: https://www.elections.alaska.gov/candidates/
+    link_pattern: '/candidates/\?election=\d{2}[a-z]+$'
 
-- source: oh-sos
-  state: OH
+- source: al-sos-democratic
+  state: AL
   always: true
-  blocked: true
   recipe:
     kind: get
-    url: '<not recorded: the host challenges automated requests>'
+    url: https://www.sos.alabama.gov/sites/default/files/election-2026/2026GeneralElectionStateCertificationofDemocraticCandidates.pdf
 
-- source: wi-elections
-  state: WI
+- source: al-sos-republican
+  state: AL
+  always: true
+  recipe:
+    kind: get
+    url: https://www.sos.alabama.gov/sites/default/files/election-2026/2026GeneralElectionStateCertificationofRepublicanCandidates.pdf
+
+- source: al-sos-independent
+  state: AL
+  always: true
+  recipe:
+    kind: get
+    url: https://www.sos.alabama.gov/sites/default/files/election-2026/2026GeneralElection-StateCertificationofIndependentCandidate.pdf
+
+- source: ca-sos
+  state: CA
   always: true
   blocked: true
   recipe:
     kind: get
-    url: '<not recorded: the host challenges automated requests>'
+    url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-general/cert-list-candidates.pdf
+
+- source: dc-boe-general
+  state: DC
+  always: true
+  recipe:
+    kind: get
+    url: https://dcboe.org/getContentAsset/1029b813-fb27-4055-9218-fbe40360aacb/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2026-General-CANDIDATES-07152026.pdf?language=en
+
+- source: dc-boe-anc
+  state: DC
+  always: true
+  recipe:
+    kind: get
+    url: https://dcboe.org/getContentAsset/5532a17e-37dc-4d52-a54b-a6ce21fdbe4b/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2026-General-CANDIDATES-07162026.pdf?language=en
+
+- source: de-elections-general
+  state: DE
+  always: true
+  recipe:
+    kind: discover_get
+    page: https://elections.delaware.gov/candidates/candidatelist/
+    link_pattern: '/candidates/candidatelist/genl_fcddt_\d{4}\.html$'
+
+- source: de-elections-primary
+  state: DE
+  always: true
+  recipe:
+    kind: discover_get
+    page: https://elections.delaware.gov/candidates/candidatelist/
+    link_pattern: '/candidates/candidatelist/prim_fcddt_\d{4}\.html$'
+
+- source: de-elections-school-board
+  state: DE
+  always: true
+  recipe:
+    kind: discover_get
+    page: https://elections.delaware.gov/candidates/candidatelist/
+    link_pattern: '/candidates/candidatelist/sb_fcddt_\d{4}\.html$'
+
+- source: fl-elections
+  state: FL
+  always: true
+  recipe:
+    kind: playwright_export
+    url: https://dos.elections.myflorida.com/candidates/downloadcanlist.asp
+    export_button_text: Download Candidate List
+
+- source: ky-sos-statewide
+  state: KY
+  always: true
+  recipe:
+    kind: playwright_export
+    url: https://web.sos.ky.gov/CandidateFilings/Default.aspx
+    export_button_text: Excel spreadsheet of All Candidates
+
+- source: md-sbe-statewide
+  state: MD
+  always: true
+  recipe:
+    kind: get
+    url: https://elections.maryland.gov/elections/2026/general_candidates/2026_GG_statewide_candidatelist.csv
+
+- source: md-sbe-local
+  state: MD
+  always: true
+  recipe:
+    kind: get
+    url: https://elections.maryland.gov/elections/2026/general_candidates/2026_GG_all_counties_candidatelist.csv
+
+- source: mo-sos
+  state: MO
+  always: true
+  recipe:
+    kind: discover_get
+    page: https://s1.sos.mo.gov/candidatesonweb/
+    link_pattern: '/candidatesonweb/DisplayCandidatesPlacement\.aspx\?ElectionCode=\d+$'
+
+- source: mt-sos
+  state: MT
+  always: true
+  recipe:
+    kind: playwright_export
+    url: https://candidatefiling.mt.gov/candidatefiling/CandidateList.aspx?e={election_id}
+    election_ids_from: https://candidatefiling.mt.gov/candidatefiling/CandidateList.aspx
+    export_button_text: Export to CSV
+
+- source: nj-sos-primary-us-senate
+  state: NJ
+  always: true
+  recipe:
+    kind: discover_get
+    page: https://www.nj.gov/state/elections/election-information-2026.shtml
+    link_pattern: '/\d{4}-official-primary-candidates-us-senate(-\d{4})?\.pdf$'
+
+- source: nj-sos-primary-us-house
+  state: NJ
+  always: true
+  recipe:
+    kind: discover_get
+    page: https://www.nj.gov/state/elections/election-information-2026.shtml
+    link_pattern: '/\d{4}-official-primary-candidates-us-house(-\d{4})?\.pdf$'
+
+- source: nj-sos-general-us-senate
+  state: NJ
+  always: true
+  recipe:
+    kind: discover_get
+    page: https://www.nj.gov/state/elections/election-information-2026.shtml
+    link_pattern: '/\d{4}-official-general-candidates-us-senate(-\d{4})?\.pdf$'
+
+- source: nj-sos-general-us-house
+  state: NJ
+  always: true
+  recipe:
+    kind: discover_get
+    page: https://www.nj.gov/state/elections/election-information-2026.shtml
+    link_pattern: '/\d{4}-official-general-candidates-us-house(-\d{4})?\.pdf$'
+
+- source: nm-sos
+  state: NM
+  always: true
+  recipe:
+    kind: playwright_export
+    url: https://candidateportal.servis.sos.state.nm.us/CandidateList.aspx
+    export_button_text: Export List
+
+- source: ok-sbe
+  state: OK
+  always: true
+  recipe:
+    kind: discover_get
+    page: https://oklahoma.gov/elections/candidates/candidate-filing.html
+    link_pattern: '/\d{4}-candidate-list-book\.pdf$'
+
+- source: ut-ltgov
+  state: UT
+  always: true
+  recipe:
+    kind: discover_get
+    page: https://vote.utah.gov/2026-candidate-filings/
+    link_pattern: '/wp-content/uploads/\d{4}/\d{2}/Candidate-Filing-\d{4}\.xlsx$'
+
+- source: vt-sos
+  state: VT
+  always: true
+  recipe:
+    kind: discover_get
+    page: https://sos.vermont.gov/elections/election-info-resources/candidates
+    link_pattern: '/candidates/\d{4}_general_election_qualified_candidates\.xlsx$'
+
+- source: vt-sos-primary-election
+  state: VT
+  always: true
+  recipe:
+    kind: discover_get
+    page: https://sos.vermont.gov/elections/election-info-resources/candidates
+    link_pattern: '/candidates/\d{4}_statewide_primary_qualified_candidates\.xlsx$'
+
+- source: wy-sos
+  state: WY
+  always: true
+  recipe:
+    kind: discover_get
+    page: https://sos.wyo.gov/Elections/Default.aspx
+    link_pattern: '/Elections/Docs/\d{4}/\d{4}_WY_General_Election_Candidates\.csv$'
+
+- source: wy-sos-primary-election
+  state: WY
+  always: true
+  recipe:
+    kind: discover_get
+    page: https://sos.wyo.gov/Elections/Default.aspx
+    link_pattern: '/Elections/Docs/\d{4}/\d{4}_WY_Primary_Election_Candidates\.csv$'
