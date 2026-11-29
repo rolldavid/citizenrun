@@ -4,16 +4,16 @@
   "lazy": ["node_modules/maplibre-gl/", "node_modules/@cantoo/pdf-lib/"],
   "baseline": {
     "(tabs)/index": {
-      "entry": 953054,
-      "common": 4030,
-      "route": 379,
-      "total": 957463
+      "entry": 955035,
+      "common": 4007,
+      "route": 378,
+      "total": 959420
     },
     "office/[slug]/index": {
-      "entry": 953054,
-      "common": 4006,
+      "entry": 955035,
+      "common": 3987,
       "route": 393,
-      "total": 957453
+      "total": 959415
     }
   }
 }
