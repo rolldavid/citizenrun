@@ -2781,7 +2781,9 @@ describe('data bucket and FEC key values', { timeout: 30_000 }, () => {
       inputs: { FEC_API_KEY: DATAGOV_KEY },
     });
     expect(result.code).toBe(0);
-    expect(result.lines).toContain('tokens skip data bucket copies on production (milestone 10)');
+    expect(result.lines).toContain(
+      'tokens skip data bucket copies on production (not copied for this environment yet)',
+    );
     expect(
       result.calls.some(
         (call) =>

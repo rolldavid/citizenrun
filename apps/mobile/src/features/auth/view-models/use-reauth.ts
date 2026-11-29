@@ -20,7 +20,7 @@ export type Reauth = {
   openFor: (action: () => void) => void;
 };
 
-/** The re-authentication sheet (R-122): a sign-in with intent 'reauth'. */
+/** The re-authentication sheet: a sign-in with intent 'reauth'. */
 export function useReauth(): Reauth {
   const { me } = useMe();
   const client = useQueryClient();

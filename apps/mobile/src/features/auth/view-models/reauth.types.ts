@@ -1,6 +1,6 @@
 import type { SignInViewModel } from './sign-in.types';
 
-/** The re-authentication sheet (R-122). */
+/** The re-authentication sheet. */
 export type ReauthViewModel = Pick<
   SignInViewModel,
   'providersBusy' | 'appleButton' | 'googleButton' | 'notice' | 'code'

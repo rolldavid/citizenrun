@@ -2311,7 +2311,7 @@ async function setProjectToken(ctx: Ctx, out: StepPrinter): Promise<boolean> {
 async function copyDataValues(ctx: Ctx, out: StepPrinter): Promise<boolean> {
   const env = ctx.args.env;
   if (!isDataCopyEnvironment(env)) {
-    out.line('skip', `data bucket copies on ${env} (milestone 10)`);
+    out.line('skip', `data bucket copies on ${env} (not copied for this environment yet)`);
     return true;
   }
   const result = await cli(

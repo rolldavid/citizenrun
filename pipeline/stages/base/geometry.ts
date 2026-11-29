@@ -466,7 +466,7 @@ async function labelPoints(
   return out;
 }
 
-/** Step 8 (R-025): an interior point of the shape as `[lng, lat]`, within -180 to 180. */
+/** Step 8: an interior point of the shape as `[lng, lat]`, within -180 to 180. */
 export async function labelPoint(coords: MultiPolygonCoords): Promise<[number, number]> {
   const point = (await labelPoints([{ id: 'label', coords }])).get('label');
   if (point === undefined || point === null) {
@@ -529,7 +529,7 @@ export async function fallbackGeometry(
 }
 
 /**
- * Step 10 (R-055): the dissolve of the counties' lookup geometry for the lookup WKB and hash, and
+ * Step 10: the dissolve of the counties' lookup geometry for the lookup WKB and hash, and
  * of their display geometry for the display WKB (a county with no display geometry takes its
  * lookup geometry), then the outline and label point. The caller writes `geometry_quality: 'exact'`.
  */

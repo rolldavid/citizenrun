@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SYSTEM_ADMIN_ACTIONS, SystemAdminActionSchema } from './admin-actions.ts';
 
 describe('SYSTEM_ADMIN_ACTIONS', () => {
-  it('holds the actions public code writes in milestone 2', () => {
+  it('holds the actions public code writes', () => {
     expect(SYSTEM_ADMIN_ACTIONS).toEqual(['admin.bootstrap']);
     expect(SystemAdminActionSchema.safeParse('admin.bootstrap').success).toBe(true);
   });
