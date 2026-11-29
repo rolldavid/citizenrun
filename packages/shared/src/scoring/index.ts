@@ -1,5 +1,56 @@
 export { boardControl } from './board-control.ts';
 export type { BoardControl } from './board-control.ts';
+export { EASE_WEIGHTS, EaseWeightsSchema } from './ease-weights.ts';
+export type { EaseWeights } from './ease-weights.ts';
+export { effort, EffortSchema } from './effort.ts';
+export type { Effort, EffortAssumption, EffortAssumptionKey } from './effort.ts';
+export {
+  EFFORT_CENTS_PER_VOTE,
+  EFFORT_CONVERSATIONS_PER_HOUR,
+  EFFORT_CONVERSATIONS_PER_VOTE,
+  EFFORT_FLOOR_CENTS,
+  EFFORT_PAPERWORK_HOURS,
+} from './effort-constants.ts';
+export { pivot, scale, SINGLE_PERSON_OFFICE_TYPES, termFactor } from './factors.ts';
+export { headlineIssue, headlinePower } from './headline-issue.ts';
+export type { IssueRef } from './headline-issue.ts';
+export { impact, impactForIssue } from './impact.ts';
+// UserIssue reaches the package root from the schemas, whose type is the same shape.
+export {
+  IMPACT_HIGH_ABOVE,
+  IMPACT_LOW_BELOW,
+  IMPACT_MAX,
+  IMPACT_WEIGHT_LOGGED_OUT,
+  IMPACT_WEIGHT_OTHER,
+  IMPACT_WEIGHT_STARRED,
+  PIVOT_MAJORITY,
+  PIVOT_OTHER,
+  PIVOT_SINGLE,
+  PIVOT_THIRD_OR_UNKNOWN,
+  SCALE_BASE_POPULATION,
+  SCALE_LOG_SPAN,
+  SCALE_MIN,
+  SCALE_UNKNOWN,
+  TERM_BASE_YEARS,
+  TERM_MAX,
+  TERM_MIN,
+  TERM_UNKNOWN,
+} from './impact-constants.ts';
+export { impactLevel } from './impact-level.ts';
 export type { ImpactLevel } from './impact-level.ts';
+export { combineLean } from './lean.ts';
+export type { CountySwing } from './lean.ts';
+export { opportunity, rankBase } from './opportunity.ts';
 export { effectiveHourlyCents, termPayCents } from './pay.ts';
+export type { ScoringElection, TargetElection } from './target-election.ts';
+export {
+  TURNOUT_TABLE,
+  turnoutRow,
+  VOTES_ESTIMATE_HALF_PCT,
+  VOTES_HIGH_FRACTION,
+  VOTES_LOW_FRACTION,
+  VOTES_MARGIN_PCT,
+} from './turnout.ts';
 export type { ElectionKind, TurnoutClass } from './turnout-class.ts';
+export { stageResults, votesToWin } from './votes.ts';
+export type { ScoringResult, VotesInput, VotesOutput } from './votes.ts';

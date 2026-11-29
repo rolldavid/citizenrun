@@ -1,0 +1,19 @@
+// L-scoring-constants
+export const IMPACT_WEIGHT_STARRED = 0.9; // L-impact
+export const IMPACT_WEIGHT_OTHER = 0.7; // L-impact
+export const IMPACT_WEIGHT_LOGGED_OUT = 0.9; // L-impact-single-issue
+export const IMPACT_MAX = 100; // L-impact
+export const SCALE_UNKNOWN = 0.6; // L-scale
+export const SCALE_MIN = 0.5; // L-scale
+export const SCALE_BASE_POPULATION = 1000; // L-scale
+export const SCALE_LOG_SPAN = 4; // L-scale
+export const PIVOT_SINGLE = 1.0; // L-pivot
+export const PIVOT_MAJORITY = 1.0; // L-pivot
+export const PIVOT_THIRD_OR_UNKNOWN = 0.75; // L-pivot
+export const PIVOT_OTHER = 0.5; // L-pivot
+export const TERM_BASE_YEARS = 4; // L-term-factor
+export const TERM_MIN = 0.75; // L-term-factor
+export const TERM_MAX = 1.25; // L-term-factor
+export const TERM_UNKNOWN = 1.0; // L-term-factor
+export const IMPACT_HIGH_ABOVE = 50; // L-impact-label
+export const IMPACT_LOW_BELOW = 25; // L-impact-label
