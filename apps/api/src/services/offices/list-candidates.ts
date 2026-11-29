@@ -26,9 +26,29 @@ export const CANDIDACY_STATUS_ORDER = [
 
 /** The cursor of E-OFF-02: the last row's election date, status rank and name, and its id (L-cursor). */
 export const CandidacyCursorSchema = z.object({
-  s: z.tuple([IsoDateSchema, z.number().int().min(1), z.string()]),
+  // Each part is one the query's comparison can take: a real date, a rank of the status order and
+  // a name with no NUL, which PostgreSQL text refuses.
+  s: z.tuple([
+    IsoDateSchema.refine(isCalendarDate),
+    z.number().int().min(1).max(CANDIDACY_STATUS_ORDER.length),
+    z.string().refine((name) => !name.includes('\u0000')),
+  ]),
   i: z.uuid(),
 });
+
+/** Whether `text` is a real `YYYY-MM-DD` date from year 1000 on, which the database casts. */
+function isCalendarDate(text: string): boolean {
+  const [year, month, day] = text.split('-').map(Number);
+  if (year === undefined || month === undefined || day === undefined || year < 1000) {
+    return false;
+  }
+  const instant = new Date(Date.UTC(year, month - 1, day));
+  return (
+    instant.getUTCFullYear() === year &&
+    instant.getUTCMonth() === month - 1 &&
+    instant.getUTCDate() === day
+  );
+}
 
 type CandidacyKey = [string, number, string];
 

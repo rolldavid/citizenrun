@@ -305,6 +305,24 @@ describe('GET /v1/offices/:id/candidates', () => {
     );
   });
 
+  it('a hand-made cursor the query cannot compare answers 400 invalid_cursor', async () => {
+    const office = await cityOffice();
+    const id = '01890a5d-ac96-7b3e-9c1d-1f2e3d4c5b6a';
+    const made = (s: unknown): string =>
+      Buffer.from(JSON.stringify({ s, i: id })).toString('base64url');
+    const keys: readonly unknown[] = [
+      ['2027-02-30', 1, 'Fixture'],
+      ['2027-03-19', 2_147_483_648, 'Fixture'],
+      ['2027-03-19', 1, 'Fixture\u0000Name'],
+    ];
+    for (const key of keys) {
+      await expectEnvelope(
+        await list(office.id, { query: { cursor: made(key) } }),
+        'invalid_cursor',
+      );
+    }
+  });
+
   it('an empty office answers []', async () => {
     const office = await cityOffice();
     expect(await pageOf(office.id)).toEqual({ items: [], nextCursor: null });
