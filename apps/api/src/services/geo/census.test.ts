@@ -173,6 +173,50 @@ describe('createCensusGeocoder', () => {
     ]);
   });
 
+  it('a layer the app never reads is not checked', async () => {
+    const answer = (): FakeResponse => ({
+      status: 200,
+      json: {
+        result: {
+          addressMatches: [
+            {
+              coordinates: { x: -39.995678, y: 30.004321 },
+              geographies: {
+                States: [{ GEOID: '99' }],
+                'Census Tracts': [{ NAME: 'Census Tract 1' }],
+                'Urban Areas': 'not a list',
+              },
+            },
+          ],
+        },
+      },
+    });
+    const { outbound, census } = sequenced([answer]);
+    const result = await census.geocode(ADDRESS);
+    expect(result.kind === 'match' ? result.match.layers : []).toEqual([
+      { token: 'state', geoid: '99' },
+    ]);
+    expect(outbound.calls).toHaveLength(1);
+  });
+
+  it('a layer the app reads must carry its GEOID', async () => {
+    const answer = (): FakeResponse => ({
+      status: 200,
+      json: {
+        result: {
+          addressMatches: [
+            {
+              coordinates: { x: -39.995678, y: 30.004321 },
+              geographies: { States: [{ NAME: 'Fixture State' }] },
+            },
+          ],
+        },
+      },
+    });
+    const { census } = sequenced([answer]);
+    expect(await failure(census.geocode(ADDRESS))).toBeInstanceOf(CensusUnavailableError);
+  });
+
   it('no match', async () => {
     const { outbound, census } = setup({ [ADDRESS]: 'no_match' });
     expect(await census.geocode(ADDRESS)).toEqual({ kind: 'no_match' });

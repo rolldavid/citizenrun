@@ -36,12 +36,15 @@ const LIMITER_WINDOW_MS = 1_000; // D-211
 
 // Only the fields read below. The answer echoes the typed address; the parse drops it and the body
 // is never logged or kept.
+// A layer the app reads; a layer of another name is not checked, so its shape never fails a match.
+const CensusLayerSchema = z.array(z.object({ GEOID: z.string() }));
+
 const CensusAnswerSchema = z.object({
   result: z.object({
     addressMatches: z.array(
       z.object({
         coordinates: z.object({ x: z.number(), y: z.number() }),
-        geographies: z.record(z.string(), z.array(z.object({ GEOID: z.string() }))),
+        geographies: z.record(z.string(), z.unknown()),
       }),
     ),
   }),
@@ -53,16 +56,24 @@ function isLayerName(name: string): name is keyof typeof CENSUS_LAYER_NAMES {
   return Object.hasOwn(CENSUS_LAYER_NAMES, name);
 }
 
-function resultOf(answer: CensusAnswer): CensusResult {
+/** The match of the answer; null when a layer the app reads is not a list of GEOIDs. */
+function resultOf(answer: CensusAnswer): CensusResult | null {
   const first = answer.result.addressMatches[0];
   if (first === undefined) {
     return { kind: 'no_match' };
   }
   const layers: { token: TigerLayer; geoid: string }[] = [];
-  for (const [name, entries] of Object.entries(first.geographies)) {
+  for (const [name, value] of Object.entries(first.geographies)) {
     // A layer of another name, such as a later Congress, is not used (D-211).
-    const entry = entries[0];
-    if (isLayerName(name) && entry !== undefined) {
+    if (!isLayerName(name)) {
+      continue;
+    }
+    const entries = CensusLayerSchema.safeParse(value);
+    if (!entries.success) {
+      return null;
+    }
+    const entry = entries.data[0];
+    if (entry !== undefined) {
       layers.push({ token: CENSUS_LAYER_NAMES[name], geoid: entry.GEOID });
     }
   }
@@ -131,7 +142,8 @@ export function createCensusGeocoder(
       return { kind: 'retry' };
     }
     const parsed = CensusAnswerSchema.safeParse(body);
-    return parsed.success ? { kind: 'answer', result: resultOf(parsed.data) } : { kind: 'retry' };
+    const result = parsed.success ? resultOf(parsed.data) : null;
+    return result === null ? { kind: 'retry' } : { kind: 'answer', result };
   }
 
   function fail(): never {
