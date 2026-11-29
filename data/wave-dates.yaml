@@ -1,1 +1,180 @@
-[]
+- state: AR
+  first_2028_window_opens: '2027-09-09'
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf
+  quote: "A political practices pledge and the petition must be filed no earlier than noon 53 days before the first day of the party filing period under §7-7-203 and ending at noon 46 days before the first day of the party filing period."
+  basis: computed_from_statute
+- state: AZ
+  first_2028_window_opens: '2028-02-19'
+  source_url: https://www.azleg.gov/ars/16/00311.htm
+  quote: "Any person desiring to become a candidate at a primary election for a political party and to have the person's name printed on the official ballot shall be a qualified elector of the party and, not less than one hundred twenty nor more than one hundred fifty days before the primary election, shall sign and cause to be filed a nomination paper"
+  basis: computed_from_statute
+- state: CO
+  first_2028_window_opens: '2028-01-03'
+  source_url: https://olls.info/crs/crs2026-title-01.pdf
+  quote: "Party petitions shall not be circulated nor any signatures be obtained prior to the first business day in January. Petitions must be filed no later than the close of business on the third Tuesday in March, or on the seventy-fifth day after the first business day in January, whichever is later."
+  basis: computed_from_statute
+- state: CT
+  first_2028_window_opens: '2028-01-03'
+  source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+  quote: "The Secretary of the State shall not issue any nominating petition forms for a candidate for an office to be filled at a regular election to be held in any year prior to the first business day of such year."
+  basis: computed_from_statute
+- state: DC
+  first_2028_window_opens: '2028-02-12'
+  source_url: https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08
+  quote: "A nominating petition for a candidate in a primary election for any such office may not be circulated for signature before the 144th day preceding the date of such election and may not be filed with the Board before the 115th day preceding such date."
+  basis: computed_from_statute
+- state: DE
+  first_2028_window_opens: '2028-01-01'
+  source_url: https://delcode.delaware.gov/title15/c030/index.html
+  quote: "Such petition shall be circulated and executed between January 1 and July 15 of the year in which the general election is held."
+  basis: computed_from_statute
+- state: FL
+  first_2028_window_opens: '2028-04-24'
+  source_url: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0105/Sections/0105.031.html
+  quote: "Candidates for judicial office shall qualify no earlier than noon of the 120th day, and no later than noon of the 116th day, before the primary election."
+  basis: computed_from_statute
+- state: GA
+  first_2028_window_opens: '2028-03-06'
+  source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-pdf.pdf
+  quote: "the candidates or their agents shall commence qualifying at 9:00 A.M. on the Monday of the eleventh week immediately prior to the state or county primary and shall cease qualifying at 12:00 Noon on the Friday immediately following such Monday"
+  basis: computed_from_statute
+- state: IA
+  first_2028_window_opens: '2028-02-28'
+  source_url: https://www.legis.iowa.gov/docs/code/43.11.pdf
+  quote: "For United States senator, for an elective state office, for representative in Congress, and for member of the general assembly, in the office of the state commissioner not earlier than ninety-nine days nor later than 5:00 p.m. on the eighty-first day before the day fixed for holding the primary election."
+  basis: computed_from_statute
+- state: ID
+  first_2028_window_opens: '2028-02-21'
+  source_url: https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/
+  quote: "declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election"
+  basis: computed_from_statute
+- state: IL
+  first_2028_window_opens: '2027-11-01'
+  source_url: https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm
+  quote: "(1) Except as otherwise provided in this Code, where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties (including the Fox Metro Water Reclamation District), then, except as otherwise provided in this Section, such petition for nomination shall be filed in the principal office of the State Board of Elections not more than 141 and not less than 134 days prior to the date of the primary"
+  basis: computed_from_statute
+- state: IN
+  first_2028_window_opens: '2028-01-05'
+  source_url: https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf
+  quote: "Current law requires that all candidates affiliated with one of the two major political parties file a declaration of candidacy with the appropriate authority between one hundred eighteen (118) days and noon (prevailing local time), eighty-eight (88) days before the primary election."
+  basis: computed_from_statute
+- state: KY
+  first_2028_window_opens: '2027-11-03'
+  source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002
+  quote: "Candidates for offices to be voted for by the electors of more than one (1) county, including candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the Secretary of State not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+  basis: computed_from_statute
+- state: ME
+  first_2028_window_opens: '2028-01-01'
+  source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec335.html
+  quote: "a petition may not be signed before January 1st of the election year in which it is to be used."
+  basis: computed_from_statute
+- state: MN
+  first_2028_window_opens: '2028-01-04'
+  source_url: https://www.sos.mn.gov/media/tnmluhs1/towns-with-march-elections-calendar.pdf
+  quote: "January 04, 2028 Tuesday January 18, 2028 Tuesday Time period for Town March Elections candidate filings."
+  basis: published
+- state: MO
+  first_2028_window_opens: '2027-12-14'
+  source_url: https://revisor.mo.gov/main/OneSection.aspx?section=115.127
+  quote: "for any office in a political subdivision or special district is not required by law or charter, the opening filing date shall be 8:00 a.m., the sixteenth Tuesday prior to the election."
+  basis: computed_from_statute
+- state: MS
+  first_2028_window_opens: '2027-12-01'
+  source_url: https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0293SG.pdf
+  quote: "however, no such assessments may be paid before * * * December 1 of the year * * * before the primary election for the office is held."
+  basis: computed_from_statute
+- state: MT
+  first_2028_window_opens: '2027-12-09'
+  source_url: https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0050/0200-0030-0030-0050.html
+  quote: "Except as provided in subsection (2)(b), a declaration of intent to be a candidate must be submitted to the clerk of the district no sooner than 145 days and no later than 85 days before the regular school election day at which the person is to be a candidate."
+  basis: computed_from_statute
+- state: ND
+  first_2028_window_opens: '2028-01-01'
+  source_url: https://ndlegis.gov/cencode/t16-1c11.pdf
+  quote: "No nominating petition provided for in sections 16.1-11-06 and 16.1-11-11 may be circulated or signed prior to January first preceding the primary election."
+  basis: computed_from_statute
+- state: NE
+  first_2028_window_opens: '2028-01-05'
+  source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-606
+  quote: "All other candidates shall file for office between January 5 and March 1 prior to the date of the primary election."
+  basis: computed_from_statute
+- state: NH
+  first_2028_window_opens: '2028-01-26'
+  source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-19.htm
+  quote: "The filing period shall begin on the seventh Wednesday and end on the Friday of the following week before the town election."
+  basis: computed_from_statute
+- state: NM
+  first_2028_window_opens: '2028-02-01'
+  source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+  quote: "Declarations of candidacy by preprimary convention designation for any statewide office or for the office of United States representative shall be filed with the proper filing officer on the first Tuesday in February of each even-numbered year between the hours of 9:00 a.m. and 5:00 p.m."
+  basis: computed_from_statute
+- state: NV
+  first_2028_window_opens: '2028-01-03'
+  source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+  quote: "For a candidate for judicial office, the first Monday in January of the year in which the election is to be held and not later than 5 p.m. on the second Friday after the first Monday in January"
+  basis: computed_from_statute
+- state: NY
+  first_2028_window_opens: '2028-01-27'
+  source_url: https://www.nysenate.gov/legislation/laws/ELN/15-108
+  quote: "A certificate of party nomination for an office to be filled at the time of a general or special village election shall be filed not earlier than fifty-four days nor later than forty-seven days preceding the election."
+  basis: computed_from_statute
+- state: OK
+  first_2028_window_opens: '2027-12-06'
+  source_url: https://www.oscn.net/applications/oscn/DeliverDocument.asp?CiteID=439671
+  quote: "Candidates shall file on the first Monday in December through the following Wednesday."
+  basis: computed_from_statute
+- state: OR
+  first_2028_window_opens: '2027-09-09'
+  source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors249.html
+  quote: "Except as otherwise provided in this section, a nominating petition or declaration of candidacy shall be filed not sooner than the 250th day and not later than the 70th day before the date of the nominating election."
+  basis: computed_from_statute
+- state: PA
+  first_2028_window_opens: '2028-01-25'
+  source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+  quote: "No nomination petition shall be circulated prior to the thirteenth Tuesday before the primary, and no signature shall be counted unless it bears a date affixed not earlier than the thirteenth Tuesday nor later than the tenth Tuesday prior to the primary."
+  basis: computed_from_statute
+- state: RI
+  first_2028_window_opens: '2028-06-26'
+  source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-14/17-14-1.htm
+  quote: "During the last consecutive Monday, Tuesday, and Wednesday in June in the even years"
+  basis: computed_from_statute
+- state: SC
+  first_2028_window_opens: '2028-03-16'
+  source_url: https://www.scstatehouse.gov/code/t07c011.php
+  quote: "political party convention must file a statement of intention of candidacy and party pledge and submit any filing fees between noon on March sixteenth and noon on March twenty-fifth"
+  basis: computed_from_statute
+- state: SD
+  first_2028_window_opens: '2028-01-01'
+  source_url: https://sdlegislature.gov/api/Statutes/12-6-4.html
+  quote: "may not have the candidate's name printed on the official primary election ballot of the candidate's political party, unless a petition has been filed on the candidate's behalf after December thirty-first, but before five p.m. local time on the third Tuesday of March before the date of the primary election."
+  basis: computed_from_statute
+- state: TX
+  first_2028_window_opens: '2027-09-14'
+  source_url: https://www.sos.texas.gov/elections/voter/important-election-dates.shtml
+  quote: "First day to file for a place on the Primary ballot for precinct chair candidates. Tuesday, September 14, 2027"
+  basis: published
+- state: UT
+  first_2028_window_opens: '2028-01-03'
+  source_url: https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-P2_1800010118000101.pdf
+  quote: "the filing period to file a declaration of candidacy for an elective office that is to be filled at the next regular general election: (a) begins at 8 a.m. on the first business day in January of an even-numbered year; and"
+  basis: computed_from_statute
+- state: VT
+  first_2028_window_opens: '2028-04-24'
+  source_url: https://legislature.vermont.gov/statutes/section/17/049/02356
+  quote: "Primary petitions for major party candidates shall be filed not earlier than the fourth Monday in April and not later than 5:00 p.m. on the fourth Thursday after the first Monday in May preceding the primary election prescribed by section 2351 of this chapter"
+  basis: computed_from_statute
+- state: WI
+  first_2028_window_opens: '2027-12-01'
+  source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/10/2
+  quote: "Nomination papers for offices to be filled at the spring election may be circulated no sooner than December 1 preceding the election and may be filed no later than 5 p.m. on the first Tuesday in January preceding the election, or the next day if Tuesday is a holiday, except as authorized in this paragraph."
+  basis: computed_from_statute
+- state: WV
+  first_2028_window_opens: '2028-01-10'
+  source_url: https://sos.wv.gov/media/476/download?inline=
+  quote: "The certificate of announcement must be filed between the second (2nd) Monday in January and the last Saturday in January preceding the primary election."
+  basis: computed_from_statute
+- state: WY
+  first_2028_window_opens: '2028-01-01'
+  source_url: https://wyoleg.gov/statutes/compress/title22.pdf
+  quote: "A petition shall be circulated for signatures only during the calendar year in which the election for the office sought is to be held."
+  basis: computed_from_statute
