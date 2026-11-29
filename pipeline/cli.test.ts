@@ -153,6 +153,7 @@ describe('the command line', () => {
         'datasets seed',
         'crawl',
         ...AI_COMMAND_NAMES,
+        'waves',
       ].sort(),
     );
   });

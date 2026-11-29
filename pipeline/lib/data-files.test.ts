@@ -6,6 +6,8 @@ import {
   SourcesFileSchema,
   TimezonesFileSchema,
   UnitOverrideSchema,
+  WaveDateRowSchema,
+  WaveDatesSchema,
   hasMarker,
   loadBoundarySources,
   loadCoopEinOverrides,
@@ -18,8 +20,11 @@ import {
   loadSources,
   loadTimezones,
   loadUnitOverrides,
+  loadWaveDates,
   sourceHostRules,
+  validateDataFiles,
 } from './data-files.ts';
+import type { SnapshotSource, SourceEntry } from './data-files.ts';
 import { DataFileError, parseYamlWith } from './yaml.ts';
 
 function problemsOf<T>(text: string, schema: z.ZodType<T>): readonly string[] {
@@ -75,6 +80,7 @@ describe('the register files', () => {
       loadSnapshotSources(),
       loadTimezones(),
       loadParties(),
+      loadWaveDates(),
     ]);
     expect(loaded).toHaveLength(Object.keys(REGISTER_FILES).length);
     const [sources, , , , , , , nicknames, snapshots, timezones, parties] = loaded;
@@ -92,14 +98,19 @@ describe('the register files', () => {
     expect(tx?.windows?.[0]).toEqual({ from: '2027-01-13', to: '2027-02-12' });
   });
 
-  it('every snapshot source has a sources entry of kind adapter', async () => {
+  it('every snapshot source has a sources entry of kind adapter or crawl_host', async () => {
     const sources = await loadSources();
     const snapshots = await loadSnapshotSources();
     const kinds = new Map(sources.map((entry) => [entry.id, entry.kind]));
     for (const entry of snapshots) {
-      expect(kinds.get(entry.source)).toBe('adapter');
+      // A list recorded before its adapter exists is a crawl_host row under the same id.
+      expect(['adapter', 'crawl_host']).toContain(kinds.get(entry.source));
     }
     expect(snapshots.some((entry) => entry.state === 'IL')).toBe(false);
+  });
+
+  it('validateDataFiles accepts the repository files', async () => {
+    await expect(validateDataFiles()).resolves.toBeUndefined();
   });
 
   it('records ci_status unknown everywhere and no results host', async () => {
@@ -346,5 +357,148 @@ describe('UnitOverrideSchema', () => {
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '1571550' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '7155' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse(base).success).toBe(false);
+  });
+});
+
+/** The hosts of a URL that a forbidden or never-requested host covers: the host or a subdomain of it. */
+function coveredBy(url: string, hosts: readonly string[]): boolean {
+  const host = new URL(url).hostname.toLowerCase();
+  return hosts.some((banned) => host === banned || host.endsWith(`.${banned}`));
+}
+
+/** The hosts no source may point at: the State Board of Illinois's (D-325) and every forbidden row's. */
+function forbiddenHosts(sources: readonly SourceEntry[]): string[] {
+  return [
+    'elections.il.gov',
+    ...sources
+      .filter((entry) => entry.forbidden)
+      .map((entry) => new URL(entry.url).hostname.toLowerCase()),
+  ];
+}
+
+/** The URLs a snapshot entry's recipe requests, markers left out. */
+function recipeUrls(entry: SnapshotSource): string[] {
+  const { recipe } = entry;
+  const urls =
+    recipe.kind === 'discover_get'
+      ? [recipe.page]
+      : recipe.kind === 'playwright_export'
+        ? [recipe.url, recipe.election_ids_from ?? recipe.url]
+        : [recipe.url];
+  return urls
+    .filter((value) => !value.startsWith('<'))
+    .map((value) => value.replaceAll('{election_id}', '0'));
+}
+
+describe('WaveDateRowSchema', () => {
+  const row = {
+    state: 'KS',
+    first_2028_window_opens: '2028-06-01',
+    source_url: 'https://example.test/fixture',
+    quote: 'Fixture quote',
+    basis: 'published',
+  };
+  const messages = (value: unknown): string[] => {
+    const result = WaveDateRowSchema.safeParse(value);
+    return result.success ? [] : result.error.issues.map((issue) => issue.message);
+  };
+
+  it('accepts a wave-date row', () => {
+    expect(WaveDateRowSchema.safeParse(row).success).toBe(true);
+  });
+
+  it('accepts Texas and the District of Columbia', () => {
+    expect(WaveDateRowSchema.safeParse({ ...row, state: 'TX' }).success).toBe(true);
+    expect(WaveDateRowSchema.safeParse({ ...row, state: 'DC' }).success).toBe(true);
+  });
+
+  it('refuses a wave-date row for a pilot state or a territory', () => {
+    expect(messages({ ...row, state: 'NC' })).toEqual(['not a wave jurisdiction']);
+    expect(messages({ ...row, state: 'PR' })).toEqual(['not a wave jurisdiction']);
+  });
+
+  it('refuses a date that is not on the calendar', () => {
+    expect(messages({ ...row, first_2028_window_opens: '2028-02-30' })).toContain(
+      'not a calendar date',
+    );
+    expect(messages({ ...row, first_2028_window_opens: '2028-13-01' })).toContain(
+      'not a calendar date',
+    );
+    expect(messages({ ...row, first_2028_window_opens: '2028-02-29' })).toEqual([]);
+  });
+
+  it('refuses a date after 2028', () => {
+    expect(messages({ ...row, first_2028_window_opens: '2029-01-02' })).toEqual([
+      'later than 2028',
+    ]);
+  });
+
+  it('refuses an http source, an empty quote and an unknown basis', () => {
+    expect(messages({ ...row, source_url: 'http://example.test/x' })).not.toEqual([]);
+    expect(messages({ ...row, quote: '' })).not.toEqual([]);
+    expect(messages({ ...row, basis: 'estimated' })).not.toEqual([]);
+  });
+
+  it('refuses an unknown key on a wave-date row', () => {
+    expect(WaveDateRowSchema.safeParse({ ...row, citation: 'x' }).success).toBe(false);
+  });
+
+  it('refuses two rows for one state', () => {
+    const result = WaveDatesSchema.safeParse([
+      row,
+      { ...row, first_2028_window_opens: '2028-07-01' },
+    ]);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues).toEqual([
+      expect.objectContaining({ path: [1, 'state'], message: 'duplicate state' }),
+    ]);
+  });
+
+  it('reads a single-quoted date as text and refuses an empty file', () => {
+    const yaml =
+      '- state: KS\n  first_2028_window_opens: \'2028-06-01\'\n  source_url: https://example.test/fixture\n  quote: "Fixture quote"\n  basis: published\n';
+    expect(parseYamlWith(yaml, 'data/fixture.yaml', WaveDatesSchema)).toEqual([row]);
+    expect(parseYamlWith('[]\n', 'data/fixture.yaml', WaveDatesSchema)).toEqual([]);
+    expect(problemsOf('', WaveDatesSchema)).not.toEqual([]);
+  });
+
+  it('the wave-dates file parses', async () => {
+    const rows = await loadWaveDates();
+    const order = rows.map((entry) => entry.state);
+    expect(order).toEqual([...order].sort());
+    const banned = forbiddenHosts(await loadSources());
+    for (const entry of rows) {
+      expect(coveredBy(entry.source_url, banned)).toBe(false);
+    }
+  });
+});
+
+describe('the snapshot register and the never-requested hosts', () => {
+  it('no snapshot entry lists Illinois', async () => {
+    const snapshots = await loadSnapshotSources();
+    expect(snapshots.some((entry) => entry.state === 'IL')).toBe(false);
+    for (const entry of snapshots) {
+      for (const url of recipeUrls(entry)) {
+        expect(coveredBy(url, ['elections.il.gov'])).toBe(false);
+      }
+    }
+  });
+
+  it('no snapshot entry points at a forbidden host', async () => {
+    const sources = await loadSources();
+    const banned = sources
+      .filter((entry) => entry.forbidden)
+      .map((entry) => new URL(entry.url).hostname.toLowerCase());
+    expect(banned.length).toBeGreaterThan(0);
+    for (const entry of await loadSnapshotSources()) {
+      for (const url of recipeUrls(entry)) {
+        expect(coveredBy(url, banned)).toBe(false);
+      }
+    }
+  });
+
+  it('the host check sees a subdomain of a banned host', () => {
+    expect(coveredBy('https://www.elections.il.gov/x', ['elections.il.gov'])).toBe(true);
+    expect(coveredBy('https://elections.il.gov.example.test/x', ['elections.il.gov'])).toBe(false);
   });
 });

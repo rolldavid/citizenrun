@@ -17,7 +17,8 @@ import { z } from 'zod';
 import type { SourceHostRules } from './fetch/hosts.ts';
 import { dataDir } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
-import { readYamlFile } from './yaml.ts';
+import { waveJurisdictions } from './waves.ts';
+import { DataFileError, readYamlFile } from './yaml.ts';
 
 const HostnameSchema = z
   .string()
@@ -407,6 +408,43 @@ export function hasMarker(entry: SnapshotSource): boolean {
   );
 }
 
+// --- data/wave-dates.yaml ---
+
+/** True when `d` (YYYY-MM-DD) names a day of the calendar: 2028-02-29 is one, 2028-02-30 is not. */
+function isCalendarDate(d: string): boolean {
+  const [y, m, day] = d.split('-').map(Number);
+  if (y === undefined || m === undefined || day === undefined) {
+    return false;
+  }
+  const date = new Date(Date.UTC(y, m - 1, day));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === day;
+}
+
+/** One wave jurisdiction's first 2028 filing window, with its source (PIPE-wave-plan). */
+export const WaveDateRowSchema = z.strictObject({
+  state: StateCodeSchema.refine((s) => waveJurisdictions().includes(s), 'not a wave jurisdiction'),
+  first_2028_window_opens: IsoDateSchema.refine(isCalendarDate, 'not a calendar date').refine(
+    (d) => d <= '2028-12-31',
+    'later than 2028',
+  ),
+  source_url: SafeUrlSchema,
+  quote: text(2000),
+  basis: z.enum(['published', 'computed_from_statute']),
+});
+export type WaveDateRow = z.infer<typeof WaveDateRowSchema>;
+
+export const WaveDatesSchema = z.array(WaveDateRowSchema).superRefine((rows, ctx) => {
+  const seen = new Set<string>();
+  const reported = new Set<string>();
+  rows.forEach((row, i) => {
+    if (seen.has(row.state) && !reported.has(row.state)) {
+      ctx.addIssue({ code: 'custom', path: [i, 'state'], message: 'duplicate state' });
+      reported.add(row.state);
+    }
+    seen.add(row.state);
+  });
+});
+
 // --- loaders ---
 
 /** The register files and their schemas, by file name under data/. */
@@ -434,6 +472,7 @@ export const REGISTER_FILES = Object.freeze({
   snapshotSources: { file: 'snapshot-sources.yaml', schema: SnapshotSourcesFileSchema },
   timezones: { file: 'timezones.yaml', schema: TimezonesFileSchema },
   parties: { file: 'parties.yaml', schema: PartiesFileSchema },
+  waveDates: { file: 'wave-dates.yaml', schema: WaveDatesSchema },
 });
 
 function deepFreeze<T>(value: T): T {
@@ -502,4 +541,32 @@ export function loadTimezones(dir: string = dataDir()): Promise<readonly Timezon
 
 export function loadParties(dir: string = dataDir()): Promise<PartiesFile> {
   return load(dir, REGISTER_FILES.parties.file, REGISTER_FILES.parties.schema);
+}
+
+export function loadWaveDates(dir: string = dataDir()): Promise<readonly WaveDateRow[]> {
+  return load(dir, REGISTER_FILES.waveDates.file, REGISTER_FILES.waveDates.schema);
+}
+
+/**
+ * Reads and validates every register file under `dir`, as every pipeline command does before it
+ * starts. Throws one DataFileError with every file's problems.
+ */
+export async function validateDataFiles(dir: string = dataDir()): Promise<void> {
+  const registers: readonly { file: string; schema: z.ZodType }[] = Object.values(REGISTER_FILES);
+  const results = await Promise.allSettled(
+    registers.map(({ file, schema }) => readYamlFile(join(dir, file), schema)),
+  );
+  const problems: string[] = [];
+  for (const result of results) {
+    if (result.status === 'fulfilled') {
+      continue;
+    }
+    if (!(result.reason instanceof DataFileError)) {
+      throw result.reason;
+    }
+    problems.push(...result.reason.problems);
+  }
+  if (problems.length > 0) {
+    throw new DataFileError(problems);
+  }
 }

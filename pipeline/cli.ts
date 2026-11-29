@@ -27,7 +27,14 @@ import { parseArgs, UsageError } from './lib/args.ts';
 import type { ParsedArgs } from './lib/args.ts';
 import { bucketKeys, createDataBucket, dataBucketConfig } from './lib/bucket.ts';
 import type { DataBucket } from './lib/bucket.ts';
-import { hasMarker, loadSnapshotSources, loadSources, sourceHostRules } from './lib/data-files.ts';
+import {
+  hasMarker,
+  loadSnapshotSources,
+  loadSources,
+  loadWaveDates,
+  sourceHostRules,
+  validateDataFiles,
+} from './lib/data-files.ts';
 import type { SnapshotSource } from './lib/data-files.ts';
 import { openBrowserSession } from './lib/fetch/browser.ts';
 import type { BrowserSession } from './lib/fetch/browser.ts';
@@ -46,6 +53,8 @@ import type { ReachabilityTarget } from './lib/reachability.ts';
 import { NO_FETCHER, createRunContext, runStage } from './lib/runner.ts';
 import type { RunContext, StageModule } from './lib/runner.ts';
 import { loadTimezoneRegister, zoneForState } from './lib/timezones.ts';
+import { runWaves } from './lib/waves.ts';
+import { DataFileError } from './lib/yaml.ts';
 import { seedDataset } from './stages/base/datasets-seed.ts';
 import { s01Base } from './stages/s01-base.ts';
 import { s02Coops } from './stages/s02-coops.ts';
@@ -101,6 +110,12 @@ export type Command = {
   needsFetcher: (args: ParsedArgs) => boolean;
   /** `fetcher` is the PipelineFetcher of a command that needs one (the same object as ctx.fetcher), else null. */
   run(ctx: RunContext, args: ParsedArgs, fetcher: PipelineFetcher | null): Promise<number>;
+  /**
+   * A command that reads only the repository's data files: run instead of `run`, with no
+   * environment, bucket, fetcher, run context or `cli.*` log line, so standard output holds only
+   * what the command prints.
+   */
+  runWithoutEnv?: (args: ParsedArgs) => Promise<number>;
 };
 
 function requireFetcher(fetcher: PipelineFetcher | null): PipelineFetcher {
@@ -359,6 +374,33 @@ function crawlCommand(): Command {
   };
 }
 
+const WAVES_USAGE = 'waves [--json]';
+/** The one switch of `waves`, which takes no value. */
+const JSON_SWITCH = 'json';
+
+/** `waves`: the waves of data/wave-dates.yaml (PIPE-wave-plan); no request, bucket or environment. */
+const wavesCommand: Command = {
+  name: 'waves',
+  usage: WAVES_USAGE,
+  needsFetcher: () => false,
+  run() {
+    return Promise.reject(new Error('waves runs without the environment'));
+  },
+  async runWithoutEnv(args) {
+    const json = args.flags.get(JSON_SWITCH);
+    if ([...args.flags.keys()].some((flag) => flag !== JSON_SWITCH) || (json ?? 'on') !== 'on') {
+      console.error(`usage: pnpm run pipeline ${WAVES_USAGE}`);
+      return 2;
+    }
+    const rows = await loadWaveDates();
+    return runWaves({
+      rows,
+      json: json !== undefined,
+      print: (text) => process.stdout.write(text),
+    });
+  },
+};
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -580,6 +622,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
         return 0;
       },
     },
+    wavesCommand,
   ];
 }
 
@@ -690,6 +733,20 @@ async function templatesCheck(deps: CliDeps): Promise<number> {
   return lines.every((line) => line.ok) ? 0 : 1;
 }
 
+/** Validates every register file; prints each problem and returns false when one fails. */
+async function dataFilesValid(): Promise<boolean> {
+  try {
+    await validateDataFiles();
+    return true;
+  } catch (error) {
+    if (error instanceof DataFileError) {
+      console.error(error.message);
+      return false;
+    }
+    throw error;
+  }
+}
+
 /** Runs one command and returns its exit code: 0 done, 1 failed, 2 usage or environment. */
 export async function main(
   argv: readonly string[],
@@ -699,7 +756,8 @@ export async function main(
   const help = takeSwitch(argv, 'help');
   const check = help === null ? null : takeSwitch(help.argv, 'check');
   const due = check === null ? null : takeSwitch(check.argv, DUE);
-  if (help === null || check === null || due === null) {
+  const json = due === null ? null : takeSwitch(due.argv, JSON_SWITCH);
+  if (help === null || check === null || due === null || json === null) {
     console.error(usage(commands));
     return 2;
   }
@@ -709,13 +767,17 @@ export async function main(
   }
   let args: ParsedArgs;
   try {
-    args = parseArgs(due.argv);
+    args = parseArgs(json.argv);
     if (due.on) {
       // `--due` takes no value; the crawl reads it as the flag `due` with the switch's value.
       if (args.flags.has(DUE)) {
         throw new UsageError('--due is given twice');
       }
       args = { ...args, flags: new Map([...args.flags, [DUE, SWITCH_ON]]) };
+    }
+    // `--json` takes no value, so it is taken out before parsing and handed on as a flag.
+    if (json.on) {
+      args = { ...args, flags: new Map([...args.flags, [JSON_SWITCH, 'on']]) };
     }
   } catch (error) {
     if (error instanceof UsageError) {
@@ -731,12 +793,22 @@ export async function main(
       console.error(`usage: pnpm run pipeline ${TEMPLATES_CHECK_USAGE}`);
       return 2;
     }
+    if (!(await dataFilesValid())) {
+      return 1;
+    }
     return templatesCheck(deps);
   }
   const command = commands.find((entry) => entry.name === name);
   if (command === undefined) {
     console.error(usage(commands));
     return 2;
+  }
+  // Every data file is validated before any command starts.
+  if (!(await dataFilesValid())) {
+    return 1;
+  }
+  if (command.runWithoutEnv !== undefined) {
+    return command.runWithoutEnv(args);
   }
 
   let env;
