@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { hapticsFake } from '@/test/platform/haptics';
 import { linksFake } from '@/test/platform/links';
 import { sessionFake } from '@/test/platform/session';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -62,10 +63,12 @@ import * as pressableFixtures from '@/ui/components/pressable.fixtures';
 import * as profileHeaderFixtures from '@/ui/components/profile-header.fixtures';
 import * as progressFixtures from '@/ui/components/progress.fixtures';
 import * as proseFixtures from '@/ui/components/prose.fixtures';
+import * as pullToRefreshFixtures from '@/ui/components/pull-to-refresh.fixtures';
 import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
+import * as searchFieldFixtures from '@/ui/components/search-field.fixtures';
 import * as sectionHeaderFixtures from '@/ui/components/section-header.fixtures';
 import * as segmentedControlFixtures from '@/ui/components/segmented-control.fixtures';
 import * as selectFixtures from '@/ui/components/select.fixtures';
@@ -163,6 +166,12 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-EmptyState', slug: 'empty-state', states: Object.keys(emptyStateFixtures.STATES) },
   { id: 'C-Screen', slug: 'screen', states: Object.keys(screenFixtures.STATES) },
   { id: 'C-List', slug: 'list', states: Object.keys(listFixtures.STATES) },
+  {
+    id: 'C-PullToRefresh',
+    slug: 'pull-to-refresh',
+    // The band at each distance, then a list that can really be pulled.
+    states: [...Object.keys(pullToRefreshFixtures.STATES), 'live'],
+  },
   { id: 'C-SystemScreen', slug: 'system-screen', states: Object.keys(systemScreenFixtures.STATES) },
   { id: 'DS-elevation', slug: 'elevation', states: ELEVATION_STATES },
   {
@@ -177,6 +186,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-Toast', slug: 'toast', states: Object.keys(toastFixtures.STATES) },
   { id: 'C-FormField', slug: 'form-field', states: Object.keys(formFieldFixtures.STATES) },
   { id: 'C-TextField', slug: 'text-field', states: Object.keys(textFieldFixtures.STATES) },
+  { id: 'C-SearchField', slug: 'search-field', states: Object.keys(searchFieldFixtures.STATES) },
   { id: 'C-AddressField', slug: 'address-field', states: Object.keys(addressFieldFixtures.STATES) },
   { id: 'C-HandleField', slug: 'handle-field', states: Object.keys(handleFieldFixtures.STATES) },
   { id: 'C-CodeField', slug: 'code-field', states: Object.keys(codeFieldFixtures.STATES) },
@@ -415,6 +425,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-EmptyState',
       'C-Screen',
       'C-List',
+      'C-PullToRefresh',
       'C-SystemScreen',
       'DS-elevation',
       'C-GradientSurface',
@@ -425,6 +436,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-Toast',
       'C-FormField',
       'C-TextField',
+      'C-SearchField',
       'C-AddressField',
       'C-HandleField',
       'C-CodeField',
@@ -705,6 +717,76 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     expect(within(full).getByText('10 picked, 3 starred. 10 is the most.')).toBeDefined();
     press('gallery.issue-grid-ten-utility-bills-star');
     expect(within(full).getByText('10 picked, 3 starred. 3 is the most.')).toBeDefined();
+  });
+
+  it('the pull to refresh section ends in a list that can be pulled, where a pull is a gesture', () => {
+    // On a phone: the list of C-List's fixtures inside the pull, in a frame a feed column high.
+    hapticsFake.setSupported(true);
+    draw({ only: 'pull-to-refresh' });
+    expect(sectionHeadings()).toEqual(['C-PullToRefresh']);
+    expect(boxOf('gallery.cell-pull-to-refresh-live').style.height).toBe(
+      `${String(size.feedColumn)}px`,
+    );
+    const live = screen.getByTestId('gallery.pull-to-refresh-live');
+    expect(live.contains(screen.getByTestId('gallery.pull-to-refresh-live-pull'))).toBe(true);
+    // At rest its band is out of view.
+    expect(screen.getByTestId('gallery.pull-to-refresh-live-pull-content').style.transform).toBe(
+      'translateY(0px)',
+    );
+    // The four specimens before it stand in a list's frame, each open as far as its state says.
+    for (const [state, distance] of [
+      ['rest', 0],
+      ['pulling', 32],
+      ['armed', 64],
+      ['refreshing', 64],
+    ] as const) {
+      expect(boxOf(`gallery.cell-pull-to-refresh-${state}`).style.height, state).toBe(
+        `${String(size.listRowMin * 6)}px`,
+      );
+      expect(
+        screen.getByTestId(`gallery.pull-to-refresh-${state}-content`).style.transform,
+        state,
+      ).toBe(`translateY(${String(distance)}px)`);
+    }
+
+    // In a browser there is no pull: the same list, with no band round it.
+    hapticsFake.setSupported(false);
+    draw({ only: 'pull-to-refresh' });
+    expect(screen.getByTestId('gallery.pull-to-refresh-live')).toBeDefined();
+    expect(screen.queryByTestId('gallery.pull-to-refresh-live-pull')).toBeNull();
+    draw({ only: 'list' });
+    expect(screen.queryByTestId('gallery.list-with-refresh-pull')).toBeNull();
+    hapticsFake.setSupported(true);
+    draw({ only: 'list' });
+    expect(screen.getByTestId('gallery.list-with-refresh-pull')).toBeDefined();
+  });
+
+  it('a search field specimen holds what is typed into it, and one alone takes the slash', () => {
+    draw({ only: 'search-field' });
+    expect(sectionHeadings()).toEqual(['C-SearchField']);
+    const input = screen.getByTestId('gallery.search-field-empty');
+    expect(screen.queryByTestId('gallery.search-field-empty-clear')).toBeNull();
+    fireEvent.change(input, { target: { value: 'assessor' } });
+    expect(input).toHaveProperty('value', 'assessor');
+    // Filled, it can be cleared, and the others are not touched.
+    press('gallery.search-field-empty-clear');
+    expect(input).toHaveProperty('value', '');
+    expect(screen.getByTestId('gallery.search-field-filled')).toHaveProperty(
+      'value',
+      searchFieldFixtures.STATES.filled.value,
+    );
+    // The key goes to the one specimen that asks for it.
+    act(() => {
+      linksFake.emitKey({
+        key: '/',
+        altKey: false,
+        ctrlKey: false,
+        metaKey: false,
+        inTextField: false,
+        preventDefault: () => undefined,
+      });
+    });
+    expect(document.activeElement).toBe(screen.getByTestId('gallery.search-field-with-shortcut'));
   });
 
   it('only shows one section', () => {

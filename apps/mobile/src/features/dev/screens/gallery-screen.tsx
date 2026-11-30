@@ -63,6 +63,7 @@ import {
   Progress,
   ProgressCard,
   ProgressRing,
+  PullToRefresh,
   Prose,
   Radio,
   RadioGroup,
@@ -71,6 +72,7 @@ import {
   Rule,
   Screen,
   SectionHeader,
+  SearchField,
   SegmentedControl,
   Select,
   Sheet,
@@ -114,9 +116,11 @@ import type {
   NamedShadow,
   OfficeCardProps,
   PopoverProps,
+  PullToRefreshProps,
   RadioGroupProps,
   RadioProps,
   RightColumnProps,
+  SearchFieldProps,
   SegmentedControlProps,
   SelectProps,
   SheetProps,
@@ -180,10 +184,12 @@ import * as progressFixtures from '@/ui/components/progress.fixtures';
 import * as progressCardFixtures from '@/ui/components/progress-card.fixtures';
 import * as progressRingFixtures from '@/ui/components/progress-ring.fixtures';
 import * as proseFixtures from '@/ui/components/prose.fixtures';
+import * as pullToRefreshFixtures from '@/ui/components/pull-to-refresh.fixtures';
 import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
+import * as searchFieldFixtures from '@/ui/components/search-field.fixtures';
 import * as sectionHeaderFixtures from '@/ui/components/section-header.fixtures';
 import * as segmentedControlFixtures from '@/ui/components/segmented-control.fixtures';
 import * as selectFixtures from '@/ui/components/select.fixtures';
@@ -201,7 +207,7 @@ import * as textFixtures from '@/ui/components/text.fixtures';
 import * as toastFixtures from '@/ui/components/toast.fixtures';
 import * as tooltipFixtures from '@/ui/components/tooltip.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
-import { ReducedMotionOverride } from '@/ui/motion';
+import { motion, ReducedMotionOverride } from '@/ui/motion';
 import { AppBarInset } from '@/ui/shells/app-bar';
 import * as appBarFixtures from '@/ui/shells/app-bar.fixtures';
 import * as appShellFixtures from '@/ui/shells/app-shell.fixtures';
@@ -325,9 +331,67 @@ function shellsSection(): GallerySection {
 /** A row of the specimen lists. */
 type ListSpecimenItem = (typeof listFixtures.STATES)['ready']['items'][number];
 
-/** C-List over the rows of its fixtures: the gallery draws a component of one props type. */
+/**
+ * C-List over the rows of its fixtures: the gallery draws a component of one props type. A list
+ * that can be refreshed holds its own refresh: it runs for as long as a toast stays, then ends.
+ */
 function SpecimenList(props: ListProps<ListSpecimenItem>): JSX.Element {
-  return <List {...props} />;
+  const [refreshing, setRefreshing] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timer.current !== null) clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  if (props.onRefresh === undefined) {
+    return <List {...props} />;
+  }
+  return (
+    <List
+      {...props}
+      refreshing={refreshing}
+      onRefresh={() => {
+        if (timer.current !== null) clearTimeout(timer.current);
+        setRefreshing(true);
+        timer.current = setTimeout(() => {
+          timer.current = null;
+          setRefreshing(false);
+        }, motion.duration.toastHold);
+      }}
+    />
+  );
+}
+
+/** After the states of C-PullToRefresh's fixtures: a list that can really be pulled, on a phone. */
+const PULL_LIVE = 'live';
+const PULL_STATES: Readonly<Record<string, PullToRefreshProps>> = pullToRefreshFixtures.STATES;
+
+/** C-PullToRefresh: the band at each distance, then C-List with a refresh, to try the pull itself. */
+function pullToRefreshSection(): GallerySection {
+  return {
+    id: 'C-PullToRefresh',
+    slug: 'pull-to-refresh',
+    cell: 'wide',
+    states: [...Object.keys(PULL_STATES), PULL_LIVE],
+    preview: pullToRefreshFixtures.PREVIEW,
+    ground: pullToRefreshFixtures.GROUND,
+    frame: (state) => (state === PULL_LIVE ? size.feedColumn : LIST_FRAME),
+    render: (state) => {
+      if (state === PULL_LIVE) {
+        return (
+          <SpecimenList
+            {...listFixtures.STATES.withRefresh}
+            testID="gallery.pull-to-refresh-live"
+          />
+        );
+      }
+      const fixture = PULL_STATES[state];
+      return fixture === undefined ? null : <PullToRefresh {...fixture} />;
+    },
+  };
 }
 
 // C-RightColumn brings the gap that parts it from the main column. No main column stands beside a
@@ -572,6 +636,12 @@ function TextFieldSpecimen({ fixture }: { fixture: TextFieldProps }): JSX.Elemen
           })}
     />
   );
+}
+
+/** One state of C-SearchField, holding what is typed into it. */
+function SearchFieldSpecimen({ fixture }: { fixture: SearchFieldProps }): JSX.Element {
+  const [value, setValue] = useState(fixture.value);
+  return <SearchField {...fixture} value={value} onChangeText={setValue} />;
 }
 
 /**
@@ -1064,6 +1134,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-EmptyState', 'empty-state', 'wide', EmptyState, emptyStateFixtures),
   section('C-Screen', 'screen', 'full', Screen, screenFixtures, () => SHELL_FRAME),
   section('C-List', 'list', 'wide', SpecimenList, listFixtures, () => LIST_FRAME),
+  pullToRefreshSection(),
   section('C-SystemScreen', 'system-screen', 'full', SystemScreen, systemScreenFixtures, (state) =>
     state === 'longText' ? WINDOW_FRAME : SHELL_FRAME,
   ),
@@ -1116,6 +1187,13 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     'wide',
     textFieldFixtures,
     (fixture) => <TextFieldSpecimen fixture={fixture} />,
+  ),
+  fixtureSection<SearchFieldProps>(
+    'C-SearchField',
+    'search-field',
+    'wide',
+    searchFieldFixtures,
+    (fixture) => <SearchFieldSpecimen fixture={fixture} />,
   ),
   fixtureSection<AddressFieldProps>(
     'C-AddressField',
