@@ -39,6 +39,8 @@ export * from './checkbox';
 export * from './radio';
 export * from './radio-group';
 export * from './switch';
+export * from './segmented-control';
+export * from './chip';
 // C-Progress's file also exports the bar it shares with C-Meter; `@/ui` takes the component alone.
 export { Progress } from './progress';
 export type { ProgressProps } from './progress';
@@ -67,6 +69,7 @@ export * from './issue-tile';
 export { IssueChip } from './issue-chip';
 export type { IssueChipProps } from './issue-chip';
 export * from './issue-grid';
+export * from './chip-row';
 export * from './office-tile';
 export * from './profile-header';
 export * from './card-shell';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import type { JSX } from 'react';
+import type { JSX, Ref } from 'react';
 import { View } from 'react-native';
-import type { LayoutChangeEvent, ViewStyle } from 'react-native';
+import type { LayoutChangeEvent, ViewInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { elevationStyle } from '@/ui/elevation';
@@ -27,6 +27,12 @@ export type IssueChipProps = {
   star?: { starred: boolean; onToggle: () => void; label: string } | null;
   /** The accessible name; the short name when absent. A caller that prints a short name passes the full one. */
   label?: string;
+  /** Default 'checkbox'. A chip of a C-ChipRow is a 'radio'; a 'button' says no checked state. */
+  role?: 'button' | 'checkbox' | 'radio';
+  /** Default true. A C-ChipRow leaves only its current chip in the Tab order. */
+  focusable?: boolean;
+  /** Reaches the chip's own press target, not the star's, so a group can move focus to it. */
+  ref?: Ref<ViewInstance>;
   testID: string;
 };
 
@@ -85,6 +91,9 @@ function Chip({
   onPress,
   star,
   label,
+  role = 'checkbox',
+  focusable = true,
+  ref,
   testID,
   fills,
 }: IssueChipProps & { fills: boolean }): JSX.Element {
@@ -157,15 +166,17 @@ function Chip({
       {onPress === undefined ? null : (
         <View style={TARGET_LAYER}>
           <Pressable
-            role="checkbox"
+            role={role}
             label={label ?? name}
-            state={{ checked: selected }}
+            state={role === 'button' ? {} : { checked: selected }}
             haptic="selection"
             hover="fill"
             feedback="fill"
             radius={corner}
+            focusable={focusable}
             testID={testID}
             onPress={onPress}
+            {...(ref === undefined ? {} : { ref })}
           >
             <View style={{ height: height ?? least }} />
           </Pressable>

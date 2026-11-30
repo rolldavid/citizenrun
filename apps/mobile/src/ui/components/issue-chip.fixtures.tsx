@@ -85,6 +85,16 @@ export const STATES = {
     onPress: press,
     testID: 'gallery.issue-chip-idle-focused',
   },
+  // As a chip of a chip row.
+  radio: {
+    issueId: 'rent-housing',
+    name: 'Rent',
+    label: 'Rent and housing costs',
+    role: 'radio',
+    selected: false,
+    onPress: press,
+    testID: 'gallery.issue-chip-radio',
+  },
 } as const satisfies Readonly<Record<string, IssueChipProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {

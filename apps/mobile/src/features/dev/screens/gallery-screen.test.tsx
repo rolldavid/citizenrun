@@ -15,6 +15,8 @@ import * as bigNumberFixtures from '@/ui/components/big-number.fixtures';
 import * as buttonFixtures from '@/ui/components/button.fixtures';
 import * as cardShellFixtures from '@/ui/components/card-shell.fixtures';
 import * as checkboxFixtures from '@/ui/components/checkbox.fixtures';
+import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
+import * as chipFixtures from '@/ui/components/chip.fixtures';
 import * as codeFieldFixtures from '@/ui/components/code-field.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
 import * as countBadgeFixtures from '@/ui/components/count-badge.fixtures';
@@ -65,6 +67,7 @@ import * as radioFixtures from '@/ui/components/radio.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
 import * as sectionHeaderFixtures from '@/ui/components/section-header.fixtures';
+import * as segmentedControlFixtures from '@/ui/components/segmented-control.fixtures';
 import * as selectFixtures from '@/ui/components/select.fixtures';
 import * as sheetFixtures from '@/ui/components/sheet.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
@@ -182,6 +185,12 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-Radio', slug: 'radio', states: Object.keys(radioFixtures.STATES) },
   { id: 'C-RadioGroup', slug: 'radio-group', states: Object.keys(radioGroupFixtures.STATES) },
   { id: 'C-Switch', slug: 'switch', states: Object.keys(switchFixtures.STATES) },
+  {
+    id: 'C-SegmentedControl',
+    slug: 'segmented-control',
+    states: Object.keys(segmentedControlFixtures.STATES),
+  },
+  { id: 'C-Chip', slug: 'chip', states: Object.keys(chipFixtures.STATES) },
   { id: 'C-Progress', slug: 'progress', states: Object.keys(progressFixtures.STATES) },
   { id: 'C-StickyFooter', slug: 'sticky-footer', states: Object.keys(stickyFooterFixtures.STATES) },
   {
@@ -228,6 +237,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     slug: 'issue-grid',
     states: [...Object.keys(issueGridFixtures.STATES), 'threeInColumn'],
   },
+  { id: 'C-ChipRow', slug: 'chip-row', states: Object.keys(chipRowFixtures.STATES) },
   { id: 'C-OfficeTile', slug: 'office-tile', states: Object.keys(officeTileFixtures.STATES) },
   {
     id: 'C-ProfileHeader',
@@ -423,6 +433,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-Radio',
       'C-RadioGroup',
       'C-Switch',
+      'C-SegmentedControl',
+      'C-Chip',
       'C-Progress',
       'C-StickyFooter',
       'C-SectionHeader',
@@ -447,6 +459,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-IssueTile',
       'C-IssueChip',
       'C-IssueGrid',
+      'C-ChipRow',
       'C-OfficeTile',
       'C-ProfileHeader',
       'C-CardShell',

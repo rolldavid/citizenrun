@@ -70,6 +70,7 @@ const STATE_NAMES = [
   'idleHovered',
   'idlePressed',
   'idleFocused',
+  'radio',
 ] as const;
 
 const ALL: Readonly<Record<StateName, IssueChipProps>> = STATES;
@@ -93,7 +94,7 @@ function kebab(name: string): string {
 type Parts = {
   /** The chip: the view that holds the target, the drawing and the star. */
   root: HTMLElement;
-  /** The checkbox under the drawing; null for a display chip. */
+  /** The chip's own target under the drawing, a checkbox unless it is told otherwise; null for a display chip. */
   target: HTMLElement | null;
   /** What the chip draws. */
   box: HTMLElement;
@@ -111,7 +112,7 @@ type Parts = {
 /** The parts of the chip drawn under an id. */
 function partsOf(testID: string): Parts {
   const found = screen.getByTestId(testID);
-  const target = found.getAttribute('role') === 'checkbox' ? found : null;
+  const target = found.getAttribute('role') === null ? null : found;
   const root = target === null ? found : target.parentElement?.parentElement;
   const layers = [...(root?.children ?? [])] as HTMLElement[];
   const at = layers.findIndex((part) => part.style.overflow === 'hidden');
@@ -261,7 +262,7 @@ describe('IssueChip', () => {
     expect(drawState('idle').square.style.borderWidth).toBe('');
   });
 
-  it('the fixtures hold the eleven states', () => {
+  it('the fixtures hold the twelve states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.issue-chip-${kebab(state)}`);
@@ -282,7 +283,8 @@ describe('IssueChip', () => {
     for (const state of STATE_NAMES) {
       const chip = drawState(state);
       const fixture = ALL[state];
-      const boxes = screen.queryAllByRole('checkbox');
+      const role = fixture.role ?? 'checkbox';
+      const boxes = screen.queryAllByRole(role);
       if (fixture.onPress === undefined) {
         // A display chip is no control: its name is read as text.
         expect(boxes, state).toHaveLength(0);
@@ -290,7 +292,7 @@ describe('IssueChip', () => {
         continue;
       }
       const said = fixture.label ?? fixture.name;
-      expect(screen.getByRole('checkbox', { name: said }), state).toBe(chip.target);
+      expect(screen.getByRole(role, { name: said }), state).toBe(chip.target);
       expect(chip.target?.getAttribute('aria-checked'), state).toBe(
         String(fixture.selected === true),
       );
@@ -355,6 +357,42 @@ describe('IssueChip', () => {
     const idle = drawState('idle');
     expect(idle.target?.getAttribute('role')).toBe('checkbox');
     expect(idle.target?.getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('radio role', () => {
+    // In a chip row the chip is a radio, checked or not as it is selected.
+    const radio = drawState('radio');
+    expect(radio.target?.getAttribute('role')).toBe('radio');
+    expect(radio.target?.getAttribute('aria-checked')).toBe('false');
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(draw({ role: 'radio', selected: true }).target?.getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    // A button says no checked state.
+    const button = draw({ role: 'button', selected: true });
+    expect(button.target?.getAttribute('role')).toBe('button');
+    expect(button.target?.hasAttribute('aria-checked')).toBe(false);
+    // With no role it is the checkbox it was.
+    expect(draw().target?.getAttribute('role')).toBe('checkbox');
+  });
+
+  it('its group takes it out of the Tab order and reaches its own target, not the star’s', () => {
+    expect(draw().target?.getAttribute('tabindex')).toBe('0');
+    let reached: unknown = null;
+    const chip = draw({
+      role: 'radio',
+      focusable: false,
+      selected: true,
+      star: { starred: false, onToggle: () => undefined, label: 'Star Rent' },
+      ref: (target) => {
+        reached = target;
+      },
+    });
+    expect(chip.target?.getAttribute('tabindex')).toBe('-1');
+    expect(chip.target?.getAttribute('aria-disabled')).toBeNull();
+    expect(reached).toBe(chip.target);
+    // The star keeps its own place in the Tab order.
+    expect(chip.star?.getAttribute('tabindex')).toBe('0');
   });
 
   it('Space toggles from the keyboard', () => {

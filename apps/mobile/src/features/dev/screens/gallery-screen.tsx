@@ -12,6 +12,8 @@ import {
   Button,
   CardShell,
   Checkbox,
+  Chip,
+  ChipRow,
   CodeField,
   CompactShell,
   ConfidenceBadge,
@@ -69,6 +71,7 @@ import {
   Rule,
   Screen,
   SectionHeader,
+  SegmentedControl,
   Select,
   Sheet,
   Skeleton,
@@ -94,6 +97,8 @@ import type {
   AddressFieldProps,
   CardShellProps,
   CheckboxProps,
+  ChipProps,
+  ChipRowProps,
   CodeFieldProps,
   DialogProps,
   ElevationStep,
@@ -112,6 +117,7 @@ import type {
   RadioGroupProps,
   RadioProps,
   RightColumnProps,
+  SegmentedControlProps,
   SelectProps,
   SheetProps,
   SourcesSheetProps,
@@ -127,6 +133,8 @@ import * as bigNumberFixtures from '@/ui/components/big-number.fixtures';
 import * as buttonFixtures from '@/ui/components/button.fixtures';
 import * as cardShellFixtures from '@/ui/components/card-shell.fixtures';
 import * as checkboxFixtures from '@/ui/components/checkbox.fixtures';
+import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
+import * as chipFixtures from '@/ui/components/chip.fixtures';
 import * as codeFieldFixtures from '@/ui/components/code-field.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
 import * as countBadgeFixtures from '@/ui/components/count-badge.fixtures';
@@ -177,6 +185,7 @@ import * as radioFixtures from '@/ui/components/radio.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
 import * as sectionHeaderFixtures from '@/ui/components/section-header.fixtures';
+import * as segmentedControlFixtures from '@/ui/components/segmented-control.fixtures';
 import * as selectFixtures from '@/ui/components/select.fixtures';
 import * as sheetFixtures from '@/ui/components/sheet.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
@@ -637,6 +646,12 @@ function SwitchSpecimen({ fixture }: { fixture: SwitchProps }): JSX.Element {
   return <Switch {...fixture} value={value} onChange={setValue} />;
 }
 
+/** One state of C-SegmentedControl, holding its choice. */
+function SegmentedControlSpecimen({ fixture }: { fixture: SegmentedControlProps }): JSX.Element {
+  const [value, setValue] = useState(fixture.value);
+  return <SegmentedControl {...fixture} value={value} onChange={setValue} />;
+}
+
 // The foot of a screen: a little of its ground over the footer, which is not pinned here.
 const FOOTER_BOX: ViewStyle = { marginHorizontal: -space.x3, borderWidth: rule.hairline };
 const FOOTER_GROUND: ViewStyle = { height: size.listRowMin };
@@ -653,6 +668,37 @@ function StickyFooterSpecimen({ fixture }: { fixture: StickyFooterProps }): JSX.
 }
 
 const CHIP_ROW: ViewStyle = { flexDirection: 'row' };
+
+/**
+ * One state of C-Chip in a row, as wide as its label. A chip that is a choice is chosen by its own
+ * presses; a button and a display chip stay as they are.
+ */
+function ChipSpecimen({ fixture }: { fixture: ChipProps }): JSX.Element {
+  const [selected, setSelected] = useState(fixture.selected === true);
+  const chooses =
+    fixture.onPress !== undefined && fixture.selected !== undefined && fixture.role !== 'button';
+  return (
+    <View style={CHIP_ROW}>
+      <Chip
+        {...fixture}
+        {...(chooses
+          ? {
+              selected,
+              onPress: () => {
+                setSelected(!selected);
+              },
+            }
+          : {})}
+      />
+    </View>
+  );
+}
+
+/** One state of C-ChipRow, holding its choice. */
+function ChipRowSpecimen({ fixture }: { fixture: ChipRowProps }): JSX.Element {
+  const [selectedId, setSelectedId] = useState(fixture.selectedId);
+  return <ChipRow {...fixture} selectedId={selectedId} onSelect={setSelectedId} />;
+}
 
 /** One state of C-IssueChip, selected and starred by its own presses; a display chip stays as it is. */
 function IssueChipSpecimen({ fixture }: { fixture: IssueChipProps }): JSX.Element {
@@ -1111,6 +1157,16 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   fixtureSection<SwitchProps>('C-Switch', 'switch', 'wide', switchFixtures, (fixture) => (
     <SwitchSpecimen fixture={fixture} />
   )),
+  fixtureSection<SegmentedControlProps>(
+    'C-SegmentedControl',
+    'segmented-control',
+    'wide',
+    segmentedControlFixtures,
+    (fixture) => <SegmentedControlSpecimen fixture={fixture} />,
+  ),
+  fixtureSection<ChipProps>('C-Chip', 'chip', 'narrow', chipFixtures, (fixture) => (
+    <ChipSpecimen fixture={fixture} />
+  )),
   section('C-Progress', 'progress', 'wide', Progress, progressFixtures),
   fixtureSection<StickyFooterProps>(
     'C-StickyFooter',
@@ -1196,6 +1252,9 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
       );
     },
   },
+  fixtureSection<ChipRowProps>('C-ChipRow', 'chip-row', 'wide', chipRowFixtures, (fixture) => (
+    <ChipRowSpecimen fixture={fixture} />
+  )),
   section('C-OfficeTile', 'office-tile', 'narrow', OfficeTile, officeTileFixtures),
   section('C-ProfileHeader', 'profile-header', 'wide', ProfileHeader, profileHeaderFixtures),
   // A card is as wide as its canvas, which a cell of a column's width cannot hold.
