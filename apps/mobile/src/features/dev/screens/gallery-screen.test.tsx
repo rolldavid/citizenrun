@@ -52,12 +52,14 @@ import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
 import * as groupCardFixtures from '@/ui/components/group-card.fixtures';
 import * as heroFixtures from '@/ui/components/hero.fixtures';
 import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
+import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as pillFixtures from '@/ui/components/pill.fixtures';
 import * as progressCardFixtures from '@/ui/components/progress-card.fixtures';
 import * as progressRingFixtures from '@/ui/components/progress-ring.fixtures';
 import * as noticeFixtures from '@/ui/components/notice.fixtures';
 import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
+import * as officeRowFixtures from '@/ui/components/office-row.fixtures';
 import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
 import * as personRowFixtures from '@/ui/components/person-row.fixtures';
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
@@ -75,6 +77,7 @@ import * as searchFieldFixtures from '@/ui/components/search-field.fixtures';
 import * as sectionHeaderFixtures from '@/ui/components/section-header.fixtures';
 import * as segmentedControlFixtures from '@/ui/components/segmented-control.fixtures';
 import * as selectFixtures from '@/ui/components/select.fixtures';
+import * as sharedItemCardFixtures from '@/ui/components/shared-item-card.fixtures';
 import * as sheetFixtures from '@/ui/components/sheet.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
 import * as sourceLinkFixtures from '@/ui/components/source-link.fixtures';
@@ -213,6 +216,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   },
   { id: 'C-ListRow', slug: 'list-row', states: Object.keys(listRowFixtures.STATES) },
   { id: 'C-PersonRow', slug: 'person-row', states: Object.keys(personRowFixtures.STATES) },
+  { id: 'C-OfficeRow', slug: 'office-row', states: Object.keys(officeRowFixtures.STATES) },
   { id: 'C-FactRow', slug: 'fact-row', states: Object.keys(factRowFixtures.STATES) },
   { id: 'C-Table', slug: 'table', states: Object.keys(tableFixtures.STATES) },
   { id: 'C-Tag', slug: 'tag', states: Object.keys(tagFixtures.STATES) },
@@ -262,6 +266,12 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-ActionRow', slug: 'action-row', states: Object.keys(actionRowFixtures.STATES) },
   { id: 'C-FollowButton', slug: 'follow-button', states: Object.keys(followButtonFixtures.STATES) },
   { id: 'C-OfficeCard', slug: 'office-card', states: Object.keys(officeCardFixtures.STATES) },
+  { id: 'C-MediaGrid', slug: 'media-grid', states: Object.keys(mediaGridFixtures.STATES) },
+  {
+    id: 'C-SharedItemCard',
+    slug: 'shared-item-card',
+    states: Object.keys(sharedItemCardFixtures.STATES),
+  },
   { id: 'C-MapSheet', slug: 'map-sheet', states: Object.keys(mapSheetFixtures.STATES) },
   { id: 'C-FilterSheet', slug: 'filter-sheet', states: Object.keys(filterSheetFixtures.STATES) },
   { id: 'MiniMapStill', slug: 'mini-map-still', states: Object.keys(miniMapStillFixtures.STATES) },
@@ -458,6 +468,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-SectionHeader',
       'C-ListRow',
       'C-PersonRow',
+      'C-OfficeRow',
       'C-FactRow',
       'C-Table',
       'C-Tag',
@@ -485,6 +496,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-ActionRow',
       'C-FollowButton',
       'C-OfficeCard',
+      'C-MediaGrid',
+      'C-SharedItemCard',
       'C-MapSheet',
       'C-FilterSheet',
       'MiniMapStill',

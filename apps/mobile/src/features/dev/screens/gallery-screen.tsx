@@ -50,12 +50,14 @@ import {
   List,
   ListRow,
   MapSheet,
+  MediaGrid,
   MediumShell,
   Meter,
   MeterInputs,
   MiniMapStill,
   Notice,
   OfficeCard,
+  OfficeRow,
   OfficeTile,
   PersonRow,
   PhotoCredit,
@@ -78,6 +80,7 @@ import {
   SearchField,
   SegmentedControl,
   Select,
+  SharedItemCard,
   Sheet,
   Skeleton,
   SourceLink,
@@ -118,6 +121,7 @@ import type {
   IssueTileProps,
   ListProps,
   MapSheetProps,
+  MediaGridProps,
   NamedShadow,
   OfficeCardProps,
   PopoverProps,
@@ -178,9 +182,11 @@ import * as listFixtures from '@/ui/components/list.fixtures';
 import * as meterInputsFixtures from '@/ui/components/meter-inputs.fixtures';
 import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
+import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as noticeFixtures from '@/ui/components/notice.fixtures';
 import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
+import * as officeRowFixtures from '@/ui/components/office-row.fixtures';
 import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
 import * as personRowFixtures from '@/ui/components/person-row.fixtures';
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
@@ -201,6 +207,7 @@ import * as searchFieldFixtures from '@/ui/components/search-field.fixtures';
 import * as sectionHeaderFixtures from '@/ui/components/section-header.fixtures';
 import * as segmentedControlFixtures from '@/ui/components/segmented-control.fixtures';
 import * as selectFixtures from '@/ui/components/select.fixtures';
+import * as sharedItemCardFixtures from '@/ui/components/shared-item-card.fixtures';
 import * as sheetFixtures from '@/ui/components/sheet.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
 import * as sourceLinkFixtures from '@/ui/components/source-link.fixtures';
@@ -959,6 +966,101 @@ function MapSheetSpecimen({ fixture }: { fixture: MapSheetProps }): JSX.Element 
   return layout.breakpoint === 'expanded' ? <View style={MAP_SHEET_PANEL}>{sheet}</View> : sheet;
 }
 
+const MEDIA_GRID_STATES: Readonly<Record<string, MediaGridProps>> = mediaGridFixtures.STATES;
+/** The states drawn in Explore's results column, or in the cell's width where that is less. */
+const IN_RESULTS_COLUMN: ReadonlySet<string> = new Set(['results', 'threeColumns', 'loadingNarrow']);
+const RESULTS_COLUMN: ViewStyle = { width: size.exploreResults, maxWidth: '100%' };
+const GRID_SPECIMEN: ViewStyle = { alignSelf: 'stretch' };
+/** The 4:5 shape of a grid cell, as its height over its width. */
+const CELL_HEIGHT_SHARE = 5 / 4;
+/** The room a row card takes at 100% text, at its longest fixture: two caption lines that wrap. */
+const ROW_CARD_ROOM = size.listRowMin * 2;
+/** The room a failed page's notice, or an empty state, takes under the cells. */
+const FOOTER_ROOM = size.listRowMin * 2;
+
+/**
+ * The height that shows a whole specimen grid without scrolling inside it, in a frame `width`
+ * wide. The grid itself is never told it: it measures its own width, as on a screen.
+ */
+function gridSpecimenHeight(fixture: MediaGridProps, width: number, textScale: number): number {
+  const gap = fixture.gap === 'pip' ? space.pip : space.x2;
+  const cellWidth = (width - gap * (fixture.columns - 1)) / fixture.columns;
+  const narrow = cellWidth < size.canvasMinCell;
+  const rowCard = ROW_CARD_ROOM * textScale + gap;
+  const canvasRow = cellWidth * CELL_HEIGHT_SHARE + gap;
+  if (fixture.status === 'loading') {
+    return narrow ? (size.listRowMin + gap) * 3 : canvasRow * 3;
+  }
+  if (fixture.cells.length === 0) {
+    return FOOTER_ROOM * textScale;
+  }
+  const cells = narrow
+    ? fixture.cells.length * rowCard
+    : Math.ceil(fixture.cells.length / fixture.columns) * canvasRow;
+  const more =
+    fixture.status === 'loadingMore'
+      ? narrow
+        ? rowCard * 2
+        : canvasRow
+      : fixture.status === 'moreFailed'
+        ? FOOTER_ROOM * textScale
+        : 0;
+  return cells + more;
+}
+
+/**
+ * One state of C-MediaGrid at the width of its cell, or in the results column, in a frame as high
+ * as the whole grid, so every cell is drawn at once.
+ */
+function MediaGridSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: MediaGridProps;
+}): JSX.Element {
+  const theme = useTheme();
+  const [room, setRoom] = useState<number | null>(null);
+  const inColumn = IN_RESULTS_COLUMN.has(state);
+  const width = room === null ? null : inColumn ? Math.min(room, size.exploreResults) : room;
+  return (
+    <View
+      style={GRID_SPECIMEN}
+      onLayout={(event) => {
+        setRoom(event.nativeEvent.layout.width);
+      }}
+    >
+      {width === null ? null : (
+        <View
+          style={[
+            inColumn ? RESULTS_COLUMN : null,
+            { height: gridSpecimenHeight(fixture, width, theme.textScale) },
+          ]}
+        >
+          <MediaGrid {...fixture} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** C-MediaGrid: every state, each as high as its whole grid; the narrow ones in the results column. */
+function mediaGridSection(): GallerySection {
+  return {
+    id: 'C-MediaGrid',
+    slug: 'media-grid',
+    cell: 'full',
+    states: Object.keys(MEDIA_GRID_STATES),
+    preview: mediaGridFixtures.PREVIEW,
+    ground: mediaGridFixtures.GROUND,
+    frame: () => null,
+    render: (state) => {
+      const fixture = MEDIA_GRID_STATES[state];
+      return fixture === undefined ? null : <MediaGridSpecimen state={state} fixture={fixture} />;
+    },
+  };
+}
+
 /** C-MapSheet: every state in a frame as high as the feed column is wide, on the well. */
 function mapSheetSection(): GallerySection {
   return {
@@ -1343,6 +1445,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-SectionHeader', 'section-header', 'wide', SectionHeader, sectionHeaderFixtures),
   section('C-ListRow', 'list-row', 'wide', ListRow, listRowFixtures),
   section('C-PersonRow', 'person-row', 'wide', PersonRow, personRowFixtures),
+  section('C-OfficeRow', 'office-row', 'wide', OfficeRow, officeRowFixtures),
   section('C-FactRow', 'fact-row', 'wide', FactRow, factRowFixtures),
   // In the column a screen gives it, so a wide window shows every column and a phone scrolls.
   fixtureSection<TableProps>('C-Table', 'table', 'full', tableFixtures, (fixture) => (
@@ -1455,6 +1558,14 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     'full',
     officeCardFixtures,
     (fixture) => <OfficeCardSpecimen fixture={fixture} />,
+  ),
+  mediaGridSection(),
+  section(
+    'C-SharedItemCard',
+    'shared-item-card',
+    'wide',
+    SharedItemCard,
+    sharedItemCardFixtures,
   ),
   mapSheetSection(),
   fixtureSection<FilterSheetProps>(

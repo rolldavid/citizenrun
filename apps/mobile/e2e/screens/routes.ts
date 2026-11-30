@@ -432,6 +432,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-pull-to-refresh',
+    path: '/dev/gallery?only=pull-to-refresh',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-system-screen',
     path: '/dev/gallery?only=system-screen',
     auth: 'none',
@@ -492,6 +498,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-search-field',
+    path: '/dev/gallery?only=search-field',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-address-field',
     path: '/dev/gallery?only=address-field',
     auth: 'none',
@@ -540,6 +552,18 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-segmented-control',
+    path: '/dev/gallery?only=segmented-control',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-chip',
+    path: '/dev/gallery?only=chip',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-progress',
     path: '/dev/gallery?only=progress',
     auth: 'none',
@@ -566,6 +590,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-person-row',
     path: '/dev/gallery?only=person-row',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-office-row',
+    path: '/dev/gallery?only=office-row',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -666,6 +696,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-lean-bar',
+    path: '/dev/gallery?only=lean-bar',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-issue-tile',
     path: '/dev/gallery?only=issue-tile',
     auth: 'none',
@@ -680,6 +716,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-issue-grid',
     path: '/dev/gallery?only=issue-grid',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-chip-row',
+    path: '/dev/gallery?only=chip-row',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -716,6 +758,30 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-office-card',
     path: '/dev/gallery?only=office-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-media-grid',
+    path: '/dev/gallery?only=media-grid',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-shared-item-card',
+    path: '/dev/gallery?only=shared-item-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-map-sheet',
+    path: '/dev/gallery?only=map-sheet',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-filter-sheet',
+    path: '/dev/gallery?only=filter-sheet',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -902,6 +968,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-pull-to-refresh-x130',
+    path: '/dev/gallery?only=pull-to-refresh&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-system-screen-x130',
     path: '/dev/gallery?only=system-screen&textScale=1.3',
     auth: 'none',
@@ -962,6 +1034,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-search-field-x130',
+    path: '/dev/gallery?only=search-field&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-address-field-x130',
     path: '/dev/gallery?only=address-field&textScale=1.3',
     auth: 'none',
@@ -1010,6 +1088,18 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-segmented-control-x130',
+    path: '/dev/gallery?only=segmented-control&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-chip-x130',
+    path: '/dev/gallery?only=chip&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-progress-x130',
     path: '/dev/gallery?only=progress&textScale=1.3',
     auth: 'none',
@@ -1036,6 +1126,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-person-row-x130',
     path: '/dev/gallery?only=person-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-office-row-x130',
+    path: '/dev/gallery?only=office-row&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1136,6 +1232,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-lean-bar-x130',
+    path: '/dev/gallery?only=lean-bar&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-issue-tile-x130',
     path: '/dev/gallery?only=issue-tile&textScale=1.3',
     auth: 'none',
@@ -1150,6 +1252,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-issue-grid-x130',
     path: '/dev/gallery?only=issue-grid&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-chip-row-x130',
+    path: '/dev/gallery?only=chip-row&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1186,6 +1294,30 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-office-card-x130',
     path: '/dev/gallery?only=office-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-media-grid-x130',
+    path: '/dev/gallery?only=media-grid&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-shared-item-card-x130',
+    path: '/dev/gallery?only=shared-item-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-map-sheet-x130',
+    path: '/dev/gallery?only=map-sheet&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-filter-sheet-x130',
+    path: '/dev/gallery?only=filter-sheet&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
