@@ -1,0 +1,97 @@
+import { createI18n } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { FIXTURE_NOW, OFFICE_FIXTURES } from './office-summary.fixtures';
+import { presentMapSheetOffice } from './present-map-sheet-office';
+
+// The closing text is pure and lives in C-DeadlineLine's file. The parts that draw the line load
+// modules only a page or a phone can, and this project has neither; the text needs none of them.
+vi.mock('@/ui/components/flag', () => ({ Flag: (): null => null }));
+vi.mock('@/ui/components/text', () => ({ Text: (): null => null }));
+
+// The typed t accepts catalog keys only; the presenter passes each key as a plain string.
+const t = createI18n().getFixedT('en') as unknown as TFunction;
+const ctx = { locale: 'en', now: FIXTURE_NOW };
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('presentMapSheetOffice', () => {
+  it('an office as a sheet row', () => {
+    expect(presentMapSheetOffice(OFFICE_FIXTURES.known, t, ctx)).toEqual({
+      id: 'fixture-office-1',
+      illustration: 'county-treasurer',
+      issueId: 'property-taxes',
+      issueName: 'Property taxes',
+      title: 'County Treasurer',
+      line: 'Fixture Wren County, ZZ · pays $52,900 a year',
+      deadline: { flagLabel: null, text: 'closes Fri, Nov 27' },
+      href: '/office/fixture-county-treasurer',
+    });
+    expect(presentMapSheetOffice(OFFICE_FIXTURES.estimate, t, ctx)).toEqual({
+      id: 'fixture-office-3',
+      illustration: 'water-district-board',
+      issueId: 'water-land',
+      issueName: 'Water and land',
+      title: 'Water District Board',
+      line: 'Fixture Pike Landing, ZZ · pay not known yet',
+      deadline: { flagLabel: '5 days to file', text: 'closes Fri, Nov 20' },
+      href: '/office/fixture-water-district-board',
+    });
+    // No date on record: the row still says so.
+    expect(presentMapSheetOffice(OFFICE_FIXTURES.noDeadline, t, ctx)).toMatchObject({
+      issueId: 'wages-workers',
+      issueName: 'Wages',
+      line: 'Fixture Alder, ZZ · pays $18,400 a year',
+      deadline: { flagLabel: null, text: 'filing deadline not known yet' },
+    });
+    // No headline issue: the first of the office's issues leads; with none, no tile.
+    expect(
+      presentMapSheetOffice({ ...OFFICE_FIXTURES.known, headlineIssueId: null }, t, ctx),
+    ).toMatchObject({ issueId: 'property-taxes', issueName: 'Property taxes' });
+    expect(presentMapSheetOffice(OFFICE_FIXTURES.allUnknown, t, ctx)).toMatchObject({
+      issueId: null,
+      issueName: null,
+      line: 'Fixture Alder, ZZ · pay not known yet',
+      deadline: { flagLabel: null, text: 'filing deadline not known yet' },
+    });
+    // An issue this build has no short name for keeps its tile and loses the label.
+    expect(
+      presentMapSheetOffice({ ...OFFICE_FIXTURES.known, headlineIssueId: 'zz-unknown' }, t, ctx),
+    ).toMatchObject({ issueId: 'zz-unknown', issueName: null });
+    // An office type this build does not know draws the fallback illustration.
+    expect(
+      presentMapSheetOffice({ ...OFFICE_FIXTURES.known, officeTypeId: 'zz-unknown' }, t, ctx)
+        .illustration,
+    ).toBe('city-council');
+  });
+
+  it('no election, no deadline', () => {
+    const row = presentMapSheetOffice(OFFICE_FIXTURES.noElection, t, ctx);
+    expect(row.deadline).toBeNull();
+    expect(row.line).toBe('Fixture Wren County, ZZ · pays $52,900 a year');
+    // A closed window keeps its line.
+    expect(presentMapSheetOffice(OFFICE_FIXTURES.closed, t, ctx).deadline).toEqual({
+      flagLabel: null,
+      text: 'closed Fri, Nov 6',
+    });
+  });
+
+  it('pure', () => {
+    // The clock of the machine is never read: the same context gives the same row at any time.
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2020-01-01T00:00:00.000Z'));
+    const early = Object.values(OFFICE_FIXTURES).map((office) =>
+      presentMapSheetOffice(office, t, ctx),
+    );
+    vi.setSystemTime(new Date('2031-07-04T12:00:00.000Z'));
+    const late = Object.values(OFFICE_FIXTURES).map((office) =>
+      presentMapSheetOffice(office, t, ctx),
+    );
+    expect(late).toEqual(early);
+    // And the fixtures are not changed by it.
+    expect(OFFICE_FIXTURES.known.filingDeadline?.date).toBe('2026-11-27');
+  });
+});

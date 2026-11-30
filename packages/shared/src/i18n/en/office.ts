@@ -42,6 +42,18 @@ export const office = {
       none: 'Sources',
     },
   },
+  row: {
+    line: {
+      payYear: '{{place}} · pays {{amount}} a year',
+      payYear_about: '{{place}} · pays about {{amount}} a year',
+      payMonth: '{{place}} · pays {{amount}} a month',
+      payMonth_about: '{{place}} · pays about {{amount}} a month',
+      payMeeting: '{{place}} · pays {{amount}} per meeting',
+      payMeeting_about: '{{place}} · pays about {{amount}} per meeting',
+      unpaid: '{{place}} · unpaid',
+      payUnknown: '{{place}} · pay not known yet',
+    },
+  },
   holder: {
     since: 'Holder since {{year}}',
     current: 'Current holder',

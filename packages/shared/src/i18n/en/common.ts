@@ -224,6 +224,7 @@ export const common = {
     handle: { checking: 'Checking' },
     code: { hint: 'Enter the 6-digit code' },
     sheet: { close: 'Close' },
+    mapSheet: { next: 'Next place', previous: 'Previous place' },
     link: { external: '{{label}}, opens in your browser' },
     list: { label: 'Scrolling list' },
     shortcuts: { search: 'Go to search' },

@@ -1,0 +1,159 @@
+import type { ColorToken } from '@/ui/tokens';
+
+import type { MapSheetProps } from './map-sheet';
+import type { InteractionPreviewState } from './pressable';
+
+// Every place and office here is invented: place names start with "Fixture", and ZZ is no state.
+// Each row is written by hand, as the screen's presenter would fill it.
+
+const nothing = (): void => undefined;
+
+type Office = MapSheetProps['offices'][number];
+
+const COUNCIL: Office = {
+  id: 'fixture-office-2',
+  illustration: 'city-council',
+  issueId: null,
+  title: 'City Council, Ward 3',
+  line: 'Fixture Alder, ZZ · pays $18,400 a year',
+  deadline: { flagLabel: '5 days to file', text: 'closes Fri, Nov 20' },
+  href: '/office/fixture-city-council-ward-3',
+};
+const TREASURER: Office = {
+  id: 'fixture-office-1',
+  illustration: 'county-treasurer',
+  issueId: null,
+  title: 'County Treasurer',
+  line: 'Fixture Wren County, ZZ · pays about $52,900 a year',
+  deadline: { flagLabel: null, text: 'closes Fri, Nov 27' },
+  href: '/office/fixture-county-treasurer',
+};
+const WATER: Office = {
+  id: 'fixture-office-3',
+  illustration: 'water-district-board',
+  issueId: null,
+  title: 'Water District Board',
+  line: 'Fixture Pike Landing, ZZ · pay not known yet',
+  deadline: { flagLabel: null, text: 'filing deadline not known yet' },
+  href: '/office/fixture-water-district-board',
+};
+// No election is scheduled: the row has no closing line.
+const CLERK: Office = {
+  id: 'fixture-office-5',
+  illustration: 'county-clerk',
+  issueId: null,
+  title: 'County Clerk',
+  line: 'Fixture Wren County, ZZ · pays $61,200 a year',
+  deadline: null,
+  href: '/office/fixture-county-clerk',
+};
+const SCHOOLS: Office = {
+  id: 'fixture-office-4',
+  illustration: 'school-board',
+  issueId: null,
+  title: 'School Board',
+  line: 'Fixture Alder, ZZ · pays $450 a month',
+  deadline: { flagLabel: null, text: 'opens Jan 4, 2027' },
+  href: '/office/fixture-school-board',
+};
+const FIRE: Office = {
+  id: 'fixture-office-7',
+  illustration: 'fire-district-board',
+  issueId: null,
+  title: 'Fire District Board',
+  line: 'Fixture Pike Landing, ZZ · unpaid',
+  deadline: { flagLabel: null, text: 'closed Fri, Nov 6' },
+  href: '/office/fixture-fire-district-board',
+};
+
+const OFFICES: readonly Office[] = [COUNCIL, TREASURER, WATER, CLERK, SCHOOLS, FIRE];
+
+const SHARED = {
+  place: { title: 'Fixture Alder, Ward 3', countLabel: '1 of 6 offices' },
+  offices: OFFICES,
+  status: 'ready',
+  emptyText: 'No offices here yet.',
+  caution: 'Confirm with your election office.',
+  onSwipePlace: nothing,
+  onHoverOffice: nothing,
+  onCoveredHeightChange: nothing,
+  onClose: nothing,
+} as const satisfies Omit<MapSheetProps, 'testID'>;
+
+export const STATES = {
+  half: { ...SHARED, testID: 'gallery.map-sheet-half' },
+  peek: { ...SHARED, initialDetent: 'peek', testID: 'gallery.map-sheet-peek' },
+  full: { ...SHARED, initialDetent: 'full', testID: 'gallery.map-sheet-full' },
+  // "My issues": four rows carry their lead issue's tile, named for a screen reader.
+  myIssues: {
+    ...SHARED,
+    offices: [
+      { ...COUNCIL, issueId: 'wages-workers', issueName: 'Wages' },
+      { ...TREASURER, issueId: 'property-taxes', issueName: 'Property taxes' },
+      { ...WATER, issueId: 'water-land', issueName: 'Water and land' },
+      CLERK,
+      { ...SCHOOLS, issueId: 'schools', issueName: 'Schools' },
+      FIRE,
+    ],
+    testID: 'gallery.map-sheet-my-issues',
+  },
+  loading: { ...SHARED, offices: [], status: 'loading', testID: 'gallery.map-sheet-loading' },
+  placeLoading: {
+    ...SHARED,
+    place: null,
+    offices: [],
+    status: 'loading',
+    testID: 'gallery.map-sheet-place-loading',
+  },
+  empty: {
+    ...SHARED,
+    place: { title: 'Fixture Alder, Ward 3', countLabel: '0 offices' },
+    offices: [],
+    status: 'empty',
+    testID: 'gallery.map-sheet-empty',
+  },
+  zoomIn: {
+    ...SHARED,
+    place: { title: 'Fixture Wren County', countLabel: '0 offices' },
+    offices: [],
+    status: 'empty',
+    emptyText: 'Zoom in to see offices.',
+    testID: 'gallery.map-sheet-zoom-in',
+  },
+  // A 60-character office and a 70-character place: the title wraps, the heading stops at two lines.
+  longTitles: {
+    ...SHARED,
+    place: {
+      title: 'Fixture Upper Pike Landing Regional Water Reclamation District, Zone 3',
+      countLabel: '2 of 12 offices',
+    },
+    offices: [
+      {
+        ...WATER,
+        title: 'Fixture Regional Water Reclamation District Board, Seat Four',
+        issueId: 'water-land',
+        issueName: 'Water and land',
+        deadline: { flagLabel: '5 days to file', text: 'closes Fri, Nov 20' },
+      },
+      TREASURER,
+    ],
+    testID: 'gallery.map-sheet-long-titles',
+  },
+} as const satisfies Readonly<Record<string, MapSheetProps>>;
+
+export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};
+
+const WELL: ColorToken = 'well';
+
+/** Every specimen stands on the well, which stands in for the map under the sheet. */
+export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> = {
+  half: WELL,
+  peek: WELL,
+  full: WELL,
+  myIssues: WELL,
+  loading: WELL,
+  placeLoading: WELL,
+  empty: WELL,
+  zoomIn: WELL,
+  longTitles: WELL,
+};

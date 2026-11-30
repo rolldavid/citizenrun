@@ -95,6 +95,7 @@ export type { ProgressRingProps } from './progress-ring';
 export { ProgressCard } from './progress-card';
 export type { ProgressCardProps } from './progress-card';
 export * from './office-card';
+export * from './map-sheet';
 export * from './mini-map-still';
 export { ICONS, ICON_NAMES } from '@/ui/icons';
 export type { IconName } from '@/ui/icons';

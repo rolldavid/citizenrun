@@ -1,0 +1,206 @@
+import type { FieldMeta, OfficeSummary } from '@citizenrun/shared';
+
+// The offices the presenter and component tests of the app share. Every place here is invented:
+// place names start with "Fixture", and ZZ is no state. Only tests and gallery fixtures import this.
+
+/** The fixed instant every fixture is read at: 9 am on November 15, 2026 in the fixtures' zone. */
+export const FIXTURE_NOW = new Date('2026-11-15T17:00:00.000Z');
+
+const ZONE = 'America/Los_Angeles';
+
+/** A proof at high confidence, with its link. */
+const HIGH_PROOF: FieldMeta = {
+  sourceUrl: 'https://elections.wrencounty.example/budget-2026',
+  quote: null,
+  confidence: 'high',
+  checkedAt: '2026-11-09T15:00:00Z',
+  ruleCitation: null,
+};
+
+/** The County Treasurer of Fixture Wren County, ZZ: the pay and the filing deadline are known. */
+const KNOWN: OfficeSummary = {
+  id: 'fixture-office-1',
+  slug: 'fixture-county-treasurer',
+  title: 'County Treasurer',
+  officeTypeId: 'county-treasurer',
+  level: 'county',
+  electorate: 'public',
+  state: 'ZZ',
+  jurisdiction: {
+    id: 'fixture-jurisdiction-1',
+    name: 'Fixture Wren County',
+    kind: 'county',
+    state: 'ZZ',
+    website: null,
+    timezone: ZONE,
+  },
+  district: {
+    id: 'fixture-district-1',
+    tileId: 1,
+    name: 'Fixture Wren County',
+    level: 'county',
+    geometryQuality: 'exact',
+  },
+  outline: null,
+  placeholder: false,
+  completeness: null,
+  partisan: false,
+  seats: 1,
+  bodySize: null,
+  seatsUpNext: 1,
+  payAnnualCents: 5290000,
+  payKind: 'salary',
+  payAmountCents: 5290000,
+  payPeriod: 'year',
+  hoursPerWeek: 20,
+  fitsDayJob: 'likely',
+  fullTime: false,
+  signaturesRequired: null,
+  filingFeeCents: 5000,
+  costToRunCents: null,
+  ease: null,
+  easeConfidence: null,
+  impact: null,
+  impactMode: 'personal',
+  impactIssueId: null,
+  opportunity: null,
+  votesToWin: 2100,
+  votesLow: 1800,
+  votesHigh: 2400,
+  votesEstimated: false,
+  nextElection: {
+    id: 'fixture-election-1',
+    electionDate: '2027-04-06',
+    kind: 'general',
+    party: null,
+  },
+  filingDeadline: { date: '2026-11-27', time: null, timezone: ZONE },
+  filingStatus: 'open',
+  headlineIssueId: 'property-taxes',
+  issues: [
+    { issueId: 'property-taxes', relevance: 3 },
+    { issueId: 'public-money', relevance: 2 },
+  ],
+  featuredOfficeholder: null,
+  featuredHolderSince: null,
+  openSeat: null,
+  fieldMeta: { payAnnualCents: HIGH_PROOF },
+  retiredAt: null,
+  viewer: { following: false, bookmarked: false, running: false, declarationId: null },
+};
+
+/** Six invented offices, one per case a row, a row card and a thumbnail word differently. */
+export const OFFICE_FIXTURES: Readonly<
+  Record<
+    'known' | 'noDeadline' | 'estimate' | 'allUnknown' | 'noElection' | 'closed',
+    OfficeSummary
+  >
+> = {
+  known: KNOWN,
+  // No deadline and no election on record; the pay is known.
+  noDeadline: {
+    ...KNOWN,
+    id: 'fixture-office-2',
+    slug: 'fixture-city-council-ward-3',
+    title: 'City Council, Ward 3',
+    officeTypeId: 'city-council',
+    level: 'local',
+    jurisdiction: {
+      ...KNOWN.jurisdiction,
+      id: 'fixture-jurisdiction-2',
+      name: 'Fixture Alder',
+      kind: 'city',
+    },
+    payAnnualCents: 1840000,
+    payAmountCents: 1840000,
+    votesToWin: 640,
+    votesLow: null,
+    votesHigh: null,
+    votesEstimated: true,
+    nextElection: null,
+    filingDeadline: null,
+    filingStatus: 'dates_not_known',
+    headlineIssueId: 'wages-workers',
+    issues: [{ issueId: 'wages-workers', relevance: 3 }],
+  },
+  // Pay not known; the votes to win are an estimate, and filing closes in five days.
+  estimate: {
+    ...KNOWN,
+    id: 'fixture-office-3',
+    slug: 'fixture-water-district-board',
+    title: 'Water District Board',
+    officeTypeId: 'water-district-board',
+    jurisdiction: {
+      ...KNOWN.jurisdiction,
+      id: 'fixture-jurisdiction-3',
+      name: 'Fixture Pike Landing',
+    },
+    payKind: null,
+    payAnnualCents: null,
+    payAmountCents: null,
+    payPeriod: null,
+    votesEstimated: true,
+    filingDeadline: { date: '2026-11-20', time: null, timezone: ZONE },
+    headlineIssueId: 'water-land',
+    issues: [{ issueId: 'water-land', relevance: 3 }],
+    fieldMeta: {},
+  },
+  // Every value that can be unknown is null.
+  allUnknown: {
+    ...KNOWN,
+    id: 'fixture-office-4',
+    slug: 'fixture-school-board',
+    title: 'School Board',
+    officeTypeId: 'school-board',
+    level: 'local',
+    jurisdiction: {
+      ...KNOWN.jurisdiction,
+      id: 'fixture-jurisdiction-2',
+      name: 'Fixture Alder',
+      kind: 'city',
+    },
+    partisan: null,
+    seatsUpNext: null,
+    payAnnualCents: null,
+    payKind: null,
+    payAmountCents: null,
+    payPeriod: null,
+    hoursPerWeek: null,
+    fitsDayJob: null,
+    fullTime: null,
+    filingFeeCents: null,
+    votesToWin: null,
+    votesLow: null,
+    votesHigh: null,
+    votesEstimated: null,
+    nextElection: null,
+    filingDeadline: null,
+    filingStatus: 'dates_not_known',
+    headlineIssueId: null,
+    issues: [],
+    fieldMeta: {},
+  },
+  // No election is scheduled, so there is no deadline to name.
+  noElection: {
+    ...KNOWN,
+    id: 'fixture-office-5',
+    slug: 'fixture-county-clerk',
+    title: 'County Clerk',
+    officeTypeId: 'county-clerk',
+    nextElection: null,
+    filingDeadline: null,
+    filingStatus: 'no_election',
+    headlineIssueId: 'voting-access',
+    issues: [{ issueId: 'voting-access', relevance: 3 }],
+  },
+  // Filing closed nine days before the fixture instant.
+  closed: {
+    ...KNOWN,
+    id: 'fixture-office-6',
+    slug: 'fixture-county-assessor',
+    title: 'County Assessor',
+    officeTypeId: 'county-assessor',
+    filingDeadline: { date: '2026-11-06', time: null, timezone: ZONE },
+    filingStatus: 'closed',
+  },
+};
