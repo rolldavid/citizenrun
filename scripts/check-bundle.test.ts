@@ -6,13 +6,17 @@ import { gzipSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   type BundleConfig,
+  type Chunk,
   type RouteMeasure,
   BundleConfigSchema,
   bundleProblems,
+  bundleTable,
   entryChunkNames,
   groupChunks,
   measureBundle,
   normaliseSource,
+  parseChunk,
+  parseModuleDefinition,
   readChunks,
   sizeGroups,
   sourcesOf,
@@ -34,12 +38,61 @@ const CONFIG: BundleConfig = {
   baseline: { index: { entry: 0, common: 0, route: 0, total: 0 } },
 };
 
+// What an async chunk ends with after its last module (Metro's chunk completion script).
+const COMPLETION = [
+  '(function(){var s=typeof document!=="undefined"&&document.currentScript;if(s){',
+  '(globalThis.__expo_chunk_completion__||(globalThis.__expo_chunk_completion__=new Set())).add(s.src);}})();',
+];
+
 let root: string;
 let distDir: string;
 
-/** Writes a chunk and its indexed source map, with sources in Metro's server-root form. */
-function writeChunk(name: string, text: string, sources: readonly string[]): void {
-  writeFileSync(join(distDir, CHUNK_DIR, name), text);
+/** One module of a fixture chunk: its source path as Metro writes it, its id and its `import()` loads. */
+type FixtureModule = {
+  source: string;
+  id: number;
+  loads?: Record<number, readonly string[] | string | null>;
+  body?: string;
+};
+
+/** A Metro module definition on one line; `loads` becomes the dependency map's `paths`. */
+function definition(module: FixtureModule): string {
+  const body = module.body ?? 'var o={a:[1,2]};m.exports=o';
+  if (module.loads === undefined) {
+    return `__d(function(g,r,i,a,m,e,d){${body}},${String(module.id)},[1,2]);`;
+  }
+  const paths = Object.fromEntries(
+    Object.entries(module.loads).map(([id, names]) => [
+      id,
+      names === null
+        ? null
+        : typeof names === 'string'
+          ? `/${CHUNK_DIR}/${names}`
+          : names.map((name) => `/${CHUNK_DIR}/${name}`),
+    ]),
+  );
+  const dependencyMap = { '0': 1, '1': Number(Object.keys(module.loads)[0] ?? 0), paths };
+  return `__d(function(g,r,i,a,m,e,d){${body};r(d[0])(d[1],d.paths)},${String(module.id)},${JSON.stringify(dependencyMap)});`;
+}
+
+/**
+ * Writes a chunk as Metro's granular export writes it: optional prelude lines, one module definition
+ * per line, the chunk's own trailing code, and an indexed source map with one section per line.
+ */
+function writeChunk(
+  name: string,
+  modules: readonly FixtureModule[],
+  options: { prelude?: readonly string[]; tail?: readonly string[] } = {},
+): void {
+  const prelude = options.prelude ?? [];
+  const lines = [
+    ...prelude,
+    ...modules.map(definition),
+    ...(options.tail ?? COMPLETION),
+    `//# sourceMappingURL=/${CHUNK_DIR}/${name}.map`,
+  ];
+  writeFileSync(join(distDir, CHUNK_DIR, name), lines.join('\n'));
+  const sources = [...prelude.map(() => '__prelude__'), ...modules.map((module) => module.source)];
   const map = {
     version: 3,
     sections: sources.map((source, line) => ({
@@ -50,38 +103,84 @@ function writeChunk(name: string, text: string, sources: readonly string[]): voi
   writeFileSync(join(distDir, CHUNK_DIR, `${name}.map`), JSON.stringify(map));
 }
 
-/** An export of one entry chunk, a root layout, the `index` route and three chunks it names. */
-function writeFixtureExport(
-  routeSources: readonly string[] = ['/apps/mobile/app/index.tsx'],
-): void {
+/**
+ * A granular export: index.html loads a runtime and an entry chunk; the entry's route context
+ * imports the root layout, the `index` route and the `explore` route, each with the chunks it needs;
+ * the `index` route's own code imports a gallery and a map chunk that are not loaded on first load.
+ */
+function writeFixtureExport(options: { smallShared?: readonly string[] } = {}): void {
   writeFileSync(
     join(distDir, 'index.html'),
-    `<!doctype html><html><head></head><body><div id="root"></div><script src="/${CHUNK_DIR}/entry-aaa.js" defer></script></body></html>`,
+    `<!doctype html><html><head></head><body><div id="root"></div><script src="/${CHUNK_DIR}/runtime-aaa.js" defer></script><script src="/${CHUNK_DIR}/entry-bbb.js" defer></script></body></html>`,
   );
-  writeChunk('entry-aaa.js', 'var entry="_layout-fff.js index-bbb.js";'.repeat(20), [
-    '__prelude__',
-    '/node_modules/.pnpm/react@19.3.0/node_modules/react/index.js',
-    '/apps/mobile/index.ts',
-  ]);
-  writeChunk('_layout-fff.js', 'var layout=1;', ['/apps/mobile/app/_layout.tsx']);
+  writeChunk('runtime-aaa.js', [], { prelude: ['var __BUNDLE_START_TIME__=1;'], tail: [] });
   writeChunk(
-    'index-bbb.js',
-    'var route=["shared-ccc.js","other-ddd.js","map-eee.js"];',
-    routeSources,
+    'entry-bbb.js',
+    [
+      { source: '/apps/mobile/index.ts', id: 1, body: 'var entry="entry code";'.repeat(20) },
+      {
+        source: '/node_modules/expo-router/_ctx.web.js',
+        id: 2,
+        loads: {
+          10: ['_layout-ccc.js', '__shared-root.js'],
+          11: ['index-ddd.js', '__shared-big.js', '__shared-small.js'],
+          12: ['explore-eee.js', '__shared-big.js', '__shared-explore.js'],
+        },
+      },
+    ],
+    { tail: ['__r(1);'] },
   );
-  writeChunk('shared-ccc.js', 'var shared="common code";'.repeat(5), [
-    '/packages/shared/src/index.ts',
-    '/packages/shared/src/common.ts',
+  writeChunk('_layout-ccc.js', [{ source: '/apps/mobile/app/_layout.tsx', id: 10 }]);
+  writeChunk('__shared-root.js', [
+    { source: '/apps/mobile/src/ui/root.tsx', id: 30, body: 'var root="root";'.repeat(3) },
   ]);
-  writeChunk('other-ddd.js', 'var other="another route";'.repeat(9), [
-    '/apps/mobile/app/explore.tsx',
-    '/packages/shared/src/other.ts',
+  writeChunk('index-ddd.js', [
+    {
+      source: '/apps/mobile/app/index.tsx',
+      id: 11,
+      loads: { 20: ['gallery-fff.js', '__shared-gallery.js'], 21: ['map-ggg.js'] },
+    },
   ]);
-  writeChunk('map-eee.js', 'var map="lazy map";', [`/${MAPLIBRE_MODULE}`]);
+  writeChunk('__shared-big.js', [
+    { source: '/packages/shared/src/index.ts', id: 31, body: 'var shared="big";'.repeat(30) },
+    { source: '/packages/shared/src/common.ts', id: 32 },
+  ]);
+  writeChunk(
+    '__shared-small.js',
+    (options.smallShared ?? ['/packages/shared/src/small.ts']).map((source, index) => ({
+      source,
+      id: 33 + index * 100,
+    })),
+  );
+  writeChunk('explore-eee.js', [{ source: '/apps/mobile/app/explore.tsx', id: 12 }]);
+  writeChunk('__shared-explore.js', [{ source: '/packages/shared/src/explore.ts', id: 34 }]);
+  writeChunk('gallery-fff.js', [
+    { source: '/apps/mobile/src/features/dev/gallery.tsx', id: 20, body: 'var g=1;'.repeat(40) },
+  ]);
+  writeChunk('__shared-gallery.js', [{ source: '/packages/shared/src/gallery.ts', id: 35 }]);
+  writeChunk('map-ggg.js', [{ source: `/${MAPLIBRE_MODULE}`, id: 21 }]);
 }
 
 function gzipped(name: string): number {
   return gzipSync(readFileSync(join(distDir, CHUNK_DIR, name)), { level: 9 }).length;
+}
+
+function sum(names: readonly string[]): number {
+  return names.reduce((total, name) => total + gzipped(name), 0);
+}
+
+function fixtureGroups(route: string) {
+  const html = readFileSync(join(distDir, 'index.html'), 'utf8');
+  return groupChunks(route, readChunks(distDir, root), entryChunkNames(html), LAZY);
+}
+
+/** A chunk as `readChunks` returns it, for tests that need no files. */
+function chunk(
+  name: string,
+  modules: Readonly<Record<string, number>>,
+  asyncLoads: Readonly<Record<string, readonly string[]>> = {},
+): Chunk {
+  return { name, modules: Object.keys(modules), moduleIds: modules, asyncLoads };
 }
 
 function measure(total: number, lazyModules: string[] = []): RouteMeasure {
@@ -90,6 +189,8 @@ function measure(total: number, lazyModules: string[] = []): RouteMeasure {
     routeFile: 'apps/mobile/app/index.tsx',
     sizes: { entry: total, common: 0, route: 0, total },
     lazyModules,
+    missing: [],
+    unresolved: [],
   };
 }
 
@@ -104,29 +205,126 @@ afterEach(() => {
 });
 
 describe('check-bundle', () => {
-  it('groups entry, route and common chunks', () => {
+  it('counts every chunk the router loads for the route and its layouts, each once', () => {
     writeFixtureExport();
-    const html = readFileSync(join(distDir, 'index.html'), 'utf8');
-    const groups = groupChunks('index', readChunks(distDir, root), entryChunkNames(html), LAZY);
-    expect(groups).toEqual({
+    expect(fixtureGroups('index')).toEqual({
       route: 'index',
       routeFile: 'apps/mobile/app/index.tsx',
-      entry: ['entry-aaa.js'],
-      routeChunk: 'index-bbb.js',
-      common: ['_layout-fff.js', 'shared-ccc.js'],
+      entry: ['entry-bbb.js', 'runtime-aaa.js'],
+      routeChunk: 'index-ddd.js',
+      common: ['__shared-big.js', '__shared-root.js', '__shared-small.js', '_layout-ccc.js'],
       lazyModules: [],
+      missing: [],
+      unresolved: [],
     });
     const [measured] = measureBundle(distDir, root, CONFIG);
-    const entry = gzipped('entry-aaa.js');
-    const common = gzipped('_layout-fff.js') + gzipped('shared-ccc.js');
-    const route = gzipped('index-bbb.js');
+    const entry = sum(['entry-bbb.js', 'runtime-aaa.js']);
+    const common = sum([
+      '__shared-big.js',
+      '__shared-root.js',
+      '__shared-small.js',
+      '_layout-ccc.js',
+    ]);
+    const route = gzipped('index-ddd.js');
     expect(measured).toEqual({
       route: 'index',
       routeFile: 'apps/mobile/app/index.tsx',
       sizes: { entry, common, route, total: entry + common + route },
       lazyModules: [],
+      missing: [],
+      unresolved: [],
     });
     expect(bundleProblems(measureBundle(distDir, root, CONFIG), CONFIG.limitBytes)).toEqual([]);
+  });
+
+  it('a shared chunk two routes load counts in each route, and its size is in common', () => {
+    writeFixtureExport();
+    const config = { ...CONFIG, routes: ['index', 'explore'] };
+    const [index, explore] = measureBundle(distDir, root, config);
+    expect(fixtureGroups('explore').common).toEqual([
+      '__shared-big.js',
+      '__shared-explore.js',
+      '__shared-root.js',
+      '_layout-ccc.js',
+    ]);
+    expect(index?.sizes.common).toBe(
+      sum(['__shared-big.js', '__shared-root.js', '__shared-small.js', '_layout-ccc.js']),
+    );
+    expect(explore?.sizes.common).toBe(
+      sum(['__shared-big.js', '__shared-explore.js', '__shared-root.js', '_layout-ccc.js']),
+    );
+    expect(index?.sizes.common).toBeGreaterThan(gzipped('__shared-big.js'));
+  });
+
+  it("a chunk only an import() in the route's code loads is not counted", () => {
+    writeFixtureExport();
+    const groups = fixtureGroups('index');
+    const counted = [...groups.entry, groups.routeChunk, ...groups.common];
+    for (const name of ['gallery-fff.js', '__shared-gallery.js', 'map-ggg.js', 'explore-eee.js']) {
+      expect(counted).not.toContain(name);
+    }
+    // The map chunk holds a lazy module; reaching it only through import() is not a failure.
+    expect(groups.lazyModules).toEqual([]);
+  });
+
+  it('a chunk two lists name is counted once', () => {
+    const chunks = [
+      chunk(
+        'entry.js',
+        { 'apps/mobile/index.ts': 1, 'node_modules/expo-router/_ctx.js': 2 },
+        {
+          10: ['_layout.js', 'shared.js'],
+          11: ['index.js', 'shared.js'],
+        },
+      ),
+      chunk('_layout.js', { 'apps/mobile/app/_layout.tsx': 10 }, { 11: ['index.js', 'shared.js'] }),
+      chunk('shared.js', { 'packages/shared/src/index.ts': 30 }),
+      chunk('index.js', { 'apps/mobile/app/index.tsx': 11 }),
+    ];
+    const groups = groupChunks('index', chunks, ['entry.js'], LAZY);
+    expect(groups.common).toEqual(['_layout.js', 'shared.js']);
+    const bytes: Record<string, number> = {
+      'entry.js': 1000,
+      '_layout.js': 30,
+      'shared.js': 400,
+      'index.js': 7,
+    };
+    expect(sizeGroups(groups, (name) => bytes[name] ?? 0)).toEqual({
+      entry: 1000,
+      common: 430,
+      route: 7,
+      total: 1437,
+    });
+  });
+
+  it('measures a legacy export: the common chunk in index.html, one chunk per route', () => {
+    const chunks = [
+      chunk('runtime.js', {}),
+      chunk('__common.js', { 'packages/shared/src/index.ts': 30, 'apps/mobile/src/ui/x.tsx': 31 }),
+      chunk(
+        'entry.js',
+        { 'apps/mobile/index.ts': 1, 'node_modules/expo-router/_ctx.js': 2 },
+        {
+          10: ['_layout.js'],
+          11: ['index.js'],
+          12: ['explore.js'],
+        },
+      ),
+      chunk('_layout.js', { 'apps/mobile/app/_layout.tsx': 10 }, { 20: ['gallery.js'] }),
+      chunk('index.js', { 'apps/mobile/app/index.tsx': 11 }),
+      chunk('explore.js', { 'apps/mobile/app/explore.tsx': 12 }),
+      chunk('gallery.js', { 'apps/mobile/src/features/dev/gallery.tsx': 20 }),
+    ];
+    expect(groupChunks('index', chunks, ['runtime.js', '__common.js', 'entry.js'], LAZY)).toEqual({
+      route: 'index',
+      routeFile: 'apps/mobile/app/index.tsx',
+      entry: ['runtime.js', '__common.js', 'entry.js'],
+      routeChunk: 'index.js',
+      common: ['_layout.js'],
+      lazyModules: [],
+      missing: [],
+      unresolved: [],
+    });
   });
 
   it('the limit is 500,000 bytes, inclusive', () => {
@@ -136,8 +334,8 @@ describe('check-bundle', () => {
     expect(bundleProblems([measure(499999)], 500000)).toEqual([]);
   });
 
-  it("a lazy module in a route's graph fails", () => {
-    writeFixtureExport(['/apps/mobile/app/index.tsx', `/${MAPLIBRE_MODULE}`]);
+  it('a lazy module in a shared chunk the route loads fails', () => {
+    writeFixtureExport({ smallShared: ['/packages/shared/src/small.ts', `/${MAPLIBRE_MODULE}`] });
     const measures = measureBundle(distDir, root, CONFIG);
     expect(measures[0]?.lazyModules).toEqual([MAPLIBRE_MODULE]);
     expect(bundleProblems(measures, CONFIG.limitBytes)).toEqual([
@@ -145,87 +343,27 @@ describe('check-bundle', () => {
     ]);
   });
 
-  it('finds a nested bracketed route', () => {
-    writeFixtureExport(['/apps/mobile/app/office/[slug]/index.tsx']);
-    writeChunk('_layout-ggg.js', 'var officeLayout=1;', [
-      '/apps/mobile/app/office/[slug]/_layout.tsx',
-    ]);
-    writeChunk('_layout-hhh.js', 'var otherLayout=1;', [
-      '/apps/mobile/app/office/[id]/_layout.tsx',
-    ]);
-    const html = readFileSync(join(distDir, 'index.html'), 'utf8');
-    const chunks = readChunks(distDir, root);
-    const groups = groupChunks('office/[slug]/index', chunks, entryChunkNames(html), LAZY);
-    expect(groups).toEqual({
-      route: 'office/[slug]/index',
-      routeFile: 'apps/mobile/app/office/[slug]/index.tsx',
-      entry: ['entry-aaa.js'],
-      routeChunk: 'index-bbb.js',
-      common: ['_layout-fff.js', '_layout-ggg.js', 'shared-ccc.js'],
-      lazyModules: [],
-    });
-    // The brackets are literal characters: they match no other segment, as a glob's would.
-    expect(groupChunks('office/[sl]/index', chunks, entryChunkNames(html), LAZY).routeFile).toBe(
-      null,
-    );
-    const config = { ...CONFIG, routes: ['(tabs)/index', 'office/[slug]/index'] };
-    const measures = measureBundle(distDir, root, config);
-    expect(measures.map((measured) => measured.routeFile)).toEqual([
-      null,
-      'apps/mobile/app/office/[slug]/index.tsx',
-    ]);
-  });
-
-  it('a lazy module in the office route fails', () => {
-    writeFixtureExport(['/apps/mobile/app/office/[slug]/index.tsx', `/${MAPLIBRE_MODULE}`]);
-    const config = { ...CONFIG, routes: ['office/[slug]/index'] };
-    const measures = measureBundle(distDir, root, config);
-    expect(bundleProblems(measures, config.limitBytes)).toEqual([
-      `route office/[slug]/index: the lazy module ${MAPLIBRE_MODULE} is in the route's entry, common or route chunk (D-164)`,
-    ]);
-  });
-
-  it('a lazy module in the entry chunk fails', () => {
+  it('finds a nested bracketed route and counts only the layouts on its path', () => {
     const chunks = [
-      { name: 'entry.js', modules: ['apps/mobile/index.ts', MAPLIBRE_MODULE], text: '' },
-      { name: 'index.js', modules: ['apps/mobile/app/index.tsx'], text: '' },
-    ];
-    expect(groupChunks('index', chunks, ['entry.js'], LAZY).lazyModules).toEqual([MAPLIBRE_MODULE]);
-  });
-
-  it('a chunk the route names that holds a lazy module is neither common nor a failure', () => {
-    writeFixtureExport();
-    const html = readFileSync(join(distDir, 'index.html'), 'utf8');
-    const groups = groupChunks('index', readChunks(distDir, root), entryChunkNames(html), LAZY);
-    expect(groups.common).not.toContain('map-eee.js');
-    expect(groups.lazyModules).toEqual([]);
-  });
-
-  it('a common chunk that holds another route is not counted', () => {
-    writeFixtureExport();
-    const html = readFileSync(join(distDir, 'index.html'), 'utf8');
-    const groups = groupChunks('index', readChunks(distDir, root), entryChunkNames(html), LAZY);
-    expect(groups.common).toEqual(['_layout-fff.js', 'shared-ccc.js']);
-    const [measured] = measureBundle(distDir, root, CONFIG);
-    expect(measured?.sizes.common).toBe(gzipped('_layout-fff.js') + gzipped('shared-ccc.js'));
-  });
-
-  it("the layout chunks of a route's ancestors count as common", () => {
-    const chunks = [
-      {
-        name: 'entry.js',
-        modules: ['apps/mobile/index.ts'],
-        text: '"_layout-root.js","_layout-office.js","_layout-slug.js","_layout-explore.js"',
-      },
-      {
-        name: '_layout-root.js',
-        modules: ['apps/mobile/app/_layout.tsx'],
-        text: 'var root="_layout-explore.js";',
-      },
-      { name: '_layout-office.js', modules: ['apps/mobile/app/office/_layout.tsx'], text: '' },
-      { name: '_layout-slug.js', modules: ['apps/mobile/app/office/[slug]/_layout.ts'], text: '' },
-      { name: '_layout-explore.js', modules: ['apps/mobile/app/explore/_layout.tsx'], text: '' },
-      { name: 'index.js', modules: ['apps/mobile/app/office/[slug]/index.tsx'], text: '' },
+      chunk(
+        'entry.js',
+        { 'apps/mobile/index.ts': 1, 'node_modules/expo-router/_ctx.js': 2 },
+        {
+          10: ['_layout-root.js'],
+          11: ['_layout-slug.js', 'office-shared.js'],
+          12: ['_layout-id.js', 'other-shared.js'],
+          13: ['index.js', 'office-shared.js', 'page-shared.js'],
+          14: ['explore.js'],
+        },
+      ),
+      chunk('_layout-root.js', { 'apps/mobile/app/_layout.tsx': 10 }),
+      chunk('_layout-slug.js', { 'apps/mobile/app/office/[slug]/_layout.ts': 11 }),
+      chunk('_layout-id.js', { 'apps/mobile/app/office/[id]/_layout.tsx': 12 }),
+      chunk('office-shared.js', { 'packages/shared/src/office.ts': 30 }),
+      chunk('other-shared.js', { 'packages/shared/src/other.ts': 31 }),
+      chunk('page-shared.js', { 'packages/shared/src/page.ts': 32 }),
+      chunk('index.js', { 'apps/mobile/app/office/[slug]/index.tsx': 13 }),
+      chunk('explore.js', { 'apps/mobile/app/explore.tsx': 14 }),
     ];
     const groups = groupChunks('office/[slug]/index', chunks, ['entry.js'], LAZY);
     expect(groups).toEqual({
@@ -233,46 +371,47 @@ describe('check-bundle', () => {
       routeFile: 'apps/mobile/app/office/[slug]/index.tsx',
       entry: ['entry.js'],
       routeChunk: 'index.js',
-      common: ['_layout-root.js', '_layout-office.js', '_layout-slug.js'],
+      common: ['_layout-root.js', '_layout-slug.js', 'office-shared.js', 'page-shared.js'],
       lazyModules: [],
+      missing: [],
+      unresolved: [],
     });
-    const bytes: Record<string, number> = {
-      'entry.js': 1000,
-      '_layout-root.js': 300,
-      '_layout-office.js': 20,
-      '_layout-slug.js': 4,
-      '_layout-explore.js': 50000,
-      'index.js': 7,
-    };
-    expect(sizeGroups(groups, (name) => bytes[name] ?? 0)).toEqual({
-      entry: 1000,
-      common: 324,
-      route: 7,
-      total: 1331,
-    });
-    expect(groupChunks('index', chunks, ['entry.js'], LAZY).common).toEqual(['_layout-root.js']);
+    // The brackets are literal characters: they match no other segment, as a glob's would.
+    expect(groupChunks('office/[sl]/index', chunks, ['entry.js'], LAZY).routeFile).toBe(null);
+    expect(groupChunks('index', chunks, ['entry.js'], LAZY).routeFile).toBe(null);
+  });
+
+  it('a lazy module in the entry chunk fails', () => {
+    const chunks = [
+      chunk('entry.js', { 'apps/mobile/index.ts': 1, [MAPLIBRE_MODULE]: 2 }, { 11: ['index.js'] }),
+      chunk('index.js', { 'apps/mobile/app/index.tsx': 11 }),
+    ];
+    expect(groupChunks('index', chunks, ['entry.js'], LAZY).lazyModules).toEqual([MAPLIBRE_MODULE]);
   });
 
   it('a layout inside an entry chunk is not counted twice', () => {
     const chunks = [
-      {
-        name: 'entry.js',
-        modules: ['apps/mobile/index.ts', 'apps/mobile/app/_layout.tsx'],
-        text: '"index.js"',
-      },
-      { name: 'index.js', modules: ['apps/mobile/app/index.tsx'], text: '' },
+      chunk(
+        'entry.js',
+        { 'apps/mobile/index.ts': 1, 'apps/mobile/app/_layout.tsx': 10 },
+        {
+          11: ['index.js'],
+        },
+      ),
+      chunk('index.js', { 'apps/mobile/app/index.tsx': 11 }),
     ];
     const groups = groupChunks('index', chunks, ['entry.js'], LAZY);
     expect(groups.entry).toEqual(['entry.js']);
     expect(groups.common).toEqual([]);
     expect(groups.routeChunk).toBe('index.js');
+    expect(groups.unresolved).toEqual([]);
   });
 
   it('a lazy module in a layout chunk fails', () => {
     const chunks = [
-      { name: 'entry.js', modules: ['apps/mobile/index.ts'], text: '"_layout.js","index.js"' },
-      { name: '_layout.js', modules: ['apps/mobile/app/_layout.tsx', MAPLIBRE_MODULE], text: '' },
-      { name: 'index.js', modules: ['apps/mobile/app/index.tsx'], text: '' },
+      chunk('entry.js', { 'apps/mobile/index.ts': 1 }, { 10: ['_layout.js'], 11: ['index.js'] }),
+      chunk('_layout.js', { 'apps/mobile/app/_layout.tsx': 10, [MAPLIBRE_MODULE]: 40 }),
+      chunk('index.js', { 'apps/mobile/app/index.tsx': 11 }),
     ];
     const groups = groupChunks('index', chunks, ['entry.js'], LAZY);
     expect(groups.common).toEqual(['_layout.js']);
@@ -282,36 +421,79 @@ describe('check-bundle', () => {
       routeFile: groups.routeFile,
       sizes: sizeGroups(groups, () => 1),
       lazyModules: groups.lazyModules,
+      missing: groups.missing,
+      unresolved: groups.unresolved,
     };
     expect(bundleProblems([measured], CONFIG.limitBytes)).toEqual([
       `route index: the lazy module ${MAPLIBRE_MODULE} is in the route's entry, common or route chunk (D-164)`,
     ]);
   });
 
-  it('a chunk a layout chunk names counts as common', () => {
+  it('a route module whose chunk list is not found is reported, not undercounted', () => {
     const chunks = [
-      { name: 'entry.js', modules: ['apps/mobile/index.ts'], text: '"_layout.js","index.js"' },
-      {
-        name: '_layout.js',
-        modules: ['apps/mobile/app/_layout.tsx'],
-        text: 'var named=["vendor.js","map.js","explore.js"];',
-      },
-      { name: 'vendor.js', modules: ['packages/shared/src/index.ts'], text: '' },
-      { name: 'map.js', modules: [MAPLIBRE_MODULE], text: '' },
-      { name: 'explore.js', modules: ['apps/mobile/app/explore.tsx'], text: '' },
-      { name: 'index.js', modules: ['apps/mobile/app/index.tsx'], text: '' },
+      chunk('entry.js', { 'apps/mobile/index.ts': 1 }, { 10: ['_layout.js'] }),
+      chunk('_layout.js', { 'apps/mobile/app/_layout.tsx': 10 }),
+      { name: 'index.js', modules: ['apps/mobile/app/index.tsx'], moduleIds: {}, asyncLoads: {} },
     ];
     const groups = groupChunks('index', chunks, ['entry.js'], LAZY);
-    expect(groups.common).toEqual(['_layout.js', 'vendor.js']);
-    expect(groups.lazyModules).toEqual([]);
+    expect(groups.unresolved).toEqual(['apps/mobile/app/index.tsx']);
+    const measured: RouteMeasure = {
+      route: 'index',
+      routeFile: groups.routeFile,
+      sizes: sizeGroups(groups, () => 1),
+      lazyModules: groups.lazyModules,
+      missing: groups.missing,
+      unresolved: groups.unresolved,
+    };
+    expect(bundleProblems([measured], CONFIG.limitBytes)).toEqual([
+      "route index: no chunk's import of apps/mobile/app/index.tsx names the chunks it loads, so the route's total is not known",
+    ]);
+  });
+
+  it('a chunk the route loads that the export lacks is reported', () => {
+    writeFixtureExport();
+    rmSync(join(distDir, CHUNK_DIR, '__shared-small.js'));
+    rmSync(join(distDir, CHUNK_DIR, '__shared-small.js.map'));
+    const measures = measureBundle(distDir, root, CONFIG);
+    expect(measures[0]?.missing).toEqual(['__shared-small.js']);
+    expect(bundleProblems(measures, CONFIG.limitBytes)).toEqual([
+      `route index: loads ${CHUNK_DIR}/__shared-small.js, which the export does not have`,
+    ]);
   });
 
   it('a route no chunk holds is reported', () => {
-    writeFixtureExport(['/apps/mobile/app/elsewhere.tsx']);
-    const measures = measureBundle(distDir, root, CONFIG);
+    writeFixtureExport();
+    const config = { ...CONFIG, routes: ['elsewhere'] };
+    const measures = measureBundle(distDir, root, config);
     expect(measures[0]?.routeFile).toBeNull();
-    expect(bundleProblems(measures, CONFIG.limitBytes)).toEqual([
-      'route index: no chunk holds apps/mobile/app/index.tsx, apps/mobile/app/index.ts, apps/mobile/app/index.jsx, apps/mobile/app/index.js',
+    expect(bundleProblems(measures, config.limitBytes)).toEqual([
+      'route elsewhere: no chunk holds apps/mobile/app/elsewhere.tsx, apps/mobile/app/elsewhere.ts, apps/mobile/app/elsewhere.jsx, apps/mobile/app/elsewhere.js',
+    ]);
+  });
+
+  it('prints one row per route with entry, common, route chunk and total', () => {
+    writeFixtureExport();
+    const measures = measureBundle(distDir, root, CONFIG);
+    const sizes = measures[0]?.sizes;
+    const lines = bundleTable(measures, CONFIG).split('\n');
+    expect(lines[0]?.split(/\s+/)).toEqual([
+      'route',
+      'entry',
+      'common',
+      'route',
+      'chunk',
+      'total',
+      'baseline',
+      'change',
+    ]);
+    expect(lines[2]?.split(/\s+/)).toEqual([
+      'index',
+      String(sizes?.entry),
+      String(sizes?.common),
+      String(sizes?.route),
+      String(sizes?.total),
+      '0',
+      `+${String(sizes?.total)}`,
     ]);
   });
 
@@ -330,6 +512,48 @@ describe('check-bundle', () => {
     const html =
       '<script src="/_expo/static/js/web/a.js" defer></script><script src="https://example.test/x.js"></script><script src="_expo/static/js/web/b.js"></script>';
     expect(entryChunkNames(html)).toEqual(['a.js', 'b.js']);
+  });
+
+  it('reads the id and the import() loads of a module definition', () => {
+    expect(
+      parseModuleDefinition('__d(function(g,r,i,a,m,e,d){m.exports={a:1}},12,[3,4]);'),
+    ).toEqual({
+      id: 12,
+      asyncLoads: {},
+    });
+    expect(
+      parseModuleDefinition(
+        `__d(function(g,r,i,a,m,e,d){var o={b:[1]},p=[2];r(d[0])(d[1],d.paths)},7,{"0":1,"1":9,"2":8,"3":6,"paths":{"9":["/${CHUNK_DIR}/a.js","/${CHUNK_DIR}/__shared-x-y.js"],"8":null,"6":"/${CHUNK_DIR}/worker.js"}});`,
+      ),
+    ).toEqual({
+      id: 7,
+      asyncLoads: { '9': ['a.js', '__shared-x-y.js'], '8': [], '6': ['worker.js'] },
+    });
+    expect(parseModuleDefinition('var __BUNDLE_START_TIME__=1;')).toBeNull();
+    expect(parseModuleDefinition('__r(1);')).toBeNull();
+  });
+
+  it("reads a chunk's module ids past its trailing code and across a multi-line definition", () => {
+    const text = [
+      '__d(function(g,r,i,a,m,e,d){m.exports=`line one',
+      'line two`},5,[1]);',
+      `__d(function(g,r,i,a,m,e,d){r(d[0])(d[1],d.paths)},6,{"0":1,"1":7,"paths":{"7":["/${CHUNK_DIR}/b.js"]}});`,
+      ...COMPLETION,
+      `//# sourceMappingURL=/${CHUNK_DIR}/a.js.map`,
+    ].join('\n');
+    const map = {
+      version: 3,
+      sections: [
+        { offset: { line: 0, column: 0 }, map: { sources: ['/apps/mobile/src/a.ts'] } },
+        { offset: { line: 2, column: 0 }, map: { sources: ['/apps/mobile/src/b.ts'] } },
+      ],
+    };
+    expect(parseChunk('a.js', text, map, root)).toEqual({
+      name: 'a.js',
+      modules: ['apps/mobile/src/a.ts', 'apps/mobile/src/b.ts'],
+      moduleIds: { 'apps/mobile/src/a.ts': 5, 'apps/mobile/src/b.ts': 6 },
+      asyncLoads: { '7': ['b.js'] },
+    });
   });
 
   it('normalises source paths to the repository root', () => {

@@ -24,10 +24,23 @@ export const BundleConfigSchema = z.strictObject({
 });
 export type BundleConfig = z.infer<typeof BundleConfigSchema>;
 
-/** One exported chunk: its file name, the modules its source map lists and its text. */
-export type Chunk = { name: string; modules: readonly string[]; text: string };
+/**
+ * One exported chunk: its file name, the modules its source map lists, the Metro id of each module
+ * it defines (by module path) and, for each module an `import()` in it loads (by that module's id),
+ * the chunk files the loader fetches for that import.
+ */
+export type Chunk = {
+  name: string;
+  modules: readonly string[];
+  moduleIds: Readonly<Record<string, number>>;
+  asyncLoads: Readonly<Record<string, readonly string[]>>;
+};
 
-/** The chunks one route loads, by file name, and the lazy modules found among them. */
+/**
+ * The chunks one route loads, by file name; the lazy modules found among them; the chunk files it
+ * loads that the export lacks; and the route or layout modules outside the entry whose loading
+ * chunk list was not found, so the route's chunks cannot be told.
+ */
 export type RouteGroups = {
   route: string;
   routeFile: string | null;
@@ -35,6 +48,8 @@ export type RouteGroups = {
   routeChunk: string | null;
   common: string[];
   lazyModules: string[];
+  missing: string[];
+  unresolved: string[];
 };
 
 export type RouteMeasure = {
@@ -42,6 +57,8 @@ export type RouteMeasure = {
   routeFile: string | null;
   sizes: RouteSizes;
   lazyModules: string[];
+  missing: string[];
+  unresolved: string[];
 };
 
 const APP_DIR = 'apps/mobile/app/';
@@ -66,24 +83,6 @@ function layoutFileCandidates(route: string): string[] {
   );
 }
 
-/** True when `module` is a layout file (`_layout`) under `apps/mobile/app/`. */
-function isLayoutFile(module: string): boolean {
-  if (!module.startsWith(APP_DIR)) {
-    return false;
-  }
-  const base = module.slice(module.lastIndexOf('/') + 1);
-  return ROUTE_EXTENSIONS.some((extension) => base === `_layout${extension}`);
-}
-
-/** True when `module` is a route file under `apps/mobile/app/`; layouts (`_layout`) are not routes. */
-function isRouteFile(module: string): boolean {
-  if (!module.startsWith(APP_DIR)) {
-    return false;
-  }
-  const base = module.slice(module.lastIndexOf('/') + 1);
-  return !base.startsWith('_') && ROUTE_EXTENSIONS.some((extension) => base.endsWith(extension));
-}
-
 /** True when `module` matches a `lazy` pattern: the pattern starts the path or follows a `/`. */
 export function matchesLazy(module: string, pattern: string): boolean {
   return module.startsWith(pattern) || module.includes(`/${pattern}`);
@@ -105,11 +104,14 @@ export function entryChunkNames(html: string): string[] {
 }
 
 /**
- * Sorts a route's chunks into three groups (D-164): the entry chunks `index.html` loads,
- * the route chunk whose modules hold the route file, and the common chunks. A common chunk is
- * either a layout chunk, which holds the layout of the app root or of a folder on the route's
- * path, or a chunk the route chunk or a layout chunk names that holds no other route file, no
- * layout off the route's path and no lazy module. No chunk is in two groups.
+ * Sorts the chunks a route loads on first load into three groups (D-164, 01 section 6.6 step 2).
+ * The route loads the entry chunks `index.html` names and, for the route file and the layout of
+ * the app root and of each folder on the route's path, the chunk that defines it and every chunk
+ * the router's `import()` of it fetches (the dependency map's `paths` list, which holds every chunk
+ * the imported module needs statically). A chunk reached only by another `import()`, such as one
+ * inside the route's own code, is not loaded on first load and is not counted. The route chunk is
+ * the chunk outside the entry that defines the route file; every other chunk the route loads is
+ * common. Each chunk is in one group only, so it is counted once.
  */
 export function groupChunks(
   route: string,
@@ -126,27 +128,35 @@ export function groupChunks(
     entry.find((chunk) => holds(chunk) !== undefined) ??
     null;
   const routeFile = routeChunk === null ? null : (holds(routeChunk) ?? null);
-  const isLazy = (module: string): boolean => lazy.some((pattern) => matchesLazy(module, pattern));
-  const layouts = layoutFileCandidates(route);
-  const outside = chunks.filter(
-    (chunk) => !entryNames.includes(chunk.name) && chunk.name !== routeChunk?.name,
-  );
-  const layoutChunks = outside.filter((chunk) =>
-    chunk.modules.some((module) => layouts.includes(module)),
-  );
-  const namers = [...(routeChunk === null ? [] : [routeChunk]), ...layoutChunks];
-  const common = outside.filter(
+  const firstLoad = [...(routeFile === null ? [] : [routeFile]), ...layoutFileCandidates(route)];
+  const loaded = new Set(entry.map((chunk) => chunk.name));
+  const unresolved: string[] = [];
+  for (const module of firstLoad) {
+    for (const holder of chunks.filter((chunk) => chunk.modules.includes(module))) {
+      loaded.add(holder.name);
+      const id = holder.moduleIds[module];
+      const lists = chunks.flatMap((chunk) => {
+        const list = id === undefined ? undefined : chunk.asyncLoads[String(id)];
+        return list === undefined ? [] : [list];
+      });
+      if (lists.length === 0 && !entryNames.includes(holder.name)) {
+        unresolved.push(module);
+      }
+      for (const name of lists.flat()) {
+        loaded.add(name);
+      }
+    }
+  }
+  const known = new Set(chunks.map((chunk) => chunk.name));
+  const missing = [...loaded].filter((name) => !known.has(name)).sort();
+  const routeChunkName =
+    routeChunk === null || entryNames.includes(routeChunk.name) ? null : routeChunk.name;
+  const common = chunks.filter(
     (chunk) =>
-      layoutChunks.includes(chunk) ||
-      (namers.some((namer) => namer.text.includes(chunk.name)) &&
-        !chunk.modules.some(
-          (module) =>
-            (isRouteFile(module) && module !== routeFile) ||
-            (isLayoutFile(module) && !layouts.includes(module)) ||
-            isLazy(module),
-        )),
+      loaded.has(chunk.name) && !entryNames.includes(chunk.name) && chunk.name !== routeChunkName,
   );
-  const counted = [...entry, ...(routeChunk === null ? [] : [routeChunk]), ...common];
+  const counted = [...entry, ...chunks.filter((chunk) => chunk.name === routeChunkName), ...common];
+  const isLazy = (module: string): boolean => lazy.some((pattern) => matchesLazy(module, pattern));
   const lazyModules = [
     ...new Set(counted.flatMap((chunk) => chunk.modules.filter((module) => isLazy(module)))),
   ].sort();
@@ -154,10 +164,11 @@ export function groupChunks(
     route,
     routeFile,
     entry: entry.map((chunk) => chunk.name),
-    routeChunk:
-      routeChunk === null || entryNames.includes(routeChunk.name) ? null : routeChunk.name,
+    routeChunk: routeChunkName,
     common: common.map((chunk) => chunk.name),
     lazyModules,
+    missing,
+    unresolved,
   };
 }
 
@@ -171,7 +182,10 @@ export function sizeGroups(groups: RouteGroups, sizeOf: (name: string) => number
   return { entry, common, route, total: entry + common + route };
 }
 
-/** One line per failure: a route with no chunk, a route at or over the limit, a lazy module loaded. */
+/**
+ * One line per failure: a route with no chunk, a route at or over the limit, a route or layout whose
+ * chunk list was not found, a chunk the export lacks, a lazy module loaded.
+ */
 export function bundleProblems(measures: readonly RouteMeasure[], limitBytes: number): string[] {
   const problems: string[] = [];
   for (const measure of measures) {
@@ -183,6 +197,16 @@ export function bundleProblems(measures: readonly RouteMeasure[], limitBytes: nu
     if (measure.sizes.total >= limitBytes) {
       problems.push(
         `route ${measure.route}: ${String(measure.sizes.total)} gzipped bytes, the limit is under ${String(limitBytes)} (D-448, D-822)`,
+      );
+    }
+    for (const module of measure.unresolved) {
+      problems.push(
+        `route ${measure.route}: no chunk's import of ${module} names the chunks it loads, so the route's total is not known`,
+      );
+    }
+    for (const name of measure.missing) {
+      problems.push(
+        `route ${measure.route}: loads ${CHUNK_DIR}${name}, which the export does not have`,
       );
     }
     for (const module of measure.lazyModules) {
@@ -203,11 +227,21 @@ export function normaliseSource(source: string, root: string): string {
   return path.startsWith('/') ? path.slice(1) : path;
 }
 
-type SourceMap = { sources?: string[] | undefined; sections?: { map: SourceMap }[] | undefined };
+type SourceMap = {
+  sources?: string[] | undefined;
+  sections?: { offset?: { line: number } | undefined; map: SourceMap }[] | undefined;
+};
 const SourceMapSchema: z.ZodType<SourceMap> = z.lazy(() =>
   z.object({
     sources: z.array(z.string()).optional(),
-    sections: z.array(z.object({ map: SourceMapSchema })).optional(),
+    sections: z
+      .array(
+        z.object({
+          offset: z.object({ line: z.number().int().nonnegative() }).optional(),
+          map: SourceMapSchema,
+        }),
+      )
+      .optional(),
   }),
 );
 
@@ -218,6 +252,82 @@ export function sourcesOf(map: unknown): string[] {
     ...(current.sections ?? []).flatMap((section) => walk(section.map)),
   ];
   return walk(SourceMapSchema.parse(map));
+}
+
+// The end of a Metro module definition: `__d(function(...){...},<id>,<dependency map>);`.
+const MODULE_END = /\},(\d+),(?=[[{])/g;
+
+const DependencyMapSchema = z.looseObject({
+  paths: z.record(z.string(), z.union([z.array(z.string()), z.string(), z.null()])).optional(),
+});
+
+/**
+ * The Metro id of a module definition and, for each module its `import()` calls load, the chunk
+ * files the loader fetches (the dependency map's `paths`, by module id). Null when `text` is not one
+ * `__d(...)` call that ends with an id and a JSON dependency map.
+ */
+export function parseModuleDefinition(
+  text: string,
+): { id: number; asyncLoads: Record<string, string[]> } | null {
+  const body = text.trimEnd();
+  if (!body.startsWith('__d(') || !body.endsWith(');')) {
+    return null;
+  }
+  for (const match of [...body.matchAll(MODULE_END)].reverse()) {
+    let dependencyMap: unknown;
+    try {
+      dependencyMap = JSON.parse(body.slice(match.index + match[0].length, -2));
+    } catch {
+      continue;
+    }
+    const parsed = DependencyMapSchema.safeParse(dependencyMap);
+    const paths = parsed.success ? (parsed.data.paths ?? {}) : {};
+    const asyncLoads = Object.fromEntries(
+      Object.entries(paths).map(([id, urls]) => [
+        id,
+        (urls === null ? [] : typeof urls === 'string' ? [urls] : urls).map((url) =>
+          url.slice(url.lastIndexOf('/') + 1),
+        ),
+      ]),
+    );
+    return { id: Number(match[1]), asyncLoads };
+  }
+  return null;
+}
+
+/**
+ * Reads one chunk: its module list from its source map and, from each top-level section of an
+ * indexed map (one per module, starting a line of the chunk), the module's id and async loads.
+ */
+export function parseChunk(name: string, text: string, map: unknown, root: string): Chunk {
+  const modules = [...new Set(sourcesOf(map).map((source) => normaliseSource(source, root)))];
+  const sections = SourceMapSchema.parse(map).sections ?? [];
+  const lines = text.split('\n');
+  const moduleIds: Record<string, number> = {};
+  const asyncLoads: Record<string, string[]> = {};
+  sections.forEach((section, index) => {
+    const start = section.offset?.line;
+    if (start === undefined) {
+      return;
+    }
+    // A definition usually fills one line; the chunk's own code (its `__r` calls, its completion
+    // script and the source map comment) may follow the last one.
+    const end = sections[index + 1]?.offset?.line ?? lines.length;
+    let parsed: ReturnType<typeof parseModuleDefinition> = null;
+    for (let last = start + 1; parsed === null && last <= end; last += 1) {
+      parsed = parseModuleDefinition(lines.slice(start, last).join('\n'));
+    }
+    if (parsed === null) {
+      return;
+    }
+    for (const source of section.map.sources ?? []) {
+      moduleIds[normaliseSource(source, root)] = parsed.id;
+    }
+    for (const [id, files] of Object.entries(parsed.asyncLoads)) {
+      asyncLoads[id] = [...new Set([...(asyncLoads[id] ?? []), ...files])];
+    }
+  });
+  return { name, modules, moduleIds, asyncLoads };
 }
 
 /** Reads every chunk of the export with its module list from `<chunk>.js.map`. */
@@ -235,8 +345,7 @@ export function readChunks(distDir: string, root: string): Chunk[] {
         throw new Error(`${CHUNK_DIR}${name} has no source map; run pnpm build:web`);
       }
       const map: unknown = JSON.parse(readFileSync(mapPath, 'utf8'));
-      const modules = [...new Set(sourcesOf(map).map((source) => normaliseSource(source, root)))];
-      return { name, modules, text: readFileSync(join(chunkDir, name), 'utf8') };
+      return parseChunk(name, readFileSync(join(chunkDir, name), 'utf8'), map, root);
     });
 }
 
@@ -257,6 +366,8 @@ export function measureBundle(distDir: string, root: string, config: BundleConfi
       routeFile: groups.routeFile,
       sizes: sizeGroups(groups, (name) => gzippedSize(distDir, name)),
       lazyModules: groups.lazyModules,
+      missing: groups.missing,
+      unresolved: groups.unresolved,
     };
   });
 }
