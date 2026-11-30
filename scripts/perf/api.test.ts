@@ -1,0 +1,646 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  COORDINATE_BUDGETS,
+  PERF_CLIENT,
+  PERF_EMAIL,
+  PERF_SEARCH_QUESTIONS,
+  PerfArgsError,
+  SPACING_MS,
+  TARGET_MS,
+  buildRecord,
+  environmentOf,
+  main,
+  mineStateCheck,
+  nearestRankP95,
+  parsePerfApiArgs,
+  recordPathFor,
+  serverTimingMs,
+} from './api.ts';
+import type { PartStat, PerfDeps, RunMeta } from './api.ts';
+import { CAPITOLS, PERF_POINTS } from './points.ts';
+
+const BASE = 'http://localhost:8080';
+const OUT = '/p/m03-{budget}.json';
+
+function argsError(argv: readonly string[]): PerfArgsError {
+  try {
+    parsePerfApiArgs(argv);
+  } catch (error) {
+    if (error instanceof PerfArgsError) {
+      return error;
+    }
+    throw error;
+  }
+  throw new Error('expected a PerfArgsError');
+}
+
+describe('parsePerfApiArgs', () => {
+  it('arguments', () => {
+    expect(argsError(['--out', OUT]).message).toContain('--base-url');
+    expect(argsError(['--base-url', BASE]).message).toContain('--out');
+    expect(argsError(['--base-url', BASE, '--out', '/p/m03-{budget}.txt']).message).toContain(
+      '--out',
+    );
+    expect(argsError(['--base-url', BASE, '--out', '/p/m03.json']).message).toContain('--out');
+    expect(
+      argsError(['--base-url', BASE, '--out', 'a.json', '--address', '--budgets', 'BUD-api-office'])
+        .message,
+    ).toContain('--budgets');
+    expect(
+      argsError(['--base-url', BASE, '--out', OUT, '--budgets', 'BUD-api-feed']).message,
+    ).toContain('--budgets');
+    const unknown = argsError(['--base-url', BASE, '--out', OUT, '--fast']);
+    expect(unknown.message).toContain('--fast');
+
+    const address = parsePerfApiArgs(['--base-url', BASE, '--address', '--out', 'a.json']);
+    expect(address.address).toBe(true);
+    expect(address.budgets).toEqual(['BUD-api-address-lookup']);
+    expect(address.out).toBe('a.json');
+
+    const defaults = parsePerfApiArgs(['--base-url', BASE, '--out', OUT]);
+    expect(defaults.budgets).toEqual(COORDINATE_BUDGETS);
+    expect(defaults.budgets).toEqual(['BUD-api-lookup', 'BUD-api-office', 'BUD-api-explore']);
+  });
+
+  it('never repeats a value in its message', () => {
+    const secret = 'x'.repeat(201);
+    const error = argsError(['--base-url', BASE, '--out', OUT, '--note', secret]);
+    expect(error.message).toContain('--note');
+    expect(error.message).not.toContain(secret);
+    const url = argsError(['--base-url', 'http://example.test', '--out', OUT]);
+    expect(url.message).toContain('--base-url');
+    expect(url.message).not.toContain('example.test');
+  });
+
+  it('orders a budget subset and takes notes', () => {
+    const args = parsePerfApiArgs([
+      '--base-url',
+      BASE,
+      '--out',
+      OUT,
+      '--budgets',
+      'BUD-api-explore,BUD-api-office',
+      '--note',
+      'one',
+      '--note',
+      'two',
+    ]);
+    expect(args.budgets).toEqual(['BUD-api-office', 'BUD-api-explore']);
+    expect(args.notes).toEqual(['one', 'two']);
+    expect(
+      parsePerfApiArgs(['--base-url', BASE, '--out', 'a.json', '--budgets', 'BUD-api-office'])
+        .budgets,
+    ).toEqual(['BUD-api-office']);
+    expect(argsError(['--base-url', BASE, '--out', OUT, '--budgets', '']).message).toContain(
+      '--budgets',
+    );
+    expect(argsError(['--base-url', BASE, '--out']).message).toContain('--out');
+    expect(argsError(['--base-url', 'ftp://localhost', '--out', OUT]).message).toContain(
+      '--base-url',
+    );
+  });
+
+  it('record paths', () => {
+    const args = parsePerfApiArgs(['--base-url', BASE, '--out', OUT]);
+    expect(recordPathFor(args, 'BUD-api-office')).toBe('/p/m03-BUD-api-office.json');
+  });
+});
+
+describe('serverTimingMs', () => {
+  it('server timing', () => {
+    expect(serverTimingMs('app;dur=41')).toBe(41);
+    expect(serverTimingMs('cache;desc="x", app;dur=12.5')).toBe(12.5);
+    for (const bad of [null, 'app', 'app;dur=', 'app;dur=-1', 'db;dur=3']) {
+      expect(() => serverTimingMs(bad)).toThrow();
+    }
+  });
+});
+
+describe('nearestRankP95', () => {
+  const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i + 1);
+
+  it('nearest rank', () => {
+    expect(nearestRankP95(range(200))).toBe(190);
+    expect(nearestRankP95(range(20))).toBe(19);
+    expect(nearestRankP95(range(10))).toBe(10);
+    expect(nearestRankP95([7])).toBe(7);
+    expect(() => nearestRankP95([])).toThrow();
+    const input = [5, 3, 9, 1];
+    nearestRankP95(input);
+    expect(input).toEqual([5, 3, 9, 1]);
+  });
+});
+
+describe('environmentOf', () => {
+  it('environment', () => {
+    expect(environmentOf('http://localhost:8080')).toBe('local');
+    expect(environmentOf('http://127.0.0.1:8080')).toBe('local');
+    expect(environmentOf('https://staging.example.test')).toBe('staging');
+    expect(() => environmentOf('http://example.test')).toThrow(PerfArgsError);
+  });
+});
+
+const META: RunMeta = {
+  date: '2026-01-01T00:00:00.000Z',
+  gitSha: 'f'.repeat(40),
+  environment: 'local',
+  device: { kind: 'host', model: 'Fixture1,1', cpu: 'Fixture CPU', memoryGb: 16 },
+  notes: ['fixture'],
+};
+
+function part(samples: number[]): PartStat {
+  return { sampleSize: samples.length, samples, p95Ms: nearestRankP95(samples) };
+}
+
+describe('buildRecord', () => {
+  it('the record', () => {
+    const record = buildRecord('BUD-api-office', Array<number>(20).fill(150), META);
+    expect(Object.keys(record)).toEqual([
+      'budget',
+      'date',
+      'gitSha',
+      'environment',
+      'device',
+      'method',
+      'sampleSize',
+      'samples',
+      'statistic',
+      'target',
+      'pass',
+      'parts',
+      'notes',
+    ]);
+    expect(record.statistic).toEqual({ kind: 'nearest-rank p95', valueMs: 150 });
+    expect(record.target).toEqual({ lt: 150, unit: 'ms' });
+    expect(record.pass).toBe(false);
+    expect(record.parts).toBeNull();
+    expect(record.sampleSize).toBe(20);
+    expect(buildRecord('BUD-api-office', Array<number>(20).fill(149), META).pass).toBe(true);
+
+    const explore = buildRecord('BUD-api-explore', [10, 20, 30, 240], META, {
+      search: part([10, 240]),
+      list: part([20, 30]),
+    });
+    expect(explore.statistic.valueMs).toBe(240);
+    expect(explore.pass).toBe(true);
+    const slowList = buildRecord('BUD-api-explore', [1, 300], META, {
+      search: part([1]),
+      list: part([300]),
+    });
+    expect(slowList.statistic.valueMs).toBe(300);
+    expect(slowList.pass).toBe(false);
+    expect(TARGET_MS['BUD-api-lookup']).toBe(100);
+    expect(TARGET_MS['BUD-api-explore']).toBe(250);
+  });
+});
+
+describe('mineStateCheck', () => {
+  it('the state check', () => {
+    expect(mineStateCheck([], 'NC')).toBe(false);
+    expect(mineStateCheck([{ state: 'NC' }, { state: 'NC' }], 'NC')).toBe(true);
+    expect(mineStateCheck([{ state: 'NC' }, { state: 'VA' }, { state: 'NC' }], 'NC')).toBe(false);
+  });
+});
+
+describe('PERF_SEARCH_QUESTIONS', () => {
+  it('the search questions', () => {
+    expect(PERF_SEARCH_QUESTIONS).toHaveLength(40);
+    const fixture = readFileSync(
+      resolve(
+        import.meta.dirname,
+        '../../apps/api/src/services/search/__fixtures__/questions.fixtures.ts',
+      ),
+      'utf8',
+    );
+    let last = -1;
+    for (const question of PERF_SEARCH_QUESTIONS) {
+      const at = fixture.indexOf(question, last + 1);
+      expect(at, question).toBeGreaterThan(last);
+      last = at;
+    }
+  });
+});
+
+// A scripted API: every route answers as the API would, with a Server-Timing duration.
+
+const CODE = '424242';
+const TOKEN = 'tokenFixture0000000000000000000000000000000';
+const PENDING = 'pendingFixture00000000000000000000000000000';
+
+type Kind = 'start' | 'verify' | 'issues' | 'setIssues' | 'location' | 'list' | 'office' | 'search';
+
+type Overrides = {
+  mineState?: (pointIndex: number) => string;
+  officeDur?: (index: number) => number;
+  locationTiming?: boolean;
+  searchStatus?: (index: number) => number;
+};
+
+function slugOf(i: number): string {
+  return `fixture-office-${String(i).padStart(3, '0')}`;
+}
+
+function harness(
+  overrides: Overrides = {},
+  env: Record<string, string | undefined> = { PERF_REVIEW_CODE: CODE },
+) {
+  let clock = 0;
+  const sleeps: number[] = [];
+  const printed: string[] = [];
+  const written = new Map<string, string>();
+  const starts = new Map<Kind, number[]>();
+  const counts = new Map<Kind, number>();
+  const headersSeen: Headers[] = [];
+  const bodies: string[] = [];
+  let verifyCalls = 0;
+  let currentPoint = -1;
+  let locationCalls = 0;
+  let officeCalls = 0;
+  let searchCalls = 0;
+
+  const json = (status: number, body: unknown, dur: number | null = 20): Response => {
+    const headers = new Headers({ 'Content-Type': 'application/json' });
+    if (dur !== null) {
+      headers.set('Server-Timing', `app;dur=${String(dur)}`);
+    }
+    return new Response(JSON.stringify(body), { status, headers });
+  };
+  const error = (status: number, code: string, fields: Record<string, string> = {}): Response =>
+    json(status, { error: { code, message: 'fixture', fields } });
+
+  const note = (kind: Kind): void => {
+    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    const list = starts.get(kind) ?? [];
+    list.push(clock);
+    starts.set(kind, list);
+  };
+
+  const fetchFake = (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+    const url = new URL(
+      typeof input === 'string' ? input : input instanceof URL ? input.href : input.url,
+    );
+    const method = init?.method ?? 'GET';
+    const headers = new Headers(init?.headers);
+    headersSeen.push(headers);
+    const raw = typeof init?.body === 'string' ? init.body : '';
+    bodies.push(raw);
+    const body: unknown = raw === '' ? null : JSON.parse(raw);
+    clock += 3;
+    const path = url.pathname;
+    const respond = (): Response => {
+      if (method === 'POST' && path === '/v1/auth/email/start') {
+        note('start');
+        return json(200, {
+          pendingToken: PENDING,
+          expiresAt: '2026-01-01T00:10:00.000Z',
+          resendAvailableAt: '2026-01-01T00:00:30.000Z',
+        });
+      }
+      if (method === 'POST' && path === '/v1/auth/email/verify') {
+        note('verify');
+        verifyCalls += 1;
+        const record = body as Record<string, unknown>;
+        if (record.code !== CODE || record.pendingToken !== PENDING) {
+          return error(422, 'code_invalid');
+        }
+        if (record.signup === undefined) {
+          return error(422, 'signup_details_required');
+        }
+        return json(200, { token: TOKEN, created: true, expiresAt: '2026-04-01T00:00:00.000Z' });
+      }
+      if (headers.get('Authorization') !== `Bearer ${TOKEN}`) {
+        return error(401, 'unauthenticated');
+      }
+      if (method === 'GET' && path === '/v1/issues') {
+        note('issues');
+        const items = ['housing', 'energy', 'schools', 'transit', 'water', 'jobs', 'health'].map(
+          (id, i) => ({ id, name: id, icon: id, sort: (i * 3) % 7 }),
+        );
+        return json(200, { items, nextCursor: null });
+      }
+      if (method === 'PUT' && path === '/v1/me/issues') {
+        note('setIssues');
+        return json(200, { id: 'fixture' });
+      }
+      if (method === 'PUT' && path === '/v1/me/location') {
+        note('location');
+        const record = body as { lat: number; lng: number };
+        currentPoint = PERF_POINTS.findIndex((p) => p.lat === record.lat && p.lng === record.lng);
+        locationCalls += 1;
+        return json(
+          200,
+          {
+            outcome: 'matched',
+            territory: null,
+            districts: [],
+            exactDistrictCount: 3,
+            officeCount: 9,
+          },
+          overrides.locationTiming === false ? null : 30,
+        );
+      }
+      if (method === 'GET' && path === '/v1/offices') {
+        note('list');
+        const q = url.searchParams;
+        if (q.get('scope') === 'mine') {
+          const point = PERF_POINTS[currentPoint];
+          const state = overrides.mineState?.(currentPoint) ?? point?.state ?? 'ZZ';
+          return json(200, {
+            items: [
+              { slug: 'fixture-mine-1', state: point?.state },
+              { slug: 'fixture-mine-2', state },
+            ],
+            nextCursor: null,
+            total: 2,
+          });
+        }
+        if (q.get('scope') === 'nation' && q.get('limit') === '50') {
+          const page = q.get('cursor') === null ? 0 : 1;
+          const items = Array.from({ length: 50 }, (_, i) => ({
+            slug: slugOf(page * 50 + i),
+            state: 'ZZ',
+          }));
+          return json(200, { items, nextCursor: `fixtureCursor${String(page)}`, total: null });
+        }
+        return json(200, { items: [], nextCursor: null, total: null }, 35);
+      }
+      if (method === 'GET' && path.startsWith('/v1/offices/')) {
+        note('office');
+        const dur = overrides.officeDur?.(officeCalls) ?? 25;
+        officeCalls += 1;
+        return json(200, { slug: path.slice('/v1/offices/'.length) }, dur);
+      }
+      if (method === 'GET' && path === '/v1/search') {
+        note('search');
+        const status = overrides.searchStatus?.(searchCalls) ?? 200;
+        searchCalls += 1;
+        if (status === 429) {
+          return error(429, 'rate_limited');
+        }
+        if (status !== 200) {
+          return error(status, 'internal');
+        }
+        return json(200, { searchId: null, intent: 'power', powers: [], items: [] }, 40);
+      }
+      return error(404, 'not_found');
+    };
+    return Promise.resolve(respond());
+  };
+
+  const deps: PerfDeps = {
+    fetch: fetchFake,
+    sleep: (ms) => {
+      sleeps.push(ms);
+      clock += ms;
+      return Promise.resolve();
+    },
+    nowMs: () => clock,
+    env,
+    writeFile: (path, text) => {
+      written.set(path, text);
+      return Promise.resolve();
+    },
+    print: (line) => {
+      printed.push(line);
+    },
+    gitSha: () => 'a'.repeat(40),
+    device: () => ({ kind: 'host', model: 'Fixture1,1', cpu: 'Fixture CPU', memoryGb: 16 }),
+  };
+  return {
+    deps,
+    printed,
+    written,
+    starts,
+    counts,
+    headersSeen,
+    bodies,
+    sleeps,
+    verifyCalls: () => verifyCalls,
+    locationCalls: () => locationCalls,
+  };
+}
+
+const RUN_ARGS = ['--base-url', BASE, '--out', OUT, '--note', 'fixture run'];
+
+function recordAt(written: Map<string, string>, budget: string): Record<string, unknown> {
+  const text = written.get(`/p/m03-${budget}.json`);
+  expect(text, budget).toBeDefined();
+  expect(text?.endsWith('\n')).toBe(true);
+  return JSON.parse(text ?? '{}') as Record<string, unknown>;
+}
+
+function expectNoSecretPrinted(printed: readonly string[]): void {
+  const text = printed.join('\n');
+  expect(text).not.toContain(CODE);
+  expect(text).not.toContain(TOKEN);
+  expect(text).not.toContain(PENDING);
+  expect(text).not.toContain(PERF_EMAIL);
+  expect(text).not.toContain('fixture-office');
+  expect(text).not.toContain('fixture-mine');
+  for (const point of PERF_POINTS) {
+    expect(text).not.toContain(String(point.lat));
+    expect(text).not.toContain(String(point.lng));
+  }
+  for (const question of PERF_SEARCH_QUESTIONS) {
+    expect(text).not.toContain(question);
+  }
+}
+
+describe('main', () => {
+  it('a full run against a fake API', async () => {
+    const h = harness();
+    expect(await main(RUN_ARGS, h.deps)).toBe(0);
+
+    expect([...h.written.keys()].sort()).toEqual([
+      '/p/m03-BUD-api-explore.json',
+      '/p/m03-BUD-api-lookup.json',
+      '/p/m03-BUD-api-office.json',
+    ]);
+    const lookup = recordAt(h.written, 'BUD-api-lookup');
+    const office = recordAt(h.written, 'BUD-api-office');
+    const explore = recordAt(h.written, 'BUD-api-explore');
+    expect(lookup.sampleSize).toBe(20);
+    expect(office.sampleSize).toBe(200);
+    expect(explore.sampleSize).toBe(400);
+    expect(lookup.environment).toBe('local');
+    expect(lookup.notes).toEqual(['fixture run']);
+    expect(lookup.statistic).toEqual({ kind: 'nearest-rank p95', valueMs: 30 });
+    expect(explore.statistic).toEqual({ kind: 'nearest-rank p95', valueMs: 40 });
+    const parts = explore.parts as Record<string, PartStat>;
+    expect(Object.keys(parts)).toEqual([
+      'search',
+      'list',
+      'list:opportunity/state',
+      'list:opportunity/nation',
+      'list:impact/state',
+      'list:impact/nation',
+      'list:ease/state',
+      'list:ease/nation',
+      'list:pay/state',
+      'list:pay/nation',
+      'list:deadline/state',
+      'list:deadline/nation',
+    ]);
+    expect(parts.search?.sampleSize).toBe(200);
+    expect(parts.list?.sampleSize).toBe(200);
+    expect(parts['list:impact/state']?.sampleSize).toBe(20);
+    expect(explore.samples).toEqual([
+      ...Array<number>(200).fill(40),
+      ...Array<number>(200).fill(35),
+    ]);
+
+    // One signup_details_required, then the retry with sign-up details.
+    expect(h.verifyCalls()).toBe(2);
+    expect(Object.fromEntries(h.counts)).toEqual({
+      start: 1,
+      verify: 2,
+      issues: 1,
+      setIssues: 1,
+      location: 20,
+      list: 20 + 2 + 200,
+      office: 200,
+      search: 200,
+    });
+
+    for (const [kind, spacing] of Object.entries(SPACING_MS)) {
+      const times = h.starts.get(kind as 'location' | 'search' | 'list' | 'office') ?? [];
+      for (let i = 1; i < times.length; i += 1) {
+        expect((times[i] ?? 0) - (times[i - 1] ?? 0)).toBeGreaterThanOrEqual(spacing);
+      }
+    }
+
+    for (const headers of h.headersSeen) {
+      expect(headers.get('X-OS-Client')).toBe(PERF_CLIENT);
+      expect(headers.get('Origin')).toBeNull();
+      expect(headers.get('Cookie')).toBeNull();
+    }
+    const issuesBody = h.bodies.find((b) => b.includes('"issueId"'));
+    expect(JSON.parse(issuesBody ?? '{}')).toEqual({
+      issues: [
+        { issueId: 'housing', starred: true },
+        { issueId: 'jobs', starred: true },
+        { issueId: 'transit', starred: false },
+        { issueId: 'energy', starred: false },
+        { issueId: 'health', starred: false },
+      ],
+    });
+
+    expect(h.printed).toContain('BUD-api-office p95 25 ms (target under 150 ms): pass');
+    expectNoSecretPrinted(h.printed);
+    const records = [...h.written.values()].join('\n');
+    expect(records).not.toContain(CODE);
+    expect(records).not.toContain(TOKEN);
+    expect(records).not.toContain('@');
+    expect(records).not.toContain('fixture-office');
+  });
+
+  it('a miss exits 1', async () => {
+    const h = harness({ officeDur: (i) => (i % 10 === 9 ? 500 : 20) });
+    expect(await main(RUN_ARGS, h.deps)).toBe(1);
+    expect(h.written.size).toBe(3);
+    const office = recordAt(h.written, 'BUD-api-office');
+    expect(office.pass).toBe(false);
+    expect((office.statistic as { valueMs: number }).valueMs).toBe(500);
+    expect(h.printed).toContain('BUD-api-office p95 500 ms (target under 150 ms): miss');
+  });
+
+  it('a point in the wrong state exits 4', async () => {
+    const h = harness({
+      mineState: (point) => (point === 3 ? 'VA' : (PERF_POINTS[point]?.state ?? 'ZZ')),
+    });
+    expect(await main(RUN_ARGS, h.deps)).toBe(4);
+    const last = h.printed.at(-1) ?? '';
+    expect(last).toContain('point 3');
+    expect(last).toContain('LA');
+    expect(h.written.size).toBe(0);
+    expectNoSecretPrinted(h.printed);
+  });
+
+  it('missing Server-Timing exits 4', async () => {
+    const h = harness({ locationTiming: false });
+    expect(await main(RUN_ARGS, h.deps)).toBe(4);
+    expect(h.printed.at(-1)).toContain('PUT /v1/me/location');
+    expect(h.printed.at(-1)).toContain('Server-Timing');
+    expect(h.written.size).toBe(0);
+  });
+
+  it('a 429 exits 4 with the spacing hint', async () => {
+    const h = harness({ searchStatus: (i) => (i === 0 ? 429 : 200) });
+    expect(await main(RUN_ARGS, h.deps)).toBe(4);
+    expect(h.printed.at(-1)).toBe(
+      'perf:api: GET /v1/search answered 429 rate_limited; check SPACING_MS, or wait for the next UTC day for location calls (20 a day)',
+    );
+    expectNoSecretPrinted(h.printed);
+  });
+
+  it('a missing review code exits 3', async () => {
+    for (const env of [{}, { PERF_REVIEW_CODE: '12345' }, { PERF_REVIEW_CODE: 'abcdef' }]) {
+      const h = harness({}, env);
+      expect(await main(RUN_ARGS, h.deps)).toBe(3);
+      expect(h.printed).toEqual(['perf:api: PERF_REVIEW_CODE is not set']);
+      expect(h.headersSeen).toHaveLength(0);
+    }
+  });
+
+  it('a wrong review code exits 3 with the status and code only', async () => {
+    const h = harness({}, { PERF_REVIEW_CODE: '000000' });
+    expect(await main(RUN_ARGS, h.deps)).toBe(3);
+    expect(h.printed.at(-1)).toBe('perf:api: sign-in failed: 422 code_invalid');
+    expect(h.written.size).toBe(0);
+  });
+
+  it('bad arguments exit 2 before the review code is read', async () => {
+    const h = harness({}, {});
+    expect(await main(['--out', 'x.json'], h.deps)).toBe(2);
+    expect(h.printed.at(-1)).toContain('--base-url');
+    expect(h.headersSeen).toHaveLength(0);
+  });
+
+  it('a stopped run keeps finished records', async () => {
+    const h = harness({ searchStatus: (i) => (i === 0 ? 500 : 200) });
+    expect(await main(RUN_ARGS, h.deps)).toBe(4);
+    expect([...h.written.keys()].sort()).toEqual([
+      '/p/m03-BUD-api-lookup.json',
+      '/p/m03-BUD-api-office.json',
+    ]);
+    expect(h.printed.at(-1)).toBe('perf:api: GET /v1/search answered 500 internal');
+  });
+
+  it('an address run measures the ten capitols', async () => {
+    const h = harness();
+    // The fake resolves a point by its coordinates; an address names no point, so the state comes
+    // from the order of the capitols.
+    let call = 0;
+    const fetchBase = h.deps.fetch;
+    const deps: PerfDeps = {
+      ...h.deps,
+      fetch: (input: string | URL | Request, init?: RequestInit) => {
+        const href =
+          typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        if (init?.method === 'PUT' && href.endsWith('/v1/me/location')) {
+          const capitol = CAPITOLS[call];
+          call += 1;
+          const point = PERF_POINTS.find((p) => p.state === capitol?.state);
+          return fetchBase(input, {
+            ...init,
+            body: JSON.stringify({ lat: point?.lat, lng: point?.lng }),
+          });
+        }
+        return fetchBase(input, init);
+      },
+    };
+    expect(
+      await main(['--base-url', BASE, '--address', '--out', '/p/m03-address.json'], deps),
+    ).toBe(0);
+    const record = JSON.parse(h.written.get('/p/m03-address.json') ?? '{}') as Record<
+      string,
+      unknown
+    >;
+    expect(record.budget).toBe('BUD-api-address-lookup');
+    expect(record.sampleSize).toBe(10);
+    expect(record.target).toEqual({ lt: 2000, unit: 'ms' });
+    expect(h.counts.get('issues')).toBeUndefined();
+  });
+});
