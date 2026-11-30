@@ -11,7 +11,7 @@ import { checkOfficeListCursor, OfficeListCursorSchema } from './office-list-cur
 import type { OfficeListCursor } from './office-list-cursor.ts';
 
 // L-explore-mix for E-EXP-03: the office stream of each phase, interleaved in the repeating pattern
-// office, office, office, office, candidate, post (R-044). The candidate and post streams have no
+// office, office, office, office, candidate, post. The candidate and post streams have no
 // rows yet, so their slots go to offices (PB-45). Writes nothing and logs nothing.
 
 export const EXPLORE_PATTERN = [

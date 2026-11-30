@@ -24,7 +24,7 @@ import type { SynonymMap } from './synonym-cache.ts';
 
 // L-search: the endpoint steps of E-EXP-04 over the search logic and SQL of L-search-normalize to
 // L-search-log-rules. Nothing here logs: not the query, not its normalized form, not a score
-// (CTL-33, R-103).
+// (CTL-33).
 
 export type SearchDeps = {
   db: Db;
@@ -53,7 +53,7 @@ function emptyResult(): SearchResult {
 export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<SearchResult> {
   const { db } = deps;
   const normalized = normalizeQuery(input.q);
-  // R-046: the person and user branches answer nothing until they exist.
+  // The person and user branches answer nothing until they exist.
   if (normalized === null || input.type === 'person' || input.type === 'user') {
     return emptyResult();
   }
