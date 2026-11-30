@@ -252,6 +252,9 @@ importers:
       '@aws-sdk/s3-request-presigner':
         specifier: 3.1175.0
         version: 3.1175.0
+      '@citizenrun/db':
+        specifier: workspace:*
+        version: link:packages/db
       '@citizenrun/shared':
         specifier: workspace:*
         version: link:packages/shared
@@ -279,6 +282,9 @@ importers:
       jiti:
         specifier: 2.7.0
         version: 2.7.0
+      pg-boss:
+        specifier: 'catalog:'
+        version: 12.39.0(@opentelemetry/api@1.10.0)
       prettier:
         specifier: 3.10.1
         version: 3.10.1
