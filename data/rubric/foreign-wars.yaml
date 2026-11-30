@@ -1,0 +1,157 @@
+# DATA-rubric
+issue: foreign-wars
+version: '2026.1'
+topic_name: Forces abroad
+topic_name_es: null
+families:
+  - id: foreign-wars.remove-forces-iran
+    topic_name: 'Forces abroad: Iran'
+    effect_phrase: direct the President to remove US forces from hostilities with Iran
+    reverse_phrase: authorize the use of US military force against or in Iran
+    outcome_name: removal of US forces from hostilities with Iran
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure; arms sales'
+      - 'Not: measures about forces in another country or with no country named'
+    country: IR
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:119:hconres:40
+        - congress:119:hconres:86
+        - congress:119:hconres:38
+        - congress:119:sjres:59
+      not_counted:
+        - congress:119:hconres:84
+  - id: foreign-wars.remove-forces-venezuela
+    topic_name: 'Forces abroad: Venezuela'
+    effect_phrase: direct the President to remove US forces from hostilities with Venezuela
+    reverse_phrase: authorize the use of US military force against or in Venezuela
+    outcome_name: removal of US forces from hostilities with Venezuela
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure; arms sales'
+      - 'Not: measures about forces in another country or with no country named'
+    country: VE
+    audit_full: false
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:119:hconres:64
+        - congress:119:sjres:98
+        - congress:119:sjres:90
+        - congress:119:hconres:68
+      not_counted:
+        - congress:119:hconres:61
+  - id: foreign-wars.remove-forces-syria
+    topic_name: 'Forces abroad: Syria'
+    effect_phrase: direct the President to remove US forces from Syria
+    reverse_phrase: authorize the use of US military force against or in Syria
+    outcome_name: removal of US forces from Syria
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure; arms sales'
+      - 'Not: measures about forces in another country or with no country named'
+    country: SY
+    audit_full: false
+    sort: 3
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:118:hconres:21
+        - congress:118:sjres:51
+      not_counted: []
+  - id: foreign-wars.remove-forces-somalia
+    topic_name: 'Forces abroad: Somalia'
+    effect_phrase: direct the President to remove US forces from Somalia
+    reverse_phrase: authorize the use of US military force against or in Somalia
+    outcome_name: removal of US forces from Somalia
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure; arms sales'
+      - 'Not: measures about forces in another country or with no country named'
+    country: SO
+    audit_full: false
+    sort: 4
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:118:hconres:30
+      not_counted: []
+  - id: foreign-wars.remove-forces-niger
+    topic_name: 'Forces abroad: Niger'
+    effect_phrase: direct the President to remove US forces from hostilities in Niger
+    reverse_phrase: authorize the use of US military force against or in Niger
+    outcome_name: removal of US forces from hostilities in Niger
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure; arms sales'
+      - 'Not: measures about forces in another country or with no country named'
+    country: NE
+    audit_full: false
+    sort: 5
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:118:sjres:44
+      not_counted: []
+  - id: foreign-wars.remove-forces-lebanon
+    topic_name: 'Forces abroad: Lebanon'
+    effect_phrase: direct the President to remove US forces from Lebanon
+    reverse_phrase: authorize the use of US military force against or in Lebanon
+    outcome_name: removal of US forces from Lebanon
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure; arms sales'
+      - 'Not: measures about forces in another country or with no country named'
+    country: LB
+    audit_full: false
+    sort: 6
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:119:hconres:84
+        - congress:119:hconres:108
+      not_counted:
+        - congress:119:hconres:40
+  - id: foreign-wars.remove-forces-cuba
+    topic_name: 'Forces abroad: Cuba'
+    effect_phrase: direct the President to remove US forces from hostilities with Cuba
+    reverse_phrase: authorize the use of US military force against or in Cuba
+    outcome_name: removal of US forces from hostilities with Cuba
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure; arms sales'
+      - 'Not: measures about forces in another country or with no country named'
+    country: CU
+    audit_full: false
+    sort: 7
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:119:sjres:124
+      not_counted: []

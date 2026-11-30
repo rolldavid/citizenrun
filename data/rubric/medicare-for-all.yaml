@@ -1,0 +1,66 @@
+# DATA-rubric
+issue: medicare-for-all
+version: '2026.1'
+topic_name: Health coverage
+topic_name_es: null
+families:
+  - id: medicare-for-all.single-payer
+    topic_name: 'Health coverage: single payer'
+    effect_phrase: create one public health insurance plan that covers every resident
+    reverse_phrase: block or end one public health insurance plan that covers every resident
+    outcome_name: one public health insurance plan for every resident
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure'
+      - 'Not: funding for Medicare or Medicaid as they are; drug prices; hospital funding'
+    country: null
+    audit_full: true
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+  - id: medicare-for-all.public-option
+    topic_name: 'Health coverage: public option'
+    effect_phrase: offer a public health insurance plan that people may choose to buy
+    reverse_phrase: block or end a public health insurance plan that people may choose to buy
+    outcome_name: a public health insurance option
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure'
+      - 'Not: rules for private plans alone; drug prices; hospital funding'
+    country: null
+    audit_full: true
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+  - id: medicare-for-all.premium-help
+    topic_name: 'Health coverage: help with premiums'
+    effect_phrase: extend or expand public help paying health insurance premiums
+    reverse_phrase: end or reduce public help paying health insurance premiums
+    outcome_name: public help paying health insurance premiums
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure'
+      - 'Not: Medicaid rules that do not change help with premiums; health savings accounts alone'
+    country: null
+    audit_full: true
+    sort: 3
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:119:hr:1834
+        - congress:119:s:3385
+      not_counted:
+        - congress:119:hr:498

@@ -1,0 +1,82 @@
+# DATA-rubric
+issue: rent-housing
+version: '2026.1'
+topic_name: Housing costs
+topic_name_es: null
+families:
+  - id: rent-housing.limit-rent-increases
+    topic_name: Rent limits
+    effect_phrase: limit how much rent can rise each year
+    reverse_phrase: remove or loosen a limit on how much rent can rise
+    outcome_name: limits on rent increases
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      ['Not: antisemitism or hate-crime measures; censures; Senate confirmation procedure']
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+  - id: rent-housing.allow-more-homes
+    topic_name: 'Housing: more homes on residential land'
+    effect_phrase: allow more homes on land now zoned for fewer
+    reverse_phrase: keep or restore limits on how many homes are allowed on residential land
+    outcome_name: more homes allowed on residential land
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure'
+      - 'Not: building safety codes alone; tax credits or loans for buyers'
+    country: null
+    audit_full: false
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted:
+        - openstates:ocd-bill/fec5d690-b840-494a-af94-9a0ffef2a20b
+      not_counted: []
+  - id: rent-housing.eviction-protections
+    topic_name: 'Housing: eviction protections'
+    effect_phrase: add protections for tenants facing eviction
+    reverse_phrase: remove or narrow protections for tenants facing eviction
+    outcome_name: protections for tenants facing eviction
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure'
+      - 'Not: rules for mortgages or foreclosures of owners alone'
+    country: null
+    audit_full: false
+    sort: 3
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+  - id: rent-housing.public-housing
+    topic_name: 'Housing: public and social housing'
+    effect_phrase: fund public or social housing
+    reverse_phrase: cut funding for public or social housing
+    outcome_name: funding for public and social housing
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure'
+      - 'Not: tax credits or loans for buyers alone; shelters run without housing funds'
+    country: null
+    audit_full: false
+    sort: 4
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []

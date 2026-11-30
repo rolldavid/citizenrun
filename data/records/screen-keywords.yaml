@@ -1,0 +1,179 @@
+# DATA-records-screen-keywords (draft)
+- issue: rent-housing
+  keywords:
+    - '\b(rent|rents|rental|renters?|tenants?|tenancy|landlords?)\b'
+    - '\bevict(ion|ions|ed)?\b'
+    - '\bhousing\b'
+    - '\b(zoning|upzon\w*|middle housing|accessory dwelling units?|dwelling units?|lot sizes?)\b'
+    - '\bhomeless(ness)?\b'
+  negatives:
+    - '\b(car|vehicle|equipment|tool) rentals?\b'
+    - '\brental cars?\b'
+    - '\bantisemiti\w*'
+    - '\bhate[- ]crimes?\b'
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: utility-bills
+  keywords:
+    - '\butilit(y|ies)\b'
+    - '\b(electric|electricity|power|gas|water) (rates?|bills?|service)\b'
+    - '\b(rate case|rate increases?|ratepayers?)\b'
+    - '\b(shutoffs?|disconnections?)\b'
+    - '\b(public power|electric cooperatives?)\b'
+  negatives:
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: data-centers-ai
+  keywords:
+    - '\bdata cent(er|ers|re|res)\b'
+    - '\bartificial intelligence\b'
+    - '\bAI\b'
+    - '\b(algorithmic|automated decision\w*|machine learning|generative)\b'
+    - '\blarge (electric |power )?loads?\b'
+  negatives:
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: climate
+  keywords:
+    - '\b(climate|greenhouse[- ]gas(es)?|carbon|emissions?|methane)\b'
+    - '\b(clean energy|renewable|solar|wind energy|wind power|electrification|electric vehicles?|heat pumps?)\b'
+    - '\b(fossil fuels?|natural gas|pipelines?|liquefied natural gas|LNG|coal|oil and gas|refiner(y|ies))\b'
+    - '\b(energy (efficiency|code|codes|standards?)|building performance|appliance standards?)\b'
+  negatives:
+    - '\bwater pipelines?\b'
+    - '\bsewer\w*'
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: corporate-subsidies
+  keywords:
+    - '\b(tax (break|breaks|incentives?|credits?|abatements?|exemptions?|deferrals?|preferences?))\b'
+    - '\b(subsid(y|ies|ize|izes)|economic development|business incentives?|job creation)\b'
+    - '\bclawbacks?\b'
+  negatives:
+    - '\bproperty tax exemptions? for (seniors|veterans|disabled)\b'
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: property-taxes
+  keywords:
+    - '\bproperty tax(es|ation)?\b'
+    - '\b(assessments?|assessors?|assessed value|levy|levies|levy lid)\b'
+    - '\b(homestead|senior citizen|exemptions?) .*\bproperty\b'
+  negatives:
+    - '\b(needs|risk|environmental|impact) assessments?\b'
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: wages-workers
+  keywords:
+    - '\b(minimum wages?|prevailing wages?|wages?|overtime|pay equity)\b'
+    - '\b(workers?|employees?|employers?|labor|labour|workplace|employment)\b'
+    - '\b(collective bargaining|unions?|strikes?|paid (sick|family|medical) leave)\b'
+  negatives:
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: policing-justice
+  keywords:
+    - '\b(police|policing|law enforcement|sheriffs?|officers?)\b'
+    - '\b(jails?|prisons?|corrections|incarcerat\w*)\b'
+    - '\b(bail|sentenc\w*|prosecut\w*|criminal|crimes?|felon\w*|misdemeanors?)\b'
+    - '\buse of force\b'
+  negatives:
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: healthcare
+  keywords:
+    - '\b(health care|healthcare|hospitals?|clinics?|medical|patients?)\b'
+    - '\b(medicaid|apple health|prescription drugs?|insulin|drug prices?|medical debt)\b'
+    - '\b(cost[- ]sharing|out[- ]of[- ]pocket)\b'
+  negatives:
+    - '\bveterinar\w*'
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: medicare-for-all
+  keywords:
+    - '\b(single[- ]payer|universal health (care|coverage)|medicare for all)\b'
+    - '\bpublic option\b'
+    - '\b(health (insurance|coverage|benefit exchange)|health plans?)\b'
+    - '\bpremiums?\b'
+    - '\b(cascade care|premium (assistance|tax credits?|subsid\w*))\b'
+  negatives:
+    - '\b(auto|vehicle|homeowners|crop|flood|unemployment) insurance premiums?\b'
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: schools
+  keywords:
+    - '\b(schools?|school districts?|students?|teachers?|educators?|K-12|kindergarten)\b'
+    - '\b(charter schools?|vouchers?|curricul\w*|education funding|basic education)\b'
+  negatives:
+    - '\b(medical|law|driving|flight) schools?\b'
+    - '\bantisemiti\w*'
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: water-land
+  keywords:
+    - '\b(water rights?|water supply|water quality|watersheds?|aquifers?|groundwater|streams?|rivers?|salmon)\b'
+    - '\b(public lands?|forests?|forestry|parks?|wildlife|habitat|wetlands?|shorelines?)\b'
+    - '\b(mining|drilling|pollut\w*|toxic|hazardous (waste|substances?)|environmental)\b'
+  negatives:
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: transit
+  keywords:
+    - '\b(transit|public transportation|buses|bus service|light rail|commuter rail|ferr(y|ies)|passenger rail)\b'
+    - '\b(fares?|sound transit|transit authorit(y|ies))\b'
+  negatives:
+    - '\bin transit\b'
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: voting-access
+  keywords:
+    - '\b(voters?|voting|ballots?|elections?|polling places?|redistricting)\b'
+    - '\b(voter registration|mail voting|vote by mail|voter identification|voter ID|canvass\w*|certif(y|ication) of (the )?(election|results))\b'
+  negatives:
+    - '\b(union|board|shareholder) elections?\b'
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: money-in-politics
+  keywords:
+    - '\b(campaign (finance|contributions?|spending)|contribution limits?|political committees?)\b'
+    - '\b(public (campaign )?financing|disclosure|lobby(ing|ists?)|public disclosure commission)\b'
+    - '\b(independent expenditures?|electioneering|dark money)\b'
+  negatives:
+    - '\b(medical|financial) disclosure forms?\b.*\bpatients?\b'
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: nominations
+  keywords:
+    - '\b(primar(y|ies)|caucus(es)?|nominat(e|ed|ing|ion|ions)|political part(y|ies))\b'
+    - '\b(ballot access|ranked[- ]choice|top[- ]two|open primar(y|ies)|precinct committee officers?)\b'
+  negatives:
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+    - '\bnominat\w* (of|for) .*\b(board|commission|judge|judges|director)\b'
+    - '\bcensur\w*'
+- issue: public-money
+  keywords:
+    - '\b(pensions?|retirement systems?|investment board|state investment|endowments?|treasur(y|er))\b'
+    - '\b(divest\w*|investments? of public funds|public funds)\b'
+  negatives:
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+- issue: defund-israel
+  keywords:
+    - '\bIsrael\b'
+    - '\bIsrael Bonds?\b'
+    - '\bboycotts?\b'
+  negatives:
+    - '\bantisemiti\w*'
+    - '\bhate[- ]crimes?\b'
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'
+    - '\bHolocaust\b'
+- issue: foreign-wars
+  keywords:
+    - '\b(war powers|armed forces|military|national guard|use of force|hostilities)\b'
+    - '\b(defense (spending|appropriations?|budget)|arms sales?|foreign military)\b'
+  negatives:
+    - '\bveterans?\b'
+    - '\bmilitary spouses?\b'
+    - '\bantisemiti\w*'
+    - '\bcensur\w*'
+    - '\bconfirm(ing|ation)\b.*\bappoint\w*'

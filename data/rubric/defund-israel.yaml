@@ -1,0 +1,69 @@
+# DATA-rubric
+issue: defund-israel
+version: '2026.1'
+topic_name: Israel
+topic_name_es: null
+families:
+  - id: defund-israel.military-aid-israel
+    topic_name: 'Israel: military aid'
+    effect_phrase: provide weapons or military aid to Israel
+    reverse_phrase: block or cut weapons or military aid to Israel
+    outcome_name: weapons or military aid to Israel
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: antisemitism or hate-crime measures; censures; Senate confirmation procedure'
+      - 'Not: humanitarian aid to civilians alone; sanctions on other countries or groups'
+    country: IL
+    audit_full: true
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:119:sjres:41
+        - congress:119:sjres:26
+        - congress:118:hr:8034
+        - congress:118:hr:6126
+      not_counted:
+        - congress:118:hres:894
+        - congress:118:hres:845
+  - id: defund-israel.anti-boycott-laws
+    topic_name: 'Israel: boycott laws'
+    effect_phrase: bar public contracts or investments with companies that boycott Israel
+    reverse_phrase: remove a bar on public contracts or investments with companies that boycott Israel
+    outcome_name: limits on boycotts of Israel
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: antisemitism or hate-crime measures; censures; Senate confirmation procedure'
+      - 'Not: boycott or contract rules that do not name Israel'
+    country: IL
+    audit_full: true
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+  - id: defund-israel.israel-bonds
+    topic_name: 'Israel: bonds held with public funds'
+    effect_phrase: buy or keep Israel Bonds with public funds
+    reverse_phrase: sell or bar Israel Bonds held with public funds
+    outcome_name: public funds held in Israel Bonds
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: antisemitism or hate-crime measures; censures; Senate confirmation procedure'
+      - 'Not: investment or divestment rules that do not name Israel or Israel Bonds'
+    country: IL
+    audit_full: true
+    sort: 3
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []

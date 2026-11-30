@@ -1,0 +1,96 @@
+# DATA-rubric
+issue: climate
+version: '2026.1'
+topic_name: Climate and energy
+topic_name_es: null
+families:
+  - id: climate.emission-limits
+    topic_name: 'Climate: emission limits'
+    effect_phrase: set or keep a limit on greenhouse-gas emissions
+    reverse_phrase: remove a limit on greenhouse-gas emissions
+    outcome_name: limits on greenhouse-gas emissions
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure'
+      - 'Not: limits on other air pollutants, such as mercury or soot, that do not cover greenhouse gases; research funding alone'
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:119:hjres:35
+        - congress:119:sjres:12
+        - congress:118:hjres:136
+        - congress:118:sjres:61
+      not_counted:
+        - congress:119:hjres:61
+        - congress:119:sjres:188
+  - id: climate.fossil-fuel-approvals
+    topic_name: 'Climate: fossil-fuel plants and pipelines'
+    effect_phrase: approve or speed permits for fossil-fuel plants, pipelines or export terminals
+    reverse_phrase: block or slow permits for fossil-fuel plants, pipelines or export terminals
+    outcome_name: permits for fossil-fuel plants, pipelines and export terminals
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure'
+      - 'Not: pipeline safety or research funding alone; water and sewer pipes'
+    country: null
+    audit_full: false
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:119:hr:3668
+        - congress:119:hr:1949
+        - congress:118:hr:7176
+      not_counted:
+        - congress:118:hr:7073
+  - id: climate.clean-standards
+    topic_name: 'Climate: clean-energy and building standards'
+    effect_phrase: set clean-energy, energy-efficiency or building-emission standards
+    reverse_phrase: remove or block clean-energy, energy-efficiency or building-emission standards
+    outcome_name: clean-energy and building-emission standards
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure'
+      - 'Not: building safety codes alone; limits on vehicle or power-plant emissions, which are emission limits'
+    country: null
+    audit_full: false
+    sort: 3
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:119:hjres:42
+        - congress:119:hr:4626
+        - congress:118:hr:6192
+      not_counted: []
+  - id: climate.transit-electrification
+    topic_name: 'Climate: transit and electrification'
+    effect_phrase: fund public transit or the switch to electric power
+    reverse_phrase: cut funding for public transit or the switch to electric power
+    outcome_name: funding for transit and electrification
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure'
+      - 'Not: road and highway funding alone; fares and transit service rules without funding'
+    country: null
+    audit_full: false
+    sort: 4
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:118:hr:1023
+      not_counted: []

@@ -20,3 +20,5 @@ export * from './prompts/second-pass-v1.ts';
 export * from './labels.ts';
 export * from './prompts/label-v1.ts';
 export * from './prompts/screen-v1.ts';
+export * from './prompts/label-rubric.ts';
+export * from './prompts/screen-issues.ts';
