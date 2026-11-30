@@ -1,0 +1,2281 @@
+# PIPE-spike-labels
+seed: 20261115
+built_on: "2026-11-30"
+entries:
+  - group: congress
+    measure_key: "congress:118:hconres:21"
+    version_key: "congress:118:hconres:21@ih"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hconres/BILLS-118hconres21ih.xml"
+    roll_calls:
+      - "house:118:1:136"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:118:hconres:30"
+    version_key: "congress:118:hconres:30@ih"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hconres/BILLS-118hconres30ih.xml"
+    roll_calls:
+      - "house:118:1:201"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:118:hjres:24"
+    version_key: "congress:118:hjres:24@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hjres/BILLS-118hjres24eh.xml"
+    roll_calls:
+      - "house:118:1:118"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hjres:44"
+    version_key: "congress:118:hjres:44@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hjres/BILLS-118hjres44eh.xml"
+    roll_calls:
+      - "house:118:1:252"
+      - "senate:118:1:171"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:1"
+    version_key: "congress:118:hr:1@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hr/BILLS-118hr1eh.xml"
+    roll_calls:
+      - "house:118:1:182"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:1103"
+    version_key: "congress:118:hr:1103@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr1103eh.xml"
+    roll_calls:
+      - "house:118:2:405"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:115"
+    version_key: "congress:118:hr:115@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr115eh.xml"
+    roll_calls:
+      - "house:118:2:509"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:1353"
+    version_key: "congress:118:hr:1353@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hr/BILLS-118hr1353eh.xml"
+    roll_calls:
+      - "house:118:1:197"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:1547"
+    version_key: "congress:118:hr:1547@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hr/BILLS-118hr1547eh.xml"
+    roll_calls:
+      - "house:118:1:694"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:1607"
+    version_key: "congress:118:hr:1607@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hr/BILLS-118hr1607eh.xml"
+    roll_calls:
+      - "house:118:1:599"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:2"
+    version_key: "congress:118:hr:2@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hr/BILLS-118hr2eh.xml"
+    roll_calls:
+      - "house:118:1:209"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:2365"
+    version_key: "congress:118:hr:2365@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hr/BILLS-118hr2365eh.xml"
+    roll_calls:
+      - "house:118:1:724"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:2793"
+    version_key: "congress:118:hr:2793@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hr/BILLS-118hr2793eh.xml"
+    roll_calls:
+      - "house:118:1:245"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:340"
+    version_key: "congress:118:hr:340@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hr/BILLS-118hr340eh.xml"
+    roll_calls:
+      - "house:118:1:561"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:354"
+    version_key: "congress:118:hr:354@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr354eh.xml"
+    roll_calls:
+      - "house:118:2:213"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:382"
+    version_key: "congress:118:hr:382@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hr/BILLS-118hr382eh.xml"
+    roll_calls:
+      - "house:118:1:100"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:3950"
+    version_key: "congress:118:hr:3950@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr3950eh.xml"
+    roll_calls:
+      - "house:118:2:212"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:4639"
+    version_key: "congress:118:hr:4639@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr4639eh.xml"
+    roll_calls:
+      - "house:118:2:136"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:4665"
+    version_key: "congress:118:hr:4665@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hr/BILLS-118hr4665eh.xml"
+    roll_calls:
+      - "house:118:1:500"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:4723"
+    version_key: "congress:118:hr:4723@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr4723eh.xml"
+    roll_calls:
+      - "house:118:2:87"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:4984"
+    version_key: "congress:118:hr:4984@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr4984eh.xml"
+    roll_calls:
+      - "house:118:2:56"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:533"
+    version_key: "congress:118:hr:533@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr533eh.xml"
+    roll_calls:
+      - "house:118:2:53"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:5349"
+    version_key: "congress:118:hr:5349@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr5349eh.xml"
+    roll_calls:
+      - "house:118:2:492"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:538"
+    version_key: "congress:118:hr:538@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hr/BILLS-118hr538eh.xml"
+    roll_calls:
+      - "house:118:1:121"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:5585"
+    version_key: "congress:118:hr:5585@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr5585eh.xml"
+    roll_calls:
+      - "house:118:2:25"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:5856"
+    version_key: "congress:118:hr:5856@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr5856eh.xml"
+    roll_calls:
+      - "house:118:2:41"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:5863"
+    version_key: "congress:118:hr:5863@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr5863eh.xml"
+    roll_calls:
+      - "house:118:2:219"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:589"
+    version_key: "congress:118:hr:589@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hr/BILLS-118hr589eh.xml"
+    roll_calls:
+      - "house:118:1:384"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:6009"
+    version_key: "congress:118:hr:6009@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr6009eh.xml"
+    roll_calls:
+      - "house:118:2:95"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:6046"
+    version_key: "congress:118:hr:6046@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr6046eh.xml"
+    roll_calls:
+      - "house:118:2:137"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:6126"
+    version_key: "congress:118:hr:6126@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hr/BILLS-118hr6126eh.xml"
+    roll_calls:
+      - "house:118:1:577"
+    reason: appendix
+  - group: congress
+    measure_key: "congress:118:hr:615"
+    version_key: "congress:118:hr:615@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr615eh.xml"
+    roll_calls:
+      - "house:118:2:167"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:6408"
+    version_key: "congress:118:hr:6408@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr6408eh.xml"
+    roll_calls:
+      - "house:118:2:121"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:6603"
+    version_key: "congress:118:hr:6603@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr6603eh.xml"
+    roll_calls:
+      - "house:118:2:130"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:6918"
+    version_key: "congress:118:hr:6918@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr6918eh.xml"
+    roll_calls:
+      - "house:118:2:17"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:6983"
+    version_key: "congress:118:hr:6983@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr6983eh.xml"
+    roll_calls:
+      - "house:118:2:234"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:7217"
+    version_key: "congress:118:hr:7217@ih"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr7217ih.xml"
+    roll_calls:
+      - "house:118:2:38"
+    reason: israel_family
+  - group: congress
+    measure_key: "congress:118:hr:7409"
+    version_key: "congress:118:hr:7409@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr7409eh.xml"
+    roll_calls:
+      - "house:118:2:464"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:7521"
+    version_key: "congress:118:hr:7521@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr7521eh.xml"
+    roll_calls:
+      - "house:118:2:86"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:7525"
+    version_key: "congress:118:hr:7525@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr7525eh.xml"
+    roll_calls:
+      - "house:118:2:178"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:8034"
+    version_key: "congress:118:hr:8034@ih"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr8034ih.xml"
+    roll_calls:
+      - "house:118:2:152"
+    reason: israel_family
+  - group: congress
+    measure_key: "congress:118:hr:813"
+    version_key: "congress:118:hr:813@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hr/BILLS-118hr813eh.xml"
+    roll_calls:
+      - "house:118:1:330"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:8333"
+    version_key: "congress:118:hr:8333@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr8333eh.xml"
+    roll_calls:
+      - "house:118:2:402"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:8368"
+    version_key: "congress:118:hr:8368@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr8368eh.xml"
+    roll_calls:
+      - "house:118:2:475"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:8369"
+    version_key: "congress:118:hr:8369@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr8369eh.xml"
+    roll_calls:
+      - "house:118:2:217"
+    reason: israel_family
+  - group: congress
+    measure_key: "congress:118:hr:839"
+    version_key: "congress:118:hr:839@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr839eh.xml"
+    roll_calls:
+      - "house:118:2:9"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:8663"
+    version_key: "congress:118:hr:8663@enr"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr8663enr.xml"
+    roll_calls:
+      - "house:118:2:514"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:8932"
+    version_key: "congress:118:hr:8932@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr8932eh.xml"
+    roll_calls:
+      - "house:118:2:465"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:9076"
+    version_key: "congress:118:hr:9076@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr9076eh.xml"
+    roll_calls:
+      - "house:118:2:423"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:9598"
+    version_key: "congress:118:hr:9598@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr9598eh.xml"
+    roll_calls:
+      - "house:118:2:485"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hr:9747"
+    version_key: "congress:118:hr:9747@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hr/BILLS-118hr9747eh.xml"
+    roll_calls:
+      - "senate:118:2:255"
+      - "house:118:2:450"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hres:1292"
+    version_key: "congress:118:hres:1292@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hres/BILLS-118hres1292eh.xml"
+    roll_calls:
+      - "house:118:2:260"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hres:288"
+    version_key: "congress:118:hres:288@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hres/BILLS-118hres288eh.xml"
+    roll_calls:
+      - "house:118:2:133"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hres:521"
+    version_key: "congress:118:hres:521@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hres/BILLS-118hres521eh.xml"
+    roll_calls:
+      - "house:118:1:276"
+      - "house:118:1:283"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hres:559"
+    version_key: "congress:118:hres:559@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hres/BILLS-118hres559eh.xml"
+    roll_calls:
+      - "house:118:1:560"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hres:76"
+    version_key: "congress:118:hres:76@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hres/BILLS-118hres76eh.xml"
+    roll_calls:
+      - "house:118:1:105"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:hres:771"
+    version_key: "congress:118:hres:771@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/hres/BILLS-118hres771eh.xml"
+    roll_calls:
+      - "house:118:1:528"
+    reason: appendix
+  - group: congress
+    measure_key: "congress:118:hres:863"
+    version_key: "congress:118:hres:863@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/hres/BILLS-118hres863eh.xml"
+    roll_calls:
+      - "house:118:2:37"
+      - "house:118:2:43"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:s:2226"
+    version_key: "congress:118:s:2226@es"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/s/BILLS-118s2226es.xml"
+    roll_calls:
+      - "senate:118:1:212"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:s:316"
+    version_key: "congress:118:s:316@es"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/s/BILLS-118s316es.xml"
+    roll_calls:
+      - "senate:118:1:77"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:sjres:111"
+    version_key: "congress:118:sjres:111@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/sjres/BILLS-118sjres111is.xml"
+    roll_calls:
+      - "senate:118:2:292"
+    reason: israel_family
+  - group: congress
+    measure_key: "congress:118:sjres:113"
+    version_key: "congress:118:sjres:113@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/sjres/BILLS-118sjres113is.xml"
+    roll_calls:
+      - "senate:118:2:293"
+    reason: israel_family
+  - group: congress
+    measure_key: "congress:118:sjres:23"
+    version_key: "congress:118:sjres:23@es"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/sjres/BILLS-118sjres23es.xml"
+    roll_calls:
+      - "senate:118:1:122"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:sjres:24"
+    version_key: "congress:118:sjres:24@enr"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/sjres/BILLS-118sjres24enr.xml"
+    roll_calls:
+      - "senate:118:1:243"
+    reason: random
+  - group: congress
+    measure_key: "congress:118:sjres:44"
+    version_key: "congress:118:sjres:44@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/sjres/BILLS-118sjres44is.xml"
+    roll_calls:
+      - "senate:118:1:270"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:118:sjres:51"
+    version_key: "congress:118:sjres:51@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/1/sjres/BILLS-118sjres51is.xml"
+    roll_calls:
+      - "senate:118:1:333"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:118:sjres:58"
+    version_key: "congress:118:sjres:58@es"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/118/2/sjres/BILLS-118sjres58es.xml"
+    roll_calls:
+      - "senate:118:2:176"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hconres:108"
+    version_key: "congress:119:hconres:108@ih"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hconres/BILLS-119hconres108ih.xml"
+    roll_calls:
+      - "house:119:2:232"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:hconres:14"
+    version_key: "congress:119:hconres:14@enr"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hconres/BILLS-119hconres14enr.xml"
+    roll_calls:
+      - "house:119:1:100"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hconres:30"
+    version_key: "congress:119:hconres:30@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hconres/BILLS-119hconres30eh.xml"
+    roll_calls:
+      - "house:119:1:123"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hconres:38"
+    version_key: "congress:119:hconres:38@ih"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hconres/BILLS-119hconres38ih.xml"
+    roll_calls:
+      - "house:119:2:85"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:hconres:40"
+    version_key: "congress:119:hconres:40@ih"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hconres/BILLS-119hconres40ih.xml"
+    roll_calls:
+      - "house:119:2:114"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:hconres:64"
+    version_key: "congress:119:hconres:64@ih"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hconres/BILLS-119hconres64ih.xml"
+    roll_calls:
+      - "house:119:1:346"
+    reason: appendix
+  - group: congress
+    measure_key: "congress:119:hconres:68"
+    version_key: "congress:119:hconres:68@ih"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hconres/BILLS-119hconres68ih.xml"
+    roll_calls:
+      - "house:119:2:48"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:hconres:75"
+    version_key: "congress:119:hconres:75@ih"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hconres/BILLS-119hconres75ih.xml"
+    roll_calls:
+      - "house:119:2:170"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:hconres:84"
+    version_key: "congress:119:hconres:84@ih"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hconres/BILLS-119hconres84ih.xml"
+    roll_calls:
+      - "house:119:2:201"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:hconres:86"
+    version_key: "congress:119:hconres:86@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hconres/BILLS-119hconres86eh.xml"
+    roll_calls:
+      - "house:119:2:199"
+      - "senate:119:2:184"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:hconres:89"
+    version_key: "congress:119:hconres:89@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hconres/BILLS-119hconres89eh.xml"
+    roll_calls:
+      - "house:119:2:282"
+      - "senate:119:2:244"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:hconres:93"
+    version_key: "congress:119:hconres:93@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hconres/BILLS-119hconres93eh.xml"
+    roll_calls:
+      - "house:119:2:307"
+      - "senate:119:2:269"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:hjres:35"
+    version_key: "congress:119:hjres:35@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hjres/BILLS-119hjres35eh.xml"
+    roll_calls:
+      - "house:119:1:52"
+      - "senate:119:1:97"
+    reason: appendix
+  - group: congress
+    measure_key: "congress:119:hjres:42"
+    version_key: "congress:119:hjres:42@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hjres/BILLS-119hjres42eh.xml"
+    roll_calls:
+      - "house:119:1:59"
+      - "senate:119:1:223"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:1"
+    version_key: "congress:119:hr:1@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hr/BILLS-119hr1eh.xml"
+    roll_calls:
+      - "house:119:1:145"
+    reason: appendix
+  - group: congress
+    measure_key: "congress:119:hr:1048"
+    version_key: "congress:119:hr:1048@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hr/BILLS-119hr1048eh.xml"
+    roll_calls:
+      - "house:119:1:83"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:1263"
+    version_key: "congress:119:hr:1263@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hr/BILLS-119hr1263eh.xml"
+    roll_calls:
+      - "house:119:1:132"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:1346"
+    version_key: "congress:119:hr:1346@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr1346eh.xml"
+    roll_calls:
+      - "house:119:2:164"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:152"
+    version_key: "congress:119:hr:152@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hr/BILLS-119hr152eh.xml"
+    roll_calls:
+      - "house:119:1:9"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:164"
+    version_key: "congress:119:hr:164@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hr/BILLS-119hr164eh.xml"
+    roll_calls:
+      - "house:119:1:13"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:1834"
+    version_key: "congress:119:hr:1834@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr1834eh.xml"
+    roll_calls:
+      - "house:119:2:11"
+    reason: appendix
+  - group: congress
+    measure_key: "congress:119:hr:1917"
+    version_key: "congress:119:hr:1917@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hr/BILLS-119hr1917eh.xml"
+    roll_calls:
+      - "house:119:1:216"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:1919"
+    version_key: "congress:119:hr:1919@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hr/BILLS-119hr1919eh.xml"
+    roll_calls:
+      - "house:119:1:201"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:1949"
+    version_key: "congress:119:hr:1949@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hr/BILLS-119hr1949eh.xml"
+    roll_calls:
+      - "house:119:1:304"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:1958"
+    version_key: "congress:119:hr:1958@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr1958eh.xml"
+    roll_calls:
+      - "house:119:2:94"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:2056"
+    version_key: "congress:119:hr:2056@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hr/BILLS-119hr2056eh.xml"
+    roll_calls:
+      - "house:119:1:171"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:2071"
+    version_key: "congress:119:hr:2071@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr2071eh.xml"
+    roll_calls:
+      - "house:119:2:156"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:2347"
+    version_key: "congress:119:hr:2347@eas"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr2347eas.xml"
+    roll_calls:
+      - "senate:119:2:270"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:2659"
+    version_key: "congress:119:hr:2659@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hr/BILLS-119hr2659eh.xml"
+    roll_calls:
+      - "house:119:1:287"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:2931"
+    version_key: "congress:119:hr:2931@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hr/BILLS-119hr2931eh.xml"
+    roll_calls:
+      - "house:119:1:153"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:3617"
+    version_key: "congress:119:hr:3617@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr3617eh.xml"
+    roll_calls:
+      - "house:119:2:64"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:3944"
+    version_key: "congress:119:hr:3944@eas"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hr/BILLS-119hr3944eas.xml"
+    roll_calls:
+      - "senate:119:1:480"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:3978"
+    version_key: "congress:119:hr:3978@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr3978eh.xml"
+    roll_calls:
+      - "house:119:2:315"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:4541"
+    version_key: "congress:119:hr:4541@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr4541eh.xml"
+    roll_calls:
+      - "house:119:2:250"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:4553"
+    version_key: "congress:119:hr:4553@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hr/BILLS-119hr4553eh.xml"
+    roll_calls:
+      - "house:119:1:239"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:4626"
+    version_key: "congress:119:hr:4626@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr4626eh.xml"
+    roll_calls:
+      - "house:119:2:76"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:4690"
+    version_key: "congress:119:hr:4690@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr4690eh.xml"
+    roll_calls:
+      - "house:119:2:134"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:4795"
+    version_key: "congress:119:hr:4795@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr4795eh.xml"
+    roll_calls:
+      - "house:119:2:295"
+    reason: israel_family
+  - group: congress
+    measure_key: "congress:119:hr:5103"
+    version_key: "congress:119:hr:5103@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr5103eh.xml"
+    roll_calls:
+      - "house:119:2:101"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:5587"
+    version_key: "congress:119:hr:5587@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr5587eh.xml"
+    roll_calls:
+      - "house:119:2:137"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:5764"
+    version_key: "congress:119:hr:5764@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr5764eh.xml"
+    roll_calls:
+      - "house:119:2:33"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:6422"
+    version_key: "congress:119:hr:6422@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr6422eh.xml"
+    roll_calls:
+      - "house:119:2:97"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:6500"
+    version_key: "congress:119:hr:6500@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr6500eh.xml"
+    roll_calls:
+      - "house:119:2:14"
+    reason: appendix
+  - group: congress
+    measure_key: "congress:119:hr:6500"
+    version_key: "congress:119:hr:6500@enr"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr6500enr.xml"
+    roll_calls:
+      - "house:119:2:286"
+    reason: appendix
+  - group: congress
+    measure_key: "congress:119:hr:6504"
+    version_key: "congress:119:hr:6504@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr6504eh.xml"
+    roll_calls:
+      - "house:119:2:15"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:7008"
+    version_key: "congress:119:hr:7008@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr7008eh.xml"
+    roll_calls:
+      - "house:119:2:280"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:7147"
+    version_key: "congress:119:hr:7147@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr7147eh.xml"
+    roll_calls:
+      - "house:119:2:42"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:77"
+    version_key: "congress:119:hr:77@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/hr/BILLS-119hr77eh.xml"
+    roll_calls:
+      - "house:119:1:41"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:7744"
+    version_key: "congress:119:hr:7744@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr7744eh.xml"
+    roll_calls:
+      - "house:119:2:87"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:7892"
+    version_key: "congress:119:hr:7892@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr7892eh.xml"
+    roll_calls:
+      - "house:119:2:217"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:9500"
+    version_key: "congress:119:hr:9500@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr9500eh.xml"
+    roll_calls:
+      - "house:119:2:305"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:9576"
+    version_key: "congress:119:hr:9576@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr9576eh.xml"
+    roll_calls:
+      - "house:119:2:309"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hr:9612"
+    version_key: "congress:119:hr:9612@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hr/BILLS-119hr9612eh.xml"
+    roll_calls:
+      - "house:119:2:316"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hres:1335"
+    version_key: "congress:119:hres:1335@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hres/BILLS-119hres1335eh.xml"
+    roll_calls:
+      - "house:119:2:222"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:hres:1498"
+    version_key: "congress:119:hres:1498@eh"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/hres/BILLS-119hres1498eh.xml"
+    roll_calls:
+      - "house:119:2:292"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:s:1020"
+    version_key: "congress:119:s:1020@es"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/s/BILLS-119s1020es.xml"
+    roll_calls:
+      - "house:119:2:129"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:s:1071"
+    version_key: "congress:119:s:1071@eah"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/s/BILLS-119s1071eah.xml"
+    roll_calls:
+      - "house:119:1:320"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:s:2503"
+    version_key: "congress:119:s:2503@es"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/s/BILLS-119s2503es.xml"
+    roll_calls:
+      - "house:119:2:72"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:s:254"
+    version_key: "congress:119:s:254@es"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/s/BILLS-119s254es.xml"
+    roll_calls:
+      - "house:119:2:193"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:s:284"
+    version_key: "congress:119:s:284@es"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/s/BILLS-119s284es.xml"
+    roll_calls:
+      - "house:119:1:335"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:s:307"
+    version_key: "congress:119:s:307@es"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/s/BILLS-119s307es.xml"
+    roll_calls:
+      - "house:119:2:284"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:sjres:104"
+    version_key: "congress:119:sjres:104@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/sjres/BILLS-119sjres104is.xml"
+    roll_calls:
+      - "senate:119:2:46"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:sjres:114"
+    version_key: "congress:119:sjres:114@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/sjres/BILLS-119sjres114is.xml"
+    roll_calls:
+      - "senate:119:2:88"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:sjres:116"
+    version_key: "congress:119:sjres:116@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/sjres/BILLS-119sjres116is.xml"
+    roll_calls:
+      - "senate:119:2:69"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:sjres:118"
+    version_key: "congress:119:sjres:118@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/sjres/BILLS-119sjres118is.xml"
+    roll_calls:
+      - "senate:119:2:58"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:sjres:123"
+    version_key: "congress:119:sjres:123@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/sjres/BILLS-119sjres123is.xml"
+    roll_calls:
+      - "senate:119:2:79"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:sjres:124"
+    version_key: "congress:119:sjres:124@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/sjres/BILLS-119sjres124is.xml"
+    roll_calls:
+      - "senate:119:2:108"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:sjres:138"
+    version_key: "congress:119:sjres:138@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/sjres/BILLS-119sjres138is.xml"
+    roll_calls:
+      - "senate:119:2:81"
+    reason: israel_family
+  - group: congress
+    measure_key: "congress:119:sjres:163"
+    version_key: "congress:119:sjres:163@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/sjres/BILLS-119sjres163is.xml"
+    roll_calls:
+      - "senate:119:2:118"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:sjres:172"
+    version_key: "congress:119:sjres:172@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/sjres/BILLS-119sjres172is.xml"
+    roll_calls:
+      - "senate:119:2:174"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:sjres:180"
+    version_key: "congress:119:sjres:180@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/sjres/BILLS-119sjres180is.xml"
+    roll_calls:
+      - "senate:119:2:207"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:sjres:181"
+    version_key: "congress:119:sjres:181@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/sjres/BILLS-119sjres181is.xml"
+    roll_calls:
+      - "senate:119:2:216"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:sjres:184"
+    version_key: "congress:119:sjres:184@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/sjres/BILLS-119sjres184is.xml"
+    roll_calls:
+      - "senate:119:2:113"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:sjres:185"
+    version_key: "congress:119:sjres:185@pcs"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/sjres/BILLS-119sjres185pcs.xml"
+    roll_calls:
+      - "senate:119:2:129"
+      - "senate:119:2:192"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:sjres:26"
+    version_key: "congress:119:sjres:26@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/sjres/BILLS-119sjres26is.xml"
+    roll_calls:
+      - "senate:119:1:166"
+    reason: israel_family
+  - group: congress
+    measure_key: "congress:119:sjres:32"
+    version_key: "congress:119:sjres:32@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/sjres/BILLS-119sjres32is.xml"
+    roll_calls:
+      - "senate:119:2:80"
+    reason: israel_family
+  - group: congress
+    measure_key: "congress:119:sjres:33"
+    version_key: "congress:119:sjres:33@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/sjres/BILLS-119sjres33is.xml"
+    roll_calls:
+      - "senate:119:1:165"
+    reason: israel_family
+  - group: congress
+    measure_key: "congress:119:sjres:34"
+    version_key: "congress:119:sjres:34@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/sjres/BILLS-119sjres34is.xml"
+    roll_calls:
+      - "senate:119:1:455"
+    reason: israel_family
+  - group: congress
+    measure_key: "congress:119:sjres:41"
+    version_key: "congress:119:sjres:41@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/sjres/BILLS-119sjres41is.xml"
+    roll_calls:
+      - "senate:119:1:454"
+    reason: appendix
+  - group: congress
+    measure_key: "congress:119:sjres:59"
+    version_key: "congress:119:sjres:59@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/sjres/BILLS-119sjres59is.xml"
+    roll_calls:
+      - "senate:119:1:328"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:sjres:7"
+    version_key: "congress:119:sjres:7@es"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/sjres/BILLS-119sjres7es.xml"
+    roll_calls:
+      - "senate:119:1:238"
+    reason: random
+  - group: congress
+    measure_key: "congress:119:sjres:90"
+    version_key: "congress:119:sjres:90@is"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/1/sjres/BILLS-119sjres90is.xml"
+    roll_calls:
+      - "senate:119:1:608"
+    reason: war_powers_family
+  - group: congress
+    measure_key: "congress:119:sjres:98"
+    version_key: "congress:119:sjres:98@pcs"
+    text_url: "https://www.govinfo.gov/bulkdata/BILLS/119/2/sjres/BILLS-119sjres98pcs.xml"
+    roll_calls:
+      - "senate:119:2:5"
+      - "senate:119:2:9"
+    reason: appendix
+  - group: washington
+    measure_key: "openstates:ocd-bill/00969e43-8b1b-4366-865a-5dd0f152e404"
+    version_key: "openstates:ocd-bill/00969e43-8b1b-4366-865a-5dd0f152e404@t5d924242d13b"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/11bafe9f-9847-4c9c-a616-6ad8532bf7c7"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/0349e4d6-6742-4206-ad15-ba3e45173588"
+    version_key: "openstates:ocd-bill/0349e4d6-6742-4206-ad15-ba3e45173588@t453b139cbf0b"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/0778a9a5-c798-47f6-b7fa-421c6e139c68"
+      - "openstates:ocd-vote/65dd21b6-2a7a-47c2-a834-f5771008ac08"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/06ce3c4c-bf4f-48fe-a1a1-d0d8a1d8ec7f"
+    version_key: "openstates:ocd-bill/06ce3c4c-bf4f-48fe-a1a1-d0d8a1d8ec7f@t5eebecf3081a"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/a43f35f5-d4b3-4c59-9434-c3ad1bc1bfd7"
+      - "openstates:ocd-vote/82c82a41-573b-46d3-a976-1be83570ec9f"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/075c1ab1-01e6-486a-a04a-0b0b203921a0"
+    version_key: "openstates:ocd-bill/075c1ab1-01e6-486a-a04a-0b0b203921a0@tcc11fb6c844b"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/126aea6c-a096-46a9-9753-7bbea74f5c4b"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/08fac5f4-85f0-4b6e-8bf5-1a8e7d0b7d89"
+    version_key: "openstates:ocd-bill/08fac5f4-85f0-4b6e-8bf5-1a8e7d0b7d89@t5724ce15ff4b"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/16db7c06-52fc-45c0-83b2-297192bc8c9b"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/09cdb8a1-7dcc-4641-8bf9-7d1371df4447"
+    version_key: "openstates:ocd-bill/09cdb8a1-7dcc-4641-8bf9-7d1371df4447@t4dda04235643"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/ffd81a8f-0c2f-4a18-9d07-d4fbf85b1201"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/09d80743-8d85-433a-b5ed-a466128e7740"
+    version_key: "openstates:ocd-bill/09d80743-8d85-433a-b5ed-a466128e7740@t482841533b7d"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/4ebe49fb-d4e4-4e88-94a1-1fef447c54e4"
+      - "openstates:ocd-vote/9b751b86-6f34-404b-b08d-76e5da2ce9b2"
+      - "openstates:ocd-vote/975c5935-b937-45b0-a729-fa43edcdb22c"
+      - "openstates:ocd-vote/25abb541-b844-4d09-ab85-9ed9dad4766a"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/0b88ecd0-cd20-4acd-9c4f-60c81215134b"
+    version_key: "openstates:ocd-bill/0b88ecd0-cd20-4acd-9c4f-60c81215134b@t9831ced02238"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/8944bf61-bb4c-4f8f-917a-d4fde795f4e4"
+      - "openstates:ocd-vote/66a48759-2429-4274-bfc6-5ab55dde1f91"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/0bb085c7-050d-477f-95b8-d51f502121a4"
+    version_key: "openstates:ocd-bill/0bb085c7-050d-477f-95b8-d51f502121a4@t1caa33d22544"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/7cff1405-b794-403b-8340-cd0f161fc869"
+      - "openstates:ocd-vote/e16e411c-4260-42b1-a8f2-f2aad1df96e1"
+      - "openstates:ocd-vote/04a15316-f920-424c-93a9-9a709d3899c0"
+      - "openstates:ocd-vote/f55afa0c-d2cb-4716-ab1c-71a5c8912a30"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/0c2794f9-2a67-415d-888f-bad348a6efbc"
+    version_key: "openstates:ocd-bill/0c2794f9-2a67-415d-888f-bad348a6efbc@tb25c0ccd1cd4"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/9fb5f3d8-fe10-49de-b40e-171b2826186d"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/0cb29041-6aa2-4e7c-8724-c41ea228c0a1"
+    version_key: "openstates:ocd-bill/0cb29041-6aa2-4e7c-8724-c41ea228c0a1@t2f03bb470480"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/2c57c7a9-89ac-407c-aedf-083721b5c979"
+      - "openstates:ocd-vote/83251c97-f4ea-42c9-81ae-667bd97b87d2"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/0de44733-95bd-45dd-ac70-47733d873566"
+    version_key: "openstates:ocd-bill/0de44733-95bd-45dd-ac70-47733d873566@tece313ae9746"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/a6c1bfe9-2e3a-4623-a97a-e3fe6c772175"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/0df10ee7-3b57-4c08-9433-53828082e6c1"
+    version_key: "openstates:ocd-bill/0df10ee7-3b57-4c08-9433-53828082e6c1@t579eaf803b70"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/85bb89fe-5b77-44a9-b8cc-3b62c8eefb0f"
+      - "openstates:ocd-vote/4f2181b7-439d-49e7-94bf-4bc435a76f32"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/0e7b3281-875c-4431-8aa0-0b28cb4af64e"
+    version_key: "openstates:ocd-bill/0e7b3281-875c-4431-8aa0-0b28cb4af64e@t7c65a54cd86e"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/e6e9e1c9-0034-4601-acb1-2127cd15f9ab"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/10e531e5-f6e8-40e4-9366-25ee8854126e"
+    version_key: "openstates:ocd-bill/10e531e5-f6e8-40e4-9366-25ee8854126e@t7bd3cebaab6e"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/0556b793-f951-4500-b5f2-5ce83165c85b"
+      - "openstates:ocd-vote/3cbfa233-144c-42c6-8b66-bc15c8db0474"
+      - "openstates:ocd-vote/69147829-687f-4b5b-919b-d1277c81fb2a"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/1215225f-5238-456f-a560-1582bec676e7"
+    version_key: "openstates:ocd-bill/1215225f-5238-456f-a560-1582bec676e7@t0ff451bc63c1"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/f5b69bd6-6d69-4e25-842f-a4a883f4a1df"
+      - "openstates:ocd-vote/b87c396b-cd4b-43ee-b146-267de9242c7d"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/12230597-66d4-47b8-8770-d8433739c0ac"
+    version_key: "openstates:ocd-bill/12230597-66d4-47b8-8770-d8433739c0ac@tf9398a199d10"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/45b04b3c-0396-43f4-92ff-3b12c3120085"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/12da47be-4228-43e2-b9b9-66c52df6075e"
+    version_key: "openstates:ocd-bill/12da47be-4228-43e2-b9b9-66c52df6075e@tedccf36dc853"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/04181c36-5a18-4b0b-ad75-231a657d2300"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/12e441ac-fb6f-4d5a-a7a9-52533c300135"
+    version_key: "openstates:ocd-bill/12e441ac-fb6f-4d5a-a7a9-52533c300135@tc7aa026089fd"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/bd4de98f-dd79-470e-a0a2-2dad5533aa29"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/151411ac-1bc1-4423-91c1-4bfe61ff3878"
+    version_key: "openstates:ocd-bill/151411ac-1bc1-4423-91c1-4bfe61ff3878@t53da1e24bb76"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/0f978801-28e4-402f-844b-0175425eb579"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/15f35477-c430-46aa-a38d-6a30e3b62a8c"
+    version_key: "openstates:ocd-bill/15f35477-c430-46aa-a38d-6a30e3b62a8c@t256c06fdccab"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/a108a2c8-b2b3-48d5-94fa-7c68e9b77f60"
+      - "openstates:ocd-vote/f709a4f1-98c7-4bf7-8f55-8cae466846c1"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/1f3de377-555c-4703-b04d-1c8da4a3dcdf"
+    version_key: "openstates:ocd-bill/1f3de377-555c-4703-b04d-1c8da4a3dcdf@t1ae9e23f1836"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/6a7be3ec-4dd7-40f4-baaa-5e9a38bba2a9"
+      - "openstates:ocd-vote/31970a26-6c82-4915-b1a5-80bead02977c"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/2032f28e-b5fd-40b2-8cd2-b51f18dce144"
+    version_key: "openstates:ocd-bill/2032f28e-b5fd-40b2-8cd2-b51f18dce144@t516edb9b8e03"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/40cd359c-f044-405f-bf55-172f6e70cf49"
+      - "openstates:ocd-vote/bb5eb0a8-2a8a-4c56-910c-25f10bf8988d"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/222b36b3-50a7-48a0-a68c-b0b0a9fbe870"
+    version_key: "openstates:ocd-bill/222b36b3-50a7-48a0-a68c-b0b0a9fbe870@t5cc23c100110"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/0733d53e-86a5-49ba-bb56-8e04ef8b2d07"
+      - "openstates:ocd-vote/214dc19d-5ca3-4da7-b333-6b87389f1b30"
+      - "openstates:ocd-vote/2ed5ddab-c4bb-4128-8e4e-152d4677848b"
+      - "openstates:ocd-vote/3186814a-7df5-44d0-bcdd-548d80d537b5"
+      - "openstates:ocd-vote/37c06594-7bcb-4f2b-8270-5f20ac737fa3"
+      - "openstates:ocd-vote/511779f5-c388-4443-bb96-178cb46edd3b"
+      - "openstates:ocd-vote/6f2d38d3-616e-4a03-800f-02cefb353574"
+      - "openstates:ocd-vote/7fd85f87-9b3b-48fd-be2c-03b5fab6e162"
+      - "openstates:ocd-vote/87e5291c-2fbc-4241-a5ba-b9874b1df9a6"
+      - "openstates:ocd-vote/8d403dff-f1ba-4687-9c67-9762915fed2c"
+      - "openstates:ocd-vote/92fb6661-a78c-4625-9337-a4e04f217ff3"
+      - "openstates:ocd-vote/b00710a8-1d5e-4715-8780-1a89c88332ff"
+      - "openstates:ocd-vote/c80020fe-871b-490c-8e9d-91cfa5ae49be"
+      - "openstates:ocd-vote/ccfa8143-387d-4497-bd6b-3240aab1343f"
+      - "openstates:ocd-vote/e379f5b8-7ea8-40ad-882a-7b58cee501bf"
+      - "openstates:ocd-vote/ebb5871b-65f9-4b25-948d-2d371b4b6123"
+      - "openstates:ocd-vote/5748a7cc-bc93-4d23-827e-8f21e39246e4"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/238226a1-3d5f-49e7-a662-bb055ac0dd18"
+    version_key: "openstates:ocd-bill/238226a1-3d5f-49e7-a662-bb055ac0dd18@t20d495a327e3"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/c1450e50-2a1e-4506-ad9d-8f4c3a142ef0"
+      - "openstates:ocd-vote/8a2b350b-aaee-4197-b236-500fe42f150f"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/23c46f9a-4202-4430-818d-68e7f636dbd3"
+    version_key: "openstates:ocd-bill/23c46f9a-4202-4430-818d-68e7f636dbd3@t901faabcf808"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/63cfa1da-77d8-4ec9-ae40-f6818187c757"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/292df8f8-4103-4912-bb71-82e116546415"
+    version_key: "openstates:ocd-bill/292df8f8-4103-4912-bb71-82e116546415@t5c55a036b782"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/f3435718-8250-4c69-b380-55df03e773c1"
+      - "openstates:ocd-vote/ace51e39-e4f5-4188-aa47-8a904f1fece9"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/2977fbd3-9f40-48eb-bc25-444e316b1ea7"
+    version_key: "openstates:ocd-bill/2977fbd3-9f40-48eb-bc25-444e316b1ea7@td1e23dbbd0fc"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/11ad4d7d-c874-49d0-b658-8c5c50716e3b"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/29c0ac86-c9e5-4bdc-b3a3-83ee2f511567"
+    version_key: "openstates:ocd-bill/29c0ac86-c9e5-4bdc-b3a3-83ee2f511567@ta8105e266a97"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/ecc35312-d7de-4087-a988-662eb29e590e"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/2a6d5661-e2ce-4f42-b8ca-1e82d23bc4a0"
+    version_key: "openstates:ocd-bill/2a6d5661-e2ce-4f42-b8ca-1e82d23bc4a0@t286754b8fe93"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/a873ea12-4a94-4bdf-983d-7fb547ed0bba"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/2ab006db-ff14-4734-9ac1-a036a814b7ee"
+    version_key: "openstates:ocd-bill/2ab006db-ff14-4734-9ac1-a036a814b7ee@tf553f4bcd3be"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/0e113376-7998-4ee3-8795-2dda828ed349"
+      - "openstates:ocd-vote/2bc23afc-f770-43c8-a30c-213a47487a99"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/2aeda05c-f692-469a-ae5f-414d4e4d9d58"
+    version_key: "openstates:ocd-bill/2aeda05c-f692-469a-ae5f-414d4e4d9d58@t6d6f3d287298"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/d4446c89-fa61-4705-bb4f-1f4df78ebadf"
+      - "openstates:ocd-vote/30a49998-0952-4540-b565-2fba76905b4e"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/2c037a33-c229-4583-942d-f437a2949364"
+    version_key: "openstates:ocd-bill/2c037a33-c229-4583-942d-f437a2949364@t6810d14127f8"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/22bafc34-9afb-4e0b-8cff-794df35810e7"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/2c40f4e7-f5ed-4310-94f3-eb2197b8bb80"
+    version_key: "openstates:ocd-bill/2c40f4e7-f5ed-4310-94f3-eb2197b8bb80@tbcb629bc8559"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/537ac72a-c0dd-4be7-abd8-87eecba5e05d"
+      - "openstates:ocd-vote/dcd7faa8-eff5-4460-88d8-14e0e10b2eb7"
+      - "openstates:ocd-vote/c30d2f0b-d2f2-450f-a62e-45ac3e15199c"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/312263dc-e370-40a7-826b-c81f31f15073"
+    version_key: "openstates:ocd-bill/312263dc-e370-40a7-826b-c81f31f15073@t8b324e900247"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/7ee165b2-295d-483e-910e-58a4ca97c039"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/31714924-3946-42aa-aef7-2f5b09b25739"
+    version_key: "openstates:ocd-bill/31714924-3946-42aa-aef7-2f5b09b25739@t46a0e6ceaa60"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/01691b3a-11ff-4ca1-a31e-37b55f5f46b1"
+      - "openstates:ocd-vote/0cce886f-6ffe-4d31-8c4c-e64d84f60e12"
+      - "openstates:ocd-vote/f873fb5b-0073-484d-88af-053396ade548"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/31a83734-b681-40fe-98af-81b1d653a045"
+    version_key: "openstates:ocd-bill/31a83734-b681-40fe-98af-81b1d653a045@tee6f82ef45fe"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/dc99b843-cc8c-4cac-8349-a8d0654b852b"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/322e4e15-ee0c-47d2-a43e-7203a9c6666e"
+    version_key: "openstates:ocd-bill/322e4e15-ee0c-47d2-a43e-7203a9c6666e@te3ce4c4caba7"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/9add7bcf-22ad-4416-a51a-8f1c7aaa73db"
+      - "openstates:ocd-vote/6fdf9819-0754-4514-9f13-ccb18e221bae"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/34663de4-4cfe-41e9-8d4a-87e69e8b00af"
+    version_key: "openstates:ocd-bill/34663de4-4cfe-41e9-8d4a-87e69e8b00af@tfbffdcf525b3"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/0c024416-f9f7-4284-b313-847e357092e1"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/37ce1fc0-4405-4f78-8161-24959d391e67"
+    version_key: "openstates:ocd-bill/37ce1fc0-4405-4f78-8161-24959d391e67@tbfe8b3275f99"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/ba40695a-0c37-4e8a-824b-7abaf44c2c1d"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/37d9bab9-8480-47d6-af5c-6e4a815fe71f"
+    version_key: "openstates:ocd-bill/37d9bab9-8480-47d6-af5c-6e4a815fe71f@tb31e2011c40a"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/adec0cb5-1580-4030-96d3-bbfa18a20e37"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/388ef791-1eb8-4629-9461-dfcb9bcfff26"
+    version_key: "openstates:ocd-bill/388ef791-1eb8-4629-9461-dfcb9bcfff26@t46ac143002de"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/3d9b15d4-3a07-41fe-bcea-0a8e023a20db"
+      - "openstates:ocd-vote/a5c10d28-a741-49f0-8361-5f83979d7a3a"
+      - "openstates:ocd-vote/1b8a9695-8a3d-420f-9639-16f6646b4530"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/38f2242e-9696-41fa-8390-4e88ec2bcc56"
+    version_key: "openstates:ocd-bill/38f2242e-9696-41fa-8390-4e88ec2bcc56@te4964d1d3bda"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/1b47dcee-d444-4bef-97b9-2c34039f914c"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/3a04c21f-2d0c-436f-92b2-39507ba3f8ef"
+    version_key: "openstates:ocd-bill/3a04c21f-2d0c-436f-92b2-39507ba3f8ef@tb97a9891b5b1"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/da6ff1ae-4a86-4a83-9096-c3c4f66cbae4"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/3a759927-6dd6-4976-b61d-96575483df6a"
+    version_key: "openstates:ocd-bill/3a759927-6dd6-4976-b61d-96575483df6a@tfef4a7c6f675"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/0e7496ba-3eca-411e-9db5-1c4bca5ea168"
+      - "openstates:ocd-vote/ca03dd46-4164-4b15-8263-0b3f8f0341a5"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/3a90cfd1-5698-4fd5-b493-4826c84b43d9"
+    version_key: "openstates:ocd-bill/3a90cfd1-5698-4fd5-b493-4826c84b43d9@te56d41927db0"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/f9e4849d-01be-4d96-8b33-9f49b58c82ef"
+      - "openstates:ocd-vote/8ccd7541-acd9-43f3-9ed8-4f02b9ab5361"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/3ba4eb4c-acf4-40b7-9b1a-56f241022091"
+    version_key: "openstates:ocd-bill/3ba4eb4c-acf4-40b7-9b1a-56f241022091@t3badccccb734"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/9d21b0c1-7ff5-4aab-9309-e1533ebf0d8b"
+      - "openstates:ocd-vote/5068dfb9-1875-4f1f-89a4-bd7a076057b8"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/3d5a06bc-2c12-416c-8ddd-5e0a6c023c62"
+    version_key: "openstates:ocd-bill/3d5a06bc-2c12-416c-8ddd-5e0a6c023c62@t5dfa3c181c76"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/a259300c-d328-446c-b8e9-8da9aa41597e"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/3dc8307b-d0c3-4805-84d8-fc32c28cc124"
+    version_key: "openstates:ocd-bill/3dc8307b-d0c3-4805-84d8-fc32c28cc124@t42bed31d0a59"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/16fb4178-b4a2-47d5-8746-e466b93cf7d4"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/3eabb6b6-a8fc-4f63-8783-9e57317ed427"
+    version_key: "openstates:ocd-bill/3eabb6b6-a8fc-4f63-8783-9e57317ed427@t781bddab20a9"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/77aea05c-981c-4a80-83bc-775777ead26a"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/408471b7-a9e8-4001-bad4-17b33b0eab98"
+    version_key: "openstates:ocd-bill/408471b7-a9e8-4001-bad4-17b33b0eab98@t8bc0464910b7"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/63445417-df0d-4492-bfd2-3783f9528150"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/40f8436a-59a2-482e-9f17-f00077c1e229"
+    version_key: "openstates:ocd-bill/40f8436a-59a2-482e-9f17-f00077c1e229@t03a4eafe371c"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/b37e003b-199f-4a5b-9f32-b80864c1832d"
+      - "openstates:ocd-vote/0305599d-8e51-4b54-aad3-a6c7232dc3b6"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/438f6335-850a-41be-8ba8-ce0cc5b211d4"
+    version_key: "openstates:ocd-bill/438f6335-850a-41be-8ba8-ce0cc5b211d4@tf16517732ebc"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/26a23b2b-335d-46fb-9014-d50bd20ba754"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/4456facf-7dc2-448a-bccd-76642cb87afb"
+    version_key: "openstates:ocd-bill/4456facf-7dc2-448a-bccd-76642cb87afb@ta9e20370e546"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/647bcab3-5154-4264-b489-3b3487798cab"
+      - "openstates:ocd-vote/89bbe94d-9022-4784-82ed-80e29f0dd378"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/4d13708a-d4af-489e-84e2-7da3f7618465"
+    version_key: "openstates:ocd-bill/4d13708a-d4af-489e-84e2-7da3f7618465@td442993255ed"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/99dc3701-71f5-4cda-a75b-aff5a2c9149c"
+      - "openstates:ocd-vote/9729df96-524e-4b9b-be73-83e51554990a"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/50185aa2-426f-4171-ac20-bc4213b4b451"
+    version_key: "openstates:ocd-bill/50185aa2-426f-4171-ac20-bc4213b4b451@t034aac007ff2"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/aab41af0-4139-4919-b3a6-46b216bd15fe"
+      - "openstates:ocd-vote/419b16df-62c6-4311-b6c7-2dbe8970f4e8"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/51c26b7d-ea6f-4da7-be95-0c83c349f663"
+    version_key: "openstates:ocd-bill/51c26b7d-ea6f-4da7-be95-0c83c349f663@ta4feec4ab194"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/392ac636-97ba-4e3f-a370-edaccadf17cd"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/5284ce7e-7bfe-4673-a6fe-1a7d420931ee"
+    version_key: "openstates:ocd-bill/5284ce7e-7bfe-4673-a6fe-1a7d420931ee@t0c7d107f38c1"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/fc54ac2d-0b72-4040-9b07-be59484c6a07"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/542baba2-4331-4b9a-9739-74d377e8a357"
+    version_key: "openstates:ocd-bill/542baba2-4331-4b9a-9739-74d377e8a357@t223140b96ee2"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/9c1161a8-b21f-4a35-b3c3-00b0faa80793"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/54c97394-b33a-45f1-b136-796e2184b433"
+    version_key: "openstates:ocd-bill/54c97394-b33a-45f1-b136-796e2184b433@t21db7cca2772"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/9935e139-e65b-4391-9c72-662d67bb7cad"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/57fc1940-c901-4ff6-a679-ed92fa39712e"
+    version_key: "openstates:ocd-bill/57fc1940-c901-4ff6-a679-ed92fa39712e@t08ed7be60c70"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/81a622b5-e214-489f-ba2d-f753ace3aed5"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/58678937-e2d4-41e7-be02-8cb3509529f9"
+    version_key: "openstates:ocd-bill/58678937-e2d4-41e7-be02-8cb3509529f9@tb9fe33e502a8"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/a80dd224-4d73-4094-80c8-0ca2fd16269d"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/58aa5ede-6365-4fec-9814-9537256cf6e0"
+    version_key: "openstates:ocd-bill/58aa5ede-6365-4fec-9814-9537256cf6e0@t8e9aaf3b2344"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/3c369841-5d92-455a-bd56-ee9c48e48c2c"
+      - "openstates:ocd-vote/f60ee28f-a1a6-4ee7-812b-5e9e33e4e391"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/5dd29106-4a71-4b3f-a448-67e3b7922428"
+    version_key: "openstates:ocd-bill/5dd29106-4a71-4b3f-a448-67e3b7922428@t69511c5ef7c0"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/7da925f1-9957-45fa-a851-63359196e6a4"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/5eb5f38c-320a-4bbc-8332-115f0391c735"
+    version_key: "openstates:ocd-bill/5eb5f38c-320a-4bbc-8332-115f0391c735@taa52e600700a"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/5d63dd14-d65c-4167-9859-f3adf518abf3"
+      - "openstates:ocd-vote/1ad14d30-ad6b-479b-9182-0481e35019a3"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/602d0b40-cc92-41f4-8a50-41f6695c5866"
+    version_key: "openstates:ocd-bill/602d0b40-cc92-41f4-8a50-41f6695c5866@td0da4767ccc2"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/e60e4527-cc09-4ad8-b58b-4140b9b0c0be"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/6426ba90-401e-4aa2-82f6-129f3c338597"
+    version_key: "openstates:ocd-bill/6426ba90-401e-4aa2-82f6-129f3c338597@tb5f05b6c64c9"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/d8b2e860-1191-406d-974c-2911fa3e7498"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/649d2e9f-851c-43a1-a7ff-51e13335199f"
+    version_key: "openstates:ocd-bill/649d2e9f-851c-43a1-a7ff-51e13335199f@t20f34ea2e5bf"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/f69f800c-acf6-4a43-912e-10237f0ec575"
+      - "openstates:ocd-vote/5a7fcc6d-7acf-47fe-bbf7-89075528be71"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/65fb51a7-16e8-4356-bb62-e87b98d37b0c"
+    version_key: "openstates:ocd-bill/65fb51a7-16e8-4356-bb62-e87b98d37b0c@t98a756f7c93e"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/58f7cb11-13ed-46d4-b95a-d573e07e5b79"
+      - "openstates:ocd-vote/af9c3e74-c150-438e-ae18-969657ad5165"
+      - "openstates:ocd-vote/dc65e2ba-7f8b-41b4-a99e-8e7df619869d"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/6b4281f9-3535-4880-ab9c-d9d93b91a55d"
+    version_key: "openstates:ocd-bill/6b4281f9-3535-4880-ab9c-d9d93b91a55d@tf1c8c33d21cf"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/40e2aeaa-993e-4447-afdb-3a7b4f6abcf5"
+      - "openstates:ocd-vote/6752639a-1332-4a51-af30-98bc8054b3c2"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/6bc192bd-5a3e-431b-b9a4-c615c7f6aa1c"
+    version_key: "openstates:ocd-bill/6bc192bd-5a3e-431b-b9a4-c615c7f6aa1c@ta6cfa1ef87fc"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/105cb948-85fa-4102-bb3c-0516a56f2e68"
+      - "openstates:ocd-vote/2d9c7f25-a44e-446a-a028-145f95195f18"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/6c720a6b-df47-41cd-993b-4b8104f518dc"
+    version_key: "openstates:ocd-bill/6c720a6b-df47-41cd-993b-4b8104f518dc@t185a4fcdeabd"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/6a60e50e-f158-4b12-b0f7-518eaca84c14"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/6fc50cb7-74ca-4932-a0c7-360c1c449a32"
+    version_key: "openstates:ocd-bill/6fc50cb7-74ca-4932-a0c7-360c1c449a32@tbc4b2ce7a8f9"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/d924fc55-b88e-4306-860b-165927105b01"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/725582b5-9ff9-4a2c-8aae-11b9a8425e4b"
+    version_key: "openstates:ocd-bill/725582b5-9ff9-4a2c-8aae-11b9a8425e4b@t87c105ccd84d"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/e88e213b-9558-4b62-b8b6-392329cf8fac"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/727e4156-13ae-4f87-9e5d-840b88108662"
+    version_key: "openstates:ocd-bill/727e4156-13ae-4f87-9e5d-840b88108662@tee8e871087c7"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/a69243e9-bbe9-4e1d-820c-02a2d20cd0fe"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/7460950d-7dcd-425e-b9cf-f0d51416a865"
+    version_key: "openstates:ocd-bill/7460950d-7dcd-425e-b9cf-f0d51416a865@tca8806ee36b3"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/974de7b0-31e2-44e6-ae78-a3c56b34d3cc"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/7548620e-317d-41d3-93bc-0a0914d7a49f"
+    version_key: "openstates:ocd-bill/7548620e-317d-41d3-93bc-0a0914d7a49f@t3b6c3098c629"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/f3b167c8-d90e-459c-87d0-a49b3afc09ba"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/77382070-e5af-44b2-b1aa-eff9cb9e2ad1"
+    version_key: "openstates:ocd-bill/77382070-e5af-44b2-b1aa-eff9cb9e2ad1@t8a25c0d061c9"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/fb294722-943a-4349-aa8b-17bff9d2cf07"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/81f2b3f9-c5f2-458f-a7d9-88aa55bbafb7"
+    version_key: "openstates:ocd-bill/81f2b3f9-c5f2-458f-a7d9-88aa55bbafb7@t02363086b50b"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/a51dce47-d466-4804-bf43-c6efaab0bf34"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/83cdf9c5-58dd-4308-badd-f740d8887823"
+    version_key: "openstates:ocd-bill/83cdf9c5-58dd-4308-badd-f740d8887823@te87b8ed5c228"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/3b44f43b-f4b3-4e12-8540-d792bb2783a7"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/89f0500b-f449-4592-b51d-0d6e77d1e089"
+    version_key: "openstates:ocd-bill/89f0500b-f449-4592-b51d-0d6e77d1e089@t9f1dd4ca7d7b"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/97ecf161-632d-4c68-b734-277586155d8b"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/92463478-97a0-47d8-9ad1-36857d3fc58d"
+    version_key: "openstates:ocd-bill/92463478-97a0-47d8-9ad1-36857d3fc58d@t714d93f90dff"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/fcfa684a-91b4-46ac-b7d8-7b3d32241429"
+      - "openstates:ocd-vote/eb6b7320-fb7b-4bb5-8b36-4ab0e790097c"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/9a0ae0f3-afd9-439c-94f5-3cc6bd1e6034"
+    version_key: "openstates:ocd-bill/9a0ae0f3-afd9-439c-94f5-3cc6bd1e6034@t401ccbb51cdc"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/a3c111ff-91da-4a0e-9d73-7e91f8968197"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/9d81c697-f66c-4cc6-9187-87bc4d80cd45"
+    version_key: "openstates:ocd-bill/9d81c697-f66c-4cc6-9187-87bc4d80cd45@ta654a71c6b6e"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/fbd8f6b2-23dd-4a1b-88b1-8e328056d14e"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/a0c84cef-0ef0-4769-8643-277720d01a8f"
+    version_key: "openstates:ocd-bill/a0c84cef-0ef0-4769-8643-277720d01a8f@t71eb84c7f7fd"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/706e8106-8f72-490e-981a-c6db80c8f5d0"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/a18ea8b6-0ff8-412d-b0cf-9accfe75358b"
+    version_key: "openstates:ocd-bill/a18ea8b6-0ff8-412d-b0cf-9accfe75358b@tf15c4ae09b96"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/1b864d7b-b391-4b96-aea2-8863068910e4"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/a1d8b298-d7d3-4cd4-a8c5-185d7b50a22d"
+    version_key: "openstates:ocd-bill/a1d8b298-d7d3-4cd4-a8c5-185d7b50a22d@tb4d86f912f7d"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/5701a9ec-4d46-4ec4-8ab7-3e4040d39da8"
+      - "openstates:ocd-vote/ca0974b3-fa7e-4961-a0c6-1eaae36b8c07"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/a3757ef6-bcac-4d1c-ab1e-75f211741be2"
+    version_key: "openstates:ocd-bill/a3757ef6-bcac-4d1c-ab1e-75f211741be2@t701ce6aafc6e"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/97b613da-2656-418f-8ad8-32290e3fdc67"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/a58e0363-0f25-4d3e-b456-c9bfcce58b7b"
+    version_key: "openstates:ocd-bill/a58e0363-0f25-4d3e-b456-c9bfcce58b7b@tb5b17ad593b6"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/a8934dac-6608-4e26-ba9e-40081ee4205a"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/a68a61e4-d002-468c-b5b9-5dd0195d8994"
+    version_key: "openstates:ocd-bill/a68a61e4-d002-468c-b5b9-5dd0195d8994@t8ddcfd005d38"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/00e99294-3406-42d3-80d5-2cb05cc507e6"
+      - "openstates:ocd-vote/02dcff61-98d5-4852-85ca-5d650f84d622"
+      - "openstates:ocd-vote/05ea2c9f-7fbc-4719-9ec5-26d50f603018"
+      - "openstates:ocd-vote/0a42115f-3c63-460f-99d9-e43fa7da5582"
+      - "openstates:ocd-vote/0b2b0a8d-0037-4c4f-a222-4d1dbe3635a9"
+      - "openstates:ocd-vote/0d9dc85a-4c8c-4f04-860e-0d768f50c568"
+      - "openstates:ocd-vote/0f35585d-f925-4978-a7ff-b0a9938b9d02"
+      - "openstates:ocd-vote/17dc6dc0-4403-4269-921e-809443db0a56"
+      - "openstates:ocd-vote/18ba9b59-11b4-4cee-baa0-10784fdfca0c"
+      - "openstates:ocd-vote/23191b29-d26c-44a7-a6e4-218abbde79c5"
+      - "openstates:ocd-vote/2a87a736-3ae9-43a1-bf88-6db455233442"
+      - "openstates:ocd-vote/2e6a6bc0-7082-4ae8-8005-17a154e15d40"
+      - "openstates:ocd-vote/3c44c59d-e0c3-4ba2-8bea-18f85b86af6d"
+      - "openstates:ocd-vote/3d64e250-5738-485c-9d4a-0b58735c2b13"
+      - "openstates:ocd-vote/3e5c4d61-fa46-4cf6-a695-c0e67495a789"
+      - "openstates:ocd-vote/3e8beabc-21f5-413d-862e-f65df878d085"
+      - "openstates:ocd-vote/4a6d99db-1ac8-43f4-ab12-beabaa66946c"
+      - "openstates:ocd-vote/4b0a670a-b240-4b07-abe6-082bdae6435e"
+      - "openstates:ocd-vote/507814a4-10f5-4219-ae04-b6011c62faf3"
+      - "openstates:ocd-vote/53088265-9f98-4479-a398-0a4204a0865b"
+      - "openstates:ocd-vote/543fb12a-7c23-41fb-90f1-92f7c81f4f8f"
+      - "openstates:ocd-vote/562979f1-e0a0-42ef-b2db-8c4bb14e1928"
+      - "openstates:ocd-vote/5ab5e998-0a78-4987-be17-2bb4e1c7af55"
+      - "openstates:ocd-vote/5dbd3e22-b278-4055-b5b3-30bdb1207367"
+      - "openstates:ocd-vote/5eae325f-60de-4e5a-ac49-4b0ac55f13d0"
+      - "openstates:ocd-vote/5f27315c-7a89-4cb6-a2b1-c340e43c7723"
+      - "openstates:ocd-vote/61d43576-5d07-410d-afff-f057fe6ce52f"
+      - "openstates:ocd-vote/62d5ef98-4b2a-4d48-b6fc-4369ee1ed97d"
+      - "openstates:ocd-vote/66f122d2-46b2-4a1f-9018-135c45ca6ddb"
+      - "openstates:ocd-vote/6d6c9de6-2494-46ea-9402-1f8c61ebb5ec"
+      - "openstates:ocd-vote/6fd7a9ab-4a44-413c-986c-9e0a6698f5e1"
+      - "openstates:ocd-vote/7500ed9a-df93-4b6c-856a-524b1e3721e8"
+      - "openstates:ocd-vote/797fe130-80f7-45d0-a488-f8bc1ae5c67e"
+      - "openstates:ocd-vote/81cda57c-0072-437a-8627-06984ae23968"
+      - "openstates:ocd-vote/833fe0ac-7086-4e47-9a11-d074a4a5ce12"
+      - "openstates:ocd-vote/83c0bce7-15bb-480b-bb6e-1fc425fb2160"
+      - "openstates:ocd-vote/8953bbc8-c80a-428b-94b9-280f60e0409b"
+      - "openstates:ocd-vote/931ebaea-31b1-4206-bc53-9e136666ea43"
+      - "openstates:ocd-vote/96fa0322-afcb-4ca3-8b0c-cf0a5256a7cf"
+      - "openstates:ocd-vote/9b581778-cc65-4c95-a649-9dc1fdbebbbd"
+      - "openstates:ocd-vote/a18c489a-094d-452c-917e-34527c8f866c"
+      - "openstates:ocd-vote/a53871f7-939a-4137-a3c0-2acd964ecd5a"
+      - "openstates:ocd-vote/accc1499-0063-4e7d-aec8-51c10730c9c3"
+      - "openstates:ocd-vote/ad7d9c9b-0294-456b-ac7e-6de145c72fb7"
+      - "openstates:ocd-vote/ad954e20-3bff-41ad-9596-925939ee33a4"
+      - "openstates:ocd-vote/aef4376f-28b9-4ad2-a62a-729e99fbdd10"
+      - "openstates:ocd-vote/b9629b40-84bb-4227-8760-fe54601dd928"
+      - "openstates:ocd-vote/bea8a0cd-6f14-4adf-8d64-db3ec8baada1"
+      - "openstates:ocd-vote/bfe7e476-18d0-4b0e-8364-3af4a119423c"
+      - "openstates:ocd-vote/c1e8bc59-206d-4c8e-a348-f6595b50e78d"
+      - "openstates:ocd-vote/c4fb2696-1854-4ec6-9751-3639f8eac530"
+      - "openstates:ocd-vote/c80156db-bfc8-4af6-8281-a5e6067a6622"
+      - "openstates:ocd-vote/c834c5d6-1673-46b2-8966-1020658589c3"
+      - "openstates:ocd-vote/c8d0a7e4-c223-48c1-8dcb-2f88350eec86"
+      - "openstates:ocd-vote/ca01d66e-acda-466c-8413-6fd9b32db57a"
+      - "openstates:ocd-vote/cb3dfcf5-1996-42b9-afc9-6d949ff27ed9"
+      - "openstates:ocd-vote/cbe10f37-d057-41b1-92bd-a7cabf011cf1"
+      - "openstates:ocd-vote/cbe6ddfc-ad0e-4ceb-a758-454b814b0453"
+      - "openstates:ocd-vote/cfb920ed-d966-43d8-8fbc-082f6afc9a23"
+      - "openstates:ocd-vote/d1f24e9b-8271-47d9-9d59-6d7507369138"
+      - "openstates:ocd-vote/d7607ea0-1cb8-4491-8586-053f079d2de1"
+      - "openstates:ocd-vote/dabfd800-ac6a-4119-8832-1fec7cf7f6de"
+      - "openstates:ocd-vote/dc4354b8-2c16-4db4-8017-4c714974ad18"
+      - "openstates:ocd-vote/dd1a6bce-ad16-4845-8ac9-8b79db51a212"
+      - "openstates:ocd-vote/e96b4cb9-2aaf-41dc-9e8c-4df902822c50"
+      - "openstates:ocd-vote/eab4c077-d181-4b87-ab41-964b627e3799"
+      - "openstates:ocd-vote/eb889b8a-e106-4237-8c45-7ea2d1cc409c"
+      - "openstates:ocd-vote/ee354f87-4141-441a-b2c0-669a43be55c3"
+      - "openstates:ocd-vote/f132fde6-44ac-471d-a1fa-c9c922ef4a15"
+      - "openstates:ocd-vote/f1557580-f423-4504-9692-28bb5bc961a4"
+      - "openstates:ocd-vote/f4e4bbce-88f1-4abf-8c09-582c4cd1b375"
+      - "openstates:ocd-vote/f99a2176-ca2a-4da3-a535-be83e372d451"
+      - "openstates:ocd-vote/ff7009c4-c298-4360-a6bb-07142e4edeb2"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/a79138a1-5326-4615-bf3c-06c8402c0994"
+    version_key: "openstates:ocd-bill/a79138a1-5326-4615-bf3c-06c8402c0994@t6c561382d3d0"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/c27fc051-2ab9-4c9b-bf65-5f931988adf3"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/a7bb0d6d-ed46-41ed-bba4-3c5c3331625a"
+    version_key: "openstates:ocd-bill/a7bb0d6d-ed46-41ed-bba4-3c5c3331625a@t223e693e1d0a"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/1db08202-015b-49f9-b9db-4d5580c4e56b"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/a81c3cc2-c98e-4396-9a22-6744e698f44b"
+    version_key: "openstates:ocd-bill/a81c3cc2-c98e-4396-9a22-6744e698f44b@t44c37eee3d6f"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/dfb9a5a9-7de6-4b9b-a1bc-5ee83373f424"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/aa610af0-720c-403c-a85f-35ea130e6cfe"
+    version_key: "openstates:ocd-bill/aa610af0-720c-403c-a85f-35ea130e6cfe@t2f7afaee90c2"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/23d67465-f3ce-4ebf-8419-a1fbed4d2880"
+      - "openstates:ocd-vote/501a7e9b-f93f-478a-bb71-7ac4ec206576"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/ad893b83-2076-4a86-9d55-09be5229af92"
+    version_key: "openstates:ocd-bill/ad893b83-2076-4a86-9d55-09be5229af92@taa6b1d1ab9a8"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/fd6b8ff3-4529-447d-9706-df2e7d9fd39b"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/af18841f-43e4-4c4f-be40-e3c3d6d603d3"
+    version_key: "openstates:ocd-bill/af18841f-43e4-4c4f-be40-e3c3d6d603d3@t320ba7877f58"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/e32f61c2-dc99-48f9-8f69-4e9fe33ded17"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/b13f05c1-07fb-4c12-929d-25faf5ba45ef"
+    version_key: "openstates:ocd-bill/b13f05c1-07fb-4c12-929d-25faf5ba45ef@t52a327668a57"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/7135728a-72a9-4059-aa63-fe60fefe3b93"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/b336fcaf-4660-4d2c-b317-ab6d5089a86d"
+    version_key: "openstates:ocd-bill/b336fcaf-4660-4d2c-b317-ab6d5089a86d@t339d535fd860"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/e76a0750-1ade-46c4-b5f1-e92c176e82db"
+      - "openstates:ocd-vote/e267bd38-c28d-4f58-acd3-d0d3de2fa1d4"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/b41ff00a-f6b6-4240-8f35-ef5f4396cee7"
+    version_key: "openstates:ocd-bill/b41ff00a-f6b6-4240-8f35-ef5f4396cee7@tc094c30e4501"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/f9d4abf4-0d95-419b-84fd-6fc2d0eb25a9"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/b44e40d2-1672-4daa-bacc-18f0436e6513"
+    version_key: "openstates:ocd-bill/b44e40d2-1672-4daa-bacc-18f0436e6513@t66b367f2841b"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/96ce24c1-95e6-482d-be06-c29157254614"
+      - "openstates:ocd-vote/e0ae156b-4121-497e-ba2b-fb594c8d1886"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/b46093f6-e167-43c9-8ae5-6ec985b6aea0"
+    version_key: "openstates:ocd-bill/b46093f6-e167-43c9-8ae5-6ec985b6aea0@tdd95dd85151d"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/62661949-0fb0-41bd-ba6a-29e544a89937"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/b47be2ba-a615-4643-974c-2732fdf358e9"
+    version_key: "openstates:ocd-bill/b47be2ba-a615-4643-974c-2732fdf358e9@t0e57e0568796"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/c86e5a94-77ac-450c-8c78-35d3737616e0"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/b4e8f4b0-fbe9-4ce3-b05a-9c5c489da8bc"
+    version_key: "openstates:ocd-bill/b4e8f4b0-fbe9-4ce3-b05a-9c5c489da8bc@t855499ae97b7"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/d5d3394d-eeba-40fe-8522-4d4c348fa47f"
+      - "openstates:ocd-vote/15020256-8475-4d1b-a024-22088580f54d"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/b4ff900c-ba29-4be5-89fd-8a9102392947"
+    version_key: "openstates:ocd-bill/b4ff900c-ba29-4be5-89fd-8a9102392947@t40bfc15cd806"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/8d96e506-18f3-4f12-ba9a-272af255b2c0"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/b74ef575-846a-4f42-98de-f622b77fa5dc"
+    version_key: "openstates:ocd-bill/b74ef575-846a-4f42-98de-f622b77fa5dc@t665497f5105d"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/20bbfa5e-fd1e-4c8e-bc7e-830afd291fd9"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/b75b1141-f0dd-4bb5-9deb-86aca9fdd752"
+    version_key: "openstates:ocd-bill/b75b1141-f0dd-4bb5-9deb-86aca9fdd752@t0c2ec196abcf"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/2ced49c9-e709-49ca-a4a9-2576467e76b3"
+      - "openstates:ocd-vote/79fe7bca-9c95-4a69-802d-8ec89ca7fd06"
+      - "openstates:ocd-vote/b6a56ce1-6865-44ec-9b4a-c0173ccf013e"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/b78b777a-0fe3-43f5-a5dd-e0b9860a880c"
+    version_key: "openstates:ocd-bill/b78b777a-0fe3-43f5-a5dd-e0b9860a880c@t3df581338ca6"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/50f265c3-c8af-47a0-be4f-25fcf8cd1be3"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/ba9deb65-26ab-48c6-9f7a-da1045bd6ddc"
+    version_key: "openstates:ocd-bill/ba9deb65-26ab-48c6-9f7a-da1045bd6ddc@t4fc00b4e7769"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/736ad412-64e8-44e1-ad64-dc387ad57487"
+      - "openstates:ocd-vote/cfd17493-f388-4745-ae16-d28540463d9c"
+      - "openstates:ocd-vote/27723d93-df26-4b53-9016-35fca60fb96b"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/bb57ac5a-441c-4f07-ba47-267a3e142f6b"
+    version_key: "openstates:ocd-bill/bb57ac5a-441c-4f07-ba47-267a3e142f6b@tc0205078539e"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/b4814ec1-9988-4137-97c2-38f71fcb187b"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/bc5729f4-33d7-4af2-a278-c7bd70e1e6ca"
+    version_key: "openstates:ocd-bill/bc5729f4-33d7-4af2-a278-c7bd70e1e6ca@t9996c086d5b1"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/b4cc0d97-b6ee-4931-af42-b929d112c148"
+      - "openstates:ocd-vote/feb00023-93ed-4fbb-9956-c7d98ffe9ac8"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/be7deb86-c63f-4318-addb-0edb70727b22"
+    version_key: "openstates:ocd-bill/be7deb86-c63f-4318-addb-0edb70727b22@t46c012fd0f6d"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/c5badc2c-c0d1-4e0c-8efb-8f7712818de2"
+      - "openstates:ocd-vote/7003588e-f007-4c2d-835b-d26a0b53cc37"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/c010e0ce-eb2c-4049-b8d3-623b7a7dd8ab"
+    version_key: "openstates:ocd-bill/c010e0ce-eb2c-4049-b8d3-623b7a7dd8ab@t077434e52f30"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/af562778-8000-427e-820a-fdc55be889fe"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/c047d275-0752-4b3d-b594-efe9c1f8a4ff"
+    version_key: "openstates:ocd-bill/c047d275-0752-4b3d-b594-efe9c1f8a4ff@t2595a58186f4"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/b57c3400-aee1-4d8c-becb-4169a40ecdd0"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/c0ac3d8e-90c7-4052-a7cd-861ace1c3514"
+    version_key: "openstates:ocd-bill/c0ac3d8e-90c7-4052-a7cd-861ace1c3514@t62d1132b6891"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/0f0d58d4-e676-4bb8-948a-a6065e9b3dd2"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/c3fc79e1-5d9f-41d7-97ca-91a294e7caf2"
+    version_key: "openstates:ocd-bill/c3fc79e1-5d9f-41d7-97ca-91a294e7caf2@t4188eda60fb2"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/48109fa7-4f3c-465c-8f5c-1f67be9eaf6e"
+      - "openstates:ocd-vote/ba179238-cbf1-454b-b35e-7b5d1018499b"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/c48f3539-0b07-4a70-a728-2db36dd05be8"
+    version_key: "openstates:ocd-bill/c48f3539-0b07-4a70-a728-2db36dd05be8@td549561aaeb9"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/d3d56091-732c-49b2-b88e-89d06d4ce93f"
+      - "openstates:ocd-vote/18e75af5-c85d-4f67-8954-9cdb5a6d933b"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/c555bfb0-6d10-4521-a982-e3996452e3ee"
+    version_key: "openstates:ocd-bill/c555bfb0-6d10-4521-a982-e3996452e3ee@tec7a55a87b29"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/06dea927-0973-4bb7-bbed-fa90de5045e7"
+      - "openstates:ocd-vote/293929a1-12de-45ae-a2af-167b835611c6"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/c6e9cf31-d4d7-44d7-ac1d-93ea2c4c207a"
+    version_key: "openstates:ocd-bill/c6e9cf31-d4d7-44d7-ac1d-93ea2c4c207a@tf5942d6a521f"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/7cdc0c35-2240-4797-a998-c7d2f48fd0f8"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/c819a586-08a0-47af-a8d0-e0e18e534dab"
+    version_key: "openstates:ocd-bill/c819a586-08a0-47af-a8d0-e0e18e534dab@t7d1daf52800e"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/8c09e2ed-6b78-48b3-86cc-e4319be0173b"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/d1166419-e27e-4ad3-bd62-5828f9ab8e60"
+    version_key: "openstates:ocd-bill/d1166419-e27e-4ad3-bd62-5828f9ab8e60@t84a8022c80fd"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/7a0afd8a-e6ff-47d3-afdb-66570108619a"
+      - "openstates:ocd-vote/2ba8682f-c0e7-483f-996e-05adcb24e34a"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/d1513ac8-7a34-4674-a2a1-dc93a51d92fd"
+    version_key: "openstates:ocd-bill/d1513ac8-7a34-4674-a2a1-dc93a51d92fd@ta51cb8071c48"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/9d200521-383a-4d0c-8eac-1dd739b29ffd"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/d1791053-55cc-4568-a8ba-4bef2ff29c21"
+    version_key: "openstates:ocd-bill/d1791053-55cc-4568-a8ba-4bef2ff29c21@tc2a2a34b8693"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/6ceec433-113c-4574-a9f7-c16342bc691e"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/d35708b7-8665-4ef0-a789-ab5373215afe"
+    version_key: "openstates:ocd-bill/d35708b7-8665-4ef0-a789-ab5373215afe@t9ea6159581c9"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/335e51e9-58c5-4923-81bd-46524e7dd576"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/d41e80e4-95f5-4201-836a-3f6a151b8033"
+    version_key: "openstates:ocd-bill/d41e80e4-95f5-4201-836a-3f6a151b8033@t9b163c72ee5a"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/51085a02-09ae-46a6-bf98-7d7304ec9cd5"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/d57719fc-318c-4400-9ccf-37d90923dccf"
+    version_key: "openstates:ocd-bill/d57719fc-318c-4400-9ccf-37d90923dccf@td93a9423cbe4"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/24b34c4f-ca72-4df2-9e3f-2dffb372a0cb"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/d6e8cd8a-5339-4cdd-9b40-894cb47ae70e"
+    version_key: "openstates:ocd-bill/d6e8cd8a-5339-4cdd-9b40-894cb47ae70e@t45c5009a072b"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/7ca0a5ff-c28b-4e8d-a102-02484d7e35d3"
+      - "openstates:ocd-vote/028400b7-6d85-4fd6-8205-3c08c96b6051"
+      - "openstates:ocd-vote/c658d7ab-c983-4aa7-a923-2949f3c6b91e"
+      - "openstates:ocd-vote/d0736f7c-80b3-4714-9c56-fee3ff5c8c9a"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/d8c8cad9-1866-41b2-8be4-0a3d562f6714"
+    version_key: "openstates:ocd-bill/d8c8cad9-1866-41b2-8be4-0a3d562f6714@t550732d1e895"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/a5cc8e01-6f8d-4011-bad7-7fa784324a26"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/d9dff65b-5434-4ff8-9111-f40883689828"
+    version_key: "openstates:ocd-bill/d9dff65b-5434-4ff8-9111-f40883689828@tb8a22e6ecfb9"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/6a0993bf-1cd6-4cb7-b1c6-25a52d1ebf78"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/dc1c6d6c-5fef-413e-a853-d426ae351cb7"
+    version_key: "openstates:ocd-bill/dc1c6d6c-5fef-413e-a853-d426ae351cb7@tc46af5a01d01"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/3f58310e-806e-40ca-9dc8-cc9ea5c138d3"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/de296f67-59ef-4db2-8af9-a7a1c4c122dc"
+    version_key: "openstates:ocd-bill/de296f67-59ef-4db2-8af9-a7a1c4c122dc@t9485b870b656"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/0fd29c5f-dcd7-4b77-ac3c-e07f54577b8f"
+      - "openstates:ocd-vote/21b55bd4-ec3d-4264-9eeb-d06576c429c5"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/e2040605-a889-45ee-a969-0578d95acf46"
+    version_key: "openstates:ocd-bill/e2040605-a889-45ee-a969-0578d95acf46@ta55598196342"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/57bd2b40-4110-430d-95aa-51ab7efb9795"
+      - "openstates:ocd-vote/82c4a624-39ff-467a-ac7a-2e42fe695458"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/e2506b7f-e87e-4c4f-914d-b038a59983fc"
+    version_key: "openstates:ocd-bill/e2506b7f-e87e-4c4f-914d-b038a59983fc@tb573b3dda6b9"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/a25bbda7-0689-452b-8811-50a8fcef7ee7"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/e30e745e-82c8-422a-ae62-c28e8a44d698"
+    version_key: "openstates:ocd-bill/e30e745e-82c8-422a-ae62-c28e8a44d698@t4e3e79084571"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/b24d3764-917d-4a21-943e-802c7901ea25"
+      - "openstates:ocd-vote/9dfea11d-4f6d-4da9-bdff-03c4e73b507b"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/e3658c40-546e-4d89-a542-90197bdbb819"
+    version_key: "openstates:ocd-bill/e3658c40-546e-4d89-a542-90197bdbb819@t23ed33271f26"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/e5a4688f-1b3e-4d22-afce-4da8bb6caa46"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/e43da4f5-2f72-437c-9eb7-06d55891440c"
+    version_key: "openstates:ocd-bill/e43da4f5-2f72-437c-9eb7-06d55891440c@t6fb4844dbb7d"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/bb5d61f9-bac4-40bb-8829-dbb76960a363"
+      - "openstates:ocd-vote/16a0e4f5-6aae-4d62-b15e-b0bd8780fd42"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/e51ad1e7-ecc7-4064-b75b-54f45bcc4a9f"
+    version_key: "openstates:ocd-bill/e51ad1e7-ecc7-4064-b75b-54f45bcc4a9f@tea46a093db42"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/0c2b8071-d388-4b71-b9b7-ab8a6ed29887"
+      - "openstates:ocd-vote/19790e12-038b-410c-a295-e59f3120fd4b"
+      - "openstates:ocd-vote/604d3761-f5d8-4394-b198-1e93f9153860"
+      - "openstates:ocd-vote/62932b6e-6df7-4ec6-9fff-30db6ba8788f"
+      - "openstates:ocd-vote/62ef7f5b-a619-4d8f-8d75-f8b8e093117f"
+      - "openstates:ocd-vote/73f0f242-41b6-48db-bbcb-7b8da5e66bc1"
+      - "openstates:ocd-vote/a97d90a1-2497-44d6-a2cf-6dc04015794a"
+      - "openstates:ocd-vote/e69ddb69-7d2b-4e94-9c70-6eb4cc25e6df"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/e8b19c10-b599-4c47-8220-47d99b4b2e50"
+    version_key: "openstates:ocd-bill/e8b19c10-b599-4c47-8220-47d99b4b2e50@t83d491f04f3f"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/d6068cd2-ae55-4b34-a6e6-52529ccc28a8"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/ebe431bb-da09-47a6-afd7-7200a19e805f"
+    version_key: "openstates:ocd-bill/ebe431bb-da09-47a6-afd7-7200a19e805f@t7c35398f3c69"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/ff649b64-2f34-4858-a9e6-32db6d06f467"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/ec66ea9b-81aa-447e-a359-e1f1dae0caeb"
+    version_key: "openstates:ocd-bill/ec66ea9b-81aa-447e-a359-e1f1dae0caeb@ta8eb5f83e505"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/b603d4ea-7782-4b79-a23f-a07829787e91"
+      - "openstates:ocd-vote/da5aa574-a339-4af1-99fc-e6eb5e8a5961"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/ee794c51-c3f9-42a8-8377-f9ffa0fc5d68"
+    version_key: "openstates:ocd-bill/ee794c51-c3f9-42a8-8377-f9ffa0fc5d68@tcca55d0d6c19"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/e8de69a5-864e-4f72-90c2-2354ff67e9bf"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/eef67d86-3776-4a00-8ff6-2f1df1b79227"
+    version_key: "openstates:ocd-bill/eef67d86-3776-4a00-8ff6-2f1df1b79227@t6001d5840bfb"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/3e5a2e86-8003-44ed-bbbd-d4cee82977b2"
+      - "openstates:ocd-vote/42498835-074e-4be1-a58a-2eb9da06ec45"
+      - "openstates:ocd-vote/7478638e-f63b-447f-b507-8f55ea3b03ce"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/f152f0d7-7e5d-453d-8579-6fb3d8e0de12"
+    version_key: "openstates:ocd-bill/f152f0d7-7e5d-453d-8579-6fb3d8e0de12@t13d260f72fed"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/18bc5da6-fd10-4d8c-a5b7-3c93a6e9f30b"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/f23fd108-24b9-4715-8ddd-ab82f93317fc"
+    version_key: "openstates:ocd-bill/f23fd108-24b9-4715-8ddd-ab82f93317fc@t2d2c13735a0e"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/1d85689f-0c94-4a94-b35f-497a5167d03a"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/f3d74aa6-b2ef-4805-8fde-44bfa296dbab"
+    version_key: "openstates:ocd-bill/f3d74aa6-b2ef-4805-8fde-44bfa296dbab@t29f0d5e9eb25"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/c1a22608-9d87-4177-b3bf-a48bb5c83416"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/f4d39565-9c34-4836-af73-aa0a2ae9fcd9"
+    version_key: "openstates:ocd-bill/f4d39565-9c34-4836-af73-aa0a2ae9fcd9@tacaf6fe04599"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/7f3aef77-ed45-487d-8c83-455f750742ee"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/f5965f95-826f-4891-adee-d5d60f3a12d6"
+    version_key: "openstates:ocd-bill/f5965f95-826f-4891-adee-d5d60f3a12d6@t64bdfeb76d78"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/2413f8c4-c11d-444d-b052-1f73b245f5cb"
+      - "openstates:ocd-vote/f14c008e-6a5a-4b9c-838a-49fc22396d8b"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/f90bd0e2-acf1-40af-86df-6825c0e5d78b"
+    version_key: "openstates:ocd-bill/f90bd0e2-acf1-40af-86df-6825c0e5d78b@t2d50cddc65cf"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/7d14ea52-4495-4b39-bb42-fd9561ea961a"
+      - "openstates:ocd-vote/8709a8b2-2ce5-4a3a-ba48-24e8db28f595"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/fd638bc6-0fc6-4eb2-9d48-2d98864d0743"
+    version_key: "openstates:ocd-bill/fd638bc6-0fc6-4eb2-9d48-2d98864d0743@t3770ed849f36"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/3ca27615-7225-469c-8ac1-5e1448eb8652"
+    reason: random
+  - group: washington
+    measure_key: "openstates:ocd-bill/fec5d690-b840-494a-af94-9a0ffef2a20b"
+    version_key: "openstates:ocd-bill/fec5d690-b840-494a-af94-9a0ffef2a20b@t66f6bbc538f6"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/256b0381-85ad-4d87-955d-0211630c9efa"
+      - "openstates:ocd-vote/8bc548e9-a8e0-468a-910e-900c169df463"
+    reason: appendix
+  - group: washington
+    measure_key: "openstates:ocd-bill/ff48bf68-ff38-4c6d-af16-a1a616d654de"
+    version_key: "openstates:ocd-bill/ff48bf68-ff38-4c6d-af16-a1a616d654de@tc608e06a31d3"
+    text_url: "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump"
+    roll_calls:
+      - "openstates:ocd-vote/dd6ae598-a98d-4a20-9507-eb9cc2f4e91e"
+    reason: random
