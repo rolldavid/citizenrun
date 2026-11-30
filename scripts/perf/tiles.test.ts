@@ -506,6 +506,39 @@ describe('main', () => {
     expect(record.notes.some((note) => note.includes('--prewarm-log'))).toBe(true);
   });
 
+  it('keeps a first 503 as a sample and checks the version on the first tile', async () => {
+    const timedOut: Reply = {
+      status: 503,
+      headers: { 'Server-Timing': 'app;dur=2004', 'Cache-Control': 'no-store' },
+    };
+    const run = fakeDeps((_, i) => (i === 0 ? timedOut : ok));
+    expect(
+      await main(['--base-url', BASE, '--out', OUT, '--version', 'abcdef123456'], run.deps),
+    ).toBe(0);
+    const record = JSON.parse(run.written.get(OUT) ?? '{}') as {
+      pass: boolean;
+      http: { groups: { samples: { status: number; serverMs: number }[] }[] };
+    };
+    expect(record.http.groups[0]?.samples[0]).toMatchObject({ status: 503, serverMs: 2004 });
+    expect(record.pass).toBe(false);
+
+    const retiredAfter503 = fakeDeps((_, i) =>
+      i === 0
+        ? timedOut
+        : {
+            status: 200,
+            headers: { 'Server-Timing': 'app;dur=3', 'Cache-Control': 'max-age=300' },
+          },
+    );
+    expect(
+      await main(
+        ['--base-url', BASE, '--out', OUT, '--version', 'abcdef123456'],
+        retiredAfter503.deps,
+      ),
+    ).toBe(2);
+    expect(retiredAfter503.printed).toContain('perf:tiles: version is not current');
+  });
+
   it('asks for --version when the map meta route has no version', async () => {
     const run = fakeDeps(() => ok);
     expect(await main(['--base-url', BASE, '--out', OUT], run.deps)).toBe(2);

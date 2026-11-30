@@ -729,10 +729,13 @@ export async function main(argv: readonly string[], deps: TilesDeps): Promise<nu
           tilePath(version, group.layer, tile),
           tile,
         );
-        if (first && !(cacheControl ?? '').includes('immutable')) {
-          throw new RunError('version is not current');
+        // A 503 is a timed-out build, answered no-store: the version check waits for the first tile.
+        if (first && sample.status !== 503) {
+          if (!(cacheControl ?? '').includes('immutable')) {
+            throw new RunError('version is not current');
+          }
+          first = false;
         }
-        first = false;
         samples.push(sample);
       }
       const failed = samples.filter((sample) => sample.status === 503).length;
