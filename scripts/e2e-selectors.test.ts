@@ -68,12 +68,22 @@ export function missingSelectors(registry: Registry, literals: ReadonlySet<strin
   );
 }
 
+/**
+ * A flow id as the registry is checked against it: a pattern id such as `explore\\.issue-chip-.*`
+ * (Maestro matches an id as a regular expression) by its literal prefix, `explore.issue-chip-`.
+ */
+export function literalFlowId(id: string): string {
+  return id.replace(/\\+\./g, '.').replace(/\.\*$/, '');
+}
+
 /** The flow ids that are neither a plain id of the registry nor an id derived from one of its bases. */
 export function unknownFlowIds(registry: Registry, flowIds: readonly string[]): string[] {
   const flat = flattenRegistry(registry);
   const plain = new Set(flat.ids.map(({ id }) => id));
   const bases = flat.derived.map(({ entry }) => entry.base);
-  return flowIds.filter((id) => !plain.has(id) && !bases.some((base) => id.startsWith(`${base}-`)));
+  return flowIds
+    .map(literalFlowId)
+    .filter((id) => !plain.has(id) && !bases.some((base) => id.startsWith(`${base}-`)));
 }
 
 /** Every `id:` value of a flow text. */
@@ -365,5 +375,15 @@ describe('the selector registry', () => {
         flowIds("- tapOn:\n    id: 'auth.option-1'\n- tapOn:\n    id: auth.gone"),
       ),
     ).toEqual(['auth.gone']);
+  });
+
+  it('reads a pattern id by its literal prefix', () => {
+    const registry: Registry = {
+      auth: { option: { base: 'auth.option', id: (value) => `auth.option-${value}` } },
+    };
+    const flow =
+      '- tapOn:\n    id: "auth\\\\.option-.*"\n    index: 1\n- tapOn:\n    id: "auth\\\\.gone-.*"';
+    expect(flowIds(flow)).toEqual(['auth\\\\.option-.*', 'auth\\\\.gone-.*']);
+    expect(unknownFlowIds(registry, flowIds(flow))).toEqual(['auth.gone-']);
   });
 });

@@ -194,6 +194,9 @@ jobs:
           cat > "$RUNNER_TEMP/maestro-run.sh" <<EOF
           #!/usr/bin/env bash
           set -euo pipefail
+          # The stack's map URLs name localhost; the app's API origin stays 10.0.2.2.
+          adb reverse tcp:8080 tcp:8080
+          adb reverse tcp:8090 tcp:8090
           args=(-e "APP_ID=\$(jq -r .variants.development.androidPackage brand.json)")
           args+=(-e "APP_SCHEME=\$(jq -r .variants.development.scheme brand.json)")
           args+=(-e "PUSH_CONFIGURED=${push}")

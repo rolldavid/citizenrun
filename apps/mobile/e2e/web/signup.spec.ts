@@ -2,7 +2,12 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { LocationResultSchema, MeSchema, OfficeListPageSchema } from '@citizenrun/shared';
+import {
+  LocationResultSchema,
+  MeSchema,
+  OfficeListPageSchema,
+  formatNumber,
+} from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 import type { Page, Response } from '@playwright/test';
@@ -33,6 +38,8 @@ const STARRED = 'rent-housing';
 const SEED_FACTS_FILE = resolve(import.meta.dirname, '../.stack/seed-facts.json');
 /** How closely the browser reports the position: well inside what counts as exact. */
 const DEVICE_ACCURACY_METRES = 20;
+/** The locale every project runs in, which the reveal writes its counts in. */
+const LOCALE = 'en-US';
 /** The decimals a coordinate would be written with, were it to leak into a URL. */
 const LEAK_DECIMALS = 4;
 
@@ -223,8 +230,9 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   await expect(page.getByTestId(onboarding.locationSkip)).toBeVisible();
   await expectNoA11yViolations(page);
 
-  // Step 9: the device's position finds the districts, and sign-up ends on Home with their offices.
-  // The machine time stops when the first office card is visible.
+  // Step 9: the device's position finds the districts, the reveal shows them with the counts of the
+  // answer it renders, and sign-up ends on Home with their offices. The machine time stops when the
+  // first office card is visible.
   let elapsedMs = 0;
   await test.step("ends sign-up on Home with the offices of the person's districts", async () => {
     const requested: string[] = [];
@@ -235,19 +243,38 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
     await expect(page.getByTestId(onboarding.locationDevice)).toBeVisible();
     await expect(page.getByTestId(onboarding.locationSkip)).toBeVisible();
     const located = page.waitForResponse(answers('PUT', operationPath('setLocation')));
-    const offices = page.waitForResponse(
-      (response) => answers('GET', operationPath('listOffices'))(response) && response.ok(),
-    );
     await page.getByTestId(onboarding.locationDevice).click();
 
     const answer = await located;
     expect(answer.status(), 'PUT /v1/me/location answers 200').toBe(200);
-    expect(LocationResultSchema.parse(await answer.json()).outcome).toBe('matched');
+    const result = LocationResultSchema.parse(await answer.json());
+    expect(result.outcome).toBe('matched');
+    expect(result.exactDistrictCount, 'at least one exact district').toBeGreaterThanOrEqual(1);
     const sent: unknown = answer.request().postDataJSON();
     expect(sent, 'the device position is sent as exact').toMatchObject({ precision: 'exact' });
     expect(sent, 'no address is sent with the position').not.toHaveProperty('address');
     expect(new URL(answer.url()).search, 'the position travels only in the body').toBe('');
 
+    // The reveal shows the counts of the answer it renders (T:875).
+    const summary = page.getByTestId(onboarding.revealSummary);
+    await expect(summary).toBeVisible();
+    await expect(summary).toContainText(formatNumber(result.exactDistrictCount, LOCALE));
+    await expect(summary).toContainText(formatNumber(result.officeCount, LOCALE));
+    const outlined = result.districts.some(
+      (district) => !district.approximate && district.outline !== null,
+    );
+    if (outlined) {
+      await expect(page.getByTestId(onboarding.revealMap)).toBeVisible();
+    }
+    const proceedHome = page.getByTestId(onboarding.revealContinue);
+    await expect(proceedHome).toBeEnabled();
+    await expectNoA11yViolations(page);
+    await shot(page, 'signup-reveal');
+
+    const offices = page.waitForResponse(
+      (response) => answers('GET', operationPath('listOffices'))(response) && response.ok(),
+    );
+    await proceedHome.click();
     await expect(page).toHaveURL(new URL('/', baseURL).href);
     const listed = OfficeListPageSchema.parse(await (await offices).json());
     expect(listed.items.length, 'Home lists at least one office').toBeGreaterThan(0);

@@ -1,0 +1,11 @@
+{
+  "tilejson": "3.0.0",
+  "name": "e2e fixture base map",
+  "attribution": "Test fixture: no base map data",
+  "scheme": "xyz",
+  "minzoom": 0,
+  "maxzoom": 14,
+  "bounds": [-180, -85.0511, 180, 85.0511],
+  "tiles": ["http://localhost:8090/tiles/{z}/{x}/{y}.pbf"],
+  "vector_layers": []
+}

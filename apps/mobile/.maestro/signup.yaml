@@ -4,6 +4,7 @@ appId: ${APP_ID}
 tags:
   - m01
   - m02
+  - m03
   - signup
 ---
 - launchApp:
@@ -91,6 +92,15 @@ tags:
     commands:
       - tapOn:
           text: 'While using the app|Allow While Using App'
+# The district reveal shows the districts found and their offices.
+- extendedWaitUntil:
+    visible:
+      id: 'onboarding.reveal-summary'
+    timeout: 20000
+- assertVisible:
+    id: 'onboarding.reveal-continue'
+- tapOn:
+    id: 'onboarding.reveal-continue'
 # Sign-up ends on Home, with the offices of the person's districts.
 - extendedWaitUntil:
     visible:

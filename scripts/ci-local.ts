@@ -1014,6 +1014,32 @@ export function maestroTestArgs(options: {
   ];
 }
 
+/**
+ * The seeded stack's ports the emulator reaches as its own `localhost`: the map's style, tile and
+ * sprite URLs and the fixture base map name `localhost`, while the app's API origin stays
+ * `10.0.2.2` (01 section 12.2).
+ */
+export const ANDROID_REVERSED_PORTS = [8080, 8090] as const;
+
+/** One command of a job, without a shell. */
+export type JobCommand = { command: string; args: string[] };
+
+/**
+ * What the Android job runs once the emulator is booted, in order: each stack port mapped to this
+ * machine (`adb reverse` lasts until the emulator restarts, so it runs after every boot), the app
+ * installed, then the flows.
+ */
+export function maestroDeviceCommands(adb: string, maestroArgs: readonly string[]): JobCommand[] {
+  return [
+    ...ANDROID_REVERSED_PORTS.map((port) => ({
+      command: adb,
+      args: ['reverse', `tcp:${String(port)}`, `tcp:${String(port)}`],
+    })),
+    { command: adb, args: ['install', '-r', ANDROID_APK] },
+    { command: 'maestro', args: [...maestroArgs] },
+  ];
+}
+
 /** Whether `adb devices` lists an emulator that is ready. */
 export function adbListsEmulator(output: string): boolean {
   return output.split('\n').some((line) => /^emulator-\d+\s+device\b/.test(line.trim()));
@@ -1238,16 +1264,20 @@ async function maestroAndroidJob(ctx: JobContext): Promise<void> {
       );
     }
     await waitForBoot(ctx, adb);
-    await step(ctx, adb, ['install', '-r', ANDROID_APK]);
-    await step(
-      ctx,
-      'maestro',
+    const commands = maestroDeviceCommands(
+      adb,
       maestroTestArgs({
         env: ctx.env,
         projectId: BRAND.expo.projectId,
         facts: readSeedFacts(ctx.root),
       }),
     );
+    for (const { command, args } of commands) {
+      if (args[0] === 'reverse') {
+        console.log(`ci-local: adb ${args.join(' ')}`);
+      }
+      await step(ctx, command, args);
+    }
   } finally {
     if (emulator !== null) {
       await stopChild(emulator);

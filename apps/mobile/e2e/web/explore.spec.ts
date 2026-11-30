@@ -1,0 +1,412 @@
+/// <reference lib="dom" />
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+import {
+  EmailStartResultSchema,
+  MeSchema,
+  OfficeListPageSchema,
+  SearchResultSchema,
+} from '@citizenrun/shared';
+import type { StartEmailSignInBody, VerifyEmailSignInBody } from '@citizenrun/shared';
+import { expect, test } from '@playwright/test';
+import type { Browser, Page, Response } from '@playwright/test';
+import { z } from 'zod';
+
+import { SELECTORS } from '../selectors.ts';
+import { expectNoA11yViolations } from './helpers/a11y.ts';
+import { apiHeaders, operationPath } from './helpers/api.ts';
+import { cards } from './helpers/catalog.ts';
+import { freezeClock } from './helpers/clock.ts';
+import { readCode } from './helpers/mailbox.ts';
+import {
+  expectMapChanged,
+  expectMapSame,
+  mapCentre,
+  mapLocator,
+  mapPixels,
+  waitForMapReady,
+} from './helpers/map.ts';
+import { shot } from './helpers/shot.ts';
+
+// TEST-e2e-explore: the grid of offices, the filters, a question in plain language, the map with
+// its shared layers, a district's offices by click, hover, keyboard, mouse and touch, and the `/`
+// key, as seed user 01 in all four projects. The map draws over the fixture base map.
+
+const { explore, office } = SELECTORS;
+
+const JOURNEY_TIMEOUT_MS = 180_000;
+/** The seed user every step is signed in as, and the one client address it sends (TC-26). */
+const SEED_USER = { handle: 'seed_user_01', email: 'seed_user_01@example.test' } as const;
+const SEED_USER_ADDRESS = '198.51.100.101';
+const MOBILE_DIR = resolve(import.meta.dirname, '../..');
+/** The seeded stack's facts (TC-33), written at each start of the stack. */
+const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
+/** The saved session of the seed user, shared with the other journeys; git-ignored. */
+const STATE_FILE = resolve(MOBILE_DIR, `e2e/.auth/${SEED_USER.handle}.json`);
+/** The map's shared layer module, imported by path when the step that compares the layers runs. */
+const LAYERS_MODULE = resolve(MOBILE_DIR, 'src/features/explore/map/layers.ts');
+
+/** The question of the search fixtures' first row, and the office types that row expects. */
+const ELECTRIC_RATES = 'Who sets my electric rates?';
+const ELECTRIC_RATES_TYPES = ['utility-commission', 'public-power-board', 'coop-board'] as const;
+/** The minimum pay chosen in the filters: $40,000 a year, sent in cents. */
+const MIN_PAY_CENTS = 4_000_000;
+/** How far the drag moves the pointer, and in how many moves. */
+const DRAG_PX = 120;
+const DRAG_STEPS = 6;
+const WHEEL_DELTA_Y = -400;
+/** The most presses a step makes to reach the map by Tab, or to clear the selection by Escape. */
+const MAX_TABS = 40;
+const MAX_ESCAPES = 5;
+
+const SeedFactsSchema = z.object({ officeWithDeadline: z.string().min(1) });
+/** The Explore grid's page, read so that an item of any kind is seen, not dropped. */
+const ExploreKindsSchema = z.object({ items: z.array(z.object({ kind: z.string() }).loose()) });
+const LayersModuleSchema = z.object({
+  dataLayerIds: z.custom<(hover: boolean) => unknown>((value) => typeof value === 'function'),
+});
+const LayerIdsSchema = z.array(z.string());
+
+/** The issue chips of the row: every chip but the row's measuring copies, "More" and its popover. */
+const ISSUE_CHIPS = [
+  `[data-testid^="${explore.issueChip.base}-"]`,
+  `:not([data-testid^="${explore.issueChip.base}-measure-"])`,
+  `:not([data-testid="${explore.issueChip.base}-more"])`,
+  `:not([data-testid="${explore.issueChip.base}-popover"])`,
+].join('');
+
+function seedFacts(): z.infer<typeof SeedFactsSchema> {
+  return SeedFactsSchema.parse(JSON.parse(readFileSync(SEED_FACTS_FILE, 'utf8')));
+}
+
+/** Whether a response answers a GET of the API path given, with every query parameter named. */
+function answersGet(path: string, params: Readonly<Record<string, string | null>> = {}) {
+  return (response: Response): boolean => {
+    if (response.request().method() !== 'GET') {
+      return false;
+    }
+    const url = new URL(response.url());
+    if (url.pathname !== path) {
+      return false;
+    }
+    return Object.entries(params).every(([name, value]) =>
+      value === null ? url.searchParams.has(name) : url.searchParams.get(name) === value,
+    );
+  };
+}
+
+/** Whether the saved session still answers as the seed user: a reseeded stack ends it. */
+async function stateIsValid(browser: Browser, baseURL: string): Promise<boolean> {
+  if (!existsSync(STATE_FILE)) {
+    return false;
+  }
+  const context = await browser.newContext({
+    baseURL,
+    storageState: STATE_FILE,
+    extraHTTPHeaders: { 'x-real-ip': SEED_USER_ADDRESS },
+  });
+  try {
+    const page = await context.newPage();
+    const response = await context.request.get(operationPath('getMe'), {
+      headers: await apiHeaders(page),
+    });
+    if (response.status() !== 200) {
+      return false;
+    }
+    return MeSchema.parse(await response.json()).handle === SEED_USER.handle;
+  } finally {
+    await context.close();
+  }
+}
+
+/**
+ * The seed user's saved session, signed in once through the real email-code routes, the code read
+ * from the dev mailbox (10 section 6.1 rule 2). Nothing typed is printed.
+ */
+async function seedUserState(browser: Browser, baseURL: string | undefined): Promise<string> {
+  if (baseURL === undefined) {
+    throw new Error('The project has no base URL');
+  }
+  if (await stateIsValid(browser, baseURL)) {
+    return STATE_FILE;
+  }
+  const context = await browser.newContext({
+    baseURL,
+    extraHTTPHeaders: { 'x-real-ip': SEED_USER_ADDRESS },
+  });
+  try {
+    const page = await context.newPage();
+    const headers = await apiHeaders(page);
+    const { request } = context;
+    const startBody: StartEmailSignInBody = { email: SEED_USER.email };
+    const started = await request.post(operationPath('startEmailSignIn'), {
+      headers,
+      data: startBody,
+    });
+    expect(started.status(), 'E-AUTH-01 starts the sign-in').toBe(200);
+    const { pendingToken } = EmailStartResultSchema.parse(await started.json());
+    const code = await readCode(request, SEED_USER.email);
+    const verifyBody: VerifyEmailSignInBody = { pendingToken, code, intent: 'sign_in' };
+    const verified = await request.post(operationPath('verifyEmailSignIn'), {
+      headers,
+      data: verifyBody,
+    });
+    expect(verified.status(), 'E-AUTH-02 signs the seed user in').toBe(200);
+    mkdirSync(dirname(STATE_FILE), { recursive: true });
+    await context.storageState({ path: STATE_FILE });
+  } finally {
+    await context.close();
+  }
+  return STATE_FILE;
+}
+
+test.use({
+  extraHTTPHeaders: { 'x-real-ip': SEED_USER_ADDRESS },
+  storageState: async ({ browser, baseURL }, use) => {
+    await use(await seedUserState(browser, baseURL));
+  },
+});
+
+/** The `href` of every link inside the element with the testID given. */
+function hrefsIn(page: Page, testId: string): Promise<string[]> {
+  return page
+    .getByTestId(testId)
+    .locator('a[href]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''));
+}
+
+/** Whether the focused element is inside the element with the testID given. */
+function focusIsIn(page: Page, testId: string): Promise<boolean> {
+  return page.evaluate(
+    (id) => document.activeElement?.closest(`[data-testid="${id}"]`) !== null,
+    testId,
+  );
+}
+
+/** Leaves no element focused, so a single-key shortcut reaches the page. */
+async function blurFocus(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement | null)?.blur();
+  });
+}
+
+/** The map's shared layer ids with the hover layers, from the map's own layer module (D-571). */
+async function sharedLayerIds(): Promise<string[]> {
+  const layers = LayersModuleSchema.parse(await import(pathToFileURL(LAYERS_MODULE).href));
+  return LayerIdsSchema.parse(layers.dataLayerIds(true));
+}
+
+test('Explore finds offices by grid, filters, search and map', async ({ page }, testInfo) => {
+  test.setTimeout(JOURNEY_TIMEOUT_MS);
+  const desktop = testInfo.project.name.startsWith('desktop');
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => {
+    pageErrors.push(error.message);
+  });
+  await freezeClock(page);
+
+  await test.step('opens the grid of offices', async () => {
+    const grid = page.waitForResponse(answersGet(operationPath('listExplore')));
+    await page.goto('/explore');
+    const answer = await grid;
+    expect(answer.ok(), 'GET /v1/explore answers').toBe(true);
+    const { items } = ExploreKindsSchema.parse(await answer.json());
+    expect(items.length, 'the grid has items').toBeGreaterThan(0);
+    expect(
+      items.filter((item) => item.kind !== 'office').map((item) => item.kind),
+      'the grid holds offices only',
+    ).toEqual([]);
+    await expect(page.getByTestId(explore.gridList).locator('a[href]').first()).toBeVisible();
+    const hrefs = await hrefsIn(page, explore.gridList);
+    expect(hrefs.length).toBeGreaterThan(0);
+    expect(hrefs.filter((href) => !href.startsWith('/office/'))).toEqual([]);
+    await expectNoA11yViolations(page);
+    await shot(page, 'explore-grid');
+  });
+
+  await test.step('filters by issue, ease and minimum pay', async () => {
+    // The first chip is "My issues"; the second is the first of the person's issues.
+    const byIssue = page.waitForResponse(answersGet(operationPath('listExplore'), { issue: null }));
+    await page.locator(ISSUE_CHIPS).filter({ visible: true }).nth(1).click();
+    expect((await byIssue).ok(), 'GET /v1/explore with an issue answers').toBe(true);
+
+    const filtered = page.waitForResponse(
+      answersGet(operationPath('listOffices'), { sort: 'ease', minPay: String(MIN_PAY_CENTS) }),
+    );
+    await page.getByTestId(explore.filterOpen).click();
+    await page.getByTestId(explore.sort.id('ease')).click();
+    await page.getByTestId(explore.filterMinPayOption.id('40000')).click();
+    if (!desktop) {
+      // The desktop panel applies each choice at once; a phone's sheet applies at its button.
+      await page.getByTestId(explore.filter.id('apply')).click();
+    }
+    const answer = await filtered;
+    expect(answer.ok(), 'GET /v1/offices with the filters answers').toBe(true);
+    const { items } = OfficeListPageSchema.parse(await answer.json());
+    for (const item of items) {
+      expect(item.payAnnualCents, item.slug).not.toBeNull();
+      expect(item.payAnnualCents ?? 0, item.slug).toBeGreaterThanOrEqual(MIN_PAY_CENTS);
+    }
+    const unknownPay = cards.deal.payUnknown.replace(/\.$/, '');
+    await expect(
+      page.getByTestId(explore.gridList).getByRole('link', { name: unknownPay }),
+      'no card in the result says its pay is not known',
+    ).toHaveCount(0);
+    await expectNoA11yViolations(page);
+    await shot(page, 'explore-filters');
+
+    if (!desktop) {
+      await page.getByTestId(explore.filterOpen).click();
+    }
+    await page.getByTestId(explore.filter.id('clear')).click();
+    if (!desktop) {
+      // A phone's sheet has no close button; Escape closes it.
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId(explore.filter.id('clear'))).toBeHidden();
+    }
+    await expectNoA11yViolations(page);
+  });
+
+  await test.step('answers a plain-language question', async () => {
+    const searched = page.waitForResponse(
+      answersGet(operationPath('search'), { q: ELECTRIC_RATES }),
+    );
+    await page.getByTestId(explore.searchField).fill(ELECTRIC_RATES);
+    const answer = await searched;
+    expect(answer.ok(), 'GET /v1/search answers').toBe(true);
+    const first = SearchResultSchema.parse(await answer.json()).items[0];
+    if (first === undefined) {
+      throw new Error('The search found nothing');
+    }
+    expect(first.kind).toBe('office');
+    const officeTypes: readonly string[] = ELECTRIC_RATES_TYPES;
+    expect(officeTypes, 'the first office is of a type the question expects').toContain(
+      first.office.officeTypeId,
+    );
+    await expect(page.getByTestId(explore.searchResult).first()).toContainText(first.office.title);
+    // The typed words never reach the app's address.
+    const url = page.url().toLowerCase();
+    const words = ELECTRIC_RATES.toLowerCase().match(/[a-z]+/g) ?? [];
+    expect(
+      words.filter((word) => url.includes(word)),
+      'the URL holds no typed word',
+    ).toEqual([]);
+    await expectNoA11yViolations(page);
+    await shot(page, 'explore-search');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+  });
+
+  await test.step('the web map loads the shared layers', async () => {
+    if (!desktop) {
+      await page.getByTestId(explore.mode.id('map')).click();
+    }
+    await waitForMapReady(page);
+    expect(pageErrors, 'no page error before the map is ready').toEqual([]);
+    const map = mapLocator(page);
+    await expect(map).toHaveAttribute('data-map-style-errors', '0');
+    await expect(map).toHaveAttribute('data-map-layers', (await sharedLayerIds()).join(','));
+    await expectNoA11yViolations(page);
+    await shot(page, 'explore-map');
+  });
+
+  await test.step('selecting a district opens its offices', async () => {
+    await page.getByTestId(explore.level.id('county')).click();
+    await waitForMapReady(page);
+    const offices = page.waitForResponse(
+      answersGet(operationPath('listOffices'), { district: null }),
+    );
+    const centre = await mapCentre(page);
+    await page.mouse.click(centre.x, centre.y);
+    const answer = await offices;
+    expect(answer.ok(), 'GET /v1/offices of the district answers').toBe(true);
+    expect(OfficeListPageSchema.parse(await answer.json()).items.length).toBeGreaterThan(0);
+    const sheet = page.getByTestId(explore.mapSheet);
+    await expect(sheet).toBeVisible();
+    await expect(sheet.locator('a[href^="/office/"]').first()).toBeVisible();
+    await expectNoA11yViolations(page);
+    await shot(page, 'explore-map-selected');
+  });
+
+  if (desktop) {
+    await test.step('hovering a row highlights its district', async () => {
+      const before = await mapPixels(page);
+      await page.getByTestId(explore.mapSheet).locator('a[href^="/office/"]').first().hover();
+      await expectMapChanged(page, before);
+      await page.getByTestId(explore.resultsSentence).hover();
+      await expectMapSame(page, before);
+      await expectNoA11yViolations(page);
+    });
+
+    await test.step('the map works by keyboard', async () => {
+      const sheet = page.getByTestId(explore.mapSheet);
+      for (let i = 0; i < MAX_ESCAPES && (await sheet.count()) > 0; i += 1) {
+        await page.keyboard.press('Escape');
+      }
+      await expect(sheet).toHaveCount(0);
+      for (let i = 0; i < MAX_TABS && !(await focusIsIn(page, explore.map)); i += 1) {
+        await page.keyboard.press('Tab');
+      }
+      expect(await focusIsIn(page, explore.map), 'Tab reaches the map').toBe(true);
+      // Enter presses the centre of the map.
+      await page.keyboard.press('Enter');
+      await expect(sheet).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(sheet).toHaveCount(0);
+      await expect(page.getByTestId(explore.gridList)).toBeVisible();
+      for (const key of ['ArrowRight', '=', '-']) {
+        const before = await mapPixels(page);
+        await page.keyboard.press(key);
+        await expectMapChanged(page, before);
+      }
+      await expectNoA11yViolations(page);
+    });
+  }
+
+  await test.step('the map works by mouse and by touch', async () => {
+    if (desktop) {
+      const centre = await mapCentre(page);
+      const beforeDrag = await mapPixels(page);
+      await page.mouse.move(centre.x, centre.y);
+      await page.mouse.down();
+      await page.mouse.move(centre.x - DRAG_PX, centre.y, { steps: DRAG_STEPS });
+      await page.mouse.up();
+      await expectMapChanged(page, beforeDrag);
+      const beforeWheel = await mapPixels(page);
+      await page.mouse.move(centre.x, centre.y);
+      await page.mouse.wheel(0, WHEEL_DELTA_Y);
+      await expectMapChanged(page, beforeWheel);
+    } else {
+      await page.goto('/explore?view=map');
+      await waitForMapReady(page);
+      await page.getByTestId(explore.level.id('county')).click();
+      await waitForMapReady(page);
+      const centre = await mapCentre(page);
+      await page.touchscreen.tap(centre.x, centre.y);
+      await expect(page.getByTestId(explore.mapSheet)).toBeVisible();
+    }
+    await expectNoA11yViolations(page);
+  });
+
+  if (desktop) {
+    await test.step('the slash key finds search', async () => {
+      const { officeWithDeadline } = seedFacts();
+      await page.goto(`/office/${officeWithDeadline}`);
+      await expect(page.getByTestId(office.dealLine)).toBeVisible();
+      const searchFocused = (): Promise<boolean> => focusIsIn(page, explore.searchField);
+      await blurFocus(page);
+      await page.keyboard.press('/');
+      await expect(page).toHaveURL(/\/explore$/);
+      await expect.poll(searchFocused, { message: 'Explore focuses its search field' }).toBe(true);
+      // Escape on the empty field closes search; the second `/` stays on Explore.
+      await page.keyboard.press('Escape');
+      await blurFocus(page);
+      await page.keyboard.press('/');
+      await expect(page).toHaveURL(/\/explore$/);
+      await expect.poll(searchFocused, { message: 'the same field takes focus again' }).toBe(true);
+      await expectNoA11yViolations(page);
+    });
+  }
+});

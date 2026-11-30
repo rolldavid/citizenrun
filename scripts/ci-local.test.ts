@@ -33,6 +33,7 @@ import {
   androidBuildEnv,
   durhamPointArgs,
   logEvents,
+  maestroDeviceCommands,
   maestroTestArgs,
   migrationCompatArgs,
   parseQueueRows,
@@ -328,6 +329,32 @@ describe('the nightly local forms', () => {
     expect(adbListsEmulator('List of devices attached\nemulator-5554\tdevice\n')).toBe(true);
     expect(adbListsEmulator('List of devices attached\nemulator-5554\toffline\n')).toBe(false);
     expect(adbListsEmulator('List of devices attached\nR58M12345\tdevice\n')).toBe(false);
+  });
+
+  it("the Android flows map the stack's ports first", () => {
+    const flows = maestroTestArgs({ env: {}, projectId: null, facts: {} });
+    const commands = maestroDeviceCommands('/sdk/platform-tools/adb', flows).map(
+      ({ command, args }) => [command, ...args].join(' '),
+    );
+    const reverse8080 = commands.indexOf('/sdk/platform-tools/adb reverse tcp:8080 tcp:8080');
+    const reverse8090 = commands.indexOf('/sdk/platform-tools/adb reverse tcp:8090 tcp:8090');
+    const flowsAt = commands.findIndex((line) => line.startsWith('maestro test '));
+    expect(reverse8080).toBeGreaterThanOrEqual(0);
+    expect(reverse8090).toBeGreaterThanOrEqual(0);
+    expect(flowsAt).toBe(commands.length - 1);
+    expect(reverse8080).toBeLessThan(flowsAt);
+    expect(reverse8090).toBeLessThan(flowsAt);
+    expect(commands.at(-1)).toBe(['maestro', ...flows].join(' '));
+    // The nightly job's flow script maps the same two ports before its flows run.
+    const nightly = readFileSync(join(ROOT, '.github/workflows/nightly.yml'), 'utf8');
+    const script = nightly.slice(nightly.indexOf('maestro-run.sh" <<EOF'));
+    const flowLine = script.indexOf('maestro test apps/mobile/.maestro');
+    expect(flowLine).toBeGreaterThan(0);
+    for (const line of ['adb reverse tcp:8080 tcp:8080', 'adb reverse tcp:8090 tcp:8090']) {
+      const at = script.indexOf(line);
+      expect(at, line).toBeGreaterThan(0);
+      expect(at, line).toBeLessThan(flowLine);
+    }
   });
 
   it('passes the Durham point to the phone flows', () => {

@@ -14,8 +14,16 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { createS3Client, ensureBucket } from '@citizenrun/shared/storage';
 import { z } from 'zod';
-import { SCORE_QUEUES, scoreWaitAction } from './e2e-stack-wait.ts';
-import type { QueuedJob } from './e2e-stack-wait.ts';
+import { mapEnvFor, startMapFixtureServer } from './e2e-map-server.ts';
+import type { MapFixtureServer } from './e2e-map-server.ts';
+import {
+  SCORE_QUEUES,
+  STACK_WAIT_LIMIT_MS,
+  STACK_WAIT_QUEUES,
+  stackWaitAction,
+  stackWaitReason,
+} from './e2e-stack-wait.ts';
+import type { StackWaitInput } from './e2e-stack-wait.ts';
 import { mediaCorsRules } from './lib/cors.ts';
 import { run } from './lib/exec.ts';
 import { repoRoot } from './lib/repo-root.ts';
@@ -32,6 +40,11 @@ const ORIGIN = 'http://localhost:8080';
 const READY_URL = `${ORIGIN}/readyz`;
 const READY_POLL_MS = 500;
 const READY_LIMIT_MS = 120_000;
+/** How often the seeded stack reads the queues and the tile versions while it waits. */
+const STACK_WAIT_POLL_MS = 1_000;
+/** The fixture base map's port and folder (TEST-e2e-map-fixtures). */
+const MAP_FIXTURE_PORT = 8090;
+const MAP_FIXTURE_ROOT = 'apps/mobile/e2e/fixtures/map';
 
 /** The compose stack's Postgres and object store, as the integration harness defaults to them. */
 const DEFAULT_SERVER_URL = 'postgres://citizenrun:citizenrun@localhost:5432/postgres';
@@ -629,8 +642,9 @@ async function waitUntilReady(stopped: () => boolean): Promise<boolean> {
   return false;
 }
 
-const PendingScoreJobsSchema = z.object({
+const StackWaitRowSchema = z.object({
   now: z.number(),
+  currentTileVersions: z.number().int(),
   jobs: z.array(
     z.object({
       name: z.string(),
@@ -640,67 +654,86 @@ const PendingScoreJobsSchema = z.object({
   ),
 });
 
-/** The score queues as a SQL array literal; the names are this file's constants. */
-const SCORE_QUEUE_ARRAY = `array[${SCORE_QUEUES.map((name) => `'${name}'`).join(', ')}]`;
+/** A list of queue names as a SQL array literal; the names are constants of the wait module. */
+function queueArray(names: readonly string[]): string {
+  return `array[${names.map((name) => `'${name}'`).join(', ')}]`;
+}
 
-/** The pending score jobs of the seeded database, and the database's clock. */
-async function readScoreJobs(root: string, base: Env): Promise<{ jobs: QueuedJob[]; now: Date }> {
+/**
+ * What the wait decides on, read from the seeded database: the pending jobs of the score queues
+ * and the pre-warm, the number of current tile versions, and the database's clock.
+ */
+async function readStackWait(
+  root: string,
+  base: Env,
+): Promise<{ input: StackWaitInput; now: Date }> {
   const output = await psql(
     root,
     base,
     `select json_build_object(
        'now', extract(epoch from now()) * 1000,
+       'currentTileVersions', (select count(*)::int from tile_versions where status = 'current'),
        'jobs', coalesce((
          select json_agg(json_build_object(
            'name', name, 'state', state, 'startAfter', extract(epoch from start_after) * 1000))
          from pgboss.job
-         where name = any(${SCORE_QUEUE_ARRAY}) and state in ('created', 'retry', 'active')
+         where name = any(${queueArray(STACK_WAIT_QUEUES)}) and state in ('created', 'retry', 'active')
        ), '[]'::json))`,
     stackDatabaseUrl('seeded', base),
   );
-  const parsed = PendingScoreJobsSchema.parse(JSON.parse(output));
+  const parsed = StackWaitRowSchema.parse(JSON.parse(output));
   return {
     now: new Date(parsed.now),
-    jobs: parsed.jobs.map((job) => ({
-      name: job.name,
-      state: job.state,
-      startAfter: new Date(job.startAfter),
-    })),
+    input: {
+      currentTileVersions: parsed.currentTileVersions,
+      jobs: parsed.jobs.map((job) => ({
+        name: job.name,
+        state: job.state,
+        startAfter: new Date(job.startAfter),
+      })),
+    },
   };
 }
 
+type StackWaitOutcome =
+  { kind: 'done' } | { kind: 'stopped' } | { kind: 'timeout'; reason: string };
+
 /**
- * Waits, up to the readiness limit, until no score job is pending on the seeded database. A job
- * deferred by the busy civic lock is re-driven when none is active, on this
- * stack's throwaway database only.
+ * Waits, up to one limit from the worker's start, until the score jobs and the tile pre-warm have
+ * run and one tile version is current (D-453, D-709); the decision is `stackWaitAction`'s. A score
+ * job deferred by the busy civic lock is re-driven when none is active, on this stack's throwaway
+ * database only.
  */
-async function waitForScoring(
+async function waitForSettledStack(
   root: string,
   base: Env,
+  startedAt: number,
   stopped: () => boolean,
-): Promise<'done' | 'timeout' | 'stopped'> {
-  const deadline = Date.now() + READY_LIMIT_MS;
+): Promise<StackWaitOutcome> {
+  const deadline = startedAt + STACK_WAIT_LIMIT_MS;
+  let reason = 'the queues were never read';
   while (Date.now() < deadline) {
     if (stopped()) {
-      return 'stopped';
+      return { kind: 'stopped' };
     }
-    const { jobs, now } = await readScoreJobs(root, base);
-    const action = scoreWaitAction(jobs, now);
+    const { input, now } = await readStackWait(root, base);
+    const action = stackWaitAction(input, now);
     if (action === 'done') {
-      return 'done';
+      return { kind: 'done' };
     }
+    reason = stackWaitReason(input, now);
     if (action === 'redrive') {
       await psql(
         root,
         base,
         `update pgboss.job set start_after = now()
-         where name = any(${SCORE_QUEUE_ARRAY}) and state = 'created' and start_after > now()`,
+         where name = any(${queueArray(SCORE_QUEUES)}) and state = 'created' and start_after > now()`,
         stackDatabaseUrl('seeded', base),
       );
     }
-    await new Promise((resolve) => setTimeout(resolve, READY_POLL_MS));
+    await new Promise((resolve) => setTimeout(resolve, STACK_WAIT_POLL_MS));
   }
-  return 'timeout';
+  return { kind: 'timeout', reason };
 }
 
 /** Runs the stack until a signal or a child's exit; resolves with the exit code. */
@@ -717,6 +750,17 @@ export async function main(argv: readonly string[]): Promise<number> {
   }
   const root = repoRoot();
   const base = process.env;
+  // The base map is read once: the fixtures on port 8090, or the real one (TEST-e2e-map-fixtures).
+  let mapEnv: { serve: boolean; env: Record<string, string> };
+  try {
+    mapEnv = mapEnvFor(base.E2E_BASEMAP, args.mode === 'standIn');
+  } catch (error) {
+    console.error(
+      `e2e-stack: ${error instanceof Error ? error.message : 'E2E_BASEMAP is not valid'}`,
+    );
+    return 2;
+  }
+  let fixtures: MapFixtureServer | null = null;
   try {
     if (args.up) {
       const up = await run('docker', ['compose', 'up', '-d', '--wait'], {
@@ -748,37 +792,56 @@ export async function main(argv: readonly string[]): Promise<number> {
     if (args.mode === 'seeded') {
       await writeSeedFacts(root, base);
     }
+    if (mapEnv.serve) {
+      fixtures = await startMapFixtureServer({
+        port: MAP_FIXTURE_PORT,
+        root: join(root, MAP_FIXTURE_ROOT),
+      });
+    }
   } catch (error) {
     console.error(error instanceof Error ? error.message : 'e2e-stack: failed');
+    await fixtures?.close();
     return 1;
   }
+  console.log(
+    mapEnv.serve
+      ? `e2e-stack: map fixtures on :${String(MAP_FIXTURE_PORT)}`
+      : 'e2e-stack: real base map',
+  );
 
   const reviewCode = args.mode === 'standIn' ? makeReviewCode(randomInt) : null;
+  const workerStartedAt = Date.now();
   const worker = start(
     root,
     'apps/worker/dist/main.js',
-    stackEnv({ mode: args.mode, role: 'worker', base, reviewCode }),
+    { ...stackEnv({ mode: args.mode, role: 'worker', base, reviewCode }), ...mapEnv.env },
     '[worker] ',
   );
   const startApi = (): Running =>
     start(
       root,
       'apps/api/dist/server.js',
-      stackEnv({ mode: args.mode, role: 'api', base, reviewCode }),
+      { ...stackEnv({ mode: args.mode, role: 'api', base, reviewCode }), ...mapEnv.env },
       '[api] ',
     );
-  // The seeded stack starts the API only once the seed's score jobs have run (D-453).
+  // The seeded stack starts the API only once scoring and the tile pre-warm have run (D-453, D-709).
   let api: Running | null = args.mode === 'seeded' ? null : startApi();
 
   let stopping = false;
+  let fixturesClosed: Promise<void> = Promise.resolve();
   const running = (): Running[] => (api === null ? [worker] : [worker, api]);
   const stopAll = (): void => {
     stopping = true;
     for (const child of running()) {
       stop(child);
     }
+    if (fixtures !== null) {
+      fixturesClosed = fixtures.close();
+      fixtures = null;
+    }
   };
-  const allExited = (): Promise<unknown> => Promise.all(running().map((child) => child.exited));
+  const allExited = (): Promise<unknown> =>
+    Promise.all([...running().map((child) => child.exited), fixturesClosed]);
 
   return new Promise<number>((resolve) => {
     const onSignal = (): void => {
@@ -817,14 +880,14 @@ export async function main(argv: readonly string[]): Promise<number> {
     }
 
     if (args.mode === 'seeded') {
-      void waitForScoring(root, base, () => stopping).then(
+      void waitForSettledStack(root, base, workerStartedAt, () => stopping).then(
         (outcome) => {
-          if (stopping) {
+          if (stopping || outcome.kind === 'stopped') {
             return;
           }
-          if (outcome === 'timeout') {
+          if (outcome.kind === 'timeout') {
             fail(
-              `e2e-stack: a ${SCORE_QUEUES.join(' or ')} job was still pending after 120 seconds`,
+              `e2e-stack: the seeded stack did not settle in ${String(STACK_WAIT_LIMIT_MS / 1000)} seconds: ${outcome.reason}`,
             );
             return;
           }
@@ -833,7 +896,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         },
         () => {
           if (!stopping) {
-            fail('e2e-stack: reading the score jobs failed');
+            fail('e2e-stack: reading the queues and the tile versions failed');
           }
         },
       );

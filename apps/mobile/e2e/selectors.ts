@@ -134,6 +134,8 @@ export const SELECTORS = {
     screen: 'explore.screen',
     // Each cell, a thumbnail or a row card, by its office's id.
     grid: derived('explore.grid', (officeId: string) => `explore.grid-${officeId}`),
+    // The grid itself, which holds the cells.
+    gridList: 'explore.grid',
     issueChip: derived('explore.issue-chip', (issueId: string) => `explore.issue-chip-${issueId}`),
     issueChipMine: derived<'mine'>('explore.issue-chip', () => 'explore.issue-chip-mine'),
     sort: derived(

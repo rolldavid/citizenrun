@@ -1,0 +1,83 @@
+# TEST-maestro-explore-map: Explore's grid and an issue chip, then the map: it loads the shared
+# layers with no style error (the development variant's status line), a tap at its centre opens the
+# sheet of that district's offices, and a card swiped moves to the next place. Targets are found by
+# id; text only asserts, and finds only the system's own prompt.
+appId: ${APP_ID}
+tags:
+  - m03
+  - explore-map
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+# Seed user 01 signs in with the email code; an account that exists goes straight in.
+- extendedWaitUntil:
+    visible:
+      id: 'auth.welcome-start'
+    timeout: 30000
+- tapOn:
+    id: 'auth.welcome-start'
+- tapOn:
+    id: 'auth.email-option'
+- tapOn:
+    id: 'auth.email-field'
+- inputText: seed_user_01@example.test
+- hideKeyboard
+- tapOn:
+    id: 'auth.email-continue'
+# The code is sent before the code step shows.
+- extendedWaitUntil:
+    visible:
+      id: 'auth.code-field'
+    timeout: 15000
+- runScript:
+    file: scripts/read-code.js
+    env:
+      EMAIL: seed_user_01@example.test
+- tapOn:
+    id: 'auth.code-field'
+# The field sends the code at the sixth digit.
+- inputText: ${output.code}
+- openLink: ${APP_SCHEME}://explore
+# The iOS simulator asks before it opens a link in the app.
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'explore.grid'
+    timeout: 30000
+# The first chip is "My issues"; the second is the first of the person's issues.
+- tapOn:
+    id: "explore\\.issue-chip-.*"
+    index: 1
+- assertVisible:
+    id: 'explore.grid'
+- tapOn:
+    id: 'explore.mode-map'
+# The phone map loads the shared layers: the status line reads its state and its style errors.
+- extendedWaitUntil:
+    visible:
+      id: 'explore.map-status'
+      text: 'ready 0'
+    timeout: 30000
+- tapOn:
+    id: 'explore.level-county'
+- extendedWaitUntil:
+    visible:
+      id: 'explore.map-status'
+      text: 'ready 0'
+    timeout: 30000
+# A tap on the element presses its centre.
+- tapOn:
+    id: 'explore.map'
+- extendedWaitUntil:
+    visible:
+      id: 'explore.map-sheet'
+    timeout: 15000
+- swipe:
+    from:
+      id: 'explore.map-sheet'
+    direction: LEFT
+- assertVisible:
+    id: 'explore.map-sheet'
