@@ -1,0 +1,534 @@
+{
+  "glyphs": "{{MAP_GLYPHS_URL}}",
+  "layers": [
+    {
+      "id": "base-land",
+      "layout": {},
+      "paint": {
+        "background-color": "#0C0F24"
+      },
+      "type": "background"
+    },
+    {
+      "id": "base-park",
+      "layout": {},
+      "minzoom": 11,
+      "paint": {
+        "fill-color": "#191D3A"
+      },
+      "source": "openmaptiles",
+      "source-layer": "park",
+      "type": "fill"
+    },
+    {
+      "id": "anchor-fill",
+      "layout": {
+        "visibility": "none"
+      },
+      "paint": {
+        "background-color": "#0C0F24"
+      },
+      "type": "background"
+    },
+    {
+      "filter": [
+        "!=",
+        [
+          "get",
+          "brunnel"
+        ],
+        "tunnel"
+      ],
+      "id": "base-water",
+      "layout": {},
+      "paint": {
+        "fill-color": "#272C52"
+      },
+      "source": "openmaptiles",
+      "source-layer": "water",
+      "type": "fill"
+    },
+    {
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "river",
+            "canal"
+          ],
+          true,
+          false
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "brunnel"
+          ],
+          "tunnel"
+        ]
+      ],
+      "id": "base-waterway",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "minzoom": 8,
+      "paint": {
+        "line-color": "#272C52",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          1,
+          14,
+          3
+        ]
+      },
+      "source": "openmaptiles",
+      "source-layer": "waterway",
+      "type": "line"
+    },
+    {
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "primary",
+            "secondary",
+            "tertiary",
+            "minor"
+          ],
+          true,
+          false
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "brunnel"
+          ],
+          "tunnel"
+        ]
+      ],
+      "id": "base-road-minor",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "minzoom": 11,
+      "paint": {
+        "line-color": "#2B3058",
+        "line-width": 1.2
+      },
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "type": "line"
+    },
+    {
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "motorway",
+            "trunk"
+          ],
+          true,
+          false
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "brunnel"
+          ],
+          "tunnel"
+        ]
+      ],
+      "id": "base-road-highway",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "minzoom": 7,
+      "paint": {
+        "line-color": "#2B3058",
+        "line-width": 2.4
+      },
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "type": "line"
+    },
+    {
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "admin_level"
+          ],
+          6
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "maritime"
+          ],
+          1
+        ]
+      ],
+      "id": "base-boundary-county",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "minzoom": 8,
+      "paint": {
+        "line-color": "#2B3058",
+        "line-width": 1
+      },
+      "source": "openmaptiles",
+      "source-layer": "boundary",
+      "type": "line"
+    },
+    {
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "admin_level"
+          ],
+          4
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "maritime"
+          ],
+          1
+        ]
+      ],
+      "id": "base-boundary-state",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "minzoom": 3,
+      "paint": {
+        "line-color": "#F2F4FF",
+        "line-width": 1.5
+      },
+      "source": "openmaptiles",
+      "source-layer": "boundary",
+      "type": "line"
+    },
+    {
+      "id": "anchor-line",
+      "layout": {
+        "visibility": "none"
+      },
+      "paint": {
+        "background-color": "#0C0F24"
+      },
+      "type": "background"
+    },
+    {
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "class"
+          ],
+          "lake"
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Point"
+        ]
+      ],
+      "id": "base-label-water",
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Italic"
+        ],
+        "text-max-width": 8,
+        "text-size": 12
+      },
+      "minzoom": 8,
+      "paint": {
+        "text-color": "#A9AFD0",
+        "text-halo-color": "#0C0F24",
+        "text-halo-width": 2
+      },
+      "source": "openmaptiles",
+      "source-layer": "water_name",
+      "type": "symbol"
+    },
+    {
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "state"
+      ],
+      "id": "base-label-state",
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Italic"
+        ],
+        "text-max-width": 8,
+        "text-size": 12
+      },
+      "maxzoom": 7,
+      "minzoom": 3,
+      "paint": {
+        "text-color": "#A9AFD0",
+        "text-halo-color": "#0C0F24",
+        "text-halo-width": 2
+      },
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "type": "symbol"
+    },
+    {
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "village"
+      ],
+      "id": "base-label-village",
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-max-width": 8,
+        "text-size": 12
+      },
+      "minzoom": 11,
+      "paint": {
+        "text-color": "#F2F4FF",
+        "text-halo-color": "#0C0F24",
+        "text-halo-width": 2
+      },
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "type": "symbol"
+    },
+    {
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "town"
+      ],
+      "id": "base-label-town",
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-max-width": 8,
+        "text-size": 12
+      },
+      "minzoom": 9,
+      "paint": {
+        "text-color": "#F2F4FF",
+        "text-halo-color": "#0C0F24",
+        "text-halo-width": 2
+      },
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "type": "symbol"
+    },
+    {
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "city"
+      ],
+      "id": "base-label-city",
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-max-width": 8,
+        "text-size": 12
+      },
+      "minzoom": 8,
+      "paint": {
+        "text-color": "#F2F4FF",
+        "text-halo-color": "#0C0F24",
+        "text-halo-width": 2
+      },
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "type": "symbol"
+    },
+    {
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "class"
+          ],
+          "city"
+        ],
+        [
+          "<=",
+          [
+            "get",
+            "rank"
+          ],
+          6
+        ]
+      ],
+      "id": "base-label-city-major",
+      "layout": {
+        "text-field": [
+          "coalesce",
+          [
+            "get",
+            "name_en"
+          ],
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-max-width": 8,
+        "text-size": 12
+      },
+      "maxzoom": 8,
+      "minzoom": 4,
+      "paint": {
+        "text-color": "#F2F4FF",
+        "text-halo-color": "#0C0F24",
+        "text-halo-width": 2
+      },
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "type": "symbol"
+    },
+    {
+      "id": "anchor-top",
+      "layout": {
+        "visibility": "none"
+      },
+      "paint": {
+        "background-color": "#0C0F24"
+      },
+      "type": "background"
+    }
+  ],
+  "metadata": {
+    "generated-by": "pnpm gen:map"
+  },
+  "name": "base-dark",
+  "sources": {
+    "openmaptiles": {
+      "type": "vector",
+      "url": "{{MAP_TILES_URL}}"
+    }
+  },
+  "sprite": "{{SPRITE_URL}}",
+  "version": 8
+}

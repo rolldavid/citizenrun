@@ -355,9 +355,15 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
+      '@citizenrun/cards':
+        specifier: workspace:*
+        version: link:../../packages/cards
       '@mapbox/vector-tile':
         specifier: 2.0.5
         version: 2.0.5
+      '@maplibre/maplibre-gl-style-spec':
+        specifier: 26.8.0
+        version: 26.8.0
       pbf:
         specifier: 4.0.2
         version: 4.0.2
@@ -530,6 +536,9 @@ importers:
       '@axe-core/playwright':
         specifier: 4.14.0
         version: 4.14.0(playwright-core@1.65.1)
+      '@maplibre/maplibre-gl-style-spec':
+        specifier: 26.8.0
+        version: 26.8.0
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
@@ -2319,6 +2328,10 @@ packages:
 
   '@maplibre/maplibre-gl-style-spec@26.4.4':
     resolution: {integrity: sha512-hG4RZR4PBd/+6A3ODdZ3AnQRF106ZQk1y3bhwDg8bH/A4Oz2tnRUJVVWs9BZa6gXZ1d3UKe89C+Mm+olGBELvA==}
+    hasBin: true
+
+  '@maplibre/maplibre-gl-style-spec@26.8.0':
+    resolution: {integrity: sha512-EClj+0m624zGw5gdCOsI5f88bYzkXfgoP2Sj5VGs2AYg9hZaPxvCumX5KDDs6aKFwl2ut+3jAeLhvrSz7hEsBQ==}
     hasBin: true
 
   '@maplibre/maplibre-gl-style-spec@26.9.0':
@@ -9787,6 +9800,15 @@ snapshots:
       kdbush: 4.1.0
 
   '@maplibre/maplibre-gl-style-spec@26.4.4':
+    dependencies:
+      '@mapbox/jsonlint-lines-primitives': 2.0.3
+      '@mapbox/unitbezier': 1.0.0
+      json-stringify-pretty-compact: 4.0.0
+      minimist: 1.2.8
+      quickselect: 3.0.0
+      tinyqueue: 3.0.0
+
+  '@maplibre/maplibre-gl-style-spec@26.8.0':
     dependencies:
       '@mapbox/jsonlint-lines-primitives': 2.0.3
       '@mapbox/unitbezier': 1.0.0

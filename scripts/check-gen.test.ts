@@ -28,4 +28,18 @@ describe('changedGeneratedPaths', () => {
       'packages/cards/src/generated/icon.tsx',
     ]);
   });
+
+  it('the sprite images are compared through their hash', () => {
+    const porcelain = [
+      ' M apps/api/assets/map/sprite.png',
+      ' M apps/api/assets/map/sprite@2x.json',
+      ' M apps/api/assets/map/style-light.json',
+      ' M apps/api/assets/map/sprite.inputs.sha256',
+      '',
+    ].join('\n');
+    expect(changedGeneratedPaths(porcelain)).toEqual([
+      'apps/api/assets/map/style-light.json',
+      'apps/api/assets/map/sprite.inputs.sha256',
+    ]);
+  });
 });

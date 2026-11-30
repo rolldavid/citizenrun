@@ -15,7 +15,21 @@ export const GENERATED_PATHS: readonly string[] = [
   'apps/api/assets/map/',
 ];
 
+/**
+ * The sprite's images and index files: their bytes differ between platforms, so check:gen compares
+ * them through `sprite.inputs.sha256`, which stays compared, and never reports them.
+ */
+export const SPRITE_IMAGE_FILES = [
+  'apps/api/assets/map/sprite.json',
+  'apps/api/assets/map/sprite.png',
+  'apps/api/assets/map/sprite@2x.json',
+  'apps/api/assets/map/sprite@2x.png',
+] as const;
+
 function isGenerated(path: string): boolean {
+  if ((SPRITE_IMAGE_FILES as readonly string[]).includes(path)) {
+    return false;
+  }
   return GENERATED_PATHS.some((generated) =>
     generated.endsWith('/') ? path.startsWith(generated) : path === generated,
   );

@@ -8,6 +8,7 @@
     "build": "tsx ../../scripts/build-service.ts src/server.ts dist/server.js",
     "start": "node --enable-source-maps dist/server.js",
     "gen:openapi": "tsx src/scripts/gen-openapi.ts",
+    "gen:map": "tsx scripts/gen-map.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.int.config.ts"
@@ -29,7 +30,9 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@citizenrun/cards": "workspace:*",
     "@mapbox/vector-tile": "2.0.5",
+    "@maplibre/maplibre-gl-style-spec": "26.8.0",
     "pbf": "4.0.2"
   }
 }
