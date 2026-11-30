@@ -1,0 +1,304 @@
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+
+import { renderWithProviders } from '@/test/render';
+import type { RenderWithProvidersOptions } from '@/test/render';
+import { color, size } from '@/ui/tokens';
+import { typography } from '@/ui/typography';
+
+import { OfficeRow } from './office-row';
+import type { OfficeRowProps } from './office-row';
+import { GROUND, PREVIEW, STATES } from './office-row.fixtures';
+import { InteractionPreview } from './pressable';
+
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+// An interface icon loads no asset, so a call fails the test.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('an interface icon loads no asset');
+  },
+}));
+
+type StateName = keyof typeof STATES;
+
+const STATE_NAMES = [
+  'known',
+  'flagged',
+  'unknown',
+  'long',
+  'withTag',
+  'withAction',
+  'noDeadline',
+] as const;
+
+const ALL: Readonly<Record<StateName, OfficeRowProps>> = STATES;
+
+const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
+const CHEVRON_RIGHT = 'M9.500 5l7 7-7 7';
+const UNKNOWN = 'not known yet';
+/** A transform that moves nothing, as the page writes it. */
+const AT_REST = ['', 'scale(1)'];
+
+/** A color as the page writes it back, so a token and a rendered color compare. */
+function written(value: string): string {
+  const probe = document.createElement('span');
+  probe.style.color = value;
+  return probe.style.color;
+}
+
+function kebab(name: string): string {
+  return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+}
+
+/** Renders one row, in place of whatever was drawn before, and gives back the element with its id. */
+function draw(
+  props: OfficeRowProps,
+  options: RenderWithProvidersOptions = {},
+  pressed = false,
+): HTMLElement {
+  cleanup();
+  const row = <OfficeRow {...props} />;
+  renderWithProviders(
+    pressed ? <InteractionPreview state={{ pressed: true }}>{row}</InteractionPreview> : row,
+    options,
+  );
+  return screen.getByTestId(props.testID);
+}
+
+/**
+ * The whole row: the line that holds its minimum height. It is inside a row that is one link, and
+ * around the link of a row that carries an action beside it.
+ */
+function frameOf(row: HTMLElement): HTMLElement {
+  const frame = [row.parentElement?.parentElement, row, ...row.querySelectorAll<HTMLElement>('*')]
+    .filter((part) => part !== null && part !== undefined)
+    .find((part) => part.style.minHeight === `${String(size.listRowMin)}px`);
+  if (frame === undefined) {
+    throw new Error('the row draws no frame');
+  }
+  return frame;
+}
+
+/** True when `first` is drawn before `second`. */
+function precedes(first: Element, second: Element): boolean {
+  return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
+/** The chevrons drawn in a row. */
+function chevrons(frame: HTMLElement): Element[] {
+  return [...frame.querySelectorAll('path')].filter(
+    (path) => path.getAttribute('d') === CHEVRON_RIGHT,
+  );
+}
+
+/** The office tile a row leads with: the rounded square of the tile's size. */
+function tileOf(frame: HTMLElement): HTMLElement {
+  const tile = [...frame.querySelectorAll<HTMLElement>('*')].find(
+    (part) =>
+      part.style.width === `${String(size.officeTile.md)}px` &&
+      part.style.height === `${String(size.officeTile.md)}px`,
+  );
+  if (tile === undefined) {
+    throw new Error('the row draws no tile');
+  }
+  return tile;
+}
+
+describe('OfficeRow', () => {
+  it('renders every state', () => {
+    const errors = vi.spyOn(console, 'error');
+    const warnings = vi.spyOn(console, 'warn');
+    for (const theme of ['light', 'dark'] as const) {
+      for (const scale of [1, 1.3]) {
+        for (const state of STATE_NAMES) {
+          const fixture = ALL[state];
+          const frame = frameOf(draw(fixture, { theme, textScale: scale }));
+          const name = `${state} ${theme} ${String(scale)}`;
+          // A regular row: at least 56 points, whatever it carries.
+          expect(frame.style.minHeight, name).toBe('56px');
+          const title = within(frame).getByText(fixture.title);
+          expect(title.style.fontFamily, name).toBe(typography.label.style.fontFamily);
+          expect(parseFloat(title.style.fontSize), name).toBeCloseTo(
+            (typography.label.style.fontSize ?? 0) * scale,
+          );
+          // The line in grey caption; the date in the text color.
+          const line = within(frame).getByText(fixture.line);
+          expect(line.style.fontFamily, name).toBe(typography.caption.style.fontFamily);
+          expect(line.style.color, name).toBe(written(color[theme].textSecondary));
+          if (fixture.deadline !== null) {
+            const date = within(frame).getByText(fixture.deadline);
+            expect(date.style.fontFamily, name).toBe(typography.caption.style.fontFamily);
+            expect(date.style.color, name).toBe(written(color[theme].text));
+          }
+          tileOf(frame);
+        }
+      }
+    }
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+    errors.mockRestore();
+    warnings.mockRestore();
+  });
+
+  it('the fixtures hold the seven states', () => {
+    expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
+    for (const state of STATE_NAMES) {
+      expect(ALL[state].testID, state).toBe(`gallery.office-row-${kebab(state)}`);
+    }
+    expect(STATES.known).toMatchObject({
+      illustration: 'county-treasurer',
+      title: 'County Treasurer',
+      line: 'Fixture Wren County, ZZ · pays $52,900 a year',
+      deadline: 'closes Fri, Nov 27',
+      flag: null,
+      tag: null,
+      action: null,
+      href: '/office/fixture-county-treasurer',
+    });
+    expect(STATES.flagged).toMatchObject({
+      deadline: 'closes Fri, Nov 20',
+      flag: '5 days to file',
+    });
+    expect(STATES.unknown).toMatchObject({
+      line: 'Fixture Alder, ZZ · pay not known yet',
+      deadline: 'filing deadline not known yet',
+    });
+    expect(STATES.long.title).toHaveLength(70);
+    expect(STATES.withTag.tag).toBe('Running');
+    expect(STATES.withAction.action).not.toBeNull();
+    expect(STATES.noDeadline.deadline).toBeNull();
+    expect(PREVIEW).toEqual({});
+    expect(GROUND).toEqual({});
+  });
+
+  it('has a label and a role', () => {
+    for (const state of STATE_NAMES) {
+      const fixture = ALL[state];
+      const row = draw(fixture);
+      // A link to the office's page, named by the title, the line and the deadline.
+      expect(row.tagName, state).toBe('A');
+      expect(row.getAttribute('role'), state).toBe('link');
+      expect(row.getAttribute('href'), state).toBe(fixture.href);
+      const said = row.getAttribute('aria-label') ?? '';
+      expect(said, state).toContain(fixture.title);
+      expect(said, state).toContain(fixture.line);
+      if (fixture.deadline !== null) {
+        expect(said, state).toContain(fixture.deadline);
+      }
+      // The tile adds nothing: the title names the office.
+      expect(row.querySelectorAll('[role="img"]'), state).toHaveLength(0);
+    }
+    expect(draw(STATES.flagged).getAttribute('aria-label')).toBe(
+      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. 5 days to file. closes Fri, Nov 20',
+    );
+  });
+
+  it('has a testID', () => {
+    for (const state of STATE_NAMES) {
+      const fixture = ALL[state];
+      const row = draw(fixture);
+      expect(fixture.testID, state).toMatch(TEST_ID);
+      expect(row.getAttribute('data-testid'), state).toBe(fixture.testID);
+      // Everything a person can press carries an id.
+      for (const element of document.querySelectorAll('[role="button"], [role="link"], a')) {
+        expect(element.getAttribute('data-testid') ?? '', state).toMatch(TEST_ID);
+      }
+    }
+  });
+
+  it('respects reduced motion', () => {
+    // A row cuts to its fill and never moves; under reduced motion nothing in it does.
+    for (const state of STATE_NAMES) {
+      const frame = frameOf(draw(ALL[state], { reducedMotion: true }, true));
+      for (const part of [frame, ...frame.querySelectorAll<HTMLElement>('*')]) {
+        expect(AT_REST, state).toContain(part.style.transform);
+      }
+    }
+  });
+
+  it('shows not known yet', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const frame = frameOf(draw(STATES.unknown, { theme }));
+      // Said in words, at the line's and the date's own contrast: never a dash or a blank.
+      const line = within(frame).getByText('Fixture Alder, ZZ · pay not known yet');
+      expect(line.style.opacity, theme).toBe('');
+      const date = within(frame).getByText('filing deadline not known yet');
+      expect(date.style.color, theme).toBe(written(color[theme].text));
+      expect(frame.textContent, theme).toContain(UNKNOWN);
+      expect(frame.textContent, theme).not.toMatch(/—|–/);
+    }
+  });
+
+  it('the parts in order', () => {
+    const row = draw(STATES.flagged);
+    const frame = frameOf(row);
+    expect(row.getAttribute('role')).toBe('link');
+    const title = within(row).getByText('County Treasurer');
+    const line = within(row).getByText('Fixture Wren County, ZZ · pays $52,900 a year');
+    const flag = within(row).getByText('5 days to file');
+    const date = within(row).getByText('closes Fri, Nov 20');
+    // The title, the line, the flag, then the date: all inside the link.
+    expect(precedes(title, line)).toBe(true);
+    expect(precedes(line, flag)).toBe(true);
+    expect(precedes(flag, date)).toBe(true);
+    // The tile is the `md` one, decorative, before the title.
+    const tile = tileOf(frame);
+    expect(tile.getAttribute('aria-hidden')).toBe('true');
+    expect(precedes(tile, title)).toBe(true);
+    // No day count without its date, and the line is one line.
+    expect(window.getComputedStyle(line).whiteSpace).toBe('nowrap');
+  });
+
+  it('trailing', () => {
+    // An action: the action at the right, beside the link, and no chevron.
+    const link = draw(STATES.withAction);
+    const frame = frameOf(link);
+    const follow = within(frame).getByTestId('gallery.office-row-with-action-follow');
+    expect(link.contains(follow)).toBe(false);
+    expect(precedes(link, follow)).toBe(true);
+    expect(chevrons(frame)).toHaveLength(0);
+    // Pressing the action does not open the row.
+    const opened = vi.fn();
+    link.addEventListener('click', opened);
+    fireEvent.click(follow);
+    expect(opened).not.toHaveBeenCalled();
+
+    // A tag: an outline tag "Running" at the right, and no chevron.
+    const tagged = frameOf(draw(STATES.withTag));
+    const running = within(tagged).getByText('Running');
+    expect(precedes(within(tagged).getByText('closes Fri, Nov 27'), running)).toBe(true);
+    expect(chevrons(tagged)).toHaveLength(0);
+    // The outline tag: a soft pill with no dashed edge, never solid's tint.
+    const pill = running.parentElement as HTMLElement;
+    expect(pill.style.backgroundColor).toBe(written(color.light.well));
+    expect(pill.style.borderStyle).not.toBe('dashed');
+
+    // Neither: a chevron.
+    expect(chevrons(frameOf(draw(STATES.known)))).toHaveLength(1);
+  });
+
+  it('unknown in words', () => {
+    const frame = frameOf(draw(STATES.unknown));
+    expect(within(frame).getByText(/pay not known yet/)).toBeDefined();
+    expect(within(frame).getByText('filing deadline not known yet')).toBeDefined();
+    // No blank line: every text in the row has words.
+    for (const part of frame.querySelectorAll<HTMLElement>('[dir="auto"]')) {
+      if (part.getAttribute('aria-hidden') === 'true') continue;
+      expect(part.textContent.trim()).not.toBe('');
+    }
+    // A row with no deadline draws no closing line at all, not an empty one.
+    const none = frameOf(draw(STATES.noDeadline));
+    expect(within(none).queryByText(/closes/)).toBeNull();
+  });
+
+  it('two lines of title', () => {
+    const frame = frameOf(draw(STATES.long));
+    const title = within(frame).getByText(STATES.long.title);
+    // Two lines at most, then an ellipsis.
+    expect(title.style.webkitLineClamp).toBe('2');
+  });
+});

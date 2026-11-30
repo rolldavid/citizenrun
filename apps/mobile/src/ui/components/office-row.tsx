@@ -1,0 +1,107 @@
+import type { JSX, ReactElement } from 'react';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
+
+import { DeadlineLine } from './deadline-line';
+import { ListRow, RowNameContext } from './list-row';
+import type { ListRowProps } from './list-row';
+import { OfficeTile } from './office-tile';
+import { Tag } from './tag';
+import { Text } from './text';
+
+export type OfficeRowProps = {
+  /** The office type's illustration id, for a `md` C-OfficeTile. */
+  illustration: string | null;
+  /** The office's title. */
+  title: string;
+  /** One line built by presentOfficeRow: place and pay, or a status the caller words. */
+  line: string;
+  /** The closing text (C-DeadlineLine), with its date; null when the row shows none. */
+  deadline: string | null;
+  /** A C-Flag label when seven days or fewer remain; drawn before `deadline`. */
+  flag: string | null;
+  /** One C-Tag at the right, always `outline`: "Running", "Not verified". */
+  tag: string | null;
+  /** A small C-FollowButton or C-Button; never Run. */
+  action: ReactElement | null;
+  href: string;
+  testID: string;
+};
+
+// Out of the row's layout, so a word space takes no room in it.
+const WORD_SPACE: ViewStyle = { position: 'absolute' };
+
+/**
+ * A space between two parts of what the row says. Each part stands in a box of its own with
+ * nothing between them in the page's text, where the last word of one would run into the first
+ * word of the next. It draws nothing and no screen reader meets it.
+ */
+function WordSpace(): JSX.Element {
+  return (
+    <View style={WORD_SPACE}>
+      <Text role="caption" hidden={true}>
+        {' '}
+      </Text>
+    </View>
+  );
+}
+
+/**
+ * C-OfficeRow: an office as one row of a list of many. The office's tile, its title over two lines
+ * at most, the row line, and under it the closing date after a flag at seven days or fewer; at the
+ * right the action, else the tag, else a chevron. It never carries a Run button, a meter, a canvas
+ * or a photo, and never a day count without its date.
+ */
+export function OfficeRow({
+  illustration,
+  title,
+  line,
+  deadline,
+  flag,
+  tag,
+  action,
+  href,
+  testID,
+}: OfficeRowProps): JSX.Element {
+  const trailing: ListRowProps['trailing'] =
+    action !== null
+      ? { kind: 'action', node: action }
+      : tag !== null
+        ? // C-OfficeRow's tag is always outline: a status drawn solid is worded in the line.
+          { kind: 'tag', node: <Tag label={tag} variant="outline" /> }
+        : { kind: 'chevron' };
+  // The name says what the row prints, in the order it is drawn: the title, the line, then the flag
+  // before the date.
+  const said = [title, line, deadline === null ? null : flag, deadline]
+    .filter((part): part is string => part !== null && part !== '')
+    .join('. ');
+
+  return (
+    <RowNameContext.Provider value={said}>
+      <ListRow
+        size="regular"
+        form="floating"
+        // The title names the office.
+        leading={<OfficeTile illustration={illustration} size="md" decorative={true} />}
+        title={title}
+        subtitle={
+          <View>
+            <WordSpace />
+            <Text role="caption" tone="secondary" numberOfLines={1}>
+              {line}
+            </Text>
+            {deadline === null ? null : (
+              <>
+                <WordSpace />
+                <DeadlineLine variant="row" text={deadline} flagLabel={flag} />
+              </>
+            )}
+          </View>
+        }
+        trailing={trailing}
+        href={href}
+        testID={testID}
+      />
+    </RowNameContext.Provider>
+  );
+}
