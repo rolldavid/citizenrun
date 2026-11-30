@@ -27,6 +27,7 @@ import {
   keepRead,
   knownFigures,
   postedFilingUrl,
+  statusLabel,
 } from './fec-selftest.ts';
 import type { FilingOutcome, KeptFiling, SelftestTarget } from './fec-selftest.ts';
 
@@ -343,5 +344,13 @@ describe('the self-test core', () => {
       ['refused', true, null],
       ['not_fetched', true, null],
     ]);
+  });
+  it('each answer is counted by its status, with the reason of a refused body', () => {
+    expect(statusLabel({ kind: 'error', status: 404, reason: 'http_status' })).toBe('404');
+    expect(statusLabel({ kind: 'error', status: 200, reason: 'too_large' })).toBe('200:too_large');
+    expect(statusLabel({ kind: 'error', status: null, reason: 'network' })).toBe('error:network');
+    expect(statusLabel({ kind: 'challenge', status: 403 })).toBe('403');
+    expect(statusLabel({ kind: 'disallowed', reason: 'daily_cap' })).toBe('disallowed:daily_cap');
+    expect(statusLabel({ kind: 'not_modified', finalUrl: 'https://www.fec.gov/' })).toBe('304');
   });
 });

@@ -447,7 +447,8 @@ export function knownFigures(
 
 type HostTally = { statuses: Map<string, number>; challenge: boolean };
 
-function statusLabel(result: FetchResult | { kind: 'streamed'; status: number }): string {
+/** How one answer is counted in a host's `statuses`. */
+export function statusLabel(result: FetchResult | { kind: 'streamed'; status: number }): string {
   switch (result.kind) {
     case 'ok':
     case 'streamed':
@@ -459,7 +460,11 @@ function statusLabel(result: FetchResult | { kind: 'streamed'; status: number })
     case 'disallowed':
       return `disallowed:${result.reason}`;
     case 'error':
-      return result.status === null ? `error:${result.reason}` : String(result.status);
+      // A status with a body the fetcher refused (too large, too slow) names its reason too.
+      if (result.status === null) return `error:${result.reason}`;
+      return result.reason === 'http_status'
+        ? String(result.status)
+        : `${String(result.status)}:${result.reason}`;
   }
 }
 
