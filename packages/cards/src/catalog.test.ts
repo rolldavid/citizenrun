@@ -174,6 +174,7 @@ const FACES: readonly FaceRow[] = [
       'cards:run.*',
       'cards:place.*',
       'cards:officeType.*',
+      'cards:thumb.*',
       'cards:fact.filingClosed',
       'cards:fact.noneSet',
       'common:about',
