@@ -786,3 +786,28 @@ export type ExploreItem = z.infer<typeof ExploreItemSchema>;
 export const ExploreItemPageSchema = pageSchema(ExploreItemSchema, 'ExploreItemPage');
 
 export type ExploreItemPage = z.infer<typeof ExploreItemPageSchema>;
+
+// ---------------------------------------------------------------------------------------------------
+// Coverage
+
+/** The Jump areas of the map (PB-41). */
+export const COVERAGE_AREAS = [
+  'lower48',
+  'alaska',
+  'hawaii',
+  'puerto_rico',
+  'guam',
+  'us_virgin_islands',
+  'american_samoa',
+  'northern_mariana_islands',
+] as const;
+
+/** The covered state codes, sorted, and the covered Jump areas (E-TILE-06); both lists are [] when nothing is covered. */
+export const CoverageSchema = z
+  .object({
+    states: z.array(z.string().regex(/^[A-Z]{2}$/)).max(56),
+    areas: z.array(z.enum(COVERAGE_AREAS)).max(8),
+  })
+  .meta({ id: 'Coverage' });
+
+export type Coverage = z.infer<typeof CoverageSchema>;
