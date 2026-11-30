@@ -202,6 +202,9 @@ describe('renderOpsAlert', () => {
       '2,240 geocoding requests were made yesterday (UTC), at or over the threshold of 2,240 ' +
         'requests a day.',
     );
+    expect(body({ line: 'tile_builds', value: 50_001, projected: 50_001, threshold: 50_000 })).toBe(
+      '50,001 map tiles were built yesterday (UTC), over the threshold of 50,000 tiles a day.',
+    );
   });
 
   it('every cost line has a body with its units', () => {

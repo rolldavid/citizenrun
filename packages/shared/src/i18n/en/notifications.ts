@@ -62,6 +62,8 @@ export const notifications = {
         '{{value}} geocoding requests were made so far this month (UTC), projected at {{projected}} for the month, at or over the threshold of {{threshold}} requests a month.',
       bodyGeocodingDay:
         '{{value}} geocoding requests were made yesterday (UTC), at or over the threshold of {{threshold}} requests a day.',
+      bodyTileBuilds:
+        '{{value}} map tiles were built yesterday (UTC), over the threshold of {{threshold}} tiles a day.',
     },
   },
 } as const;

@@ -21,6 +21,9 @@ import {
   signinCeilingLine,
   storageLine,
   storageProjectionCents,
+  TILE_BUILDS_DAILY_MAX,
+  tileBuildsCostLine,
+  tileBuildsLine,
   uploadGrowthCostLine,
   uploadGrowthLine,
 } from './cost-lines.ts';
@@ -167,7 +170,7 @@ describe('the upload, email and sign-in cost lines', () => {
     });
   });
 
-  it('the job reads the seven lines in order', () => {
+  it('the job reads the eight lines in order', () => {
     expect(COST_LINES).toEqual([
       storageLine,
       uploadGrowthCostLine,
@@ -176,6 +179,7 @@ describe('the upload, email and sign-in cost lines', () => {
       signinCeilingCostLine,
       geocodingCostLine,
       geocodingDayCostLine,
+      tileBuildsCostLine,
     ]);
     expect(COST_LINES.map((line) => line.line)).toEqual([
       'storage',
@@ -185,6 +189,7 @@ describe('the upload, email and sign-in cost lines', () => {
       'signin_ceiling',
       'geocoding',
       'geocoding_day',
+      'tile_builds',
     ]);
   });
 });
@@ -237,5 +242,26 @@ describe('the geocoding cost lines', () => {
     });
     // 799 a day under 799.2: not over, though the rounded threshold reads 800.
     expect(geocodingDayLine(799, 999)).toMatchObject({ threshold: 800, over: false });
+  });
+});
+
+describe('the tile build cost line', () => {
+  it('tile builds just under and over 50,000', () => {
+    expect(TILE_BUILDS_DAILY_MAX).toBe(50_000);
+    expect(tileBuildsLine(50_000)).toEqual({
+      line: 'tile_builds',
+      value: 50_000,
+      projected: 50_000,
+      threshold: 50_000,
+      over: false,
+    });
+    expect(tileBuildsLine(50_001)).toEqual({
+      line: 'tile_builds',
+      value: 50_001,
+      projected: 50_001,
+      threshold: 50_000,
+      over: true,
+    });
+    expect(tileBuildsLine(0)).toMatchObject({ value: 0, over: false });
   });
 });

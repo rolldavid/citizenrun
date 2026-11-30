@@ -18,6 +18,8 @@ export const UPLOAD_GROWTH_MONTHLY_MAX_BYTES = 100 * BYTES_PER_GB; // J-cost.che
 export const EMAIL_QUOTA_ALERT_SHARE = 0.8; // J-cost.check email_month, email_day
 /** The geocoding lines alert at 80 per cent of their cap. */
 export const GEO_CAP_ALERT_SHARE = 0.8; // J-cost.check geocoding, geocoding_day
+/** The tile line alerts above 50,000 uncached builds a day. */
+export const TILE_BUILDS_DAILY_MAX = 50_000; // J-cost.check tile_builds
 /** The upload line multiplies a day's bytes by this many days. */
 const UPLOAD_GROWTH_DAYS_A_MONTH = 30; // J-cost.check upload_growth
 
@@ -32,7 +34,8 @@ export type CostLineResult = {
     | 'email_day'
     | 'signin_ceiling'
     | 'geocoding'
-    | 'geocoding_day';
+    | 'geocoding_day'
+    | 'tile_builds';
   value: number;
   projected: number;
   threshold: number;
@@ -179,6 +182,17 @@ export function geocodingDayLine(yesterdayCount: number, cap: number): CostLineR
   };
 }
 
+/** Yesterday's uncached tile builds; alert when above 50,000. */
+export function tileBuildsLine(yesterdayCount: number): CostLineResult {
+  return {
+    line: 'tile_builds',
+    value: yesterdayCount,
+    projected: yesterdayCount,
+    threshold: TILE_BUILDS_DAILY_MAX,
+    over: yesterdayCount > TILE_BUILDS_DAILY_MAX,
+  };
+}
+
 // One usage counter's count for one period; a missing row is 0.
 async function readCounter(
   ctx: JobContext,
@@ -257,6 +271,25 @@ export const geocodingDayCostLine: CostLine = {
   },
 };
 
+/**
+ * The `tile_builds` line over yesterday's (UTC) `tiles.build.day` counter, which the tile routes
+ * write for each uncached build. The name has no UsageCounterName member: the API writes it and
+ * only this line reads it.
+ */
+export const tileBuildsCostLine: CostLine = {
+  line: 'tile_builds',
+  async compute(ctx) {
+    const yesterday = new Date(ctx.now().getTime() - DAY_MS);
+    // index: usage_counters_pkey
+    const rows = await ctx.db.execute<{ count: string | number }>(
+      sql`select count from usage_counters
+          where name = 'tiles.build.day' and period = ${dayPeriod(yesterday)}::date`,
+      'objects',
+    );
+    return tileBuildsLine(Number(rows[0]?.count ?? 0));
+  },
+};
+
 /** Every cost line J-cost.check reads. */
 export const COST_LINES: readonly CostLine[] = [
   storageLine,
@@ -266,4 +299,5 @@ export const COST_LINES: readonly CostLine[] = [
   signinCeilingCostLine,
   geocodingCostLine,
   geocodingDayCostLine,
+  tileBuildsCostLine,
 ];

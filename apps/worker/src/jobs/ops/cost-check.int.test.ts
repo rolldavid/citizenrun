@@ -68,7 +68,7 @@ describe('J-cost.check', () => {
     expect(await peekQueue('ops.alert')).toEqual([]);
     expect(
       captureLogs().lines.find((line) => line.parsed.event === 'cost.check.done')?.parsed,
-    ).toMatchObject({ lines: 7, alerts: 0 });
+    ).toMatchObject({ lines: 8, alerts: 0 });
   });
 
   it('the storage line sums every object of the backups bucket', async () => {
@@ -214,7 +214,7 @@ describe('J-cost.check, upload, email and sign-in lines', () => {
     ]);
     expect(
       captureLogs().lines.find((line) => line.parsed.event === 'cost.check.done')?.parsed,
-    ).toMatchObject({ lines: 7, alerts: 4 });
+    ).toMatchObject({ lines: 8, alerts: 4 });
   });
 
   it('stays quiet under the thresholds', async () => {
@@ -402,5 +402,57 @@ describe('J-cost.check, geocoding lines and the data bucket', () => {
     );
     expect(result.outcome).toBe('failed');
     expect(await peekQueue('ops.alert')).toEqual([]);
+  });
+});
+
+describe('J-cost.check, the tile build line', () => {
+  beforeEach(async () => {
+    await resetStorage();
+  });
+
+  it('alerts on the tile_builds line', async () => {
+    const clock = new FakeClock(DAY_10);
+    const yesterday = dayPeriod(new Date(clock.now().getTime() - DAY_SECONDS * 1000));
+    await insertUsageCounter(getTestDb(), {
+      name: 'tiles.build.day',
+      period: yesterday,
+      count: 50_001,
+    });
+    const result = await runJob(costCheckJob, {}, { clock });
+    expect(result.outcome).toBe('completed');
+    const alerts = (await peekQueue('ops.alert')).filter(
+      (alert) => alert.singletonKey === 'cost:tile_builds',
+    );
+    expect(alerts.map((alert) => alert.data)).toEqual([
+      {
+        kind: 'cost_projection',
+        values: { line: 'tile_builds', value: 50_001, projected: 50_001, threshold: 50_000 },
+      },
+    ]);
+  });
+
+  it("today's builds do not count", async () => {
+    const clock = new FakeClock(DAY_10);
+    await insertUsageCounter(getTestDb(), {
+      name: 'tiles.build.day',
+      period: dayPeriod(clock.now()),
+      count: 60_000,
+    });
+    const result = await runJob(costCheckJob, {}, { clock });
+    expect(result.outcome).toBe('completed');
+    const keys = (await peekQueue('ops.alert')).map((alert) => alert.singletonKey);
+    expect(keys).not.toContain('cost:tile_builds');
+  });
+
+  it('50,000 builds yesterday raise no alert', async () => {
+    const clock = new FakeClock(DAY_10);
+    await insertUsageCounter(getTestDb(), {
+      name: 'tiles.build.day',
+      period: dayPeriod(new Date(clock.now().getTime() - DAY_SECONDS * 1000)),
+      count: 50_000,
+    });
+    expect((await runJob(costCheckJob, {}, { clock })).outcome).toBe('completed');
+    const keys = (await peekQueue('ops.alert')).map((alert) => alert.singletonKey);
+    expect(keys).not.toContain('cost:tile_builds');
   });
 });

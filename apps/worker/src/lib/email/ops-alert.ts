@@ -42,7 +42,8 @@ type CostLineBody =
   | 'bodyEmailDay'
   | 'bodySigninCeiling'
   | 'bodyGeocoding'
-  | 'bodyGeocodingDay';
+  | 'bodyGeocodingDay'
+  | 'bodyTileBuilds';
 type OpsAlertKey =
   | `${OpsAlertSection}.${OpsAlertName}.${'subject' | 'body'}`
   | `${OpsAlertSection}.costProjection.${CostLineBody}`
@@ -143,8 +144,8 @@ function inUnits(
 
 /**
  * A cost line's body, with each number in its unit (D-852): `storage` in gigabytes and dollars a
- * month, `upload_growth` in gigabytes, the email lines in emails, the geocoding lines in requests. A
- * line with no body of its own
+ * month, `upload_growth` in gigabytes, the email lines in emails, the geocoding lines in requests,
+ * `tile_builds` in tiles. A line with no body of its own
  * reads the numbers as they were sent.
  */
 function costLineBody(replace: AlertReplace, t: Translate): string {
@@ -183,6 +184,11 @@ function costLineBody(replace: AlertReplace, t: Translate): string {
     case 'geocoding_day':
       return t(
         'notifications:opsAlert.costProjection.bodyGeocodingDay',
+        inUnits(replace, { value: count, projected: count, threshold: count }),
+      );
+    case 'tile_builds':
+      return t(
+        'notifications:opsAlert.costProjection.bodyTileBuilds',
         inUnits(replace, { value: count, projected: count, threshold: count }),
       );
     default:
