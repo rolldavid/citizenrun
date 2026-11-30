@@ -55,6 +55,16 @@ export function wsOrigin(publicUrl: string): string {
   return publicUrl;
 }
 
+/** The origin of the base map's TileJSON URL (L-csp). */
+export function tilesOrigin(env: Pick<ApiEnv, 'MAP_TILES_URL'>): string {
+  return new URL(env.MAP_TILES_URL).origin;
+}
+
+/** The origin of the base map's glyph template, read with its two fields filled (L-csp). */
+export function glyphsOrigin(env: Pick<ApiEnv, 'MAP_GLYPHS_URL'>): string {
+  return new URL(env.MAP_GLYPHS_URL.replace('{fontstack}', 'x').replace('{range}', '0-255')).origin;
+}
+
 /** The inputs of the shell's policy, from the environment and the shell's inline hashes. */
 export function cspInputs(
   env: ApiEnv,
@@ -63,8 +73,8 @@ export function cspInputs(
   return {
     mediaOrigin: mediaOrigin(env),
     wsOrigin: wsOrigin(env.PUBLIC_URL),
-    tilesOrigin: null,
-    glyphsOrigin: null,
+    tilesOrigin: tilesOrigin(env),
+    glyphsOrigin: glyphsOrigin(env),
     scriptHashes: [...shell.scriptHashes],
     styleHashes: [...shell.styleHashes],
     upgradeInsecureRequests: new URL(env.PUBLIC_URL).protocol === 'https:',
@@ -77,7 +87,8 @@ export function buildShellCsp(inputs: CspInputs): string {
   if (inputs.tilesOrigin !== null) {
     connect.push(inputs.tilesOrigin);
   }
-  if (inputs.glyphsOrigin !== null) {
+  // One entry when the two hosts share an origin, as OpenFreeMap's do.
+  if (inputs.glyphsOrigin !== null && inputs.glyphsOrigin !== inputs.tilesOrigin) {
     connect.push(inputs.glyphsOrigin);
   }
   connect.push(GOOGLE_GSI);

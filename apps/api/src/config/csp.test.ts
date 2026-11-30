@@ -93,14 +93,7 @@ describe('content security policy', () => {
     expect(directive(buildShellCsp(http), 'upgrade-insecure-requests')).toBeUndefined();
   });
 
-  it('tile and glyph origins are left out until set', () => {
-    const inputs = cspInputs(testApiEnv(), { scriptHashes: ["'sha256-x'"], styleHashes: [] });
-    expect(inputs.tilesOrigin).toBeNull();
-    expect(inputs.glyphsOrigin).toBeNull();
-    expect(inputs.scriptHashes).toEqual(["'sha256-x'"]);
-    expect(directive(buildShellCsp(inputs), 'connect-src')).toBe(
-      "connect-src 'self' wss://app.example.test http://localhost:8333 https://accounts.google.com/gsi/",
-    );
+  it('two map origins follow the media origin', () => {
     const withMap = buildShellCsp({
       ...FIXTURE_INPUTS,
       tilesOrigin: 'https://tiles.example.test',
@@ -108,6 +101,51 @@ describe('content security policy', () => {
     });
     expect(directive(withMap, 'connect-src')).toBe(
       "connect-src 'self' wss://app.example.test https://media-x.t3.example.test https://tiles.example.test https://glyphs.example.test https://accounts.google.com/gsi/",
+    );
+  });
+
+  it('with the defaults, connect-src holds the OpenFreeMap origin once', () => {
+    const inputs = cspInputs(testApiEnv(), { scriptHashes: ["'sha256-x'"], styleHashes: [] });
+    expect(inputs.tilesOrigin).toBe('https://tiles.openfreemap.org');
+    expect(inputs.glyphsOrigin).toBe('https://tiles.openfreemap.org');
+    expect(inputs.scriptHashes).toEqual(["'sha256-x'"]);
+    const policy = buildShellCsp(inputs);
+    expect(directive(policy, 'connect-src')).toBe(
+      "connect-src 'self' wss://app.example.test http://localhost:8333 https://tiles.openfreemap.org https://accounts.google.com/gsi/",
+    );
+    expect(policy.split('https://tiles.openfreemap.org')).toHaveLength(2);
+  });
+
+  it('local map hosts join connect-src once and change no other directive', () => {
+    const shell = { scriptHashes: [], styleHashes: [] };
+    const defaults = buildShellCsp(cspInputs(testApiEnv(), shell));
+    const local = buildShellCsp(
+      cspInputs(
+        testApiEnv({
+          MAP_TILES_URL: 'http://localhost:8090/tiles.json',
+          MAP_GLYPHS_URL: 'http://localhost:8090/fonts/{fontstack}/{range}.pbf',
+        }),
+        shell,
+      ),
+    );
+    expect(directive(local, 'connect-src')).toBe(
+      "connect-src 'self' wss://app.example.test http://localhost:8333 http://localhost:8090 https://accounts.google.com/gsi/",
+    );
+    const others = (policy: string): string[] =>
+      policy.split('; ').filter((part) => !part.startsWith('connect-src '));
+    expect(others(local)).toEqual(others(defaults));
+  });
+
+  it('two different map origins are both listed, tiles first', () => {
+    const inputs = cspInputs(
+      testApiEnv({
+        MAP_TILES_URL: 'https://tiles.example.test/planet',
+        MAP_GLYPHS_URL: 'https://glyphs.example.test/fonts/{fontstack}/{range}.pbf',
+      }),
+      { scriptHashes: [], styleHashes: [] },
+    );
+    expect(directive(buildShellCsp(inputs), 'connect-src')).toBe(
+      "connect-src 'self' wss://app.example.test http://localhost:8333 https://tiles.example.test https://glyphs.example.test https://accounts.google.com/gsi/",
     );
   });
 
