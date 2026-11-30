@@ -13,8 +13,15 @@ export const LEDGER_WORKFLOWS = [
   'phrases-draft',
   'field-reports',
   'ai-calibrate',
+  'spike-labels',
 ] as const;
 export type LedgerWorkflow = (typeof LEDGER_WORKFLOWS)[number];
+
+/** The two lines of the pipeline's share: pages, and the `labels` sub-cap inside it (L-15). */
+export const LEDGER_LINES = ['pages', 'labels'] as const;
+export type LedgerLine = (typeof LEDGER_LINES)[number];
+/** An entry written before the line existed reads as `pages`. */
+const LineSchema = z.enum(LEDGER_LINES).default('pages');
 
 export const ReserveEntrySchema = z.strictObject({
   kind: z.literal('reserve'),
@@ -22,6 +29,7 @@ export const ReserveEntrySchema = z.strictObject({
   custom_id: z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/),
   batch_id: z.string().min(1).max(100).nullable(),
   micro_usd: z.int().min(0),
+  line: LineSchema,
 });
 export const SettleEntrySchema = z.strictObject({
   kind: z.literal('settle'),
@@ -31,6 +39,7 @@ export const SettleEntrySchema = z.strictObject({
   output_tokens: z.int().min(0),
   cache_read_tokens: z.int().min(0),
   cache_write_tokens: z.int().min(0),
+  line: LineSchema,
 });
 export const LedgerObjectSchema = z.strictObject({
   run_id: z.string().min(1).max(60),
@@ -66,19 +75,24 @@ export function openReservations(
   return reserves;
 }
 
-/** Settled micro_usd plus the micro_usd of reservations with no settle entry, over one month's objects. */
-export function monthState(objects: readonly LedgerObject[]): MonthState {
+/**
+ * Settled micro_usd plus the micro_usd of reservations with no settle entry, over one month's
+ * objects: of both lines, or of one line when `line` is given.
+ */
+export function monthState(objects: readonly LedgerObject[], line?: LedgerLine): MonthState {
   let settledMicroUsd = 0;
   for (const object of objects) {
     for (const entry of object.entries) {
-      if (entry.kind === 'settle') {
+      if (entry.kind === 'settle' && (line === undefined || entry.line === line)) {
         settledMicroUsd += entry.micro_usd;
       }
     }
   }
   let reservedMicroUsd = 0;
   for (const entry of openReservations(objects).values()) {
-    reservedMicroUsd += entry.micro_usd;
+    if (line === undefined || entry.line === line) {
+      reservedMicroUsd += entry.micro_usd;
+    }
   }
   return { settledMicroUsd, reservedMicroUsd };
 }
@@ -98,8 +112,8 @@ type MutableReserve = { -readonly [K in keyof ReserveEntry]: ReserveEntry[K] };
 type SessionEntry = MutableReserve | SettleEntry;
 
 /**
- * One run's ledger writes. The session never throws for a refusal: it returns share_exhausted and
- * the caller stops. A settle of a reservation made by an earlier run raises the settled amount and
+ * One run's ledger writes. The session never throws for a refusal: it returns share_exhausted (the
+ * pipeline's share, both lines) or labels_exhausted (the `labels` sub-cap) and the caller stops. A settle of a reservation made by an earlier run raises the settled amount and
  * leaves this session's reserved figure as it was, so its later checks err on the side of refusing.
  */
 export class LedgerSession {
@@ -107,12 +121,15 @@ export class LedgerSession {
   readonly #workflow: LedgerWorkflow;
   readonly #now: Date;
   readonly #cap: number;
+  readonly #labelsCap: number | null;
   readonly #newId: () => string;
   readonly #entries: SessionEntry[] = [];
   readonly #reserves = new Map<string, MutableReserve>();
   readonly #settled = new Set<string>();
   #settledMicroUsd: number;
   #reservedMicroUsd: number;
+  #labelsSettledMicroUsd: number;
+  #labelsReservedMicroUsd: number;
 
   constructor(opts: {
     readonly runId: string;
@@ -120,6 +137,10 @@ export class LedgerSession {
     readonly now: Date;
     readonly capMicroUsd: number;
     readonly state: MonthState;
+    /** The `labels` sub-cap; null refuses every `labels` reservation. */
+    readonly labelsCapMicroUsd: number | null;
+    /** The month's `labels` line state (monthState(objects, 'labels')). */
+    readonly labelsState: MonthState;
     readonly newId: () => string;
   }) {
     this.#runId = opts.runId;
@@ -129,20 +150,35 @@ export class LedgerSession {
     this.#newId = opts.newId;
     this.#settledMicroUsd = opts.state.settledMicroUsd;
     this.#reservedMicroUsd = opts.state.reservedMicroUsd;
+    this.#labelsCap = opts.labelsCapMicroUsd;
+    this.#labelsSettledMicroUsd = opts.labelsState.settledMicroUsd;
+    this.#labelsReservedMicroUsd = opts.labelsState.reservedMicroUsd;
   }
 
-  /** Refuses when settled + reserved + this would exceed the cap (D-283). */
+  /**
+   * Refuses with share_exhausted when settled + reserved of both lines + this would exceed the cap
+   * (D-283, checked first), and a `labels` reservation with labels_exhausted when the line's
+   * settled + reserved + this would exceed the labels cap (L-15).
+   */
   reserve(
     customId: string,
     microUsd: number,
+    line: LedgerLine = 'pages',
   ):
     | { readonly ok: true; readonly reservationId: string }
-    | { readonly ok: false; readonly reason: 'share_exhausted' } {
+    | { readonly ok: false; readonly reason: 'share_exhausted' | 'labels_exhausted' } {
     assertMicroUsd(microUsd);
     if (this.#settledMicroUsd + this.#reservedMicroUsd + microUsd > this.#cap) {
       return { ok: false, reason: 'share_exhausted' };
     }
-    return { ok: true, reservationId: this.#addReserve(customId, null, microUsd) };
+    if (
+      line === 'labels' &&
+      (this.#labelsCap === null ||
+        this.#labelsSettledMicroUsd + this.#labelsReservedMicroUsd + microUsd > this.#labelsCap)
+    ) {
+      return { ok: false, reason: 'labels_exhausted' };
+    }
+    return { ok: true, reservationId: this.#addReserve(customId, null, microUsd, line) };
   }
 
   assignBatch(reservationIds: readonly string[], batchId: string): void {
@@ -161,13 +197,21 @@ export class LedgerSession {
       this.#reserves.delete(id);
       this.#entries.splice(this.#entries.indexOf(entry), 1);
       this.#reservedMicroUsd -= entry.micro_usd;
+      if (entry.line === 'labels') {
+        this.#labelsReservedMicroUsd -= entry.micro_usd;
+      }
     }
   }
 
-  /** Replaces a reservation with its cost; failed batch items settle at 0 (D-283). */
+  /**
+   * Replaces a reservation with its cost; failed batch items settle at 0 (D-283). The settle takes
+   * the line of its reservation: copied from this session's reservation, or for one made by an
+   * earlier run the `line` the caller read from it.
+   */
   settle(
     reservationId: string,
     cost: { readonly microUsd: number; readonly usage: AiUsage },
+    line: LedgerLine = 'pages',
   ): void {
     assertMicroUsd(cost.microUsd);
     if (this.#settled.has(reservationId)) {
@@ -175,10 +219,17 @@ export class LedgerSession {
     }
     this.#settled.add(reservationId);
     const own = this.#reserves.get(reservationId);
+    const settledLine = own ? own.line : line;
     if (own) {
       this.#reservedMicroUsd -= own.micro_usd;
+      if (own.line === 'labels') {
+        this.#labelsReservedMicroUsd -= own.micro_usd;
+      }
     }
     this.#settledMicroUsd += cost.microUsd;
+    if (settledLine === 'labels') {
+      this.#labelsSettledMicroUsd += cost.microUsd;
+    }
     const usage = cost.usage;
     this.#entries.push({
       kind: 'settle',
@@ -188,13 +239,19 @@ export class LedgerSession {
       output_tokens: usage.outputTokens,
       cache_read_tokens: usage.cacheReadTokens,
       cache_write_tokens: usage.cacheWrite5mTokens + usage.cacheWrite1hTokens,
+      line: settledLine,
     });
   }
 
   /** Records a reservation found missing at collect: the spend is already committed, so no cap check. */
-  recordReserve(customId: string, batchId: string, microUsd: number): string {
+  recordReserve(
+    customId: string,
+    batchId: string,
+    microUsd: number,
+    line: LedgerLine = 'pages',
+  ): string {
     assertMicroUsd(microUsd);
-    return this.#addReserve(customId, batchId, microUsd);
+    return this.#addReserve(customId, batchId, microUsd, line);
   }
 
   /** The run's ledger object, or null when there is no entry. */
@@ -210,7 +267,12 @@ export class LedgerSession {
     });
   }
 
-  #addReserve(customId: string, batchId: string | null, microUsd: number): string {
+  #addReserve(
+    customId: string,
+    batchId: string | null,
+    microUsd: number,
+    line: LedgerLine,
+  ): string {
     const reservationId = this.#newId();
     const entry: MutableReserve = {
       kind: 'reserve',
@@ -218,10 +280,14 @@ export class LedgerSession {
       custom_id: customId,
       batch_id: batchId,
       micro_usd: microUsd,
+      line,
     };
     this.#entries.push(entry);
     this.#reserves.set(reservationId, entry);
     this.#reservedMicroUsd += microUsd;
+    if (line === 'labels') {
+      this.#labelsReservedMicroUsd += microUsd;
+    }
     return reservationId;
   }
 

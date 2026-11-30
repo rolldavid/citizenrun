@@ -33,3 +33,13 @@ export const AiMonthTotalSchema = z.strictObject({
   updated_at: IsoInstantSchema,
 });
 export type AiMonthTotal = z.infer<typeof AiMonthTotalSchema>;
+
+/** ai-ledger/<yyyy-mm>/labels-total.json: the labels line's month to date and its cap. */
+export const AiLabelsTotalSchema = z.strictObject({
+  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+  settled_micro_usd: z.int().min(0),
+  reserved_micro_usd: z.int().min(0),
+  cap_micro_usd: z.int().min(0),
+  updated_at: IsoInstantSchema,
+});
+export type AiLabelsTotal = z.infer<typeof AiLabelsTotalSchema>;

@@ -3,6 +3,14 @@ import {
   buildExtractionRequest,
   buildSecondPassRequest,
   EXTRACTION_FIELDS,
+  LABEL_RULES_V1,
+  SCREEN_RULES_V1,
+  buildIssueScreenRequest,
+  buildLabelARequest,
+  buildLabelBRequest,
+  parseIssueScreen,
+  parseLabelA,
+  parseLabelB,
   parseExtraction,
   parseSecondPass,
   PromptTooLargeError,
@@ -12,9 +20,10 @@ import {
   type AiBatchResult,
   type AiRequest,
   type ExtractionPage,
+  type LabelMeasureInput,
 } from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
-import { FakeAi, UnexpectedOutboundCall, type FakeCreateFailure } from './ai.ts';
+import { FakeAi, UnexpectedOutboundCall, type FakeCreateFailure, type FakeScript } from './ai.ts';
 
 const NOW = new Date('2026-11-20T10:00:00.000Z');
 const SENTENCE = 'Each member of the Fixture Town Council receives an annual salary of $12,000.';
@@ -293,5 +302,170 @@ describe('FakeAi', () => {
     expect(await rejectionOf(ai.createMessage(REQUEST, { key: 'lost' }))).toBeInstanceOf(
       ProviderError,
     );
+  });
+});
+
+describe('FakeAi and the label kinds', () => {
+  const VOCABULARY = {
+    issues: ['defund-israel'],
+    families: ['defund-israel.military-aid-israel'],
+    countries: ['IL'],
+  };
+  const MEASURE: LabelMeasureInput = {
+    body: 'us-house',
+    identifier: 'H.R. 9001',
+    title: 'Fixture Aid Limitation Act',
+    versionCode: 'ih',
+    basis: 'whole',
+    text: 'No funds made available by this Act may be used for military assistance to Israel.',
+  };
+  const PASS_A = buildLabelARequest(MEASURE, LABEL_RULES_V1, VOCABULARY, {
+    maxTokens: 2500,
+    cache: true,
+  });
+  const PASS_B = buildLabelBRequest(MEASURE, LABEL_RULES_V1, { maxTokens: 2500, cache: false });
+  const SCREEN = buildIssueScreenRequest(
+    [
+      {
+        n: 1,
+        body: 'wa-house',
+        identifier: 'HB 1001',
+        title: 'Fixture bill',
+        subjects: [],
+        excerpt: 'Fixture excerpt.',
+      },
+    ],
+    SCREEN_RULES_V1,
+    VOCABULARY.issues,
+  );
+
+  it('countTokens answers the estimate and a scripted count', async () => {
+    const ai = new FakeAi({ now: () => NOW });
+    expect(await ai.countTokens(PASS_A, { key: 'count-1' })).toEqual({
+      inputTokens: PASS_A.estimatedPromptTokens,
+    });
+    ai.scriptCount('count-2', 4321);
+    expect(await ai.countTokens(PASS_A, { key: 'count-2' })).toEqual({ inputTokens: 4321 });
+    expect(ai.requests.map((r) => [r.via, r.key])).toEqual([
+      ['count', 'count-1'],
+      ['count', 'count-2'],
+    ]);
+    expect(ai.batches).toEqual([]);
+  });
+
+  it('each label kind reaches its result', async () => {
+    const ai = new FakeAi({ now: () => NOW });
+    const quote = MEASURE.text;
+    ai.script('LA', {
+      kind: 'json',
+      value: {
+        labels: [
+          {
+            issue: 'defund-israel',
+            family: 'defund-israel.military-aid-israel',
+            country: 'IL',
+            yes_means: 'reverses',
+            quote,
+          },
+        ],
+        has_unrelated_provisions: { value: false, quote: null },
+        binding: true,
+      },
+    });
+    ai.script('LB', {
+      kind: 'lines',
+      lines: [
+        {
+          line: 'defund-israel, defund-israel.military-aid-israel, IL, reverses, clean',
+          citedText: quote,
+        },
+      ],
+    });
+    ai.script('S', { kind: 'json', value: { items: [{ n: 1, issues: ['defund-israel'] }] } });
+    const results = new Map(
+      (
+        await collect(
+          ai.batchResults(
+            await ai
+              .createBatch([
+                { customId: 'LA', request: PASS_A },
+                { customId: 'LB', request: PASS_B },
+                { customId: 'S', request: SCREEN },
+              ])
+              .then(({ batchId }) => {
+                ai.endBatch(batchId);
+                return batchId;
+              }),
+          ),
+        )
+      ).map((r) => [r.customId, r]),
+    );
+    const outcomeOf = (id: string) => {
+      const result = results.get(id);
+      if (result?.type !== 'succeeded') throw new Error('expected a succeeded result');
+      return result.outcome;
+    };
+    expect(parseLabelA(outcomeOf('LA'), VOCABULARY)).toMatchObject({
+      kind: 'labels',
+      labels: [{ yesMeans: 'reverses', quote }],
+    });
+    expect(parseLabelB(outcomeOf('LB'), VOCABULARY)).toEqual({
+      kind: 'lines',
+      lines: [
+        {
+          issue: 'defund-israel',
+          family: 'defund-israel.military-aid-israel',
+          country: 'IL',
+          direction: 'reverses',
+          clean: 'clean',
+          citedTexts: [quote],
+        },
+      ],
+    });
+    expect(parseIssueScreen(outcomeOf('S'), VOCABULARY.issues, 1)).toEqual({
+      kind: 'items',
+      items: [{ n: 1, issues: ['defund-israel'] }],
+    });
+
+    // Each stop reason and batch state, by custom_id.
+    const states: readonly [string, FakeScript, string][] = [
+      ['r', { kind: 'refusal' }, 'refusal'],
+      ['m', { kind: 'max_tokens' }, 'truncated'],
+      ['o', { kind: 'other_stop', stopReason: 'pause_turn' }, 'invalid'],
+      ['s', { kind: 'schema_error' }, 'invalid'],
+    ];
+    for (const [id, script, kind] of states) {
+      ai.script(id, script);
+      const result = await runOne(ai, id, PASS_A);
+      if (result.type !== 'succeeded') throw new Error('expected a succeeded result');
+      expect(parseLabelA(result.outcome, VOCABULARY)).toEqual({ kind });
+    }
+    for (const kind of ['errored', 'expired', 'canceled'] as const) {
+      ai.script(kind, { kind });
+      expect((await runOne(ai, kind, PASS_B)).type).toBe(kind);
+    }
+  });
+
+  it('params record cache_control and thinking', async () => {
+    const ai = new FakeAi({ now: () => NOW });
+    ai.script('LA', { kind: 'refusal' });
+    ai.script('LB', { kind: 'refusal' });
+    ai.script('S', { kind: 'refusal' });
+    await ai.createBatch([
+      { customId: 'LA', request: PASS_A },
+      { customId: 'LB', request: PASS_B },
+      { customId: 'S', request: SCREEN },
+    ]);
+    const params = new Map(
+      ai.requests.map((r) => [
+        r.key,
+        r.params as { system: { cache_control?: unknown }[]; thinking?: unknown },
+      ]),
+    );
+    expect(params.get('LA')?.system[0]?.cache_control).toEqual({ type: 'ephemeral', ttl: '1h' });
+    expect(params.get('LA')).not.toHaveProperty('thinking');
+    expect(params.get('LB')?.system[0]).not.toHaveProperty('cache_control');
+    expect(params.get('S')?.system[0]).not.toHaveProperty('cache_control');
+    expect(params.get('S')?.thinking).toEqual({ type: 'disabled' });
   });
 });

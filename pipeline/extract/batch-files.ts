@@ -1,43 +1,27 @@
 // The batch files under `ai-batches/` (PIPE-bucket-layout, D-284): the manifest written before its
 // batch exists and copied once it does, the open marker, and the results as received.
-import { EXTRACT_PROMPT_VERSION, SECOND_PASS_PROMPT_VERSION } from '@citizenrun/ai';
 import { IsoInstantSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
-import { QueueEntrySchema, QueueRefSchema } from './queue.ts';
+import { BatchIdSchema, ManifestSchema, PageManifestSchema } from './manifest.ts';
+import type { Manifest, PageManifest } from './manifest.ts';
 
-const CustomIdSchema = z.string().regex(/^[0-9a-f]{40}[AB]$/);
-const BatchIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,100}$/);
+export {
+  ManifestSchema,
+  PageManifestItemSchema as ManifestItemSchema,
+  PageManifestSchema,
+} from './manifest.ts';
+export type { Manifest, PageManifestItem as ManifestItem, PageManifest } from './manifest.ts';
 
-export const ManifestItemSchema = z.strictObject({
-  custom_id: CustomIdSchema,
-  text_sha256: QueueEntrySchema.shape.text_sha256,
-  pass: QueueEntrySchema.shape.pass,
-  refs: z.array(QueueRefSchema),
-  fields: QueueEntrySchema.shape.fields,
-  entry: QueueEntrySchema,
-  reserved_micro_usd: z.int().min(0),
-});
-
-export const ManifestSchema = z.strictObject({
-  run_id: z.string().regex(/^[A-Za-z0-9-]{1,60}$/),
-  created_at: IsoInstantSchema,
-  purpose: z.enum(['extract', 'calibration']),
-  model: z.string().min(1).max(100),
-  prompt_versions: z.strictObject({
-    A: z.literal(EXTRACT_PROMPT_VERSION),
-    B: z.literal(SECOND_PASS_PROMPT_VERSION),
-  }),
-  batch_id: BatchIdSchema.nullable(),
-  items: z.array(ManifestItemSchema).min(1).max(10_000),
-});
+/** A page item's id (40 hex and the pass), or a label item's (PC12B-53). */
+const CustomIdSchema = z.string().regex(/^([0-9a-f]{40}[AB]|L[0-9a-f]{40}[AB]|S[0-9a-f]{40})$/);
 
 export const OpenMarkerSchema = z.strictObject({
   batch_id: BatchIdSchema,
   created_at: IsoInstantSchema,
-  purpose: z.enum(['extract', 'calibration']),
+  purpose: z.enum(['extract', 'calibration', 'labels']),
   items: z.int().min(1).max(10_000),
 });
 
@@ -85,8 +69,6 @@ export const BatchResultLineSchema = z.discriminatedUnion('type', [
   z.strictObject({ customId: CustomIdSchema, type: z.literal('expired') }),
 ]);
 
-export type ManifestItem = z.infer<typeof ManifestItemSchema>;
-export type Manifest = z.infer<typeof ManifestSchema>;
 export type OpenMarker = z.infer<typeof OpenMarkerSchema>;
 export type BatchResultLine = z.infer<typeof BatchResultLineSchema>;
 
@@ -102,6 +84,14 @@ export async function writeManifest(
 
 export async function readManifest(bucket: DataBucket, key: string): Promise<Manifest | null> {
   return bucket.getJson(key, ManifestSchema);
+}
+
+/** A page manifest; a label manifest at the key fails its parse. */
+export async function readPageManifest(
+  bucket: DataBucket,
+  key: string,
+): Promise<PageManifest | null> {
+  return bucket.getJson(key, PageManifestSchema);
 }
 
 /** `ai-batches/open/<batch id>.json`. */

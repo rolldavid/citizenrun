@@ -11,7 +11,7 @@ export type AiContentBlock =
   | { readonly type: 'document_pdf'; readonly base64: string; readonly title: string };
 
 export type AiRequest = {
-  /** The fixed block; sent with CACHE_CONTROL. */
+  /** The fixed block; sent with CACHE_CONTROL unless cacheSystem is false. */
   readonly system: string;
   /** The one user turn. */
   readonly content: readonly AiContentBlock[];
@@ -19,6 +19,10 @@ export type AiRequest = {
   /** JSON schema for output_config.format, or null. */
   readonly outputSchema: Readonly<Record<string, unknown>> | null;
   readonly estimatedPromptTokens: number;
+  /** False sends the system block without CACHE_CONTROL; absent or true caches it. */
+  readonly cacheSystem?: boolean;
+  /** 'disabled' turns thinking off; absent leaves the model's adaptive default. */
+  readonly thinking?: 'disabled';
 };
 
 export type AiTextBlock = { readonly text: string; readonly citedTexts: readonly string[] };

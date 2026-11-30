@@ -39,6 +39,10 @@ function session(
   state: MonthState,
   runId = 'fixture-run-1',
   idStart = 0,
+  labels: { readonly cap: number | null; readonly state: MonthState } = {
+    cap: null,
+    state: { settledMicroUsd: 0, reservedMicroUsd: 0 },
+  },
 ): LedgerSession {
   return new LedgerSession({
     runId,
@@ -46,6 +50,8 @@ function session(
     now: NOW,
     capMicroUsd,
     state,
+    labelsCapMicroUsd: labels.cap,
+    labelsState: labels.state,
     newId: ids(idStart),
   });
 }
@@ -91,6 +97,7 @@ describe('LedgerSession', () => {
       output_tokens: 400,
       cache_read_tokens: 30,
       cache_write_tokens: 30,
+      line: 'pages',
     });
     // The released reservation frees the share inside the session too.
     expect(s.reserve('a2', 9_700).ok).toBe(true);
@@ -136,6 +143,8 @@ describe('LedgerSession', () => {
       now: NOW,
       capMicroUsd: 10_000,
       state: monthState([submitObject]),
+      labelsCapMicroUsd: null,
+      labelsState: monthState([submitObject], 'labels'),
       newId: ids(200),
     });
     collect.settle(r.reservationId, { microUsd: 120, usage: USAGE });
@@ -156,6 +165,7 @@ describe('LedgerSession', () => {
       custom_id: 'a1',
       batch_id: 'msgbatch_fixture_01',
       micro_usd: 900,
+      line: 'pages',
     });
   });
 
@@ -192,7 +202,112 @@ describe('LedgerSession', () => {
       workflow: 'ai-submit',
       created_at: '2026-11-20T10:00:00.000Z',
     });
-    expect(LedgerObjectSchema.safeParse({ ...obj, workflow: 'spike-labels' }).success).toBe(false);
+    expect(LedgerObjectSchema.safeParse({ ...obj, workflow: 'spike-run' }).success).toBe(false);
+  });
+
+  it('spike-labels is a workflow', () => {
+    const s = session(10_000, EMPTY);
+    s.recordReserve('a1', 'msgbatch_fixture_01', 10);
+    const obj = { ...object(s), workflow: 'spike-labels' };
+    expect(LedgerObjectSchema.safeParse(obj).success).toBe(true);
+  });
+});
+
+describe('the labels line', () => {
+  const LABELS_ID = 'L0123456789abcdef0123456789abcdef01234567A';
+
+  it('a labels reservation past the sub-cap is refused with labels_exhausted', () => {
+    const s = session(1_000_000, EMPTY, 'fixture-run-1', 0, {
+      cap: 1_000,
+      state: { settledMicroUsd: 900, reservedMicroUsd: 0 },
+    });
+    expect(s.reserve(LABELS_ID, 101, 'labels')).toEqual({
+      ok: false,
+      reason: 'labels_exhausted',
+    });
+    expect(s.reserve(LABELS_ID, 100, 'labels').ok).toBe(true);
+    expect(s.reserve('a2', 1, 'labels')).toEqual({ ok: false, reason: 'labels_exhausted' });
+  });
+
+  it('the pipeline share is checked first', () => {
+    const s = session(1_000, { settledMicroUsd: 1_000, reservedMicroUsd: 0 }, 'fixture-run-1', 0, {
+      cap: 1_000,
+      state: EMPTY,
+    });
+    expect(s.reserve(LABELS_ID, 1, 'labels')).toEqual({ ok: false, reason: 'share_exhausted' });
+  });
+
+  it('a pages reservation ignores the labels cap', () => {
+    const s = session(10_000, EMPTY, 'fixture-run-1', 0, {
+      cap: 100,
+      state: { settledMicroUsd: 100, reservedMicroUsd: 0 },
+    });
+    expect(s.reserve('a1', 5_000).ok).toBe(true);
+    expect(s.reserve('a2', 5_000, 'pages').ok).toBe(true);
+  });
+
+  it('a null labels cap refuses every labels reservation', () => {
+    const s = session(10_000, EMPTY);
+    expect(s.reserve(LABELS_ID, 0, 'labels')).toEqual({ ok: false, reason: 'labels_exhausted' });
+    expect(s.reserve('a1', 10).ok).toBe(true);
+  });
+
+  it('monthState by line', () => {
+    const s = session(100_000, EMPTY, 'fixture-run-1', 0, { cap: 100_000, state: EMPTY });
+    const page = s.reserve('a1', 300);
+    const label = s.reserve(LABELS_ID, 500, 'labels');
+    if (!page.ok || !label.ok) throw new Error('expected ok');
+    s.reserve('a2', 70);
+    s.settle(label.reservationId, { microUsd: 200, usage: USAGE });
+    s.settle(page.reservationId, { microUsd: 100, usage: USAGE });
+    const obj = object(s);
+    expect(monthState([obj])).toEqual({ settledMicroUsd: 300, reservedMicroUsd: 70 });
+    expect(monthState([obj], 'pages')).toEqual({ settledMicroUsd: 100, reservedMicroUsd: 70 });
+    expect(monthState([obj], 'labels')).toEqual({ settledMicroUsd: 200, reservedMicroUsd: 0 });
+  });
+
+  it('an object without line reads as pages', () => {
+    const written = {
+      run_id: 'fixture-old',
+      workflow: 'ai-submit',
+      created_at: '2026-11-01T00:00:00.000Z',
+      entries: [
+        {
+          kind: 'reserve',
+          reservation_id: '00000000-0000-4000-8000-000000000001',
+          custom_id: 'a1',
+          batch_id: 'msgbatch_fixture_01',
+          micro_usd: 400,
+        },
+        {
+          kind: 'settle',
+          reservation_id: '00000000-0000-4000-8000-000000000002',
+          micro_usd: 50,
+          input_tokens: 1,
+          output_tokens: 1,
+          cache_read_tokens: 0,
+          cache_write_tokens: 0,
+        },
+      ],
+    };
+    const parsed = LedgerObjectSchema.parse(written);
+    expect(parsed.entries.map((e) => e.line)).toEqual(['pages', 'pages']);
+    expect(monthState([parsed], 'pages')).toEqual({ settledMicroUsd: 50, reservedMicroUsd: 400 });
+    expect(monthState([parsed], 'labels')).toEqual(EMPTY);
+  });
+
+  it("settle copies the reservation's line", () => {
+    const s = session(100_000, EMPTY, 'fixture-run-1', 0, { cap: 100_000, state: EMPTY });
+    const label = s.reserve(LABELS_ID, 500, 'labels');
+    if (!label.ok) throw new Error('expected ok');
+    s.settle(label.reservationId, { microUsd: 200, usage: USAGE }, 'pages');
+    const settle = object(s).entries.find((e) => e.kind === 'settle');
+    expect(settle?.line).toBe('labels');
+
+    // A reservation of an earlier run settles on the line its caller read from it.
+    const collect = session(100_000, EMPTY, 'fixture-collect', 50, { cap: null, state: EMPTY });
+    collect.settle('00000000-0000-4000-8000-000000000099', { microUsd: 7, usage: USAGE }, 'labels');
+    expect(object(collect).entries[0]).toMatchObject({ kind: 'settle', line: 'labels' });
   });
 });
 

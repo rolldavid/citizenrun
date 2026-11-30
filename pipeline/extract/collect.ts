@@ -24,11 +24,15 @@ import type {
   AiUsage,
   ExtractionField,
   ExtractionPage,
+  LedgerLine,
   LedgerObject,
   ReserveEntry,
 } from '@citizenrun/ai';
 import { newId } from '@citizenrun/shared';
 import { storeText } from '../crawlers/text-store.ts';
+import { collectLabelItem } from '../records/label-collect.ts';
+import { enqueueLabels } from '../records/label-queue.ts';
+import type { LabelQueueEntry } from '../records/label-queue.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { RunContext, StageId } from '../lib/runner.ts';
 import { readStageMeta } from '../lib/runner.ts';
@@ -42,11 +46,17 @@ import {
   writeManifest,
   writeOpenMarker,
 } from './batch-files.ts';
-import type { BatchResultLine, Manifest, ManifestItem } from './batch-files.ts';
+import type { BatchResultLine, Manifest } from './batch-files.ts';
 import { readFindings, writeFindings } from './findings-file.ts';
 import type { Finding, FindingsFile } from './findings-file.ts';
 import { keptFindings } from './findings.ts';
-import { ledgerMonth, readLedgerObjects, writeLedgerObject, writeMonthTotal } from './ledger.ts';
+import {
+  labelsCapOf,
+  ledgerMonth,
+  readLedgerObjects,
+  writeLedgerObject,
+  writeMonthTotal,
+} from './ledger.ts';
 import {
   QueueEntrySchema,
   QueueUnionMismatch,
@@ -328,6 +338,8 @@ class CollectLedger {
         now: this.#ctx.now,
         capMicroUsd: this.#cap,
         state: monthState(await this.load(month)),
+        labelsCapMicroUsd: null,
+        labelsState: monthState(await this.load(month), 'labels'),
         newId,
       });
       this.#sessions.set(month, session);
@@ -337,14 +349,16 @@ class CollectLedger {
 
   /**
    * Settles the item's reservation in its month, once: a reservation with a settle entry is left
-   * alone; an item with none gets the manifest's reservation, in the manifest's month, first.
+   * alone; an item with none gets the manifest's reservation, in the manifest's month, first. The
+   * settle goes to the reservation's line; a missing reservation is recorded on `line`.
    */
   async settle(
-    manifest: Manifest,
+    manifest: Pick<Manifest, 'created_at'>,
     batchId: string,
-    item: ManifestItem,
+    item: { readonly custom_id: string; readonly reserved_micro_usd: number },
     usage: AiUsage,
     microUsd: number,
+    line: LedgerLine = 'pages',
   ): Promise<void> {
     const manifestMonth = ledgerMonth(new Date(manifest.created_at));
     await this.load(manifestMonth);
@@ -354,22 +368,25 @@ class CollectLedger {
     }
     let month: string;
     let reservationId: string;
+    let reservedLine: LedgerLine = line;
     if (found === null) {
       month = manifestMonth;
       reservationId = (await this.session(month)).recordReserve(
         item.custom_id,
         batchId,
         item.reserved_micro_usd,
+        line,
       );
     } else {
       month = found.month;
       reservationId = found.entry.reservation_id;
+      reservedLine = found.entry.line;
     }
     if (this.#settledNow.has(reservationId)) {
       return;
     }
     this.#settledNow.add(reservationId);
-    (await this.session(month)).settle(reservationId, { microUsd, usage });
+    (await this.session(month)).settle(reservationId, { microUsd, usage }, reservedLine);
     this.settledMicroUsd += microUsd;
   }
 
@@ -522,6 +539,8 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
   };
 
   const toQueue: QueueEntry[] = [];
+  const toLabelQueue: LabelQueueEntry[] = [];
+  let labelItems = 0;
   const processed: string[] = [];
   const touched = new Set<string>();
   let ended = 0;
@@ -551,6 +570,33 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
     await writeBatchResults(bucket, batchId, lines);
     const byCustomId = new Map(lines.map((line) => [line.customId, line]));
     ended += 1;
+
+    if (manifest.purpose === 'labels') {
+      // PIPE-ai-label: every label kind is collected here, settled on the `labels` line.
+      for (const item of manifest.items) {
+        items += 1;
+        labelItems += 1;
+        const result = byCustomId.get(item.custom_id);
+        if (result === undefined) missingResults += 1;
+        const collected = await collectLabelItem(
+          ctx,
+          manifest,
+          item,
+          result ?? { customId: item.custom_id, type: 'errored', errorType: 'missing' },
+        );
+        toLabelQueue.push(...collected.requeue);
+        await ledger.settle(
+          manifest,
+          batchId,
+          item,
+          collected.settle.usage,
+          collected.settle.microUsd,
+          'labels',
+        );
+      }
+      processed.push(batchId);
+      continue;
+    }
 
     for (const item of manifest.items) {
       items += 1;
@@ -694,6 +740,12 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
     await writeQueue(bucket, [...queue.values()]);
   }
 
+  // Re-queued and pass B label entries, added once per run.
+  const labelQueued =
+    toLabelQueue.length > 0
+      ? await enqueueLabels(bucket, toLabelQueue)
+      : { added: 0, skippedDone: 0 };
+
   // Collect step 5: facts rebuilt from all findings of the touched and re-checked states.
   const states = [...new Set([...touched, ...(await recheckedStates(ctx))])].sort(byString);
   if (states.length > 0) {
@@ -707,7 +759,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
     await bucket.delete(markers);
   }
   for (const month of months) {
-    await writeMonthTotal(bucket, month, ctx.now);
+    await writeMonthTotal(bucket, month, ctx.now, labelsCapOf(ctx.env), log);
   }
 
   const report: CollectReport = {
@@ -732,6 +784,8 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
     states: states.length,
     missingResults,
     textMissing,
+    labelItems,
+    labelsQueued: labelQueued.added,
     exitCode,
   });
   return report;

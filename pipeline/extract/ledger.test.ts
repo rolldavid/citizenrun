@@ -1,13 +1,18 @@
 import type { LedgerObject } from '@citizenrun/ai';
-import { AiMonthTotalSchema } from '@citizenrun/shared';
+import { AiLabelsTotalSchema, AiMonthTotalSchema } from '@citizenrun/shared';
+import { loadEnv } from '../env.ts';
+import { captureLogger } from '../testing/capture-log.ts';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   LedgerObjectExists,
+  labelsCapOf,
   ledgerMonth,
+  readLabelsStopped,
   readLedgerObjects,
   readStopped,
+  writeLabelsStopped,
   settledReservations,
   writeLedgerObject,
   writeMonthTotal,
@@ -29,6 +34,7 @@ const SUBMIT: LedgerObject = {
       custom_id: `${'a'.repeat(40)}A`,
       batch_id: 'msgbatch_1',
       micro_usd: 900,
+      line: 'pages',
     },
     {
       kind: 'reserve',
@@ -36,6 +42,7 @@ const SUBMIT: LedgerObject = {
       custom_id: `${'b'.repeat(40)}A`,
       batch_id: 'msgbatch_1',
       micro_usd: 700,
+      line: 'labels',
     },
   ],
 };
@@ -52,6 +59,7 @@ const COLLECT: LedgerObject = {
       output_tokens: 400,
       cache_read_tokens: 0,
       cache_write_tokens: 0,
+      line: 'pages',
     },
   ],
 };
@@ -73,7 +81,7 @@ describe('the ledger in the bucket', () => {
     await writeLedgerObject(bucket, '2026-11', COLLECT);
     // An object of another month counts nowhere here.
     await writeLedgerObject(bucket, '2026-10', { ...SUBMIT, run_id: 'run-0' });
-    const total = await writeMonthTotal(bucket, '2026-11', NOW);
+    const total = await writeMonthTotal(bucket, '2026-11', NOW, null);
     // Reserved 900 and 700; the first settled at 300: 300 settled, 700 still open.
     expect(total).toEqual({
       month: '2026-11',
@@ -89,7 +97,7 @@ describe('the ledger in the bucket', () => {
 
   it('the month total of a month with no object is zero', async () => {
     const bucket = createMemoryBucket();
-    expect(await writeMonthTotal(bucket, '2026-11', NOW)).toMatchObject({
+    expect(await writeMonthTotal(bucket, '2026-11', NOW, null)).toMatchObject({
       settled_micro_usd: 0,
       reserved_micro_usd: 0,
     });
@@ -110,6 +118,57 @@ describe('the ledger in the bucket', () => {
       'application/json',
     );
     await expect(readStopped(bucket, '2026-12')).rejects.toThrow();
+  });
+
+  it('labels-total.json is written beside the month total when the cap is known', async () => {
+    const bucket = createMemoryBucket();
+    await writeLedgerObject(bucket, '2026-11', SUBMIT);
+    await writeLedgerObject(bucket, '2026-11', COLLECT);
+    const total = await writeMonthTotal(bucket, '2026-11', NOW, 5_000_000);
+    // Both lines in the pipeline total; only the labels reservation of 700 in the labels total.
+    expect(total).toMatchObject({ settled_micro_usd: 300, reserved_micro_usd: 700 });
+    expect(await bucket.getJson(bucketKeys.aiLabelsTotal('2026-11'), AiLabelsTotalSchema)).toEqual({
+      month: '2026-11',
+      settled_micro_usd: 0,
+      reserved_micro_usd: 700,
+      cap_micro_usd: 5_000_000,
+      updated_at: '2026-11-20T15:00:00.000Z',
+    });
+  });
+
+  it('without the cap no labels total is written and the run says so', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    await writeMonthTotal(bucket, '2026-11', NOW, null, log);
+    expect(bucket.keys()).toEqual(['ai-ledger/2026-11/pipeline-total.json']);
+    expect(lines.map((line) => line.parsed)).toEqual([
+      expect.objectContaining({ level: 'info', event: 'labels_total.cap_unknown' }),
+    ]);
+  });
+
+  it('labelsCapOf reads AI_LABELS_BUDGET_USD and invents nothing', () => {
+    const { log } = captureLogger();
+    const base = {
+      DATA_BUCKET: 'fixture-bucket',
+      DATA_ENDPOINT: 'http://localhost:8333',
+      DATA_REGION: 'us-east-1',
+      DATA_ACCESS_KEY_ID: 'fixture-access-id',
+      DATA_SECRET_ACCESS_KEY: 'fixture-secret-value',
+    };
+    expect(labelsCapOf(loadEnv(base, log))).toBeNull();
+    expect(labelsCapOf(loadEnv({ ...base, AI_LABELS_BUDGET_USD: '5' }, log))).toBe(5_000_000);
+  });
+
+  it('the labels stopped file round-trips', async () => {
+    const bucket = createMemoryBucket();
+    expect(await readLabelsStopped(bucket, '2026-11')).toBeNull();
+    await writeLabelsStopped(bucket, '2026-11', NOW);
+    expect(bucket.keys()).toEqual(['ai-ledger/2026-11/labels-stopped.json']);
+    expect(await readLabelsStopped(bucket, '2026-11')).toEqual({
+      at: '2026-11-20T15:00:00.000Z',
+      reason: 'labels_exhausted',
+    });
+    expect(await readStopped(bucket, '2026-11')).toBeNull();
   });
 
   it('ledgerMonth is the UTC month', () => {

@@ -1,5 +1,6 @@
 // The AI commands of the command line (D-562). Without ANTHROPIC_API_KEY each logs
 // `ai.skipped` and exits 0 before any bucket read or write.
+import { LABEL_CACHE } from '@citizenrun/ai';
 import type { AiClient } from '@citizenrun/ai';
 import type { Command } from '../cli.ts';
 import { EnvError } from '../env.ts';
@@ -8,6 +9,8 @@ import type { ParsedArgs } from '../lib/args.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { runStage } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { labelQueueKey, runLabelSubmit } from '../records/label-queue.ts';
+import type { LabelResolver, LabelSubmitDeps } from '../records/label-queue.ts';
 import { s06Extract } from '../stages/s06-extract.ts';
 import { listOpenMarkers } from './batch-files.ts';
 import { MAX_CALIBRATION_PAGES, runCalibrate } from './calibrate.ts';
@@ -15,6 +18,18 @@ import { runCollect } from './collect.ts';
 import { runSubmit } from './submit.ts';
 
 export type AiCommandDeps = { readonly aiFor: (env: PipelineEnv) => AiClient | null };
+
+/**
+ * The label source of `ai-submit --kind label`: the resolver, the vocabulary and the held set (the
+ * entries an open spike run submits itself), or null when no label source exists yet.
+ */
+export type LabelCommandDeps = {
+  labels: (ctx: RunContext) => Promise<{
+    resolve: LabelResolver;
+    vocabulary: LabelSubmitDeps['vocabulary'];
+    held: ReadonlySet<string>;
+  } | null>;
+};
 
 /** Logs `ai.skipped` once and returns true when the key is not set (D-562). */
 export function skipWithoutKey(ctx: RunContext, command: string): boolean {
@@ -31,6 +46,14 @@ export function requireAiBudget(env: PipelineEnv): number {
     throw new EnvError(['AI_BUDGET_USD']);
   }
   return env.AI_BUDGET_USD;
+}
+
+/** The month's `labels` sub-cap in dollars; throws EnvError naming AI_LABELS_BUDGET_USD when it is not set. */
+export function requireLabelsBudget(env: PipelineEnv): number {
+  if (env.AI_LABELS_BUDGET_USD === null) {
+    throw new EnvError(['AI_LABELS_BUDGET_USD']);
+  }
+  return env.AI_LABELS_BUDGET_USD;
 }
 
 /** A usage line for a command whose words are wrong: exit 2. */
@@ -61,7 +84,8 @@ function aiSetup(
   return { ai, budgetUsd };
 }
 
-const SUBMIT_USAGE = 'ai-submit [--dry-run]';
+const SUBMIT_USAGE = 'ai-submit [--kind pages|label] [--dry-run]';
+const SUBMIT_KINDS: ReadonlySet<string> = new Set(['pages', 'label']);
 const CALIBRATE_USAGE = 'ai-calibrate --pages <1-1000> [--dry-run]';
 const COLLECT_USAGE = 'ai-collect [--dry-run]';
 const PAGES = /^[1-9]\d{0,3}$/;
@@ -75,16 +99,66 @@ function parsePages(args: ParsedArgs): number | null {
   return pages <= MAX_CALIBRATION_PAGES ? pages : null;
 }
 
+/**
+ * `ai-submit --kind label` (PIPE-ai-label): the no_key skip first, before any bucket read; then
+ * both budgets, the label source, and the submit of the labels queue.
+ */
+async function runLabelSubmitCommand(
+  ctx: RunContext,
+  deps: AiCommandDeps & Partial<LabelCommandDeps>,
+): Promise<number> {
+  if (skipWithoutKey(ctx, 'ai-submit --kind label')) {
+    return 0;
+  }
+  const setup = aiSetup(ctx, deps);
+  if (setup === 2) {
+    return 2;
+  }
+  let labelsBudgetUsd: number;
+  try {
+    labelsBudgetUsd = requireLabelsBudget(ctx.env);
+  } catch (error) {
+    if (error instanceof EnvError) {
+      ctx.log.error('env.invalid', { variables: [...error.variables] });
+      return 2;
+    }
+    throw error;
+  }
+  const source = deps.labels === undefined ? null : await deps.labels(ctx);
+  if (source === null) {
+    ctx.log.info('label_submit.no_source', {});
+    return 0;
+  }
+  const report = await runLabelSubmit(ctx, {
+    ...setup,
+    labelsBudgetUsd,
+    cache: LABEL_CACHE === true,
+    resolve: source.resolve,
+    vocabulary: source.vocabulary,
+    select: (sorted) => sorted.filter((entry) => !source.held.has(labelQueueKey(entry))),
+    workflow: 'ai-submit',
+  });
+  return report.exitCode;
+}
+
 /** `ai-submit`, `ai-calibrate` and `ai-collect`; the command line registers every command this returns. */
-export function aiCommands(deps: AiCommandDeps): readonly Command[] {
+export function aiCommands(deps: AiCommandDeps & Partial<LabelCommandDeps>): readonly Command[] {
   return [
     {
       name: 'ai-submit',
       usage: SUBMIT_USAGE,
       needsFetcher: () => false,
       async run(ctx, args) {
-        if (args.flags.size > 0 || args.states !== null) {
+        const kind = args.flags.get('kind') ?? 'pages';
+        if (
+          args.states !== null ||
+          [...args.flags.keys()].some((flag) => flag !== 'kind') ||
+          !SUBMIT_KINDS.has(kind)
+        ) {
           return usageError(ctx, 'ai-submit', SUBMIT_USAGE);
+        }
+        if (kind === 'label') {
+          return runLabelSubmitCommand(ctx, deps);
         }
         if (skipWithoutKey(ctx, 'ai-submit')) {
           return 0;

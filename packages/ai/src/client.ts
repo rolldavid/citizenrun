@@ -5,7 +5,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { AI_MODEL } from './config.ts';
 import { classifyProviderError, ProviderError } from './errors.ts';
-import { toMessageParams, toOutcome } from './messages.ts';
+import { toCountTokensParams, toMessageParams, toOutcome } from './messages.ts';
 import type { AiOutcome, AiRequest } from './types.ts';
 
 export type AiBatchItem = { readonly customId: string; readonly request: AiRequest };
@@ -29,6 +29,14 @@ export interface AiClient {
   retrieveBatch(batchId: string): Promise<AiBatchInfo>;
   batchResults(batchId: string): AsyncIterable<AiBatchResult>;
   listBatches(opts: { readonly limit: number }): Promise<readonly AiBatchInfo[]>;
+  /**
+   * The provider's free count of a request's input tokens; reserves nothing and writes no ledger
+   * entry. The key names the call for fakes and is never sent.
+   */
+  countTokens(
+    request: AiRequest,
+    opts: { readonly key: string },
+  ): Promise<{ readonly inputTokens: number }>;
 }
 
 export type AnthropicClientOptions = {
@@ -168,6 +176,12 @@ export function createAnthropicClient(opts: AnthropicClientOptions): AiClient {
     async listBatches({ limit }) {
       const page = await call(async () => await sdk.messages.batches.list({ limit }));
       return page.data.map(batchInfo);
+    },
+
+    async countTokens(request) {
+      const params = toCountTokensParams(AI_MODEL, request);
+      const counted = await call(() => sdk.messages.countTokens(params));
+      return { inputTokens: counted.input_tokens };
     },
   };
 }

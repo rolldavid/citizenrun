@@ -7,7 +7,7 @@ import { IsoInstantSchema, SafeUrlSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
-import { listOpenMarkers, readBatchResults, readManifest } from './batch-files.ts';
+import { listOpenMarkers, readBatchResults, readPageManifest } from './batch-files.ts';
 import type { ManifestItem } from './batch-files.ts';
 import { compareQueue, mergeIncoming, mergedQueue, queueKey, readQueue } from './queue.ts';
 import type { QueueEntry } from './queue.ts';
@@ -211,7 +211,7 @@ async function reportCalibration(
   let truncated = 0;
   let refused = 0;
   for (const batchId of pointer.batch_ids) {
-    const manifest = await readManifest(bucket, bucketKeys.aiBatchManifest(batchId));
+    const manifest = await readPageManifest(bucket, bucketKeys.aiBatchManifest(batchId));
     const results = await readBatchResults(bucket, batchId);
     if (manifest === null || results === null) {
       log.error('ai_calibrate.results_missing', {

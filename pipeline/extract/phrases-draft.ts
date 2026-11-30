@@ -36,6 +36,7 @@ import { repoRoot } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { requireAiBudget, skipWithoutKey } from './commands.ts';
 import {
+  labelsCapOf,
   ledgerMonth,
   readLedgerObjects,
   readStopped,
@@ -198,12 +199,15 @@ export async function runPhrasesDraft(
   if (ai === null) {
     throw new Error('no AI client although the key is set');
   }
+  const ledgerObjects = await readLedgerObjects(ctx.bucket, month);
   const session = new LedgerSession({
     runId: ctx.runId,
     workflow: 'phrases-draft',
     now: ctx.now,
     capMicroUsd: shareMicroUsd(budget),
-    state: monthState(await readLedgerObjects(ctx.bucket, month)),
+    state: monthState(ledgerObjects),
+    labelsCapMicroUsd: null,
+    labelsState: monthState(ledgerObjects, 'labels'),
     newId: deps.newId,
   });
 
@@ -299,7 +303,7 @@ export async function runPhrasesDraft(
     if (object !== null) {
       await writeLedgerObject(ctx.bucket, month, object);
     }
-    await writeMonthTotal(ctx.bucket, month, ctx.now);
+    await writeMonthTotal(ctx.bucket, month, ctx.now, labelsCapOf(ctx.env), ctx.log);
   }
 
   ctx.log.info('phrases_draft.done', {

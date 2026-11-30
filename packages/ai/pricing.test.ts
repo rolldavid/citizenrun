@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   costMicroUsd,
+  EXPECTED_LABEL_INPUT_TOKENS_P95,
+  EXPECTED_LABEL_OUTPUT_TOKENS_P95,
   EXPECTED_OUTPUT_TOKENS_P95,
+  LABEL_CACHE,
+  labelReservationMicroUsd,
   outputTokensFor,
   reservationMicroUsd,
   reservedOutputTokens,
@@ -98,5 +102,49 @@ describe('reserved output tokens', () => {
     expect(outputTokensFor(2_500, 1_800)).toBe(1_800);
     expect(outputTokensFor(2_500, 3_000)).toBe(2_500);
     expect(reservedOutputTokens(2_500)).toBe(outputTokensFor(2_500, EXPECTED_OUTPUT_TOKENS_P95));
+  });
+});
+
+describe('labelReservationMicroUsd', () => {
+  it('a cached label books the block at the write price', () => {
+    // (6,000 x 2 x 50,000 + 8,000 x 50,000 + 2,500 x 250,000) / 1,000,000 = 600 + 400 + 625
+    expect(
+      labelReservationMicroUsd({
+        fixedTokens: 6000,
+        variableTokens: 8000,
+        maxTokens: 2500,
+        cacheOn: true,
+      }),
+    ).toBe(1_625);
+    // (14,000 x 50,000 + 2,500 x 250,000) / 1,000,000 = 700 + 625
+    expect(
+      labelReservationMicroUsd({
+        fixedTokens: 6000,
+        variableTokens: 8000,
+        maxTokens: 2500,
+        cacheOn: false,
+      }),
+    ).toBe(1_325);
+  });
+
+  it('rounds up and refuses a negative count', () => {
+    // (1 x 50,000 + 1 x 250,000) / 1,000,000 = 0.3, rounded up
+    expect(
+      labelReservationMicroUsd({ fixedTokens: 1, variableTokens: 0, maxTokens: 1, cacheOn: false }),
+    ).toBe(1);
+    expect(() =>
+      labelReservationMicroUsd({
+        fixedTokens: -1,
+        variableTokens: 0,
+        maxTokens: 1,
+        cacheOn: false,
+      }),
+    ).toThrow(RangeError);
+  });
+
+  it('the three label constants are not measured yet', () => {
+    expect(LABEL_CACHE).toBeNull();
+    expect(EXPECTED_LABEL_INPUT_TOKENS_P95).toBeNull();
+    expect(EXPECTED_LABEL_OUTPUT_TOKENS_P95).toBeNull();
   });
 });

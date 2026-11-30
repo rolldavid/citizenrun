@@ -16,3 +16,17 @@ export const CACHE_CONTROL = { type: 'ephemeral', ttl: '1h' } as const; // D-282
 export const AI_SHARE_USD = { pipeline: 42, screening: 8 } as const; // D-283
 /** Prompt tokens per page of a PDF sent as a document: page text plus page image. */
 export const NATIVE_PDF_TOKENS_PER_PAGE = 5500; // PIPE-text-extract
+/** Pass A and pass B of a label: the first max_tokens. */
+export const LABEL_MAX_TOKENS = 2500; // PIPE-ai-label
+/** The one retry of a label after a max_tokens stop. */
+export const LABEL_RETRY_MAX_TOKENS = 4000; // PIPE-ai-label
+/** The issue screen's max_tokens. */
+export const SCREEN_MAX_TOKENS = 1000; // PIPE-ai-label
+/** A label quote longer than this many characters is dropped. */
+export const LABEL_QUOTE_MAX = 600; // PIPE-ai-label
+/** Items in one issue screen request. */
+export const SCREEN_ITEMS_MAX = 25; // PIPE-issue-screen
+/** Characters of the abstract or text an issue screen item carries. */
+export const SCREEN_EXCERPT_CHARS = 1500; // PIPE-issue-screen
+/** Label requests stay under this many estimated tokens. */
+export const LABEL_TOKEN_GUARD = 55_000; // PIPE-version-match; under the 60,000 of D-282

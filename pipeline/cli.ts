@@ -467,7 +467,11 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     crawlCommand(),
     bundleCommand(deps),
     sampleCommand(deps),
-    ...aiCommands({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
+    ...aiCommands({
+      aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY),
+      // No label source exists before the spike's commands supply one.
+      labels: () => Promise.resolve(null),
+    }),
     phrasesDraftCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     {
       name: 'datasets seed',

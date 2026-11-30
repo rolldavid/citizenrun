@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { AiMonthTotalSchema, BundlePointerSchema, LoaderInfoSchema } from './index-files.ts';
+import {
+  AiLabelsTotalSchema,
+  AiMonthTotalSchema,
+  BundlePointerSchema,
+  LoaderInfoSchema,
+} from './index-files.ts';
 
 const AT = '2026-11-16T03:30:00.000Z';
 
@@ -43,5 +48,20 @@ describe('index files', () => {
     expect(AiMonthTotalSchema.safeParse({ ...total, settled_micro_usd: -1 }).success).toBe(false);
     expect(AiMonthTotalSchema.safeParse({ ...total, reserved_micro_usd: -1 }).success).toBe(false);
     expect(AiMonthTotalSchema.safeParse({ ...total, extra: 0 }).success).toBe(false);
+  });
+
+  it('the labels total', () => {
+    const total = {
+      month: '2026-11',
+      settled_micro_usd: 1_000,
+      reserved_micro_usd: 250,
+      cap_micro_usd: 5_000_000,
+      updated_at: AT,
+    };
+    expect(AiLabelsTotalSchema.safeParse(total).success).toBe(true);
+    expect(AiLabelsTotalSchema.safeParse({ ...total, cap_micro_usd: -1 }).success).toBe(false);
+    expect(AiLabelsTotalSchema.safeParse({ ...total, extra: 0 }).success).toBe(false);
+    expect(AiLabelsTotalSchema.safeParse({ ...total, month: '2026-13' }).success).toBe(false);
+    expect(AiLabelsTotalSchema.safeParse({ ...total, cap_micro_usd: 1.5 }).success).toBe(false);
   });
 });

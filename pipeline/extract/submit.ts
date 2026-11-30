@@ -22,6 +22,7 @@ import type { RunContext } from '../lib/runner.ts';
 import { writeManifest, writeOpenMarker } from './batch-files.ts';
 import type { Manifest } from './batch-files.ts';
 import {
+  labelsCapOf,
   ledgerMonth,
   readLedgerObjects,
   readStopped,
@@ -71,9 +72,11 @@ export type Reserved = {
 };
 
 /** Reserved entries in walk order, cut into batches by request count and bytes (P8-42). */
-export function groupBatches(reserved: readonly Reserved[]): Reserved[][] {
-  const groups: Reserved[][] = [];
-  let current: Reserved[] = [];
+export function groupBatches<T extends { readonly customId: string; readonly bytes: number }>(
+  reserved: readonly T[],
+): T[][] {
+  const groups: T[][] = [];
+  let current: T[] = [];
   let bytes = 0;
   let ids = new Set<string>();
   for (const item of reserved) {
@@ -134,12 +137,15 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
   }
   const queue = new Map(queueEntries.map((entry) => [queueKey(entry), entry]));
 
+  const objects = await readLedgerObjects(bucket, month);
   const session = new LedgerSession({
     runId: ctx.runId,
     workflow: deps.purpose === 'calibration' ? 'ai-calibrate' : 'ai-submit',
     now: ctx.now,
     capMicroUsd: shareMicroUsd(deps.budgetUsd),
-    state: monthState(await readLedgerObjects(bucket, month)),
+    state: monthState(objects),
+    labelsCapMicroUsd: null,
+    labelsState: monthState(objects, 'labels'),
     newId,
   });
 
@@ -315,7 +321,7 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
   const object = session.toObject();
   if (object !== null) {
     await writeLedgerObject(bucket, month, object);
-    await writeMonthTotal(bucket, month, ctx.now);
+    await writeMonthTotal(bucket, month, ctx.now, labelsCapOf(ctx.env), log);
   }
   log.info('ai_submit.done', {
     entries: candidates.length,

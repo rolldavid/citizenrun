@@ -147,6 +147,7 @@ function hooked(fake: FakeAi, before: (call: number) => void): AiClient {
     retrieveBatch: (id) => fake.retrieveBatch(id),
     batchResults: (id) => fake.batchResults(id),
     listBatches: (opts) => fake.listBatches(opts),
+    countTokens: (request, opts) => fake.countTokens(request, opts),
   };
 }
 

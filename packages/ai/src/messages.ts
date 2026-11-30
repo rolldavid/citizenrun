@@ -11,6 +11,7 @@ import { assertWithinLimit } from './tokens.ts';
 import type { AiContentBlock, AiOutcome, AiRequest, AiTextBlock } from './types.ts';
 
 type MessageCreateParams = Anthropic.Messages.MessageCreateParamsNonStreaming;
+type MessageCountTokensParams = Anthropic.Messages.MessageCountTokensParams;
 type Message = Anthropic.Messages.Message;
 type ContentBlockParam = Anthropic.Messages.ContentBlockParam;
 
@@ -40,7 +41,11 @@ export function toMessageParams(model: string, req: AiRequest): MessageCreatePar
   return {
     model,
     max_tokens: req.maxTokens,
-    system: [{ type: 'text', text: req.system, cache_control: { ...CACHE_CONTROL } }],
+    system: [
+      req.cacheSystem === false
+        ? { type: 'text', text: req.system }
+        : { type: 'text', text: req.system, cache_control: { ...CACHE_CONTROL } },
+    ],
     messages: [{ role: 'user', content: req.content.map(toContentBlock) }],
     output_config: {
       effort: AI_EFFORT,
@@ -48,6 +53,22 @@ export function toMessageParams(model: string, req: AiRequest): MessageCreatePar
         ? { format: { type: 'json_schema', schema: { ...req.outputSchema } } }
         : {}),
     },
+    ...(req.thinking === 'disabled' ? { thinking: { type: 'disabled' } } : {}),
+  };
+}
+
+/**
+ * The counting endpoint's parameters for a request: the message parameters the endpoint takes
+ * (model, system, messages, output_config, thinking), without max_tokens.
+ */
+export function toCountTokensParams(model: string, req: AiRequest): MessageCountTokensParams {
+  const params = toMessageParams(model, req);
+  return {
+    model: params.model,
+    system: params.system ?? [],
+    messages: params.messages,
+    ...(params.output_config ? { output_config: params.output_config } : {}),
+    ...(params.thinking ? { thinking: params.thinking } : {}),
   };
 }
 

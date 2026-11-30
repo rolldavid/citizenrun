@@ -22,6 +22,7 @@ import {
   listOpenMarkers,
   readBatchResults,
   readManifest,
+  readPageManifest,
   writeManifest,
   writeOpenMarker,
 } from './batch-files.ts';
@@ -33,6 +34,15 @@ import { customIdFor, requestForEntry } from './prompts.ts';
 import { readQueue, writeQueue } from './queue.ts';
 import type { QueueEntry } from './queue.ts';
 import { FIXTURE_NOW, fixtureContext, storedEntry } from './queue.fixtures.ts';
+import {
+  FixtureLabels,
+  QUOTE_DIRECTION,
+  fixtureMeasure,
+  labelContext,
+  labelEntry,
+  submitDeps,
+} from '../records/label-queue.fixtures.ts';
+import { customIdForLabel, runLabelSubmit, writeLabelQueue } from '../records/label-queue.ts';
 import { runSubmit } from './submit.ts';
 
 const MONTH = '2026-11';
@@ -392,7 +402,7 @@ describe('collect', () => {
     });
     expect(report.exitCode).toBe(1);
     const pendingKey = bucketKeys.aiBatchPendingManifest('submit-1', 1);
-    const pending = await readManifest(bucket, pendingKey);
+    const pending = await readPageManifest(bucket, pendingKey);
     if (pending === null) throw new Error('the pending manifest stays');
     const items: AiBatchItem[] = [];
     for (const entry of entries) {
@@ -478,6 +488,88 @@ describe('collect', () => {
     expect(await listOpenMarkers(bucket)).toEqual([batchId]);
     expect(await readFindings(bucket, entry.text_sha256, 'A')).toBeNull();
     expect(rebuilt).toEqual([]);
+  });
+
+  it('a label batch is routed to the label collector and settled on the labels line', async () => {
+    const bucket = createMemoryBucket();
+    const labels = new FixtureLabels();
+    const sha = await labels.addMeasure(bucket, fixtureMeasure());
+    const entry = labelEntry('label_a', sha);
+    await writeLabelQueue(bucket, [entry]);
+    // A page entry rides in the same run, in its own batch.
+    const [page] = await seed(bucket, [PAGE]);
+    if (page === undefined) throw new Error('expected a page entry');
+    const ai = fakeAi();
+    ai.script(customIdForLabel(entry), {
+      kind: 'json',
+      value: {
+        labels: [
+          {
+            issue: 'defund-israel',
+            family: 'defund-israel.military-aid-israel',
+            country: 'IL',
+            yes_means: 'unclear',
+            quote: QUOTE_DIRECTION,
+          },
+        ],
+        has_unrelated_provisions: { value: false, quote: null },
+        binding: true,
+      },
+    });
+    const labelReport = await runLabelSubmit(labelContext(bucket), submitDeps(labels, ai));
+    const pageBatch = await submit(bucket, ai, [[page, { kind: 'findings', findings: [PAY] }]], {
+      runId: 'submit-pages',
+    });
+    const [labelBatch] = labelReport.batches;
+    expect(labelBatch).toBeDefined();
+    ai.endAllBatches();
+    const { log, lines } = captureLogger();
+    const report = await runCollect(labelContext(bucket, { now: COLLECT_NOW, log }), {
+      ai,
+      budgetUsd: 42,
+      rebuildStates: () => Promise.resolve(),
+    });
+    expect(report).toMatchObject({ ended: 2, items: 2, exitCode: 0 });
+    expect(await bucket.head(bucketKeys.labelFindings(sha, 'LA'))).not.toBeNull();
+    expect(await readFindings(bucket, page.text_sha256, 'A')).not.toBeNull();
+    const settles = (await readLedgerObjects(bucket, MONTH))
+      .flatMap((object) => object.entries)
+      .filter((e) => e.kind === 'settle');
+    const reserves = (await readLedgerObjects(bucket, MONTH))
+      .flatMap((object) => object.entries)
+      .filter((e) => e.kind === 'reserve');
+    const lineOf = (customId: string) => {
+      const reserve = reserves.find((e) => e.custom_id === customId);
+      return settles.find((e) => e.reservation_id === reserve?.reservation_id)?.line;
+    };
+    expect(lineOf(customIdForLabel(entry))).toBe('labels');
+    expect(lineOf(customIdFor(page))).toBe('pages');
+    expect(lines.find((line) => line.parsed.event === 'ai_collect.done')?.parsed).toMatchObject({
+      labelItems: 1,
+    });
+    expect(await listOpenMarkers(bucket)).toEqual([]);
+    expect(pageBatch).not.toBe(labelBatch);
+    // The labels total is written beside the month total when the run has the cap.
+    expect(await bucket.head(bucketKeys.aiLabelsTotal(MONTH))).not.toBeNull();
+  });
+
+  it('a page batch is unchanged: its entries settle on pages and no labels total without the cap', async () => {
+    const bucket = createMemoryBucket();
+    const [entry] = await seed(bucket, [PAGE]);
+    if (entry === undefined) throw new Error('expected an entry');
+    const ai = fakeAi();
+    await submit(bucket, ai, [[entry, { kind: 'findings', findings: [PAY] }]]);
+    ai.endAllBatches();
+    await runCollect(fixtureContext(bucket, { now: COLLECT_NOW, runId: 'collect-1' }), {
+      ai,
+      budgetUsd: 42,
+      rebuildStates: () => Promise.resolve(),
+    });
+    const entries = (await readLedgerObjects(bucket, MONTH)).flatMap((object) => object.entries);
+    expect(entries.length).toBe(2);
+    expect(entries.every((e) => e.line === 'pages')).toBe(true);
+    expect(await bucket.head(bucketKeys.aiLabelsTotal(MONTH))).toBeNull();
+    expect(await bucket.head(bucketKeys.aiLedgerTotal(MONTH))).not.toBeNull();
   });
 
   it('the month total is the last write', async () => {

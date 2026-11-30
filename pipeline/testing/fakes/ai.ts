@@ -48,7 +48,7 @@ export type FakeCreateFailure =
   'workspace_limit' | 'organization_limit' | 'tier_limit' | 'server_error' | 'timeout';
 
 export type FakeRequestRecord = {
-  readonly via: 'message' | 'batch';
+  readonly via: 'message' | 'batch' | 'count';
   readonly key: string;
   readonly request: AiRequest;
   /** toMessageParams(AI_MODEL, request) */
@@ -143,6 +143,7 @@ function outcomeOf(script: FakeScript, request: AiRequest): AiOutcome | null {
 export class FakeAi implements AiClient {
   readonly #now: () => Date;
   readonly #scripts = new Map<string, FakeScript>();
+  readonly #counts = new Map<string, number>();
   readonly #requests: FakeRequestRecord[] = [];
   readonly #batches: FakeBatch[] = [];
   #nextFailure: FakeCreateFailure | null = null;
@@ -154,6 +155,11 @@ export class FakeAi implements AiClient {
   /** Scripts the answer for a batch custom_id or a createMessage key; a later script replaces it. */
   script(key: string, outcome: FakeScript): void {
     this.#scripts.set(key, outcome);
+  }
+
+  /** Scripts the answer of a countTokens call with this key; an unscripted count answers the estimate. */
+  scriptCount(key: string, inputTokens: number): void {
+    this.#counts.set(key, inputTokens);
   }
 
   /** in_progress → ended; the batch's results become readable. */
@@ -198,6 +204,19 @@ export class FakeAi implements AiClient {
         throw new ProviderError(500, true, 'api_error');
       }
       return outcome;
+    });
+  }
+
+  /** Counting spends nothing, so an unscripted count is allowed: it answers the request's estimate. */
+  countTokens(
+    request: AiRequest,
+    opts: { readonly key: string },
+  ): Promise<{ readonly inputTokens: number }> {
+    return Promise.resolve().then(() => {
+      const params = toMessageParams(AI_MODEL, request);
+      this.#throwPendingFailure();
+      this.#requests.push({ via: 'count', key: opts.key, request, params });
+      return { inputTokens: this.#counts.get(opts.key) ?? request.estimatedPromptTokens };
     });
   }
 

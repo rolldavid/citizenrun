@@ -9,7 +9,7 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { FakeAi } from '../testing/fakes/ai.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { writeOpenMarker } from './batch-files.ts';
-import { aiCommands, requireAiBudget, skipWithoutKey } from './commands.ts';
+import { aiCommands, requireAiBudget, requireLabelsBudget, skipWithoutKey } from './commands.ts';
 import { customIdFor } from './prompts.ts';
 import { writeQueue } from './queue.ts';
 import { FIXTURE_NOW, fixtureContext, storedEntry } from './queue.fixtures.ts';
@@ -45,6 +45,7 @@ function refusingAi(calls: string[]): AiClient {
     retrieveBatch: refuse('retrieveBatch'),
     batchResults: refuse('batchResults'),
     listBatches: refuse('listBatches'),
+    countTokens: refuse('countTokens'),
   };
 }
 
@@ -88,6 +89,37 @@ describe('the AI commands', () => {
     const unset = withEnv(ctx, { AI_BUDGET_USD: null }).env;
     expect(() => requireAiBudget(unset)).toThrow(EnvError);
     expect(() => requireAiBudget(unset)).toThrow(/AI_BUDGET_USD/);
+  });
+
+  it('requireLabelsBudget names AI_LABELS_BUDGET_USD when unset', () => {
+    const ctx = fixtureContext(createMemoryBucket());
+    expect(() => requireLabelsBudget(ctx.env)).toThrow(/AI_LABELS_BUDGET_USD/);
+    expect(requireLabelsBudget(withEnv(ctx, { AI_LABELS_BUDGET_USD: 5 }).env)).toBe(5);
+  });
+
+  it('ai-submit --kind takes pages or label only', async () => {
+    const submit = command('ai-submit', new FakeAi());
+    const ctx = fixtureContext(createMemoryBucket());
+    expect(await submit.run(ctx, parseArgs(['ai-submit', '--kind', 'tags']), null)).toBe(2);
+    expect(
+      await submit.run(ctx, parseArgs(['ai-submit', '--kind', 'label', '--pages', '3']), null),
+    ).toBe(2);
+    expect(await submit.run(ctx, parseArgs(['ai-submit', '--kind', 'pages']), null)).toBe(0);
+  });
+
+  it('ai-submit --kind label with the key needs AI_LABELS_BUDGET_USD, then a label source', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const ctx = fixtureContext(bucket, { log });
+    const submit = command('ai-submit', new FakeAi());
+    expect(await submit.run(ctx, parseArgs(['ai-submit', '--kind', 'label']), null)).toBe(2);
+    expect(lines.find((line) => line.parsed.event === 'env.invalid')?.parsed).toMatchObject({
+      variables: ['AI_LABELS_BUDGET_USD'],
+    });
+    const budgeted = withEnv(ctx, { AI_LABELS_BUDGET_USD: 5 });
+    expect(await submit.run(budgeted, parseArgs(['ai-submit', '--kind', 'label']), null)).toBe(0);
+    expect(lines.some((line) => line.parsed.event === 'label_submit.no_source')).toBe(true);
+    expect(bucket.keys()).toEqual([]);
   });
 
   it('aiCommands also gives ai-collect without a fetcher', () => {

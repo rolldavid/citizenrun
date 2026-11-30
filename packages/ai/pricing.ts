@@ -40,6 +40,13 @@ export const EXPECTED_INPUT_TOKENS_P95: number | null = null;
 /** Measured by ai-calibrate (D-100 row 15); null until measured. */
 export const EXPECTED_OUTPUT_TOKENS_P95: number | null = null;
 
+/** Whether the label fixed block is cached (PIPE-ai-label). */
+export const LABEL_CACHE: boolean | null = null; // measured by spike 22 (D-100); null and false both mean off
+/** The 95th percentile of a label request's input tokens (PIPE-ai-label). */
+export const EXPECTED_LABEL_INPUT_TOKENS_P95: number | null = null; // measured by spike 22 (D-100)
+/** The 95th percentile of a label request's output tokens (PIPE-ai-label). */
+export const EXPECTED_LABEL_OUTPUT_TOKENS_P95: number | null = null; // measured by spike 22 (D-100)
+
 export type AiUsage = {
   readonly inputTokens: number;
   readonly outputTokens: number;
@@ -133,4 +140,34 @@ export function outputTokensFor(maxTokens: number, p95: number | null): number {
 /** outputTokensFor(maxTokens, EXPECTED_OUTPUT_TOKENS_P95). */
 export function reservedOutputTokens(maxTokens: number): number {
   return outputTokensFor(maxTokens, EXPECTED_OUTPUT_TOKENS_P95);
+}
+
+/**
+ * Worst case of one label request in micro-USD, batch prices under 100,000 tokens (PIPE-ai-label):
+ * the input at the input price, or with the cache on the fixed block at the one-hour write price,
+ * plus the output tokens at the output price; the measured 95th percentiles replace the input and
+ * output counts where they are set and lower.
+ */
+export function labelReservationMicroUsd(p: {
+  readonly fixedTokens: number;
+  readonly variableTokens: number;
+  readonly maxTokens: number;
+  readonly cacheOn: boolean;
+}): number {
+  const card = PRICES['claude-haiku-5-5'].batch.upTo100k;
+  assertTokenCount(p.fixedTokens);
+  assertTokenCount(p.variableTokens);
+  assertTokenCount(p.maxTokens);
+  let total = p.fixedTokens + p.variableTokens;
+  if (EXPECTED_LABEL_INPUT_TOKENS_P95 !== null && EXPECTED_LABEL_INPUT_TOKENS_P95 < total) {
+    total = EXPECTED_LABEL_INPUT_TOKENS_P95;
+  }
+  const outTokens = outputTokensFor(p.maxTokens, EXPECTED_LABEL_OUTPUT_TOKENS_P95);
+  const input = p.cacheOn
+    ? (p.fixedTokens * CACHE_WRITE_1H_NUM * card.input) / CACHE_WRITE_1H_DEN +
+      Math.max(0, total - p.fixedTokens) * card.input
+    : total * card.input;
+  const sum = input + outTokens * card.output;
+  assertSafe(sum);
+  return ceilDiv(sum, TOKENS_PER_RATE);
 }

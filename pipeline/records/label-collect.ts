@@ -1,0 +1,435 @@
+// Collect of the label call kinds (PIPE-ai-label "Collect"): grounding of every quote against the
+// exact text sent (D-286), the clean-or-mixed flag (PC12B-59), the max_tokens retry (PC12B-57),
+// pass B queued only after a pass A direction, and the two-pass agreement. A findings file holds
+// ids, enums and grounded quotes only; no sentence the model writes is kept (INV-72).
+import { gunzipSync } from 'node:zlib';
+import {
+  AI_MODEL,
+  LABEL_QUOTE_MAX,
+  costMicroUsd,
+  parseIssueScreen,
+  parseLabelA,
+  parseLabelB,
+} from '@citizenrun/ai';
+import type { AiBatchResult, AiOutcome, AiUsage } from '@citizenrun/ai';
+import { IsoInstantSchema } from '@citizenrun/shared';
+import { z } from 'zod';
+import { isQuoteGrounded, textKeys } from '../extract/grounding.ts';
+import type { TextKeys } from '../extract/grounding.ts';
+import type { LabelManifest, LabelManifestItem } from '../extract/manifest.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import type { RunContext } from '../lib/runner.ts';
+import { Sha256 } from './label-queue-entry.ts';
+import type { LabelQueueEntry } from './label-queue-entry.ts';
+import { findingsPassOf } from './label-queue.ts';
+
+const Quote = z.string().max(600);
+
+export const LabelFindingsFileSchema = z.strictObject({
+  text_sha256: Sha256,
+  pass: z.enum(['LA', 'LB', 'S']),
+  version_key: z.string().nullable(),
+  body: z.string().nullable(),
+  basis: z.enum(['whole', 'abstract', 'capped', 'title']).nullable(),
+  batch_id: z.string(),
+  custom_id: z.string(),
+  model: z.string(),
+  prompt_version: z.string(),
+  rubric_versions: z.record(z.string(), z.string()),
+  status: z.enum(['ok', 'no_label', 'truncated', 'invalid']),
+  attempt: z.union([z.literal(1), z.literal(2)]),
+  collected_at: IsoInstantSchema,
+  labels: z.array(
+    z.strictObject({
+      issue: z.string(),
+      family: z.string(),
+      country: z.string().nullable(),
+      yes_means: z.enum(['advances', 'reverses', 'unclear']),
+      quote: Quote,
+      method: z.enum(['two_pass', 'title_only']),
+    }),
+  ),
+  unrelated: z.strictObject({ value: z.boolean(), quote: Quote.nullable() }).nullable(),
+  binding: z.boolean().nullable(),
+  lines: z.array(
+    z.strictObject({
+      issue: z.string(),
+      family: z.string(),
+      country: z.string().nullable(),
+      direction: z.enum(['advances', 'reverses', 'none']),
+      clean: z.enum(['clean', 'mixed']),
+      quote: Quote,
+    }),
+  ),
+  items: z.array(
+    z.strictObject({ n: z.int(), measure_key: z.string(), issues: z.array(z.string()) }),
+  ),
+  dropped: z.record(z.string(), z.int().min(0)),
+  usage: z.strictObject({
+    input_tokens: z.int(),
+    output_tokens: z.int(),
+    cache_read_tokens: z.int(),
+    cache_write_tokens: z.int(),
+  }),
+});
+export type LabelFindingsFile = z.infer<typeof LabelFindingsFileSchema>;
+
+const ZERO_USAGE: AiUsage = {
+  inputTokens: 0,
+  outputTokens: 0,
+  cacheWrite5mTokens: 0,
+  cacheWrite1hTokens: 0,
+  cacheReadTokens: 0,
+};
+
+let lastKeys: { readonly text: string; readonly keys: TextKeys } | null = null;
+
+function keysOf(text: string): TextKeys {
+  if (lastKeys?.text !== text) {
+    lastKeys = { text, keys: textKeys(text) };
+  }
+  return lastKeys.keys;
+}
+
+/**
+ * PIPE-grounding rules 1, 2 and 4 for a label quote: too long above LABEL_QUOTE_MAX characters
+ * (PC12B-58), otherwise grounded by the tight key or a skeleton of at least 20 characters.
+ */
+export function groundLabelQuote(
+  quote: string,
+  sentText: string,
+): 'grounded' | 'not_grounded' | 'too_long' {
+  if (quote.length > LABEL_QUOTE_MAX) return 'too_long';
+  return isQuoteGrounded(quote, keysOf(sentText)) ? 'grounded' : 'not_grounded';
+}
+
+/** The text a request sent, exactly as stored; null when it is not in the bucket. */
+async function readSentText(ctx: RunContext, textSha256: string): Promise<string | null> {
+  const bytes = await ctx.bucket.getBytes(bucketKeys.textCache(textSha256));
+  return bytes === null ? null : gunzipSync(bytes).toString('utf8');
+}
+
+function count(dropped: Record<string, number>, key: string): void {
+  dropped[key] = (dropped[key] ?? 0) + 1;
+}
+
+type CollectedItem = {
+  findings: LabelFindingsFile | null;
+  requeue: readonly LabelQueueEntry[];
+  settle: { microUsd: number; usage: AiUsage };
+};
+
+/**
+ * One label batch item, after 08's handling of each result type: errored, canceled and expired
+ * settle at 0 and go back in the queue; a succeeded item settles from its usage and writes its
+ * findings file to `labels/findings/<text_sha256>/<pass>.json` (a repeated collect writes the same).
+ */
+export async function collectLabelItem(
+  ctx: RunContext,
+  m: LabelManifest,
+  item: LabelManifestItem,
+  result: AiBatchResult,
+): Promise<CollectedItem> {
+  if (result.type !== 'succeeded') {
+    return { findings: null, requeue: [item.entry], settle: { microUsd: 0, usage: ZERO_USAGE } };
+  }
+  if (m.batch_id === null) {
+    throw new Error('a label manifest without its batch id cannot be collected');
+  }
+  const outcome = result.outcome;
+  const settle = { microUsd: costMicroUsd(AI_MODEL, 'batch', outcome.usage), usage: outcome.usage };
+  const pass = findingsPassOf(item.kind);
+  const isScreen = item.kind === 'issue_screen';
+  const dropped: Record<string, number> = {};
+  const usage = outcome.usage;
+  const base = {
+    text_sha256: item.text_sha256,
+    pass,
+    version_key: item.version_key,
+    body: item.body,
+    basis: isScreen ? null : item.basis,
+    batch_id: m.batch_id,
+    custom_id: item.custom_id,
+    model: m.model,
+    prompt_version: isScreen ? m.prompt_versions.screen : m.prompt_versions.label,
+    rubric_versions: isScreen ? {} : { ...m.vocabulary.rubric_versions },
+    attempt: item.attempt,
+    collected_at: ctx.now.toISOString(),
+    usage: {
+      input_tokens: usage.inputTokens,
+      output_tokens: usage.outputTokens,
+      cache_read_tokens: usage.cacheReadTokens,
+      cache_write_tokens: usage.cacheWrite5mTokens + usage.cacheWrite1hTokens,
+    },
+  };
+  const empty = { labels: [], unrelated: null, binding: null, lines: [], items: [] };
+  const requeue: LabelQueueEntry[] = [];
+  let findings: LabelFindingsFile | null;
+
+  if (outcome.kind === 'refusal') {
+    // Step 1: no label for this version and pass; the measure stays listed with no tag.
+    findings = { ...base, ...empty, status: 'no_label', dropped };
+  } else if (outcome.kind === 'max_tokens') {
+    // Step 2 (PC12B-57): one retry of a label pass at 4,000 tokens, then truncated.
+    if (!isScreen && item.attempt === 1) {
+      findings = null;
+      requeue.push({ ...item.entry, attempt: 2, enqueued_at: ctx.now.toISOString() });
+    } else {
+      findings = { ...base, ...empty, status: 'truncated', dropped };
+    }
+  } else if (isScreen) {
+    findings = screenFindings(base, outcome, item, m, dropped);
+  } else {
+    const stored = await readSentText(ctx, item.text_sha256);
+    if (stored === null) count(dropped, 'text_missing');
+    // Grounding reads only the text that was sent; without it nothing grounds.
+    const sentText = stored ?? '';
+    if (item.kind === 'label_a') {
+      findings = passAFindings(base, outcome, item, m, sentText, dropped);
+      const directed = findings.labels.some(
+        (label) => label.yes_means === 'advances' || label.yes_means === 'reverses',
+      );
+      if (findings.status === 'ok' && directed) {
+        // Step 5: pass B only after a grounded pass A direction. Its estimate is pass A's: the
+        // same fixed block and text, the instruction in place of the markup.
+        requeue.push({
+          kind: 'label_b',
+          text_sha256: item.text_sha256,
+          body: item.entry.body,
+          version_key: item.entry.version_key,
+          items: null,
+          page_url: null,
+          last_vote_on: item.entry.last_vote_on,
+          est_input_tokens: item.entry.est_input_tokens,
+          attempt: 1,
+          enqueued_at: ctx.now.toISOString(),
+        });
+      }
+    } else {
+      findings = passBFindings(base, outcome, m, sentText, dropped);
+    }
+  }
+
+  if (findings !== null) {
+    const checked = LabelFindingsFileSchema.parse(findings);
+    await ctx.bucket.putJson(
+      bucketKeys.labelFindings(checked.text_sha256, checked.pass),
+      checked,
+      LabelFindingsFileSchema,
+    );
+    findings = checked;
+  }
+  return { findings, requeue, settle };
+}
+
+type Base = Omit<
+  LabelFindingsFile,
+  'status' | 'labels' | 'unrelated' | 'binding' | 'lines' | 'items' | 'dropped'
+>;
+
+function passAFindings(
+  base: Base,
+  outcome: AiOutcome,
+  item: LabelManifestItem,
+  m: LabelManifest,
+  sentText: string,
+  dropped: Record<string, number>,
+): LabelFindingsFile {
+  const parsed = parseLabelA(outcome, m.vocabulary);
+  if (parsed.kind !== 'labels') {
+    return {
+      ...base,
+      status: 'invalid',
+      labels: [],
+      unrelated: null,
+      binding: null,
+      lines: [],
+      items: [],
+      dropped,
+    };
+  }
+  const method = item.basis === 'title' ? 'title_only' : 'two_pass';
+  const labels: LabelFindingsFile['labels'] = [];
+  for (const label of parsed.labels) {
+    const grounded = groundLabelQuote(label.quote, sentText);
+    if (grounded === 'too_long') {
+      count(dropped, 'quote_too_long');
+      continue;
+    }
+    if (grounded === 'not_grounded') {
+      count(dropped, 'not_grounded');
+      continue;
+    }
+    labels.push({
+      issue: label.issue,
+      family: label.family,
+      country: label.country,
+      yes_means: label.yesMeans,
+      quote: label.quote,
+      method,
+    });
+  }
+  // Step 4 (PC12B-59): the flag stands whether or not its quote grounds; only a grounded quote is kept.
+  const flagQuote = parsed.unrelated.quote;
+  const keptQuote =
+    flagQuote !== null && groundLabelQuote(flagQuote, sentText) === 'grounded' ? flagQuote : null;
+  if (parsed.unrelated.value && keptQuote === null) {
+    count(dropped, 'mixed_flag_ungrounded');
+  }
+  return {
+    ...base,
+    status: 'ok',
+    labels,
+    unrelated: { value: parsed.unrelated.value, quote: keptQuote },
+    binding: parsed.binding,
+    lines: [],
+    items: [],
+    dropped,
+  };
+}
+
+function passBFindings(
+  base: Base,
+  outcome: AiOutcome,
+  m: LabelManifest,
+  sentText: string,
+  dropped: Record<string, number>,
+): LabelFindingsFile {
+  const parsed = parseLabelB(outcome, m.vocabulary);
+  const empty = { labels: [], unrelated: null, binding: null, items: [] };
+  if (parsed.kind !== 'lines') {
+    return { ...base, ...empty, status: 'invalid', lines: [], dropped };
+  }
+  const lines: LabelFindingsFile['lines'] = [];
+  for (const line of parsed.lines) {
+    // The first cited text that grounds is the line's quote; a line with none is dropped.
+    const quote = line.citedTexts.find((cited) => groundLabelQuote(cited, sentText) === 'grounded');
+    if (quote === undefined) {
+      count(dropped, 'no_citation');
+      continue;
+    }
+    lines.push({
+      issue: line.issue,
+      family: line.family,
+      country: line.country,
+      direction: line.direction,
+      clean: line.clean,
+      quote,
+    });
+  }
+  return { ...base, ...empty, status: 'ok', lines, dropped };
+}
+
+function screenFindings(
+  base: Base,
+  outcome: AiOutcome,
+  item: LabelManifestItem,
+  m: LabelManifest,
+  dropped: Record<string, number>,
+): LabelFindingsFile {
+  const keys = item.items ?? [];
+  const empty = { labels: [], unrelated: null, binding: null, lines: [] };
+  const parsed = parseIssueScreen(outcome, m.vocabulary.issues, keys.length);
+  if (parsed.kind !== 'items') {
+    return { ...base, ...empty, status: 'invalid', items: [], dropped };
+  }
+  const items: LabelFindingsFile['items'] = [];
+  for (const answer of parsed.items) {
+    const measureKey = keys[answer.n - 1];
+    if (measureKey === undefined) continue;
+    // Step 6: n maps to the measure key at position n - 1 of the request's items.
+    items.push({ n: answer.n, measure_key: measureKey, issues: [...answer.issues] });
+  }
+  return { ...base, ...empty, status: 'ok', items, dropped };
+}
+
+export type StoredLabel = {
+  issue: string;
+  family: string;
+  country: string | null;
+  quote: string;
+  yesMeans: 'advances' | 'reverses' | null;
+  method: 'two_pass' | 'title_only';
+  status: 'tagged';
+  labelReason: 'non_binding' | null;
+  mixed: boolean;
+};
+
+type PassBLine = LabelFindingsFile['lines'][number];
+
+function lineFor(
+  lb: LabelFindingsFile | null,
+  label: { issue: string; family: string; country: string | null },
+): PassBLine | undefined {
+  if (lb === null || lb.status !== 'ok') return undefined;
+  return lb.lines.find(
+    (line) =>
+      line.issue === label.issue && line.family === label.family && line.country === label.country,
+  );
+}
+
+/**
+ * The stored labels of one text (the agreement table of PIPE-ai-label): a pass A direction is kept
+ * only when pass B's line for the same issue, family and country gives the same direction; pass B
+ * never adds a tag; `binding: false` leaves every label without a direction, `non_binding`.
+ */
+export function combineLabels(
+  la: LabelFindingsFile,
+  lb: LabelFindingsFile | null,
+  codeMixed: boolean,
+): readonly StoredLabel[] {
+  const nonBinding = la.binding === false;
+  const flag = la.unrelated?.value === true;
+  const flagGrounded = flag && la.unrelated?.quote != null;
+  return la.labels.map((label) => {
+    const line = lineFor(lb, label);
+    const lineMixed = line?.clean === 'mixed';
+    const mixed = codeMixed || flag || lineMixed;
+    let yesMeans: StoredLabel['yesMeans'] = null;
+    if (
+      !nonBinding &&
+      label.yes_means !== 'unclear' &&
+      line !== undefined &&
+      line.direction === label.yes_means
+    ) {
+      yesMeans = label.yes_means;
+    }
+    // PC12B-59: an unrelated-provisions flag whose quote did not ground, as the only signal of
+    // mixed, leaves the label with no direction.
+    if (flag && !flagGrounded && !codeMixed && !lineMixed) {
+      yesMeans = null;
+    }
+    return {
+      issue: label.issue,
+      family: label.family,
+      country: label.country,
+      quote: label.quote,
+      yesMeans,
+      method: label.method,
+      status: 'tagged',
+      labelReason: nonBinding ? 'non_binding' : null,
+      mixed,
+    };
+  });
+}
+
+/**
+ * The spike's agreement for one version: null when pass A gave no direction; otherwise true
+ * exactly when every pass A label with a direction has a pass B line equal on issue, family,
+ * country, direction and the clean-or-mixed value pass A gives.
+ */
+export function versionAgrees(
+  la: LabelFindingsFile,
+  lb: LabelFindingsFile | null,
+  codeMixed: boolean,
+): boolean | null {
+  const directed = la.labels.filter(
+    (label) => label.yes_means === 'advances' || label.yes_means === 'reverses',
+  );
+  if (directed.length === 0) return null;
+  const clean = codeMixed || la.unrelated?.value === true ? 'mixed' : 'clean';
+  return directed.every((label) => {
+    const line = lineFor(lb, label);
+    return line !== undefined && line.direction === label.yes_means && line.clean === clean;
+  });
+}

@@ -18,7 +18,8 @@ import {
   parseSecondPass,
   type ExtractionPage,
 } from './extraction.ts';
-import { toOutcome } from './messages.ts';
+import { AI_MODEL } from './config.ts';
+import { toMessageParams, toOutcome } from './messages.ts';
 import { EXTRACT_V1_INSTRUCTIONS } from './prompts/extract-v1.ts';
 import { PromptTooLargeError } from './tokens.ts';
 import type { AiRequest } from './types.ts';
@@ -571,5 +572,59 @@ describe('the AI client', () => {
     expect(JSON.stringify(fields)).not.toContain(FIXTURE_KEY);
     expect(String(error.stack)).not.toContain(FIXTURE_KEY);
     expect(error.cause).toBeUndefined();
+  });
+});
+
+describe('the token count', () => {
+  it('countTokens sends the count request and reserves nothing', async () => {
+    const fetch = fakeFetchFrom(['count-tokens.json']);
+    const request = buildExtractionRequest(SYNTHETIC_PAGE);
+    const counted = await clientWith(fetch).countTokens(request, { key: 'named-count-call' });
+    expect(counted).toEqual({ inputTokens: 1234 });
+    expect(fetch.calls).toHaveLength(1);
+    expect(fetch.calls[0]).toMatchObject({ method: 'POST', path: '/v1/messages/count_tokens' });
+    const body = bodyOf(fetch);
+    expect(body.model).toBe('claude-haiku-5-5');
+    expect(body.system).toEqual(toMessageParams(AI_MODEL, request).system);
+    expect(body.messages).toEqual(toMessageParams(AI_MODEL, request).messages);
+    expect(body).not.toHaveProperty('max_tokens');
+    expect(JSON.stringify(body)).not.toContain('named-count-call');
+  });
+
+  it('a request without the new fields is unchanged', () => {
+    const request = buildExtractionRequest(SYNTHETIC_PAGE);
+    expect(toMessageParams(AI_MODEL, request)).toEqual({
+      model: 'claude-haiku-5-5',
+      max_tokens: 2500,
+      system: [
+        {
+          type: 'text',
+          text: EXTRACT_V1_INSTRUCTIONS,
+          cache_control: { type: 'ephemeral', ttl: '1h' },
+        },
+      ],
+      messages: [
+        {
+          role: 'user',
+          content: [{ type: 'text', text: extractionUserText(SYNTHETIC_PAGE) }],
+        },
+      ],
+      output_config: {
+        effort: 'low',
+        format: { type: 'json_schema', schema: { ...request.outputSchema } },
+      },
+    });
+  });
+
+  it('the cache and thinking switches change only their own fields', () => {
+    const request = buildExtractionRequest(SYNTHETIC_PAGE);
+    const plain = toMessageParams(AI_MODEL, request);
+    const uncached = toMessageParams(AI_MODEL, { ...request, cacheSystem: false });
+    expect(uncached.system).toEqual([{ type: 'text', text: EXTRACT_V1_INSTRUCTIONS }]);
+    expect({ ...uncached, system: plain.system }).toEqual(plain);
+    expect(toMessageParams(AI_MODEL, { ...request, cacheSystem: true })).toEqual(plain);
+    const off = toMessageParams(AI_MODEL, { ...request, thinking: 'disabled' });
+    expect(off.thinking).toEqual({ type: 'disabled' });
+    expect({ ...off, thinking: undefined }).toEqual({ ...plain, thinking: undefined });
   });
 });

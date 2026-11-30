@@ -1,10 +1,11 @@
 // The pipeline's ledger in the bucket (PIPE-ai-ledger, D-072, D-283, D-460): append-only objects
 // `ai-ledger/<yyyy-mm>/pipeline/<run id>.json`, the month total and the stopped file. A settle is
 // written into the month of its reservation, so a run may write one object per month.
-import { LedgerObjectSchema, monthState } from '@citizenrun/ai';
+import { LedgerObjectSchema, monthState, shareMicroUsd } from '@citizenrun/ai';
 import type { LedgerObject } from '@citizenrun/ai';
-import { AiMonthTotalSchema, IsoInstantSchema } from '@citizenrun/shared';
-import type { AiMonthTotal } from '@citizenrun/shared';
+import { AiLabelsTotalSchema, AiMonthTotalSchema, IsoInstantSchema } from '@citizenrun/shared';
+import type { AiLabelsTotal, AiMonthTotal, Logger } from '@citizenrun/shared';
+import type { PipelineEnv } from '../env.ts';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -69,13 +70,25 @@ export async function writeLedgerObject(
   await bucket.putJson(key, obj, LedgerObjectSchema);
 }
 
-/** The month's settled and open-reservation amounts, written to `pipeline-total.json` (P8-64). */
+/** The `labels` sub-cap of a run in micro-USD, or null when AI_LABELS_BUDGET_USD is not set. */
+export function labelsCapOf(env: PipelineEnv): number | null {
+  return env.AI_LABELS_BUDGET_USD === null ? null : shareMicroUsd(env.AI_LABELS_BUDGET_USD);
+}
+
+/**
+ * The month's settled and open-reservation amounts of both lines, written to `pipeline-total.json`
+ * (P8-64); then, when the run knows the labels cap, the `labels` line's to `labels-total.json`
+ * (PC12B-67). Without the cap no labels total is written and no cap is invented.
+ */
 export async function writeMonthTotal(
   bucket: DataBucket,
   month: string,
   now: Date,
+  labelsCapMicroUsd: number | null,
+  log?: Logger,
 ): Promise<AiMonthTotal> {
-  const state = monthState(await readLedgerObjects(bucket, month));
+  const objects = await readLedgerObjects(bucket, month);
+  const state = monthState(objects);
   const total: AiMonthTotal = {
     month,
     settled_micro_usd: state.settledMicroUsd,
@@ -83,6 +96,19 @@ export async function writeMonthTotal(
     updated_at: now.toISOString(),
   };
   await bucket.putJson(bucketKeys.aiLedgerTotal(month), total, AiMonthTotalSchema);
+  if (labelsCapMicroUsd === null) {
+    log?.info('labels_total.cap_unknown', { month });
+    return total;
+  }
+  const labels = monthState(objects, 'labels');
+  const labelsTotal: AiLabelsTotal = {
+    month,
+    settled_micro_usd: labels.settledMicroUsd,
+    reserved_micro_usd: labels.reservedMicroUsd,
+    cap_micro_usd: labelsCapMicroUsd,
+    updated_at: now.toISOString(),
+  };
+  await bucket.putJson(bucketKeys.aiLabelsTotal(month), labelsTotal, AiLabelsTotalSchema);
   return total;
 }
 
@@ -100,6 +126,32 @@ export async function writeStopped(
     bucketKeys.aiLedgerStopped(month),
     { at: now.toISOString(), reason },
     StoppedSchema,
+  );
+}
+
+/** `labels-stopped.json`: the `labels` sub-cap refused a reservation; only label submissions stop (PC12B-55). */
+export const LabelsStoppedSchema = z.strictObject({
+  at: IsoInstantSchema,
+  reason: z.literal('labels_exhausted'),
+});
+export type LabelsStopped = z.infer<typeof LabelsStoppedSchema>;
+
+export async function readLabelsStopped(
+  bucket: DataBucket,
+  month: string,
+): Promise<LabelsStopped | null> {
+  return bucket.getJson(bucketKeys.aiLabelsStopped(month), LabelsStoppedSchema);
+}
+
+export async function writeLabelsStopped(
+  bucket: DataBucket,
+  month: string,
+  now: Date,
+): Promise<void> {
+  await bucket.putJson(
+    bucketKeys.aiLabelsStopped(month),
+    { at: now.toISOString(), reason: 'labels_exhausted' },
+    LabelsStoppedSchema,
   );
 }
 
