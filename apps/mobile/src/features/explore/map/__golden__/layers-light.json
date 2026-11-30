@@ -1,0 +1,5573 @@
+[
+  {
+    "id": "cr-federal-fill-a",
+    "type": "fill",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "visible"
+    },
+    "paint": {
+      "fill-color": [
+        "match",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0,
+        "#EED4E4",
+        1,
+        "#E6B7D1",
+        2,
+        "#DC98BC",
+        3,
+        "#D078A7",
+        4,
+        "#C35693",
+        [
+          "case",
+          [
+            "has",
+            "o"
+          ],
+          "#F6F7FC",
+          "#FFFFFF"
+        ]
+      ],
+      "fill-opacity": 1,
+      "fill-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-fill-b",
+    "type": "fill",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "visible"
+    },
+    "paint": {
+      "fill-color": [
+        "match",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0,
+        "#EED4E4",
+        1,
+        "#E6B7D1",
+        2,
+        "#DC98BC",
+        3,
+        "#D078A7",
+        4,
+        "#C35693",
+        [
+          "case",
+          [
+            "has",
+            "o"
+          ],
+          "#F6F7FC",
+          "#FFFFFF"
+        ]
+      ],
+      "fill-opacity": 0,
+      "fill-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-sel-fill",
+    "type": "fill",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "visible"
+    },
+    "paint": {
+      "fill-color": [
+        "match",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0,
+        "#EED4E4",
+        1,
+        "#E6B7D1",
+        2,
+        "#DC98BC",
+        3,
+        "#D078A7",
+        4,
+        "#C35693",
+        [
+          "case",
+          [
+            "has",
+            "o"
+          ],
+          "#F6F7FC",
+          "#FFFFFF"
+        ]
+      ],
+      "fill-opacity": 1
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-fill-a",
+    "type": "fill",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "fill-color": [
+        "match",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0,
+        "#EED4E4",
+        1,
+        "#E6B7D1",
+        2,
+        "#DC98BC",
+        3,
+        "#D078A7",
+        4,
+        "#C35693",
+        [
+          "case",
+          [
+            "has",
+            "o"
+          ],
+          "#F6F7FC",
+          "#FFFFFF"
+        ]
+      ],
+      "fill-opacity": 0,
+      "fill-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-fill-b",
+    "type": "fill",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "fill-color": [
+        "match",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0,
+        "#EED4E4",
+        1,
+        "#E6B7D1",
+        2,
+        "#DC98BC",
+        3,
+        "#D078A7",
+        4,
+        "#C35693",
+        [
+          "case",
+          [
+            "has",
+            "o"
+          ],
+          "#F6F7FC",
+          "#FFFFFF"
+        ]
+      ],
+      "fill-opacity": 0,
+      "fill-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-sel-fill",
+    "type": "fill",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "fill-color": [
+        "match",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0,
+        "#EED4E4",
+        1,
+        "#E6B7D1",
+        2,
+        "#DC98BC",
+        3,
+        "#D078A7",
+        4,
+        "#C35693",
+        [
+          "case",
+          [
+            "has",
+            "o"
+          ],
+          "#F6F7FC",
+          "#FFFFFF"
+        ]
+      ],
+      "fill-opacity": 1
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-local-fill-a",
+    "type": "fill",
+    "source": "cr-districts-local",
+    "sourceLayer": "districts",
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "fill-color": [
+        "match",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0,
+        "#EED4E4",
+        1,
+        "#E6B7D1",
+        2,
+        "#DC98BC",
+        3,
+        "#D078A7",
+        4,
+        "#C35693",
+        [
+          "case",
+          [
+            "has",
+            "o"
+          ],
+          "#F6F7FC",
+          "#FFFFFF"
+        ]
+      ],
+      "fill-opacity": 0,
+      "fill-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-local-fill-b",
+    "type": "fill",
+    "source": "cr-districts-local",
+    "sourceLayer": "districts",
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "fill-color": [
+        "match",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0,
+        "#EED4E4",
+        1,
+        "#E6B7D1",
+        2,
+        "#DC98BC",
+        3,
+        "#D078A7",
+        4,
+        "#C35693",
+        [
+          "case",
+          [
+            "has",
+            "o"
+          ],
+          "#F6F7FC",
+          "#FFFFFF"
+        ]
+      ],
+      "fill-opacity": 0,
+      "fill-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-local-sel-fill",
+    "type": "fill",
+    "source": "cr-districts-local",
+    "sourceLayer": "districts",
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "fill-color": [
+        "match",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0,
+        "#EED4E4",
+        1,
+        "#E6B7D1",
+        2,
+        "#DC98BC",
+        3,
+        "#D078A7",
+        4,
+        "#C35693",
+        [
+          "case",
+          [
+            "has",
+            "o"
+          ],
+          "#F6F7FC",
+          "#FFFFFF"
+        ]
+      ],
+      "fill-opacity": 1
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-county-fill-a",
+    "type": "fill",
+    "source": "cr-districts-county",
+    "sourceLayer": "districts",
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "fill-color": [
+        "match",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0,
+        "#EED4E4",
+        1,
+        "#E6B7D1",
+        2,
+        "#DC98BC",
+        3,
+        "#D078A7",
+        4,
+        "#C35693",
+        [
+          "case",
+          [
+            "has",
+            "o"
+          ],
+          "#F6F7FC",
+          "#FFFFFF"
+        ]
+      ],
+      "fill-opacity": 0,
+      "fill-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-county-fill-b",
+    "type": "fill",
+    "source": "cr-districts-county",
+    "sourceLayer": "districts",
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "fill-color": [
+        "match",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0,
+        "#EED4E4",
+        1,
+        "#E6B7D1",
+        2,
+        "#DC98BC",
+        3,
+        "#D078A7",
+        4,
+        "#C35693",
+        [
+          "case",
+          [
+            "has",
+            "o"
+          ],
+          "#F6F7FC",
+          "#FFFFFF"
+        ]
+      ],
+      "fill-opacity": 0,
+      "fill-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-county-sel-fill",
+    "type": "fill",
+    "source": "cr-districts-county",
+    "sourceLayer": "districts",
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "fill-color": [
+        "match",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0,
+        "#EED4E4",
+        1,
+        "#E6B7D1",
+        2,
+        "#DC98BC",
+        3,
+        "#D078A7",
+        4,
+        "#C35693",
+        [
+          "case",
+          [
+            "has",
+            "o"
+          ],
+          "#F6F7FC",
+          "#FFFFFF"
+        ]
+      ],
+      "fill-opacity": 1
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-line",
+    "type": "line",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "visible"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 1.5,
+      "line-opacity": 1,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-nodata",
+    "type": "line",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        -1
+      ],
+      [
+        "!",
+        [
+          "has",
+          "o"
+        ]
+      ]
+    ],
+    "layout": {
+      "visibility": "visible"
+    },
+    "paint": {
+      "line-color": "#565B7A",
+      "line-width": 1,
+      "line-opacity": 1,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-hover-casing",
+    "type": "line",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "visible",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 4.5,
+      "line-opacity": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        1,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-hover-line",
+    "type": "line",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "visible",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#111433",
+      "line-width": 2,
+      "line-opacity": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        1,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-you-casing",
+    "type": "line",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "visible",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 4.5
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-you-line",
+    "type": "line",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "visible",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#111433",
+      "line-width": 2,
+      "line-dasharray": [
+        2.5,
+        1.5
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-sel-casing",
+    "type": "line",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "visible",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 7
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-federal-sel-line",
+    "type": "line",
+    "source": "cr-districts-federal",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "visible",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#111433",
+      "line-width": 3
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-line",
+    "type": "line",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 1.5,
+      "line-opacity": 0,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-nodata",
+    "type": "line",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        -1
+      ],
+      [
+        "!",
+        [
+          "has",
+          "o"
+        ]
+      ]
+    ],
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "line-color": "#565B7A",
+      "line-width": 1,
+      "line-opacity": 0,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-hover-casing",
+    "type": "line",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 4.5,
+      "line-opacity": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        1,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-hover-line",
+    "type": "line",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#111433",
+      "line-width": 2,
+      "line-opacity": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        1,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-you-casing",
+    "type": "line",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 4.5
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-you-line",
+    "type": "line",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#111433",
+      "line-width": 2,
+      "line-dasharray": [
+        2.5,
+        1.5
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-sel-casing",
+    "type": "line",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 7
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-state-sel-line",
+    "type": "line",
+    "source": "cr-districts-state",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#111433",
+      "line-width": 3
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-local-line",
+    "type": "line",
+    "source": "cr-districts-local",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 1.5,
+      "line-opacity": 0,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-local-nodata",
+    "type": "line",
+    "source": "cr-districts-local",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        -1
+      ],
+      [
+        "!",
+        [
+          "has",
+          "o"
+        ]
+      ]
+    ],
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "line-color": "#565B7A",
+      "line-width": 1,
+      "line-opacity": 0,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-local-hover-casing",
+    "type": "line",
+    "source": "cr-districts-local",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 4.5,
+      "line-opacity": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        1,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-local-hover-line",
+    "type": "line",
+    "source": "cr-districts-local",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#111433",
+      "line-width": 2,
+      "line-opacity": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        1,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-local-you-casing",
+    "type": "line",
+    "source": "cr-districts-local",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "id"
+      ],
+      [
+        101,
+        102
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 4.5
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-local-you-line",
+    "type": "line",
+    "source": "cr-districts-local",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "match",
+      [
+        "id"
+      ],
+      [
+        101,
+        102
+      ],
+      true,
+      false
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#111433",
+      "line-width": 2,
+      "line-dasharray": [
+        2.5,
+        1.5
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-local-sel-casing",
+    "type": "line",
+    "source": "cr-districts-local",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 7
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-local-sel-line",
+    "type": "line",
+    "source": "cr-districts-local",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#111433",
+      "line-width": 3
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-county-line",
+    "type": "line",
+    "source": "cr-districts-county",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 1.5,
+      "line-opacity": 0,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-county-nodata",
+    "type": "line",
+    "source": "cr-districts-county",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        -1
+      ],
+      [
+        "!",
+        [
+          "has",
+          "o"
+        ]
+      ]
+    ],
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "line-color": "#565B7A",
+      "line-width": 1,
+      "line-opacity": 0,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-outer-county",
+    "type": "line",
+    "source": "cr-districts-county",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "line-color": "#111433",
+      "line-width": 1.5,
+      "line-opacity": 0,
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-county-hover-casing",
+    "type": "line",
+    "source": "cr-districts-county",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 4.5,
+      "line-opacity": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        1,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-county-hover-line",
+    "type": "line",
+    "source": "cr-districts-county",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#111433",
+      "line-width": 2,
+      "line-opacity": [
+        "case",
+        [
+          "boolean",
+          [
+            "feature-state",
+            "hover"
+          ],
+          false
+        ],
+        1,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-county-you-casing",
+    "type": "line",
+    "source": "cr-districts-county",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 4.5
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-county-you-line",
+    "type": "line",
+    "source": "cr-districts-county",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#111433",
+      "line-width": 2,
+      "line-dasharray": [
+        2.5,
+        1.5
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-county-sel-casing",
+    "type": "line",
+    "source": "cr-districts-county",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 7
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-county-sel-line",
+    "type": "line",
+    "source": "cr-districts-county",
+    "sourceLayer": "districts",
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "id"
+      ],
+      -1
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#111433",
+      "line-width": 3
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-overlay-outline-casing",
+    "type": "line",
+    "source": "cr-overlay",
+    "sourceLayer": null,
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "get",
+        "kind"
+      ],
+      "outline"
+    ],
+    "layout": {
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#F6F7FC",
+      "line-width": 7
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-overlay-outline-line",
+    "type": "line",
+    "source": "cr-overlay",
+    "sourceLayer": null,
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "get",
+        "kind"
+      ],
+      "outline"
+    ],
+    "layout": {
+      "line-join": "miter",
+      "line-cap": "butt"
+    },
+    "paint": {
+      "line-color": "#111433",
+      "line-width": 3
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-mask",
+    "type": "fill",
+    "source": "cr-mask",
+    "sourceLayer": "mask",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {},
+    "paint": {
+      "fill-color": "#F6F7FC"
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-mask-edge",
+    "type": "line",
+    "source": "cr-mask",
+    "sourceLayer": "mask",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": null,
+    "layout": {},
+    "paint": {
+      "line-color": "#E0E4F0",
+      "line-width": 1
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-ring-small-casing",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "<",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        2
+      ],
+      [
+        ">=",
+        [
+          "-",
+          [
+            "coalesce",
+            [
+              "get",
+              "d:rent-housing"
+            ],
+            99999999
+          ],
+          20882
+        ],
+        0
+      ],
+      [
+        "<=",
+        [
+          "-",
+          [
+            "coalesce",
+            [
+              "get",
+              "d:rent-housing"
+            ],
+            99999999
+          ],
+          20882
+        ],
+        14
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": 11.75,
+      "circle-opacity": 0,
+      "circle-stroke-color": "#F6F7FC",
+      "circle-stroke-width": 4.5,
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 1400,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-ring-small-line",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "<",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        2
+      ],
+      [
+        ">=",
+        [
+          "-",
+          [
+            "coalesce",
+            [
+              "get",
+              "d:rent-housing"
+            ],
+            99999999
+          ],
+          20882
+        ],
+        0
+      ],
+      [
+        "<=",
+        [
+          "-",
+          [
+            "coalesce",
+            [
+              "get",
+              "d:rent-housing"
+            ],
+            99999999
+          ],
+          20882
+        ],
+        14
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": 13.25,
+      "circle-opacity": 0,
+      "circle-stroke-color": "#111433",
+      "circle-stroke-width": 1.5,
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 1400,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-ring-medium-casing",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "all",
+        [
+          ">=",
+          [
+            "coalesce",
+            [
+              "get",
+              "o:rent-housing"
+            ],
+            -1
+          ],
+          2
+        ],
+        [
+          "<",
+          [
+            "coalesce",
+            [
+              "get",
+              "o:rent-housing"
+            ],
+            -1
+          ],
+          4
+        ]
+      ],
+      [
+        ">=",
+        [
+          "-",
+          [
+            "coalesce",
+            [
+              "get",
+              "d:rent-housing"
+            ],
+            99999999
+          ],
+          20882
+        ],
+        0
+      ],
+      [
+        "<=",
+        [
+          "-",
+          [
+            "coalesce",
+            [
+              "get",
+              "d:rent-housing"
+            ],
+            99999999
+          ],
+          20882
+        ],
+        14
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": 15.75,
+      "circle-opacity": 0,
+      "circle-stroke-color": "#F6F7FC",
+      "circle-stroke-width": 4.5,
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 1400,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-ring-medium-line",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "all",
+        [
+          ">=",
+          [
+            "coalesce",
+            [
+              "get",
+              "o:rent-housing"
+            ],
+            -1
+          ],
+          2
+        ],
+        [
+          "<",
+          [
+            "coalesce",
+            [
+              "get",
+              "o:rent-housing"
+            ],
+            -1
+          ],
+          4
+        ]
+      ],
+      [
+        ">=",
+        [
+          "-",
+          [
+            "coalesce",
+            [
+              "get",
+              "d:rent-housing"
+            ],
+            99999999
+          ],
+          20882
+        ],
+        0
+      ],
+      [
+        "<=",
+        [
+          "-",
+          [
+            "coalesce",
+            [
+              "get",
+              "d:rent-housing"
+            ],
+            99999999
+          ],
+          20882
+        ],
+        14
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": 17.25,
+      "circle-opacity": 0,
+      "circle-stroke-color": "#111433",
+      "circle-stroke-width": 1.5,
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 1400,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-ring-large-casing",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        ">=",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        4
+      ],
+      [
+        ">=",
+        [
+          "-",
+          [
+            "coalesce",
+            [
+              "get",
+              "d:rent-housing"
+            ],
+            99999999
+          ],
+          20882
+        ],
+        0
+      ],
+      [
+        "<=",
+        [
+          "-",
+          [
+            "coalesce",
+            [
+              "get",
+              "d:rent-housing"
+            ],
+            99999999
+          ],
+          20882
+        ],
+        14
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": 19.75,
+      "circle-opacity": 0,
+      "circle-stroke-color": "#F6F7FC",
+      "circle-stroke-width": 4.5,
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 1400,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-ring-large-line",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        ">=",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        4
+      ],
+      [
+        ">=",
+        [
+          "-",
+          [
+            "coalesce",
+            [
+              "get",
+              "d:rent-housing"
+            ],
+            99999999
+          ],
+          20882
+        ],
+        0
+      ],
+      [
+        "<=",
+        [
+          "-",
+          [
+            "coalesce",
+            [
+              "get",
+              "d:rent-housing"
+            ],
+            99999999
+          ],
+          20882
+        ],
+        14
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": 21.25,
+      "circle-opacity": 0,
+      "circle-stroke-color": "#111433",
+      "circle-stroke-width": 1.5,
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 1400,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-bubbles-hit",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": 13,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        true
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": 22,
+      "circle-opacity": 0
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-bubbles-0-disc",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": 13,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        true
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        0
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": [
+        "step",
+        [
+          "get",
+          "n:rent-housing"
+        ],
+        12,
+        100,
+        14,
+        1000,
+        17
+      ],
+      "circle-color": "#F6F7FC",
+      "circle-stroke-color": "#111433",
+      "circle-stroke-width": 1.5,
+      "circle-opacity": 1,
+      "circle-opacity-transition": {
+        "duration": 180,
+        "delay": 0
+      },
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 180,
+        "delay": 0
+      },
+      "circle-translate": [
+        0,
+        0
+      ],
+      "circle-translate-transition": {
+        "duration": 180,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-bubbles-0-count",
+    "type": "symbol",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": 13,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        true
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        0
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {
+      "text-field": [
+        "case",
+        [
+          ">=",
+          [
+            "get",
+            "n:rent-housing"
+          ],
+          1000
+        ],
+        [
+          "concat",
+          [
+            "to-string",
+            [
+              "round",
+              [
+                "/",
+                [
+                  "get",
+                  "n:rent-housing"
+                ],
+                1000
+              ]
+            ]
+          ],
+          "K"
+        ],
+        [
+          "to-string",
+          [
+            "get",
+            "n:rent-housing"
+          ]
+        ]
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 12,
+      "text-allow-overlap": true,
+      "text-ignore-placement": false,
+      "text-padding": 8
+    },
+    "paint": {
+      "text-color": "#111433",
+      "text-opacity": 1,
+      "text-opacity-transition": {
+        "duration": 180,
+        "delay": 0
+      },
+      "text-translate": [
+        0,
+        0
+      ],
+      "text-translate-transition": {
+        "duration": 180,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-bubbles-1-disc",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": 13,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        true
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": [
+        "step",
+        [
+          "get",
+          "n:rent-housing"
+        ],
+        12,
+        100,
+        14,
+        1000,
+        17
+      ],
+      "circle-color": "#F6F7FC",
+      "circle-stroke-color": "#111433",
+      "circle-stroke-width": 1.5,
+      "circle-opacity": 1,
+      "circle-opacity-transition": {
+        "duration": 180,
+        "delay": 30
+      },
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 180,
+        "delay": 30
+      },
+      "circle-translate": [
+        0,
+        0
+      ],
+      "circle-translate-transition": {
+        "duration": 180,
+        "delay": 30
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-bubbles-1-count",
+    "type": "symbol",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": 13,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        true
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {
+      "text-field": [
+        "case",
+        [
+          ">=",
+          [
+            "get",
+            "n:rent-housing"
+          ],
+          1000
+        ],
+        [
+          "concat",
+          [
+            "to-string",
+            [
+              "round",
+              [
+                "/",
+                [
+                  "get",
+                  "n:rent-housing"
+                ],
+                1000
+              ]
+            ]
+          ],
+          "K"
+        ],
+        [
+          "to-string",
+          [
+            "get",
+            "n:rent-housing"
+          ]
+        ]
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 12,
+      "text-allow-overlap": true,
+      "text-ignore-placement": false,
+      "text-padding": 8
+    },
+    "paint": {
+      "text-color": "#111433",
+      "text-opacity": 1,
+      "text-opacity-transition": {
+        "duration": 180,
+        "delay": 30
+      },
+      "text-translate": [
+        0,
+        0
+      ],
+      "text-translate-transition": {
+        "duration": 180,
+        "delay": 30
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-bubbles-2-disc",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": 13,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        true
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        2
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": [
+        "step",
+        [
+          "get",
+          "n:rent-housing"
+        ],
+        12,
+        100,
+        14,
+        1000,
+        17
+      ],
+      "circle-color": "#F6F7FC",
+      "circle-stroke-color": "#111433",
+      "circle-stroke-width": 1.5,
+      "circle-opacity": 1,
+      "circle-opacity-transition": {
+        "duration": 180,
+        "delay": 60
+      },
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 180,
+        "delay": 60
+      },
+      "circle-translate": [
+        0,
+        0
+      ],
+      "circle-translate-transition": {
+        "duration": 180,
+        "delay": 60
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-bubbles-2-count",
+    "type": "symbol",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": 13,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        true
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        2
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {
+      "text-field": [
+        "case",
+        [
+          ">=",
+          [
+            "get",
+            "n:rent-housing"
+          ],
+          1000
+        ],
+        [
+          "concat",
+          [
+            "to-string",
+            [
+              "round",
+              [
+                "/",
+                [
+                  "get",
+                  "n:rent-housing"
+                ],
+                1000
+              ]
+            ]
+          ],
+          "K"
+        ],
+        [
+          "to-string",
+          [
+            "get",
+            "n:rent-housing"
+          ]
+        ]
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 12,
+      "text-allow-overlap": true,
+      "text-ignore-placement": false,
+      "text-padding": 8
+    },
+    "paint": {
+      "text-color": "#111433",
+      "text-opacity": 1,
+      "text-opacity-transition": {
+        "duration": 180,
+        "delay": 60
+      },
+      "text-translate": [
+        0,
+        0
+      ],
+      "text-translate-transition": {
+        "duration": 180,
+        "delay": 60
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-bubbles-3-disc",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": 13,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        true
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        3
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": [
+        "step",
+        [
+          "get",
+          "n:rent-housing"
+        ],
+        12,
+        100,
+        14,
+        1000,
+        17
+      ],
+      "circle-color": "#F6F7FC",
+      "circle-stroke-color": "#111433",
+      "circle-stroke-width": 1.5,
+      "circle-opacity": 1,
+      "circle-opacity-transition": {
+        "duration": 180,
+        "delay": 90
+      },
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 180,
+        "delay": 90
+      },
+      "circle-translate": [
+        0,
+        0
+      ],
+      "circle-translate-transition": {
+        "duration": 180,
+        "delay": 90
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-bubbles-3-count",
+    "type": "symbol",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": 13,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        true
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        3
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {
+      "text-field": [
+        "case",
+        [
+          ">=",
+          [
+            "get",
+            "n:rent-housing"
+          ],
+          1000
+        ],
+        [
+          "concat",
+          [
+            "to-string",
+            [
+              "round",
+              [
+                "/",
+                [
+                  "get",
+                  "n:rent-housing"
+                ],
+                1000
+              ]
+            ]
+          ],
+          "K"
+        ],
+        [
+          "to-string",
+          [
+            "get",
+            "n:rent-housing"
+          ]
+        ]
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 12,
+      "text-allow-overlap": true,
+      "text-ignore-placement": false,
+      "text-padding": 8
+    },
+    "paint": {
+      "text-color": "#111433",
+      "text-opacity": 1,
+      "text-opacity-transition": {
+        "duration": 180,
+        "delay": 90
+      },
+      "text-translate": [
+        0,
+        0
+      ],
+      "text-translate-transition": {
+        "duration": 180,
+        "delay": 90
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-bubbles-4-disc",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": 13,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        true
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        4
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": [
+        "step",
+        [
+          "get",
+          "n:rent-housing"
+        ],
+        12,
+        100,
+        14,
+        1000,
+        17
+      ],
+      "circle-color": "#F6F7FC",
+      "circle-stroke-color": "#111433",
+      "circle-stroke-width": 1.5,
+      "circle-opacity": 1,
+      "circle-opacity-transition": {
+        "duration": 180,
+        "delay": 120
+      },
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 180,
+        "delay": 120
+      },
+      "circle-translate": [
+        0,
+        0
+      ],
+      "circle-translate-transition": {
+        "duration": 180,
+        "delay": 120
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-bubbles-4-count",
+    "type": "symbol",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": 13,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        true
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        4
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {
+      "text-field": [
+        "case",
+        [
+          ">=",
+          [
+            "get",
+            "n:rent-housing"
+          ],
+          1000
+        ],
+        [
+          "concat",
+          [
+            "to-string",
+            [
+              "round",
+              [
+                "/",
+                [
+                  "get",
+                  "n:rent-housing"
+                ],
+                1000
+              ]
+            ]
+          ],
+          "K"
+        ],
+        [
+          "to-string",
+          [
+            "get",
+            "n:rent-housing"
+          ]
+        ]
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 12,
+      "text-allow-overlap": true,
+      "text-ignore-placement": false,
+      "text-padding": 8
+    },
+    "paint": {
+      "text-color": "#111433",
+      "text-opacity": 1,
+      "text-opacity-transition": {
+        "duration": 180,
+        "delay": 120
+      },
+      "text-translate": [
+        0,
+        0
+      ],
+      "text-translate-transition": {
+        "duration": 180,
+        "delay": 120
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-bubbles-5-disc",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": 13,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        true
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        5
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": [
+        "step",
+        [
+          "get",
+          "n:rent-housing"
+        ],
+        12,
+        100,
+        14,
+        1000,
+        17
+      ],
+      "circle-color": "#F6F7FC",
+      "circle-stroke-color": "#111433",
+      "circle-stroke-width": 1.5,
+      "circle-opacity": 1,
+      "circle-opacity-transition": {
+        "duration": 180,
+        "delay": 150
+      },
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 180,
+        "delay": 150
+      },
+      "circle-translate": [
+        0,
+        0
+      ],
+      "circle-translate-transition": {
+        "duration": 180,
+        "delay": 150
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-bubbles-5-count",
+    "type": "symbol",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": 13,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        true
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        5
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {
+      "text-field": [
+        "case",
+        [
+          ">=",
+          [
+            "get",
+            "n:rent-housing"
+          ],
+          1000
+        ],
+        [
+          "concat",
+          [
+            "to-string",
+            [
+              "round",
+              [
+                "/",
+                [
+                  "get",
+                  "n:rent-housing"
+                ],
+                1000
+              ]
+            ]
+          ],
+          "K"
+        ],
+        [
+          "to-string",
+          [
+            "get",
+            "n:rent-housing"
+          ]
+        ]
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 12,
+      "text-allow-overlap": true,
+      "text-ignore-placement": false,
+      "text-padding": 8
+    },
+    "paint": {
+      "text-color": "#111433",
+      "text-opacity": 1,
+      "text-opacity-transition": {
+        "duration": 180,
+        "delay": 150
+      },
+      "text-translate": [
+        0,
+        0
+      ],
+      "text-translate-transition": {
+        "duration": 180,
+        "delay": 150
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-pins-hit",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": 22,
+      "circle-opacity": 0
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-pins-0-disc",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        0
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        10,
+        2,
+        14,
+        4,
+        18
+      ],
+      "circle-color": "#111433",
+      "circle-stroke-color": "#F6F7FC",
+      "circle-stroke-width": 1.5,
+      "circle-opacity": 1,
+      "circle-opacity-transition": {
+        "duration": 180,
+        "delay": 0
+      },
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 180,
+        "delay": 0
+      },
+      "circle-translate": [
+        0,
+        0
+      ],
+      "circle-translate-transition": {
+        "duration": 180,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-pins-0-glyph",
+    "type": "symbol",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        0
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {
+      "icon-image": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        "map-dot",
+        2,
+        [
+          "match",
+          [
+            "get",
+            "top_type"
+          ],
+          [
+            "attorney-general"
+          ],
+          "attorney-general",
+          [
+            "board-of-review"
+          ],
+          "board-of-review",
+          [
+            "city-council"
+          ],
+          "city-council",
+          [
+            "city-officer"
+          ],
+          "city-officer",
+          [
+            "community-college-board"
+          ],
+          "community-college-board",
+          [
+            "congress"
+          ],
+          "congress",
+          [
+            "coop-board"
+          ],
+          "coop-board",
+          [
+            "county-assessor"
+          ],
+          "county-assessor",
+          [
+            "county-clerk"
+          ],
+          "county-clerk",
+          [
+            "county-commission"
+          ],
+          "county-commission",
+          [
+            "county-executive"
+          ],
+          "county-executive",
+          [
+            "county-row-other"
+          ],
+          "county-row-other",
+          [
+            "county-treasurer"
+          ],
+          "county-treasurer",
+          [
+            "district-attorney"
+          ],
+          "district-attorney",
+          [
+            "fire-district-board"
+          ],
+          "fire-district-board",
+          [
+            "governor"
+          ],
+          "governor",
+          [
+            "hospital-district-board"
+          ],
+          "hospital-district-board",
+          [
+            "insurance-commissioner"
+          ],
+          "insurance-commissioner",
+          [
+            "labor-commissioner"
+          ],
+          "labor-commissioner",
+          [
+            "legislature"
+          ],
+          "legislature",
+          [
+            "mayor"
+          ],
+          "mayor",
+          [
+            "oil-gas-land-commission"
+          ],
+          "oil-gas-land-commission",
+          [
+            "party-committee"
+          ],
+          "party-committee",
+          [
+            "pension-board"
+          ],
+          "pension-board",
+          [
+            "public-power-board"
+          ],
+          "public-power-board",
+          [
+            "school-board"
+          ],
+          "school-board",
+          [
+            "secretary-of-state"
+          ],
+          "secretary-of-state",
+          [
+            "sheriff"
+          ],
+          "sheriff",
+          [
+            "soil-water-conservation-board"
+          ],
+          "soil-water-conservation-board",
+          [
+            "special-district-other"
+          ],
+          "special-district-other",
+          [
+            "state-appellate-judge"
+          ],
+          "state-appellate-judge",
+          [
+            "state-education-board"
+          ],
+          "state-education-board",
+          [
+            "state-treasurer"
+          ],
+          "state-treasurer",
+          [
+            "statewide-executive-other"
+          ],
+          "statewide-executive-other",
+          [
+            "township-board"
+          ],
+          "township-board",
+          [
+            "transit-board"
+          ],
+          "transit-board",
+          [
+            "trial-judge"
+          ],
+          "trial-judge",
+          [
+            "utility-commission"
+          ],
+          "utility-commission",
+          [
+            "water-district-board"
+          ],
+          "water-district-board",
+          "map-dot"
+        ]
+      ],
+      "icon-size": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0.5,
+        2,
+        0.7000000000000001,
+        4,
+        0.8999999999999999
+      ],
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": false,
+      "icon-padding": 8
+    },
+    "paint": {
+      "icon-color": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        "#111433",
+        2,
+        "#F6F7FC"
+      ],
+      "icon-opacity": 1,
+      "icon-opacity-transition": {
+        "duration": 180,
+        "delay": 0
+      },
+      "icon-translate": [
+        0,
+        0
+      ],
+      "icon-translate-transition": {
+        "duration": 180,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-pins-1-disc",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        1
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        10,
+        2,
+        14,
+        4,
+        18
+      ],
+      "circle-color": "#111433",
+      "circle-stroke-color": "#F6F7FC",
+      "circle-stroke-width": 1.5,
+      "circle-opacity": 1,
+      "circle-opacity-transition": {
+        "duration": 180,
+        "delay": 30
+      },
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 180,
+        "delay": 30
+      },
+      "circle-translate": [
+        0,
+        0
+      ],
+      "circle-translate-transition": {
+        "duration": 180,
+        "delay": 30
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-pins-1-glyph",
+    "type": "symbol",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        1
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {
+      "icon-image": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        "map-dot",
+        2,
+        [
+          "match",
+          [
+            "get",
+            "top_type"
+          ],
+          [
+            "attorney-general"
+          ],
+          "attorney-general",
+          [
+            "board-of-review"
+          ],
+          "board-of-review",
+          [
+            "city-council"
+          ],
+          "city-council",
+          [
+            "city-officer"
+          ],
+          "city-officer",
+          [
+            "community-college-board"
+          ],
+          "community-college-board",
+          [
+            "congress"
+          ],
+          "congress",
+          [
+            "coop-board"
+          ],
+          "coop-board",
+          [
+            "county-assessor"
+          ],
+          "county-assessor",
+          [
+            "county-clerk"
+          ],
+          "county-clerk",
+          [
+            "county-commission"
+          ],
+          "county-commission",
+          [
+            "county-executive"
+          ],
+          "county-executive",
+          [
+            "county-row-other"
+          ],
+          "county-row-other",
+          [
+            "county-treasurer"
+          ],
+          "county-treasurer",
+          [
+            "district-attorney"
+          ],
+          "district-attorney",
+          [
+            "fire-district-board"
+          ],
+          "fire-district-board",
+          [
+            "governor"
+          ],
+          "governor",
+          [
+            "hospital-district-board"
+          ],
+          "hospital-district-board",
+          [
+            "insurance-commissioner"
+          ],
+          "insurance-commissioner",
+          [
+            "labor-commissioner"
+          ],
+          "labor-commissioner",
+          [
+            "legislature"
+          ],
+          "legislature",
+          [
+            "mayor"
+          ],
+          "mayor",
+          [
+            "oil-gas-land-commission"
+          ],
+          "oil-gas-land-commission",
+          [
+            "party-committee"
+          ],
+          "party-committee",
+          [
+            "pension-board"
+          ],
+          "pension-board",
+          [
+            "public-power-board"
+          ],
+          "public-power-board",
+          [
+            "school-board"
+          ],
+          "school-board",
+          [
+            "secretary-of-state"
+          ],
+          "secretary-of-state",
+          [
+            "sheriff"
+          ],
+          "sheriff",
+          [
+            "soil-water-conservation-board"
+          ],
+          "soil-water-conservation-board",
+          [
+            "special-district-other"
+          ],
+          "special-district-other",
+          [
+            "state-appellate-judge"
+          ],
+          "state-appellate-judge",
+          [
+            "state-education-board"
+          ],
+          "state-education-board",
+          [
+            "state-treasurer"
+          ],
+          "state-treasurer",
+          [
+            "statewide-executive-other"
+          ],
+          "statewide-executive-other",
+          [
+            "township-board"
+          ],
+          "township-board",
+          [
+            "transit-board"
+          ],
+          "transit-board",
+          [
+            "trial-judge"
+          ],
+          "trial-judge",
+          [
+            "utility-commission"
+          ],
+          "utility-commission",
+          [
+            "water-district-board"
+          ],
+          "water-district-board",
+          "map-dot"
+        ]
+      ],
+      "icon-size": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0.5,
+        2,
+        0.7000000000000001,
+        4,
+        0.8999999999999999
+      ],
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": false,
+      "icon-padding": 8
+    },
+    "paint": {
+      "icon-color": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        "#111433",
+        2,
+        "#F6F7FC"
+      ],
+      "icon-opacity": 1,
+      "icon-opacity-transition": {
+        "duration": 180,
+        "delay": 30
+      },
+      "icon-translate": [
+        0,
+        0
+      ],
+      "icon-translate-transition": {
+        "duration": 180,
+        "delay": 30
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-pins-2-disc",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        2
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        10,
+        2,
+        14,
+        4,
+        18
+      ],
+      "circle-color": "#111433",
+      "circle-stroke-color": "#F6F7FC",
+      "circle-stroke-width": 1.5,
+      "circle-opacity": 1,
+      "circle-opacity-transition": {
+        "duration": 180,
+        "delay": 60
+      },
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 180,
+        "delay": 60
+      },
+      "circle-translate": [
+        0,
+        0
+      ],
+      "circle-translate-transition": {
+        "duration": 180,
+        "delay": 60
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-pins-2-glyph",
+    "type": "symbol",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        2
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {
+      "icon-image": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        "map-dot",
+        2,
+        [
+          "match",
+          [
+            "get",
+            "top_type"
+          ],
+          [
+            "attorney-general"
+          ],
+          "attorney-general",
+          [
+            "board-of-review"
+          ],
+          "board-of-review",
+          [
+            "city-council"
+          ],
+          "city-council",
+          [
+            "city-officer"
+          ],
+          "city-officer",
+          [
+            "community-college-board"
+          ],
+          "community-college-board",
+          [
+            "congress"
+          ],
+          "congress",
+          [
+            "coop-board"
+          ],
+          "coop-board",
+          [
+            "county-assessor"
+          ],
+          "county-assessor",
+          [
+            "county-clerk"
+          ],
+          "county-clerk",
+          [
+            "county-commission"
+          ],
+          "county-commission",
+          [
+            "county-executive"
+          ],
+          "county-executive",
+          [
+            "county-row-other"
+          ],
+          "county-row-other",
+          [
+            "county-treasurer"
+          ],
+          "county-treasurer",
+          [
+            "district-attorney"
+          ],
+          "district-attorney",
+          [
+            "fire-district-board"
+          ],
+          "fire-district-board",
+          [
+            "governor"
+          ],
+          "governor",
+          [
+            "hospital-district-board"
+          ],
+          "hospital-district-board",
+          [
+            "insurance-commissioner"
+          ],
+          "insurance-commissioner",
+          [
+            "labor-commissioner"
+          ],
+          "labor-commissioner",
+          [
+            "legislature"
+          ],
+          "legislature",
+          [
+            "mayor"
+          ],
+          "mayor",
+          [
+            "oil-gas-land-commission"
+          ],
+          "oil-gas-land-commission",
+          [
+            "party-committee"
+          ],
+          "party-committee",
+          [
+            "pension-board"
+          ],
+          "pension-board",
+          [
+            "public-power-board"
+          ],
+          "public-power-board",
+          [
+            "school-board"
+          ],
+          "school-board",
+          [
+            "secretary-of-state"
+          ],
+          "secretary-of-state",
+          [
+            "sheriff"
+          ],
+          "sheriff",
+          [
+            "soil-water-conservation-board"
+          ],
+          "soil-water-conservation-board",
+          [
+            "special-district-other"
+          ],
+          "special-district-other",
+          [
+            "state-appellate-judge"
+          ],
+          "state-appellate-judge",
+          [
+            "state-education-board"
+          ],
+          "state-education-board",
+          [
+            "state-treasurer"
+          ],
+          "state-treasurer",
+          [
+            "statewide-executive-other"
+          ],
+          "statewide-executive-other",
+          [
+            "township-board"
+          ],
+          "township-board",
+          [
+            "transit-board"
+          ],
+          "transit-board",
+          [
+            "trial-judge"
+          ],
+          "trial-judge",
+          [
+            "utility-commission"
+          ],
+          "utility-commission",
+          [
+            "water-district-board"
+          ],
+          "water-district-board",
+          "map-dot"
+        ]
+      ],
+      "icon-size": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0.5,
+        2,
+        0.7000000000000001,
+        4,
+        0.8999999999999999
+      ],
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": false,
+      "icon-padding": 8
+    },
+    "paint": {
+      "icon-color": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        "#111433",
+        2,
+        "#F6F7FC"
+      ],
+      "icon-opacity": 1,
+      "icon-opacity-transition": {
+        "duration": 180,
+        "delay": 60
+      },
+      "icon-translate": [
+        0,
+        0
+      ],
+      "icon-translate-transition": {
+        "duration": 180,
+        "delay": 60
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-pins-3-disc",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        3
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        10,
+        2,
+        14,
+        4,
+        18
+      ],
+      "circle-color": "#111433",
+      "circle-stroke-color": "#F6F7FC",
+      "circle-stroke-width": 1.5,
+      "circle-opacity": 1,
+      "circle-opacity-transition": {
+        "duration": 180,
+        "delay": 90
+      },
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 180,
+        "delay": 90
+      },
+      "circle-translate": [
+        0,
+        0
+      ],
+      "circle-translate-transition": {
+        "duration": 180,
+        "delay": 90
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-pins-3-glyph",
+    "type": "symbol",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        3
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {
+      "icon-image": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        "map-dot",
+        2,
+        [
+          "match",
+          [
+            "get",
+            "top_type"
+          ],
+          [
+            "attorney-general"
+          ],
+          "attorney-general",
+          [
+            "board-of-review"
+          ],
+          "board-of-review",
+          [
+            "city-council"
+          ],
+          "city-council",
+          [
+            "city-officer"
+          ],
+          "city-officer",
+          [
+            "community-college-board"
+          ],
+          "community-college-board",
+          [
+            "congress"
+          ],
+          "congress",
+          [
+            "coop-board"
+          ],
+          "coop-board",
+          [
+            "county-assessor"
+          ],
+          "county-assessor",
+          [
+            "county-clerk"
+          ],
+          "county-clerk",
+          [
+            "county-commission"
+          ],
+          "county-commission",
+          [
+            "county-executive"
+          ],
+          "county-executive",
+          [
+            "county-row-other"
+          ],
+          "county-row-other",
+          [
+            "county-treasurer"
+          ],
+          "county-treasurer",
+          [
+            "district-attorney"
+          ],
+          "district-attorney",
+          [
+            "fire-district-board"
+          ],
+          "fire-district-board",
+          [
+            "governor"
+          ],
+          "governor",
+          [
+            "hospital-district-board"
+          ],
+          "hospital-district-board",
+          [
+            "insurance-commissioner"
+          ],
+          "insurance-commissioner",
+          [
+            "labor-commissioner"
+          ],
+          "labor-commissioner",
+          [
+            "legislature"
+          ],
+          "legislature",
+          [
+            "mayor"
+          ],
+          "mayor",
+          [
+            "oil-gas-land-commission"
+          ],
+          "oil-gas-land-commission",
+          [
+            "party-committee"
+          ],
+          "party-committee",
+          [
+            "pension-board"
+          ],
+          "pension-board",
+          [
+            "public-power-board"
+          ],
+          "public-power-board",
+          [
+            "school-board"
+          ],
+          "school-board",
+          [
+            "secretary-of-state"
+          ],
+          "secretary-of-state",
+          [
+            "sheriff"
+          ],
+          "sheriff",
+          [
+            "soil-water-conservation-board"
+          ],
+          "soil-water-conservation-board",
+          [
+            "special-district-other"
+          ],
+          "special-district-other",
+          [
+            "state-appellate-judge"
+          ],
+          "state-appellate-judge",
+          [
+            "state-education-board"
+          ],
+          "state-education-board",
+          [
+            "state-treasurer"
+          ],
+          "state-treasurer",
+          [
+            "statewide-executive-other"
+          ],
+          "statewide-executive-other",
+          [
+            "township-board"
+          ],
+          "township-board",
+          [
+            "transit-board"
+          ],
+          "transit-board",
+          [
+            "trial-judge"
+          ],
+          "trial-judge",
+          [
+            "utility-commission"
+          ],
+          "utility-commission",
+          [
+            "water-district-board"
+          ],
+          "water-district-board",
+          "map-dot"
+        ]
+      ],
+      "icon-size": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0.5,
+        2,
+        0.7000000000000001,
+        4,
+        0.8999999999999999
+      ],
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": false,
+      "icon-padding": 8
+    },
+    "paint": {
+      "icon-color": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        "#111433",
+        2,
+        "#F6F7FC"
+      ],
+      "icon-opacity": 1,
+      "icon-opacity-transition": {
+        "duration": 180,
+        "delay": 90
+      },
+      "icon-translate": [
+        0,
+        0
+      ],
+      "icon-translate-transition": {
+        "duration": 180,
+        "delay": 90
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-pins-4-disc",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        4
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        10,
+        2,
+        14,
+        4,
+        18
+      ],
+      "circle-color": "#111433",
+      "circle-stroke-color": "#F6F7FC",
+      "circle-stroke-width": 1.5,
+      "circle-opacity": 1,
+      "circle-opacity-transition": {
+        "duration": 180,
+        "delay": 120
+      },
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 180,
+        "delay": 120
+      },
+      "circle-translate": [
+        0,
+        0
+      ],
+      "circle-translate-transition": {
+        "duration": 180,
+        "delay": 120
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-pins-4-glyph",
+    "type": "symbol",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        4
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {
+      "icon-image": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        "map-dot",
+        2,
+        [
+          "match",
+          [
+            "get",
+            "top_type"
+          ],
+          [
+            "attorney-general"
+          ],
+          "attorney-general",
+          [
+            "board-of-review"
+          ],
+          "board-of-review",
+          [
+            "city-council"
+          ],
+          "city-council",
+          [
+            "city-officer"
+          ],
+          "city-officer",
+          [
+            "community-college-board"
+          ],
+          "community-college-board",
+          [
+            "congress"
+          ],
+          "congress",
+          [
+            "coop-board"
+          ],
+          "coop-board",
+          [
+            "county-assessor"
+          ],
+          "county-assessor",
+          [
+            "county-clerk"
+          ],
+          "county-clerk",
+          [
+            "county-commission"
+          ],
+          "county-commission",
+          [
+            "county-executive"
+          ],
+          "county-executive",
+          [
+            "county-row-other"
+          ],
+          "county-row-other",
+          [
+            "county-treasurer"
+          ],
+          "county-treasurer",
+          [
+            "district-attorney"
+          ],
+          "district-attorney",
+          [
+            "fire-district-board"
+          ],
+          "fire-district-board",
+          [
+            "governor"
+          ],
+          "governor",
+          [
+            "hospital-district-board"
+          ],
+          "hospital-district-board",
+          [
+            "insurance-commissioner"
+          ],
+          "insurance-commissioner",
+          [
+            "labor-commissioner"
+          ],
+          "labor-commissioner",
+          [
+            "legislature"
+          ],
+          "legislature",
+          [
+            "mayor"
+          ],
+          "mayor",
+          [
+            "oil-gas-land-commission"
+          ],
+          "oil-gas-land-commission",
+          [
+            "party-committee"
+          ],
+          "party-committee",
+          [
+            "pension-board"
+          ],
+          "pension-board",
+          [
+            "public-power-board"
+          ],
+          "public-power-board",
+          [
+            "school-board"
+          ],
+          "school-board",
+          [
+            "secretary-of-state"
+          ],
+          "secretary-of-state",
+          [
+            "sheriff"
+          ],
+          "sheriff",
+          [
+            "soil-water-conservation-board"
+          ],
+          "soil-water-conservation-board",
+          [
+            "special-district-other"
+          ],
+          "special-district-other",
+          [
+            "state-appellate-judge"
+          ],
+          "state-appellate-judge",
+          [
+            "state-education-board"
+          ],
+          "state-education-board",
+          [
+            "state-treasurer"
+          ],
+          "state-treasurer",
+          [
+            "statewide-executive-other"
+          ],
+          "statewide-executive-other",
+          [
+            "township-board"
+          ],
+          "township-board",
+          [
+            "transit-board"
+          ],
+          "transit-board",
+          [
+            "trial-judge"
+          ],
+          "trial-judge",
+          [
+            "utility-commission"
+          ],
+          "utility-commission",
+          [
+            "water-district-board"
+          ],
+          "water-district-board",
+          "map-dot"
+        ]
+      ],
+      "icon-size": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0.5,
+        2,
+        0.7000000000000001,
+        4,
+        0.8999999999999999
+      ],
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": false,
+      "icon-padding": 8
+    },
+    "paint": {
+      "icon-color": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        "#111433",
+        2,
+        "#F6F7FC"
+      ],
+      "icon-opacity": 1,
+      "icon-opacity-transition": {
+        "duration": 180,
+        "delay": 120
+      },
+      "icon-translate": [
+        0,
+        0
+      ],
+      "icon-translate-transition": {
+        "duration": 180,
+        "delay": 120
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-pins-5-disc",
+    "type": "circle",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        5
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {},
+    "paint": {
+      "circle-radius": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        10,
+        2,
+        14,
+        4,
+        18
+      ],
+      "circle-color": "#111433",
+      "circle-stroke-color": "#F6F7FC",
+      "circle-stroke-width": 1.5,
+      "circle-opacity": 1,
+      "circle-opacity-transition": {
+        "duration": 180,
+        "delay": 150
+      },
+      "circle-stroke-opacity": 1,
+      "circle-stroke-opacity-transition": {
+        "duration": 180,
+        "delay": 150
+      },
+      "circle-translate": [
+        0,
+        0
+      ],
+      "circle-translate-transition": {
+        "duration": 180,
+        "delay": 150
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-pins-5-glyph",
+    "type": "symbol",
+    "source": "cr-offices",
+    "sourceLayer": "offices",
+    "before": "anchor-top",
+    "minzoom": 13,
+    "maxzoom": null,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "cluster"
+        ],
+        false
+      ],
+      [
+        "==",
+        [
+          "%",
+          [
+            "id"
+          ],
+          6
+        ],
+        5
+      ],
+      [
+        "!=",
+        [
+          "id"
+        ],
+        -1
+      ],
+      [
+        "has",
+        "n:rent-housing"
+      ]
+    ],
+    "layout": {
+      "icon-image": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        "map-dot",
+        2,
+        [
+          "match",
+          [
+            "get",
+            "top_type"
+          ],
+          [
+            "attorney-general"
+          ],
+          "attorney-general",
+          [
+            "board-of-review"
+          ],
+          "board-of-review",
+          [
+            "city-council"
+          ],
+          "city-council",
+          [
+            "city-officer"
+          ],
+          "city-officer",
+          [
+            "community-college-board"
+          ],
+          "community-college-board",
+          [
+            "congress"
+          ],
+          "congress",
+          [
+            "coop-board"
+          ],
+          "coop-board",
+          [
+            "county-assessor"
+          ],
+          "county-assessor",
+          [
+            "county-clerk"
+          ],
+          "county-clerk",
+          [
+            "county-commission"
+          ],
+          "county-commission",
+          [
+            "county-executive"
+          ],
+          "county-executive",
+          [
+            "county-row-other"
+          ],
+          "county-row-other",
+          [
+            "county-treasurer"
+          ],
+          "county-treasurer",
+          [
+            "district-attorney"
+          ],
+          "district-attorney",
+          [
+            "fire-district-board"
+          ],
+          "fire-district-board",
+          [
+            "governor"
+          ],
+          "governor",
+          [
+            "hospital-district-board"
+          ],
+          "hospital-district-board",
+          [
+            "insurance-commissioner"
+          ],
+          "insurance-commissioner",
+          [
+            "labor-commissioner"
+          ],
+          "labor-commissioner",
+          [
+            "legislature"
+          ],
+          "legislature",
+          [
+            "mayor"
+          ],
+          "mayor",
+          [
+            "oil-gas-land-commission"
+          ],
+          "oil-gas-land-commission",
+          [
+            "party-committee"
+          ],
+          "party-committee",
+          [
+            "pension-board"
+          ],
+          "pension-board",
+          [
+            "public-power-board"
+          ],
+          "public-power-board",
+          [
+            "school-board"
+          ],
+          "school-board",
+          [
+            "secretary-of-state"
+          ],
+          "secretary-of-state",
+          [
+            "sheriff"
+          ],
+          "sheriff",
+          [
+            "soil-water-conservation-board"
+          ],
+          "soil-water-conservation-board",
+          [
+            "special-district-other"
+          ],
+          "special-district-other",
+          [
+            "state-appellate-judge"
+          ],
+          "state-appellate-judge",
+          [
+            "state-education-board"
+          ],
+          "state-education-board",
+          [
+            "state-treasurer"
+          ],
+          "state-treasurer",
+          [
+            "statewide-executive-other"
+          ],
+          "statewide-executive-other",
+          [
+            "township-board"
+          ],
+          "township-board",
+          [
+            "transit-board"
+          ],
+          "transit-board",
+          [
+            "trial-judge"
+          ],
+          "trial-judge",
+          [
+            "utility-commission"
+          ],
+          "utility-commission",
+          [
+            "water-district-board"
+          ],
+          "water-district-board",
+          "map-dot"
+        ]
+      ],
+      "icon-size": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        0.5,
+        2,
+        0.7000000000000001,
+        4,
+        0.8999999999999999
+      ],
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": false,
+      "icon-padding": 8
+    },
+    "paint": {
+      "icon-color": [
+        "step",
+        [
+          "coalesce",
+          [
+            "get",
+            "o:rent-housing"
+          ],
+          -1
+        ],
+        "#111433",
+        2,
+        "#F6F7FC"
+      ],
+      "icon-opacity": 1,
+      "icon-opacity-transition": {
+        "duration": 180,
+        "delay": 150
+      },
+      "icon-translate": [
+        0,
+        0
+      ],
+      "icon-translate-transition": {
+        "duration": 180,
+        "delay": 150
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-sel-label",
+    "type": "symbol",
+    "source": "cr-overlay",
+    "sourceLayer": null,
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "get",
+        "kind"
+      ],
+      "label"
+    ],
+    "layout": {
+      "text-field": [
+        "get",
+        "label"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 12,
+      "text-allow-overlap": true,
+      "text-ignore-placement": false,
+      "text-anchor": [
+        "case",
+        [
+          "==",
+          [
+            "get",
+            "below"
+          ],
+          true
+        ],
+        "top",
+        "center"
+      ],
+      "text-offset": [
+        "case",
+        [
+          "==",
+          [
+            "get",
+            "below"
+          ],
+          true
+        ],
+        [
+          "literal",
+          [
+            0,
+            2.5208333333333335
+          ]
+        ],
+        [
+          "literal",
+          [
+            0,
+            0
+          ]
+        ]
+      ]
+    },
+    "paint": {
+      "text-color": "#111433",
+      "text-halo-color": "#F6F7FC",
+      "text-halo-width": 2
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-you-tag",
+    "type": "symbol",
+    "source": "cr-overlay",
+    "sourceLayer": null,
+    "before": "anchor-top",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "get",
+        "kind"
+      ],
+      "you"
+    ],
+    "layout": {
+      "text-field": [
+        "get",
+        "label"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 12,
+      "icon-image": "map-box",
+      "icon-text-fit": "both",
+      "icon-text-fit-padding": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "text-anchor": "bottom",
+      "text-offset": [
+        0,
+        -2.1875
+      ],
+      "text-allow-overlap": true,
+      "icon-allow-overlap": true,
+      "text-ignore-placement": false
+    },
+    "paint": {
+      "icon-color": "#111433",
+      "text-color": "#F2F4FF"
+    },
+    "webOnly": false
+  }
+]

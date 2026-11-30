@@ -1,0 +1,2487 @@
+{
+  "today": 20882,
+  "sets": [
+    {
+      "set": 1,
+      "issue": {
+        "opportunity": {
+          "value": 0,
+          "light": "#EED4E4",
+          "dark": "#372542",
+          "noData": false
+        },
+        "ease": {
+          "value": 1,
+          "light": "#E6B7D1",
+          "dark": "#5D385B",
+          "noData": false
+        },
+        "pay": {
+          "value": 2,
+          "light": "#DC98BC",
+          "dark": "#8A4E79",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#C35693",
+          "dark": "#ED7CB9",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": 0,
+          "light": "#D6D8E2",
+          "dark": "#22263B",
+          "noData": false
+        },
+        "ease": {
+          "value": 1,
+          "light": "#B8BBC8",
+          "dark": "#3A3E53",
+          "noData": false
+        },
+        "pay": {
+          "value": 2,
+          "light": "#9599AB",
+          "dark": "#585C70",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 2,
+      "issue": {
+        "opportunity": {
+          "value": 1,
+          "light": "#A6CBDA",
+          "dark": "#244862",
+          "noData": false
+        },
+        "ease": {
+          "value": 2,
+          "light": "#7DB5C9",
+          "dark": "#2F6985",
+          "noData": false
+        },
+        "pay": {
+          "value": 3,
+          "light": "#519FB8",
+          "dark": "#3A8BA9",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#0A89A7",
+          "dark": "#45AECE",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 3,
+      "issue": {
+        "opportunity": {
+          "value": 2,
+          "light": "#A8A6E8",
+          "dark": "#5D5B9F",
+          "noData": false
+        },
+        "ease": {
+          "value": 3,
+          "light": "#908BDF",
+          "dark": "#7C77CD",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#7970D6",
+          "dark": "#9C95FE",
+          "noData": false
+        },
+        "deadline": {
+          "value": 3,
+          "light": "#908BDF",
+          "dark": "#7C77CD",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 4,
+      "issue": {
+        "opportunity": {
+          "value": 3,
+          "light": "#5CA561",
+          "dark": "#459154",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#2C9038",
+          "dark": "#56B65D",
+          "noData": false
+        },
+        "pay": {
+          "value": 0,
+          "light": "#CCE1D1",
+          "dark": "#1A3034",
+          "noData": false
+        },
+        "deadline": {
+          "value": 3,
+          "light": "#5CA561",
+          "dark": "#459154",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": 3,
+          "light": "#6F748A",
+          "dark": "#7D8193",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 0,
+          "light": "#D6D8E2",
+          "dark": "#22263B",
+          "noData": false
+        },
+        "deadline": {
+          "value": 3,
+          "light": "#6F748A",
+          "dark": "#7D8193",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 5,
+      "issue": {
+        "opportunity": {
+          "value": 4,
+          "light": "#9E418D",
+          "dark": "#CA69B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 0,
+          "light": "#E5CFE3",
+          "dark": "#312241",
+          "noData": false
+        },
+        "pay": {
+          "value": 1,
+          "light": "#D6AECF",
+          "dark": "#51315A",
+          "noData": false
+        },
+        "deadline": {
+          "value": 2,
+          "light": "#C48AB9",
+          "dark": "#774378",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 6,
+      "issue": {
+        "opportunity": {
+          "value": 0,
+          "light": "#CDCCE9",
+          "dark": "#212045",
+          "noData": false
+        },
+        "ease": {
+          "value": 1,
+          "light": "#AEAAD9",
+          "dark": "#342F62",
+          "noData": false
+        },
+        "pay": {
+          "value": 2,
+          "light": "#8C84C6",
+          "dark": "#4A4184",
+          "noData": false
+        },
+        "deadline": {
+          "value": 2,
+          "light": "#8C84C6",
+          "dark": "#4A4184",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 7,
+      "issue": {
+        "opportunity": {
+          "value": 1,
+          "light": "#ADB9E6",
+          "dark": "#30396D",
+          "noData": false
+        },
+        "ease": {
+          "value": 2,
+          "light": "#8B9ADA",
+          "dark": "#455195",
+          "noData": false
+        },
+        "pay": {
+          "value": 3,
+          "light": "#6B7CCD",
+          "dark": "#5A6AC0",
+          "noData": false
+        },
+        "deadline": {
+          "value": 1,
+          "light": "#ADB9E6",
+          "dark": "#30396D",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 8,
+      "issue": {
+        "opportunity": {
+          "value": 2,
+          "light": "#688EC7",
+          "dark": "#264886",
+          "noData": false
+        },
+        "ease": {
+          "value": 3,
+          "light": "#3B6BB3",
+          "dark": "#2E5EAA",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#00479F",
+          "dark": "#3674D0",
+          "noData": false
+        },
+        "deadline": {
+          "value": 1,
+          "light": "#96B0DA",
+          "dark": "#1E3463",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 9,
+      "issue": {
+        "opportunity": {
+          "value": 3,
+          "light": "#53A38F",
+          "dark": "#378F80",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#118E76",
+          "dark": "#41B499",
+          "noData": false
+        },
+        "pay": {
+          "value": 0,
+          "light": "#CBE0DD",
+          "dark": "#182F3C",
+          "noData": false
+        },
+        "deadline": {
+          "value": 0,
+          "light": "#CBE0DD",
+          "dark": "#182F3C",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 10,
+      "issue": {
+        "opportunity": {
+          "value": 4,
+          "light": "#A860BE",
+          "dark": "#CF85E6",
+          "noData": false
+        },
+        "ease": {
+          "value": 0,
+          "light": "#E5D6EF",
+          "dark": "#312649",
+          "noData": false
+        },
+        "pay": {
+          "value": 1,
+          "light": "#D8BBE4",
+          "dark": "#523A6B",
+          "noData": false
+        },
+        "deadline": {
+          "value": 0,
+          "light": "#E5D6EF",
+          "dark": "#312649",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 11,
+      "issue": {
+        "opportunity": {
+          "value": 0,
+          "light": "#CADDF5",
+          "dark": "#1A2C4E",
+          "noData": false
+        },
+        "ease": {
+          "value": 1,
+          "light": "#A6C8EF",
+          "dark": "#264573",
+          "noData": false
+        },
+        "pay": {
+          "value": 2,
+          "light": "#7EB1E7",
+          "dark": "#32649F",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#1D80D5",
+          "dark": "#4BA6FE",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": 0,
+          "light": "#D6D8E2",
+          "dark": "#22263B",
+          "noData": false
+        },
+        "ease": {
+          "value": 1,
+          "light": "#B8BBC8",
+          "dark": "#3A3E53",
+          "noData": false
+        },
+        "pay": {
+          "value": 2,
+          "light": "#9599AB",
+          "dark": "#585C70",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 12,
+      "issue": {
+        "opportunity": {
+          "value": 1,
+          "light": "#9FBED9",
+          "dark": "#213F62",
+          "noData": false
+        },
+        "ease": {
+          "value": 2,
+          "light": "#74A2C7",
+          "dark": "#2A5984",
+          "noData": false
+        },
+        "pay": {
+          "value": 3,
+          "light": "#4786B5",
+          "dark": "#3475A8",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#006AA2",
+          "dark": "#3D92CD",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 13,
+      "issue": {
+        "opportunity": {
+          "value": 2,
+          "light": "#75A5A8",
+          "dark": "#2A5D69",
+          "noData": false
+        },
+        "ease": {
+          "value": 3,
+          "light": "#488B8E",
+          "dark": "#347A81",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#007174",
+          "dark": "#3E989B",
+          "noData": false
+        },
+        "deadline": {
+          "value": 3,
+          "light": "#488B8E",
+          "dark": "#347A81",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 14,
+      "issue": {
+        "opportunity": {
+          "value": 3,
+          "light": "#A24D7A",
+          "dark": "#954273",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#891D5C",
+          "dark": "#BC4E89",
+          "noData": false
+        },
+        "pay": {
+          "value": 0,
+          "light": "#E2C7D7",
+          "dark": "#2F1D39",
+          "noData": false
+        },
+        "deadline": {
+          "value": 3,
+          "light": "#A24D7A",
+          "dark": "#954273",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 15,
+      "issue": {
+        "opportunity": {
+          "value": 4,
+          "light": "#7D4EB2",
+          "dark": "#A476DD",
+          "noData": false
+        },
+        "ease": {
+          "value": 0,
+          "light": "#DAD1ED",
+          "dark": "#292348",
+          "noData": false
+        },
+        "pay": {
+          "value": 1,
+          "light": "#C4B3E0",
+          "dark": "#433567",
+          "noData": false
+        },
+        "deadline": {
+          "value": 2,
+          "light": "#AB92D2",
+          "dark": "#624A8D",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 16,
+      "issue": {
+        "opportunity": {
+          "value": 0,
+          "light": "#C6DACF",
+          "dark": "#162B33",
+          "noData": false
+        },
+        "ease": {
+          "value": 1,
+          "light": "#A0C2AB",
+          "dark": "#1F443E",
+          "noData": false
+        },
+        "pay": {
+          "value": 2,
+          "light": "#75A884",
+          "dark": "#29604A",
+          "noData": false
+        },
+        "deadline": {
+          "value": 2,
+          "light": "#75A884",
+          "dark": "#29604A",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 17,
+      "issue": {
+        "opportunity": {
+          "value": 1,
+          "light": "#9AB5A5",
+          "dark": "#1F3A3B",
+          "noData": false
+        },
+        "ease": {
+          "value": 2,
+          "light": "#6E957C",
+          "dark": "#295145",
+          "noData": false
+        },
+        "pay": {
+          "value": 3,
+          "light": "#417555",
+          "dark": "#34694F",
+          "noData": false
+        },
+        "deadline": {
+          "value": 1,
+          "light": "#9AB5A5",
+          "dark": "#1F3A3B",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 18,
+      "issue": {
+        "opportunity": {
+          "value": 2,
+          "light": "#A87DB5",
+          "dark": "#613A77",
+          "noData": false
+        },
+        "ease": {
+          "value": 3,
+          "light": "#8D559D",
+          "dark": "#814995",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#732B85",
+          "dark": "#A259B5",
+          "noData": false
+        },
+        "deadline": {
+          "value": 1,
+          "light": "#C2A5CD",
+          "dark": "#432B59",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 19,
+      "issue": {
+        "opportunity": {
+          "value": 3,
+          "light": "#3F708D",
+          "dark": "#2F6587",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#015072",
+          "dark": "#377DA2",
+          "noData": false
+        },
+        "pay": {
+          "value": 0,
+          "light": "#C2D0DD",
+          "dark": "#16243D",
+          "noData": false
+        },
+        "deadline": {
+          "value": 0,
+          "light": "#C2D0DD",
+          "dark": "#16243D",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 20,
+      "issue": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 0,
+          "light": "#D6D8E2",
+          "dark": "#22263B",
+          "noData": false
+        },
+        "ease": {
+          "value": 0,
+          "light": "#D6D8E2",
+          "dark": "#22263B",
+          "noData": false
+        },
+        "pay": {
+          "value": 0,
+          "light": "#D6D8E2",
+          "dark": "#22263B",
+          "noData": false
+        },
+        "deadline": {
+          "value": 2,
+          "light": "#9599AB",
+          "dark": "#585C70",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 21,
+      "issue": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 1,
+          "light": "#B8BBC8",
+          "dark": "#3A3E53",
+          "noData": false
+        },
+        "ease": {
+          "value": 1,
+          "light": "#B8BBC8",
+          "dark": "#3A3E53",
+          "noData": false
+        },
+        "pay": {
+          "value": 1,
+          "light": "#B8BBC8",
+          "dark": "#3A3E53",
+          "noData": false
+        },
+        "deadline": {
+          "value": 2,
+          "light": "#9599AB",
+          "dark": "#585C70",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 22,
+      "issue": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 2,
+          "light": "#9599AB",
+          "dark": "#585C70",
+          "noData": false
+        },
+        "ease": {
+          "value": 2,
+          "light": "#9599AB",
+          "dark": "#585C70",
+          "noData": false
+        },
+        "pay": {
+          "value": 2,
+          "light": "#9599AB",
+          "dark": "#585C70",
+          "noData": false
+        },
+        "deadline": {
+          "value": 2,
+          "light": "#9599AB",
+          "dark": "#585C70",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 23,
+      "issue": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 3,
+          "light": "#6F748A",
+          "dark": "#7D8193",
+          "noData": false
+        },
+        "ease": {
+          "value": 3,
+          "light": "#6F748A",
+          "dark": "#7D8193",
+          "noData": false
+        },
+        "pay": {
+          "value": 3,
+          "light": "#6F748A",
+          "dark": "#7D8193",
+          "noData": false
+        },
+        "deadline": {
+          "value": 2,
+          "light": "#9599AB",
+          "dark": "#585C70",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 24,
+      "issue": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "pay": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "deadline": {
+          "value": 2,
+          "light": "#9599AB",
+          "dark": "#585C70",
+          "noData": false
+        }
+      }
+    },
+    {
+      "set": 25,
+      "issue": {
+        "opportunity": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "ease": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "ease": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "ease": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        }
+      }
+    },
+    {
+      "set": 26,
+      "issue": {
+        "opportunity": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "ease": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "ease": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "ease": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        }
+      }
+    },
+    {
+      "set": 27,
+      "issue": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 3,
+          "light": "#6F748A",
+          "dark": "#7D8193",
+          "noData": false
+        },
+        "ease": {
+          "value": 2,
+          "light": "#9599AB",
+          "dark": "#585C70",
+          "noData": false
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        }
+      }
+    },
+    {
+      "set": 28,
+      "issue": {
+        "opportunity": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "ease": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "ease": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "ease": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        }
+      }
+    },
+    {
+      "set": 29,
+      "issue": {
+        "opportunity": {
+          "value": 2,
+          "light": "#DC98BC",
+          "dark": "#8A4E79",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": 2,
+          "light": "#9599AB",
+          "dark": "#585C70",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": -1,
+          "light": "#F6F7FC",
+          "dark": "#0C0F24",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": 4,
+          "light": "#4B506B",
+          "dark": "#A4A7B7",
+          "noData": false
+        }
+      },
+      "bubble": {
+        "issue": {
+          "visible": true,
+          "text": "480",
+          "radius": 14
+        },
+        "mine": {
+          "visible": true,
+          "text": "13K",
+          "radius": 17
+        },
+        "all": {
+          "visible": true,
+          "text": "13K",
+          "radius": 17
+        }
+      }
+    },
+    {
+      "set": 30,
+      "issue": {
+        "opportunity": {
+          "value": 3,
+          "light": "#D078A7",
+          "dark": "#BB6599",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": 3,
+          "light": "#D078A7",
+          "dark": "#BB6599",
+          "noData": false
+        }
+      },
+      "mine": {
+        "opportunity": {
+          "value": 3,
+          "light": "#6F748A",
+          "dark": "#7D8193",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": 3,
+          "light": "#6F748A",
+          "dark": "#7D8193",
+          "noData": false
+        }
+      },
+      "all": {
+        "opportunity": {
+          "value": 3,
+          "light": "#6F748A",
+          "dark": "#7D8193",
+          "noData": false
+        },
+        "ease": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "pay": {
+          "value": -1,
+          "light": "#FFFFFF",
+          "dark": "#0C0F24",
+          "noData": true
+        },
+        "deadline": {
+          "value": 3,
+          "light": "#6F748A",
+          "dark": "#7D8193",
+          "noData": false
+        }
+      },
+      "pin": {
+        "issue": {
+          "visible": true,
+          "radius": 14,
+          "icon": "city-council",
+          "iconSize": 0.7000000000000001,
+          "iconColor": {
+            "light": "#F6F7FC",
+            "dark": "#0C0F24"
+          },
+          "ring": "medium"
+        },
+        "mine": {
+          "visible": true,
+          "radius": 14,
+          "icon": "city-council",
+          "iconSize": 0.7000000000000001,
+          "iconColor": {
+            "light": "#F6F7FC",
+            "dark": "#0C0F24"
+          },
+          "ring": "medium"
+        },
+        "all": {
+          "visible": true,
+          "radius": 14,
+          "icon": "city-council",
+          "iconSize": 0.7000000000000001,
+          "iconColor": {
+            "light": "#F6F7FC",
+            "dark": "#0C0F24"
+          },
+          "ring": "medium"
+        }
+      }
+    }
+  ]
+}
