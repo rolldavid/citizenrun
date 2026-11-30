@@ -1,0 +1,205 @@
+import { ThumbnailCanvas, buildOfficeThumb, canvasColorsFrom } from '@citizenrun/cards';
+import type { RunAgainstData } from '@citizenrun/cards';
+import type { OfficeSummary, TFunction } from '@citizenrun/shared';
+import { useMemo } from 'react';
+import type { JSX } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { FIXTURE_NOW, OFFICE_FIXTURES } from '@/ui/present/office-summary.fixtures';
+import { useFontsReady } from '@/ui/fonts';
+import { useTheme } from '@/ui/theme';
+import { color, issue } from '@/ui/tokens';
+import type { ColorToken } from '@/ui/tokens';
+
+import { EmptyState } from './empty-state';
+import type { MediaGridProps } from './media-grid';
+import { OfficeTile } from './office-tile';
+import type { InteractionPreviewState } from './pressable';
+import { Skeleton } from './skeleton';
+
+// Every place here is invented: place names start with "Fixture", and ZZ is no state. The alt text
+// and the row of each cell are written out as the run-against alt text and presentRowCard give them
+// for that office in English at FIXTURE_NOW; a test holds them to the builders.
+
+/**
+ * The office thumbnail of one fixture office in the active theme, at the width the grid gives it.
+ * It draws only in the app's faces: until they load it is the cell's skeleton.
+ */
+function FixtureThumbnail({
+  data,
+  width,
+}: {
+  data: RunAgainstData;
+  width: number;
+}): JSX.Element {
+  const theme = useTheme();
+  const { t, i18n } = useTranslation();
+  const fontsReady = useFontsReady();
+  const locale = i18n.language;
+  // The typed t accepts catalog keys only; the builder passes each key as a plain string.
+  const model = useMemo(
+    () => buildOfficeThumb(data, t as unknown as TFunction, { locale, now: FIXTURE_NOW }),
+    [data, t, locale],
+  );
+  const colors = useMemo(
+    () => canvasColorsFrom(theme.name, theme.color, issue, color.light),
+    [theme],
+  );
+  return fontsReady ? (
+    <ThumbnailCanvas model={model} colors={colors} width={width} />
+  ) : (
+    <Skeleton shape="cell" width={width} />
+  );
+}
+
+/** A fixture office as the data of its thumbnail: no holder and no result, which a thumbnail never shows. */
+function dataOf(office: OfficeSummary): RunAgainstData {
+  return { office, featuredPerson: null, lastResult: null };
+}
+
+type Cell = MediaGridProps['cells'][number];
+
+/** What a cell's office is, written out: its alt text and the row card presentRowCard gives it. */
+type Written = { altText: string; title: string; lines: readonly [string, string] };
+
+const WRITTEN: Readonly<Record<'known' | 'noDeadline' | 'estimate' | 'allUnknown', Written>> = {
+  known: {
+    altText:
+      'County Treasurer, Fixture Wren County, ZZ. Pays $52,900 a year. 2,100 votes to win. Filing closes in 12 days, on Friday, November 27, 2026.',
+    title: 'County Treasurer',
+    lines: ['Fixture Wren County, ZZ · pays $52,900 a year', 'closes Fri, Nov 27'],
+  },
+  noDeadline: {
+    altText:
+      'City Council, Ward 3, Fixture Alder, ZZ. Pays $18,400 a year. About 640 votes to win. Filing deadline not known yet.',
+    title: 'City Council, Ward 3',
+    lines: ['Fixture Alder, ZZ · pays $18,400 a year', 'filing deadline not known yet'],
+  },
+  estimate: {
+    altText:
+      'Water District Board, Fixture Pike Landing, ZZ. Pay not known yet. About 2,100 votes to win. Filing closes in 5 days, on Friday, November 20, 2026.',
+    title: 'Water District Board',
+    lines: ['Fixture Pike Landing, ZZ · pay not known yet', 'closes Fri, Nov 20'],
+  },
+  allUnknown: {
+    altText:
+      'School Board, Fixture Alder, ZZ. Pay not known yet. Votes to win not known yet. Filing deadline not known yet.',
+    title: 'School Board',
+    lines: ['Fixture Alder, ZZ · pay not known yet', 'filing deadline not known yet'],
+  },
+};
+
+/** One canvas cell of a fixture office, under `id`, in the grid whose test id is `grid`. */
+function cellOf(name: keyof typeof WRITTEN, id: string, grid: string): Cell {
+  const office = OFFICE_FIXTURES[name];
+  const written = WRITTEN[name];
+  const href = `/office/${office.slug}`;
+  return {
+    kind: 'canvas',
+    id,
+    canvas: <FixtureThumbnail data={dataOf(office)} width={0} />,
+    altText: written.altText,
+    href,
+    row: {
+      kind: 'office',
+      leading: (
+        <OfficeTile illustration={office.officeTypeId} size="lg" decorative={true} />
+      ),
+      title: written.title,
+      lines: written.lines,
+      href,
+      testID: `${grid}-${id}`,
+    },
+  };
+}
+
+/** The six cells of a grid: the three offices, then the three again. */
+function sixCells(grid: string): Cell[] {
+  return (['a', 'b'] as const).flatMap((pass) =>
+    (['known', 'noDeadline', 'estimate'] as const).map((name) =>
+      cellOf(name, `${OFFICE_FIXTURES[name].id}-${pass}`, grid),
+    ),
+  );
+}
+
+const press = (): void => undefined;
+
+export const STATES = {
+  // Explore at compact: two columns edge to edge, 2 apart.
+  explore: {
+    columns: 2,
+    gap: 'pip',
+    cells: sixCells('gallery.media-grid-explore'),
+    status: 'ready',
+    testID: 'gallery.media-grid-explore',
+  },
+  // Explore at expanded: two columns in the results column, 8 apart.
+  results: {
+    columns: 2,
+    gap: 'x2',
+    cells: sixCells('gallery.media-grid-results'),
+    status: 'ready',
+    testID: 'gallery.media-grid-results',
+  },
+  // Three columns in the results column: every cell is under 179, so every one is a row card.
+  threeColumns: {
+    columns: 3,
+    gap: 'pip',
+    cells: sixCells('gallery.media-grid-three-columns'),
+    status: 'ready',
+    testID: 'gallery.media-grid-three-columns',
+  },
+  loading: {
+    columns: 2,
+    gap: 'pip',
+    cells: [],
+    status: 'loading',
+    testID: 'gallery.media-grid-loading',
+  },
+  // Loading where the cells would be too narrow: row skeletons.
+  loadingNarrow: {
+    columns: 3,
+    gap: 'pip',
+    cells: [],
+    status: 'loading',
+    testID: 'gallery.media-grid-loading-narrow',
+  },
+  loadingMore: {
+    columns: 2,
+    gap: 'pip',
+    cells: sixCells('gallery.media-grid-loading-more'),
+    status: 'loadingMore',
+    testID: 'gallery.media-grid-loading-more',
+  },
+  moreFailed: {
+    columns: 2,
+    gap: 'pip',
+    cells: sixCells('gallery.media-grid-more-failed'),
+    status: 'moreFailed',
+    onRetryMore: press,
+    testID: 'gallery.media-grid-more-failed',
+  },
+  empty: {
+    columns: 2,
+    gap: 'pip',
+    cells: [],
+    status: 'ready',
+    empty: <EmptyState art="none" title="No offices match." />,
+    testID: 'gallery.media-grid-empty',
+  },
+  // An office that knows nothing: its thumbnail and its row say so in words.
+  allUnknown: {
+    columns: 2,
+    gap: 'pip',
+    cells: [
+      cellOf('allUnknown', `${OFFICE_FIXTURES.allUnknown.id}-a`, 'gallery.media-grid-all-unknown'),
+      cellOf('allUnknown', `${OFFICE_FIXTURES.allUnknown.id}-b`, 'gallery.media-grid-all-unknown'),
+    ],
+    status: 'ready',
+    testID: 'gallery.media-grid-all-unknown',
+  },
+} as const satisfies Readonly<Record<string, MediaGridProps>>;
+
+export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};
+
+export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> = {};

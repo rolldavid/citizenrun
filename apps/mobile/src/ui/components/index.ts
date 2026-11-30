@@ -53,6 +53,7 @@ export * from './sticky-footer';
 export * from './section-header';
 export * from './list-row';
 export * from './person-row';
+export * from './office-row';
 export * from './fact-row';
 export * from './table';
 export * from './tag';
@@ -96,6 +97,10 @@ export type { ProgressRingProps } from './progress-ring';
 export { ProgressCard } from './progress-card';
 export type { ProgressCardProps } from './progress-card';
 export * from './office-card';
+// C-MediaGrid's file also exports its layout rule for its own test; `@/ui` takes the grid alone.
+export { MediaGrid } from './media-grid';
+export type { MediaGridProps } from './media-grid';
+export * from './shared-item-card';
 export * from './map-sheet';
 export * from './filter-sheet';
 export * from './mini-map-still';
