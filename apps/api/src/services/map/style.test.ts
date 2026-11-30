@@ -96,7 +96,7 @@ describe('L-map-style', () => {
     expect(sources.map((source) => [source.minzoom, source.maxzoom])).toEqual([
       [3, 14],
       [3, 12],
-      [5, 12],
+      [7, 12],
       [5, 12],
       [8, 12],
       [3, 10],
