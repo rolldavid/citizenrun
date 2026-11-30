@@ -31,6 +31,7 @@ import {
   FactTiles,
   FeaturedCard,
   FeedRule,
+  FilterSheet,
   Flag,
   FollowButton,
   FormField,
@@ -44,6 +45,7 @@ import {
   IssueChip,
   IssueGrid,
   IssueTile,
+  LeanBar,
   Link,
   List,
   ListRow,
@@ -106,6 +108,7 @@ import type {
   DialogProps,
   ElevationStep,
   FactTileProps,
+  FilterSheetProps,
   FollowButtonProps,
   GradientSurfaceProps,
   HandleFieldProps,
@@ -155,6 +158,7 @@ import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
 import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
 import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
 import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
+import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
 import * as flagFixtures from '@/ui/components/flag.fixtures';
 import * as followButtonFixtures from '@/ui/components/follow-button.fixtures';
 import * as formFieldFixtures from '@/ui/components/form-field.fixtures';
@@ -167,6 +171,7 @@ import * as iconFixtures from '@/ui/components/icon.fixtures';
 import * as issueChipFixtures from '@/ui/components/issue-chip.fixtures';
 import * as issueGridFixtures from '@/ui/components/issue-grid.fixtures';
 import * as issueTileFixtures from '@/ui/components/issue-tile.fixtures';
+import * as leanBarFixtures from '@/ui/components/lean-bar.fixtures';
 import * as linkFixtures from '@/ui/components/link.fixtures';
 import * as listRowFixtures from '@/ui/components/list-row.fixtures';
 import * as listFixtures from '@/ui/components/list.fixtures';
@@ -972,6 +977,40 @@ function mapSheetSection(): GallerySection {
 }
 
 /**
+ * One state of C-FilterSheet. An open one is an overlay on a phone and a tablet, so it waits behind
+ * the button that opens it, and closes through `onClose`, or as Explore closes it once the filters
+ * are applied; a closed one draws nothing.
+ */
+function FilterSheetSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: FilterSheetProps;
+}): JSX.Element {
+  const [open, setOpen] = useState(false);
+  if (!fixture.open) {
+    return <FilterSheet {...fixture} />;
+  }
+  const close = (): void => {
+    setOpen(false);
+  };
+  return (
+    <>
+      <Button
+        variant="secondary"
+        label={`Open ${state}`}
+        testID={`gallery.open-filter-sheet-${kebab(state)}`}
+        onPress={() => {
+          setOpen(true);
+        }}
+      />
+      <FilterSheet {...fixture} open={open} onClose={close} onApply={close} />
+    </>
+  );
+}
+
+/**
  * A frame that stands in for a window `width` points wide: outlined, with the gutters such a
  * window has. In a gallery narrower than the frame the gallery's own column is the window, so the
  * frame takes the column, with no outline and no gutters of its own.
@@ -1334,6 +1373,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-DeadlineRing', 'deadline-ring', 'narrow', DeadlineRing, deadlineRingFixtures),
   section('C-DeadlineBlock', 'deadline-block', 'wide', DeadlineBlock, deadlineBlockFixtures),
   section('C-DeadlineLine', 'deadline-line', 'wide', DeadlineLine, deadlineLineFixtures),
+  section('C-LeanBar', 'lean-bar', 'wide', LeanBar, leanBarFixtures),
   {
     id: 'C-IssueTile',
     slug: 'issue-tile',
@@ -1417,6 +1457,13 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     (fixture) => <OfficeCardSpecimen fixture={fixture} />,
   ),
   mapSheetSection(),
+  fixtureSection<FilterSheetProps>(
+    'C-FilterSheet',
+    'filter-sheet',
+    'wide',
+    filterSheetFixtures,
+    (fixture, state) => <FilterSheetSpecimen state={state} fixture={fixture} />,
+  ),
   section('MiniMapStill', 'mini-map-still', 'wide', MiniMapStill, miniMapStillFixtures),
   section('C-Pill', 'pill', 'narrow', Pill, pillFixtures),
   // A hero and a featured card stand on the page's ground, never inside a card.

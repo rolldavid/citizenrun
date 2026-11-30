@@ -30,6 +30,7 @@ import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
 import * as emptyStateFixtures from '@/ui/components/empty-state.fixtures';
 import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
 import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
+import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
 import * as flagFixtures from '@/ui/components/flag.fixtures';
 import * as followButtonFixtures from '@/ui/components/follow-button.fixtures';
 import * as formFieldFixtures from '@/ui/components/form-field.fixtures';
@@ -40,6 +41,7 @@ import * as iconFixtures from '@/ui/components/icon.fixtures';
 import * as issueChipFixtures from '@/ui/components/issue-chip.fixtures';
 import * as issueGridFixtures from '@/ui/components/issue-grid.fixtures';
 import * as issueTileFixtures from '@/ui/components/issue-tile.fixtures';
+import * as leanBarFixtures from '@/ui/components/lean-bar.fixtures';
 import * as linkFixtures from '@/ui/components/link.fixtures';
 import * as listRowFixtures from '@/ui/components/list-row.fixtures';
 import * as listFixtures from '@/ui/components/list.fixtures';
@@ -235,6 +237,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(deadlineBlockFixtures.STATES),
   },
   { id: 'C-DeadlineLine', slug: 'deadline-line', states: Object.keys(deadlineLineFixtures.STATES) },
+  { id: 'C-LeanBar', slug: 'lean-bar', states: Object.keys(leanBarFixtures.STATES) },
   // After the states of its fixtures, the strip of every issue's tile.
   {
     id: 'C-IssueTile',
@@ -260,6 +263,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-FollowButton', slug: 'follow-button', states: Object.keys(followButtonFixtures.STATES) },
   { id: 'C-OfficeCard', slug: 'office-card', states: Object.keys(officeCardFixtures.STATES) },
   { id: 'C-MapSheet', slug: 'map-sheet', states: Object.keys(mapSheetFixtures.STATES) },
+  { id: 'C-FilterSheet', slug: 'filter-sheet', states: Object.keys(filterSheetFixtures.STATES) },
   { id: 'MiniMapStill', slug: 'mini-map-still', states: Object.keys(miniMapStillFixtures.STATES) },
   { id: 'C-Pill', slug: 'pill', states: Object.keys(pillFixtures.STATES) },
   { id: 'C-Hero', slug: 'hero', states: Object.keys(heroFixtures.STATES) },
@@ -470,6 +474,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-DeadlineRing',
       'C-DeadlineBlock',
       'C-DeadlineLine',
+      'C-LeanBar',
       'C-IssueTile',
       'C-IssueChip',
       'C-IssueGrid',
@@ -481,6 +486,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-FollowButton',
       'C-OfficeCard',
       'C-MapSheet',
+      'C-FilterSheet',
       'MiniMapStill',
       'C-Pill',
       'C-Hero',

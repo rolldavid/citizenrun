@@ -69,6 +69,7 @@ export * from './meter-inputs';
 export * from './deadline-ring';
 export * from './deadline-block';
 export * from './deadline-line';
+export * from './lean-bar';
 export * from './issue-tile';
 // C-IssueChip's file also exports the chip as C-IssueGrid lays it out; `@/ui` takes the chip alone.
 export { IssueChip } from './issue-chip';
@@ -96,6 +97,7 @@ export { ProgressCard } from './progress-card';
 export type { ProgressCardProps } from './progress-card';
 export * from './office-card';
 export * from './map-sheet';
+export * from './filter-sheet';
 export * from './mini-map-still';
 export { ICONS, ICON_NAMES } from '@/ui/icons';
 export type { IconName } from '@/ui/icons';
