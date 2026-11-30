@@ -8,6 +8,7 @@ import { hapticsFake } from '@/test/platform/haptics';
 import { linksFake } from '@/test/platform/links';
 import { sessionFake } from '@/test/platform/session';
 import { renderWithProviders, setViewport } from '@/test/render';
+import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 import { ToastHost } from '@/ui/components/toast';
 import * as actionRowFixtures from '@/ui/components/action-row.fixtures';
 import * as addressFieldFixtures from '@/ui/components/address-field.fixtures';
@@ -403,9 +404,11 @@ function press(testID: string): void {
   fireEvent.click(screen.getByTestId(testID));
 }
 
-// An avatar takes the image library in when its first photo is drawn. The gallery is drawn once
-// here before any case, so every case after it draws its photos at once.
+// An avatar takes the image library in when its first photo is drawn, and the gallery draws once the
+// parts drawn with the gesture library have loaded. Both load here before any case, so every case
+// after it draws at once.
 beforeAll(async () => {
+  await loadGestureParts();
   renderWithProviders(<GalleryScreen {...DEFAULTS} only="avatar" />);
   await act(async () => {
     await vi.dynamicImportSettled();

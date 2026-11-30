@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { createElement, useImperativeHandle, useLayoutEffect } from 'react';
 import type { JSX, ReactElement, Ref } from 'react';
 import type * as ReactNative from 'react-native';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { video } from '@/platform/video';
 import { hapticsFake } from '@/test/platform/haptics';
@@ -23,6 +23,7 @@ import {
   rememberOffset,
   useIsActiveVideo,
 } from './list';
+import { loadGestureParts } from './gesture-parts-loader';
 import type { ListProps } from './list';
 import { GROUND, PREVIEW, STATES } from './list.fixtures';
 import { InteractionPreview } from './pressable';
@@ -274,6 +275,11 @@ function clipList(more: Partial<ListProps<Clip>> = {}): JSX.Element {
     />
   );
 }
+
+// On a phone the pull's parts load as the app starts, before a list is drawn.
+beforeAll(async () => {
+  await loadGestureParts();
+});
 
 afterEach(() => {
   flash.standIn = false;

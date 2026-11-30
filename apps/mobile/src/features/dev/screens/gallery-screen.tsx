@@ -3,103 +3,96 @@ import type { ComponentType, JSX, ReactNode } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { HostInstance, TextInstance, ViewStyle } from 'react-native';
 
-import {
-  ActionRow,
-  AddressField,
-  AppBar,
-  Avatar,
-  BigNumber,
-  Button,
-  CardShell,
-  Checkbox,
-  Chip,
-  ChipRow,
-  CodeField,
-  CompactShell,
-  ConfidenceBadge,
-  CountBadge,
-  DeadlineBlock,
-  DeadlineLine,
-  DeadlineRing,
-  DealLine,
-  Dialog,
-  EmptyChair,
-  EmptyState,
-  ExpandedShell,
-  FactRow,
-  FactTile,
-  FactTiles,
-  FeaturedCard,
-  FeedRule,
-  FilterSheet,
-  Flag,
-  FollowButton,
-  FormField,
-  GradientSurface,
-  GroupCard,
-  HandleField,
-  Hero,
-  Icon,
-  IconButton,
-  InteractionPreview,
-  IssueChip,
-  IssueGrid,
-  IssueTile,
-  LeanBar,
-  Link,
-  List,
-  ListRow,
-  MapSheet,
-  MediaGrid,
-  MediumShell,
-  Meter,
-  MeterInputs,
-  MiniMapStill,
-  Notice,
-  OfficeCard,
-  OfficeRow,
-  OfficeTile,
-  PersonRow,
-  PhotoCredit,
-  Pill,
-  Popover,
-  Pressable,
-  ProfileHeader,
-  Progress,
-  ProgressCard,
-  ProgressRing,
-  PullToRefresh,
-  Prose,
-  Radio,
-  RadioGroup,
-  Rail,
-  RightColumn,
-  Rule,
-  Screen,
-  SectionHeader,
-  SearchField,
-  SegmentedControl,
-  Select,
-  SharedItemCard,
-  Sheet,
-  Skeleton,
-  SourceLink,
-  SourcesSheet,
-  StickyFooter,
-  Switch,
-  SystemScreen,
-  TabBar,
-  Table,
-  Tag,
-  Text,
-  TextField,
-  ToastOutlet,
-  Tooltip,
-  Wordmark,
-  showToast,
-  useBreakpoint,
-  useElevation,
-} from '@/ui';
+import { ActionRow } from '@/ui/components/action-row';
+import { AddressField } from '@/ui/components/address-field';
+import { Avatar } from '@/ui/components/avatar';
+import { BigNumber } from '@/ui/components/big-number';
+import { Button } from '@/ui/components/button';
+import { CardShell } from '@/ui/components/card-shell';
+import { Checkbox } from '@/ui/components/checkbox';
+import { Chip } from '@/ui/components/chip';
+import { ChipRow } from '@/ui/components/chip-row';
+import { CodeField } from '@/ui/components/code-field';
+import { ConfidenceBadge } from '@/ui/components/confidence-badge';
+import { CountBadge } from '@/ui/components/count-badge';
+import { DeadlineBlock } from '@/ui/components/deadline-block';
+import { DeadlineLine } from '@/ui/components/deadline-line';
+import { DeadlineRing } from '@/ui/components/deadline-ring';
+import { DealLine } from '@/ui/components/deal-line';
+import { Dialog } from '@/ui/components/dialog';
+import { EmptyChair } from '@/ui/components/empty-chair';
+import { EmptyState } from '@/ui/components/empty-state';
+import { FactRow } from '@/ui/components/fact-row';
+import { FactTile, FactTiles } from '@/ui/components/fact-tile';
+import { FeaturedCard } from '@/ui/components/featured-card';
+import { FeedRule } from '@/ui/components/feed-rule';
+import { FilterSheet } from '@/ui/components/filter-sheet';
+import { Flag } from '@/ui/components/flag';
+import { FollowButton } from '@/ui/components/follow-button';
+import { useGestureParts } from '@/ui/components/gesture-parts-loader';
+import { FormField } from '@/ui/components/form-field';
+import { GradientSurface } from '@/ui/components/gradient-surface';
+import { GroupCard } from '@/ui/components/group-card';
+import { HandleField } from '@/ui/components/handle-field';
+import { Hero } from '@/ui/components/hero';
+import { Icon } from '@/ui/components/icon';
+import { IconButton } from '@/ui/components/icon-button';
+import { IssueChip } from '@/ui/components/issue-chip';
+import { IssueGrid } from '@/ui/components/issue-grid';
+import { IssueTile } from '@/ui/components/issue-tile';
+import { LeanBar } from '@/ui/components/lean-bar';
+import { Link } from '@/ui/components/link';
+import { List } from '@/ui/components/list';
+import { ListRow } from '@/ui/components/list-row';
+import { MediaGrid } from '@/ui/components/media-grid';
+import { Meter } from '@/ui/components/meter';
+import { MeterInputs } from '@/ui/components/meter-inputs';
+import { MiniMapStill } from '@/ui/components/mini-map-still';
+import { Notice } from '@/ui/components/notice';
+import { OfficeCard } from '@/ui/components/office-card';
+import { OfficeRow } from '@/ui/components/office-row';
+import { OfficeTile } from '@/ui/components/office-tile';
+import { PersonRow } from '@/ui/components/person-row';
+import { PhotoCredit } from '@/ui/components/photo-credit';
+import { Pill } from '@/ui/components/pill';
+import { Popover } from '@/ui/components/popover';
+import { InteractionPreview, Pressable } from '@/ui/components/pressable';
+import { ProfileHeader } from '@/ui/components/profile-header';
+import { Progress } from '@/ui/components/progress';
+import { ProgressCard } from '@/ui/components/progress-card';
+import { ProgressRing } from '@/ui/components/progress-ring';
+import { Prose } from '@/ui/components/prose';
+import { Radio } from '@/ui/components/radio';
+import { RadioGroup } from '@/ui/components/radio-group';
+import { Rule } from '@/ui/components/rule';
+import { Screen } from '@/ui/components/screen';
+import { SearchField } from '@/ui/components/search-field';
+import { SectionHeader } from '@/ui/components/section-header';
+import { SegmentedControl } from '@/ui/components/segmented-control';
+import { Select } from '@/ui/components/select';
+import { SharedItemCard } from '@/ui/components/shared-item-card';
+import { Sheet } from '@/ui/components/sheet';
+import { Skeleton } from '@/ui/components/skeleton';
+import { SourceLink } from '@/ui/components/source-link';
+import { SourcesSheet } from '@/ui/components/sources-sheet';
+import { StickyFooter } from '@/ui/components/sticky-footer';
+import { Switch } from '@/ui/components/switch';
+import { SystemScreen } from '@/ui/components/system-screen';
+import { Table } from '@/ui/components/table';
+import { Tag } from '@/ui/components/tag';
+import { Text } from '@/ui/components/text';
+import { TextField } from '@/ui/components/text-field';
+import { showToast, ToastOutlet } from '@/ui/components/toast';
+import { Tooltip } from '@/ui/components/tooltip';
+import { Wordmark } from '@/ui/components/wordmark';
+import { useElevation } from '@/ui/elevation';
+import { CompactShell } from '@/ui/shells/compact-shell';
+import { ExpandedShell } from '@/ui/shells/expanded-shell';
+import { MediumShell } from '@/ui/shells/medium-shell';
+import { Rail } from '@/ui/shells/rail';
+import { RightColumn } from '@/ui/shells/right-column';
+import { TabBar } from '@/ui/shells/tab-bar';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import type {
   ActionRowProps,
   AddressFieldProps,
@@ -223,7 +216,7 @@ import * as toastFixtures from '@/ui/components/toast.fixtures';
 import * as tooltipFixtures from '@/ui/components/tooltip.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import { motion, ReducedMotionOverride } from '@/ui/motion';
-import { AppBarInset } from '@/ui/shells/app-bar';
+import { AppBar, AppBarInset } from '@/ui/shells/app-bar';
 import * as appBarFixtures from '@/ui/shells/app-bar.fixtures';
 import * as appShellFixtures from '@/ui/shells/app-shell.fixtures';
 import * as railFixtures from '@/ui/shells/rail.fixtures';
@@ -384,6 +377,12 @@ function SpecimenList(props: ListProps<ListSpecimenItem>): JSX.Element {
 const PULL_LIVE = 'live';
 const PULL_STATES: Readonly<Record<string, PullToRefreshProps>> = pullToRefreshFixtures.STATES;
 
+/** C-PullToRefresh at one distance; the gallery draws once the parts have loaded (GalleryScreen). */
+function PullToRefreshSpecimen(props: PullToRefreshProps): JSX.Element | null {
+  const parts = useGestureParts(true);
+  return parts === null ? null : <parts.PullToRefresh {...props} />;
+}
+
 /** C-PullToRefresh: the band at each distance, then C-List with a refresh, to try the pull itself. */
 function pullToRefreshSection(): GallerySection {
   return {
@@ -404,7 +403,7 @@ function pullToRefreshSection(): GallerySection {
         );
       }
       const fixture = PULL_STATES[state];
-      return fixture === undefined ? null : <PullToRefresh {...fixture} />;
+      return fixture === undefined ? null : <PullToRefreshSpecimen {...fixture} />;
     },
   };
 }
@@ -951,11 +950,14 @@ const MAP_SHEET_PANEL: ViewStyle = {
  * phone and a tablet, the panel in a results column on a desktop. A closed sheet rises again, so
  * the drag can be tried more than once.
  */
-function MapSheetSpecimen({ fixture }: { fixture: MapSheetProps }): JSX.Element {
+function MapSheetSpecimen({ fixture }: { fixture: MapSheetProps }): JSX.Element | null {
   const layout = useBreakpoint();
   const [round, setRound] = useState(0);
+  // The gallery draws once the parts have loaded (GalleryScreen).
+  const parts = useGestureParts(true);
+  if (parts === null) return null;
   const sheet = (
-    <MapSheet
+    <parts.MapSheet
       key={round}
       {...fixture}
       onClose={() => {
@@ -1829,10 +1831,14 @@ export function GalleryScreen({
   initialTextScale,
   initialReducedMotion,
   only,
-}: GalleryScreenProps): JSX.Element {
+}: GalleryScreenProps): JSX.Element | null {
   const [theme, setTheme] = useState(initialTheme);
   const [textScale, setTextScale] = useState(initialTextScale);
   const [reducedMotion, setReducedMotion] = useState(initialReducedMotion);
+  // C-PullToRefresh and C-MapSheet draw with the gesture library, which loads on its own (D-448):
+  // the gallery draws once it has, so every specimen is there when the page is.
+  const gestureParts = useGestureParts(true);
+  if (gestureParts === null) return null;
   return (
     <ThemeProvider choice={theme} textScale={textScale}>
       <ReducedMotionOverride value={reducedMotion}>

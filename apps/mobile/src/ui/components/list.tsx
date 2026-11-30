@@ -1,29 +1,16 @@
 import { assertNever } from '@citizenrun/shared';
 import { FlashList } from '@shopify/flash-list';
 import type { FlashListRef, ViewToken } from '@shopify/flash-list';
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
-import type { JSX, ReactElement, Ref, RefObject } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { JSX, ReactElement, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type {
   AccessibilityActionEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  ScrollViewInstance,
-  ScrollViewProps,
   ViewStyle,
 } from 'react-native';
-import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
-import Animated, { useAnimatedRef, useScrollOffset, useSharedValue } from 'react-native-reanimated';
-import type { SharedValue } from 'react-native-reanimated';
 
 import { video } from '@/platform/video';
 import { focusRingStyle } from '@/ui/focus';
@@ -37,7 +24,7 @@ import { radius, rule, space } from '@/ui/tokens';
 
 import { FeedRule } from './feed-rule';
 import { Notice } from './notice';
-import { PullToRefresh, usePullGesture } from './pull-to-refresh';
+import { loadGestureParts, useGestureParts } from './gesture-parts-loader';
 import { useScreenTop } from './screen';
 import { Skeleton } from './skeleton';
 
@@ -167,49 +154,8 @@ export function pickVideoTargets<T>(
   return { activeKey, preload: null };
 }
 
-/** Where the scroll view of a list that can be pulled writes its vertical offset. */
-const ScrollOffsetContext = createContext<SharedValue<number> | null>(null);
-
-const AnimatedGestureScrollView = Animated.createAnimatedComponent(GestureScrollView);
-
-/**
- * The scroll view of a list that can be pulled (C-PullToRefresh): the gesture library's, so the
- * pull's pan runs with the scroll, with the platform's own overscroll off, so the pull alone moves
- * the content past its top. It writes its vertical offset where the pull reads it.
- */
-function PullScrollView({
-  ref,
-  ...props
-}: ScrollViewProps & { ref?: Ref<ScrollViewInstance> }): JSX.Element {
-  const offset = useContext(ScrollOffsetContext);
-  const pull = usePullGesture();
-  const scroller = useAnimatedRef<ScrollViewInstance>();
-  useScrollOffset(scroller, offset ?? undefined);
-
-  // The scroll view serves the list library's handle and the offset's. One function for as long as
-  // both stay the same, so neither is let go and taken again at each render.
-  const attach = useCallback(
-    (node: ScrollViewInstance | null): void => {
-      scroller(node);
-      if (typeof ref === 'function') {
-        ref(node);
-      } else if (ref !== undefined && ref !== null) {
-        ref.current = node;
-      }
-    },
-    [scroller, ref],
-  );
-
-  return (
-    <AnimatedGestureScrollView
-      {...props}
-      ref={attach}
-      bounces={false}
-      overScrollMode="never"
-      {...(pull === null ? {} : { simultaneousWith: pull })}
-    />
-  );
-}
+// Where a pull is a gesture, the pull's parts load as the app starts, before a list is drawn.
+if (isPullToRefreshSupported()) void loadGestureParts();
 
 const ActiveVideoContext = createContext<string | null>(null);
 
@@ -471,9 +417,8 @@ export function List<T>({
   const activation = useVideoActivation(items, videoOf);
   const drawn = status !== 'loading' && !(status === 'ready' && items.length === 0);
   const focused = useKeyboardScroll(listRef, drawn, t('ui.list.label'));
-  const scrollOffset = useSharedValue(0);
   // A pull is a gesture of phones; the refresh action is for every screen reader.
-  const pulls = onRefresh !== undefined && isPullToRefreshSupported();
+  const pull = useGestureParts(onRefresh !== undefined && isPullToRefreshSupported());
   const refreshAction =
     onRefresh === undefined
       ? {}
@@ -554,7 +499,7 @@ export function List<T>({
               layout.span = Math.min(spanOf(item, index), columns);
             },
           })}
-      {...(pulls ? { renderScrollComponent: PullScrollView } : {})}
+      {...(pull === null ? {} : { renderScrollComponent: pull.PullScrollView })}
       ListHeaderComponent={
         top === null || top === undefined ? (
           header
@@ -608,19 +553,12 @@ export function List<T>({
   return (
     <View style={ROOT} testID={testID} {...refreshAction}>
       <ActiveVideoContext.Provider value={activation.activeKey}>
-        {pulls ? (
-          <ScrollOffsetContext.Provider value={scrollOffset}>
-            <PullToRefresh
-              onRefresh={onRefresh}
-              refreshing={refreshing}
-              scrollOffset={scrollOffset}
-              testID={`${testID}-pull`}
-            >
-              {list}
-            </PullToRefresh>
-          </ScrollOffsetContext.Provider>
-        ) : (
+        {pull === null || onRefresh === undefined ? (
           list
+        ) : (
+          <pull.ListPull onRefresh={onRefresh} refreshing={refreshing} testID={`${testID}-pull`}>
+            {list}
+          </pull.ListPull>
         )}
       </ActiveVideoContext.Provider>
     </View>
