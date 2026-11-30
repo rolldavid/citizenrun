@@ -155,6 +155,7 @@ describe('the command line', () => {
         'bundle',
         'sample-bundle',
         'snapshots',
+        'spike-labels',
         'reachability',
         'fetch',
         'housekeeping',

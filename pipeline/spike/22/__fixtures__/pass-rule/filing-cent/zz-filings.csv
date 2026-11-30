@@ -1,0 +1,5 @@
+committee_id,cycle,file_number,form,amendment,coverage_from,coverage_through,report_type,line,line_total_cents,row_sum_cents,difference_cents,rows,result,judged
+C99999901,2026,9000001,F3X,N,2025-01-01,2025-01-31,M2,23,100000,100000,0,4,equal,true
+C99999901,2026,9000002,F3X,N,2025-02-01,2025-02-28,M3,23,250050,250049,1,7,differs,true
+C99999902,2026,9000003,F3X,N,2025-01-01,2025-03-31,Q1,23,500000,400000,100000,9,differs,false
+C99999901,2026,9000004,,,,,,,,,,,superseded,false

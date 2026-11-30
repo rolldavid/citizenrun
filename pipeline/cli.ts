@@ -71,6 +71,8 @@ import {
   openWindowStates,
   sortedStateCodes,
 } from './stages/s06-crawl.ts';
+import { spikeLabelsCommand } from './spike/22/commands.ts';
+import { spikeLabelSource } from './spike/22/resolver.ts';
 import { s07Money } from './stages/s07-money.ts';
 import { s07Results } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
@@ -469,9 +471,10 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     sampleCommand(deps),
     ...aiCommands({
       aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY),
-      // No label source exists before the spike's commands supply one.
-      labels: () => Promise.resolve(null),
+      // The spike's open runs hold their own entries (PIPE-spike-labels).
+      labels: spikeLabelSource,
     }),
+    spikeLabelsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     phrasesDraftCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     {
       name: 'datasets seed',

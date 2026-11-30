@@ -1,0 +1,11 @@
+{
+  "run_id": "zz-fixture-run",
+  "draw": 1,
+  "computed_at": "2026-11-30T12:00:00.000Z",
+  "label_run": "made",
+  "two_pass_agreement": {
+    "measures_with_direction": 100,
+    "agreeing": 71,
+    "rate_bp": 7100
+  }
+}
