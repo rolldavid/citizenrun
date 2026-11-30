@@ -162,9 +162,14 @@ describe('TEST-search', () => {
     );
     expect(commission).toBeGreaterThan(0);
 
-    const sheriff = await search('Fixture County Sheriff');
-    expect(sheriff.intent).toBe('name');
-    expect(sheriff.items[0]?.via).toBe('name');
+    // D-926: the name-first example is a name row that scores under the power-first score.
+    expect(startsWithQuestionWord(normalizeQuery('Fixture County Treasurer') ?? '')).toBe(false);
+    expect((await scoresOf('Fixture County Treasurer'))[0]?.score ?? 0).toBeLessThan(
+      POWER_FIRST_SCORE,
+    );
+    const treasurer = await search('Fixture County Treasurer');
+    expect(treasurer.intent).toBe('name');
+    expect(treasurer.items[0]?.via).toBe('name');
 
     const question = await search('who fixture county');
     expect(question.intent).toBe('power');

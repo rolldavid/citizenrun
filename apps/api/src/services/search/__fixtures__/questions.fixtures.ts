@@ -6,7 +6,7 @@ export type SearchQuestion = {
   query: string;
   /** null: not asserted (no question word). */
   first: 'power' | 'name' | null;
-  /** The expected top kept power; null for the name rows. */
+  /** The expected top kept power; null for the name rows (49 to 53). */
   power: string | null;
   /** Office types that must be among the hits. */
   officeTypes: readonly string[];
@@ -125,7 +125,8 @@ export const SEARCH_QUESTIONS: readonly SearchQuestion[] = [
     'state-house',
     'state-senate',
   ]),
-  name(48, 'Fixture County Sheriff', ['sheriff']),
+  // D-926: row 48 answers power first.
+  power(48, 'Fixture County Sheriff', 'jail-and-patrol', ['sheriff']),
   name(49, 'Fixture County Treasurer', ['county-treasurer']),
   name(50, 'Fixture City Council', ['city-council']),
   { ...name(51, 'Fixture County', []), everyOfficeOfFixtureCounty: true },
