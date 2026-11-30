@@ -23,8 +23,11 @@ import type {
 
 import type {
   ErrorEnvelope,
+  ExploreItemPage,
+  ListExploreParams,
   ListOfficesParams,
   OfficeListPage,
+  QueryOfficesBody,
   RecordSearchClickBody,
   SearchParams,
   SearchResult,
@@ -82,6 +85,282 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListExploreUrl = (params?: ListExploreParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/explore?${stringifiedParams}` : `/v1/explore`;
+};
+
+export const listExplore = async (
+  params?: ListExploreParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ExploreItemPage> => {
+  return apiFetch<ExploreItemPage>(getListExploreUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListExploreInfiniteQueryKey = (params?: ListExploreParams) => {
+  return ['infinite', `/v1/explore`, ...(params ? [params] : [])] as const;
+};
+
+export const getListExploreQueryKey = (params?: ListExploreParams) => {
+  return [`/v1/explore`, ...(params ? [params] : [])] as const;
+};
+
+export const getListExploreInfiniteQueryOptions = <
+  TData = InfiniteData<Awaited<ReturnType<typeof listExplore>>, ListExploreParams['cursor']>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListExploreParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listExplore>>,
+        TError,
+        TData,
+        QueryKey,
+        ListExploreParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListExploreInfiniteQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listExplore>>,
+    QueryKey,
+    ListExploreParams['cursor']
+  > = ({ signal, pageParam }) =>
+    listExplore(
+      { ...params, ...(pageParam != null ? { cursor: pageParam } : {}) },
+      { signal, ...requestOptions },
+    );
+
+  return { queryKey, queryFn, ...queryOptions } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof listExplore>>,
+    TError,
+    TData,
+    QueryKey,
+    ListExploreParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListExploreInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof listExplore>>>;
+export type ListExploreInfiniteQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListExploreInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof listExplore>>, ListExploreParams['cursor']>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: undefined | ListExploreParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listExplore>>,
+        TError,
+        TData,
+        QueryKey,
+        ListExploreParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listExplore>>,
+          TError,
+          Awaited<ReturnType<typeof listExplore>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListExploreInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof listExplore>>, ListExploreParams['cursor']>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListExploreParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listExplore>>,
+        TError,
+        TData,
+        QueryKey,
+        ListExploreParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listExplore>>,
+          TError,
+          Awaited<ReturnType<typeof listExplore>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListExploreInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof listExplore>>, ListExploreParams['cursor']>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListExploreParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listExplore>>,
+        TError,
+        TData,
+        QueryKey,
+        ListExploreParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListExploreInfinite<
+  TData = InfiniteData<Awaited<ReturnType<typeof listExplore>>, ListExploreParams['cursor']>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListExploreParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listExplore>>,
+        TError,
+        TData,
+        QueryKey,
+        ListExploreParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListExploreInfiniteQueryOptions(params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListExploreQueryOptions = <
+  TData = Awaited<ReturnType<typeof listExplore>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListExploreParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listExplore>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListExploreQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listExplore>>> = ({ signal }) =>
+    listExplore(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listExplore>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListExploreQueryResult = NonNullable<Awaited<ReturnType<typeof listExplore>>>;
+export type ListExploreQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListExplore<
+  TData = Awaited<ReturnType<typeof listExplore>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: undefined | ListExploreParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listExplore>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listExplore>>,
+          TError,
+          Awaited<ReturnType<typeof listExplore>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListExplore<
+  TData = Awaited<ReturnType<typeof listExplore>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListExploreParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listExplore>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listExplore>>,
+          TError,
+          Awaited<ReturnType<typeof listExplore>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListExplore<
+  TData = Awaited<ReturnType<typeof listExplore>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListExploreParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listExplore>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListExplore<
+  TData = Awaited<ReturnType<typeof listExplore>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListExploreParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listExplore>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListExploreQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export const getListOfficesUrl = (params?: ListOfficesParams) => {
   const normalizedParams = new URLSearchParams();
@@ -359,6 +638,84 @@ export function useListOffices<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getQueryOfficesUrl = () => {
+  return `/v1/offices/query`;
+};
+
+export const queryOffices = async (
+  queryOfficesBody: QueryOfficesBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<OfficeListPage> => {
+  return apiFetch<OfficeListPage>(getQueryOfficesUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(queryOfficesBody),
+  });
+};
+
+export const getQueryOfficesMutationKey = () => ['queryOffices'] as const;
+
+export const getQueryOfficesMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof queryOffices>>,
+    TError,
+    QueryOfficesMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof queryOffices>>,
+  TError,
+  QueryOfficesMutationVariables,
+  TContext
+> => {
+  const mutationKey = getQueryOfficesMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof queryOffices>>,
+    QueryOfficesMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return queryOffices(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type QueryOfficesMutationResult = NonNullable<Awaited<ReturnType<typeof queryOffices>>>;
+export type QueryOfficesMutationBody = QueryOfficesBody;
+export type QueryOfficesMutationError = ErrorType<ErrorEnvelope>;
+export type QueryOfficesMutationVariables = { data: QueryOfficesBody };
+
+export const useQueryOffices = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof queryOffices>>,
+      TError,
+      QueryOfficesMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof queryOffices>>,
+  TError,
+  QueryOfficesMutationVariables,
+  TContext
+> => {
+  return useMutation(getQueryOfficesMutationOptions(options), queryClient);
+};
 export const getSearchUrl = (params: SearchParams) => {
   const normalizedParams = new URLSearchParams();
 

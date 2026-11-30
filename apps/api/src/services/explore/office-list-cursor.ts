@@ -53,7 +53,17 @@ function keyFitsSort(k: OfficeListCursor['k'], sort: OfficeSort): boolean {
  * cannot compare is 400 `invalid_cursor`.
  */
 export function readOfficeListCursor(raw: string, sort: OfficeSort): OfficeListCursor {
-  const cursor = decodeCursor(OfficeListCursorSchema, raw);
+  return checkOfficeListCursor(decodeCursor(OfficeListCursorSchema, raw), sort);
+}
+
+/**
+ * Checks a parsed cursor against `sort`, as `readOfficeListCursor` does: one that names another sort
+ * or holds a key the sort cannot compare is 400 `invalid_cursor`.
+ */
+export function checkOfficeListCursor(
+  cursor: OfficeListCursor,
+  sort: OfficeSort,
+): OfficeListCursor {
   if (cursor.s !== sort || !keyFitsSort(cursor.k, sort)) {
     throw new ApiError('invalid_cursor');
   }

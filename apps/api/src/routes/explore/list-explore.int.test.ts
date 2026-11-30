@@ -1,0 +1,452 @@
+import {
+  insertDistrict,
+  insertJurisdiction,
+  insertOffice,
+  insertRateCounter,
+  insertUser,
+  setUserDistricts,
+} from '@citizenrun/db/testing';
+import {
+  ERROR_CODES,
+  ErrorEnvelopeSchema,
+  ExploreItemPageSchema,
+  OfficeListPageSchema,
+} from '@citizenrun/shared';
+import type { ErrorCode, ExploreItemPage, OfficeListPage } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { insertRankedFixture, RANKED_SEED } from '../../services/explore/testing/ranked-fixture.ts';
+import type { RankedFixture } from '../../services/explore/testing/ranked-fixture.ts';
+import { signIn } from '../../testing/auth.ts';
+import { createTestApp } from '../../testing/app.ts';
+import type { TestApp } from '../../testing/app.ts';
+import type { TestAuth, TestResponse } from '../../testing/request.ts';
+
+// E-EXP-03 GET /v1/explore: TEST-api-EXP's cases, on the ranked fixture of the three fixture
+// states ZX, ZY and ZZ (120 offices each, with a placeholder and a retired office per state).
+
+const NOW = new Date('2027-03-05T12:00:00.000Z');
+const SESSION_EXPIRES_AT = new Date('2027-06-01T00:00:00.000Z');
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const EXPLORE_PER_MINUTE = 120;
+const MINUTE_MS = 60_000;
+
+let testApp: TestApp;
+let fixture: RankedFixture;
+
+beforeEach(async () => {
+  testApp = await createTestApp();
+  testApp.deps.clock.set(NOW);
+  fixture = await insertRankedFixture(testApp.deps.db);
+});
+
+async function viewer(
+  districtIds?: readonly string[],
+): Promise<{ userId: string; auth: TestAuth }> {
+  const user = await insertUser(testApp.deps.db);
+  if (districtIds !== undefined) {
+    await setUserDistricts(testApp.deps.db, user.id, districtIds);
+  }
+  return {
+    userId: user.id,
+    auth: await signIn(testApp.deps.db, user, 'bearer', { expiresAt: SESSION_EXPIRES_AT }),
+  };
+}
+
+async function fixtureViewer(districtIds?: readonly string[]): Promise<TestAuth> {
+  if (districtIds !== undefined) {
+    await setUserDistricts(testApp.deps.db, fixture.viewer.id, districtIds);
+  }
+  return signIn(testApp.deps.db, fixture.viewer, 'bearer', { expiresAt: SESSION_EXPIRES_AT });
+}
+
+function explore(auth: TestAuth | null, query: Record<string, string> = {}): Promise<TestResponse> {
+  return testApp.request.get('/v1/explore', { auth, query });
+}
+
+async function pageOf(
+  auth: TestAuth,
+  query: Record<string, string> = {},
+): Promise<ExploreItemPage> {
+  const response = await explore(auth, query);
+  const text = await response.text();
+  expect(response.status, text).toBe(200);
+  return ExploreItemPageSchema.parse(JSON.parse(text));
+}
+
+function idsOf(page: ExploreItemPage): string[] {
+  return page.items.map((item) => item.office.id);
+}
+
+/** Every page of the grid, following nextCursor. */
+async function allPages(auth: TestAuth, query: Record<string, string>): Promise<string[][]> {
+  const pages: string[][] = [];
+  let cursor: string | null = null;
+  do {
+    const page: ExploreItemPage = await pageOf(auth, {
+      ...query,
+      ...(cursor === null ? {} : { cursor }),
+    });
+    pages.push(idsOf(page));
+    cursor = page.nextCursor;
+  } while (cursor !== null);
+  return pages;
+}
+
+/** Every office of E-EXP-01's list for the query, in its order. */
+async function officeOrder(auth: TestAuth, query: Record<string, string>): Promise<string[]> {
+  const ids: string[] = [];
+  let cursor: string | null = null;
+  do {
+    const response = await testApp.request.get('/v1/offices', {
+      auth,
+      query: { ...query, sort: 'opportunity', limit: '50', ...(cursor === null ? {} : { cursor }) },
+    });
+    const text = await response.text();
+    expect(response.status, text).toBe(200);
+    const page: OfficeListPage = OfficeListPageSchema.parse(JSON.parse(text));
+    ids.push(...page.items.map((item) => item.id));
+    cursor = page.nextCursor;
+  } while (cursor !== null);
+  return ids;
+}
+
+async function expectEnvelope(
+  response: TestResponse,
+  code: ErrorCode,
+  fields?: Record<string, string>,
+): Promise<void> {
+  expect(response.status).toBe(ERROR_CODES[code].status);
+  expect(response.headers.get('x-request-id')).toMatch(UUID_PATTERN);
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  const body: unknown = await response.json();
+  expect(ErrorEnvelopeSchema.safeParse(body).success).toBe(true);
+  expect(body).toMatchObject({ error: { code, message: ERROR_CODES[code].message } });
+  if (fields !== undefined) {
+    expect(body).toMatchObject({ error: { fields } });
+  }
+}
+
+/** The district ids of the fixture's offices in the given states. */
+async function fixtureDistricts(states: readonly string[]): Promise<string[]> {
+  const found = await testApp.deps.db.execute<{ id: string }>(
+    sql`select distinct district_id as id from offices
+        where state = any(${sql.param([...states])}::char(2)[]) order by district_id`,
+    'objects',
+  );
+  return found.map((row) => row.id);
+}
+
+function visibleIn(states: readonly string[]): string[] {
+  return fixture.offices
+    .filter((office) => !office.hidden && states.includes(office.state))
+    .map((office) => office.id);
+}
+
+/** A new district of the first fixture state holding two offices: the viewer's own. */
+async function homeDistrict(): Promise<{ districtId: string; officeIds: string[] }> {
+  const { db } = testApp.deps;
+  const jurisdiction = await insertJurisdiction(db, { state: 'ZX', name: 'Fixture ZX Town' });
+  const district = await insertDistrict(db, { jurisdictionId: jurisdiction.id });
+  const officeIds = [
+    (await insertOffice(db, { districtId: district.id, state: 'ZX' })).id,
+    (await insertOffice(db, { districtId: district.id, state: 'ZX' })).id,
+  ];
+  return { districtId: district.id, officeIds };
+}
+
+function without(ids: readonly string[], left: readonly string[]): string[] {
+  const out = new Set(left);
+  return ids.filter((id) => !out.has(id));
+}
+
+/** The grid L-explore-mix gives a viewer of `home`: mine, the rest of ZX, then the nation without ZX. */
+async function expectedGrid(
+  auth: TestAuth,
+  home: readonly string[],
+  issue?: string,
+): Promise<string[]> {
+  const filter = issue === undefined ? {} : { issue };
+  const mine = await officeOrder(auth, { scope: 'mine', ...filter });
+  expect([...mine].sort()).toEqual([...home].sort());
+  const wholeState = await officeOrder(auth, { scope: 'state', state: 'ZX', ...filter });
+  const state = without(wholeState, mine);
+  const nation = without(await officeOrder(auth, { scope: 'nation', ...filter }), wholeState);
+  return [...mine, ...state, ...nation];
+}
+
+describe(`GET /v1/explore (seed ${String(RANKED_SEED)})`, () => {
+  it('ok', async () => {
+    const { auth } = await viewer();
+    const page = await pageOf(auth, { limit: '5' });
+    expect(page.items).toHaveLength(5);
+    expect(page.nextCursor).not.toBeNull();
+    for (const item of page.items) {
+      expect(item.kind).toBe('office');
+      expect(item.office.viewer).toMatchObject({ following: false, bookmarked: false });
+    }
+  });
+
+  it('rejects invalid input', async () => {
+    const { auth } = await viewer();
+    const cases: [Record<string, string>, Record<string, string>][] = [
+      [{ limit: '0' }, { limit: 'out_of_range' }],
+      [{ limit: '49' }, { limit: 'out_of_range' }],
+      [{ scope: 'world' }, { scope: 'invalid_value' }],
+      [{ scope: 'state', state: 'zz' }, { state: 'invalid_format' }],
+      [{ issue: 'Not An Id' }, { issue: 'invalid_format' }],
+      [{ cursor: 'x'.repeat(1025) }, { cursor: 'too_long' }],
+    ];
+    for (const [query, fields] of cases) {
+      await expectEnvelope(await explore(auth, query), 'invalid_request', fields);
+    }
+    // The same state field as E-EXP-01: a code outside state_rules.
+    await expectEnvelope(await explore(auth, { scope: 'state', state: 'QQ' }), 'invalid_request', {
+      state: 'invalid_value',
+    });
+    // Unknown parameters are dropped.
+    expect((await explore(auth, { colour: 'blue', limit: '1' })).status).toBe(200);
+  });
+
+  it('envelope on every error', async () => {
+    const { auth } = await viewer();
+    await expectEnvelope(await explore(auth, { limit: '0' }), 'invalid_request');
+    await expectEnvelope(await explore(auth, { cursor: 'x' }), 'invalid_cursor');
+    await expectEnvelope(await explore(auth, { cursor: 'x'.repeat(600) }), 'invalid_cursor');
+    await expectEnvelope(await explore(null), 'unauthenticated');
+    await expectEnvelope(await explore(auth, { state: 'ZX' }), 'invalid_request', {
+      state: 'not_allowed',
+    });
+  });
+
+  it('requires a session', async () => {
+    await expectEnvelope(await explore(null), 'unauthenticated');
+    await expectEnvelope(
+      await explore({ kind: 'bearer', token: 'A'.repeat(43) }),
+      'unauthenticated',
+    );
+  });
+
+  it('logged out is 401', async () => {
+    await expectEnvelope(await explore(null, { scope: 'nation' }), 'unauthenticated');
+  });
+
+  it('rate-limited', async () => {
+    const { userId, auth } = await viewer();
+    const windowStart = new Date(Math.floor(NOW.getTime() / MINUTE_MS) * MINUTE_MS);
+    await insertRateCounter(testApp.deps.db, {
+      key: `u:${userId}:explore:1m`,
+      windowStart,
+      count: EXPLORE_PER_MINUTE,
+    });
+    const response = await explore(auth);
+    await expectEnvelope(response, 'rate_limited');
+    expect(response.headers.get('retry-after')).toBe('60');
+  });
+
+  it('pages with cursors', async () => {
+    const { auth } = await viewer();
+    const pages = await allPages(auth, { limit: '10' });
+    const ids = pages.flat();
+    expect(new Set(ids).size).toBe(ids.length);
+    expect([...ids].sort()).toEqual(visibleIn(['ZX', 'ZY', 'ZZ']).sort());
+    expect(pages.at(-1)?.length).toBeLessThanOrEqual(10);
+    const first = await pageOf(auth, { limit: '10' });
+    await expectEnvelope(
+      await explore(auth, { limit: '10', cursor: `${first.nextCursor ?? ''}x` }),
+      'invalid_cursor',
+    );
+  });
+
+  it('no query per item', async () => {
+    const { auth } = await viewer();
+    // The session's first request also marks it seen; measure the requests after it.
+    await pageOf(auth, { scope: 'nation', limit: '1' });
+    testApp.resetStatementCount();
+    await pageOf(auth, { scope: 'nation', limit: '1' });
+    const forOne = testApp.statementCount();
+    testApp.resetStatementCount();
+    expect((await pageOf(auth, { scope: 'nation', limit: '20' })).items).toHaveLength(20);
+    expect(testApp.statementCount()).toBe(forOne);
+  });
+
+  it("offices only, in E-EXP-01's order", async () => {
+    const { auth } = await viewer(await fixtureDistricts(['ZX', 'ZY', 'ZZ']));
+    let cursor: string | null = null;
+    let officeCursor: string | null = null;
+    let pages = 0;
+    do {
+      const grid: ExploreItemPage = await pageOf(auth, {
+        scope: 'mine',
+        limit: '20',
+        ...(cursor === null ? {} : { cursor }),
+      });
+      const response = await testApp.request.get('/v1/offices', {
+        auth,
+        query: {
+          scope: 'mine',
+          sort: 'opportunity',
+          limit: '20',
+          ...(officeCursor === null ? {} : { cursor: officeCursor }),
+        },
+      });
+      const list: OfficeListPage = OfficeListPageSchema.parse(await response.json());
+      expect(grid.items.map((item) => item.kind)).toEqual(grid.items.map(() => 'office'));
+      expect(idsOf(grid)).toEqual(list.items.map((item) => item.id));
+      expect(grid.nextCursor === null).toBe(list.nextCursor === null);
+      cursor = grid.nextCursor;
+      officeCursor = list.nextCursor;
+      pages += 1;
+    } while (cursor !== null);
+    expect(pages).toBe(18);
+  });
+
+  it('no districts is the nation', async () => {
+    const { auth } = await viewer();
+    const grid = await pageOf(auth, { limit: '48' });
+    const nation = await officeOrder(auth, { scope: 'nation' });
+    expect(idsOf(grid)).toEqual(nation.slice(0, 48));
+  });
+
+  it('phases', async () => {
+    const home = await homeDistrict();
+    // A viewer with no issues (PB-12's order), paged so pages cross both phase boundaries.
+    const { auth } = await viewer([home.districtId]);
+    const expected = await expectedGrid(auth, home.officeIds);
+    expect(expected).toHaveLength(2 + 360);
+    const pages = await allPages(auth, { limit: '5' });
+    expect(pages.flat()).toEqual(expected);
+    // Page 1 holds both of mine and three of the state; the state's last page holds the nation's first.
+    expect(pages[0]?.slice(0, 2).sort()).toEqual([...home.officeIds].sort());
+    const crossing = pages.findIndex(
+      (page) =>
+        page.some((id) => visibleIn(['ZX']).includes(id)) &&
+        page.some((id) => visibleIn(['ZY', 'ZZ']).includes(id)),
+    );
+    expect(crossing).toBeGreaterThan(0);
+    // The viewer with issues: the grid filters to their issues and orders by personal Opportunity.
+    const personal = await fixtureViewer([home.districtId]);
+    const issues = fixture.viewerIssues.map((pick) => pick.issueId).join(',');
+    const personalExpected = await expectedGrid(personal, [], issues);
+    expect((await allPages(personal, { limit: '24' })).flat()).toEqual(personalExpected);
+  });
+
+  it('the phase boundary at a page end', async () => {
+    const home = await homeDistrict();
+    const { auth } = await viewer([home.districtId]);
+    const expected = await expectedGrid(auth, home.officeIds);
+    const first = await pageOf(auth, { limit: '2' });
+    expect(idsOf(first)).toEqual(expected.slice(0, 2));
+    expect(first.nextCursor).not.toBeNull();
+    const second = await pageOf(auth, { limit: '2', cursor: first.nextCursor ?? '' });
+    expect(idsOf(second)).toEqual(expected.slice(2, 4));
+  });
+
+  it('the issue parameter', async () => {
+    const issue = fixture.issueIds[3] ?? '';
+    const { auth } = await viewer();
+    const withIssue = (await allPages(auth, { issue, limit: '48' })).flat();
+    const expected = fixture.offices
+      .filter((office) => !office.hidden && office.relevance.has(issue))
+      .map((office) => office.id);
+    expect(expected.length).toBeGreaterThan(0);
+    expect([...withIssue].sort()).toEqual([...expected].sort());
+    await expectEnvelope(await explore(auth, { issue: 'not-an-issue' }), 'invalid_request', {
+      issue: 'invalid_value',
+    });
+    // No issues and no parameter: every office, with and without office_issues rows.
+    const every = new Set((await allPages(auth, { limit: '48' })).flat());
+    const visible = fixture.offices.filter((office) => !office.hidden);
+    expect(visible.some((office) => office.relevance.size === 0 && every.has(office.id))).toBe(
+      true,
+    );
+    expect(visible.some((office) => office.relevance.size > 0 && every.has(office.id))).toBe(true);
+    expect(every.size).toBe(visible.length);
+  });
+
+  it('scope and state', async () => {
+    const { auth } = await viewer(await fixtureDistricts(['ZX']));
+    const zy = (await allPages(auth, { scope: 'state', state: 'ZY', limit: '48' })).flat();
+    expect([...zy].sort()).toEqual(visibleIn(['ZY']).sort());
+    const own = (await allPages(auth, { scope: 'state', limit: '48' })).flat();
+    expect([...own].sort()).toEqual(visibleIn(['ZX']).sort());
+    const { auth: nowhere } = await viewer();
+    await expectEnvelope(await explore(nowhere, { scope: 'state' }), 'invalid_request', {
+      state: 'required',
+    });
+    await expectEnvelope(await explore(auth, { scope: 'mine', state: 'ZX' }), 'invalid_request', {
+      state: 'not_allowed',
+    });
+    await expectEnvelope(await explore(auth, { state: 'ZX' }), 'invalid_request', {
+      state: 'not_allowed',
+    });
+  });
+
+  it('placeholders and retired offices never appear', async () => {
+    const { db } = testApp.deps;
+    const home = await homeDistrict();
+    const placeholder = await insertOffice(db, { districtId: home.districtId, placeholder: true });
+    const retired = await insertOffice(db, { districtId: home.districtId, retiredAt: NOW });
+    const { auth } = await viewer([home.districtId]);
+    const hidden = [
+      placeholder.id,
+      retired.id,
+      ...fixture.offices.filter((office) => office.hidden).map((office) => office.id),
+    ];
+    const ids = (await allPages(auth, { limit: '48' })).flat();
+    expect(ids.filter((id) => hidden.includes(id))).toEqual([]);
+    expect(ids).toHaveLength(2 + 360);
+  });
+
+  it('no duplicate across 10 pages', async () => {
+    const { auth } = await viewer();
+    const ids: string[] = [];
+    let cursor: string | null = null;
+    for (let n = 0; n < 10; n += 1) {
+      const page: ExploreItemPage = await pageOf(auth, {
+        limit: '24',
+        ...(cursor === null ? {} : { cursor }),
+      });
+      ids.push(...idsOf(page));
+      cursor = page.nextCursor;
+      expect(cursor).not.toBeNull();
+    }
+    expect(ids).toHaveLength(240);
+    expect(new Set(ids).size).toBe(240);
+  });
+
+  it('a cursor of another list is refused', async () => {
+    const { auth } = await viewer();
+    const response = await testApp.request.get('/v1/offices', {
+      auth,
+      query: { scope: 'nation', limit: '5' },
+    });
+    const list = OfficeListPageSchema.parse(await response.json());
+    expect(list.nextCursor).not.toBeNull();
+    await expectEnvelope(await explore(auth, { cursor: list.nextCursor ?? '' }), 'invalid_cursor');
+    // A cursor of another phase set: a nation cursor given with scope=mine.
+    const grid = await pageOf(auth, { limit: '5' });
+    await expectEnvelope(
+      await explore(auth, { scope: 'mine', cursor: grid.nextCursor ?? '' }),
+      'invalid_cursor',
+    );
+  });
+
+  it('no-store and nothing written', async () => {
+    const { auth } = await viewer();
+    const before = await testApp.deps.db.execute<{ n: number }>(
+      sql`select count(*)::int as n from search_log`,
+      'objects',
+    );
+    const response = await explore(auth, { limit: '3' });
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    const after = await testApp.deps.db.execute<{ n: number }>(
+      sql`select count(*)::int as n from search_log`,
+      'objects',
+    );
+    expect(after).toEqual(before);
+    const lines = testApp.logs.filter((line) => line.parsed['event'] !== 'request.done');
+    expect(lines.filter((line) => line.raw.includes('explore'))).toEqual([]);
+  });
+});

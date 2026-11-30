@@ -8,6 +8,7 @@ import { deleteMeHandler, deleteMeRoute } from './delete-me.ts';
 import { getExportDownloadHandler, getExportDownloadRoute } from './get-export-download.ts';
 import { getExportHandler, getExportRoute } from './get-export.ts';
 import { getMeHandler, getMeRoute } from './get-me.ts';
+import { getMyDistrictsHandler, getMyDistrictsRoute } from './get-my-districts.ts';
 import { recordAgeSignalHandler, recordAgeSignalRoute } from './record-age-signal.ts';
 import { recordConsentHandler, recordConsentRoute } from './record-consent.ts';
 import { requestExportHandler, requestExportRoute } from './request-export.ts';
@@ -37,4 +38,5 @@ export function registerMeRoutes(
   registerRoute(router, recordAgeSignalRoute, recordAgeSignalHandler(deps), ctx);
   registerRoute(router, setLocationRoute, setLocationHandler(deps), ctx);
   registerRoute(router, clearLocationRoute, clearLocationHandler(deps), ctx);
+  registerRoute(router, getMyDistrictsRoute, getMyDistrictsHandler(deps), ctx);
 }

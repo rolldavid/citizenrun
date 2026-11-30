@@ -25,6 +25,7 @@ import type {
   DataExportView,
   ErrorEnvelope,
   ExportDownload,
+  GetMyDistrictsResponse,
   HandleCheck,
   LocationResult,
   Me,
@@ -606,6 +607,112 @@ export const useRecordConsent = <TError = ErrorType<ErrorEnvelope>, TContext = u
 > => {
   return useMutation(getRecordConsentMutationOptions(options), queryClient);
 };
+export const getGetMyDistrictsUrl = () => {
+  return `/v1/me/districts`;
+};
+
+export const getMyDistricts = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<GetMyDistrictsResponse> => {
+  return apiFetch<GetMyDistrictsResponse>(getGetMyDistrictsUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetMyDistrictsQueryKey = () => {
+  return [`/v1/me/districts`] as const;
+};
+
+export const getGetMyDistrictsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyDistricts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyDistricts>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMyDistrictsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyDistricts>>> = ({ signal }) =>
+    getMyDistricts({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMyDistricts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetMyDistrictsQueryResult = NonNullable<Awaited<ReturnType<typeof getMyDistricts>>>;
+export type GetMyDistrictsQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetMyDistricts<
+  TData = Awaited<ReturnType<typeof getMyDistricts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyDistricts>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyDistricts>>,
+          TError,
+          Awaited<ReturnType<typeof getMyDistricts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetMyDistricts<
+  TData = Awaited<ReturnType<typeof getMyDistricts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyDistricts>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyDistricts>>,
+          TError,
+          Awaited<ReturnType<typeof getMyDistricts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetMyDistricts<
+  TData = Awaited<ReturnType<typeof getMyDistricts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyDistricts>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetMyDistricts<
+  TData = Awaited<ReturnType<typeof getMyDistricts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMyDistricts>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetMyDistrictsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getRequestExportUrl = () => {
   return `/v1/me/export`;
 };

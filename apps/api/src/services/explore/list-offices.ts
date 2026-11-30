@@ -1,6 +1,7 @@
 import {
   SET_PATH_MAX,
   countSetCandidates,
+  lookupDistrictsAtPoint,
   officeListRankedPage,
   officeListSetPage,
 } from '@citizenrun/db';
@@ -8,22 +9,58 @@ import type {
   Db,
   OfficeListAfter,
   OfficeListFilters,
-  OfficeListRow,
+  OfficeListRow as OfficeListDbRow,
   OfficeListSet,
 } from '@citizenrun/db';
 import { ApiError, daysUntil, localDateTimeIn } from '@citizenrun/shared';
-import type { OfficeListPage, OfficeListQuery, OfficeSummary } from '@citizenrun/shared';
+import type {
+  BboxFilter,
+  NearFilter,
+  OfficeListPage,
+  OfficeListQuery,
+  OfficeSummary,
+} from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { civicReadContextOf, loadOfficeSummaries } from '../civic/loaders.ts';
 import { boundScanPage } from './bound-scan.ts';
+import { bboxBox, bboxTooLarge, nearBox } from './coordinate-sets.ts';
 import { officeListCursorOf, readOfficeListCursor } from './office-list-cursor.ts';
+import type { OfficeListCursor } from './office-list-cursor.ts';
 
-// E-EXP-01 with L-office-list: the set path for a district, a jurisdiction or the
-// viewer's own districts, the ranked path for a state or the nation. Nothing is written, and the
-// query string is never logged.
+// L-office-list for E-EXP-01, E-EXP-02 and E-EXP-03: the set path for a district, a jurisdiction,
+// the viewer's own districts, a point or a box, the ranked path for a state or the nation. Nothing
+// is written, and neither the query nor a coordinate is ever logged.
+
+/** What E-EXP-02 and L-explore-mix add to the office list query; coordinates stay in memory. */
+export type OfficeListOptions = {
+  near: NearFilter | null;
+  bbox: BboxFilter | null;
+  /** Leave out the offices of the viewer's districts (L-explore-mix's state phase). */
+  excludeViewerDistricts: boolean;
+  /** Leave out the offices of these states (L-explore-mix's nation phase). */
+  excludeStates: readonly string[];
+};
+
+export const NO_OFFICE_LIST_OPTIONS: OfficeListOptions = {
+  near: null,
+  bbox: null,
+  excludeViewerDistricts: false,
+  excludeStates: [],
+};
+
+/** One office of L-office-list with the cursor that resumes after it. */
+export type OfficeListRow = { id: string; resume: OfficeListCursor };
+
+export type OfficeListRowsInput = {
+  viewer: Pick<Viewer, 'userId'>;
+  query: OfficeListQuery;
+  cursor: OfficeListCursor | null;
+  limit: number;
+  now: Date;
+};
 
 // The zone whose date is the earliest anywhere: every deadline still open is on or after it.
 const PREFILTER_ZONE = 'Pacific/Pago_Pago';
@@ -71,8 +108,8 @@ async function hasDistricts(db: Db, userId: string): Promise<boolean> {
   return rows[0]?.found === true;
 }
 
-/** The state of most of the viewer's districts, ties by code; null with no districts. */
-async function viewerState(db: Db, userId: string): Promise<string | null> {
+/** The state of most of the viewer's districts, ties by code; null with no districts (L-explore-mix step 2). */
+export async function viewerState(db: Db, userId: string): Promise<string | null> {
   // index: user_districts_pkey, districts_pkey, jurisdictions_pkey
   const rows = await db.execute<{ state: string }>(
     sql`select j.state::text as state
@@ -97,15 +134,25 @@ async function everyState(db: Db): Promise<string[]> {
   return rows.map((row) => row.state);
 }
 
-/** The scope of 5.1: as given; else `state` with a state; else `mine` with districts and no area; else `nation`. */
-async function resolveScope(db: Db, userId: string, query: OfficeListQuery): Promise<Scope> {
+/** The scope of the office list query: as given; else `state` with a state; else `mine` with districts and no area; else `nation`. */
+async function resolveScope(
+  db: Db,
+  userId: string,
+  query: OfficeListQuery,
+  options: OfficeListOptions,
+): Promise<Scope> {
   if (query.scope !== undefined) {
     return query.scope;
   }
   if (query.state !== undefined) {
     return 'state';
   }
-  if (query.district === undefined && query.jurisdiction === undefined) {
+  const noArea =
+    query.district === undefined &&
+    query.jurisdiction === undefined &&
+    options.near === null &&
+    options.bbox === null;
+  if (noArea) {
     if (await hasDistricts(db, userId)) {
       return 'mine';
     }
@@ -113,7 +160,11 @@ async function resolveScope(db: Db, userId: string, query: OfficeListQuery): Pro
   return 'nation';
 }
 
-function filtersOf(query: OfficeListQuery): OfficeListFilters {
+function filtersOf(
+  query: OfficeListQuery,
+  userId: string,
+  options: OfficeListOptions,
+): OfficeListFilters {
   return {
     issueIds: query.issue ?? null,
     levels: query.level ?? null,
@@ -126,11 +177,13 @@ function filtersOf(query: OfficeListQuery): OfficeListFilters {
     minImpact: query.minImpact ?? null,
     minEase: query.minEase ?? null,
     q: query.q ?? null,
+    excludeDistrictsOf: options.excludeViewerDistricts ? userId : null,
+    excludeStates: options.excludeStates.length > 0 ? options.excludeStates : null,
   };
 }
 
 /** Whether the row's deadline is within `days` days in its own zone, today included (L-days-until). */
-function withinDays(row: OfficeListRow, days: number, now: Date): boolean {
+function withinDays(row: OfficeListDbRow, days: number, now: Date): boolean {
   if (row.nextFilingDeadline === null) {
     return false;
   }
@@ -138,18 +191,24 @@ function withinDays(row: OfficeListRow, days: number, now: Date): boolean {
   return left >= 0 && left <= days;
 }
 
-/** E-EXP-01: one page of the office list for a signed-in viewer. */
-export async function listOffices(
+/**
+ * L-office-list's rows, each with the cursor that resumes after it; `hasMore` when a further row
+ * exists. A box over 12 by 8 degrees answers 422 `area_too_large` before any statement.
+ */
+export async function listOfficeRows(
   deps: Deps,
-  input: { viewer: Viewer; query: OfficeListQuery; now: Date },
-): Promise<OfficeListPage> {
+  input: OfficeListRowsInput,
+  options: OfficeListOptions,
+): Promise<{ rows: OfficeListRow[]; hasMore: boolean; total: number | null }> {
   const { db } = deps;
-  const { viewer, query, now } = input;
-  const cursor = query.cursor === undefined ? null : readOfficeListCursor(query.cursor, query.sort);
+  const { viewer, query, cursor, limit, now } = input;
+  if (options.bbox !== null && bboxTooLarge(options.bbox)) {
+    throw new ApiError('area_too_large');
+  }
   if (query.state !== undefined && (await flagsOf(deps).stateRule(query.state)) === null) {
     throw new ApiError('invalid_request', { fields: { state: 'invalid_value' } });
   }
-  const scope = await resolveScope(db, viewer.userId, query);
+  const scope = await resolveScope(db, viewer.userId, query, options);
   let state = query.state ?? null;
   if (scope === 'state' && state === null) {
     state = await viewerState(db, viewer.userId);
@@ -159,24 +218,43 @@ export async function listOffices(
   }
 
   const todayPagoPago = localDateTimeIn(PREFILTER_ZONE, now).date;
-  const filters = filtersOf(query);
+  const filters = filtersOf(query, viewer.userId, options);
   const personal = await hasIssues(db, viewer.userId);
   const listViewer = personal
     ? { personal: true as const, viewerId: viewer.userId }
     : { personal: false as const };
   const deadlineWithin = query.deadlineWithin ?? null;
   const setPath =
-    query.district !== undefined || query.jurisdiction !== undefined || scope === 'mine';
+    query.district !== undefined ||
+    query.jurisdiction !== undefined ||
+    options.near !== null ||
+    options.bbox !== null ||
+    scope === 'mine';
 
-  let fetchPage: (after: OfficeListAfter, withTotal: boolean) => Promise<OfficeListRow[]>;
+  let fetchPage: (after: OfficeListAfter, withTotal: boolean) => Promise<OfficeListDbRow[]>;
   let countable = false;
   if (setPath) {
+    const near = options.near;
     const set: OfficeListSet = {
       mineUserId: scope === 'mine' ? viewer.userId : null,
       districtId: query.district ?? null,
       includeContained: query.includeContained,
       jurisdictionId: query.jurisdiction ?? null,
       state: scope === 'state' ? state : null,
+      near:
+        near === null
+          ? null
+          : {
+              lng: near.lng,
+              lat: near.lat,
+              radiusKm: near.radiusKm,
+              // L-point-lookup, exact and approximate rows.
+              pointDistrictIds: (
+                await lookupDistrictsAtPoint(db, { lng: near.lng, lat: near.lat })
+              ).map((row) => row.id),
+              box: nearBox(near),
+            },
+      bbox: options.bbox === null ? null : bboxBox(options.bbox),
     };
     // PB-43: a seat still to be named appears in its district's and jurisdiction's sheets.
     const keepPlaceholders = set.districtId !== null || set.jurisdictionId !== null;
@@ -193,11 +271,13 @@ export async function listOffices(
         viewer: listViewer,
         todayPagoPago,
         after,
-        limit: query.limit,
+        limit,
         withTotal,
       });
   } else {
-    const states = scope === 'state' && state !== null ? [state] : await everyState(db);
+    const read = scope === 'state' && state !== null ? [state] : await everyState(db);
+    // L-explore-mix's nation phase reads no row of the states it leaves out.
+    const states = read.filter((code) => !options.excludeStates.includes(code));
     const sort = query.sort;
     if (personal && (sort === 'opportunity' || sort === 'impact')) {
       // L-office-list step 3: the bound scan; the page is exact without scoring every office.
@@ -214,7 +294,7 @@ export async function listOffices(
           viewerId: viewer.userId,
           filters,
           cursor: after === null ? null : { k, id: after.id },
-          limit: query.limit,
+          limit,
           todayPagoPago,
           log: deps.logger,
         });
@@ -246,16 +326,16 @@ export async function listOffices(
           viewer: listViewer,
           todayPagoPago,
           after,
-          limit: query.limit,
+          limit,
         });
     }
   }
 
   const withTotal = countable && cursor === null && deadlineWithin === null;
-  const wanted = query.limit + 1;
-  const kept: OfficeListRow[] = [];
+  const wanted = limit + 1;
+  const kept: OfficeListDbRow[] = [];
   let after: OfficeListAfter = cursor === null ? null : { k: cursor.k, id: cursor.id, p: cursor.p };
-  let first: OfficeListRow | undefined;
+  let first: OfficeListDbRow | undefined;
   for (let round = 0; kept.length < wanted; round += 1) {
     const rows = await fetchPage(after, withTotal && round === 0);
     if (round === 0) {
@@ -274,21 +354,42 @@ export async function listOffices(
     after = { k: last.k, id: last.id, p: last.p };
   }
 
-  const page = kept.slice(0, query.limit);
-  const lastKept = page.at(-1);
+  const rows = kept.slice(0, limit).map((row): OfficeListRow => ({
+    id: row.id,
+    resume: { v: 1, s: query.sort, k: row.k, id: row.id, p: row.p },
+  }));
+  return {
+    rows,
+    hasMore: kept.length > limit,
+    total: withTotal ? (first?.total ?? 0) : null,
+  };
+}
+
+/** E-EXP-01 and E-EXP-02: one page of the office list for a signed-in viewer. */
+export async function listOffices(
+  deps: Deps,
+  input: { viewer: Viewer; query: OfficeListQuery; now: Date },
+  options: OfficeListOptions = NO_OFFICE_LIST_OPTIONS,
+): Promise<OfficeListPage> {
+  const { viewer, query, now } = input;
+  const cursor = query.cursor === undefined ? null : readOfficeListCursor(query.cursor, query.sort);
+  const { rows, hasMore, total } = await listOfficeRows(
+    deps,
+    { viewer, query, cursor, limit: query.limit, now },
+    options,
+  );
+  const last = rows.at(-1);
   const nextCursor =
-    kept.length > query.limit && lastKept !== undefined
-      ? officeListCursorOf(query.sort, lastKept)
-      : null;
-  const summaries = await loadOfficeSummaries(db, {
-    ids: page.map((row) => row.id),
+    hasMore && last !== undefined ? officeListCursorOf(query.sort, last.resume) : null;
+  const summaries = await loadOfficeSummaries(deps.db, {
+    ids: rows.map((row) => row.id),
     viewerId: viewer.userId,
     now,
     ctx: civicReadContextOf(deps),
   });
-  const items = page.flatMap((row): OfficeSummary[] => {
+  const items = rows.flatMap((row): OfficeSummary[] => {
     const summary = summaries.get(row.id);
     return summary === undefined ? [] : [summary];
   });
-  return { items, nextCursor, total: withTotal ? (first?.total ?? 0) : null };
+  return { items, nextCursor, total };
 }

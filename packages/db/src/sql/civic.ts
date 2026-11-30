@@ -481,6 +481,10 @@ export type OfficeListFilters = {
   /** `ease` at least this; absent is no filter. */
   minEase?: number | null;
   q: string | null;
+  /** Leave out the offices of this user's districts (L-explore-mix's state phase); absent is no filter. */
+  excludeDistrictsOf?: string | null;
+  /** Leave out the offices of these states (L-explore-mix's nation phase); absent is no filter. */
+  excludeStates?: readonly string[] | null;
 };
 
 /**
@@ -492,13 +496,38 @@ export type OfficeListViewer = { personal: true; viewerId: string } | { personal
 
 const SINGLE_ISSUE: OfficeListViewer = { personal: false };
 
-/** The parts of the set path's candidate set (step 2), intersected; null is not given. */
+/**
+ * A latitude band and one longitude range, or two when the area crosses the antimeridian (PB-09),
+ * in degrees. Its numbers are only ever bound parameters.
+ */
+export type LabelPointBox = {
+  south: number;
+  north: number;
+  lngRanges: readonly { west: number; east: number }[];
+};
+
+/**
+ * The `near` set of step 2: the districts whose lookup parts cover the point (L-point-lookup's ids,
+ * exact and approximate), and the districts whose label point inside `box` lies within the radius.
+ */
+export type OfficeListNear = {
+  lng: number;
+  lat: number;
+  radiusKm: number;
+  pointDistrictIds: readonly string[];
+  box: LabelPointBox;
+};
+
+/** The parts of the set path's candidate set (step 2), intersected; null (or absent) is not given. */
 export type OfficeListSet = {
   mineUserId: string | null;
   districtId: string | null;
   includeContained: boolean;
   jurisdictionId: string | null;
   state: string | null;
+  near?: OfficeListNear | null;
+  /** The `bbox` set: districts whose label point is inside the box, edges included. */
+  bbox?: LabelPointBox | null;
 };
 
 /** The last row of the page before: its key, id and placeholder flag; null for the first page. */
@@ -636,6 +665,19 @@ function sortKeyOf(
   }
 }
 
+/** `d.label_point` inside one of the box's envelopes; for a point, `&&` is containment, edges included. */
+function labelPointIn(box: LabelPointBox): SQL {
+  if (box.lngRanges.length === 0) {
+    return sql`false`;
+  }
+  const envelopes = box.lngRanges.map(
+    (range) =>
+      sql`d.label_point && st_makeenvelope(${range.west}::float8, ${box.south}::float8,
+                                           ${range.east}::float8, ${box.north}::float8, 4326)`,
+  );
+  return sql`(${sql.join(envelopes, sql` or `)})`;
+}
+
 /** The candidate set of the set path (step 2): never retired, placeholders only when kept. */
 function setPredicate(set: OfficeListSet, keepPlaceholders: boolean): SQL {
   const parts: SQL[] = [sql`o.retired_at is null`];
@@ -666,6 +708,29 @@ function setPredicate(set: OfficeListSet, keepPlaceholders: boolean): SQL {
   }
   if (set.state !== null) {
     parts.push(sql`o.state = ${set.state}`);
+  }
+  const near = set.near ?? null;
+  if (near !== null) {
+    const point = sql`st_setsrid(st_makepoint(${near.lng}::float8, ${near.lat}::float8), 4326)`;
+    // index: district_parts_geom (L-point-lookup), district_fallbacks_via, districts_label_point,
+    // offices_district
+    parts.push(
+      sql`o.district_id in (
+            select unnest(${sql.param(near.pointDistrictIds)}::uuid[])
+            union
+            select d.id from districts d
+            where d.retired_at is null
+              and ${labelPointIn(near.box)}
+              and st_distancesphere(d.label_point, ${point}) <= ${near.radiusKm}::float8 * 1000)`,
+    );
+  }
+  const bbox = set.bbox ?? null;
+  if (bbox !== null) {
+    // index: districts_label_point, offices_district
+    parts.push(
+      sql`o.district_id in (select d.id from districts d
+                            where d.retired_at is null and ${labelPointIn(bbox)})`,
+    );
   }
   return sql.join(parts, sql` and `);
 }
@@ -727,6 +792,18 @@ export function officeListFilterSql(
     parts.push(
       sql`(o.search @@ websearch_to_tsquery('english', ${filters.q}) or o.title % ${filters.q})`,
     );
+  }
+  const excludeDistrictsOf = filters.excludeDistrictsOf ?? null;
+  if (excludeDistrictsOf !== null) {
+    // index: user_districts_pkey
+    parts.push(
+      sql`not exists (select 1 from user_districts ud
+                      where ud.user_id = ${excludeDistrictsOf}::uuid and ud.district_id = o.district_id)`,
+    );
+  }
+  const excludeStates = filters.excludeStates ?? null;
+  if (excludeStates !== null && excludeStates.length > 0) {
+    parts.push(sql`o.state <> all(${sql.param(excludeStates)}::char(2)[])`);
   }
   return parts;
 }

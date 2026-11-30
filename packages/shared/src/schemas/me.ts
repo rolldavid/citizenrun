@@ -143,6 +143,13 @@ export const ViewerDistrictSchema = z
 
 export type ViewerDistrict = z.infer<typeof ViewerDistrictSchema>;
 
+/** The answer of `GET /v1/me/districts` (E-ME-18): the viewer's own districts, exact first. */
+export const GetMyDistrictsResponseSchema = z
+  .object({ districts: z.array(ViewerDistrictSchema) })
+  .meta({ id: 'GetMyDistrictsResponse' });
+
+export type GetMyDistrictsResponse = z.infer<typeof GetMyDistrictsResponseSchema>;
+
 /** The answer of `PUT /v1/me/location` (E-ME-13): the stored districts, their counts and the account. */
 export const LocationResultSchema = z
   .object({

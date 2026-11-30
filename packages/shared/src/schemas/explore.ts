@@ -7,9 +7,37 @@ import { JurisdictionKindSchema, OfficeSortSchema } from './civic.ts';
 import type { JurisdictionKind, Level, OfficeSort } from './civic.ts';
 
 // The request schemas of the `explore` area. In a query string a list is one comma-separated
-// parameter and a boolean is `true` or `false`; unknown parameters are dropped.
+// parameter and a boolean is `true` or `false`; unknown parameters are dropped. The JSON body of
+// `POST /v1/offices/query` is built from the same element schemas, so both forms admit the same
+// values (PB-30).
 
 const BooleanText = z.enum(['true', 'false']);
+
+// The element schemas and bounds of the office list query (E-EXP-01, E-EXP-02).
+const OfficeListScopeSchema = z.enum(['mine', 'state', 'nation']);
+const StateCodeSchema = z.string().regex(/^[A-Z]{2}$/);
+const ListNameSchema = z.string().trim().min(1).max(100);
+const OfficeListCursorTextSchema = z.string().max(512);
+const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const ISSUES_MAX = 10;
+const LEVELS_MAX = 5;
+const OFFICE_TYPES_MAX = 10;
+const JURISDICTION_KINDS_MAX = 8;
+const MIN_PAY_MAX_CENTS = 100_000_000;
+const MAX_HOURS_MAX = 80;
+const DEADLINE_WITHIN_MAX_DAYS = 365;
+const SCORE_MAX = 100;
+const OFFICE_LIST_LIMIT_MAX = 50;
+const OFFICE_LIST_LIMIT_DEFAULT = 20;
+
+/** One issue id of the reference list. */
+const IssueIdSchema = z
+  .string()
+  .regex(SLUG_PATTERN)
+  .refine(isIssueId, {
+    params: { code: 'invalid_value' },
+    message: 'An issue is not known.',
+  });
 
 /** A comma list of 1 to `max` values, each one of `values` (lower snake_case words only). */
 function commaListOf(values: readonly string[], max: number) {
@@ -20,11 +48,8 @@ function commaListOf(values: readonly string[], max: number) {
 /** The query of `GET /v1/offices` (E-EXP-01): the filters and sorts of the office list. */
 export const ListOfficesQuerySchema = z
   .object({
-    scope: z.enum(['mine', 'state', 'nation']).optional(),
-    state: z
-      .string()
-      .regex(/^[A-Z]{2}$/)
-      .optional(),
+    scope: OfficeListScopeSchema.optional(),
+    state: StateCodeSchema.optional(),
     district: z.uuid().optional(),
     includeContained: BooleanText.optional(),
     jurisdiction: z.uuid().optional(),
@@ -36,22 +61,30 @@ export const ListOfficesQuerySchema = z
         message: 'An issue is not known.',
       })
       .optional(),
-    level: commaListOf(LevelSchema.options, 5).optional(),
+    level: commaListOf(LevelSchema.options, LEVELS_MAX).optional(),
     officeType: z
       .string()
       .regex(/^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,9}$/)
       .optional(),
-    jurisdictionKind: commaListOf(JurisdictionKindSchema.options, 8).optional(),
-    minPay: z.coerce.number().int().min(0).max(100_000_000).optional(),
+    jurisdictionKind: commaListOf(
+      JurisdictionKindSchema.options,
+      JURISDICTION_KINDS_MAX,
+    ).optional(),
+    minPay: z.coerce.number().int().min(0).max(MIN_PAY_MAX_CENTS).optional(),
     fitsDayJob: BooleanText.optional(),
-    maxHours: z.coerce.number().int().min(1).max(80).optional(),
-    deadlineWithin: z.coerce.number().int().min(1).max(365).optional(),
-    minImpact: z.coerce.number().int().min(0).max(100).optional(),
-    minEase: z.coerce.number().int().min(0).max(100).optional(),
-    q: z.string().trim().min(1).max(100).optional(),
+    maxHours: z.coerce.number().int().min(1).max(MAX_HOURS_MAX).optional(),
+    deadlineWithin: z.coerce.number().int().min(1).max(DEADLINE_WITHIN_MAX_DAYS).optional(),
+    minImpact: z.coerce.number().int().min(0).max(SCORE_MAX).optional(),
+    minEase: z.coerce.number().int().min(0).max(SCORE_MAX).optional(),
+    q: ListNameSchema.optional(),
     sort: OfficeSortSchema.default('opportunity'),
-    cursor: z.string().max(512).optional(),
-    limit: z.coerce.number().int().min(1).max(50).default(20),
+    cursor: OfficeListCursorTextSchema.optional(),
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(OFFICE_LIST_LIMIT_MAX)
+      .default(OFFICE_LIST_LIMIT_DEFAULT),
   })
   .meta({ id: 'ListOfficesQuery' });
 
@@ -131,6 +164,145 @@ export function parseOfficeListQuery(raw: ListOfficesQuery): OfficeListQuery {
     limit: raw.limit,
   };
 }
+
+export const NEAR_RADIUS_KM_DEFAULT = 25; // PB-31
+export const NEAR_RADIUS_KM_MIN = 1; // PB-31
+export const NEAR_RADIUS_KM_MAX = 200; // PB-31
+export const BBOX_MAX_WIDTH_DEG = 12; // PB-31
+export const BBOX_MAX_HEIGHT_DEG = 8; // PB-31
+export const OFFICE_QUERY_BODY_MAX_BYTES = 4096; // E-EXP-02
+
+/** A point and a radius of `POST /v1/offices/query` (E-EXP-02); it travels only in the body. */
+export const NearFilterSchema = z
+  .object({
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+    radiusKm: z
+      .number()
+      .min(NEAR_RADIUS_KM_MIN)
+      .max(NEAR_RADIUS_KM_MAX)
+      .default(NEAR_RADIUS_KM_DEFAULT),
+  })
+  .meta({ id: 'NearFilter' });
+
+export type NearFilter = z.infer<typeof NearFilterSchema>;
+
+/**
+ * A box of `POST /v1/offices/query` (E-EXP-02). `west > east` is a box across the antimeridian
+ * (PB-09). Its size is not a schema rule: a box over 12 by 8 degrees answers 422 `area_too_large`.
+ */
+export const BboxFilterSchema = z
+  .object({
+    west: z.number().min(-180).max(180),
+    south: z.number().min(-90).max(90),
+    east: z.number().min(-180).max(180),
+    north: z.number().min(-90).max(90),
+  })
+  .superRefine((box, ctx) => {
+    if (box.south >= box.north) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['north'],
+        params: { code: 'out_of_range' },
+        message: 'The north edge must be above the south edge.',
+      });
+    }
+    if (box.west === box.east) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['east'],
+        params: { code: 'out_of_range' },
+        message: 'The east edge must differ from the west edge.',
+      });
+    }
+  })
+  .meta({ id: 'BboxFilter' });
+
+export type BboxFilter = z.infer<typeof BboxFilterSchema>;
+
+/**
+ * The body of `POST /v1/offices/query` (E-EXP-02): every field of the office list query as JSON
+ * (lists are arrays, booleans and numbers are themselves), with `near` and `bbox`.
+ */
+export const QueryOfficesBodySchema = z
+  .object({
+    scope: OfficeListScopeSchema.optional(),
+    state: StateCodeSchema.optional(),
+    district: z.uuid().optional(),
+    includeContained: z.boolean().default(true),
+    jurisdiction: z.uuid().optional(),
+    issue: z.array(IssueIdSchema).min(1).max(ISSUES_MAX).optional(),
+    level: z.array(LevelSchema).min(1).max(LEVELS_MAX).optional(),
+    officeType: z.array(z.string().regex(SLUG_PATTERN)).min(1).max(OFFICE_TYPES_MAX).optional(),
+    jurisdictionKind: z.array(JurisdictionKindSchema).min(1).max(JURISDICTION_KINDS_MAX).optional(),
+    minPay: z.number().int().min(0).max(MIN_PAY_MAX_CENTS).optional(),
+    fitsDayJob: z.boolean().optional(),
+    maxHours: z.number().int().min(1).max(MAX_HOURS_MAX).optional(),
+    deadlineWithin: z.number().int().min(1).max(DEADLINE_WITHIN_MAX_DAYS).optional(),
+    minImpact: z.number().int().min(0).max(SCORE_MAX).optional(),
+    minEase: z.number().int().min(0).max(SCORE_MAX).optional(),
+    q: ListNameSchema.optional(),
+    sort: OfficeSortSchema.default('opportunity'),
+    cursor: OfficeListCursorTextSchema.optional(),
+    limit: z.number().int().min(1).max(OFFICE_LIST_LIMIT_MAX).default(OFFICE_LIST_LIMIT_DEFAULT),
+    near: NearFilterSchema.optional(),
+    bbox: BboxFilterSchema.optional(),
+  })
+  .meta({ id: 'QueryOfficesBody' });
+
+export type QueryOfficesBody = z.infer<typeof QueryOfficesBodySchema>;
+
+/** A validated body of E-EXP-02 as the office list query, with its `near` and `bbox` apart (pure). */
+export function officeListQueryOfBody(body: QueryOfficesBody): {
+  query: OfficeListQuery;
+  near: NearFilter | null;
+  bbox: BboxFilter | null;
+} {
+  const query: OfficeListQuery = {
+    ...(body.scope === undefined ? {} : { scope: body.scope }),
+    ...(body.state === undefined ? {} : { state: body.state }),
+    ...(body.district === undefined ? {} : { district: body.district }),
+    includeContained: body.includeContained,
+    ...(body.jurisdiction === undefined ? {} : { jurisdiction: body.jurisdiction }),
+    ...(body.issue === undefined ? {} : { issue: body.issue.filter(isIssueId) }),
+    ...(body.level === undefined ? {} : { level: body.level }),
+    ...(body.officeType === undefined ? {} : { officeType: body.officeType }),
+    ...(body.jurisdictionKind === undefined ? {} : { jurisdictionKind: body.jurisdictionKind }),
+    ...(body.minPay === undefined ? {} : { minPay: body.minPay }),
+    ...(body.fitsDayJob === undefined ? {} : { fitsDayJob: body.fitsDayJob }),
+    ...(body.maxHours === undefined ? {} : { maxHours: body.maxHours }),
+    ...(body.deadlineWithin === undefined ? {} : { deadlineWithin: body.deadlineWithin }),
+    ...(body.minImpact === undefined ? {} : { minImpact: body.minImpact }),
+    ...(body.minEase === undefined ? {} : { minEase: body.minEase }),
+    ...(body.q === undefined ? {} : { q: body.q }),
+    sort: body.sort,
+    ...(body.cursor === undefined ? {} : { cursor: body.cursor }),
+    limit: body.limit,
+  };
+  return { query, near: body.near ?? null, bbox: body.bbox ?? null };
+}
+
+export const EXPLORE_QUERY_LIMIT_MAX = 48; // E-EXP-03
+export const EXPLORE_QUERY_LIMIT_DEFAULT = 24; // E-EXP-03
+const EXPLORE_CURSOR_MAX_CHARS = 1024; // E-EXP-03
+
+/** The query of `GET /v1/explore` (E-EXP-03). `state` is allowed only with `scope=state`. */
+export const ListExploreQuerySchema = z
+  .object({
+    issue: IssueIdSchema.optional(),
+    scope: OfficeListScopeSchema.optional(),
+    state: StateCodeSchema.optional(),
+    cursor: z.string().max(EXPLORE_CURSOR_MAX_CHARS).optional(),
+    limit: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(EXPLORE_QUERY_LIMIT_MAX)
+      .default(EXPLORE_QUERY_LIMIT_DEFAULT),
+  })
+  .meta({ id: 'ListExploreQuery' });
+
+export type ListExploreQuery = z.infer<typeof ListExploreQuerySchema>;
 
 /** The query of `GET /v1/search` (E-EXP-04): 1 to 200 characters before normalising. */
 export const SearchQuerySchema = z

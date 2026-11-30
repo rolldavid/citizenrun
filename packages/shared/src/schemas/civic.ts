@@ -10,7 +10,7 @@ import {
 import type { MeetingTime } from '../bundle/fits-day-job.ts';
 import { LIMITS } from '../policy/limits.ts';
 import { SOURCE_URL_MAX } from '../policy/links.ts'; // L-links
-import { FieldMetaSchema, InstantSchema, MediaSchema } from './common.ts';
+import { FieldMetaSchema, InstantSchema, MediaSchema, pageSchema } from './common.ts';
 
 // The civic shapes. Response schemas send every key, with null for a value not known and [] for a list
 // known to be empty; only the keys inside a `fieldMeta` object are optional.
@@ -764,3 +764,25 @@ export const FieldReportInputSchema = z
   .meta({ id: 'FieldReportInput' });
 
 export type FieldReportInput = z.infer<typeof FieldReportInputSchema>;
+
+/** A cell of the Explore grid that is an office (ExploreItem). */
+export const OfficeExploreItemSchema = z
+  .object({ kind: z.literal('office'), office: OfficeSummarySchema })
+  .meta({ id: 'OfficeExploreItem' });
+
+export type OfficeExploreItem = z.infer<typeof OfficeExploreItemSchema>;
+
+/**
+ * One cell of the Explore grid (E-EXP-03). Offices only for now; `candidate` and `post` join as new
+ * values of `kind`, and a client draws nothing for a kind it does not know.
+ */
+export const ExploreItemSchema = z
+  .discriminatedUnion('kind', [OfficeExploreItemSchema])
+  .meta({ id: 'ExploreItem' });
+
+export type ExploreItem = z.infer<typeof ExploreItemSchema>;
+
+/** A page of the Explore grid (`Page<ExploreItem>`). */
+export const ExploreItemPageSchema = pageSchema(ExploreItemSchema, 'ExploreItemPage');
+
+export type ExploreItemPage = z.infer<typeof ExploreItemPageSchema>;

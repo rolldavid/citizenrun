@@ -13,6 +13,7 @@ import {
   FieldReportInputSchema,
   LEGAL_VERSIONS,
   ListOfficesQuerySchema,
+  QueryOfficesBodySchema,
   SearchQuerySchema,
   SetHandleBodySchema,
   SetLocationBodySchema,
@@ -117,6 +118,7 @@ const SET_HANDLE = '/v1/me/handle';
 const SUGGEST_PLACES = '/v1/geo/autocomplete';
 const SET_LOCATION = '/v1/me/location';
 const LIST_OFFICES = '/v1/offices';
+const QUERY_OFFICES = '/v1/offices/query';
 const SEARCH = '/v1/search';
 // A field report's path: validation answers before the office is read, so any office id serves.
 const FIELD_REPORTS_OF_UNKNOWN = '/v1/offices/00000000-0000-7000-8000-00000000ffff/field-reports';
@@ -407,6 +409,12 @@ function markedAddress(): string {
 /** The default point's body; both coordinates are registered with the always-on scan. */
 function markedPoint(): Record<string, unknown> {
   return locationBody(DEFAULT_FIXTURE_POINT.lat, DEFAULT_FIXTURE_POINT.lng);
+}
+
+/** A `near` filter around the default point; both coordinates are registered with the always-on scan. */
+function nearPoint(): Record<string, unknown> {
+  const { lat, lng } = locationBody(DEFAULT_FIXTURE_POINT.lat, DEFAULT_FIXTURE_POINT.lng);
+  return { lat, lng, radiusKm: 25 };
 }
 
 /** The coordinates of the default point as six-decimal text, the form the scan looks for. */
@@ -1070,6 +1078,44 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       return { testApp, response, secrets: [] };
     },
   },
+  queryOffices: {
+    path: QUERY_OFFICES,
+    fields: ['q', 'near.lat', 'near.lng'],
+    validBody: () => ({ q: 'Fixture office', near: nearPoint() }),
+    isValid: (body) => QueryOfficesBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 200,
+    // A marked name match inside the offices around the fixture point.
+    success: async () => {
+      const testApp = await createTestApp();
+      await insertOffice(testApp.deps.db);
+      const auth = await unmarkedUser(testApp);
+      const response = await sendSignedIn(
+        testApp,
+        QUERY_OFFICES,
+        { q: markedQuery(), near: nearPoint() },
+        {},
+        auth,
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ items: [], nextCursor: null, total: 0 });
+      return { testApp, response, secrets: pointTexts() };
+    },
+    // A marked name beside a box over 12 degrees wide: refused before any statement.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const auth = await unmarkedUser(testApp);
+      const response = await sendSignedIn(
+        testApp,
+        QUERY_OFFICES,
+        { q: markedQuery(), bbox: { west: -100, south: 40, east: -87, north: 42 } },
+        {},
+        auth,
+      );
+      await expectEnvelope(response, 'area_too_large');
+      return { testApp, response, secrets: [] };
+    },
+  },
   search: {
     path: SEARCH,
     transport: { method: 'get' },
@@ -1181,6 +1227,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   createUpload: 'Enumerated kind, purpose and content type, and a size.',
   getOffice: 'An issue id from the reference list.',
   listOfficeCandidates: 'An election id and an opaque cursor.',
+  listExplore: 'An issue id, a state code, an enumerated scope and an opaque cursor.',
   recordSearchClick:
     'searchId is a server-signed token and officeId a uuid; the request log keeps the route pattern only.',
 };

@@ -141,6 +141,37 @@
           "payload"
         ]
       },
+      "BboxFilter": {
+        "type": "object",
+        "properties": {
+          "west": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "south": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "east": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "north": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          }
+        },
+        "required": [
+          "west",
+          "south",
+          "east",
+          "north"
+        ]
+      },
       "Benefit": {
         "type": "string",
         "enum": [
@@ -926,6 +957,41 @@
           "error"
         ]
       },
+      "ExploreItem": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OfficeExploreItem"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "office": "#/components/schemas/OfficeExploreItem"
+          }
+        }
+      },
+      "ExploreItemPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExploreItem"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "ExportDownload": {
         "type": "object",
         "properties": {
@@ -1295,6 +1361,20 @@
           "items",
           "nextCursor",
           "attribution"
+        ]
+      },
+      "GetMyDistrictsResponse": {
+        "type": "object",
+        "properties": {
+          "districts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ViewerDistrict"
+            }
+          }
+        },
+        "required": [
+          "districts"
         ]
       },
       "HandleCheck": {
@@ -1881,6 +1961,31 @@
           "daytime",
           "evenings",
           "weekends"
+        ]
+      },
+      "NearFilter": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "radiusKm": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 25
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
         ]
       },
       "NonceResult": {
@@ -3102,6 +3207,24 @@
           "changedAt"
         ]
       },
+      "OfficeExploreItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "office"
+            ]
+          },
+          "office": {
+            "$ref": "#/components/schemas/OfficeSummary"
+          }
+        },
+        "required": [
+          "kind",
+          "office"
+        ]
+      },
       "OfficeFollowState": {
         "type": "object",
         "properties": {
@@ -4115,6 +4238,128 @@
           "retiredAt",
           "viewer"
         ]
+      },
+      "QueryOfficesBody": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "mine",
+              "state",
+              "nation"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "district": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "includeContained": {
+            "type": "boolean",
+            "default": true
+          },
+          "jurisdiction": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issue": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "minItems": 1,
+            "maxItems": 10
+          },
+          "level": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "local",
+                "county",
+                "state",
+                "federal",
+                "special"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "officeType": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "minItems": 1,
+            "maxItems": 10
+          },
+          "jurisdictionKind": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JurisdictionKind"
+            },
+            "minItems": 1,
+            "maxItems": 8
+          },
+          "minPay": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "fitsDayJob": {
+            "type": "boolean"
+          },
+          "maxHours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 80
+          },
+          "deadlineWithin": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+          },
+          "minImpact": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "minEase": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "sort": {
+            "$ref": "#/components/schemas/OfficeSort"
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          },
+          "near": {
+            "$ref": "#/components/schemas/NearFilter"
+          },
+          "bbox": {
+            "$ref": "#/components/schemas/BboxFilter"
+          }
+        }
       },
       "ReadyzResponse": {
         "type": "object",
@@ -6066,6 +6311,139 @@
         }
       }
     },
+    "/v1/explore": {
+      "get": {
+        "operationId": "listExplore",
+        "tags": [
+          "explore"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "explore_list"
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "unauthenticated",
+          "client_header_required",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            },
+            "required": false,
+            "name": "issue",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mine",
+                "state",
+                "nation"
+              ]
+            },
+            "required": false,
+            "name": "scope",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 48,
+              "default": 24
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the Explore grid: the viewer's districts, then the state, then the nation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExploreItemPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/geo/autocomplete": {
       "post": {
         "operationId": "suggestPlaces",
@@ -6714,6 +7092,85 @@
           },
           "422": {
             "description": "The version is not the current one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/districts": {
+      "get": {
+        "operationId": "getMyDistricts",
+        "tags": [
+          "me"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "me.read"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The viewer's own districts, exact ones first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMyDistrictsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The client header is missing or malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7774,6 +8231,131 @@
           },
           "422": {
             "description": "The area holds more than 5,000 offices.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/offices/query": {
+      "post": {
+        "operationId": "queryOffices",
+        "tags": [
+          "explore"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "explore_list",
+          "bodyLimitBytes": 4096
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "unauthenticated",
+          "client_header_required",
+          "origin_rejected",
+          "account_suspended",
+          "payload_too_large",
+          "area_too_large",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryOfficesBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One page of offices in the sort order, and the number of matches on the first page of an area.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfficeListPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 4,096 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The box is over 12 by 8 degrees, or the area holds more than 5,000 offices.",
             "content": {
               "application/json": {
                 "schema": {

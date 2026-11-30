@@ -19,7 +19,16 @@ const CLIENT_HEADER_EXEMPT_OPERATIONS: readonly string[] = [
 ];
 const AUTH_LEVELS: readonly string[] = ['none', 'optional', 'user', 'onboarded', 'admin'];
 // INV-40: names that would put a sensitive value in a URL.
-const SENSITIVE_PARAMETERS: readonly string[] = ['lat', 'lng', 'near', 'address', 'code', 'token'];
+const SENSITIVE_PARAMETERS: readonly string[] = [
+  'lat',
+  'lng',
+  'near',
+  'bbox',
+  'radiusKm',
+  'address',
+  'code',
+  'token',
+];
 // The route whose `q` is typed address text, which may not travel in its URL, and the one route
 // allowed a `token` parameter (INV-40).
 const Q_FORBIDDEN_OPERATIONS: readonly string[] = ['suggestPlaces'];
@@ -251,6 +260,12 @@ describe('the route registry', () => {
             ],
           },
         },
+        '/v1/c/{bbox}': {
+          get: {
+            operationId: 'probeC',
+            parameters: [parameter('bbox', 'path'), parameter('radiusKm', 'query')],
+          },
+        },
         '/v1/geo': {
           get: { operationId: 'suggestPlaces', parameters: [parameter('q', 'query')] },
         },
@@ -263,6 +278,8 @@ describe('the route registry', () => {
       'probeA lat',
       'probeA token',
       'probeB code',
+      'probeC bbox',
+      'probeC radiusKm',
       'suggestPlaces q',
     ]);
   });
