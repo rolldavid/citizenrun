@@ -14,6 +14,10 @@ import {
 import { createEnqueue } from '../../queue/enqueue.ts';
 import type { SeedContext } from '../index.ts';
 import { SAMPLE_MANIFEST_PATH, loadSampleBundle } from './020-sample-bundle.ts';
+import { restorePowersAfterEach } from '../../testing/keep-powers.ts';
+
+// The sample bundle holds power_phrases, which write the kept powers table.
+restorePowersAfterEach();
 
 // TEST-seed-sample-bundle (int:db): step 020 loads the committed sample through the loader.
 

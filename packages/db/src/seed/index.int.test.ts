@@ -24,6 +24,10 @@ import {
 import type { SeedMedia, SeedStep } from './index.ts';
 import { step as sanity } from './steps/000-sanity.ts';
 import { step as users } from './steps/010-users.ts';
+import { restorePowersAfterEach } from '../testing/keep-powers.ts';
+
+// The sample bundle holds power_phrases, which write the kept powers table.
+restorePowersAfterEach();
 
 const STEPS_DIR = new URL('./steps/', import.meta.url);
 const NOW = new Date('2027-03-05T22:17:42.123Z');

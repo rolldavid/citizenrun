@@ -8,6 +8,10 @@ import { createEnqueue } from '../queue/enqueue.ts';
 import { loadSampleBundle } from '../seed/steps/020-sample-bundle.ts';
 import { createTestBoss, getTestBucket, getTestDb, resetStorage } from '../testing/index.ts';
 import { lookupDistrictsAtPoint } from './point-lookup.ts';
+import { restorePowersAfterEach } from '../testing/keep-powers.ts';
+
+// The sample bundle holds power_phrases, which write the kept powers table.
+restorePowersAfterEach();
 
 // TEST-point-lookup `sample points resolve` and `lookup stays fast`, on the committed sample. The
 // harness empties the database before every case, so each case loads the sample itself.

@@ -15,6 +15,10 @@ import { SEED_USER_IDS } from '../ids.ts';
 import type { SeedUserKey } from '../ids.ts';
 import { runSeed } from '../index.ts';
 import { FIELD_REPORT_LINK, FIELD_REPORT_MESSAGE } from './030-locations.ts';
+import { restorePowersAfterEach } from '../../testing/keep-powers.ts';
+
+// The sample bundle holds power_phrases, which write the kept powers table.
+restorePowersAfterEach();
 
 // TEST-seed-locations: runSeed with steps 000 to 030 on the committed sample.
 
