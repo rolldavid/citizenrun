@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FONT_STACKS, color, rule, space, typeRoles } from '../design/index.ts';
+import { FONT_STACKS, color, radius, rule, shadow, space, typeRoles } from '../design/index.ts';
 import { MAP_WEB_CSS, mapWebCssVariables } from './web-css.ts';
 
 /** The selector part of each rule, one rule per line. */
@@ -34,7 +34,7 @@ describe('web-css', () => {
       [...MAP_WEB_CSS.matchAll(/var\((--cr-map-attrib-[a-z-]+)\)/g)].map((m) => m[1]),
     );
     const set = Object.keys(mapWebCssVariables(color.light, typeRoles.meta, 'Map data'));
-    expect(set).toHaveLength(12);
+    expect(set).toHaveLength(13);
     expect([...used].sort()).toEqual([...set].sort());
   });
 
@@ -43,7 +43,6 @@ describe('web-css', () => {
       const colors = color[theme];
       const vars = mapWebCssVariables(colors, typeRoles.meta, 'Map data');
       expect(vars['--cr-map-attrib-bg']).toBe(colors.surface);
-      expect(vars['--cr-map-attrib-rule']).toBe(colors.rule);
       expect(vars['--cr-map-attrib-text']).toBe(colors.textSecondary);
       expect(vars['--cr-map-attrib-font']).toBe(FONT_STACKS.sans);
       expect(vars['--cr-map-attrib-size']).toBe('12px');
@@ -52,7 +51,33 @@ describe('web-css', () => {
       expect(vars['--cr-map-attrib-pad-x']).toBe(`${String(space.x2)}px`);
       expect(vars['--cr-map-attrib-hairline']).toBe(`${String(rule.hairline)}px`);
       expect(vars['--cr-map-attrib-inset']).toBe('12px');
+      expect(vars['--cr-map-attrib-radius']).toBe(`${String(radius.full)}px`);
     }
+  });
+
+  it('draws a chip with the row shadow and no edge', () => {
+    expect(MAP_WEB_CSS).toContain('border-radius: var(--cr-map-attrib-radius);');
+    expect(MAP_WEB_CSS).toContain('box-shadow: var(--cr-map-attrib-shadow);');
+    expect(MAP_WEB_CSS).not.toMatch(/\bborder(-(?!radius)[a-z-]+)?\s*:/);
+    expect(MAP_WEB_CSS).not.toMatch(/\boutline(-[a-z-]+)?\s*:/);
+    for (const theme of ['light', 'dark'] as const) {
+      const vars = mapWebCssVariables(color[theme], typeRoles.meta, 'Map data');
+      expect(Object.keys(vars)).not.toContain('--cr-map-attrib-rule');
+      const layers = shadow[theme].row;
+      expect(layers.length).toBeGreaterThan(0);
+      const unit = (n: number): string => (n === 0 ? '0' : `${String(n)}px`);
+      const expected = layers.map(
+        ([x, y, blurRadius, spread, layerColor]) =>
+          `${unit(x)} ${unit(y)} ${unit(blurRadius)} ${unit(spread)} ${layerColor}`,
+      );
+      expect(vars['--cr-map-attrib-shadow']).toBe(expected.join(','));
+    }
+    // The two themes carry different shadows, so the theme is read from the colors passed in.
+    expect(
+      mapWebCssVariables(color.light, typeRoles.meta, 'Map data')['--cr-map-attrib-shadow'],
+    ).not.toBe(
+      mapWebCssVariables(color.dark, typeRoles.meta, 'Map data')['--cr-map-attrib-shadow'],
+    );
   });
 
   it('keeps the info icon legible', () => {
