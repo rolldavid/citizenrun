@@ -23,7 +23,7 @@ const PLAIN_TEXT_BODIES: Readonly<Record<number, string>> = {
   503: 'Service unavailable',
 };
 
-/** The paths whose errors are the JSON envelope (03b sections 1.4 and 7.1); every other path gets plain text. */
+/** The paths whose errors are the JSON envelope (D-163's tile and map group beside /v1); every other path gets plain text. */
 export const ENVELOPE_PATH_PREFIXES = ['/v1/', '/tiles/', '/map/'] as const;
 
 /** True for `/v1` and for any path that starts with one of ENVELOPE_PATH_PREFIXES. */

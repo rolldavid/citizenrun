@@ -21,6 +21,8 @@ import { registerPeopleRoutes } from './people/index.ts';
 import { registerReferenceRoutes } from './reference/index.ts';
 import { registerSafetyRoutes } from './safety/index.ts';
 import { registerSearchRoutes } from './search/index.ts';
+import { registerTileAndMapFallback } from './tiles/fallback.ts';
+import { registerTileRoutes } from './tiles/index.ts';
 import { registerUploadRoutes } from './uploads/index.ts';
 
 /** What registration takes from the environment, through `createApp`'s options and never `deps`. */
@@ -56,6 +58,10 @@ export function registerRoutes(
     registerDevRoutes(v1, deps, ctx);
   }
   app.route('/v1', v1);
+
+  // D-163 row 4: the tile routes, then the /tiles and /map fallback, last in the row.
+  registerTileRoutes(app, deps);
+  registerTileAndMapFallback(app);
 
   // D-163
   app.get('/robots.txt', limit(deps, 'web_seo'), robotsHandler(deps));
