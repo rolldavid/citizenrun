@@ -1,0 +1,101 @@
+// MAP-first-open, MAP-privacy: the area the map opens on, and how close an automatic camera may come
+// to a home (R-116, INV-48). Pure; bounds live in memory only and are never stored or logged.
+import { REGIONS, mercatorBoundsToLngLat } from '@citizenrun/shared';
+import type { MapArea } from '@citizenrun/shared';
+
+import type { LngLatBounds, MapPadding } from '@/platform/map';
+
+import { unionBounds } from './camera';
+import { AUTO_MAX_ZOOM } from './map-constants';
+import type { MapViewerDistrict, MapViewport } from './office-map.types';
+
+/** Web Mercator's tile size in pixels, which the map libraries' zoom is measured against. */
+const TILE_SIZE = 512;
+const FULL_TURN = 360;
+const HALF_TURN = 180;
+
+/** Longitude to Web Mercator x, 0 to 1 across one turn starting at -180. */
+function mercatorX(lng: number): number {
+  return (lng + HALF_TURN) / FULL_TURN;
+}
+
+/** Latitude to Web Mercator y, 0 at the top. */
+function mercatorY(lat: number): number {
+  return (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / FULL_TURN)) / Math.PI) / 2;
+}
+
+function longitudeOf(x: number): number {
+  return x * FULL_TURN - HALF_TURN;
+}
+
+function latitudeOf(y: number): number {
+  return (Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * HALF_TURN) / Math.PI;
+}
+
+/** The viewer's area: their exact local districts, else their exact county district, else Me.location.bbox, else null. */
+export function homeBounds(
+  viewerDistricts: readonly MapViewerDistrict[],
+  meBbox: LngLatBounds | null,
+): LngLatBounds | null {
+  // Approximate districts never count (R-055).
+  const drawn = viewerDistricts.filter((district) => district.exact && district.outline !== null);
+  for (const level of ['local', 'county'] as const) {
+    const boxes = drawn.flatMap((district) =>
+      district.level === level && district.outline !== null
+        ? [mercatorBoundsToLngLat(district.outline.bbox)]
+        : [],
+    );
+    const union = unionBounds(boxes);
+    if (union !== null) return union;
+  }
+  return meBbox;
+}
+
+/** Widens bounds about their centre so a fit into the map's free area is at most maxZoom (512-pixel tiles, Web Mercator). */
+export function boundsAtMaxZoom(
+  bounds: LngLatBounds,
+  size: { width: number; height: number },
+  padding: MapPadding,
+  maxZoom: number,
+): LngLatBounds {
+  const w = size.width - padding.left - padding.right;
+  const h = size.height - padding.top - padding.bottom;
+  // The surface is not laid out yet.
+  if (w <= 0 || h <= 0) return bounds;
+  const [west, south, rawEast, north] = bounds;
+  const east = west > rawEast ? rawEast + FULL_TURN : rawEast;
+  const x0 = mercatorX(west);
+  const x1 = mercatorX(east);
+  const yTop = mercatorY(north);
+  const yBottom = mercatorY(south);
+  const dx = x1 - x0;
+  const dy = yBottom - yTop;
+  const fitted = Math.min(Math.log2(w / (TILE_SIZE * dx)), Math.log2(h / (TILE_SIZE * dy)));
+  if (fitted <= maxZoom) return bounds;
+  const scale = TILE_SIZE * 2 ** maxZoom;
+  const wideX = Math.max(dx, w / scale);
+  const wideY = Math.max(dy, h / scale);
+  const cx = (x0 + x1) / 2;
+  const cy = (yTop + yBottom) / 2;
+  return [
+    longitudeOf(cx - wideX / 2),
+    latitudeOf(cy + wideY / 2),
+    longitudeOf(cx + wideX / 2),
+    latitudeOf(cy - wideY / 2),
+  ];
+}
+
+/** MAP-first-open: Surface.initialBounds. An automatic camera never goes past AUTO_MAX_ZOOM (R-116, INV-48). */
+export function initialBounds(input: {
+  session: MapViewport | null;
+  home: LngLatBounds | null;
+  area: MapArea;
+  size: { width: number; height: number };
+  padding: MapPadding;
+}): LngLatBounds {
+  if (input.session !== null) return input.session.bounds;
+  if (input.home !== null) {
+    return boundsAtMaxZoom(input.home, input.size, input.padding, AUTO_MAX_ZOOM);
+  }
+  return REGIONS[input.area].fit;
+}

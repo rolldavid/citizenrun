@@ -1,0 +1,148 @@
+// MAP-camera, MAP-coverage-bounds: where the camera may go and how it moves. Pure: no clock, no
+// surface. Longitudes are never folded into -180 to 180, because Alaska's max box is written with a
+// west edge of -188 (D-208).
+import { coveredRegions, regionOf } from '@citizenrun/shared';
+import type { MapArea } from '@citizenrun/shared';
+
+import type { LngLat, LngLatBounds, MapPadding } from '@/platform/map';
+import { mapStyle, size } from '@/ui/tokens';
+
+import { SELECT_MAX_ZOOM } from './map-constants';
+import type { MapCameraRequest, MapViewport } from './office-map.types';
+
+/** The measured controls over the map, and what the sheet covers. */
+export type MapLayout = {
+  insets: MapPadding;
+  topRowHeight: number;
+  legendHeight: number;
+  zoomButtonsShown: boolean;
+};
+
+const FULL_TURN = 360;
+
+/** The east edge of a box on the same turn as its west edge: a box whose west edge lies east of its east edge crosses the antimeridian. */
+function eastOf(bounds: LngLatBounds): number {
+  const [west, , east] = bounds;
+  return west > east ? east + FULL_TURN : east;
+}
+
+/** MAP-camera's padding: every camera move keeps the selected place clear of the controls. */
+export function cameraPadding(layout: MapLayout): MapPadding {
+  const inset = mapStyle.controlInset;
+  const zoomColumn = layout.zoomButtonsShown ? size.target + inset : 0;
+  return {
+    top: inset + layout.topRowHeight + inset,
+    right: layout.insets.right + inset + zoomColumn,
+    bottom: layout.insets.bottom + inset + layout.legendHeight + inset,
+    left: inset,
+  };
+}
+
+/** A motion token's duration, or 0 under reduced motion, which PM-map turns into a jump. */
+export function durationOf(tokenMs: number, reducedMotion: boolean): number {
+  return reducedMotion ? 0 : tokenMs;
+}
+
+export function boundsCentre(bounds: LngLatBounds): LngLat {
+  const [west, south, , north] = bounds;
+  return [(west + eastOf(bounds)) / 2, (south + north) / 2];
+}
+
+export function unionBounds(list: readonly LngLatBounds[]): LngLatBounds | null {
+  const [first, ...rest] = list;
+  if (first === undefined) return null;
+  let [west, south, , north] = first;
+  let east = eastOf(first);
+  for (const bounds of rest) {
+    west = Math.min(west, bounds[0]);
+    south = Math.min(south, bounds[1]);
+    east = Math.max(east, eastOf(bounds));
+    north = Math.max(north, bounds[3]);
+  }
+  return [west, south, east, north];
+}
+
+/** Whether `inner` lies wholly inside `outer`, edges included; `inner` is also tried one turn west and east. */
+export function boundsInside(inner: LngLatBounds, outer: LngLatBounds): boolean {
+  const [outerWest, outerSouth, , outerNorth] = outer;
+  const outerEast = eastOf(outer);
+  const [innerWest, innerSouth, , innerNorth] = inner;
+  const innerEast = eastOf(inner);
+  if (innerSouth < outerSouth || innerNorth > outerNorth) return false;
+  return [0, -FULL_TURN, FULL_TURN].some(
+    (shift) => innerWest + shift >= outerWest && innerEast + shift <= outerEast,
+  );
+}
+
+/** MAP-coverage-bounds: the region the map opens on. */
+export function regionAtOpen(
+  home: LngLatBounds | null,
+  coveredAreas: readonly MapArea[],
+  session: MapViewport | null,
+): MapArea {
+  if (session !== null) return session.area;
+  const covered = coveredRegions(coveredAreas);
+  if (home !== null) {
+    const area = regionOf(boundsCentre(home));
+    if (area !== null && covered.includes(area)) return area;
+  }
+  return covered[0] ?? 'lower48';
+}
+
+export type RequestDecision =
+  | { kind: 'ignore' }
+  | { kind: 'fly-point'; point: LngLat; zoom: number }
+  | { kind: 'fly-bounds'; bounds: LngLatBounds; maxZoom: number }
+  | {
+      kind: 'change-region';
+      area: MapArea;
+      target: { point: LngLat; zoom: number } | { bounds: LngLatBounds; maxZoom: number } | null;
+    };
+
+/** MAP-office-map: camera requests. A target in another covered region is a cut, never a flight across open ocean. */
+export function decideCameraRequest(
+  request: MapCameraRequest,
+  areaInView: MapArea,
+  coveredAreas: readonly MapArea[],
+): RequestDecision {
+  if (request.kind === 'region') {
+    return coveredAreas.includes(request.area)
+      ? { kind: 'change-region', area: request.area, target: null }
+      : { kind: 'ignore' };
+  }
+  const area =
+    request.kind === 'point' ? regionOf(request.point) : regionOf(boundsCentre(request.bounds));
+  if (area === null || !coveredAreas.includes(area)) return { kind: 'ignore' };
+  if (request.kind === 'point') {
+    const target = { point: request.point, zoom: request.zoom };
+    return area === areaInView
+      ? { kind: 'fly-point', ...target }
+      : { kind: 'change-region', area, target };
+  }
+  const target = { bounds: request.bounds, maxZoom: request.maxZoom };
+  return area === areaInView
+    ? { kind: 'fly-bounds', ...target }
+    : { kind: 'change-region', area, target };
+}
+
+export type SelectionMove =
+  | { kind: 'fly'; center: LngLat; zoom: number }
+  | { kind: 'fit'; bounds: LngLatBounds; maxZoom: number };
+
+/** MAP-selection: a pin flies to its point; a district fits when wholly in view, else its pressed point is centred (PC7B-22). */
+export function selectionMove(input: {
+  kind: 'place' | 'district';
+  point: LngLat | null;
+  featureBounds: LngLatBounds | null;
+  pressed: LngLat;
+  view: LngLatBounds;
+  zoom: number;
+}): SelectionMove {
+  if (input.kind === 'place') {
+    return { kind: 'fly', center: input.point ?? input.pressed, zoom: input.zoom };
+  }
+  if (input.featureBounds !== null && boundsInside(input.featureBounds, input.view)) {
+    return { kind: 'fit', bounds: input.featureBounds, maxZoom: SELECT_MAX_ZOOM };
+  }
+  return { kind: 'fly', center: input.pressed, zoom: input.zoom };
+}

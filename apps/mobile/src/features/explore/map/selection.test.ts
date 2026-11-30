@@ -1,0 +1,324 @@
+import { lngLatToMercator, mercatorBoundsToLngLat } from '@citizenrun/shared';
+import type { OfficeSummary } from '@citizenrun/shared';
+import { describe, expect, it, vi } from 'vitest';
+
+import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
+import type { LngLat, LngLatBounds, MapFeature, MapHit } from '@/platform/map';
+
+import { pinSizeFor } from './expressions';
+import type { MapColorMode } from './layers';
+import {
+  buildNeighbourRing,
+  districtSelectionFrom,
+  featureCentre,
+  placeSelectionFrom,
+  resolvePress,
+  selectionForOffice,
+  stepRing,
+} from './selection';
+import type { PressState } from './selection';
+
+// The motion entry loads Reanimated, which a test without a DOM cannot import; these modules read
+// only its tokens, so the entry is replaced by them.
+vi.mock('@/ui/motion', async () => {
+  const { motion: tokens } = await import('@citizenrun/shared');
+  return { motion: tokens };
+});
+
+const ALL: MapColorMode = { kind: 'all' };
+const RENT: MapColorMode = { kind: 'issue', issueId: 'rent-housing' };
+const PRESS: LngLat = [-78.64, 35.78];
+
+type Props = MapFeature['properties'];
+
+function pin(id: number, point: LngLat, properties: Props = {}): MapFeature {
+  return {
+    layerId: 'cr-pins-hit',
+    sourceId: 'cr-offices',
+    id,
+    properties: {
+      cluster: false,
+      district_id: `fixture-district-${String(id)}`,
+      count: 1,
+      top_type: 'mayor',
+      slug: `fixture-office-${String(id)}`,
+      o: 2,
+      ...properties,
+    },
+    point,
+    bounds: null,
+  };
+}
+
+function bubble(id: number, point: LngLat, expandZoom: number | null): MapFeature {
+  return {
+    layerId: 'cr-bubbles-hit',
+    sourceId: 'cr-offices',
+    id,
+    properties: { cluster: true, count: 12, places: 4, expand_zoom: expandZoom },
+    point,
+    bounds: null,
+  };
+}
+
+function district(
+  id: number,
+  bounds: LngLatBounds | null,
+  layerId = 'cr-local-fill-a',
+  properties: Props = {},
+): MapFeature {
+  return {
+    layerId,
+    sourceId: 'cr-districts-local',
+    id,
+    properties: {
+      district_id: `fixture-district-${String(id)}`,
+      name: `Fixture district ${String(id)}`,
+      n: 6,
+      ...properties,
+    },
+    point: null,
+    bounds,
+  };
+}
+
+function hit(features: readonly MapFeature[], lngLat: LngLat = PRESS): MapHit {
+  return { point: { x: 100, y: 100 }, lngLat, features };
+}
+
+function state(change: Partial<PressState> = {}): PressState {
+  return { level: 'local', activeSlot: 'a', selection: null, mode: ALL, ...change };
+}
+
+const NEAR: LngLat = [-78.6401, 35.7801];
+const FARTHER: LngLat = [-78.645, 35.785];
+
+describe('resolvePress', () => {
+  it('resolvePress order', () => {
+    const selected = placeSelectionFrom(pin(7, NEAR), ALL);
+    expect(
+      resolvePress(hit([pin(8, FARTHER), pin(7, NEAR)]), state({ selection: selected })),
+    ).toEqual({ kind: 'none' });
+
+    const underPin = district(30, [-78.7, 35.7, -78.6, 35.8]);
+    const pinFirst = resolvePress(hit([pin(9, NEAR), underPin]), state());
+    expect(pinFirst.kind).toBe('select');
+    if (pinFirst.kind === 'select') expect(pinFirst.selection.kind).toBe('place');
+
+    expect(resolvePress(hit([bubble(2 ** 50 + 5, NEAR, 11), underPin]), state())).toEqual({
+      kind: 'expand',
+      point: NEAR,
+      zoom: 11,
+    });
+
+    const onDistrict = resolvePress(hit([underPin]), state());
+    expect(onDistrict).toEqual({
+      kind: 'select',
+      feature: underPin,
+      selection: {
+        kind: 'district',
+        districtId: 'fixture-district-30',
+        tileId: 30,
+        level: 'local',
+        name: 'Fixture district 30',
+        officeCount: 6,
+        outline: null,
+      },
+    });
+
+    const inactive = district(31, null, 'cr-local-fill-b');
+    expect(resolvePress(hit([inactive]), state())).toEqual({ kind: 'clear' });
+    expect(resolvePress(hit([]), state())).toEqual({ kind: 'clear' });
+  });
+
+  it('reads the fill layer of the shown level and the active slot', () => {
+    const onB = district(32, null, 'cr-local-fill-b');
+    expect(resolvePress(hit([onB]), state({ activeSlot: 'b' })).kind).toBe('select');
+    expect(resolvePress(hit([onB]), state({ level: 'county', activeSlot: 'b' })).kind).toBe(
+      'clear',
+    );
+  });
+
+  it('the nearest point wins', () => {
+    const outcome = resolvePress(hit([pin(1, FARTHER), pin(2, NEAR)]), state());
+    expect(outcome.kind).toBe('select');
+    if (outcome.kind === 'select') expect(outcome.selection.tileId).toBe(2);
+  });
+
+  it('keeps the earlier, topmost feature on a tie', () => {
+    const outcome = resolvePress(hit([pin(3, NEAR), pin(4, NEAR)]), state());
+    if (outcome.kind !== 'select') throw new Error('Expected a selection.');
+    expect(outcome.selection.tileId).toBe(3);
+  });
+
+  it('skips a feature whose selection cannot be built', () => {
+    const broken = pin(5, NEAR, { top_type: null });
+    const outcome = resolvePress(hit([broken, pin(6, FARTHER)]), state());
+    if (outcome.kind !== 'select') throw new Error('Expected a selection.');
+    expect(outcome.selection.tileId).toBe(6);
+    const nameless = district(33, null, 'cr-local-fill-a', { district_id: null });
+    expect(resolvePress(hit([nameless]), state())).toEqual({ kind: 'clear' });
+  });
+
+  it('gives nothing for a bubble with no expand_zoom', () => {
+    expect(resolvePress(hit([bubble(2 ** 50 + 6, NEAR, null)]), state())).toEqual({
+      kind: 'none',
+    });
+  });
+});
+
+describe('place and district selections', () => {
+  it('place selection', () => {
+    const one = placeSelectionFrom(pin(40, NEAR, { count: 1, slug: 'fixture-office-40' }), ALL);
+    expect(one).toMatchObject({
+      kind: 'place',
+      officeSlug: 'fixture-office-40',
+      issueOfficeCount: null,
+    });
+    const three = placeSelectionFrom(pin(41, NEAR, { count: 3 }), ALL);
+    expect(three).toMatchObject({ officeSlug: null, officeCount: 3 });
+    const issue = placeSelectionFrom(pin(42, NEAR, { count: 3, 'n:rent-housing': 2 }), RENT);
+    expect(issue).toMatchObject({ issueOfficeCount: 2 });
+    const absent = placeSelectionFrom(pin(43, NEAR, { count: 3 }), RENT);
+    expect(absent).toMatchObject({ issueOfficeCount: 0 });
+
+    const properties = { o: 4, 'o:rent-housing': 2 };
+    const large = pin(44, NEAR, properties);
+    expect(placeSelectionFrom(large, ALL)).toMatchObject({
+      sizeBucket: pinSizeFor(large.properties, ALL),
+    });
+    expect(placeSelectionFrom(large, ALL)).toMatchObject({ sizeBucket: 'large' });
+    expect(placeSelectionFrom(large, RENT)).toMatchObject({ sizeBucket: 'medium' });
+
+    expect(placeSelectionFrom(pin(45, NEAR, { top_type: null }), ALL)).toBeNull();
+    expect(placeSelectionFrom({ ...pin(46, NEAR), point: null }, ALL)).toBeNull();
+    expect(placeSelectionFrom({ ...pin(47, NEAR), id: null }, ALL)).toBeNull();
+  });
+
+  it('district selection', () => {
+    expect(
+      districtSelectionFrom(district(50, null, 'x', { name: null, n: null }), 'county'),
+    ).toEqual({
+      kind: 'district',
+      districtId: 'fixture-district-50',
+      tileId: 50,
+      level: 'county',
+      name: null,
+      officeCount: null,
+      outline: null,
+    });
+    expect(districtSelectionFrom({ ...district(51, null), id: null }, 'local')).toBeNull();
+  });
+
+  it('featureCentre', () => {
+    expect(featureCentre(pin(60, NEAR))).toEqual(NEAR);
+    expect(featureCentre(district(61, [-80, 34, -78, 36]))).toEqual([-79, 35]);
+    expect(featureCentre(district(62, null))).toBeNull();
+  });
+});
+
+describe('neighbour ring', () => {
+  it('neighbour ring', () => {
+    const pressed = district(1, [-79.0, 35.0, -78.9, 35.1]);
+    const pieces = [
+      district(2, [-78.8, 35.0, -78.7, 35.1]),
+      district(2, [-78.7, 35.0, -78.6, 35.1]),
+      district(2, [-78.6, 35.05, -78.5, 35.2]),
+    ];
+    const far = district(3, [-77.0, 35.0, -76.9, 35.1]);
+    const ring = buildNeighbourRing(pressed, [far, ...pieces, pressed], 'district');
+    expect(ring.index).toBe(0);
+    expect(ring.items.map((item) => item.id)).toEqual([1, 2, 3]);
+    expect(ring.items[1]?.bounds).toEqual([-78.8, 35.0, -78.5, 35.2]);
+
+    const many = Array.from({ length: 25 }, (_, i) =>
+      pin(100 + i, [-78.64 + i * 0.01, 35.78] as const),
+    );
+    const big = buildNeighbourRing(pin(99, PRESS), many, 'place');
+    expect(big.items).toHaveLength(21);
+    expect(big.items[0]?.id).toBe(99);
+    expect(big.items.slice(1).map((item) => item.id)).toEqual(
+      Array.from({ length: 20 }, (_, i) => 100 + i),
+    );
+
+    const first = stepRing(ring, 'next');
+    const second = first === null ? null : stepRing(first.ring, 'next');
+    const back = second === null ? null : stepRing(second.ring, 'previous');
+    expect(second?.ring.index).toBe(2);
+    expect(back?.ring.index).toBe(1);
+    expect(back?.feature.id).toBe(2);
+    expect(stepRing(ring, 'previous')).toBeNull();
+    expect(second === null ? 'missing' : stepRing(second.ring, 'next')).toBeNull();
+  });
+
+  it('drops features without a centre or an id, and breaks distance ties by id', () => {
+    const pressed = pin(1, PRESS);
+    const left = pin(9, [-78.65, 35.78]);
+    const right = pin(8, [-78.65, 35.78]);
+    const ring = buildNeighbourRing(
+      pressed,
+      [left, right, { ...pin(10, PRESS), id: null }, district(11, null)],
+      'place',
+    );
+    expect(ring.items.map((item) => item.id)).toEqual([1, 8, 9]);
+  });
+});
+
+describe('selectionForOffice', () => {
+  const [minX, minY] = lngLatToMercator([-78.7, 35.7]);
+  const [maxX, maxY] = lngLatToMercator([-78.5, 35.9]);
+  const outline: NonNullable<OfficeSummary['outline']> = {
+    svg: 'M0 0 L1000 0 L1000 1000 L0 1000 Z',
+    bbox: [minX, minY, maxX, maxY],
+  };
+  const ref = {
+    id: '01890000-0000-7000-8000-000000000401',
+    tileId: 401,
+    name: 'Fixture Ward 4',
+    level: 'local' as const,
+    geometryQuality: 'exact' as const,
+  };
+
+  it('selectionForOffice', () => {
+    const exact = selectionForOffice(fixtureOfficeSummary({ district: ref, outline }), 7);
+    expect(exact).toEqual({
+      selection: {
+        kind: 'district',
+        districtId: ref.id,
+        tileId: 401,
+        level: 'local',
+        name: 'Fixture Ward 4',
+        officeCount: null,
+        outline: null,
+      },
+      cameraRequest: {
+        seq: 7,
+        kind: 'bounds',
+        bounds: mercatorBoundsToLngLat(outline.bbox),
+        maxZoom: 14,
+      },
+      level: 'local',
+    });
+
+    const approx = selectionForOffice(
+      fixtureOfficeSummary({
+        district: { ...ref, level: 'county', geometryQuality: 'county_approx' },
+        outline,
+      }),
+      8,
+    );
+    expect(approx.selection).toMatchObject({ outline, level: 'county' });
+    expect(approx.level).toBe('county');
+
+    const special = selectionForOffice(
+      fixtureOfficeSummary({ district: { ...ref, level: 'special' }, outline }),
+      9,
+    );
+    expect(special.selection).toMatchObject({ outline, level: 'special' });
+    expect(special.level).toBeNull();
+
+    const none = selectionForOffice(fixtureOfficeSummary({ district: ref, outline: null }), 10);
+    expect(none.cameraRequest).toBeNull();
+    expect(none.selection).toMatchObject({ outline: null });
+  });
+});

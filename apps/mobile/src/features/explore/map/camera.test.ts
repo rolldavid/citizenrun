@@ -1,0 +1,181 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import type { LngLat, LngLatBounds } from '@/platform/map';
+import { motion } from '@/ui/motion';
+
+import {
+  boundsCentre,
+  boundsInside,
+  cameraPadding,
+  decideCameraRequest,
+  durationOf,
+  regionAtOpen,
+  selectionMove,
+  unionBounds,
+} from './camera';
+
+// The motion entry loads Reanimated, which a test without a DOM cannot import; these modules read
+// only its tokens, so the entry is replaced by them.
+vi.mock('@/ui/motion', async () => {
+  const { motion: tokens } = await import('@citizenrun/shared');
+  return { motion: tokens };
+});
+
+const RALEIGH: LngLat = [-78.64, 35.78];
+const HONOLULU: LngLat = [-157.86, 21.31];
+const MID_ATLANTIC: LngLat = [-40, 30];
+const ANCHORAGE_BOX: LngLatBounds = [-150.0, 61.1, -149.7, 61.3];
+
+describe('cameraPadding', () => {
+  it('padding keeps the controls clear', () => {
+    const layout = {
+      insets: { top: 0, right: 0, bottom: 300, left: 0 },
+      topRowHeight: 44,
+      legendHeight: 80,
+      zoomButtonsShown: true,
+    };
+    expect(cameraPadding(layout)).toEqual({ top: 68, bottom: 404, left: 12, right: 68 });
+    expect(cameraPadding({ ...layout, zoomButtonsShown: false }).right).toBe(12);
+  });
+
+  it('adds the sheet to the right inset only through insets.right', () => {
+    const padding = cameraPadding({
+      insets: { top: 0, right: 20, bottom: 0, left: 0 },
+      topRowHeight: 44,
+      legendHeight: 80,
+      zoomButtonsShown: false,
+    });
+    expect(padding.right).toBe(32);
+    expect(padding.bottom).toBe(104);
+  });
+});
+
+describe('durationOf', () => {
+  it('durations', () => {
+    expect(durationOf(motion.duration.cameraFly, false)).toBe(1200);
+    expect(durationOf(motion.duration.cameraFly, true)).toBe(0);
+  });
+});
+
+describe('regionAtOpen', () => {
+  it('region at open', () => {
+    const session = { bounds: [-158, 21, -157, 22] as const, zoom: 9, area: 'hawaii' as const };
+    expect(regionAtOpen(null, ['lower48'], session)).toBe('hawaii');
+    expect(regionAtOpen(ANCHORAGE_BOX, ['lower48', 'alaska'], null)).toBe('alaska');
+    expect(regionAtOpen(ANCHORAGE_BOX, ['lower48'], null)).toBe('lower48');
+    expect(regionAtOpen(null, ['hawaii', 'lower48'], null)).toBe('lower48');
+    expect(regionAtOpen(null, [], null)).toBe('lower48');
+  });
+
+  it('falls back to the first covered region when the home is outside every covered one', () => {
+    expect(regionAtOpen(ANCHORAGE_BOX, ['hawaii', 'guam'], null)).toBe('hawaii');
+  });
+});
+
+describe('decideCameraRequest', () => {
+  it('camera requests', () => {
+    expect(
+      decideCameraRequest({ seq: 1, kind: 'point', point: RALEIGH, zoom: 11 }, 'lower48', [
+        'lower48',
+      ]),
+    ).toEqual({ kind: 'fly-point', point: RALEIGH, zoom: 11 });
+    expect(
+      decideCameraRequest({ seq: 2, kind: 'point', point: HONOLULU, zoom: 10 }, 'lower48', [
+        'lower48',
+        'hawaii',
+      ]),
+    ).toEqual({ kind: 'change-region', area: 'hawaii', target: { point: HONOLULU, zoom: 10 } });
+    expect(
+      decideCameraRequest({ seq: 3, kind: 'point', point: HONOLULU, zoom: 10 }, 'lower48', [
+        'lower48',
+      ]),
+    ).toEqual({ kind: 'ignore' });
+    expect(
+      decideCameraRequest({ seq: 4, kind: 'point', point: MID_ATLANTIC, zoom: 10 }, 'lower48', [
+        'lower48',
+      ]),
+    ).toEqual({ kind: 'ignore' });
+    expect(
+      decideCameraRequest({ seq: 5, kind: 'region', area: 'hawaii' }, 'lower48', [
+        'lower48',
+        'hawaii',
+      ]),
+    ).toEqual({ kind: 'change-region', area: 'hawaii', target: null });
+  });
+
+  it('places a bounds request by its centre', () => {
+    const bounds: LngLatBounds = [-78.7, 35.7, -78.5, 35.9];
+    expect(
+      decideCameraRequest({ seq: 1, kind: 'bounds', bounds, maxZoom: 14 }, 'lower48', ['lower48']),
+    ).toEqual({ kind: 'fly-bounds', bounds, maxZoom: 14 });
+    expect(
+      decideCameraRequest({ seq: 2, kind: 'bounds', bounds, maxZoom: 14 }, 'hawaii', [
+        'hawaii',
+        'lower48',
+      ]),
+    ).toEqual({ kind: 'change-region', area: 'lower48', target: { bounds, maxZoom: 14 } });
+    expect(
+      decideCameraRequest({ seq: 3, kind: 'region', area: 'guam' }, 'lower48', ['lower48']),
+    ).toEqual({ kind: 'ignore' });
+  });
+});
+
+describe('selectionMove', () => {
+  const view: LngLatBounds = [-80, 35, -78, 36.5];
+  const pressed: LngLat = [-78.9, 35.9];
+
+  it('selection moves', () => {
+    expect(
+      selectionMove({ kind: 'place', point: RALEIGH, featureBounds: null, pressed, view, zoom: 9 }),
+    ).toEqual({ kind: 'fly', center: RALEIGH, zoom: 9 });
+    const inside: LngLatBounds = [-79, 35.5, -78.5, 36];
+    expect(
+      selectionMove({
+        kind: 'district',
+        point: null,
+        featureBounds: inside,
+        pressed,
+        view,
+        zoom: 9,
+      }),
+    ).toEqual({ kind: 'fit', bounds: inside, maxZoom: 14 });
+    expect(
+      selectionMove({
+        kind: 'district',
+        point: null,
+        featureBounds: [-82, 34, -76, 37],
+        pressed,
+        view,
+        zoom: 9,
+      }),
+    ).toEqual({ kind: 'fly', center: pressed, zoom: 9 });
+    expect(
+      selectionMove({ kind: 'district', point: null, featureBounds: null, pressed, view, zoom: 9 }),
+    ).toEqual({ kind: 'fly', center: pressed, zoom: 9 });
+  });
+});
+
+describe('bounds helpers', () => {
+  it('union across the antimeridian', () => {
+    const aleutians: LngLatBounds = [-188.0, 50.5, -170.0, 55.0];
+    const mainland: LngLatBounds = [-169.0, 53.5, -129.5, 71.5];
+    expect(unionBounds([mainland, aleutians])).toEqual([-188.0, 50.5, -129.5, 71.5]);
+    expect(unionBounds([])).toBeNull();
+  });
+
+  it('reads a box whose west edge is east of its east edge as crossing the antimeridian', () => {
+    const crossing: LngLatBounds = [172.0, 51.0, -170.0, 53.0];
+    expect(boundsCentre(crossing)).toEqual([181, 52]);
+    expect(boundsInside([175, 51.5, 179, 52.5], crossing)).toBe(true);
+    expect(boundsInside([-175, 51.5, -171, 52.5], crossing)).toBe(true);
+    expect(boundsInside([-165, 51.5, -160, 52.5], crossing)).toBe(false);
+  });
+
+  it('keeps a box west of -180 as written', () => {
+    const alaskaMax: LngLatBounds = [-188.0, 50.5, -128.0, 72.5];
+    expect(boundsCentre(alaskaMax)).toEqual([-158, 61.5]);
+    expect(boundsInside([-187, 51, -186, 52], alaskaMax)).toBe(true);
+    expect(boundsInside([173, 51, 174, 52], alaskaMax)).toBe(true);
+    expect(boundsInside([-127, 51, -126, 52], alaskaMax)).toBe(false);
+  });
+});
