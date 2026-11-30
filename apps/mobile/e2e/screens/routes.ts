@@ -192,6 +192,14 @@ const openOfficeSources = openOfficeSheet('office.sources-open-1', 'office.sourc
 const openOfficeSteps = openOfficeSheet('office.steps-open', 'office.steps-sheet');
 const openOfficeReport = openOfficeSheet('office.report-open', 'office.report-sheet');
 
+/** Presses one of the office page's meters and waits for its inputs panel. */
+function openOfficeInputs(meter: string, panel: string): (page: Page) => Promise<void> {
+  return async (page) => {
+    await page.getByTestId(meter).click();
+    await expect(page.getByTestId(panel)).toBeVisible();
+  };
+}
+
 /**
  * Opens the field-report sheet and scrolls its own list to the end, where the state a fixture is
  * named for shows: Send busy, the error notice or the link's error under its field.
@@ -1952,6 +1960,43 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/onboarding-location/locationSkipError',
     auth: 'none',
   },
+  // The district reveal in place of the step's content; its map is the running stack's.
+  {
+    id: 'onboarding-location-location-reveal',
+    path: '/dev/screens/onboarding-location/locationReveal',
+    auth: 'none',
+  },
+  // The district reveal, drawn on its own. A map that is not loading or failed is the stack's.
+  {
+    id: 'onboarding-reveal-reveal-fourteen',
+    path: '/dev/screens/onboarding-reveal/revealFourteen',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-reveal-reveal-one',
+    path: '/dev/screens/onboarding-reveal/revealOne',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-reveal-reveal-map-loading',
+    path: '/dev/screens/onboarding-reveal/revealMapLoading',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-reveal-reveal-map-error',
+    path: '/dev/screens/onboarding-reveal/revealMapError',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-reveal-reveal-no-outline',
+    path: '/dev/screens/onboarding-reveal/revealNoOutline',
+    auth: 'none',
+  },
+  {
+    id: 'onboarding-reveal-reveal-approximate',
+    path: '/dev/screens/onboarding-reveal/revealApproximate',
+    auth: 'none',
+  },
   // Welcome, sign-in and the two screens that stand in place of sign-in. A code fixture counts its
   // wait from the fixtures' own time, so its capture is taken at that time.
   {
@@ -2365,6 +2410,29 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/office-slug/officeReportLinkInvalid',
     auth: 'none',
     prepare: openOfficeReportForm,
+  },
+  {
+    id: 'office-slug-office-primary-decides',
+    path: '/dev/screens/office-slug/officePrimaryDecides',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-entrenched',
+    path: '/dev/screens/office-slug/officeEntrenched',
+    auth: 'none',
+  },
+  // The two page meters' inputs panels, each opened by its meter.
+  {
+    id: 'office-slug-office-ready-ease-open',
+    path: '/dev/screens/office-slug/officeReady',
+    auth: 'none',
+    prepare: openOfficeInputs('office.meter-ease', 'office.ease-inputs'),
+  },
+  {
+    id: 'office-slug-office-ready-impact-open',
+    path: '/dev/screens/office-slug/officeReady',
+    auth: 'none',
+    prepare: openOfficeInputs('office.meter-impact', 'office.impact-inputs'),
   },
   // The officeholder page, in the app's shell with no item lit.
   { id: 'c-slug-person-loading', path: '/dev/screens/c-slug/personLoading', auth: 'none' },

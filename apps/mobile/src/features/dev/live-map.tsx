@@ -8,9 +8,11 @@ import type { JSX } from 'react';
 import {
   FIXTURE_BROKEN_MAP_VERSION,
   FIXTURE_LIVE_MAP_VERSION,
+  FIXTURE_LIVE_STYLE_URL,
   useMapResources,
 } from '@/features/explore';
 import type { ExploreViewModel } from '@/features/explore';
+import type { DistrictRevealViewModel } from '@/features/onboarding';
 import { queryClient } from '@/platform/query-client';
 
 type ExploreView = (props: { vm: ExploreViewModel }) => JSX.Element;
@@ -91,4 +93,68 @@ export function withLiveExploreMap(View: ExploreView): ExploreView {
     );
   }
   return LiveExploreMap;
+}
+
+type ViewOf<VM> = (props: { vm: VM }) => JSX.Element;
+
+/** The reveal with the stack's styles in place of the sentinel, or as it is when it carries none. */
+function liveReveal(
+  reveal: DistrictRevealViewModel,
+  resources: Pick<MapResources, 'meta' | 'status'>,
+): DistrictRevealViewModel {
+  const { meta } = resources;
+  if (resources.status !== 'ready' || meta === null) {
+    return {
+      ...reveal,
+      map: {
+        status: resources.status === 'error' ? 'error' : 'loading',
+        styleUrl: null,
+        styleUrlDark: null,
+        sources: [],
+      },
+    };
+  }
+  return {
+    ...reveal,
+    map: {
+      status: 'ready',
+      // The map's style URL rule: each style with the tile version.
+      styleUrl: `${meta.styles.light}?v=${meta.tileVersion}`,
+      styleUrlDark: `${meta.styles.dark}?v=${meta.tileVersion}`,
+      sources: meta.sources,
+    },
+  };
+}
+
+function LiveRevealView<VM>(props: {
+  View: ViewOf<VM>;
+  vm: VM;
+  reveal: DistrictRevealViewModel;
+  write: (vm: VM, reveal: DistrictRevealViewModel) => VM;
+}): JSX.Element {
+  const { View, vm, reveal, write } = props;
+  const resources = useMapResources();
+  return <View vm={write(vm, liveReveal(reveal, resources))} />;
+}
+
+/**
+ * Wraps a view that draws SCR-onboarding-reveal so a fixture whose reveal map points at the live
+ * sentinel style draws the running stack's map: `read` finds the reveal in the view-model and
+ * `write` puts the live one back. Any other view-model passes through unchanged.
+ */
+export function withLiveRevealMap<VM>(
+  View: ViewOf<VM>,
+  read: (vm: VM) => DistrictRevealViewModel | null,
+  write: (vm: VM, reveal: DistrictRevealViewModel) => VM,
+): ViewOf<VM> {
+  function LiveRevealMap(props: { vm: VM }): JSX.Element {
+    const reveal = read(props.vm);
+    if (reveal?.map.styleUrl !== FIXTURE_LIVE_STYLE_URL) return <View vm={props.vm} />;
+    return (
+      <QueryClientProvider client={queryClient.get()}>
+        <LiveRevealView View={View} vm={props.vm} reveal={reveal} write={write} />
+      </QueryClientProvider>
+    );
+  }
+  return LiveRevealMap;
 }

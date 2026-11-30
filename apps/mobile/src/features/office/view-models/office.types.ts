@@ -28,7 +28,7 @@ export type OfficeReadyData = {
     onShowAll: (() => void) | null;
   };
   officeholders: readonly { holder: OfficeDetail['officeholders'][number]; entry: PersonEntry }[];
-  mapRow: { onOpen: (() => void) | null }; // null until the map row's tap is built (MAP-mini-map)
+  mapRow: { onOpen: (() => void) | null }; // MAP-mini-map: opens Explore's map on the district; null with no outline
   fieldReport: OfficeFieldReport | null; // null when logged out
   onOpenSource: (url: string) => void; // links.openExternal
   onRefresh: () => void;

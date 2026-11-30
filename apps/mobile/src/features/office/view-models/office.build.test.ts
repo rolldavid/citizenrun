@@ -38,6 +38,7 @@ function input(overrides: Partial<OfficeBuildInput> = {}): OfficeBuildInput {
       onSelectIssue: noop,
       onOpenSource: noop,
       onRefresh: noop,
+      onOpenMap: noop,
     },
     ...overrides,
   };
@@ -147,7 +148,20 @@ describe('buildOffice', () => {
     expect(buildOffice(given).office).toBe(given.office);
   });
 
-  it('the map row has no tap', () => {
-    expect(buildOffice(input()).mapRow.onOpen).toBeNull();
+  it('the map row opens the map on an office with an outline', () => {
+    const opened: OfficeDetail[] = [];
+    const given = input();
+    const onOpen = buildOffice({
+      ...given,
+      callbacks: { ...given.callbacks, onOpenMap: (office) => opened.push(office) },
+    }).mapRow.onOpen;
+    expect(onOpen).not.toBeNull();
+    onOpen?.();
+    expect(opened).toEqual([OFFICE]);
+    expect(opened[0]).toBe(OFFICE);
+  });
+
+  it('the map row has no tap without an outline', () => {
+    expect(buildOffice(input({ office: { ...OFFICE, outline: null } })).mapRow.onOpen).toBeNull();
   });
 });

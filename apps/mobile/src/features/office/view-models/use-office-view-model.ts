@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { navigateTo, signInHref } from '@/lib/navigation';
+import { navigateTo, openExploreOnOffice, signInHref } from '@/lib/navigation';
 import { useSessionPresence } from '@/lib/session-state';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
@@ -72,6 +72,8 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
         candidates.refetch();
       }
     },
+    // The office goes to Explore in memory; the office page imports nothing of the map (D-164).
+    onOpenMap: openExploreOnOffice,
   };
 
   const view = viewStateOf<OfficeReadyData | null>(

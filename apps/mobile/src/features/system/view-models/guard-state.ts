@@ -4,7 +4,12 @@ import Constants from 'expo-constants';
 import { useGlobalSearchParams, usePathname, useRootNavigationState } from 'expo-router';
 import { useEffect } from 'react';
 
-import { markNavigationReady, peekRememberedNext, resolveGuard } from '@/lib/navigation';
+import {
+  markNavigationReady,
+  peekRememberedNext,
+  resolveGuard,
+  useRevealShowing,
+} from '@/lib/navigation';
 import type { GuardInput, GuardResult } from '@/lib/navigation';
 import { useSessionPresence } from '@/lib/session-state';
 import type { SessionPresence } from '@/platform/session';
@@ -48,6 +53,7 @@ export function useGuardState(): GuardState {
   const upgradeBlocked = useUpgradeBlocked();
   const { breakpoint } = useBreakpoint();
   const navigatorReady = hasMounted(useRootNavigationState());
+  const revealShowing = useRevealShowing();
   const variant: unknown = Constants.expoConfig?.extra?.variant;
 
   const input: GuardInput = {
@@ -57,7 +63,7 @@ export function useGuardState(): GuardState {
     session: guardSessionOf(presence, me),
     upgradeBlocked,
     landingPageSupported: false,
-    revealShowing: false,
+    revealShowing,
     breakpoint,
     devRoutesAllowed: variant !== 'production',
   };

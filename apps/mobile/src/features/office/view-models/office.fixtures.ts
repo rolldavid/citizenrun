@@ -5,6 +5,7 @@ import type {
   FilingTrack,
   OfficeDetail,
   PersonSummary,
+  ResultView,
 } from '@citizenrun/shared';
 
 import type { OfficeFieldReport, OfficeReadyData, OfficeViewModel } from './office.types';
@@ -26,6 +27,12 @@ const PAY_SOURCE = 'https://wrencounty.example/budget-2026';
 const FILING_SOURCE = 'https://wrencounty.example/elections/filing';
 const BUDGET_SOURCE = 'https://wrencounty.example/budget-2024';
 const CODE_SOURCE = 'https://wrencounty.example/code/treasurer';
+// The scores' proofs: every one an invented page on example.test.
+const RESULTS_SOURCE = 'https://example.test/fixture-results-2024';
+const CASH_SOURCE = 'https://example.test/fixture-campaign-finance';
+const BALLOT_SOURCE = 'https://example.test/fixture-filing-rules';
+const LEAN_SOURCE = 'https://example.test/fixture-precinct-results';
+const CASH_AS_OF = '2026-10-01';
 
 function proof(
   sourceUrl: string,
@@ -105,6 +112,137 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     cashSourceUrl: null,
   };
 }
+
+/** The holder of the fixtures with the cash on hand of her last campaign report. */
+function holderWithCash(since: string): Officeholder {
+  return {
+    ...holder(CAROL_WYNN, since),
+    cashOnHandCents: 1250000,
+    cashAsOf: CASH_AS_OF,
+    cashSourceUrl: CASH_SOURCE,
+  };
+}
+
+const CAROL_HOLDER = holderWithCash('2019-01-01');
+
+/** The last two general elections of the office: one contested, one with a single candidate. */
+function pastResults(contested: boolean): ResultView[] {
+  return [
+    {
+      id: '01890000-0000-7000-8000-000000000131',
+      electionDate: '2024-11-05',
+      kind: 'general',
+      party: null,
+      turnoutClass: 'presidential_general',
+      totalVotes: 34505,
+      turnoutPct: null,
+      winnerVotes: 18204,
+      marginVotes: contested ? 1903 : null,
+      contested,
+      candidates: contested
+        ? [
+            { name: 'Fixture Holder', party: 'democratic', votes: 18204, winner: true },
+            { name: 'Fixture Challenger', party: 'republican', votes: 16301, winner: false },
+          ]
+        : [{ name: 'Fixture Holder', party: 'democratic', votes: 18204, winner: true }],
+      certified: true,
+      sourceUrl: RESULTS_SOURCE,
+      checkedAt: CHECKED_AT,
+    },
+    {
+      id: '01890000-0000-7000-8000-000000000132',
+      electionDate: '2020-11-03',
+      kind: 'general',
+      party: null,
+      turnoutClass: 'presidential_general',
+      totalVotes: 30112,
+      turnoutPct: null,
+      winnerVotes: 30112,
+      marginVotes: null,
+      contested: false,
+      candidates: [{ name: 'Fixture Holder', party: 'democratic', votes: 30112, winner: true }],
+      certified: true,
+      sourceUrl: 'https://example.test/fixture-results-2020',
+      checkedAt: CHECKED_AT,
+    },
+  ];
+}
+
+/** The eight Ease inputs of the hand-worked Ease example E3, with invented proofs. */
+const EASE_INPUTS: NonNullable<OfficeDetail['easeInputs']> = [
+  {
+    key: 'votes_to_win',
+    value: 4523,
+    known: true,
+    sourceUrl: RESULTS_SOURCE,
+    checkedAt: CHECKED_AT,
+    contribution: -0.7209692465,
+    note: null,
+  },
+  {
+    key: 'uncontested',
+    value: 0,
+    known: true,
+    sourceUrl: RESULTS_SOURCE,
+    checkedAt: CHECKED_AT,
+    contribution: 0,
+    note: null,
+  },
+  {
+    key: 'open_seat',
+    value: 0,
+    known: true,
+    sourceUrl: null,
+    checkedAt: null,
+    contribution: 0,
+    note: null,
+  },
+  {
+    key: 'margin_pct',
+    value: 8,
+    known: true,
+    sourceUrl: RESULTS_SOURCE,
+    checkedAt: CHECKED_AT,
+    contribution: 0.3666666667,
+    note: null,
+  },
+  {
+    key: 'incumbent_cash',
+    value: 12500000,
+    known: true,
+    sourceUrl: CASH_SOURCE,
+    checkedAt: `${CASH_AS_OF}T00:00:00.000Z`,
+    contribution: -0.3397942325,
+    note: null,
+  },
+  {
+    key: 'ballot_cost',
+    value: 0.75,
+    known: true,
+    sourceUrl: BALLOT_SOURCE,
+    checkedAt: CHECKED_AT,
+    contribution: -0.375,
+    note: null,
+  },
+  {
+    key: 'deadline_pressure',
+    value: 0.5,
+    known: true,
+    sourceUrl: BALLOT_SOURCE,
+    checkedAt: CHECKED_AT,
+    contribution: -0.3,
+    note: null,
+  },
+  {
+    key: 'lean',
+    value: 4.2,
+    known: true,
+    sourceUrl: LEAN_SOURCE,
+    checkedAt: CHECKED_AT,
+    contribution: 0,
+    note: null,
+  },
+];
 
 const DEADLINE: NonNullable<OfficeDetail['filingDeadline']> = {
   date: '2026-11-27',
@@ -201,17 +339,17 @@ const OFFICE: OfficeDetail = {
   fullTime: false,
   signaturesRequired: 25,
   filingFeeCents: 5000,
-  costToRunCents: null,
-  ease: null,
-  easeConfidence: null,
-  impact: null,
+  costToRunCents: 692760,
+  ease: 64,
+  easeConfidence: 'medium',
+  impact: 72,
   impactMode: 'personal',
   impactIssueId: null,
-  opportunity: null,
-  votesToWin: null,
-  votesLow: null,
-  votesHigh: null,
-  votesEstimated: null,
+  opportunity: 46,
+  votesToWin: 2100,
+  votesLow: 1050,
+  votesHigh: 3150,
+  votesEstimated: true,
   nextElection: { id: ELECTION_ID, electionDate: '2027-04-06', kind: 'general', party: null },
   filingDeadline: DEADLINE,
   filingStatus: 'open',
@@ -283,26 +421,49 @@ const OFFICE: OfficeDetail = {
     { issueId: 'public-money', relevance: 2 },
     { issueId: 'corporate-subsidies', relevance: 1 },
   ],
-  headlineIssue: null,
-  impactInputs: {
-    issues: [],
-    scale: null,
-    pivot: null,
-    termFactor: null,
-    population: null,
-    populationSource: null,
-    label: null,
+  headlineIssue: {
+    issueId: 'property-taxes',
+    a: 1,
+    relevance: 3,
+    impact: 72,
+    impactLabel: 'high',
+    powerId: 'fixture-power-tax-rate',
+    powerName: 'Sets the property tax rate',
   },
-  easeInputs: null,
-  entrenched: null,
-  decidedIn: null,
-  lean: { points: null, basis: null, approximate: false },
-  votesBasis: null,
-  effort: null,
+  impactInputs: {
+    issues: [
+      { issueId: 'property-taxes', starred: true, a: 0.9, relevance: 3 },
+      { issueId: 'corporate-subsidies', starred: false, a: 0.7, relevance: 1 },
+      { issueId: 'rent-housing', starred: false, a: 0.7, relevance: 0 },
+    ],
+    scale: 0.75,
+    pivot: 1,
+    termFactor: 1,
+    population: 100000,
+    populationSource: 'acs',
+    label: 'high',
+  },
+  easeInputs: EASE_INPUTS,
+  entrenched: false,
+  decidedIn: 'general',
+  lean: { points: 4.2, basis: 'precinct', approximate: false },
+  votesBasis: 'estimate',
+  effort: {
+    hours: 1151,
+    costCents: 692760,
+    assumptions: [
+      { key: 'conversations_per_vote', value: 3, unit: 'conversations' },
+      { key: 'conversations_per_hour', value: 12, unit: 'conversations_per_hour' },
+      { key: 'paperwork_hours', value: 20, unit: 'hours' },
+      { key: 'dollars_per_vote', value: 120, unit: 'cents' },
+      { key: 'dollars_floor', value: 20000, unit: 'cents' },
+      { key: 'filing_fee', value: 150000, unit: 'cents' },
+    ],
+  },
   nextElectionDetail: ELECTION,
   upcomingElections: [ELECTION],
-  results: [],
-  officeholders: [holder(CAROL_WYNN, '2019-01-01')],
+  results: pastResults(true),
+  officeholders: [CAROL_HOLDER],
   boardControl: null,
   candidates: [],
   candidatesCount: 0,
@@ -368,17 +529,18 @@ const officeReadyData: OfficeReadyData = {
       sort: 5,
     },
     { id: 'public-money', name: 'Public money and divestment', icon: 'public-money', sort: 17 },
+    { id: 'rent-housing', name: 'Rent and housing costs', icon: 'rent-housing', sort: 1 },
   ],
   signedIn: true,
   singleIssue: null,
   candidates: { entries: [], total: 0, onShowAll: null },
   officeholders: [
     {
-      holder: holder(CAROL_WYNN, '2019-01-01'),
+      holder: CAROL_HOLDER,
       entry: { person: CAROL_WYNN, href: '/c/carol-wynn', onToggleFollow: null },
     },
   ],
-  mapRow: { onOpen: null },
+  mapRow: { onOpen: noop },
   fieldReport: FIELD_REPORT_IDLE,
   onOpenSource: noop,
   onRefresh: noop,
@@ -582,8 +744,35 @@ export const officeAllUnknown: OfficeViewModel = ready({
     powers: [],
     officeholders: [],
     fieldMeta: {},
+    impact: null,
+    ease: null,
+    easeConfidence: null,
+    opportunity: null,
+    votesToWin: null,
+    votesLow: null,
+    votesHigh: null,
+    votesEstimated: null,
+    votesBasis: null,
+    costToRunCents: null,
+    headlineIssue: null,
+    easeInputs: null,
+    entrenched: null,
+    decidedIn: null,
+    effort: null,
+    impactInputs: {
+      issues: [],
+      scale: null,
+      pivot: null,
+      termFactor: null,
+      population: null,
+      populationSource: null,
+      label: null,
+    },
+    lean: { points: null, basis: null, approximate: false },
+    results: [],
   }),
   officeholders: [],
+  mapRow: { onOpen: null },
 });
 
 export const officePayNotKnown: OfficeViewModel = ready(
@@ -615,6 +804,8 @@ export const officeDeadlineNotKnown: OfficeViewModel = (() => {
 
 export const officeLowConfidence: OfficeViewModel = ready(
   withOffice({
+    easeConfidence: 'low',
+    votesEstimated: true,
     fieldMeta: {
       ...OFFICE.fieldMeta,
       payAnnualCents: LOW_NO_LINK,
@@ -808,7 +999,14 @@ export const officeTwoActions: OfficeViewModel = ready({
 });
 
 export const officeSingleIssue: OfficeViewModel = ready({
-  ...withOffice({ impactMode: 'single_issue', impactIssueId: 'property-taxes' }),
+  ...withOffice({
+    impactMode: 'single_issue',
+    impactIssueId: 'property-taxes',
+    impactInputs: {
+      ...OFFICE.impactInputs,
+      issues: [{ issueId: 'property-taxes', starred: false, a: 0.9, relevance: 3 }],
+    },
+  }),
   singleIssue: { issueId: 'property-taxes', onSelect: noop },
 });
 
@@ -828,4 +1026,30 @@ export const officeReportError: OfficeViewModel = withReport({
 export const officeReportLinkInvalid: OfficeViewModel = withReport({
   status: 'error',
   errorCode: 'link_invalid',
+});
+
+export const officePrimaryDecides: OfficeViewModel = ready(
+  withOffice({
+    partisan: true,
+    lean: { points: 17, basis: 'precinct_2020_county_swing', approximate: true },
+    decidedIn: 'primary',
+  }),
+);
+
+/** The holder since twelve years before the fixtures' time, and no contested race since. */
+const LONG_HOLDER_SINCE = '2014-11-15';
+
+export const officeEntrenched: OfficeViewModel = ready({
+  ...withOffice({
+    entrenched: true,
+    results: pastResults(false),
+    featuredHolderSince: LONG_HOLDER_SINCE,
+    officeholders: [holderWithCash(LONG_HOLDER_SINCE)],
+  }),
+  officeholders: [
+    {
+      holder: holderWithCash(LONG_HOLDER_SINCE),
+      entry: { person: CAROL_WYNN, href: '/c/carol-wynn', onToggleFollow: null },
+    },
+  ],
 });

@@ -4,13 +4,15 @@ import { waitFor } from '@testing-library/react';
 import type { JSX } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { exploreFixtures } from '@/features/explore';
+import { FIXTURE_LIVE_STYLE_URL, exploreFixtures } from '@/features/explore';
 import type { ExploreViewModel } from '@/features/explore';
+import { locationFixtures, revealFixtures } from '@/features/onboarding';
+import type { DistrictRevealViewModel, OnboardingLocationViewModel } from '@/features/onboarding';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { renderWithProviders } from '@/test/render';
 
-import { withLiveExploreMap } from './live-map';
+import { withLiveExploreMap, withLiveRevealMap } from './live-map';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -207,5 +209,107 @@ describe('withLiveExploreMap', () => {
       expect(mapOf(drawn.at(-1)).status).toBe('error');
     });
     expect(mapOf(drawn.at(-1)).props).toBeNull();
+  });
+});
+
+/** Draws a value through a reveal wrapper and returns the values the view was given. */
+function drawLiveReveal<VM>(
+  vm: VM,
+  read: (vm: VM) => DistrictRevealViewModel | null,
+  write: (vm: VM, reveal: DistrictRevealViewModel) => VM,
+): VM[] {
+  const drawn: VM[] = [];
+  function Probe(props: { vm: VM }): JSX.Element {
+    drawn.push(props.vm);
+    return <></>;
+  }
+  const Live = withLiveRevealMap(Probe, read, write);
+  renderWithProviders(<Live vm={vm} />);
+  return drawn;
+}
+
+const LIVE_MAP: DistrictRevealViewModel['map'] = {
+  status: 'ready',
+  styleUrl: `${STACK_META.styles.light}?v=${STACK_META.tileVersion}`,
+  styleUrlDark: `${STACK_META.styles.dark}?v=${STACK_META.tileVersion}`,
+  sources: STACK_META.sources,
+};
+
+function revealOf(vm: OnboardingLocationViewModel | undefined): DistrictRevealViewModel {
+  if (vm?.result?.kind !== 'reveal') throw new Error('the view was not given a reveal');
+  return vm.result.reveal;
+}
+
+describe('withLiveRevealMap', () => {
+  it("draws a live reveal with the stack's styles and sources", async () => {
+    const fixture = revealFixtures.revealFourteen;
+    expect(fixture.map.styleUrl).toBe(FIXTURE_LIVE_STYLE_URL);
+    const drawn = drawLiveReveal(
+      fixture,
+      (vm) => vm,
+      (_vm, reveal) => reveal,
+    );
+    expect(drawn[0]?.map).toEqual({
+      status: 'loading',
+      styleUrl: null,
+      styleUrlDark: null,
+      sources: [],
+    });
+    await waitFor(() => {
+      expect(drawn.at(-1)?.map).toEqual(LIVE_MAP);
+    });
+    expect(drawn.at(-1)?.map.styleUrl).toMatch(/\?v=t0live000001$/);
+    // Nothing but the map changed.
+    expect({ ...drawn.at(-1), map: null }).toEqual({ ...fixture, map: null });
+  });
+
+  it("writes the live map into the location step's reveal", async () => {
+    const fixture = locationFixtures.locationReveal;
+    const drawn = drawLiveReveal<OnboardingLocationViewModel>(
+      fixture,
+      (vm) => (vm.result?.kind === 'reveal' ? vm.result.reveal : null),
+      (vm, reveal) => ({ ...vm, result: { kind: 'reveal', reveal } }),
+    );
+    await waitFor(() => {
+      expect(revealOf(drawn.at(-1)).map).toEqual(LIVE_MAP);
+    });
+    expect({ ...drawn.at(-1), result: null }).toEqual({ ...fixture, result: null });
+  });
+
+  it('draws the map error when the MapMeta request fails', async () => {
+    answerWith(apiError(500, 'internal'));
+    const drawn = drawLiveReveal(
+      revealFixtures.revealFourteen,
+      (vm) => vm,
+      (_vm, reveal) => reveal,
+    );
+    await waitFor(() => {
+      expect(drawn.at(-1)?.map.status).toBe('error');
+    });
+    expect(drawn.at(-1)?.map.styleUrl).toBeNull();
+  });
+
+  it('passes any other value through unchanged', () => {
+    const others: OnboardingLocationViewModel[] = [
+      locationFixtures.locationIdle,
+      locationFixtures.locationNotCovered,
+      {
+        ...locationFixtures.locationReveal,
+        result: { kind: 'reveal', reveal: { ...revealFixtures.revealFourteen, map: LIVE_MAP } },
+      },
+      {
+        ...locationFixtures.locationReveal,
+        result: { kind: 'reveal', reveal: revealFixtures.revealMapError },
+      },
+    ];
+    for (const vm of others) {
+      const drawn = drawLiveReveal<OnboardingLocationViewModel>(
+        vm,
+        (each) => (each.result?.kind === 'reveal' ? each.result.reveal : null),
+        (each, reveal) => ({ ...each, result: { kind: 'reveal', reveal } }),
+      );
+      expect(drawn.every((each) => each === vm)).toBe(true);
+    }
+    expect(stub.requests).toEqual([]);
   });
 });

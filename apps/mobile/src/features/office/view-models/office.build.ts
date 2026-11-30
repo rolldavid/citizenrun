@@ -21,6 +21,7 @@ export type OfficeBuildInput = {
     onSelectIssue: (issueId: string) => void;
     onOpenSource: (url: string) => void;
     onRefresh: () => void;
+    onOpenMap: (office: OfficeDetail) => void; // MAP-mini-map: opens Explore's map on the office's district
   };
 };
 
@@ -69,7 +70,15 @@ export function buildOffice(input: OfficeBuildInput): OfficeReadyData {
       holder,
       entry: personEntry(holder.person),
     })),
-    mapRow: { onOpen: null },
+    // MAP-mini-map: an office with no outline has no district to open the map on.
+    mapRow: {
+      onOpen:
+        office.outline !== null
+          ? () => {
+              callbacks.onOpenMap(office);
+            }
+          : null,
+    },
     fieldReport: input.signedIn
       ? {
           status: fieldReport.status,

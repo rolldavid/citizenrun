@@ -68,6 +68,15 @@ export const SELECTORS = {
     locationContinue: 'onboarding.location-continue',
     locationSettings: 'onboarding.location-settings',
     locationRetry: 'onboarding.location-retry',
+    // The district reveal, drawn by the location step in place of its content.
+    reveal: 'onboarding.reveal',
+    revealMap: 'onboarding.reveal-map',
+    revealSummary: 'onboarding.reveal-summary',
+    // Each district's row.
+    revealRow: 'onboarding.reveal-row',
+    revealMayInclude: 'onboarding.reveal-may-include',
+    revealApproximate: 'onboarding.reveal-approximate',
+    revealContinue: 'onboarding.reveal-continue',
   },
   feed: {
     home: 'feed.home',
@@ -86,7 +95,8 @@ export const SELECTORS = {
   office: {
     screen: 'office.screen',
     dealLine: 'office.deal-line',
-    // One element per field, by its camelCase name.
+    // One element per field, by its camelCase name: among them the fact rows `costToRunCents`,
+    // `effortHours`, `effortCostCents` and `cashOnHandCents`.
     field: derived('office.field', (field: string) => `office.field-${field}`),
     // A section's source rows (`pay-1`, `filing-2`) and the deadline's (`deadline`).
     sourceLink: derived('office.source-link', (part: string) => `office.source-link-${part}`),
@@ -104,6 +114,21 @@ export const SELECTORS = {
     reportSheet: 'office.report-sheet',
     reportSend: 'office.report-send',
     actionCard: 'office.action-card',
+    results: 'office.results',
+    lean: 'office.lean',
+    leanPrimaryDecides: 'office.lean-primary-decides',
+    holderEntrenched: 'office.holder-entrenched',
+    meterEase: 'office.meter-ease',
+    meterImpact: 'office.meter-impact',
+    easeInputs: 'office.ease-inputs',
+    impactInputs: 'office.impact-inputs',
+    easeInputsSources: 'office.ease-inputs-sources',
+    impactInputsSources: 'office.impact-inputs-sources',
+    // One sentence per stored effort assumption, by its key.
+    effortAssumption: derived(
+      'office.effort-assumption',
+      (key: string) => `office.effort-assumption-${key}`,
+    ),
   },
   explore: {
     screen: 'explore.screen',

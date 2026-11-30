@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import {
   getGetMeQueryKey,
+  getGetMyDistrictsQueryKey,
   getListOfficesInfiniteQueryKey,
   getListOfficesQueryKey,
 } from '@citizenrun/shared/api';
@@ -186,5 +187,20 @@ describe('location requests', () => {
     expect(invalid()).toEqual([true, true, true, true]);
     // Nothing else is touched
     expect(stub.requests).toEqual([]);
+  });
+
+  it("a location change refreshes the viewer's districts", async () => {
+    const hook = mount();
+    hook.client.setQueryData(getGetMyDistrictsQueryKey(), { districts: [] });
+    const spy = vi.spyOn(hook.client, 'invalidateQueries');
+    expect(hook.client.getQueryState(getGetMyDistrictsQueryKey())?.isInvalidated).toBe(false);
+
+    await invalidateAfterLocationChange(hook.client);
+
+    expect(spy.mock.calls.map(([filters]) => filters?.queryKey)).toContainEqual(
+      getGetMyDistrictsQueryKey(),
+    );
+    expect(hook.client.getQueryState(getGetMyDistrictsQueryKey())?.isInvalidated).toBe(true);
+    spy.mockRestore();
   });
 });

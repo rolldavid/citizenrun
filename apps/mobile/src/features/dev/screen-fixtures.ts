@@ -17,10 +17,12 @@ import {
   OnboardingIssuesScreenView,
   OnboardingLocationScreenView,
   OnboardingPhotoScreenView,
+  OnboardingRevealScreenView,
   handleFixtures,
   issuesFixtures,
   locationFixtures,
   photoFixtures,
+  revealFixtures,
 } from '@/features/onboarding';
 import { PersonScreenView, personFixtures } from '@/features/profile';
 import {
@@ -64,7 +66,7 @@ import type { RootViewModel } from '@/features/system';
 import { NowOverrideContext } from '@/lib/now';
 import type { NavItemId } from '@/ui/shells/app-shell';
 
-import { withLiveExploreMap } from './live-map';
+import { withLiveExploreMap, withLiveRevealMap } from './live-map';
 import { RootLayoutFixtureView } from './screens/fixture-screen';
 
 /** What stands around a fixture: the app's shell, nothing, or a shell the view draws itself. */
@@ -178,9 +180,26 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   'onboarding-photo': defineScreen(OnboardingPhotoScreenView, photoFixtures, { mode: 'bare' }),
   'onboarding-handle': defineScreen(OnboardingHandleScreenView, handleFixtures, { mode: 'bare' }),
   'onboarding-issues': defineScreen(OnboardingIssuesScreenView, issuesFixtures, { mode: 'bare' }),
-  'onboarding-location': defineScreen(OnboardingLocationScreenView, locationFixtures, {
-    mode: 'bare',
-  }),
+  // A reveal whose map carries the live sentinel style draws the running stack's map.
+  'onboarding-location': defineScreen(
+    withLiveRevealMap(
+      OnboardingLocationScreenView,
+      (vm) => (vm.result?.kind === 'reveal' ? vm.result.reveal : null),
+      (vm, reveal) => ({ ...vm, result: { kind: 'reveal', reveal } }),
+    ),
+    locationFixtures,
+    { mode: 'bare' },
+  ),
+  // Drawn by the location step in place of its content; it has no route of its own.
+  'onboarding-reveal': defineScreen(
+    withLiveRevealMap(
+      OnboardingRevealScreenView,
+      (vm) => vm,
+      (_vm, reveal) => reveal,
+    ),
+    revealFixtures,
+    { mode: 'bare' },
+  ),
   settings: defineScreen(SettingsScreenView, settingsFixtures, SETTINGS_SHELL),
   'settings-profile': defineScreen(
     SettingsProfileScreenView,

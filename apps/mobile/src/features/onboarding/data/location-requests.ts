@@ -2,6 +2,7 @@ import { MeSchema } from '@citizenrun/shared';
 import type { GeoSuggestionsPage, LocationResult, Me } from '@citizenrun/shared';
 import {
   getGetMeQueryKey,
+  getGetMyDistrictsQueryKey,
   getListOfficesInfiniteQueryKey,
   getListOfficesQueryKey,
   useRecordAgeSignal,
@@ -67,10 +68,14 @@ export function useRecordAdultSignal(): (
   );
 }
 
-/** After a location change: refetch Me and every cached office list (E-EXP-01, query and infinite). */
+/**
+ * After a location change: refetch Me, every cached office list (E-EXP-01, query and infinite) and
+ * the viewer's districts (E-ME-18), which the map keeps with no stale time.
+ */
 export async function invalidateAfterLocationChange(client: QueryClient): Promise<void> {
   await Promise.all([
     client.invalidateQueries({ queryKey: getGetMeQueryKey() }),
+    client.invalidateQueries({ queryKey: getGetMyDistrictsQueryKey() }),
     client.invalidateQueries({ queryKey: getListOfficesInfiniteQueryKey() }),
     client.invalidateQueries({ queryKey: getListOfficesQueryKey() }),
   ]);

@@ -14,6 +14,7 @@ import {
   issuesFixtures,
   locationFixtures,
   photoFixtures,
+  revealFixtures,
 } from '@/features/onboarding';
 import {
   settingsAboutFixtures,
@@ -288,6 +289,7 @@ describe('the registry', () => {
       'onboarding-handle': Object.keys(handleFixtures).sort(),
       'onboarding-issues': Object.keys(issuesFixtures).sort(),
       'onboarding-location': Object.keys(locationFixtures).sort(),
+      'onboarding-reveal': Object.keys(revealFixtures).sort(),
       settings: Object.keys(settingsFixtures).sort(),
       'settings-profile': Object.keys(settingsProfileFixtures).sort(),
       'settings-issues': Object.keys(settingsIssuesFixtures).sort(),

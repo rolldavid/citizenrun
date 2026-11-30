@@ -2,7 +2,11 @@ import type { CandidacyView, OfficeDetail } from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import {
+  markNavigationReady,
+  resetNavigationState,
+  takePendingExploreOffice,
+} from '@/lib/navigation';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
@@ -347,5 +351,26 @@ describe('useOfficeViewModel', () => {
 
     expect(readyOf(hook.result.current).fieldReport?.status).toBe('idle');
     expect(stub.requests.filter((request) => request.method === 'POST')).toEqual([]);
+  });
+
+  it("the mini map row opens Explore's map", async () => {
+    stub.use([ISSUES, detailRoute(json(200, OFFICE))]);
+    const hook = await loaded();
+    const onOpen = readyOf(hook.result.current).mapRow.onOpen;
+    expect(onOpen).not.toBeNull();
+
+    act(() => {
+      onOpen?.();
+    });
+
+    expect(routerCalls).toEqual([{ op: 'push', path: '/explore?view=map' }]);
+    expect(takePendingExploreOffice()).toEqual(OFFICE);
+  });
+
+  it('an office with no outline has no map row tap', async () => {
+    stub.use([ISSUES, detailRoute(json(200, { ...OFFICE, outline: null }))]);
+    const hook = await loaded();
+    expect(readyOf(hook.result.current).mapRow.onOpen).toBeNull();
+    expect(routerCalls).toEqual([]);
   });
 });

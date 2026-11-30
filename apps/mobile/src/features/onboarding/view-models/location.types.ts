@@ -2,6 +2,8 @@ import type { ErrorCode, GeoSuggestion } from '@citizenrun/shared';
 
 import type { StateUnavailableViewModel } from '@/features/system';
 
+import type { DistrictRevealViewModel } from './reveal.types';
+
 /** The codes the step shows for a refused or failed E-ME-13. */
 export type LocationSubmitError =
   | 'need_street_address'
@@ -33,7 +35,8 @@ export type OnboardingLocationViewModel = {
   result:
     | null
     | { kind: 'notCoveredYet'; territory: 'PR' | 'GU' | 'VI' | 'AS' | 'MP' }
-    | { kind: 'stateUnavailable'; view: StateUnavailableViewModel }; // SCR-onboarding-location: view; the reveal arrives with the district reveal
+    | { kind: 'stateUnavailable'; view: StateUnavailableViewModel } // SCR-onboarding-location: view
+    | { kind: 'reveal'; reveal: DistrictRevealViewModel };
   skipStatus: 'idle' | 'sending';
   skipErrorCode: ErrorCode | null; // a refused skip, drawn as errors:<code> above the footer
   offline: boolean; // SCR-onboarding-location: no submitting callback runs while true

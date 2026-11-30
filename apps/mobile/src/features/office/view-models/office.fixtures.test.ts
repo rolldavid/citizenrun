@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import * as officeFixtures from './office.fixtures';
 import { officeReady } from './office.fixtures';
+import type { OfficeReadyData, OfficeViewModel } from './office.types';
 
 /** The points of an outline written with absolute M, L and Z commands. */
 function pointsOf(svg: string): [number, number][] {
@@ -10,7 +12,166 @@ function pointsOf(svg: string): [number, number][] {
   ]);
 }
 
+function dataOf(vm: OfficeViewModel): OfficeReadyData {
+  if (vm.status !== 'ready') throw new Error('expected a ready fixture');
+  return vm.data;
+}
+
 describe('the office fixtures', () => {
+  it('are the states of the office page', () => {
+    expect(Object.keys(officeFixtures).sort()).toEqual(
+      [
+        'officeLoading',
+        'officeError',
+        'officeOffline',
+        'officeStale',
+        'officeNotFound',
+        'officeReady',
+        'officeSignedOut',
+        'officeAllUnknown',
+        'officePayNotKnown',
+        'officeDeadlineNotKnown',
+        'officeLowConfidence',
+        'officeDeadlineConflict',
+        'officeDeadlineSoon',
+        'officeNotOpenYet',
+        'officeClosed',
+        'officeNoElection',
+        'officePlaceholder',
+        'officeMinimal',
+        'officeRetired',
+        'officeBoard',
+        'officeApproximate',
+        'officeMembersOnly',
+        'officePartySelection',
+        'officeCandidates',
+        'officeTwoActions',
+        'officeSingleIssue',
+        'officeLongName',
+        'officeTextScale',
+        'officeReportSending',
+        'officeReportSent',
+        'officeReportError',
+        'officeReportLinkInvalid',
+        'officePrimaryDecides',
+        'officeEntrenched',
+      ].sort(),
+    );
+  });
+
+  it('the ready office carries every score with its inputs', () => {
+    const { office, mapRow } = dataOf(officeFixtures.officeReady);
+    expect(office).toMatchObject({
+      impact: 72,
+      impactMode: 'personal',
+      headlineIssueId: 'property-taxes',
+      ease: 64,
+      easeConfidence: 'medium',
+      opportunity: 46,
+      votesToWin: 2100,
+      votesLow: 1050,
+      votesHigh: 3150,
+      votesEstimated: true,
+      votesBasis: 'estimate',
+      costToRunCents: 692760,
+      lean: { points: 4.2, basis: 'precinct', approximate: false },
+      decidedIn: 'general',
+      entrenched: false,
+    });
+    expect(office.headlineIssue).toMatchObject({ issueId: 'property-taxes', impactLabel: 'high' });
+    expect(office.easeInputs?.map((row) => row.key)).toEqual([
+      'votes_to_win',
+      'uncontested',
+      'open_seat',
+      'margin_pct',
+      'incumbent_cash',
+      'ballot_cost',
+      'deadline_pressure',
+      'lean',
+    ]);
+    for (const row of office.easeInputs ?? []) {
+      expect(
+        row.sourceUrl === null || row.sourceUrl.startsWith('https://example.test/fixture-'),
+      ).toBe(true);
+    }
+    expect(office.impactInputs.issues.map((each) => each.relevance)).toEqual([3, 1, 0]);
+    expect(office.impactInputs).toMatchObject({
+      scale: 0.75,
+      pivot: 1,
+      termFactor: 1,
+      population: 100000,
+      populationSource: 'acs',
+      label: 'high',
+    });
+    expect(office.results.map((each) => each.contested)).toEqual([true, false]);
+    expect(office.results[0]).toMatchObject({
+      certified: true,
+      winnerVotes: 18204,
+      marginVotes: 1903,
+      totalVotes: 34505,
+    });
+    expect(office.officeholders[0]?.cashOnHandCents).toBe(1250000);
+    expect(office.effort).toMatchObject({ hours: 1151, costCents: 692760 });
+    expect(office.effort?.assumptions.map((each) => each.key)).toEqual([
+      'conversations_per_vote',
+      'conversations_per_hour',
+      'paperwork_hours',
+      'dollars_per_vote',
+      'dollars_floor',
+      'filing_fee',
+    ]);
+    expect(office.outline).not.toBeNull();
+    expect(mapRow.onOpen).not.toBeNull();
+  });
+
+  it('the score states differ where their names say', () => {
+    expect(dataOf(officeFixtures.officePrimaryDecides).office).toMatchObject({
+      partisan: true,
+      lean: { points: 17, basis: 'precinct_2020_county_swing', approximate: true },
+      decidedIn: 'primary',
+    });
+    const entrenched = dataOf(officeFixtures.officeEntrenched);
+    expect(entrenched.office.entrenched).toBe(true);
+    expect(entrenched.office.results.map((each) => each.contested)).toEqual([false, false]);
+    expect(entrenched.office.officeholders[0]?.since).toBe('2014-11-15');
+    expect(entrenched.officeholders[0]?.holder.since).toBe('2014-11-15');
+    const unknown = dataOf(officeFixtures.officeAllUnknown);
+    expect(unknown.office).toMatchObject({
+      impact: null,
+      ease: null,
+      easeConfidence: null,
+      opportunity: null,
+      votesToWin: null,
+      votesLow: null,
+      votesHigh: null,
+      votesEstimated: null,
+      votesBasis: null,
+      costToRunCents: null,
+      headlineIssue: null,
+      easeInputs: null,
+      entrenched: null,
+      decidedIn: null,
+      effort: null,
+      results: [],
+      outline: null,
+      lean: { points: null, basis: null, approximate: false },
+    });
+    expect(unknown.office.impactInputs.issues).toEqual([]);
+    expect(unknown.mapRow.onOpen).toBeNull();
+    expect(dataOf(officeFixtures.officeLowConfidence).office).toMatchObject({
+      easeConfidence: 'low',
+      votesEstimated: true,
+    });
+    const single = dataOf(officeFixtures.officeSingleIssue).office;
+    expect(single.impactMode).toBe('single_issue');
+    expect(single.impactInputs.issues).toEqual([
+      { issueId: 'property-taxes', starred: false, a: 0.9, relevance: 3 },
+    ]);
+    const approximate = dataOf(officeFixtures.officeApproximate).office;
+    expect(approximate.district.geometryQuality).not.toBe('exact');
+    expect(approximate.outline).not.toBeNull();
+  });
+
   it('the district outline is a shape that fills its box, not the box itself', () => {
     if (officeReady.status !== 'ready') {
       throw new Error('the officeReady fixture is ready');

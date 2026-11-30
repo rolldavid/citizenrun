@@ -13,6 +13,7 @@ export type {
   LocationSubmitError,
   OnboardingLocationViewModel,
 } from './view-models/location.types';
+export type { DistrictRevealViewModel } from './view-models/reveal.types';
 export { useLocationFlow } from './view-models/use-location-flow';
 export type { LocationFlow, LocationFlowOptions } from './view-models/use-location-flow';
 export { invalidateAfterLocationChange } from './data/location-requests';
@@ -22,6 +23,7 @@ export * as photoFixtures from './view-models/photo.fixtures';
 export * as handleFixtures from './view-models/handle.fixtures';
 export * as issuesFixtures from './view-models/issues.fixtures';
 export * as locationFixtures from './view-models/location.fixtures';
+export * as revealFixtures from './view-models/reveal.fixtures';
 export {
   OnboardingPhotoScreen,
   OnboardingPhotoScreenView,
@@ -38,6 +40,7 @@ export {
   OnboardingLocationScreen,
   OnboardingLocationScreenView,
 } from './screens/onboarding-location-screen';
+export { OnboardingRevealScreenView } from './screens/onboarding-reveal-screen';
 export { LocationControlsView } from './screens/location-controls-view';
 export type { LocationControlsViewProps } from './screens/location-controls-view';
 export { IssuesStepView } from './screens/issues-step-view';

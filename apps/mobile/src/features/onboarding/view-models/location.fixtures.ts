@@ -3,6 +3,7 @@ import { noop } from '@/lib/view-models/__fixtures__/common';
 
 import { FIXTURE_SUGGESTIONS } from './__fixtures__/location';
 import type { OnboardingLocationViewModel } from './location.types';
+import { revealFourteen } from './reveal.fixtures';
 
 export const locationIdle = {
   device: { supported: true, settingsSupported: true, status: 'idle', failure: null },
@@ -143,4 +144,10 @@ export const locationOffline = {
 export const locationSkipError = {
   ...locationIdle,
   skipErrorCode: 'rate_limited',
+} satisfies OnboardingLocationViewModel;
+
+/** SCR-onboarding-reveal in place of the step's content: a match with exact districts. */
+export const locationReveal = {
+  ...locationIdle,
+  result: { kind: 'reveal', reveal: revealFourteen },
 } satisfies OnboardingLocationViewModel;

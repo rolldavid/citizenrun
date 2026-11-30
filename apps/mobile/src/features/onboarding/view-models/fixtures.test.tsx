@@ -1,10 +1,28 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import * as handleFixtures from './handle.fixtures';
 import * as issuesFixtures from './issues.fixtures';
 import * as locationFixtures from './location.fixtures';
 import * as photoFixtures from './photo.fixtures';
+import * as revealFixtures from './reveal.fixtures';
 import { FIXTURE_DISTRICTS, FIXTURE_SUGGESTIONS } from './__fixtures__/location';
+
+// The explore feature's index, which the reveal reads, also exports its screens and its map, so
+// this file runs where React Native's web build loads. react-native-safe-area-context 5.11.1 and
+// react-native-svg 15.16.0 name their CommonJS builds as `main`, which load the phone files; the module
+// builds are the ones that run on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module only the app's bundler provides on the web;
+// nothing here draws.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('nothing here loads an asset');
+  },
+}));
 
 function namesOf(module: object): string[] {
   return Object.keys(module).sort();
@@ -142,6 +160,7 @@ describe('the onboarding fixtures', () => {
         'locationStateUnavailable',
         'locationOffline',
         'locationSkipError',
+        'locationReveal',
       ].sort(),
     );
     expect(locationFixtures.locationNoDevice.device.supported).toBe(false);
@@ -173,6 +192,10 @@ describe('the onboarding fixtures', () => {
     });
     expect(locationFixtures.locationOffline.offline).toBe(true);
     expect(locationFixtures.locationSkipError.skipErrorCode).toBe('rate_limited');
+    expect(locationFixtures.locationReveal.result).toEqual({
+      kind: 'reveal',
+      reveal: revealFixtures.revealFourteen,
+    });
   });
 
   it('location rows and districts are fixtures, with no point on a row', () => {

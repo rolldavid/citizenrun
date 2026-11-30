@@ -1,18 +1,32 @@
-import type { LocationResult } from '@citizenrun/shared';
-import { getListOfficesInfiniteQueryKey, getListOfficesQueryKey } from '@citizenrun/shared/api';
+import { MAP_LEGEND } from '@citizenrun/shared';
+import type { LocationResult, MapMeta } from '@citizenrun/shared';
+import {
+  getGetMeQueryKey,
+  getGetMyDistrictsQueryKey,
+  getListOfficesInfiniteQueryKey,
+  getListOfficesQueryKey,
+} from '@citizenrun/shared/api';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readMeFromCache, writeMeToCache } from '@/features/system';
-import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { markNavigationReady, resetNavigationState, useRevealShowing } from '@/lib/navigation';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
+import { locationFake } from '@/test/platform/location';
 import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
+import {
+  FIXTURE_REVEAL_APPROXIMATE,
+  FIXTURE_REVEAL_DISTRICTS,
+  fixtureLocationResult,
+} from './__fixtures__/reveal-districts';
+import type { OnboardingLocationViewModel } from './location.types';
+import type { DistrictRevealViewModel } from './reveal.types';
 import { useOnboardingLocationViewModel } from './use-onboarding-location-view-model';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
@@ -242,5 +256,248 @@ describe('useOnboardingLocationViewModel', () => {
       hook.result.current.onBack();
     });
     expect(routerCalls).toEqual([{ op: 'replace', path: '/onboarding/issues' }]);
+  });
+});
+
+/** E-TILE-05 as the stub answers it. */
+const MAP_META: MapMeta = {
+  tileVersion: 'ab12cd34',
+  styles: {
+    light: 'https://api.example.test/map/style-light.json',
+    dark: 'https://api.example.test/map/style-dark.json',
+  },
+  sources: [],
+  clusterBelowZoom: 11,
+  legend: {
+    opportunity: [...MAP_LEGEND.opportunity],
+    ease: [...MAP_LEGEND.ease],
+    payBandsCents: [...MAP_LEGEND.payBandsCents],
+    deadlineDays: [...MAP_LEGEND.deadlineDays],
+  },
+};
+
+/** A match with the fourteen exact districts and two approximate ones; the account is at 'done'. */
+const REVEAL_RESULT: LocationResult = {
+  ...fixtureLocationResult(
+    [...FIXTURE_REVEAL_DISTRICTS, ...FIXTURE_REVEAL_APPROXIMATE],
+    38,
+    'exact',
+  ),
+  me: DONE,
+};
+
+function revealOf(vm: OnboardingLocationViewModel): DistrictRevealViewModel {
+  if (vm.result?.kind !== 'reveal')
+    throw new Error(`expected the reveal, got ${vm.result?.kind ?? 'none'}`);
+  return vm.result.reveal;
+}
+
+/** The step's view-model with the reveal flag beside it, and every value the flag took. */
+function mountWithFlag() {
+  const flags: boolean[] = [];
+  const hook = renderHookWithClient(() => {
+    const showing = useRevealShowing();
+    flags.push(showing);
+    return { vm: useOnboardingLocationViewModel(), showing };
+  });
+  return Object.assign(hook, { flags });
+}
+
+function answerReveal(meta: ReturnType<typeof json> = json(200, MAP_META)): void {
+  stub.use([
+    { method: 'PUT', path: '/v1/me/location', reply: json(200, REVEAL_RESULT) },
+    { method: 'GET', path: '/v1/map/meta', reply: meta },
+  ]);
+}
+
+describe('useOnboardingLocationViewModel and the district reveal', () => {
+  it('an exact match shows the reveal and keeps the person on the step', async () => {
+    answerReveal();
+    const hook = mountWithFlag();
+
+    act(() => {
+      hook.result.current.vm.onSubmitAddress(ADDRESS);
+    });
+    await waitFor(() => {
+      expect(hook.result.current.vm.result?.kind).toBe('reveal');
+    });
+    expect(hook.result.current.showing).toBe(true);
+    const reveal = revealOf(hook.result.current.vm);
+    expect(reveal).toMatchObject({
+      exactDistrictCount: 14,
+      officeCount: 38,
+      approximateCount: 2,
+      precision: 'exact',
+      sequence: false,
+    });
+    expect(reveal.districts).toHaveLength(14);
+    await waitFor(() => {
+      expect(revealOf(hook.result.current.vm).map).toEqual({
+        status: 'ready',
+        styleUrl: 'https://api.example.test/map/style-light.json?v=ab12cd34',
+        styleUrlDark: 'https://api.example.test/map/style-dark.json?v=ab12cd34',
+        sources: [],
+      });
+    });
+    // The answer's account is held, not cached, so the guard does not leave the step.
+    expect(readMeFromCache(hook.client)?.onboardingStep).toBe('location');
+    expect(routerCalls).toEqual([]);
+  });
+
+  it('See them moves on through the guard', async () => {
+    answerReveal();
+    const hook = mountWithFlag();
+    act(() => {
+      hook.result.current.vm.onSubmitAddress(ADDRESS);
+    });
+    await waitFor(() => {
+      expect(hook.result.current.vm.result?.kind).toBe('reveal');
+    });
+    const spy = vi.spyOn(hook.client, 'invalidateQueries');
+
+    act(() => {
+      revealOf(hook.result.current.vm).onDone();
+    });
+
+    expect(readMeFromCache(hook.client)?.onboardingStep).toBe('done');
+    const keys = spy.mock.calls.map(([filters]) => filters?.queryKey);
+    expect(keys).toContainEqual(getGetMeQueryKey());
+    expect(keys).toContainEqual(getListOfficesQueryKey());
+    expect(keys).toContainEqual(getGetMyDistrictsQueryKey());
+    expect(hook.result.current.showing).toBe(false);
+    // Guard row 10 leaves the step; the view-model navigates nowhere.
+    expect(routerCalls).toEqual([]);
+
+    const calls = spy.mock.calls.length;
+    writeMeToCache(hook.client, AT_LOCATION);
+    act(() => {
+      revealOf(hook.result.current.vm).onDone();
+    });
+    expect(spy.mock.calls).toHaveLength(calls);
+    expect(readMeFromCache(hook.client)?.onboardingStep).toBe('location');
+    expect(hook.result.current.showing).toBe(false);
+    spy.mockRestore();
+  });
+
+  it('no exact district skips the reveal', async () => {
+    stub.use([
+      {
+        method: 'PUT',
+        path: '/v1/me/location',
+        reply: json(200, {
+          ...REVEAL_RESULT,
+          districts: FIXTURE_REVEAL_APPROXIMATE,
+          exactDistrictCount: 0,
+        }),
+      },
+    ]);
+    const hook = mountWithFlag();
+    act(() => {
+      hook.result.current.vm.onSubmitAddress(ADDRESS);
+    });
+    await waitFor(() => {
+      expect(readMeFromCache(hook.client)?.onboardingStep).toBe('done');
+    });
+    expect(hook.result.current.vm.result).toBeNull();
+    expect(hook.flags.every((flag) => !flag)).toBe(true);
+    expect(stub.requests.map((request) => request.path)).toEqual(['/v1/me/location']);
+  });
+
+  it('not covered is unchanged', async () => {
+    stub.use([
+      {
+        method: 'PUT',
+        path: '/v1/me/location',
+        reply: json(
+          200,
+          resultWith({
+            outcome: 'not_covered_yet',
+            territory: 'PR',
+            districts: FIXTURE_REVEAL_DISTRICTS.slice(0, 2),
+            exactDistrictCount: 2,
+          }),
+        ),
+      },
+    ]);
+    const hook = mountWithFlag();
+    act(() => {
+      hook.result.current.vm.onSubmitAddress(ADDRESS);
+    });
+    await waitFor(() => {
+      expect(hook.result.current.vm.result).toEqual({ kind: 'notCoveredYet', territory: 'PR' });
+    });
+    expect(hook.flags.every((flag) => !flag)).toBe(true);
+    expect(readMeFromCache(hook.client)?.onboardingStep).toBe('location');
+  });
+
+  it('leaving clears the flag', async () => {
+    answerReveal();
+    const hook = mountWithFlag();
+    act(() => {
+      hook.result.current.vm.onSubmitAddress(ADDRESS);
+    });
+    await waitFor(() => {
+      expect(hook.result.current.showing).toBe(true);
+    });
+
+    hook.unmount();
+
+    const after = renderHookWithClient(() => useRevealShowing());
+    expect(after.result.current).toBe(false);
+    expect(readMeFromCache(hook.client)?.onboardingStep).toBe('location');
+  });
+
+  it('a map failure never blocks sign-up', async () => {
+    answerReveal(apiError(500, 'internal'));
+    const hook = mountWithFlag();
+    act(() => {
+      hook.result.current.vm.onSubmitAddress(ADDRESS);
+    });
+    await waitFor(() => {
+      expect(revealOf(hook.result.current.vm).map.status).toBe('error');
+    });
+    expect(revealOf(hook.result.current.vm).map).toMatchObject({
+      styleUrl: null,
+      styleUrlDark: null,
+    });
+    // The rows and counts are there without the map.
+    expect(revealOf(hook.result.current.vm).rows).toHaveLength(14);
+
+    act(() => {
+      revealOf(hook.result.current.vm).onDone();
+    });
+    expect(readMeFromCache(hook.client)?.onboardingStep).toBe('done');
+    expect(hook.result.current.showing).toBe(false);
+  });
+
+  it('the reveal holds no position', async () => {
+    locationFake.scriptPermission('granted');
+    locationFake.scriptPosition({
+      kind: 'position',
+      lat: 35.9871,
+      lng: -78.9123,
+      precision: 'exact',
+    });
+    answerReveal();
+    const hook = mountWithFlag();
+
+    act(() => {
+      hook.result.current.vm.onUseDevice();
+    });
+    await waitFor(() => {
+      expect(hook.result.current.vm.result?.kind).toBe('reveal');
+    });
+    await waitFor(() => {
+      expect(revealOf(hook.result.current.vm).map.status).toBe('ready');
+    });
+    // The point went in the request body only.
+    expect(stub.requests.find((request) => request.method === 'PUT')?.body).toEqual({
+      lat: 35.9871,
+      lng: -78.9123,
+      precision: 'exact',
+    });
+    const text = JSON.stringify(hook.result.current.vm);
+    expect(text).not.toContain('35.9871');
+    expect(text).not.toContain('78.9123');
   });
 });
