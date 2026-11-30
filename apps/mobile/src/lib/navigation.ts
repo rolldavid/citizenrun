@@ -1,7 +1,8 @@
 import { BRAND, brandVariant, routeClassOf, siteOrigin } from '@citizenrun/shared';
 import type { BrandVariantName, OnboardingStep, RouteClass } from '@citizenrun/shared';
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 
 import { assertRouterPath } from '@/lib/router-path';
 import type { Href } from '@/lib/view-models/common.types';
@@ -321,6 +322,20 @@ export function publicPageUrl(path: '/privacy' | '/terms' | '/content-policy'): 
   } catch {
     return path;
   }
+}
+
+/** Whether the screen it is called in is the one in front. False until the first focus effect. */
+export function useScreenFocused(): boolean {
+  const [focused, setFocused] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => {
+        setFocused(false);
+      };
+    }, []),
+  );
+  return focused;
 }
 
 /** Restores every module default: the remembered next and tab, the tracked path, readiness and the held navigation. */

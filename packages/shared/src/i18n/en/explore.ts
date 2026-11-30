@@ -1,5 +1,9 @@
 export const explore = {
   map: {
+    label: 'Map of districts and offices',
+    keyboardHint:
+      'Arrow keys move the map. Plus and minus zoom. Enter opens what is at the centre. The list shows the same offices.',
+    touchHint: 'The list shows the same offices.',
     miniOpen: 'Show {{place}} on the map',
     miniApproximate: 'Check which district you live in.',
     levelSwitchLabel: 'District level',
@@ -50,6 +54,9 @@ export const explore = {
     zoomInNotice: 'Zoom in to see offices.',
     offline: 'No connection. The map loads when you are back online.',
     retry: 'Try again',
+    attributionShort: 'Map data',
+    youTag: 'You',
+    thousandSuffix: 'K',
     tooltipDistrict_one: '{{name}}, {{count}} office',
     tooltipDistrict_other: '{{name}}, {{count}} offices',
     tooltipOffices_one: '{{count}} office',
