@@ -21,6 +21,16 @@ export function loadGestureParts(): Promise<GestureParts> {
   return loading;
 }
 
+/** Settles once any load already asked for has finished, so a test file can end after it (D-448). */
+export function gesturePartsSettled(): Promise<void> {
+  return loading === null
+    ? Promise.resolve()
+    : loading.then(
+        () => undefined,
+        () => undefined,
+      );
+}
+
 /** The parts when `wanted` and loaded, else null; the caller draws again once they have loaded. */
 export function useGestureParts(wanted: boolean): GestureParts | null {
   const [, setLoaded] = useState(loaded !== null);

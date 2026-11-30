@@ -4,10 +4,11 @@
 import './match-media';
 
 import { cleanup } from '@testing-library/react';
-import { afterEach, beforeEach, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, vi } from 'vitest';
 
 import { resetSystemState } from '@/features/system/data/system-state';
 import { resetSessionPresence } from '@/lib/session-state';
+import { gesturePartsSettled } from '@/ui/components/gesture-parts-loader';
 import { setPageLoad } from '@/ui/first-screen';
 
 import { resetPlatformFakes } from './platform';
@@ -56,4 +57,10 @@ beforeEach(() => {
 // Vitest's globals are off, so the library's automatic cleanup does not run.
 afterEach(() => {
   cleanup();
+});
+
+// A screen that asks for the gesture parts loads them with a dynamic import; the file waits for it
+// so the import never finishes after the test environment is torn down.
+afterAll(async () => {
+  await gesturePartsSettled();
 });
