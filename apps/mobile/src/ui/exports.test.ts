@@ -30,6 +30,7 @@ const standIn = vi.hoisted(() => (): object => {
 vi.mock('react-native-reanimated', standIn);
 vi.mock('react-native-worklets', standIn);
 vi.mock('react-native-svg', standIn);
+vi.mock('react-native-gesture-handler', standIn);
 vi.mock('react-native-safe-area-context', standIn);
 vi.mock('expo-router', standIn);
 vi.mock('expo-status-bar', standIn);
