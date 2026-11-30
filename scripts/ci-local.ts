@@ -923,6 +923,9 @@ export const PIPELINE_TESTS_COMMANDS: readonly (readonly string[])[] = [
   ['--filter', '@citizenrun/pipeline', 'run', 'test:integration'],
 ];
 
+/** The map-glyphs job: the nightly glyph requests, unchanged; it needs only the network. */
+export const MAP_GLYPHS_ARGS: readonly string[] = ['exec', 'tsx', 'scripts/map-glyphs.ts'];
+
 /** The arguments of the migration-compat job: the previous code is `base` (default main). */
 export function migrationCompatArgs(base: string): string[] {
   return ['exec', 'tsx', 'scripts/migration-compat.ts', '--base', base];
@@ -1277,6 +1280,14 @@ export const NIGHTLY_JOBS: readonly CiJob[] = [
     workflow: 'nightly',
     needsPgDump17: true,
     run: (ctx) => pnpmSteps(ctx, PIPELINE_TESTS_COMMANDS),
+  },
+  {
+    name: 'map-glyphs',
+    workflow: 'nightly',
+    needsPgDump17: false,
+    run: async (ctx) => {
+      await step(ctx, 'pnpm', MAP_GLYPHS_ARGS);
+    },
   },
 ];
 

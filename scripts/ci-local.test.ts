@@ -90,6 +90,7 @@ describe('ci-local', () => {
       'migration-compat',
       'maestro-android',
       'pipeline-tests',
+      'map-glyphs',
     ]);
     expect(NIGHTLY_JOBS.every((job) => job.workflow === 'nightly')).toBe(true);
   });
@@ -114,6 +115,7 @@ describe('ci-local', () => {
       'migration-compat',
       'maestro-android',
       'pipeline-tests',
+      'map-glyphs',
     ]);
     expect(names(['--nightly', '--job', 'verify,migration-compat'])).toEqual([
       'verify',
@@ -130,13 +132,13 @@ describe('ci-local', () => {
     const attempt = (): unknown => selectJobs(parseCiLocalArgs(['--job', 'lint']));
     expect(attempt).toThrow(UsageError);
     expect(attempt).toThrow(
-      'unknown job lint; valid jobs: static, unit, integration, web, images, e2e, audit, secrets, verify, migration-compat, maestro-android, pipeline-tests',
+      'unknown job lint; valid jobs: static, unit, integration, web, images, e2e, audit, secrets, verify, migration-compat, maestro-android, pipeline-tests, map-glyphs',
     );
   });
 
   it('with --nightly only nightly jobs are accepted', () => {
     expect(() => selectJobs(parseCiLocalArgs(['--nightly', '--job', 'unit']))).toThrow(
-      'unknown job unit; valid jobs: verify, migration-compat, maestro-android, pipeline-tests',
+      'unknown job unit; valid jobs: verify, migration-compat, maestro-android, pipeline-tests, map-glyphs',
     );
   });
 

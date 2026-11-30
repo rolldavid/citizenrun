@@ -250,3 +250,13 @@ jobs:
       - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
       - run: pnpm --filter @citizenrun/pipeline run test
       - run: pnpm --filter @citizenrun/pipeline run test:integration
+
+  # Every MAP_FONTS stack answers range 0-255 at the glyph host; it needs only the network.
+  map-glyphs:
+    if: github.event_name != 'workflow_dispatch' || inputs.only == 'all'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm exec tsx scripts/map-glyphs.ts
