@@ -210,9 +210,28 @@ describe('buildConfig', () => {
         favicon: './assets/images/favicon.png',
       });
       expect(config.runtimeVersion).toEqual({ policy: 'fingerprint' });
-      expect(config.experiments).toEqual({ typedRoutes: true, reactCompiler: true });
+      expect(config.experiments).toEqual({
+        typedRoutes: true,
+        reactCompiler: true,
+        chunking: { mode: 'granular' },
+      });
       expect(config.version).toBe('0.1.0');
       expect(config.locales).toEqual({ en: './native-strings.en.json' });
+    }
+  });
+
+  it('web export uses granular chunking', () => {
+    for (const variant of VARIANTS) {
+      vi.stubEnv('APP_VARIANT', variant);
+      const { exp } = getConfig(MOBILE_DIR, { skipSDKVersionRequirement: true });
+      expect(exp.experiments?.chunking?.mode).toBe('granular');
+      // Every key the experiments object had before granular chunking is kept.
+      expect(exp.experiments).toMatchObject({ typedRoutes: true, reactCompiler: true });
+      expect(Object.keys(exp.experiments ?? {}).sort()).toEqual([
+        'chunking',
+        'reactCompiler',
+        'typedRoutes',
+      ]);
     }
   });
 

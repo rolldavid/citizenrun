@@ -196,7 +196,8 @@ export function buildConfig(input: BuildInput): ExpoConfig {
         : { googleServicesFile: env.GOOGLE_SERVICES_JSON }),
     },
     web: { output: 'single', bundler: 'metro', favicon: './assets/images/favicon.png' },
-    experiments: { typedRoutes: true, reactCompiler: true },
+    // Granular chunking splits the web export's shared code by the routes that need it (D-932).
+    experiments: { typedRoutes: true, reactCompiler: true, chunking: { mode: 'granular' } },
     locales: { en: './native-strings.en.json' },
     extra: {
       variant,
