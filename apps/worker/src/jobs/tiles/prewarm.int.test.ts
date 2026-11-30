@@ -24,7 +24,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { runJob } from '../../testing/job.ts';
 import { RetryableJobError } from '../types.ts';
 import { coveredMaskTiles } from './prewarm-plan.ts';
-import { TILE_CONTENT_TYPE, TILE_OBJECT_CACHE_CONTROL, tilesPrewarmJob } from './prewarm.ts';
+import {
+  TILE_CONTENT_TYPE,
+  TILE_OBJECT_CACHE_CONTROL,
+  createTilesPrewarmJob,
+  tilesPrewarmJob,
+} from './prewarm.ts';
 
 // TEST-tiles `pre-warm`: J-tiles.prewarm over the tile world and one fixture Guam district, so the
 // only covered area is `guam` and the mask walk stays small. Permanent path: none; every failure of
@@ -339,6 +344,24 @@ describe('J-tiles.prewarm', () => {
       'objects',
     );
     expect(rows).toEqual([{ n: 0 }]);
+  });
+
+  it('a build runs with JIT off in a read-only transaction', async () => {
+    const job = createTilesPrewarmJob({
+      zooms: [3],
+      // Each tile's bytes are its build transaction's own settings.
+      buildSql: () =>
+        sql`select convert_to(current_setting('jit') || ' ' || current_setting('transaction_read_only'), 'UTF8') as mvt`,
+    });
+    const [server] = await getTestDb().execute<{ jit: string }>(
+      sql`select current_setting('jit') as jit`,
+      'objects',
+    );
+    expect(server?.jit).toBe('on');
+    expect((await runJob(job, SCORE)).outcome).toBe('completed');
+    const { version } = await currentVersion();
+    const object = await readObject(key(version, 'offices', tileOf(world.labelPoints.federal, 3)));
+    expect(new TextDecoder().decode(gunzipSync(object.bytes))).toBe('off on');
   });
 
   it('the retry path', async () => {

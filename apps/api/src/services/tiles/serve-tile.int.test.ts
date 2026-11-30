@@ -186,6 +186,35 @@ describe('L-tile-serve', () => {
     expect(await buildCount()).toBe(0);
   });
 
+  it('a build runs with JIT off under the timeout', async () => {
+    await currentVersion();
+    const jitSetting = async (): Promise<string | undefined> => {
+      const [row] = await testApp.deps.db.execute<{ jit: string }>(
+        sql`select current_setting('jit') as jit`,
+        'objects',
+      );
+      return row?.jit;
+    };
+    const before = await jitSetting();
+    expect(before).toBe('on');
+    const server = createTileServer(testApp.deps, {
+      timeoutMs: 1500,
+      // The tile's bytes are the build transaction's own settings.
+      buildSql: () =>
+        sql`select convert_to(current_setting('jit') || ' ' || current_setting('statement_timeout') || ' ' || current_setting('transaction_read_only'), 'UTF8') as mvt`,
+    });
+    setTileServerForTest(testApp.deps, server);
+    const response = await requestTile(testApp, officePath(VERSION, world.labelPoints.city, 13), {
+      headers: GZIP,
+    });
+    expect(response.status).toBe(200);
+    expect(new TextDecoder().decode(await gunzipIfNeeded(response))).toBe('off 1500ms on');
+    await server.settled();
+
+    // The settings are the transaction's: outside it JIT is as the server configures it.
+    expect(await jitSetting()).toBe(before);
+  });
+
   it('a retired version is served with the current bytes', async () => {
     await retiredVersion(RETIRED);
     await currentVersion();

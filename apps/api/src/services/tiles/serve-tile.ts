@@ -144,13 +144,14 @@ export function createTileServer(deps: Deps, options: TileServerOptions = {}): T
     return { issues, legend: MAP_LEGEND, maskStates };
   };
 
-  // Step 5: one statement in a read-only transaction under the statement timeout.
+  // Step 5: one statement in a read-only transaction under the statement timeout, with JIT off (D-928).
   const build = async (req: TileRequest, layer: TileLayer): Promise<Uint8Array | null> => {
     const statement = buildSql(req, await inputsFor(req));
     try {
       return await deps.db.transaction(
         async (tx) => {
           await tx.execute(sql`select set_config('statement_timeout', ${timeoutMs}::text, true)`);
+          await tx.execute(sql`select set_config('jit', 'off', true)`);
           const rows = await tx.execute<{ mvt: Uint8Array | null }>(statement, 'objects');
           return rows[0]?.mvt ?? null;
         },

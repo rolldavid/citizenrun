@@ -40,7 +40,11 @@ import { coveredMaskTiles, layersAtZoom } from './prewarm-plan.ts';
 export const TILE_OBJECT_CACHE_CONTROL = 'public, max-age=31536000, immutable';
 export const TILE_CONTENT_TYPE = 'application/vnd.mapbox-vector-tile';
 
-export type TilesPrewarmOptions = { zooms?: readonly number[] };
+export type TilesPrewarmOptions = {
+  zooms?: readonly number[];
+  /** Replaces a tile's build statement (tests); by default the builder its tile route uses. */
+  buildSql?: (layer: TileLayer, z: number, tile: { x: number; y: number }) => SQL;
+};
 
 // Tiles between two heartbeats (J-tiles.prewarm step 2).
 const TOUCH_EVERY_TILES = 100;
@@ -166,6 +170,7 @@ async function walkTiles(
   zooms: readonly number[],
   inputs: RunInputs,
   stats: BuildStats,
+  buildSql: TilesPrewarmOptions['buildSql'],
 ): Promise<void> {
   let built = 0;
   for (const z of [...zooms].sort((a, b) => a - b)) {
@@ -174,10 +179,18 @@ async function walkTiles(
         if (ctx.signal.aborted) {
           throw new RetryableJobError('shutdown');
         }
-        const statement = tileStatement(layer, z, tile, inputs);
-        const t0 = performance.now();
-        const [row] = await ctx.db.execute<{ mvt: Uint8Array | null }>(statement, 'objects');
-        stats.add(layer, z, performance.now() - t0);
+        const statement = buildSql?.(layer, z, tile) ?? tileStatement(layer, z, tile, inputs);
+        // One statement in a read-only transaction with JIT off, as L-tile-serve step 5 (D-928).
+        const row = await ctx.db.transaction(
+          async (tx) => {
+            await tx.execute(sql`select set_config('jit', 'off', true)`);
+            const t0 = performance.now();
+            const [built] = await tx.execute<{ mvt: Uint8Array | null }>(statement, 'objects');
+            stats.add(layer, z, performance.now() - t0);
+            return built;
+          },
+          { accessMode: 'read only' },
+        );
         await storeTile(ctx, tileObjectKey(version, layer, z, tile.x, tile.y), row?.mvt);
         built += 1;
         if (built % TOUCH_EVERY_TILES === 0) {
@@ -231,7 +244,7 @@ export function createTilesPrewarmJob(
         maskStates: maskStatesFor(areas),
       };
       const stats = createBuildStats();
-      await walkTiles(ctx, version, zooms, inputs, stats);
+      await walkTiles(ctx, version, zooms, inputs, stats, options.buildSql);
       const retired = await switchVersion(ctx, id);
       for (const old of retired) {
         await deletePrefix(ctx.storage.media, tileVersionPrefix(old), { signal: ctx.signal });
