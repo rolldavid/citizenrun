@@ -6,17 +6,21 @@ import type {
   FeatureTarget,
   LngLat,
   LngLatBounds,
+  MapCamera,
   MapFeature,
   MapFeatureCollection,
   MapHandle,
+  MapHit,
+  MapLayerSpec,
   MapMarkerProps,
   MapModule,
+  MapPadding,
   MapStatus,
   MapSurfaceProps,
   ScreenPoint,
 } from '@/platform/map/types';
 
-/** Every call made through the surface's handle, with its arguments. */
+/** Every call made through the module, the surface's handle and its markers, with its arguments. */
 export type MapFakeCall =
   | {
       op: 'setFeatureState';
@@ -29,7 +33,21 @@ export type MapFakeCall =
       at: ScreenPoint | 'center' | 'viewport';
       layerIds: readonly string[];
       radius: number | null;
-    };
+    }
+  | {
+      op: 'flyTo';
+      target: { center: LngLat; zoom: number };
+      opts: { durationMs: number; padding: MapPadding };
+    }
+  | {
+      op: 'fitBounds';
+      bounds: LngLatBounds;
+      opts: { durationMs: number; padding: MapPadding; maxZoom: number };
+    }
+  | { op: 'jumpTo'; target: { center: LngLat; zoom: number } }
+  | { op: 'getCamera' }
+  | { op: 'preload' }
+  | { op: 'marker'; coordinate: LngLat; anchor: 'center' | 'bottom' };
 
 /** What the last rendered surface was given. */
 export type MapFakeProps = {
@@ -40,16 +58,41 @@ export type MapFakeProps = {
   geojson: Readonly<Record<string, MapFeatureCollection>>;
   maxBounds: LngLatBounds | null;
   attributionCompact: boolean;
+  interactiveLayerIds: readonly string[];
+  renderMode: MapSurfaceProps['renderMode'];
+  /** The full layer list, in the order given. */
+  layers: readonly MapLayerSpec[];
+  initialBounds: LngLatBounds;
+  initialPadding: MapPadding;
+  minZoom: number;
+  maxZoom: number;
+  attributionPosition: MapSurfaceProps['attributionPosition'];
+  webStyle: MapSurfaceProps['webStyle'];
+  accessibilityLabel: string;
 };
 
 /** Every prop of a rendered surface except its callbacks, handleRef and children. */
 export type MapFakeSurfaceProps = Omit<
   MapSurfaceProps,
-  'onStatus' | 'onFocusChange' | 'handleRef' | 'children'
+  | 'onStatus'
+  | 'onFocusChange'
+  | 'onPress'
+  | 'onHover'
+  | 'onCameraIdle'
+  | 'onKeyCommand'
+  | 'handleRef'
+  | 'children'
 >;
 
 /** A mounted marker as its props last described it. */
 export type MapFakeMarker = { testID: string; coordinate: LngLat; anchor: 'center' | 'bottom' };
+
+/** The camera `getCamera` answers until a test scripts another: a fixture view of the lower 48 states. */
+const DEFAULT_CAMERA: MapCamera = {
+  center: [-98.5, 39.5],
+  zoom: 3,
+  bounds: [-124.9, 24.4, -66.9, 49.4],
+};
 
 const calls: MapFakeCall[] = [];
 /** The mounted markers' keys in mount order, and what each last rendered. */
@@ -57,11 +100,23 @@ const markerOrder: symbol[] = [];
 const markerData = new Map<symbol, MapFakeMarker>();
 const state: {
   features: readonly MapFeature[];
+  camera: MapCamera;
+  hover: boolean;
+  keyboard: boolean;
   lastProps: MapFakeProps | null;
   lastSurfaceProps: MapFakeSurfaceProps | null;
   mounted: MapSurfaceProps | null;
   mounts: number;
-} = { features: [], lastProps: null, lastSurfaceProps: null, mounted: null, mounts: 0 };
+} = {
+  features: [],
+  camera: DEFAULT_CAMERA,
+  hover: true,
+  keyboard: true,
+  lastProps: null,
+  lastSurfaceProps: null,
+  mounted: null,
+  mounts: 0,
+};
 
 const handle: MapHandle = {
   setFeatureState: (target, featureState) => {
@@ -79,6 +134,19 @@ const handle: MapHandle = {
     });
     return Promise.resolve(state.features);
   },
+  flyTo: (target, opts) => {
+    calls.push({ op: 'flyTo', target, opts });
+  },
+  fitBounds: (bounds, opts) => {
+    calls.push({ op: 'fitBounds', bounds, opts });
+  },
+  jumpTo: (target) => {
+    calls.push({ op: 'jumpTo', target });
+  },
+  getCamera: () => {
+    calls.push({ op: 'getCamera' });
+    return Promise.resolve(state.camera);
+  },
 };
 
 function describeProps(props: MapSurfaceProps): MapFakeProps {
@@ -89,12 +157,26 @@ function describeProps(props: MapSurfaceProps): MapFakeProps {
     geojson: Object.fromEntries(props.geojsonSources.map((source) => [source.id, source.data])),
     maxBounds: props.maxBounds,
     attributionCompact: props.attributionCompact,
+    interactiveLayerIds: props.interactiveLayerIds,
+    renderMode: props.renderMode,
+    layers: props.layers,
+    initialBounds: props.initialBounds,
+    initialPadding: props.initialPadding,
+    minZoom: props.minZoom,
+    maxZoom: props.maxZoom,
+    attributionPosition: props.attributionPosition,
+    webStyle: props.webStyle,
+    accessibilityLabel: props.accessibilityLabel,
   };
 }
 
 const CALLBACK_PROPS: ReadonlySet<string> = new Set([
   'onStatus',
   'onFocusChange',
+  'onPress',
+  'onHover',
+  'onCameraIdle',
+  'onKeyCommand',
   'handleRef',
   'children',
 ]);
@@ -126,9 +208,14 @@ function Surface(props: MapSurfaceProps): ReactElement {
 
 function Marker({ children, testID, coordinate, anchor }: MapMarkerProps): ReactElement {
   const [key] = useState(() => Symbol('marker'));
+  const [lng, lat] = coordinate;
   useEffect(() => {
     markerData.set(key, { testID, coordinate, anchor });
   });
+  // The coordinate is the one the test rendered (PM-test-seam rule 2).
+  useEffect(() => {
+    calls.push({ op: 'marker', coordinate: [lng, lat], anchor });
+  }, [lng, lat, anchor]);
   useEffect(() => {
     markerOrder.push(key);
     return () => {
@@ -140,7 +227,20 @@ function Marker({ children, testID, coordinate, anchor }: MapMarkerProps): React
   return <View testID={testID}>{children}</View>;
 }
 
-export const map: MapModule = { Surface, Marker };
+export const map: MapModule = {
+  Surface,
+  Marker,
+  get hoverSupported(): boolean {
+    return state.hover;
+  },
+  get keyboardSupported(): boolean {
+    return state.keyboard;
+  },
+  preload: (): Promise<void> => {
+    calls.push({ op: 'preload' });
+    return Promise.resolve();
+  },
+};
 
 export const mapFake = {
   calls: calls as readonly MapFakeCall[],
@@ -163,13 +263,41 @@ export const mapFake = {
   emitFocus: (focus: { focused: boolean; keyboard: boolean }): void => {
     state.mounted?.onFocusChange?.(focus);
   },
+  /** Calls the mounted surface's onPress; nothing when no surface is mounted. */
+  emitPress: (hit: MapHit): void => {
+    state.mounted?.onPress?.(hit);
+  },
+  /** Calls the mounted surface's onHover; nothing when no surface is mounted. */
+  emitHover: (hit: MapHit | null): void => {
+    state.mounted?.onHover?.(hit);
+  },
+  /** Calls the mounted surface's onCameraIdle; nothing when no surface is mounted. */
+  emitCameraIdle: (camera: MapCamera): void => {
+    state.mounted?.onCameraIdle?.(camera);
+  },
+  /** Calls the mounted surface's onKeyCommand; nothing when no surface is mounted. */
+  emitKeyCommand: (command: 'select' | 'clear'): void => {
+    state.mounted?.onKeyCommand?.(command);
+  },
   /** The answer of every queryRenderedFeatures call. */
   scriptFeatures: (features: readonly MapFeature[]): void => {
     state.features = features;
   },
+  /** The answer of every getCamera call. */
+  scriptCamera: (camera: MapCamera): void => {
+    state.camera = camera;
+  },
+  /** The module's `hoverSupported` and `keyboardSupported` (both true by default: the web's values). */
+  setSupport: (support: { hover: boolean; keyboard: boolean }): void => {
+    state.hover = support.hover;
+    state.keyboard = support.keyboard;
+  },
   reset: (): void => {
     calls.length = 0;
     state.features = [];
+    state.camera = DEFAULT_CAMERA;
+    state.hover = true;
+    state.keyboard = true;
     state.lastProps = null;
     state.lastSurfaceProps = null;
     state.mounted = null;

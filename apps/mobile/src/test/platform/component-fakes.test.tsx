@@ -55,6 +55,8 @@ function surfaceProps(overrides: Partial<MapSurfaceProps>): MapSurfaceProps {
     handleRef: null,
     accessibilityLabel: 'Fixture map',
     testID: 'fixture.map',
+    interactiveLayerIds: [],
+    renderMode: 'default',
     ...overrides,
   };
 }
@@ -171,6 +173,16 @@ describe('the component fakes', () => {
       geojson: { 'fixture-overlay': { type: 'FeatureCollection', features: [] } },
       maxBounds: null,
       attributionCompact: true,
+      interactiveLayerIds: [],
+      renderMode: 'default',
+      layers: [layer('fixture-fill'), layer('fixture-line')],
+      initialBounds: [0, 0, 1, 1],
+      initialPadding: { top: 0, right: 0, bottom: 0, left: 0 },
+      minZoom: 3,
+      maxZoom: 16,
+      attributionPosition: 'bottom-right',
+      webStyle: null,
+      accessibilityLabel: 'Fixture map',
     });
 
     const target = { sourceId: 'fixture-source', sourceLayer: 'fixture', id: 7 };
