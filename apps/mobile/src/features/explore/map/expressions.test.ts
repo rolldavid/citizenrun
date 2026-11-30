@@ -47,8 +47,37 @@ vi.mock('@/ui/motion', async () => {
 
 type Properties = Readonly<Record<string, unknown>>;
 
-/** Read by hand before a change is committed; rewritten only by a run with Vitest's update flag (-u). */
-const GOLDEN = './__golden__/map-expressions.json';
+// MAP-parity: the golden files. This project carries no Node types, so the two Node modules the check
+// needs are reached through the test runner and typed here.
+type NodeProcess = { env: Readonly<Record<string, string | undefined>> };
+type NodeFs = { writeFileSync: (file: URL, data: string) => void };
+
+const GOLDEN_FILES = import.meta.glob('./__golden__/*.json', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+/**
+ * Compares `actual` with the golden file `name`. The file is written only by a run with
+ * UPDATE_GOLDEN=1, and the difference is read by hand before it is committed.
+ */
+async function expectGolden(name: string, actual: string): Promise<void> {
+  const { env } = await vi.importActual<NodeProcess>('node:process');
+  if (env.UPDATE_GOLDEN === '1') {
+    const { writeFileSync } = await vi.importActual<NodeFs>('node:fs');
+    writeFileSync(new URL(`./__golden__/${name}`, import.meta.url), actual);
+    return;
+  }
+  const golden = GOLDEN_FILES[`./__golden__/${name}`];
+  if (golden === undefined) {
+    throw new Error(
+      `Golden file ${name} is missing; run the test once with UPDATE_GOLDEN=1 and read the result before committing`,
+    );
+  }
+  expect(actual, name).toBe(golden);
+}
+
 const GLOBALS = { zoom: 14 };
 const THEMES: readonly ThemeName[] = ['light', 'dark'];
 const METRICS: readonly MapMetric[] = ['opportunity', 'ease', 'pay', 'deadline'];
@@ -255,7 +284,7 @@ describe('expressions', () => {
   it('expressions agree on fixture properties', async () => {
     expect(TILE_PROPERTY_FIXTURES).toHaveLength(30);
     const actual = { today: FIXTURE_TODAY, sets: TILE_PROPERTY_FIXTURES.map(goldenEntry) };
-    await expect(`${JSON.stringify(actual, null, 2)}\n`).toMatchFileSnapshot(GOLDEN);
+    await expectGolden('map-expressions.json', `${JSON.stringify(actual, null, 2)}\n`);
   });
 
   it('the TypeScript mirror agrees', () => {

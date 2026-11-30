@@ -38,6 +38,37 @@ vi.mock('@/ui/motion', async () => {
 });
 
 const THEMES: readonly ThemeName[] = ['light', 'dark'];
+
+// MAP-parity: the golden files. This project carries no Node types, so the two Node modules the check
+// needs are reached through the test runner and typed here.
+type NodeProcess = { env: Readonly<Record<string, string | undefined>> };
+type NodeFs = { writeFileSync: (file: URL, data: string) => void };
+
+const GOLDEN_FILES = import.meta.glob('./__golden__/*.json', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+/**
+ * Compares `actual` with the golden file `name`. The file is written only by a run with
+ * UPDATE_GOLDEN=1, and the difference is read by hand before it is committed.
+ */
+async function expectGolden(name: string, actual: string): Promise<void> {
+  const { env } = await vi.importActual<NodeProcess>('node:process');
+  if (env.UPDATE_GOLDEN === '1') {
+    const { writeFileSync } = await vi.importActual<NodeFs>('node:fs');
+    writeFileSync(new URL(`./__golden__/${name}`, import.meta.url), actual);
+    return;
+  }
+  const golden = GOLDEN_FILES[`./__golden__/${name}`];
+  if (golden === undefined) {
+    throw new Error(
+      `Golden file ${name} is missing; run the test once with UPDATE_GOLDEN=1 and read the result before committing`,
+    );
+  }
+  expect(actual, name).toBe(golden);
+}
 const COLOR_STRING = /^#[0-9A-Fa-f]{6}$|^rgba?\(|^hsl\(/;
 
 function stateNamed(name: string): MapLayerState {
@@ -614,12 +645,9 @@ describe('layers', () => {
   });
 
   it('golden layers', async () => {
-    // Read by hand before a change is committed; rewritten only by a run with Vitest's update flag (-u).
     for (const theme of THEMES) {
       const layers = buildLayers(stateNamed('federal'), fixtureDeps(theme, true));
-      await expect(`${JSON.stringify(layers, null, 2)}\n`).toMatchFileSnapshot(
-        `./__golden__/layers-${theme}.json`,
-      );
+      await expectGolden(`layers-${theme}.json`, `${JSON.stringify(layers, null, 2)}\n`);
     }
   });
 });
