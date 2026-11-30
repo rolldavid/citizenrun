@@ -13,6 +13,14 @@ The font files in `packages/cards/assets/fonts/` are instanced and subset copies
 - Licence: SIL Open Font License 1.1, text in `packages/cards/assets/fonts/OFL-PlusJakartaSans.txt`
 - Files: `PlusJakartaSans-Regular.ttf`, `PlusJakartaSans-SemiBold.ttf`, `PlusJakartaSans-Bold.ttf`, `PlusJakartaSans-ExtraBold.ttf` and their `.woff2` copies
 
+## Base map
+
+The app draws its base map from vector tiles and label glyphs that it fetches at run time from OpenFreeMap (https://openfreemap.org). It does not redistribute them: no tile, glyph or OpenStreetMap data is stored in this repository, the database or the data bundles.
+
+- Tiles: they follow the OpenMapTiles schema (© OpenMapTiles, https://openmaptiles.org) and are built from OpenStreetMap data (© OpenStreetMap contributors, Open Database License, https://www.openstreetmap.org/copyright)
+- Label glyphs: Noto Sans, under the SIL Open Font License 1.1
+- Credit shown: the map's attribution control shows the line "OpenFreeMap © OpenMapTiles Data from OpenStreetMap" on phones and on the web
+
 ## Data
 
 ### Nickname data
