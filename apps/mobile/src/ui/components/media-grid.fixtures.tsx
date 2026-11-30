@@ -25,13 +25,7 @@ import { Skeleton } from './skeleton';
  * The office thumbnail of one fixture office in the active theme, at the width the grid gives it.
  * It draws only in the app's faces: until they load it is the cell's skeleton.
  */
-function FixtureThumbnail({
-  data,
-  width,
-}: {
-  data: RunAgainstData;
-  width: number;
-}): JSX.Element {
+function FixtureThumbnail({ data, width }: { data: RunAgainstData; width: number }): JSX.Element {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const fontsReady = useFontsReady();
@@ -102,9 +96,7 @@ function cellOf(name: keyof typeof WRITTEN, id: string, grid: string): Cell {
     href,
     row: {
       kind: 'office',
-      leading: (
-        <OfficeTile illustration={office.officeTypeId} size="lg" decorative={true} />
-      ),
+      leading: <OfficeTile illustration={office.officeTypeId} size="lg" decorative={true} />,
       title: written.title,
       lines: written.lines,
       href,

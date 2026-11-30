@@ -968,7 +968,11 @@ function MapSheetSpecimen({ fixture }: { fixture: MapSheetProps }): JSX.Element 
 
 const MEDIA_GRID_STATES: Readonly<Record<string, MediaGridProps>> = mediaGridFixtures.STATES;
 /** The states drawn in Explore's results column, or in the cell's width where that is less. */
-const IN_RESULTS_COLUMN: ReadonlySet<string> = new Set(['results', 'threeColumns', 'loadingNarrow']);
+const IN_RESULTS_COLUMN: ReadonlySet<string> = new Set([
+  'results',
+  'threeColumns',
+  'loadingNarrow',
+]);
 const RESULTS_COLUMN: ViewStyle = { width: size.exploreResults, maxWidth: '100%' };
 const GRID_SPECIMEN: ViewStyle = { alignSelf: 'stretch' };
 /** The 4:5 shape of a grid cell, as its height over its width. */
@@ -1560,13 +1564,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     (fixture) => <OfficeCardSpecimen fixture={fixture} />,
   ),
   mediaGridSection(),
-  section(
-    'C-SharedItemCard',
-    'shared-item-card',
-    'wide',
-    SharedItemCard,
-    sharedItemCardFixtures,
-  ),
+  section('C-SharedItemCard', 'shared-item-card', 'wide', SharedItemCard, sharedItemCardFixtures),
   mapSheetSection(),
   fixtureSection<FilterSheetProps>(
     'C-FilterSheet',

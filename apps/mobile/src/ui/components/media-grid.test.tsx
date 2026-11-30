@@ -160,7 +160,8 @@ function thumbnailsIn(part: HTMLElement): SVGSVGElement[] {
 /** The outline drawn over a cell under a pointer or with focus: a 2-point rule inside its box. */
 function outlinesIn(part: HTMLElement): HTMLElement[] {
   return [...part.querySelectorAll<HTMLElement>('*')].filter(
-    (each) => each.style.position === 'absolute' && each.style.borderTopWidth === `${String(rule.tab)}px`,
+    (each) =>
+      each.style.position === 'absolute' && each.style.borderTopWidth === `${String(rule.tab)}px`,
   );
 }
 
@@ -313,7 +314,9 @@ describe('MediaGrid', () => {
     expect(cells).toHaveLength(6);
     cells.forEach((cell, index) => {
       const given = STATES.explore.cells[index];
-      expect(cell.getAttribute('data-testid')).toBe(`gallery.media-grid-explore-${given?.id ?? ''}`);
+      expect(cell.getAttribute('data-testid')).toBe(
+        `gallery.media-grid-explore-${given?.id ?? ''}`,
+      );
       expect(cell.getAttribute('aria-label')).toBe(given?.altText);
       // The fixture thumbnail, cloned at the cell's width: 179, never rounded.
       const [svg, ...more] = thumbnailsIn(cell);

@@ -139,7 +139,10 @@ describe('SharedItemCard', () => {
       title: 'County Treasurer',
       lines: ['Fixture Wren County, ZZ · pays $52,900 a year', 'closes Fri, Nov 27'],
     });
-    expect(STATES.unavailable).toMatchObject({ href: null, unavailableText: 'No longer available.' });
+    expect(STATES.unavailable).toMatchObject({
+      href: null,
+      unavailableText: 'No longer available.',
+    });
     expect(STATES.notALink.href).toBeNull();
     expect('unavailableText' in STATES.notALink).toBe(false);
     expect(PREVIEW).toEqual({});

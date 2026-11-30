@@ -155,9 +155,7 @@ describe('DealLine', () => {
       'impact',
       'votes',
     ]);
-    expect(STATES.impactNone.parts.map((part) => part.text)).toContain(
-      'No impact on your issues.',
-    );
+    expect(STATES.impactNone.parts.map((part) => part.text)).toContain('No impact on your issues.');
     expect(STATES.votesUnknown.parts.map((part) => part.text)).toContain(
       'Votes to win not known yet.',
     );

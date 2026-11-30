@@ -30,7 +30,10 @@ describe('presentRowCard', () => {
       officeRowLine(office, t, ctx),
       officeRowClosing(office, t, ctx).text,
     ]);
-    expect(card.lines).toEqual(['Fixture Wren County, ZZ · pays $52,900 a year', 'closes Fri, Nov 27']);
+    expect(card.lines).toEqual([
+      'Fixture Wren County, ZZ · pays $52,900 a year',
+      'closes Fri, Nov 27',
+    ]);
     expect(card.href).toBe(`/office/${office.slug}`);
     expect(Object.keys(card)).not.toContain('testID');
     expect(card.unavailableText).toBeUndefined();
@@ -55,7 +58,9 @@ describe('presentRowCard', () => {
       }
       // A line with a deadline holds its date.
       if (office.filingDeadline !== null) {
-        expect(lines[1], name).toMatch(/^closes (Mon|Tue|Wed|Thu|Fri|Sat|Sun), [A-Z][a-z]{2} \d{1,2}/);
+        expect(lines[1], name).toMatch(
+          /^closes (Mon|Tue|Wed|Thu|Fri|Sat|Sun), [A-Z][a-z]{2} \d{1,2}/,
+        );
       }
     }
     expect(presentRowCard(OFFICE_FIXTURES.estimate, t, ctx).lines[1]).toBe('closes Fri, Nov 20');

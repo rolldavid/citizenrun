@@ -37,7 +37,11 @@ const WORDS: ViewStyle = { flex: 1, minWidth: 0, marginLeft: space.x3 };
 const CHEVRON: ViewStyle = { marginLeft: space.x2 };
 // Out of the card's layout, so a word space takes no room in it.
 const WORD_SPACE: ViewStyle = { position: 'absolute' };
-const UNAVAILABLE: ViewStyle = { alignSelf: 'stretch', borderRadius: radius.row, padding: space.x3 };
+const UNAVAILABLE: ViewStyle = {
+  alignSelf: 'stretch',
+  borderRadius: radius.row,
+  padding: space.x3,
+};
 
 /**
  * A space between two parts of what the card says. Each part stands in a box of its own with
