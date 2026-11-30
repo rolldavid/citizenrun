@@ -597,11 +597,13 @@ describe('the worker smoke', () => {
       ...fields,
     });
 
+  // tiles.prewarm is stately but holds no schedule: score.offices sends it.
+  const UNSCHEDULED_STATELY = new Set(['tiles.prewarm']);
   const registryRows = (): QueueRow[] =>
     Object.entries(JOB_POLICIES).map(([name, policy]) => ({
       name,
       policy,
-      scheduled: policy === 'stately',
+      scheduled: policy === 'stately' && !UNSCHEDULED_STATELY.has(name),
     }));
 
   it('the images job runs the api, worker and backup smokes in that order', () => {
