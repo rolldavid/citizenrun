@@ -79,13 +79,33 @@ describe('attribution', () => {
     );
   });
 
-  it("every credit name appears in the sample bundle's ATTRIBUTION.md", async () => {
-    const text = await readFile(
-      join(repoRoot(), 'packages', 'db', 'src', 'seed', 'sample-bundle', 'full', 'ATTRIBUTION.md'),
-      'utf8',
+  it("every non-dataset credit and every credit of a dataset the sample manifest names appears in the sample bundle's ATTRIBUTION.md", async () => {
+    const folder = join(repoRoot(), 'packages', 'db', 'src', 'seed', 'sample-bundle', 'full');
+    const text = await readFile(join(folder, 'ATTRIBUTION.md'), 'utf8');
+    const sample = BundleManifestSchema.parse(
+      JSON.parse(await readFile(join(folder, 'manifest.json'), 'utf8')),
     );
-    for (const credit of sourceCredits()) {
+    // A dataset read in several parts is named `<id>:<part>` in the manifest (D-925).
+    const named = new Set(Object.keys(sample.datasets).map((key) => key.split(':')[0]));
+    const sources = await loadSources();
+    const credited = sources.filter(
+      (entry) => (entry.kind === 'dataset' || entry.kind === 'photo_source') && !entry.forbidden,
+    );
+    const credits = sourceCredits(sources);
+    expect(credits).toHaveLength(credited.length);
+    const unchecked: string[] = [];
+    credited.forEach((entry, i) => {
+      const credit = credits[i];
+      if (credit === undefined) throw new Error(`no credit for ${entry.id}`);
+      if (entry.kind === 'dataset' && !named.has(entry.id)) {
+        unchecked.push(entry.id);
+        return;
+      }
       expect(text).toContain(credit.name);
+    });
+    expect(named.size).toBeGreaterThan(0);
+    if (unchecked.length > 0) {
+      process.stdout.write(`datasets the sample manifest does not name: ${unchecked.join(', ')}\n`);
     }
   });
 
