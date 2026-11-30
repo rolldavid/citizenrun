@@ -9,7 +9,9 @@
     "./api": "./src/api/index.ts",
     "./storage": "./src/storage/index.ts",
     "./crypto": "./src/crypto/index.ts",
-    "./testing": "./src/testing/index.ts"
+    "./testing": "./src/testing/index.ts",
+    "./record": "./src/record/index.ts",
+    "./funding": "./src/funding/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

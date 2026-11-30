@@ -536,6 +536,78 @@ const CASES: Case[] = [
     code: "import { unitProject } from '../../vitest.shared.ts';\nexport { unitProject };",
     fails: false,
   },
+  {
+    row: 'record-interim',
+    file: 'apps/api/src/services/explore/list.ts',
+    code: "import '@citizenrun/shared/record';",
+    fails: true,
+  },
+  {
+    row: 'record-interim',
+    file: 'apps/worker/src/jobs/score/offices.ts',
+    code: "import '@citizenrun/shared/funding';",
+    fails: true,
+  },
+  {
+    row: 'record-interim',
+    file: 'apps/mobile/src/features/explore/a.ts',
+    code: "import type { RenderedLine } from '@citizenrun/shared/record';\nexport type L = RenderedLine;",
+    fails: true,
+  },
+  {
+    row: 'record-interim',
+    file: 'pipeline/spike/22/report.ts',
+    code: "import '@citizenrun/shared/record';",
+    fails: false,
+  },
+  {
+    row: 'record-interim',
+    file: 'apps/api/src/services/explore/list.test.ts',
+    code: "import '@citizenrun/shared/record';",
+    fails: false,
+  },
+  {
+    row: 'record-interim',
+    file: 'apps/api/src/services/explore/list.ts',
+    code: "import '@citizenrun/shared';",
+    fails: false,
+  },
+  {
+    row: 'record-interim-relative',
+    file: 'packages/shared/src/scoring/opportunity.ts',
+    code: "import '../record';",
+    fails: true,
+  },
+  {
+    row: 'record-interim-relative',
+    file: 'packages/shared/src/scoring/opportunity.ts',
+    code: "import '../record/keys.ts';",
+    fails: true,
+  },
+  {
+    row: 'record-interim-relative',
+    file: 'packages/shared/src/index.ts',
+    code: "import './funding/index.ts';",
+    fails: true,
+  },
+  {
+    row: 'record-interim-relative',
+    file: 'packages/shared/src/record/lines.test.ts',
+    code: "import './claim-rule';",
+    fails: false,
+  },
+  {
+    row: 'record-interim-relative',
+    file: 'packages/shared/src/record/lines.ts',
+    code: "import '../funding/earmark-test.ts';",
+    fails: false,
+  },
+  {
+    row: 'record-interim-relative',
+    file: 'packages/shared/src/scoring/opportunity.ts',
+    code: "import '../records-fixture/a.ts';",
+    fails: false,
+  },
 ];
 
 const GLOBAL_CASES: { row: string; file: string; fails: boolean }[] = [
@@ -586,6 +658,25 @@ describe('restricted imports', () => {
     );
     expect(found).toContain(imports('mobile-controls'));
     expect(found).toContain(imports('mobile-visual'));
+  });
+
+  it('an earlier row still applies to the record folder', () => {
+    const found = reports(
+      restrictedImports,
+      'packages/shared/src/record/keys.ts',
+      "import 'react-native';",
+    );
+    expect(found).toContain(imports('shared'));
+  });
+
+  it('an earlier row still applies to a file the interim record row covers', () => {
+    const found = reports(
+      restrictedImports,
+      'apps/api/src/services/explore/list.ts',
+      "import '@citizenrun/shared/record';\nimport '@citizenrun/ai';",
+    );
+    expect(found).toContain(imports('record-interim'));
+    expect(found).toContain(imports('api'));
   });
 
   it('lets a feature reach another feature only through its index', () => {

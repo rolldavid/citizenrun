@@ -78,6 +78,24 @@ const TEST_CODE = [
   'scripts/**',
 ];
 
+// D-578: who may import the record and funding code until its two later rows replace this list.
+const INTERIM_RECORD_IMPORTERS = [
+  'pipeline/**',
+  'packages/shared/src/record/**',
+  'packages/shared/src/funding/**',
+  'scripts/**',
+  '**/*.test.{ts,tsx}',
+  '**/*.int.test.ts',
+  '**/*.fixtures.ts',
+  '**/*.fixtures.tsx',
+  '**/__fixtures__/**',
+  '**/testing/**',
+  'apps/mobile/src/test/**',
+  'apps/mobile/e2e/**',
+];
+const RECORD_MESSAGE =
+  'Only the pipeline, tests and the record and funding folders import this code (D-578).';
+
 /** The restricted-import table (D-451, INV-14), one entry per row and per "outside" clause. */
 export const ROWS: readonly RestrictedRow[] = [
   {
@@ -544,6 +562,28 @@ export const ROWS: readonly RestrictedRow[] = [
         regex: '^@citizenrun/[^/]+/src(?:/|$)',
         message:
           'Import another package by its name and a declared entry point, never a path into its src.',
+      },
+    ],
+  },
+  {
+    id: 'record-interim',
+    files: ['**/*'],
+    ignores: INTERIM_RECORD_IMPORTERS,
+    patterns: [
+      {
+        regex: mod('@citizenrun/shared/record', '@citizenrun/shared/funding'),
+        message: RECORD_MESSAGE,
+      },
+    ],
+  },
+  {
+    id: 'record-interim-relative',
+    files: ['packages/shared/src/**'],
+    ignores: INTERIM_RECORD_IMPORTERS,
+    patterns: [
+      {
+        group: ['**/record', '**/record/*', '**/funding', '**/funding/*'],
+        message: RECORD_MESSAGE,
       },
     ],
   },
