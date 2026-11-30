@@ -1,3 +1,5 @@
+export { DistrictRevealMap } from './map/district-reveal-map';
+export type { DistrictRevealMapProps } from './map/district-reveal-map';
 export { OfficeMap } from './map/office-map';
 export type {
   MapCameraRequest,
@@ -10,3 +12,5 @@ export type {
 export type { MapLevel, MapMetric } from './map/layers';
 export { boundsAtMaxZoom, homeBounds } from './map/home-bounds';
 export { selectionForOffice } from './map/selection';
+export { useDistrictReveal } from './map/use-district-reveal';
+export type { DistrictReveal } from './map/use-district-reveal';
