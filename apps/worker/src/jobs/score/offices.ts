@@ -174,12 +174,16 @@ export function createScoreOfficesJob(opts: { batchSize: number }): JobDefinitio
         await deferForCivicLock(ctx, 'score.offices', payload);
         return;
       }
+      // A null id is a send the stately queue refused: a pre-warm is already queued and will run
+      // on these scores.
+      const queued = await ctx.enqueue('tiles.prewarm', { reason: 'score' });
       ctx.log.info('score.offices.done', {
         reason: payload.reason,
         offices: locked.value.offices,
         updated: locked.value.updated,
         snapshots: locked.value.snapshots,
         batches: locked.value.batches,
+        prewarm: queued !== null,
       });
     },
   };

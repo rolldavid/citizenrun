@@ -729,6 +729,40 @@ describe('J-score.offices', () => {
     expect(doneLines()).toEqual([]);
   });
 
+  it('a run enqueues one pre-warm', async () => {
+    const clock = new FakeClock();
+    await insertScoredOffice(getTestDb(), e3Spec(daysFrom(clock)));
+    const result = await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(result.outcome).toBe('completed');
+    const queued = await peekQueue('tiles.prewarm');
+    expect(queued.map((job) => job.data)).toEqual([{ reason: 'score' }]);
+    expect(doneLines()).toEqual([expect.objectContaining({ prewarm: true })]);
+  });
+
+  it('a second run while a pre-warm is queued does not fail', async () => {
+    const clock = new FakeClock();
+    await insertScoredOffice(getTestDb(), e3Spec(daysFrom(clock)));
+    expect((await runJob(scoreOffices, NIGHTLY, { clock })).outcome).toBe('completed');
+    // The stately queue refuses the second send; the run still completes.
+    expect((await runJob(scoreOffices, NIGHTLY, { clock })).outcome).toBe('completed');
+    const queued = await peekQueue('tiles.prewarm');
+    expect(queued.map((job) => job.data)).toEqual([{ reason: 'score' }]);
+    expect(doneLines().map((line) => line['prewarm'])).toEqual([true, false]);
+  });
+
+  it('a busy civic lock enqueues no pre-warm', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    await insertScoredOffice(db, e3Spec(daysFrom(clock)));
+    const held = await withCivicLock(db, () => runJob(scoreOffices, NIGHTLY, { clock }));
+    expect(held.ran).toBe(true);
+    if (held.ran) {
+      expect(held.value.outcome).toBe('completed');
+    }
+    expect((await peekQueue('score.offices')).map((job) => job.data)).toEqual([NIGHTLY]);
+    expect(await peekQueue('tiles.prewarm')).toEqual([]);
+  });
+
   it('stops at shutdown', async () => {
     const db = getTestDb();
     const clock = new FakeClock();
@@ -755,7 +789,14 @@ describe('J-score.offices', () => {
         ([key]) => !['time', 'level', 'service', 'event', 'job', 'jobId'].includes(key),
       ),
     );
-    expect(own).toEqual({ reason: 'manual', offices: 1, updated: 1, snapshots: 0, batches: 1 });
+    expect(own).toEqual({
+      reason: 'manual',
+      offices: 1,
+      updated: 1,
+      snapshots: 0,
+      batches: 1,
+      prewarm: true,
+    });
     for (const text of [officeId, ...electionIds, 'example.test']) {
       expect(
         captureLogs().lines.some((entry) => entry.raw.includes(text)),
