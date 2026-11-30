@@ -7,10 +7,17 @@ describe('the pre-warm plan', () => {
     const low = ['offices', 'districts-federal', 'mask'];
     expect(layersAtZoom(3)).toEqual(low);
     expect(layersAtZoom(4)).toEqual(low);
-    const middle = ['offices', 'districts-federal', 'districts-state', 'districts-county', 'mask'];
-    for (const z of [5, 6, 7]) {
+    const middle = ['offices', 'districts-federal', 'districts-county', 'mask'];
+    for (const z of [5, 6]) {
       expect(layersAtZoom(z), String(z)).toEqual(middle);
     }
+    expect(layersAtZoom(7)).toEqual([
+      'offices',
+      'districts-federal',
+      'districts-state',
+      'districts-county',
+      'mask',
+    ]);
     expect(layersAtZoom(8)).toEqual([
       'offices',
       'districts-federal',

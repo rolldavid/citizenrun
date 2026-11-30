@@ -17,11 +17,11 @@ export type TileLayer = (typeof TILE_LAYERS)[number];
 export type DistrictLevel = 'federal' | 'state' | 'county' | 'local';
 export const DISTRICT_LEVELS: readonly DistrictLevel[] = ['federal', 'state', 'county', 'local'];
 
-/** Zoom range per layer, both ends included (L-tile-serve step 3, D-204 rule 2). */
+/** Zoom range per layer, both ends included (L-tile-serve step 3, D-204 rule 2; `districts-state` from 7, D-929). */
 export const TILE_LAYER_ZOOMS: Readonly<Record<TileLayer, { minzoom: number; maxzoom: number }>> = {
   offices: { minzoom: 3, maxzoom: 14 },
   'districts-federal': { minzoom: 3, maxzoom: 12 },
-  'districts-state': { minzoom: 5, maxzoom: 12 },
+  'districts-state': { minzoom: 7, maxzoom: 12 },
   'districts-county': { minzoom: 5, maxzoom: 12 },
   'districts-local': { minzoom: 8, maxzoom: 12 },
   mask: { minzoom: 3, maxzoom: 10 },

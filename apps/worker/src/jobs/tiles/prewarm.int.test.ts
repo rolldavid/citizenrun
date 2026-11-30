@@ -114,8 +114,10 @@ function expectedKeys(version: string, world: TileWorld): string[] {
     }
     boxes('districts-federal', [TILE_WORLD_BOXES.federal], z);
     if (z >= 5) {
-      boxes('districts-state', [TILE_WORLD_BOXES.state, GUAM_BOX], z);
       boxes('districts-county', [TILE_WORLD_BOXES.county], z);
+    }
+    if (z >= 7) {
+      boxes('districts-state', [TILE_WORLD_BOXES.state, GUAM_BOX], z);
     }
     if (z >= 8) {
       boxes(

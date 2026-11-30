@@ -85,7 +85,7 @@ describe('GET /tiles/:version/districts/:level/:z/:x/:y.mvt', () => {
         first: 3,
         id: world.districts.federal.tileId,
       },
-      { level: 'state', at: [-98.75, 39.75], first: 5, id: world.districts.state.tileId },
+      { level: 'state', at: [-98.75, 39.75], first: 7, id: world.districts.state.tileId },
       {
         level: 'county',
         at: world.labelPoints.county,
