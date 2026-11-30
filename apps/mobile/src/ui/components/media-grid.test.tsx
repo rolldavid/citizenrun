@@ -12,9 +12,10 @@ import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { presentRowCard } from '@/ui/present/present-row-card';
 import { FIXTURE_NOW, OFFICE_FIXTURES } from '@/ui/present/office-summary.fixtures';
-import { color, rule, size } from '@/ui/tokens';
+import { motion } from '@/ui/motion';
+import { color, rule, size, space } from '@/ui/tokens';
 
-import { MediaGrid } from './media-grid';
+import { MediaGrid, mediaGridLayout } from './media-grid';
 import type { MediaGridProps } from './media-grid';
 import { GROUND, PREVIEW, STATES } from './media-grid.fixtures';
 import { OfficeTile } from './office-tile';
@@ -157,6 +158,21 @@ function thumbnailsIn(part: HTMLElement): SVGSVGElement[] {
   );
 }
 
+/**
+ * The frame of a canvas cell: the nearest box round its link that holds the thumbnail, which lies
+ * under the link and never inside it.
+ */
+function frameOf(cell: HTMLElement): HTMLElement {
+  let node = cell.parentElement;
+  while (node !== null && thumbnailsIn(node).length === 0) {
+    node = node.parentElement;
+  }
+  if (node === null) {
+    throw new Error(`the cell ${cell.getAttribute('data-testid') ?? ''} has no thumbnail`);
+  }
+  return node;
+}
+
 /** The outline drawn over a cell under a pointer or with focus: a 2-point rule inside its box. */
 function outlinesIn(part: HTMLElement): HTMLElement[] {
   return [...part.querySelectorAll<HTMLElement>('*')].filter(
@@ -277,11 +293,17 @@ describe('MediaGrid', () => {
   });
 
   it('respects reduced motion', () => {
+    // Pressed, a canvas cell runs MO-press as a whole: the canvas and the link over it.
+    const pressed = draw(STATES.explore, 360, {}, { pressed: true });
+    for (const cell of cellsOf(pressed, STATES.explore)) {
+      expect(frameOf(cell).style.transform).toBe(`scale(${String(motion.scale.press)})`);
+    }
     // Pressed under reduced motion, a cell's content does not move, as a canvas or as a row card.
     for (const width of [360, 359]) {
       const grid = draw(STATES.explore, width, { reducedMotion: true }, { pressed: true });
       for (const cell of cellsOf(grid, STATES.explore)) {
-        for (const part of [cell, ...cell.querySelectorAll<HTMLElement>('*')]) {
+        const whole = width === 360 ? frameOf(cell) : cell;
+        for (const part of [whole, ...whole.querySelectorAll<HTMLElement>('*')]) {
           expect(AT_REST, String(width)).toContain(part.style.transform);
         }
       }
@@ -299,7 +321,7 @@ describe('MediaGrid', () => {
     const canvas = draw(STATES.allUnknown, 360);
     for (const cell of cellsOf(canvas, STATES.allUnknown)) {
       expect(cell.getAttribute('aria-label')).toContain(UNKNOWN);
-      expect(thumbnailsIn(cell)).toHaveLength(1);
+      expect(thumbnailsIn(frameOf(cell))).toHaveLength(1);
     }
     const narrow = draw(STATES.allUnknown, 359);
     for (const cell of cellsOf(narrow, STATES.allUnknown)) {
@@ -319,7 +341,7 @@ describe('MediaGrid', () => {
       );
       expect(cell.getAttribute('aria-label')).toBe(given?.altText);
       // The fixture thumbnail, cloned at the cell's width: 179, never rounded.
-      const [svg, ...more] = thumbnailsIn(cell);
+      const [svg, ...more] = thumbnailsIn(frameOf(cell));
       expect(more).toHaveLength(0);
       expect(svg?.getAttribute('width')).toBe('179');
       // The 4:5 box the thumbnail fills.
@@ -332,7 +354,7 @@ describe('MediaGrid', () => {
     // In the results column, 8 apart: 240.
     const results = draw(STATES.results, 488);
     for (const cell of cellsOf(results, STATES.results)) {
-      expect(thumbnailsIn(cell)[0]?.getAttribute('width')).toBe('240');
+      expect(thumbnailsIn(frameOf(cell))[0]?.getAttribute('width')).toBe('240');
     }
   });
 
@@ -409,26 +431,61 @@ describe('MediaGrid', () => {
     expect(outlinesIn(idle)).toHaveLength(0);
   });
 
+  it('the link over the canvas', () => {
+    for (const width of [360, 488]) {
+      const grid = draw(STATES.explore, width);
+      const cellWidth = mediaGridLayout({ width, columns: 2, gap: space.pip }).cellWidth;
+      cellsOf(grid, STATES.explore).forEach((cell, index) => {
+        const given = STATES.explore.cells[index];
+        if (given === undefined) {
+          throw new Error(`no cell ${String(index)}`);
+        }
+        const name = `${String(width)} ${given.id}`;
+        // The link is named by the card's alt text, unchanged, and holds no text of its own.
+        expect(cell.getAttribute('role'), name).toBe('link');
+        expect(cell.getAttribute('aria-label'), name).toBe(given.altText);
+        expect(cell.textContent, name).toBe('');
+        expect(within(grid).getAllByRole('link', { name: given.altText }), name).toContain(cell);
+        // It lies over the canvas, which is beside it and hidden from screen readers.
+        const frame = frameOf(cell);
+        const [svg] = thumbnailsIn(frame);
+        expect(cell.contains(svg ?? null), name).toBe(false);
+        expect(svg?.parentElement?.getAttribute('aria-hidden'), name).toBe('true');
+        const over = cell.parentElement;
+        expect(over?.style.position, name).toBe('absolute');
+        for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+          expect(over?.style[side], `${name} ${side}`).toBe('0px');
+        }
+        // The link's box is the cell's: as wide, 4:5.
+        const box = cell.firstElementChild as HTMLElement | null;
+        expect(box?.style.width, name).toBe(`${String(cellWidth)}px`);
+        expect(['0.8', '0.8 / 1'], name).toContain(box?.style.aspectRatio);
+      });
+    }
+  });
+
   it('nothing over a cell', () => {
     for (const preview of [undefined, { hovered: true }] as const) {
       const grid = draw(STATES.explore, 360, {}, preview);
       for (const cell of cellsOf(grid, STATES.explore)) {
-        const [svg] = thumbnailsIn(cell);
+        const frame = frameOf(cell);
+        const [svg] = thumbnailsIn(frame);
         if (svg === undefined) {
           throw new Error('the cell draws no thumbnail');
         }
         // Every word in the cell is the canvas's own: no badge, no count, no label over it.
-        expect(cell.textContent).toBe(svg.textContent);
-        // Outside the canvas: boxes only, no icon or picture, and the outline alone when hovered.
-        const outside = [...cell.querySelectorAll<HTMLElement>('*')].filter(
-          (part) => !svg.contains(part),
+        expect(frame.textContent).toBe(svg.textContent);
+        // Outside the canvas: boxes only, no icon or picture; the link is the one anchor.
+        const outside = [...frame.querySelectorAll<HTMLElement>('*')].filter(
+          (part) => !svg.contains(part) && part !== cell,
         );
         for (const part of outside) {
           expect(part.tagName).toBe('DIV');
         }
-        const leaves = outside.filter((part) => !part.contains(svg));
-        expect(leaves).toEqual(outlinesIn(cell));
-        expect(leaves).toHaveLength(preview === undefined ? 0 : 1);
+        // In the link: its own box, and the outline alone when hovered.
+        const drawn = [...cell.querySelectorAll<HTMLElement>('*')];
+        expect(drawn).toHaveLength(preview === undefined ? 1 : 2);
+        expect(outlinesIn(cell)).toHaveLength(preview === undefined ? 0 : 1);
       }
     }
   });

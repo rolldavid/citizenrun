@@ -1,8 +1,10 @@
-import { cloneElement, useState } from 'react';
+import { cloneElement, useLayoutEffect, useState } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { LayoutChangeEvent, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
+import { usePressMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
@@ -64,6 +66,10 @@ const OUTLINE: ViewStyle = {
   pointerEvents: 'none',
 };
 const CELL: ViewStyle = { aspectRatio: CELL_RATIO, borderRadius: radius.row, overflow: 'hidden' };
+/** The link's place: over the whole canvas. */
+const OVER: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
+/** The link's own box, as wide and as high as the cell. */
+const COVER: ViewStyle = { aspectRatio: CELL_RATIO };
 
 /**
  * The width of one cell, `(width - gap * (columns - 1)) / columns`, and whether that is too narrow
@@ -77,7 +83,27 @@ export function mediaGridLayout(input: { width: number; columns: 2 | 3; gap: num
   return { cellWidth, narrow: cellWidth < size.canvasMinCell };
 }
 
-/** A cell that holds its canvas: one link named by the card's alt text, outlined under a pointer and with focus. */
+/** Tells the cell whether its link is pressed, before the page is painted. Draws nothing. */
+function PressedReport({
+  pressed,
+  onPressed,
+}: {
+  pressed: boolean;
+  onPressed: (pressed: boolean) => void;
+}): null {
+  useLayoutEffect(() => {
+    onPressed(pressed);
+  }, [pressed, onPressed]);
+  return null;
+}
+
+/**
+ * A cell that holds its canvas. The canvas is hidden from screen readers, and a link with no text
+ * of its own is laid over it, named by the card's alt text: a link that held the canvas would hold
+ * the canvas's words too, which are not its name. Pressing the link runs MO-press on the whole cell;
+ * under a pointer and with focus the cell is outlined, and the focus ring is the link's, round the
+ * cell.
+ */
 function CanvasCellView({
   cell,
   width,
@@ -88,33 +114,42 @@ function CanvasCellView({
   testID: string;
 }): JSX.Element {
   const theme = useTheme();
+  const [pressed, setPressed] = useState(false);
+  const press = usePressMotion('control', pressed);
   return (
-    <Pressable
-      role="link"
-      href={cell.href}
-      label={cell.altText}
-      hover="none"
-      // MO-press moves the cell's content; the cell itself stays where it is.
-      feedback="move"
-      radius={radius.row}
-      testID={testID}
-    >
-      {({ hovered, focused }) => (
-        // The canvas reaches no screen reader: the cell says its alt text.
-        <View
-          style={[CELL, { width }]}
-          aria-hidden={true}
-          accessibilityElementsHidden={true}
-          importantForAccessibility="no-hide-descendants"
+    <Animated.View style={[{ width }, press.style]}>
+      {/* The canvas reaches no screen reader: the link over it says its alt text. */}
+      <View
+        style={[CELL, { width }]}
+        aria-hidden={true}
+        accessibilityElementsHidden={true}
+        importantForAccessibility="no-hide-descendants"
+      >
+        {/* The width is the grid's, never rounded: the 4:5 box is sized from it. */}
+        {cloneElement(cell.canvas, { width })}
+      </View>
+      <View style={OVER}>
+        <Pressable
+          role="link"
+          href={cell.href}
+          label={cell.altText}
+          hover="none"
+          // MO-press moves the whole cell, above; the link's own box stays still over it.
+          feedback="none"
+          radius={radius.row}
+          testID={testID}
         >
-          {/* The width is the grid's, never rounded: the 4:5 box is sized from it. */}
-          {cloneElement(cell.canvas, { width })}
-          {hovered || focused ? (
-            <View style={[OUTLINE, { borderColor: theme.color.rule }]} />
-          ) : null}
-        </View>
-      )}
-    </Pressable>
+          {({ pressed: down, hovered, focused }) => (
+            <View style={[COVER, { width }]}>
+              <PressedReport pressed={down} onPressed={setPressed} />
+              {hovered || focused ? (
+                <View style={[OUTLINE, { borderColor: theme.color.rule }]} />
+              ) : null}
+            </View>
+          )}
+        </Pressable>
+      </View>
+    </Animated.View>
   );
 }
 

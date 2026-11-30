@@ -28,7 +28,9 @@ const TOLERANCE = 1;
 const FIRST_ALT =
   'County Treasurer, Fixture Wren County, ZZ. Pays $52,900 a year. 2,100 votes to win. Filing closes in 12 days, on Friday, November 27, 2026.';
 
-async function boxOf(locator: Locator, name: string): Promise<{ width: number; height: number }> {
+type Box = { x: number; y: number; width: number; height: number };
+
+async function boxOf(locator: Locator, name: string): Promise<Box> {
   const box = await locator.boundingBox();
   if (box === null) {
     throw new Error(`${name} is not drawn`);
@@ -68,15 +70,32 @@ test('media grid cells', async ({ page }, testInfo) => {
     const cellWidth = (width - gap * (columns - 1)) / columns;
     widths.set(state, cellWidth);
     if (cellWidth >= CANVAS_MIN_CELL) {
+      // One thumbnail a cell. Each lies under its cell's link, never inside it.
+      const thumbnails = grid.locator(THUMBNAIL);
+      await expect(thumbnails, state).toHaveCount(cells.length);
+      const under: Box[] = [];
+      for (const [index, thumbnail] of (await thumbnails.all()).entries()) {
+        under.push(await boxOf(thumbnail, `${state} thumbnail ${String(index)}`));
+      }
       for (const [index, cell] of cells.entries()) {
         const name = `${state} cell ${String(index)}`;
-        // The thumbnail, whole, in a 4:5 cell of the rule's width.
-        await expect(cell.locator(THUMBNAIL), name).toHaveCount(1);
+        // A 4:5 cell of the rule's width, with no thumbnail and no text of its own.
+        await expect(cell.locator(THUMBNAIL), name).toHaveCount(0);
+        await expect(cell, name).toHaveText('');
         const box = await boxOf(cell, name);
         expect(Math.abs(box.width - cellWidth), `${name}: width`).toBeLessThanOrEqual(TOLERANCE);
         expect(Math.abs(box.height - box.width * 1.25), `${name}: 4:5`).toBeLessThanOrEqual(
           TOLERANCE,
         );
+        // The thumbnail, whole, exactly under the link.
+        const covered = under.some(
+          (thumbnail) =>
+            Math.abs(thumbnail.x - box.x) <= TOLERANCE &&
+            Math.abs(thumbnail.y - box.y) <= TOLERANCE &&
+            Math.abs(thumbnail.width - box.width) <= TOLERANCE &&
+            Math.abs(thumbnail.height - box.height) <= TOLERANCE,
+        );
+        expect(covered, `${name}: its thumbnail under it`).toBe(true);
       }
     } else {
       // Too narrow for a canvas: no thumbnail, and each cell is its row card across the grid.
@@ -101,10 +120,13 @@ test('media grid cells', async ({ page }, testInfo) => {
     expect(widths.get('results')).toBeCloseTo(240, 0);
     // Three columns in that column are narrow on every screen: row cards only.
     await expect(gridOf(page, 'three-columns').grid.locator(THUMBNAIL)).toHaveCount(0);
-    // Each canvas cell is a link named by its card's alt text. At a phone's width every grid is
-    // narrow and draws row cards, so this is read on a desktop.
+    // Each canvas cell is a link named by its card's alt text, with no text of its own. At a
+    // phone's width every grid is narrow and draws row cards, so this is read on a desktop.
     await expect(page.getByRole('link', { name: FIRST_ALT, exact: true }).first()).toBeVisible();
     const explore = gridOf(page, 'explore');
-    await expect(explore.cells[0] as Locator).toHaveAttribute('aria-label', FIRST_ALT);
+    const first = explore.cells[0] as Locator;
+    await expect(first).toHaveAttribute('aria-label', FIRST_ALT);
+    await expect(first).toHaveAccessibleName(FIRST_ALT);
+    await expect(first).toHaveText('');
   }
 });
