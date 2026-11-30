@@ -811,3 +811,37 @@ export const CoverageSchema = z
   .meta({ id: 'Coverage' });
 
 export type Coverage = z.infer<typeof CoverageSchema>;
+
+// ---------------------------------------------------------------------------------------------------
+// MapMeta
+
+const Thresholds = z.tuple([z.number(), z.number(), z.number(), z.number()]);
+
+/** E-TILE-05: the current tile version, the style URLs, the six tile sources and the legend thresholds. */
+export const MapMetaSchema = z
+  .object({
+    tileVersion: z.string().regex(/^(none|[a-z0-9]{6,24})$/),
+    styles: z.object({ light: z.url(), dark: z.url() }),
+    sources: z
+      .array(
+        z.object({
+          id: z.string(),
+          layer: z.enum(['offices', 'districts', 'mask']),
+          level: LevelComponent.nullable(),
+          minzoom: z.number().int().min(0).max(22),
+          maxzoom: z.number().int().min(0).max(22),
+          tiles: z.string(),
+        }),
+      )
+      .length(6),
+    clusterBelowZoom: z.number().int(),
+    legend: z.object({
+      opportunity: Thresholds,
+      ease: Thresholds,
+      payBandsCents: Thresholds,
+      deadlineDays: Thresholds,
+    }),
+  })
+  .meta({ id: 'MapMeta' });
+
+export type MapMeta = z.infer<typeof MapMetaSchema>;

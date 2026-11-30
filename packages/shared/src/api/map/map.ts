@@ -14,7 +14,7 @@ import type {
   UseQueryResult,
 } from '@tanstack/react-query';
 
-import type { Coverage, ErrorEnvelope } from '../model';
+import type { Coverage, ErrorEnvelope, MapMeta } from '../model';
 
 import { apiFetch } from '../../http/mutator.ts';
 import type { ErrorType } from '../../http/mutator.ts';
@@ -136,6 +136,110 @@ export function useGetCoverage<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetCoverageQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetMapMetaUrl = () => {
+  return `/v1/map/meta`;
+};
+
+export const getMapMeta = async (options?: Parameters<typeof apiFetch>[1]): Promise<MapMeta> => {
+  return apiFetch<MapMeta>(getGetMapMetaUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetMapMetaQueryKey = () => {
+  return [`/v1/map/meta`] as const;
+};
+
+export const getGetMapMetaQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMapMeta>>,
+  TError = ErrorType<void | ErrorEnvelope>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMapMeta>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMapMetaQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMapMeta>>> = ({ signal }) =>
+    getMapMeta({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMapMeta>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetMapMetaQueryResult = NonNullable<Awaited<ReturnType<typeof getMapMeta>>>;
+export type GetMapMetaQueryError = ErrorType<void | ErrorEnvelope>;
+
+export function useGetMapMeta<
+  TData = Awaited<ReturnType<typeof getMapMeta>>,
+  TError = ErrorType<void | ErrorEnvelope>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMapMeta>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMapMeta>>,
+          TError,
+          Awaited<ReturnType<typeof getMapMeta>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetMapMeta<
+  TData = Awaited<ReturnType<typeof getMapMeta>>,
+  TError = ErrorType<void | ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMapMeta>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMapMeta>>,
+          TError,
+          Awaited<ReturnType<typeof getMapMeta>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetMapMeta<
+  TData = Awaited<ReturnType<typeof getMapMeta>>,
+  TError = ErrorType<void | ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMapMeta>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetMapMeta<
+  TData = Awaited<ReturnType<typeof getMapMeta>>,
+  TError = ErrorType<void | ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMapMeta>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetMapMetaQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

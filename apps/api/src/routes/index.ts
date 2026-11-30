@@ -13,6 +13,7 @@ import { registerDevRoutes } from './dev/index.ts';
 import { registerExploreRoutes } from './explore/index.ts';
 import { registerGeoRoutes } from './geo/index.ts';
 import { registerHealthRoutes } from './health/index.ts';
+import { registerMapFileRoutes } from './map/files.ts';
 import { registerMapRoutes } from './map/index.ts';
 import { registerMeRoutes } from './me/index.ts';
 import { registerMetaRoutes } from './meta/index.ts';
@@ -59,8 +60,9 @@ export function registerRoutes(
   }
   app.route('/v1', v1);
 
-  // D-163 row 4: the tile routes, then the /tiles and /map fallback, last in the row.
+  // D-163 row 4: the tile routes, the map file routes, then the /tiles and /map fallback, last in the row.
   registerTileRoutes(app, deps);
+  registerMapFileRoutes(app, deps);
   registerTileAndMapFallback(app);
 
   // D-163

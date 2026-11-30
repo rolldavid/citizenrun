@@ -9,6 +9,7 @@ import {
 } from '@citizenrun/shared';
 import type { BrandVariantName, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
+import { DEFAULT_MAP_GLYPHS_URL, DEFAULT_MAP_TILES_URL } from './services/map/hosts.ts';
 
 /** One owner-input variable the API reads and the owner input that provides it (D-416). */
 export type ApiOwnerInputVariable = {
@@ -67,6 +68,10 @@ export type ApiEnv = Readonly<{
   MEDIA_ACCESS_KEY_ID: string;
   MEDIA_SECRET_ACCESS_KEY: string;
   S3_FORCE_PATH_STYLE: boolean;
+  /** The base map's TileJSON URL, written into the served styles (D-054). */
+  MAP_TILES_URL: string;
+  /** The base map's glyph URL template, holding `{fontstack}` and `{range}` (D-054). */
+  MAP_GLYPHS_URL: string;
   /** 64 lower-case hex characters: the root of the derived keys (D-244). */
   APP_SECRET: string;
   /** The secret in force before the last rotation, or null (no rotation). */
@@ -218,6 +223,12 @@ const originUrl = z
 
 const mediaValue = z.string().min(1).max(MAX_MEDIA_VALUE_LENGTH);
 
+// The base map hosts (D-054, D-444): http or https here; a deployed service needs https (loadEnv).
+const mapTilesUrl = urlWithProtocol(['http:', 'https:']).default(DEFAULT_MAP_TILES_URL);
+const mapGlyphsUrl = urlWithProtocol(['http:', 'https:'])
+  .refine((value) => value.includes('{fontstack}') && value.includes('{range}'))
+  .default(DEFAULT_MAP_GLYPHS_URL);
+
 // A whole number from 1 to 10,000,000, written in decimal digits.
 function geoCap(fallback: number) {
   return z
@@ -292,6 +303,8 @@ function buildApiEnvSchema(defaultWebDistDir: string) {
     MEDIA_ACCESS_KEY_ID: mediaValue,
     MEDIA_SECRET_ACCESS_KEY: mediaValue,
     S3_FORCE_PATH_STYLE: booleanFlag,
+    MAP_TILES_URL: mapTilesUrl,
+    MAP_GLYPHS_URL: mapGlyphsUrl,
     APP_SECRET: appSecret,
     APP_SECRET_PREVIOUS: appSecret.optional().transform((value) => value ?? null),
     // Unset in local and ci, the rate limiter uses the socket's address; a deployed service
@@ -556,13 +569,14 @@ export function checkReviewSignIn(input: {
   return [...new Set(refused)];
 }
 
-// A deployed service serves its origin over https only (CTL-01, D-807); local and ci may use http.
-function isHttpsOnDeployed(appEnv: ApiEnv['APP_ENV'], publicUrl: string): boolean {
+// A deployed service serves its origin, and points the map at hosts, over https only (CTL-01,
+// D-807, D-444); local and ci may use http.
+function isHttpsOnDeployed(appEnv: ApiEnv['APP_ENV'], url: string): boolean {
   if (appEnv !== 'staging' && appEnv !== 'production') {
     return true;
   }
   try {
-    return new URL(publicUrl).protocol === 'https:';
+    return new URL(url).protocol === 'https:';
   } catch {
     return false;
   }
@@ -640,8 +654,10 @@ export function loadEnv(
     if (infra.CLIENT_IP_HEADER === null && (appEnv === 'staging' || appEnv === 'production')) {
       problems.add('CLIENT_IP_HEADER');
     }
-    if (!isHttpsOnDeployed(appEnv, infra.PUBLIC_URL)) {
-      problems.add('PUBLIC_URL');
+    for (const name of ['PUBLIC_URL', 'MAP_TILES_URL', 'MAP_GLYPHS_URL'] as const) {
+      if (!isHttpsOnDeployed(appEnv, infra[name])) {
+        problems.add(name);
+      }
     }
     const badHost = checkPublicUrlHost(appEnv, infra.PUBLIC_URL, brandVariant(variant).host);
     if (badHost !== null) {

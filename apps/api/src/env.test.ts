@@ -909,3 +909,62 @@ describe('geocoding environment', () => {
     }
   });
 });
+
+describe('map hosts', () => {
+  const LOCAL_TILES = 'http://localhost:8090/tiles.json';
+  const LOCAL_GLYPHS = 'http://localhost:8090/fonts/{fontstack}/{range}.pbf';
+
+  it("the two variables default to OpenFreeMap's URLs", () => {
+    for (const env of [load(infra('local')), load(infra('ci')), load(deployed('staging'))]) {
+      expect(env.MAP_TILES_URL).toBe('https://tiles.openfreemap.org/planet');
+      expect(env.MAP_GLYPHS_URL).toBe(
+        'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+      );
+    }
+  });
+
+  it('an http host is refused in staging and production and accepted in local and ci', () => {
+    for (const appEnv of ['staging', 'production'] as const) {
+      expect(refusal(deployed(appEnv, { MAP_TILES_URL: LOCAL_TILES })).variables).toEqual([
+        'MAP_TILES_URL',
+      ]);
+      expect(refusal(deployed(appEnv, { MAP_GLYPHS_URL: LOCAL_GLYPHS })).variables).toEqual([
+        'MAP_GLYPHS_URL',
+      ]);
+    }
+    for (const appEnv of ['local', 'ci'] as const) {
+      const env = load(infra(appEnv, { MAP_TILES_URL: LOCAL_TILES, MAP_GLYPHS_URL: LOCAL_GLYPHS }));
+      expect(env.MAP_TILES_URL).toBe(LOCAL_TILES);
+      expect(env.MAP_GLYPHS_URL).toBe(LOCAL_GLYPHS);
+    }
+  });
+
+  it('a glyph template without {range} or {fontstack} stops the process naming MAP_GLYPHS_URL', () => {
+    for (const value of [
+      'https://glyphs.example.test/fonts/{fontstack}/0-255.pbf',
+      'https://glyphs.example.test/fonts/sans/{range}.pbf',
+    ]) {
+      const error = refusal(infra('ci', { MAP_GLYPHS_URL: value }));
+      expect(error.variables).toEqual(['MAP_GLYPHS_URL']);
+      expect(error.message).toContain('MAP_GLYPHS_URL');
+      expect(error.message).not.toContain('glyphs.example.test');
+    }
+  });
+
+  it('a value that is not a URL is refused by name, never by value', () => {
+    const value = marker();
+    const error = refusal(infra('local', { MAP_TILES_URL: value }));
+    expect(error.variables).toEqual(['MAP_TILES_URL']);
+    expect(error.message).not.toContain(value);
+    expect(
+      refusal(infra('local', { MAP_TILES_URL: 'ftp://tiles.example.test/x' })).variables,
+    ).toEqual(['MAP_TILES_URL']);
+  });
+
+  it('mapUrlsFromRequestOrigin is true only for local', () => {
+    expect(load(infra('local')).mapUrlsFromRequestOrigin).toBe(true);
+    expect(load(infra('ci')).mapUrlsFromRequestOrigin).toBe(false);
+    expect(load(deployed('staging')).mapUrlsFromRequestOrigin).toBe(false);
+    expect(load(deployed('production')).mapUrlsFromRequestOrigin).toBe(false);
+  });
+});
