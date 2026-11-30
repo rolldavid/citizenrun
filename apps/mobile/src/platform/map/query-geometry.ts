@@ -1,6 +1,6 @@
 import type { LngLat, LngLatBounds, ScreenPoint } from './types';
 
-// PM-map-spike: the query area of a rendered-feature query and the facts kept from a feature's geometry.
+// PM-map: the query area of a rendered-feature query and the facts kept from a feature's geometry.
 // Pure, shared by both index files.
 
 export type GeometryLike = { type: string; coordinates?: unknown } | null | undefined;

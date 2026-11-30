@@ -1,6 +1,6 @@
 import type { MapLayerSpec, StyleExpression, StyleValue } from './types';
 
-// PM-map-spike: the declared layer list turned into the library calls that apply it (D-201). Pure, shared by
+// PM-map: the declared layer list turned into the library calls that apply it (D-201). Pure, shared by
 // both index files.
 
 export type LayerOp =

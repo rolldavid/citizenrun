@@ -1,4 +1,4 @@
-// PM-map-spike on the web: the camera limits, each set on its own so one refused value does not leave the others
+// PM-map on the web: the camera limits, each set on its own so one refused value does not leave the others
 // at their old values. Library errors stay inside the module.
 
 /** The three setters of a MapLibre GL JS map the camera limits use. */

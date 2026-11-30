@@ -1,0 +1,468 @@
+import { act, cleanup, render } from '@testing-library/react';
+import { createElement, createRef, useImperativeHandle } from 'react';
+import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
+import type { ViewProps } from 'react-native';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { cameraForBounds } from './camera-ops';
+import type * as NativeIndex from './index.native';
+import type { MapHandle, MapHit, MapLayerSpec, MapPadding, MapSurfaceProps } from './types';
+
+// MapLibre React Native as components that record their props, and refs whose methods record calls (PM-test-seam).
+const lib = vi.hoisted(() => {
+  type Props = Record<string, unknown>;
+  type Feature = { type: 'Feature'; id?: unknown; geometry: unknown; properties: Props | null };
+  return {
+    map: null as Props | null,
+    camera: null as Props | null,
+    layers: [] as Props[],
+    /** The root View's props per testID, so a test can run its layout callback. */
+    views: new Map<string, Props>(),
+    /** The features a query of one layer answers, by layer id. */
+    answers: new Map<string, Feature[]>(),
+    queries: [] as { geometry: unknown; options: unknown }[],
+    cameraCalls: [] as { method: string; options: unknown }[],
+    viewState: {
+      center: [-78.64, 35.78] as [number, number],
+      zoom: 9,
+      bounds: [-79.5, 35.2, -77.8, 36.3] as [number, number, number, number],
+    },
+  };
+});
+
+vi.mock('@maplibre/maplibre-react-native', () => {
+  type Props = Record<string, unknown> & { children?: ReactNode; ref?: Ref<unknown> };
+  function Map(props: Props): ReactElement {
+    lib.map = props;
+    useImperativeHandle(
+      props.ref,
+      () => ({
+        queryRenderedFeatures: (geometry: unknown, options: { layers: string[] }) => {
+          lib.queries.push({ geometry, options });
+          return Promise.resolve(lib.answers.get(options.layers[0] ?? '') ?? []);
+        },
+        getCenter: () => Promise.resolve(lib.viewState.center),
+        getZoom: () => Promise.resolve(lib.viewState.zoom),
+        getBounds: () => Promise.resolve(lib.viewState.bounds),
+      }),
+      [],
+    );
+    return createElement('div', null, props.children);
+  }
+  function Camera(props: Props): null {
+    lib.camera = props;
+    useImperativeHandle(
+      props.ref,
+      () => ({
+        jumpTo: (options: unknown) => {
+          lib.cameraCalls.push({ method: 'jumpTo', options });
+        },
+        flyTo: (options: unknown) => {
+          lib.cameraCalls.push({ method: 'flyTo', options });
+        },
+        fitBounds: (bounds: unknown, options: unknown) => {
+          lib.cameraCalls.push({ method: 'fitBounds', options: { bounds, options } });
+        },
+      }),
+      [],
+    );
+    return null;
+  }
+  function Container(props: Props): ReactElement {
+    return createElement('div', null, props.children);
+  }
+  function Layer(props: Props): null {
+    lib.layers.push(props);
+    return null;
+  }
+  return {
+    Map,
+    Camera,
+    VectorSource: Container,
+    GeoJSONSource: Container,
+    Marker: Container,
+    Layer,
+    LogManager: { onLog: () => undefined },
+  };
+});
+
+vi.mock('react-native', async (importOriginal) => {
+  const actual = await importOriginal<{ View: ComponentType<ViewProps> }>();
+  return {
+    ...actual,
+    View: (props: ViewProps): ReactElement => {
+      if (typeof props.testID === 'string') lib.views.set(props.testID, { ...props });
+      return createElement(actual.View, props);
+    },
+  };
+});
+
+const TEST_ID = 'fixture.map';
+const PADDING: MapPadding = { top: 80, right: 16, bottom: 300, left: 16 };
+
+function layer(id: string, overrides: Partial<MapLayerSpec> = {}): MapLayerSpec {
+  return {
+    id,
+    type: 'fill',
+    source: 'cr-districts-local',
+    sourceLayer: 'districts',
+    before: 'anchor-fill',
+    minzoom: null,
+    maxzoom: null,
+    filter: null,
+    layout: {},
+    paint: {},
+    webOnly: false,
+    ...overrides,
+  };
+}
+
+const LAYERS: readonly MapLayerSpec[] = [
+  layer('cr-local-fill-a'),
+  layer('cr-local-hover', { type: 'line', webOnly: true }),
+  layer('cr-pins-hit', {
+    type: 'circle',
+    source: 'cr-places',
+    sourceLayer: 'places',
+    before: 'anchor-top',
+  }),
+];
+
+function surfaceProps(overrides: Partial<MapSurfaceProps> = {}): MapSurfaceProps {
+  return {
+    styleUrl: 'https://api.example.test/map/style-light.json?v=7',
+    sources: [
+      {
+        id: 'cr-districts-local',
+        tiles: ['https://api.example.test/tiles/7/local/{z}/{x}/{y}.pbf'],
+        minzoom: 3,
+        maxzoom: 12,
+      },
+      {
+        id: 'cr-places',
+        tiles: ['https://api.example.test/tiles/7/places/{z}/{x}/{y}.pbf'],
+        minzoom: 3,
+        maxzoom: 14,
+      },
+    ],
+    geojsonSources: [],
+    layers: LAYERS,
+    initialBounds: [-124.9, 24.4, -66.9, 49.4],
+    initialPadding: { top: 0, right: 0, bottom: 0, left: 0 },
+    maxBounds: [-131, 20.5, -60.5, 52.5],
+    minZoom: 3,
+    maxZoom: 16,
+    attributionPosition: 'bottom-right',
+    attributionCompact: false,
+    webStyle: null,
+    onStatus: () => undefined,
+    handleRef: null,
+    accessibilityLabel: 'Fixture map',
+    testID: TEST_ID,
+    interactiveLayerIds: ['cr-pins-hit', 'cr-local-fill-a'],
+    renderMode: 'default',
+    ...overrides,
+  };
+}
+
+async function load(): Promise<typeof NativeIndex.map> {
+  return (await vi.importActual<typeof NativeIndex>('./index.native')).map;
+}
+
+function mapProp(name: string): unknown {
+  const props = lib.map;
+  if (props === null) throw new Error('the map was not rendered');
+  return props[name];
+}
+
+/** One of the map's event callbacks, as the library would call it. */
+function mapEvent(name: string): (event?: unknown) => void {
+  const callback = mapProp(name);
+  if (typeof callback !== 'function') throw new Error(`the map has no ${name}`);
+  return callback as (event?: unknown) => void;
+}
+
+function layOut(width: number, height: number): void {
+  const onLayout = lib.views.get(TEST_ID)?.onLayout as
+    ((event: { nativeEvent: { layout: Record<string, number> } }) => void) | undefined;
+  if (onLayout === undefined) throw new Error('the surface has no layout callback');
+  act(() => {
+    onLayout({ nativeEvent: { layout: { x: 0, y: 0, width, height } } });
+  });
+}
+
+beforeEach(() => {
+  lib.map = null;
+  lib.camera = null;
+  lib.layers = [];
+  lib.views.clear();
+  lib.answers.clear();
+  lib.queries = [];
+  lib.cameraCalls = [];
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+describe('the phone map surface', () => {
+  it('the map is flat and north up', async () => {
+    const map = await load();
+    render(<map.Surface {...surfaceProps()} />);
+    expect(mapProp('touchRotate')).toBe(false);
+    expect(mapProp('touchPitch')).toBe(false);
+    expect(mapProp('logo')).toBe(false);
+    expect(mapProp('compass')).toBe(false);
+  });
+
+  it('a composited surface draws through a texture view', async () => {
+    const map = await load();
+    const { unmount } = render(<map.Surface {...surfaceProps({ renderMode: 'composited' })} />);
+    expect(mapProp('androidView')).toBe('texture');
+    unmount();
+
+    render(<map.Surface {...surfaceProps({ renderMode: 'default' })} />);
+    expect(lib.map).not.toHaveProperty('androidView');
+  });
+
+  it('web-only layers are not rendered', async () => {
+    const map = await load();
+    render(<map.Surface {...surfaceProps()} />);
+    const ids = lib.layers.map((props) => props.id);
+    expect(ids).toContain('cr-local-fill-a');
+    expect(ids).toContain('cr-pins-hit');
+    expect(ids).not.toContain('cr-local-hover');
+  });
+
+  it('a press reports the features under it, tagged by layer, topmost first', async () => {
+    const map = await load();
+    const presses: MapHit[] = [];
+    lib.answers.set('cr-local-fill-a', [
+      {
+        type: 'Feature',
+        id: 7,
+        geometry: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [-79, 35],
+              [-78, 35],
+              [-78, 36],
+              [-79, 35],
+            ],
+          ],
+        },
+        properties: { n: 4 },
+      },
+    ]);
+    lib.answers.set('cr-pins-hit', [
+      {
+        type: 'Feature',
+        id: '12',
+        geometry: { type: 'Point', coordinates: [-78.64, 35.78] },
+        properties: { count: 1, cluster: false },
+      },
+    ]);
+    render(
+      <map.Surface
+        {...surfaceProps({
+          onPress: (hit) => {
+            presses.push(hit);
+          },
+        })}
+      />,
+    );
+
+    const onPress = mapEvent('onPress');
+    act(() => {
+      onPress({ nativeEvent: { point: [120, 240], lngLat: [-78.64, 35.78] } });
+    });
+    await vi.waitFor(() => {
+      expect(presses).toHaveLength(1);
+    });
+
+    expect(lib.queries).toEqual([
+      { geometry: [120, 240], options: { layers: ['cr-pins-hit'] } },
+      { geometry: [120, 240], options: { layers: ['cr-local-fill-a'] } },
+    ]);
+    expect(presses[0]).toEqual({
+      point: { x: 120, y: 240 },
+      lngLat: [-78.64, 35.78],
+      features: [
+        {
+          layerId: 'cr-pins-hit',
+          sourceId: 'cr-places',
+          id: 12,
+          properties: { count: 1, cluster: false },
+          point: [-78.64, 35.78],
+          bounds: null,
+        },
+        {
+          layerId: 'cr-local-fill-a',
+          sourceId: 'cr-districts-local',
+          id: 7,
+          properties: { n: 4 },
+          point: null,
+          bounds: [-79, 35, -78, 36],
+        },
+      ],
+    });
+  });
+
+  it('a press on nothing reports no features', async () => {
+    const map = await load();
+    const presses: MapHit[] = [];
+    render(
+      <map.Surface
+        {...surfaceProps({
+          onPress: (hit) => {
+            presses.push(hit);
+          },
+        })}
+      />,
+    );
+    act(() => {
+      mapEvent('onPress')({
+        nativeEvent: { point: [5, 6], lngLat: [-80, 36] },
+      });
+    });
+    await vi.waitFor(() => {
+      expect(presses).toEqual([{ point: { x: 5, y: 6 }, lngLat: [-80, 36], features: [] }]);
+    });
+  });
+
+  it('a press with no interactive layers queries nothing', async () => {
+    const map = await load();
+    const presses: MapHit[] = [];
+    render(
+      <map.Surface
+        {...surfaceProps({
+          interactiveLayerIds: [],
+          onPress: (hit) => {
+            presses.push(hit);
+          },
+        })}
+      />,
+    );
+    act(() => {
+      mapEvent('onPress')({
+        nativeEvent: { point: [5, 6], lngLat: [-80, 36] },
+      });
+    });
+    await vi.waitFor(() => {
+      expect(presses).toHaveLength(1);
+    });
+    expect(lib.queries).toEqual([]);
+    expect(presses[0]?.features).toEqual([]);
+  });
+
+  it('the end of a camera move reports where the camera is', async () => {
+    const map = await load();
+    const onCameraIdle = vi.fn();
+    render(<map.Surface {...surfaceProps({ onCameraIdle })} />);
+    act(() => {
+      mapEvent('onRegionDidChange')({
+        nativeEvent: {
+          center: [-78.64, 35.78],
+          zoom: 9.5,
+          bearing: 0,
+          pitch: 0,
+          bounds: [-79.5, 35.2, -77.8, 36.3],
+          animated: false,
+          userInteraction: true,
+        },
+      });
+    });
+    expect(onCameraIdle).toHaveBeenCalledWith({
+      center: [-78.64, 35.78],
+      zoom: 9.5,
+      bounds: [-79.5, 35.2, -77.8, 36.3],
+    });
+  });
+
+  it('flyTo with no duration jumps, with one it flies', async () => {
+    const map = await load();
+    const handleRef = createRef<MapHandle>();
+    render(<map.Surface {...surfaceProps({ handleRef })} />);
+    const target = { center: [-78.64, 35.78] as const, zoom: 11 };
+
+    handleRef.current?.flyTo(target, { durationMs: 0, padding: PADDING });
+    handleRef.current?.flyTo(target, { durationMs: 240, padding: PADDING });
+    expect(lib.cameraCalls).toEqual([
+      { method: 'jumpTo', options: { center: [-78.64, 35.78], zoom: 11, padding: PADDING } },
+      {
+        method: 'flyTo',
+        options: { center: [-78.64, 35.78], zoom: 11, duration: 240, padding: PADDING },
+      },
+    ]);
+  });
+
+  it("fitBounds with no duration jumps to cameraForBounds's answer", async () => {
+    const map = await load();
+    const handleRef = createRef<MapHandle>();
+    render(<map.Surface {...surfaceProps({ handleRef })} />);
+    layOut(430, 932);
+    const bounds = [-79.5, 35.2, -77.8, 36.3] as const;
+    const fit = cameraForBounds(bounds, { width: 430, height: 932 }, PADDING, 14);
+    expect(fit).not.toBeNull();
+
+    handleRef.current?.fitBounds(bounds, { durationMs: 0, padding: PADDING, maxZoom: 14 });
+    handleRef.current?.fitBounds(bounds, { durationMs: 240, padding: PADDING, maxZoom: 14 });
+    const none = { top: 0, right: 0, bottom: 0, left: 0 };
+    expect(lib.cameraCalls).toEqual([
+      {
+        method: 'jumpTo',
+        options: { center: fit?.center, zoom: fit?.zoom, padding: none },
+      },
+      {
+        method: 'flyTo',
+        options: { center: fit?.center, zoom: fit?.zoom, duration: 240, padding: none },
+      },
+    ]);
+  });
+
+  it('fitBounds before the surface has a size moves nothing', async () => {
+    const map = await load();
+    const handleRef = createRef<MapHandle>();
+    render(<map.Surface {...surfaceProps({ handleRef })} />);
+    handleRef.current?.fitBounds([-79.5, 35.2, -77.8, 36.3], {
+      durationMs: 0,
+      padding: PADDING,
+      maxZoom: 14,
+    });
+    expect(lib.cameraCalls).toEqual([]);
+  });
+
+  it('jumpTo jumps and getCamera reads the map', async () => {
+    const map = await load();
+    const handleRef = createRef<MapHandle>();
+    render(<map.Surface {...surfaceProps({ handleRef })} />);
+    handleRef.current?.jumpTo({ center: [-80.84, 35.23], zoom: 8 });
+    expect(lib.cameraCalls).toEqual([
+      { method: 'jumpTo', options: { center: [-80.84, 35.23], zoom: 8 } },
+    ]);
+    await expect(handleRef.current?.getCamera()).resolves.toEqual({
+      center: [-78.64, 35.78],
+      zoom: 9,
+      bounds: [-79.5, 35.2, -77.8, 36.3],
+    });
+  });
+
+  it('the phones have no hover and no keyboard, and preload resolves at once', async () => {
+    const map = await load();
+    expect(map.hoverSupported).toBe(false);
+    expect(map.keyboardSupported).toBe(false);
+    await expect(map.preload()).resolves.toBeUndefined();
+  });
+
+  it('the style load reports ready with no errors', async () => {
+    const map = await load();
+    const onStatus = vi.fn();
+    render(<map.Surface {...surfaceProps({ onStatus })} />);
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'loading' });
+    act(() => {
+      mapEvent('onDidFinishLoadingStyle')();
+    });
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 0 });
+  });
+});

@@ -127,6 +127,35 @@ describe('diffLayers', () => {
     expect(diffLayers([before], [after])).toEqual([]);
   });
 
+  it('lists rebuilt with new arrays and objects but the same JSON text give nothing', () => {
+    const build = (): MapLayerSpec[] => [
+      layer('a', {
+        filter: ['all', ['==', ['get', 'level'], 'local'], ['has', 'n']],
+        layout: { visibility: 'visible', 'line-join': 'miter' },
+        paint: {
+          'fill-color': ['step', ['get', 'o'], '#000000', 1, '#111111'],
+          'fill-opacity-transition': { duration: 300, delay: 0 },
+        },
+        minzoom: 4,
+        maxzoom: 12,
+      }),
+      layer('b', { type: 'line', paint: { 'line-dasharray': [2.5, 1.5] } }),
+    ];
+    const first = build();
+    const second = build();
+    expect(second[0]).not.toBe(first[0]);
+    expect(diffLayers(first, second)).toEqual([]);
+  });
+
+  it('a changed minzoom alone is one zoom-range change', () => {
+    expect(
+      diffLayers(
+        [layer('a', { minzoom: 3, maxzoom: 12 })],
+        [layer('a', { minzoom: 5, maxzoom: 12 })],
+      ),
+    ).toEqual([{ op: 'zoom', id: 'a', minzoom: 5, maxzoom: 12 }]);
+  });
+
   it('removes come before property changes and placement', () => {
     const ops = diffLayers(
       [layer('a', { paint: { 'fill-opacity': 1 } }), b],

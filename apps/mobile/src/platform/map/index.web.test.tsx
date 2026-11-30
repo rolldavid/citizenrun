@@ -1,0 +1,720 @@
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { createRef } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type * as WebIndex from './index.web';
+import type {
+  MapHandle,
+  MapHit,
+  MapLayerSpec,
+  MapPadding,
+  MapStatus,
+  MapSurfaceProps,
+} from './types';
+
+// MapLibre GL JS as a module whose Map records its options and calls and lets the test fire its events
+// (PM-test-seam).
+const gl = vi.hoisted(() => {
+  type Listener = (event: unknown) => void;
+  type Feature = {
+    id?: unknown;
+    layer: { id: string };
+    source: string;
+    properties: Record<string, unknown>;
+    geometry: unknown;
+  };
+
+  class GPUInitializationError extends Error {}
+
+  class FakeControl {
+    readonly options: unknown;
+    constructor(options: unknown) {
+      this.options = options;
+    }
+  }
+
+  class FakeMap {
+    readonly options: Record<string, unknown>;
+    readonly calls: [string, ...unknown[]][] = [];
+    readonly listeners = new Map<string, Listener[]>();
+    readonly canvas: HTMLCanvasElement;
+    /** The style's own layers: the three anchors. */
+    readonly order: string[] = ['anchor-fill', 'anchor-line', 'anchor-top'];
+    readonly sources = new Set<string>();
+    readonly touchZoomRotate = { disableRotation: vi.fn() };
+    readonly keyboard = { disableRotation: vi.fn() };
+    /** What every rendered-feature query answers. */
+    answer: Feature[] = [];
+
+    constructor(options: Record<string, unknown>) {
+      if (state.constructorError !== null) throw state.constructorError;
+      this.options = options;
+      this.canvas = document.createElement('canvas');
+      (options.container as HTMLElement).append(this.canvas);
+      state.maps.push(this);
+    }
+
+    on(type: string, listener: Listener): this {
+      this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
+      return this;
+    }
+
+    fire(type: string, event: unknown = {}): void {
+      for (const listener of this.listeners.get(type) ?? []) listener(event);
+    }
+
+    addControl(control: unknown, position: unknown): this {
+      this.calls.push(['addControl', control, position]);
+      return this;
+    }
+
+    removeControl(control: unknown): this {
+      this.calls.push(['removeControl', control]);
+      return this;
+    }
+
+    getCanvas(): HTMLCanvasElement {
+      return this.canvas;
+    }
+
+    getSource(id: string): unknown {
+      return this.sources.has(id) ? { setData: () => undefined } : undefined;
+    }
+
+    addSource(id: string): void {
+      this.sources.add(id);
+    }
+
+    addLayer(layer: { id: string }, before: string): void {
+      const at = this.order.indexOf(before);
+      this.order.splice(at === -1 ? this.order.length : at, 0, layer.id);
+    }
+
+    removeLayer(id: string): void {
+      this.order.splice(this.order.indexOf(id), 1);
+    }
+
+    getLayer(id: string): unknown {
+      return this.order.includes(id) ? { id } : undefined;
+    }
+
+    getLayersOrder(): string[] {
+      return [...this.order];
+    }
+
+    queryRenderedFeatures(...args: unknown[]): Feature[] {
+      this.calls.push(['queryRenderedFeatures', ...args]);
+      return this.answer;
+    }
+
+    setMaxBounds(): void {}
+    setMinZoom(): void {}
+    setMaxZoom(): void {}
+
+    jumpTo(options: unknown): void {
+      this.calls.push(['jumpTo', options]);
+    }
+
+    flyTo(options: unknown): void {
+      this.calls.push(['flyTo', options]);
+    }
+
+    fitBounds(bounds: unknown, options: unknown): void {
+      this.calls.push(['fitBounds', bounds, options]);
+    }
+
+    cameraForBounds(bounds: unknown, options: { padding: unknown }): unknown {
+      this.calls.push(['cameraForBounds', bounds, options]);
+      return {
+        center: { lng: -78.7, lat: 35.8 },
+        zoom: 9.25,
+        bearing: 0,
+        padding: options.padding,
+      };
+    }
+
+    getCenter(): { lng: number; lat: number } {
+      return { lng: -78.64, lat: 35.78 };
+    }
+
+    getZoom(): number {
+      return 9;
+    }
+
+    getBounds(): Record<string, () => number> {
+      return {
+        getWest: () => -79.5,
+        getSouth: () => 35.2,
+        getEast: () => -77.8,
+        getNorth: () => 36.3,
+      };
+    }
+
+    remove(): void {
+      this.calls.push(['remove']);
+    }
+  }
+
+  const state = {
+    imports: 0,
+    workerUrls: [] as { url: string; mapsBefore: number }[],
+    maps: [] as FakeMap[],
+    constructorError: null as Error | null,
+    GPUInitializationError,
+  };
+
+  const module = {
+    Map: FakeMap,
+    AttributionControl: FakeControl,
+    Marker: FakeControl,
+    GPUInitializationError,
+    getVersion: () => '6.18.0',
+    setWorkerUrl: (url: string) => {
+      state.workerUrls.push({ url, mapsBefore: state.maps.length });
+    },
+  };
+
+  return { state, module };
+});
+
+vi.mock('maplibre-gl', () => {
+  gl.state.imports += 1;
+  return gl.module;
+});
+
+type FakeMap = (typeof gl.state.maps)[number];
+
+const TEST_ID = 'fixture.map';
+const STYLE = 'https://api.example.test/map/style-light.json?v=7';
+const PADDING: MapPadding = { top: 80, right: 16, bottom: 300, left: 16 };
+const CSS = '.maplibregl-ctrl-attrib { color: var(--cr-map-attrib-text); }';
+
+function layer(id: string, overrides: Partial<MapLayerSpec> = {}): MapLayerSpec {
+  return {
+    id,
+    type: 'fill',
+    source: 'cr-districts-local',
+    sourceLayer: 'districts',
+    before: 'anchor-fill',
+    minzoom: null,
+    maxzoom: null,
+    filter: null,
+    layout: {},
+    paint: {},
+    webOnly: false,
+    ...overrides,
+  };
+}
+
+const LAYERS: readonly MapLayerSpec[] = [
+  layer('cr-local-fill-a'),
+  layer('cr-pins-hit', {
+    type: 'circle',
+    source: 'cr-places',
+    sourceLayer: 'places',
+    before: 'anchor-top',
+  }),
+];
+
+function surfaceProps(overrides: Partial<MapSurfaceProps> = {}): MapSurfaceProps {
+  return {
+    styleUrl: STYLE,
+    sources: [
+      {
+        id: 'cr-districts-local',
+        tiles: ['https://api.example.test/tiles/7/local/{z}/{x}/{y}.pbf'],
+        minzoom: 3,
+        maxzoom: 12,
+      },
+    ],
+    geojsonSources: [],
+    layers: LAYERS,
+    initialBounds: [-124.9, 24.4, -66.9, 49.4],
+    initialPadding: { top: 8, right: 8, bottom: 8, left: 8 },
+    maxBounds: [-131, 20.5, -60.5, 52.5],
+    minZoom: 3,
+    maxZoom: 16,
+    attributionPosition: 'bottom-right',
+    attributionCompact: false,
+    webStyle: { css: CSS, cssVariables: { '--cr-map-attrib-text': 'inherit' } },
+    onStatus: () => undefined,
+    handleRef: null,
+    accessibilityLabel: 'Fixture map',
+    testID: TEST_ID,
+    interactiveLayerIds: ['cr-pins-hit', 'cr-absent', 'cr-local-fill-a'],
+    renderMode: 'default',
+    ...overrides,
+  };
+}
+
+/** The real web file, with its once-per-page load forgotten. */
+async function load(): Promise<typeof WebIndex.map> {
+  vi.resetModules();
+  return (await vi.importActual<typeof WebIndex>('./index.web')).map;
+}
+
+function stylesheets(): HTMLLinkElement[] {
+  return [...document.head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')];
+}
+
+/** Lets the page's stylesheet finish loading, as a browser would. */
+async function finishStylesheet(): Promise<void> {
+  await vi.waitFor(() => {
+    expect(stylesheets()).toHaveLength(1);
+  });
+  stylesheets()[0]?.dispatchEvent(new Event('load'));
+}
+
+/** Renders a surface and waits for its map; the stylesheet loads when the page has none yet. */
+async function mount(
+  map: typeof WebIndex.map,
+  props: MapSurfaceProps,
+): Promise<{
+  glMap: FakeMap;
+  unmount: () => void;
+  rerender: (next: MapSurfaceProps) => void;
+}> {
+  const before = gl.state.maps.length;
+  const view = render(<map.Surface {...props} />);
+  if (stylesheets().length === 0 || before === 0) await finishStylesheet();
+  await vi.waitFor(() => {
+    expect(gl.state.maps.length).toBe(before + 1);
+  });
+  const glMap = gl.state.maps[before];
+  if (glMap === undefined) throw new Error('no map was made');
+  return {
+    glMap,
+    unmount: view.unmount,
+    rerender: (next) => {
+      view.rerender(<map.Surface {...next} />);
+    },
+  };
+}
+
+function fire(glMap: FakeMap, type: string, event: unknown = {}): void {
+  act(() => {
+    glMap.fire(type, event);
+  });
+}
+
+function root(): HTMLElement {
+  return screen.getByTestId(TEST_ID);
+}
+
+beforeEach(() => {
+  gl.state.imports = 0;
+  gl.state.workerUrls = [];
+  gl.state.maps = [];
+  gl.state.constructorError = null;
+  for (const link of stylesheets()) link.remove();
+  document.adoptedStyleSheets = [];
+  // jsdom has no WebGL; the probe only asks whether a context exists.
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
+    () => ({ getExtension: () => null }) as unknown as RenderingContext,
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('loading the library', () => {
+  it('two preloads import once and add one stylesheet', async () => {
+    const map = await load();
+    const first = map.preload();
+    const second = map.preload();
+    await finishStylesheet();
+    await expect(first).resolves.toBeUndefined();
+    await expect(second).resolves.toBeUndefined();
+    expect(gl.state.imports).toBe(1);
+    expect(gl.state.workerUrls).toHaveLength(1);
+    expect(stylesheets().map((link) => link.getAttribute('href'))).toEqual([
+      '/maplibre-gl-6.18.0.css',
+    ]);
+  });
+
+  it('the worker URL is set before any map exists', async () => {
+    const map = await load();
+    await mount(map, surfaceProps());
+    expect(gl.state.workerUrls).toEqual([{ url: '/maplibre-gl-worker-6.18.0.mjs', mapsBefore: 0 }]);
+  });
+
+  it('a failed stylesheet never rejects preload, and a later preload tries again', async () => {
+    const map = await load();
+    const first = map.preload();
+    await vi.waitFor(() => {
+      expect(stylesheets()).toHaveLength(1);
+    });
+    stylesheets()[0]?.dispatchEvent(new Event('error'));
+    await expect(first).resolves.toBeUndefined();
+    expect(stylesheets()).toHaveLength(0);
+
+    const second = map.preload();
+    await finishStylesheet();
+    await expect(second).resolves.toBeUndefined();
+    expect(gl.state.workerUrls).toHaveLength(2);
+  });
+
+  it('the web has hover and the keyboard', async () => {
+    const map = await load();
+    expect(map.hoverSupported).toBe(true);
+    expect(map.keyboardSupported).toBe(true);
+  });
+});
+
+describe('the web map surface', () => {
+  it("the map is made with exactly the contract's options", async () => {
+    const map = await load();
+    const { glMap } = await mount(map, surfaceProps());
+    expect(glMap.options).toEqual({
+      container: expect.any(HTMLElement) as unknown,
+      style: STYLE,
+      bounds: [-124.9, 24.4, -66.9, 49.4],
+      fitBoundsOptions: { padding: { top: 8, right: 8, bottom: 8, left: 8 } },
+      maxBounds: [-131, 20.5, -60.5, 52.5],
+      minZoom: 3,
+      maxZoom: 16,
+      dragRotate: false,
+      pitchWithRotate: false,
+      touchPitch: false,
+      maxPitch: 0,
+      attributionControl: false,
+      keyboard: true,
+    });
+    expect(glMap.options).not.toHaveProperty('transformRequest');
+    expect(glMap.touchZoomRotate.disableRotation).toHaveBeenCalledTimes(1);
+    expect(glMap.keyboard.disableRotation).toHaveBeenCalledTimes(1);
+    expect(glMap.canvas.getAttribute('aria-label')).toBe('Fixture map');
+  });
+
+  it('a GPU failure in the constructor reports that WebGL is unavailable', async () => {
+    const map = await load();
+    const statuses: MapStatus[] = [];
+    gl.state.constructorError = new gl.state.GPUInitializationError('no context');
+    render(
+      <map.Surface
+        {...surfaceProps({
+          onStatus: (status) => {
+            statuses.push(status);
+          },
+        })}
+      />,
+    );
+    await finishStylesheet();
+    await vi.waitFor(() => {
+      expect(statuses.at(-1)).toEqual({ kind: 'error', code: 'map.webgl_unavailable' });
+    });
+    expect(root().getAttribute('data-map-state')).toBe('error');
+  });
+
+  it("an error before the load step is the style's failure or a failed load", async () => {
+    const map = await load();
+    const onStatus = vi.fn();
+    const { glMap } = await mount(map, surfaceProps({ onStatus }));
+    fire(glMap, 'error', { error: { url: STYLE } });
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'error', code: 'map.style_failed' });
+    fire(glMap, 'error', { error: { url: 'https://tiles.example.test/planet' } });
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'error', code: 'map.load_failed' });
+    expect(root().getAttribute('data-map-state')).toBe('error');
+    expect(root().getAttribute('data-map-style-errors')).toBe('0');
+  });
+
+  it('an error after the load step counts one more style error', async () => {
+    const map = await load();
+    const onStatus = vi.fn();
+    const { glMap } = await mount(map, surfaceProps({ onStatus }));
+    fire(glMap, 'style.load');
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 0 });
+    fire(glMap, 'error', { error: { url: 'https://tiles.example.test/7/1/2.pbf' } });
+    expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 1 });
+    expect(root().getAttribute('data-map-state')).toBe('ready');
+    expect(root().getAttribute('data-map-style-errors')).toBe('1');
+  });
+
+  it("after the load step the container carries the state and the caller's layers", async () => {
+    const map = await load();
+    const { glMap } = await mount(map, surfaceProps());
+    expect(root().getAttribute('data-map-state')).toBe('loading');
+    fire(glMap, 'style.load');
+    expect(root().getAttribute('data-map-state')).toBe('ready');
+    expect(root().getAttribute('data-map-style-errors')).toBe('0');
+    expect(root().getAttribute('data-map-layers')).toBe('cr-local-fill-a,cr-pins-hit');
+  });
+
+  it('a later layer list rewrites the layers attribute', async () => {
+    const map = await load();
+    const { glMap, rerender } = await mount(map, surfaceProps());
+    fire(glMap, 'style.load');
+    const added = layer('cr-local-line', { type: 'line', before: 'anchor-line' });
+    rerender(surfaceProps({ layers: [LAYERS[0] ?? added, added, ...LAYERS.slice(1)] }));
+    expect(root().getAttribute('data-map-layers')).toBe(
+      'cr-local-fill-a,cr-local-line,cr-pins-hit',
+    );
+    rerender(surfaceProps({ layers: LAYERS.slice(1) }));
+    expect(root().getAttribute('data-map-layers')).toBe('cr-pins-hit');
+  });
+
+  it('an idle map counts the rendered interactive features', async () => {
+    const map = await load();
+    const { glMap } = await mount(map, surfaceProps());
+    fire(glMap, 'style.load');
+    glMap.answer = [
+      {
+        id: 1,
+        layer: { id: 'cr-pins-hit' },
+        source: 'cr-places',
+        properties: {},
+        geometry: { type: 'Point', coordinates: [-78.64, 35.78] },
+      },
+      {
+        id: 2,
+        layer: { id: 'cr-local-fill-a' },
+        source: 'cr-districts-local',
+        properties: {},
+        geometry: null,
+      },
+    ];
+    fire(glMap, 'idle');
+    expect(root().getAttribute('data-map-features')).toBe('2');
+    expect(glMap.calls.at(-1)).toEqual([
+      'queryRenderedFeatures',
+      { layers: ['cr-pins-hit', 'cr-local-fill-a'] },
+    ]);
+  });
+
+  it('a click queries only the interactive layers on the map', async () => {
+    const map = await load();
+    const presses: MapHit[] = [];
+    const { glMap } = await mount(
+      map,
+      surfaceProps({
+        onPress: (hit) => {
+          presses.push(hit);
+        },
+      }),
+    );
+    fire(glMap, 'style.load');
+    glMap.answer = [
+      {
+        id: 12,
+        layer: { id: 'cr-pins-hit' },
+        source: 'cr-places',
+        properties: { count: 1, nested: { no: true } },
+        geometry: { type: 'Point', coordinates: [-78.64, 35.78] },
+      },
+    ];
+    fire(glMap, 'click', { point: { x: 10, y: 20 }, lngLat: { lng: -78.6, lat: 35.7 } });
+    expect(glMap.calls.at(-1)).toEqual([
+      'queryRenderedFeatures',
+      [10, 20],
+      { layers: ['cr-pins-hit', 'cr-local-fill-a'] },
+    ]);
+    expect(presses).toEqual([
+      {
+        point: { x: 10, y: 20 },
+        lngLat: [-78.6, 35.7],
+        features: [
+          {
+            layerId: 'cr-pins-hit',
+            sourceId: 'cr-places',
+            id: 12,
+            properties: { count: 1 },
+            point: [-78.64, 35.78],
+            bounds: null,
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('hover is reported when the feature under the pointer changes, and the cursor follows', async () => {
+    const map = await load();
+    const hovers: (MapHit | null)[] = [];
+    const { glMap } = await mount(
+      map,
+      surfaceProps({
+        onHover: (hit) => {
+          hovers.push(hit);
+        },
+      }),
+    );
+    fire(glMap, 'style.load');
+    glMap.answer = [
+      {
+        id: 7,
+        layer: { id: 'cr-local-fill-a' },
+        source: 'cr-districts-local',
+        properties: {},
+        geometry: null,
+      },
+    ];
+    const move = { point: { x: 40, y: 50 }, lngLat: { lng: -78, lat: 35 } };
+    fire(glMap, 'mousemove', move);
+    fire(glMap, 'mousemove', { ...move, point: { x: 41, y: 50 } });
+    expect(hovers).toHaveLength(1);
+    expect(hovers[0]?.features[0]?.id).toBe(7);
+    expect(glMap.canvas.style.cursor).toBe('pointer');
+
+    glMap.answer = [];
+    fire(glMap, 'mousemove', move);
+    fire(glMap, 'mousemove', move);
+    expect(hovers).toHaveLength(2);
+    expect(hovers[1]).toBeNull();
+    expect(glMap.canvas.style.cursor).toBe('');
+
+    fire(glMap, 'mouseout');
+    expect(hovers).toHaveLength(2);
+  });
+
+  it('the pointer leaving the map over a feature reports null once', async () => {
+    const map = await load();
+    const hovers: (MapHit | null)[] = [];
+    const { glMap } = await mount(
+      map,
+      surfaceProps({
+        onHover: (hit) => {
+          hovers.push(hit);
+        },
+      }),
+    );
+    fire(glMap, 'style.load');
+    glMap.answer = [
+      { id: 3, layer: { id: 'cr-pins-hit' }, source: 'cr-places', properties: {}, geometry: null },
+    ];
+    fire(glMap, 'mousemove', { point: { x: 1, y: 2 }, lngLat: { lng: -78, lat: 35 } });
+    fire(glMap, 'mouseout');
+    fire(glMap, 'mouseout');
+    expect(hovers.map((hit) => hit?.features[0]?.id ?? null)).toEqual([3, null]);
+    expect(glMap.canvas.style.cursor).toBe('');
+  });
+
+  it('Enter selects and is consumed; Escape clears and is left to the page', async () => {
+    const map = await load();
+    const commands: string[] = [];
+    const { glMap } = await mount(
+      map,
+      surfaceProps({
+        onKeyCommand: (command) => {
+          commands.push(command);
+        },
+      }),
+    );
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    const arrow = new KeyboardEvent('keydown', { key: 'ArrowUp', cancelable: true });
+    act(() => {
+      glMap.canvas.dispatchEvent(enter);
+      glMap.canvas.dispatchEvent(escape);
+      glMap.canvas.dispatchEvent(arrow);
+    });
+    expect(commands).toEqual(['select', 'clear']);
+    expect(enter.defaultPrevented).toBe(true);
+    expect(escape.defaultPrevented).toBe(false);
+    expect(arrow.defaultPrevented).toBe(false);
+  });
+
+  it('focus from the keyboard is reported as such', async () => {
+    const map = await load();
+    const onFocusChange = vi.fn();
+    const { glMap } = await mount(map, surfaceProps({ onFocusChange }));
+    Object.defineProperty(glMap.canvas, 'matches', {
+      value: (selector: string): boolean => selector === ':focus-visible',
+    });
+    act(() => {
+      glMap.canvas.dispatchEvent(new FocusEvent('focus'));
+    });
+    expect(onFocusChange).toHaveBeenLastCalledWith({ focused: true, keyboard: true });
+    act(() => {
+      glMap.canvas.dispatchEvent(new FocusEvent('blur'));
+    });
+    expect(onFocusChange).toHaveBeenLastCalledWith({ focused: false, keyboard: false });
+  });
+
+  it('the end of a move reports the camera', async () => {
+    const map = await load();
+    const onCameraIdle = vi.fn();
+    const { glMap } = await mount(map, surfaceProps({ onCameraIdle }));
+    fire(glMap, 'moveend');
+    expect(onCameraIdle).toHaveBeenCalledWith({
+      center: [-78.64, 35.78],
+      zoom: 9,
+      bounds: [-79.5, 35.2, -77.8, 36.3],
+    });
+  });
+
+  it('flyTo with no duration jumps, with one it flies, always with its padding', async () => {
+    const map = await load();
+    const handleRef = createRef<MapHandle>();
+    const { glMap } = await mount(map, surfaceProps({ handleRef }));
+    handleRef.current?.flyTo(
+      { center: [-78.64, 35.78], zoom: 11 },
+      { durationMs: 0, padding: PADDING },
+    );
+    handleRef.current?.flyTo(
+      { center: [-78.64, 35.78], zoom: 11 },
+      { durationMs: 1200, padding: PADDING },
+    );
+    handleRef.current?.jumpTo({ center: [-80.84, 35.23], zoom: 8 });
+    expect(glMap.calls.slice(-3)).toEqual([
+      ['jumpTo', { center: [-78.64, 35.78], zoom: 11, padding: PADDING }],
+      [
+        'flyTo',
+        { center: [-78.64, 35.78], zoom: 11, duration: 1200, padding: PADDING, essential: true },
+      ],
+      ['jumpTo', { center: [-80.84, 35.23], zoom: 8 }],
+    ]);
+  });
+
+  it('fitBounds with no duration jumps to the fitted camera, with one it fits', async () => {
+    const map = await load();
+    const handleRef = createRef<MapHandle>();
+    const { glMap } = await mount(map, surfaceProps({ handleRef }));
+    const bounds = [-79.5, 35.2, -77.8, 36.3] as const;
+    handleRef.current?.fitBounds(bounds, { durationMs: 0, padding: PADDING, maxZoom: 14 });
+    handleRef.current?.fitBounds(bounds, { durationMs: 240, padding: PADDING, maxZoom: 14 });
+    expect(glMap.calls.slice(-3)).toEqual([
+      ['cameraForBounds', [...bounds], { padding: PADDING, maxZoom: 14, absolutePadding: true }],
+      ['jumpTo', { center: { lng: -78.7, lat: 35.8 }, zoom: 9.25, bearing: 0, padding: PADDING }],
+      [
+        'fitBounds',
+        [...bounds],
+        { padding: PADDING, duration: 240, maxZoom: 14, essential: true, absolutePadding: true },
+      ],
+    ]);
+  });
+
+  it('getCamera reads the map', async () => {
+    const map = await load();
+    const handleRef = createRef<MapHandle>();
+    await mount(map, surfaceProps({ handleRef }));
+    await expect(handleRef.current?.getCamera()).resolves.toEqual({
+      center: [-78.64, 35.78],
+      zoom: 9,
+      bounds: [-79.5, 35.2, -77.8, 36.3],
+    });
+  });
+
+  it("a second surface adds webStyle's stylesheet once and sets its variables", async () => {
+    const map = await load();
+    const first = await mount(map, surfaceProps());
+    await vi.waitFor(() => {
+      expect(document.adoptedStyleSheets).toHaveLength(1);
+    });
+    first.unmount();
+    await mount(map, surfaceProps());
+    expect(document.adoptedStyleSheets).toHaveLength(1);
+    expect(stylesheets()).toHaveLength(1);
+    const container = gl.state.maps[1]?.options.container as HTMLElement;
+    await vi.waitFor(() => {
+      expect(container.style.getPropertyValue('--cr-map-attrib-text')).toBe('inherit');
+    });
+  });
+
+  it('unmount removes the map', async () => {
+    const map = await load();
+    const { glMap, unmount } = await mount(map, surfaceProps());
+    unmount();
+    expect(glMap.calls.at(-1)).toEqual(['remove']);
+  });
+});

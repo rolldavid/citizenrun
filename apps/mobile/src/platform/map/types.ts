@@ -81,7 +81,7 @@ export type MapCamera = { center: LngLat; zoom: number; bounds: LngLatBounds };
 export type FeatureTarget = { sourceId: string; sourceLayer: string; id: number };
 
 export type MapSurfaceProps = {
-  // PM-map-spike
+  // PM-map: the base surface
   /** MapMeta.styles.light or .dark (E-TILE-05). A new value reloads the style. */
   styleUrl: string;
   sources: readonly MapVectorSource[];
@@ -111,10 +111,23 @@ export type MapSurfaceProps = {
   testID: string;
   /** Marker elements only. */
   children?: ReactNode;
+  // PM-map: camera, input, composited drawing
+  /** Layers whose features onPress and onHover report; others are ignored. */
+  interactiveLayerIds: readonly string[];
+  /** 'composited' when the map sits inside an animated container (a sheet, a tab transition): Android draws through
+   *  a texture view (D-203: `androidView="texture"`); iOS and the web ignore it. */
+  renderMode: 'default' | 'composited';
+  onPress?: (hit: MapHit) => void;
+  /** Web only (hoverSupported); never called on phones. null when the pointer leaves every interactive feature. */
+  onHover?: (hit: MapHit | null) => void;
+  /** After any camera move ends: a gesture, a handle call, or a flight the person interrupted by touching the map. */
+  onCameraIdle?: (camera: MapCamera) => void;
+  /** Web only (keyboardSupported): Enter and Escape while the map has keyboard focus. */
+  onKeyCommand?: (command: 'select' | 'clear') => void;
 };
 
 export interface MapHandle {
-  // PM-map-spike
+  // PM-map: the base surface
   setFeatureState(target: FeatureTarget, state: Readonly<Record<string, boolean | number>>): void;
   removeFeatureState(target: FeatureTarget, key?: string): void;
   /** Rendered features of these layers, topmost first (list `layerIds` topmost first): at a point or the
@@ -125,6 +138,18 @@ export interface MapHandle {
     layerIds: readonly string[],
     radius?: number,
   ): Promise<readonly MapFeature[]>;
+  // PM-map: camera moves
+  /** durationMs 0 jumps (reduced motion, D-201). */
+  flyTo(
+    target: { center: LngLat; zoom: number },
+    opts: { durationMs: number; padding: MapPadding },
+  ): void;
+  fitBounds(
+    bounds: LngLatBounds,
+    opts: { durationMs: number; padding: MapPadding; maxZoom: number },
+  ): void;
+  jumpTo(target: { center: LngLat; zoom: number }): void;
+  getCamera(): Promise<MapCamera>;
 }
 
 export type MapMarkerProps = {
@@ -136,7 +161,14 @@ export type MapMarkerProps = {
 };
 
 export interface MapModule {
-  // PM-map-spike
+  // PM-map: the base surface
   Surface: ComponentType<MapSurfaceProps>;
   Marker: ComponentType<MapMarkerProps>;
+  // PM-map: capabilities and loading
+  /** True on the web. */
+  readonly hoverSupported: boolean;
+  /** True on the web (arrow keys pan, plus and minus zoom, Enter and Escape reported). */
+  readonly keyboardSupported: boolean;
+  /** Web: loads MapLibre GL JS, its worker and its stylesheet ahead of a map opening. Phones: resolves at once. */
+  preload(): Promise<void>;
 }

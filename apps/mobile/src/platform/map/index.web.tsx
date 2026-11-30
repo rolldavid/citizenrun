@@ -1,18 +1,34 @@
-import { createContext, useContext, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import type { ComponentRef, JSX } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
+import type { ComponentRef, JSX, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { StyleSheet, View } from 'react-native';
 import type * as MapLibre from 'maplibre-gl';
 
+import { PlatformError } from '@/platform/shared';
+
+import { isJump } from './camera-ops';
 import { applyCameraLimits } from './camera-limits';
+import { hoverChanged, hoverKeyOf } from './hover-change';
+import { keyCommandFor } from './key-commands';
 import { diffLayers, toStyleLayer } from './layer-diff';
 import type { LayerOp } from './layer-diff';
 import { centrePoint, featureFacts, queryArea } from './query-geometry';
+import { layersAttribute, statusAttributes } from './test-attributes';
 import type {
+  MapCamera,
   MapFeature,
   MapFeatureCollection,
   MapGeoJsonSource,
   MapHandle,
+  MapHit,
   MapLayerSpec,
   MapMarkerProps,
   MapModule,
@@ -21,8 +37,10 @@ import type {
   ScreenPoint,
 } from './types';
 
-// PM-map-spike on the web: MapLibre GL JS, loaded by a dynamic import when the first map mounts (D-182, D-200).
+// PM-map on the web: MapLibre GL JS, loaded by a dynamic import when the first map is wanted (D-164, D-182,
+// D-200).
 
+// A type-only import, erased from the build: the library itself loads only through `loadGl` (D-164).
 type Gl = typeof MapLibre;
 type GlMap = MapLibre.Map;
 // The spec's keys and values are style-spec JSON, which the library types as unions.
@@ -45,8 +63,6 @@ function hasWebGl2(): boolean {
     return false;
   }
 }
-
-let pagePromise: Promise<Gl> | null = null;
 
 function addStylesheet(version: string): Promise<void> {
   if (document.head.querySelector(`link[data-maplibre-css="${version}"]`) !== null) {
@@ -76,24 +92,25 @@ function addStylesheet(version: string): Promise<void> {
   });
 }
 
-async function loadPage(): Promise<Gl> {
-  const gl = await import('maplibre-gl');
-  const version = gl.getVersion();
-  gl.setWorkerUrl(`/maplibre-gl-worker-${version}.mjs`);
-  await addStylesheet(version);
-  return gl;
-}
+/** The one load of the page: the library, its worker URL before any map exists, and its stylesheet. */
+let glPromise: Promise<Gl> | null = null;
 
-/** Once per page: the library, its worker URL before any map exists, and its stylesheet. */
-function preparePage(): Promise<Gl> {
-  if (pagePromise === null) {
-    const attempt = loadPage();
-    pagePromise = attempt;
+/** Starts the page's load once; a failed load is forgotten, so a later surface or preload tries again. */
+function loadGl(): Promise<Gl> {
+  if (glPromise === null) {
+    const attempt = (async (): Promise<Gl> => {
+      const gl = await import('maplibre-gl');
+      const version = gl.getVersion();
+      gl.setWorkerUrl(`/maplibre-gl-worker-${version}.mjs`);
+      await addStylesheet(version);
+      return gl;
+    })();
+    glPromise = attempt;
     attempt.catch(() => {
-      if (pagePromise === attempt) pagePromise = null;
+      if (glPromise === attempt) glPromise = null;
     });
   }
-  return pagePromise;
+  return glPromise;
 }
 
 const adoptedCss = new Set<string>();
@@ -173,6 +190,41 @@ function asPoint(point: ScreenPoint): [number, number] {
   return [point.x, point.y];
 }
 
+/** The ids the map holds now: querying an id the map lacks throws. */
+function presentLayers(map: GlMap, layerIds: readonly string[]): string[] {
+  return layerIds.filter((id) => map.getLayer(id) !== undefined);
+}
+
+/** A pointer event as a hit on the caller's interactive layers, topmost first. */
+function hitOf(map: GlMap, event: MapLibre.MapMouseEvent, layerIds: readonly string[]): MapHit {
+  const point: ScreenPoint = { x: event.point.x, y: event.point.y };
+  let features: MapFeature[] = [];
+  try {
+    const layers = presentLayers(map, layerIds);
+    if (layers.length > 0) {
+      features = map.queryRenderedFeatures(asPoint(point), { layers }).map(toFeature);
+    }
+  } catch {
+    features = [];
+  }
+  return { point, lngLat: [event.lngLat.lng, event.lngLat.lat], features };
+}
+
+function cameraOf(map: GlMap): MapCamera {
+  const center = map.getCenter();
+  const bounds = map.getBounds();
+  return {
+    center: [center.lng, center.lat],
+    zoom: map.getZoom(),
+    bounds: [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()],
+  };
+}
+
+/** A View's DOM node: react-native-web gives the host element as the ref. */
+function nodeOf(ref: RefObject<ComponentRef<typeof View> | null>): HTMLElement | null {
+  return ref.current as unknown as HTMLElement | null;
+}
+
 const SurfaceContext = createContext<Attached | null>(null);
 
 /** What the surface tracks between the library's events and React's renders. */
@@ -188,6 +240,8 @@ type Track = {
   geojson: Map<string, string>;
   attribution: Attribution | null;
   webStyleKey: string | null;
+  /** `<layerId>:<id>` of the feature under the pointer, or null. */
+  hoverKey: string | null;
 };
 
 function Surface(props: MapSurfaceProps): JSX.Element {
@@ -206,6 +260,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     testID,
     children,
   } = props;
+  const rootRef = useRef<ComponentRef<typeof View>>(null);
   const containerRef = useRef<ComponentRef<typeof View>>(null);
   const latest = useRef(props);
   const track = useRef<Track>({
@@ -219,6 +274,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     geojson: new Map(),
     attribution: null,
     webStyleKey: null,
+    hoverKey: null,
   });
   const [surface, setSurface] = useState<Attached | null>(null);
   // Counts the caller's sources and layers being added on `style.load`; the change effects run again after it.
@@ -228,12 +284,40 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     latest.current = props;
   });
 
+  /** Every status goes to the caller and to the test attributes of the container with the testID (TC-38). */
+  const announce = useCallback((status: MapStatus): void => {
+    const root = nodeOf(rootRef);
+    if (root !== null) {
+      const { state, styleErrors } = statusAttributes(status);
+      root.setAttribute('data-map-state', state);
+      root.setAttribute('data-map-style-errors', styleErrors);
+    }
+    latest.current.onStatus(status);
+  }, []);
+
+  /** The caller's layers on the map, in the map's order (D-544). */
+  const markLayers = useCallback((map: GlMap, applied: readonly MapLayerSpec[]): void => {
+    const root = nodeOf(rootRef);
+    if (root === null) return;
+    try {
+      root.setAttribute(
+        'data-map-layers',
+        layersAttribute(
+          map.getLayersOrder(),
+          applied.map((spec) => spec.id),
+        ),
+      );
+    } catch {
+      // Library errors stay inside the module (PM-map).
+    }
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     let created: GlMap | null = null;
     const t = track.current;
     const report = (status: MapStatus): void => {
-      if (!cancelled) latest.current.onStatus(status);
+      if (!cancelled) announce(status);
     };
 
     /** A failure: before the caller's layers are on the map it is a failed load; after, one more style error. */
@@ -255,13 +339,12 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       }
       let gl: Gl;
       try {
-        gl = await preparePage();
+        gl = await loadGl();
       } catch {
         report({ kind: 'error', code: 'map.load_failed' });
         return;
       }
-      // react-native-web gives the host DOM node as the View's ref.
-      const container = containerRef.current as unknown as HTMLElement | null;
+      const container = nodeOf(containerRef);
       if (cancelled || container === null) return;
 
       const p = latest.current;
@@ -300,9 +383,12 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       t.ready = false;
       t.applied = [];
       t.geojson = new Map();
+      t.hoverKey = null;
 
       try {
+        // North up (rule 1): no rotation by touch, and none by Shift with the arrow keys.
         map.touchZoomRotate.disableRotation();
+        map.keyboard.disableRotation();
         const control = new gl.AttributionControl({ compact: p.attributionCompact });
         map.addControl(control, p.attributionPosition);
         t.attribution = {
@@ -325,10 +411,59 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       canvas.addEventListener('blur', () => {
         latest.current.onFocusChange?.({ focused: false, keyboard: false });
       });
+      // Enter presses the centre; Escape clears and is left to the page as well (no preventDefault).
+      canvas.addEventListener('keydown', (event) => {
+        const command = keyCommandFor(event);
+        if (command === null) return;
+        if (command === 'select') event.preventDefault();
+        latest.current.onKeyCommand?.(command);
+      });
 
       map.on('error', (event: MapLibre.ErrorEvent) => {
         const url = (event.error as { url?: unknown } | undefined)?.url;
         fail(url === t.styleUrl ? 'map.style_failed' : 'map.load_failed');
+      });
+
+      map.on('click', (event: MapLibre.MapMouseEvent) => {
+        latest.current.onPress?.(hitOf(map, event, latest.current.interactiveLayerIds));
+      });
+
+      map.on('mousemove', (event: MapLibre.MapMouseEvent) => {
+        const hit = hitOf(map, event, latest.current.interactiveLayerIds);
+        const key = hoverKeyOf(hit.features);
+        if (!hoverChanged(t.hoverKey, key)) return;
+        t.hoverKey = key;
+        canvas.style.cursor = key === null ? '' : 'pointer';
+        latest.current.onHover?.(key === null ? null : hit);
+      });
+
+      map.on('mouseout', () => {
+        if (t.hoverKey === null) return;
+        t.hoverKey = null;
+        canvas.style.cursor = '';
+        latest.current.onHover?.(null);
+      });
+
+      map.on('moveend', () => {
+        try {
+          latest.current.onCameraIdle?.(cameraOf(map));
+        } catch {
+          // Library errors stay inside the module (PM-map).
+        }
+      });
+
+      // The number of rendered interactive features, for the tests (TC-38).
+      map.on('idle', () => {
+        const root = nodeOf(rootRef);
+        if (root === null) return;
+        try {
+          const present = presentLayers(map, latest.current.interactiveLayerIds);
+          const count =
+            present.length === 0 ? 0 : map.queryRenderedFeatures({ layers: present }).length;
+          root.setAttribute('data-map-features', String(count));
+        } catch {
+          // Library errors stay inside the module (PM-map).
+        }
       });
 
       map.on('style.load', () => {
@@ -357,11 +492,12 @@ function Surface(props: MapSurfaceProps): JSX.Element {
           fail('map.load_failed');
           return;
         }
-        // An error event during the step is a failed load, never a `ready` over it (PM-map-spike).
+        // An error event during the step is a failed load, never a `ready` over it (PM-map).
         if (t.failedLoads !== failedBefore) return;
         t.applied = current.layers;
         t.ready = true;
         t.styleErrors = 0;
+        markLayers(map, current.layers);
         report({ kind: 'ready', styleErrors: 0 });
         if (!cancelled) setLoads((n) => n + 1);
       });
@@ -380,25 +516,25 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       t.ready = false;
       t.attribution = null;
       t.webStyleKey = null;
+      t.hoverKey = null;
     };
-  }, []);
+  }, [announce, markLayers]);
 
-  // A new style reloads everything; feature state is cleared and the caller re-applies it on `ready`
-  // (PM-map-spike).
+  // A new style reloads everything; feature state is cleared and the caller re-applies it on `ready` (PM-map).
   useEffect(() => {
     const t = track.current;
     if (surface === null || t.styleUrl === styleUrl) return;
     t.styleUrl = styleUrl;
     t.ready = false;
     t.applied = [];
-    latest.current.onStatus({ kind: 'loading' });
+    announce({ kind: 'loading' });
     try {
       // A diffed style swap fires no `style.load` and drops the caller's layers.
       surface.map.setStyle(styleUrl, { diff: false });
     } catch {
-      latest.current.onStatus({ kind: 'error', code: 'map.style_failed' });
+      announce({ kind: 'error', code: 'map.style_failed' });
     }
-  }, [surface, styleUrl]);
+  }, [surface, styleUrl, announce]);
 
   useEffect(() => {
     const t = track.current;
@@ -410,10 +546,11 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         applyOp(surface.map, op);
       } catch {
         t.styleErrors += 1;
-        latest.current.onStatus({ kind: 'ready', styleErrors: t.styleErrors });
+        announce({ kind: 'ready', styleErrors: t.styleErrors });
       }
     }
-  }, [surface, loads, layers]);
+    markLayers(surface.map, layers);
+  }, [surface, loads, layers, announce, markLayers]);
 
   useEffect(() => {
     const t = track.current;
@@ -428,10 +565,10 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         t.geojson.set(source.id, text);
       } catch {
         t.styleErrors += 1;
-        latest.current.onStatus({ kind: 'ready', styleErrors: t.styleErrors });
+        announce({ kind: 'ready', styleErrors: t.styleErrors });
       }
     }
-  }, [surface, loads, geojsonSources]);
+  }, [surface, loads, geojsonSources, announce]);
 
   const [west, south, east, north] = maxBounds ?? [];
   useEffect(() => {
@@ -492,7 +629,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
             state,
           );
         } catch {
-          // Library errors stay inside the module (PM-map-spike).
+          // Library errors stay inside the module (PM-map).
         }
       },
       removeFeatureState(target, key) {
@@ -504,7 +641,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
             key,
           );
         } catch {
-          // Library errors stay inside the module (PM-map-spike).
+          // Library errors stay inside the module (PM-map).
         }
       },
       queryRenderedFeatures(at, layerIds, radius = 0) {
@@ -512,7 +649,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         if (t.surface === null || !t.ready) return Promise.resolve([]);
         const { map } = t.surface;
         try {
-          const known = layerIds.filter((id) => map.getLayer(id) !== undefined);
+          const known = presentLayers(map, layerIds);
           if (known.length === 0) return Promise.resolve([]);
           const options = { layers: known };
           let found: MapLibre.MapGeoJSONFeature[];
@@ -538,12 +675,77 @@ function Surface(props: MapSurfaceProps): JSX.Element {
           return Promise.resolve([]);
         }
       },
+      // Every move passes its padding: the library keeps the last one for later moves.
+      flyTo(target, opts) {
+        const map = track.current.surface?.map;
+        if (map === undefined) return;
+        const center: [number, number] = [target.center[0], target.center[1]];
+        try {
+          if (isJump(opts.durationMs)) {
+            map.jumpTo({ center, zoom: target.zoom, padding: opts.padding });
+          } else {
+            map.flyTo({
+              center,
+              zoom: target.zoom,
+              duration: opts.durationMs,
+              padding: opts.padding,
+              essential: true,
+            });
+          }
+        } catch {
+          // Library errors stay inside the module (PM-map).
+        }
+      },
+      fitBounds(bounds, opts) {
+        const map = track.current.surface?.map;
+        if (map === undefined) return;
+        const box: [number, number, number, number] = [bounds[0], bounds[1], bounds[2], bounds[3]];
+        try {
+          // absolutePadding: the padding replaces the map's last padding instead of adding to it.
+          if (isJump(opts.durationMs)) {
+            const camera = map.cameraForBounds(box, {
+              padding: opts.padding,
+              maxZoom: opts.maxZoom,
+              absolutePadding: true,
+            });
+            if (camera !== undefined) map.jumpTo(camera);
+          } else {
+            map.fitBounds(box, {
+              padding: opts.padding,
+              duration: opts.durationMs,
+              maxZoom: opts.maxZoom,
+              essential: true,
+              absolutePadding: true,
+            });
+          }
+        } catch {
+          // Library errors stay inside the module (PM-map).
+        }
+      },
+      jumpTo(target) {
+        const map = track.current.surface?.map;
+        if (map === undefined) return;
+        try {
+          map.jumpTo({ center: [target.center[0], target.center[1]], zoom: target.zoom });
+        } catch {
+          // Library errors stay inside the module (PM-map).
+        }
+      },
+      getCamera() {
+        const map = track.current.surface?.map;
+        if (map === undefined) return Promise.reject(new PlatformError('map', 'map.load_failed'));
+        try {
+          return Promise.resolve(cameraOf(map));
+        } catch {
+          return Promise.reject(new PlatformError('map', 'map.load_failed'));
+        }
+      },
     }),
     [],
   );
 
   return (
-    <View testID={testID} style={styles.root}>
+    <View ref={rootRef} testID={testID} style={styles.root}>
       {/* The library's stylesheet makes its container `position: relative`, so it fills by flex. */}
       <View ref={containerRef} style={styles.root} />
       <SurfaceContext.Provider value={surface}>{children}</SurfaceContext.Provider>
@@ -558,7 +760,7 @@ function addGeoJson(map: GlMap, source: MapGeoJsonSource): void {
     map.addSource(source.id, { type: 'geojson', data });
     return;
   }
-  // A failed update stays inside the module; the map keeps the last data (PM-map-spike).
+  // A failed update stays inside the module; the map keeps the last data (PM-map).
   void Promise.resolve((existing as MapLibre.GeoJSONSource).setData(data)).catch(() => undefined);
 }
 
@@ -593,6 +795,17 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
 });
 
-export const map: MapModule = { Surface, Marker };
+export const map: MapModule = {
+  Surface,
+  Marker,
+  hoverSupported: true,
+  keyboardSupported: true,
+  // Never rejects: a failed load is the surface's to report.
+  preload: () =>
+    loadGl().then(
+      () => undefined,
+      () => undefined,
+    ),
+};
 
 export type * from './types';

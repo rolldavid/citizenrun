@@ -8,43 +8,57 @@ import {
   VectorSource,
 } from '@maplibre/maplibre-react-native';
 import type {
+  CameraRef,
   GeoJSONSourceProps,
   LayerProps,
   MapProps,
   MapRef,
+  PressEvent,
   VectorSourceRef,
+  ViewStateChangeEvent,
 } from '@maplibre/maplibre-react-native';
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { StyleSheet, View } from 'react-native';
-import type { LayoutChangeEvent } from 'react-native';
+import type { LayoutChangeEvent, NativeSyntheticEvent } from 'react-native';
 
+import { PlatformError } from '@/platform/shared';
+
+import { cameraForBounds, isJump } from './camera-ops';
 import { forPhones, pinTransitions, withPinnedTransitions } from './layer-diff';
 import type { PinnedTransitions } from './layer-diff';
 import { centrePoint, featureFacts, queryArea } from './query-geometry';
 import type {
+  LngLat,
+  LngLatBounds,
+  MapCamera,
   MapFeature,
   MapFeatureCollection,
   MapHandle,
+  MapHit,
   MapLayerSpec,
   MapMarkerProps,
   MapModule,
+  MapPadding,
   MapStatus,
   MapSurfaceProps,
   ScreenPoint,
 } from './types';
 
-// PM-map-spike on phones: MapLibre React Native (D-200).
+// PM-map on phones: MapLibre React Native (D-200).
 
 /**
  * Appended to each vector source's id on phones. '' attaches the source component to the style's source of the
- * same id; '.n' is the fallback that declares a separate copy, which every layer then reads (PM-map-spike).
+ * same id; '.n' is the fallback that declares a separate copy, which every layer then reads (PM-map).
  */
 const NATIVE_SOURCE_SUFFIX: '' | '.n' = '';
 
 const NO_PINS: PinnedTransitions = new Map();
 
-/** Library messages never reach a log (PM-map-spike). */
+/** A fitted camera's centre already keeps the caller's padding clear, so the move carries no padding of its own. */
+const NO_PADDING: MapPadding = { top: 0, right: 0, bottom: 0, left: 0 };
+
+/** Library messages never reach a log (PM-map). */
 function dropLibraryLog(): boolean {
   return true;
 }
@@ -77,7 +91,7 @@ function geoJsonData(collection: MapFeatureCollection): GeoJSONSourceProps['data
   };
 }
 
-/** The layer component of one spec; a change of type or source layer mounts a new one (PM-map-spike). */
+/** The layer component of one spec; a change of type or source layer mounts a new one (PM-map). */
 function renderLayer(spec: MapLayerSpec, pinned: PinnedTransitions, source?: string): JSX.Element {
   const layer = withPinnedTransitions(spec, pinned);
   // The spec's layout and paint are style-spec JSON, which the component takes as they are.
@@ -132,9 +146,74 @@ function asPixel(point: ScreenPoint): [number, number] {
   return [point.x, point.y];
 }
 
+function lngLatOf(value: readonly number[]): LngLat {
+  return [value[0] ?? 0, value[1] ?? 0];
+}
+
+function boundsOf(value: readonly number[]): LngLatBounds {
+  return [value[0] ?? 0, value[1] ?? 0, value[2] ?? 0, value[3] ?? 0];
+}
+
+/** A library call whose failure, thrown or as a rejected promise, stays inside the module. */
+function quietly(call: () => unknown): void {
+  try {
+    const result = call();
+    if (result instanceof Promise) result.catch(() => undefined);
+  } catch {
+    // Library errors stay inside the module (PM-map).
+  }
+}
+
+/**
+ * Rendered features of the given layers, one query per id in the order given, so the joined list is topmost
+ * first when `layerIds` is (rule 7). Each feature carries the queried id and that layer's source. Any failure
+ * gives no features.
+ */
+async function queryLayers(
+  view: MapRef,
+  size: { width: number; height: number },
+  layers: readonly MapLayerSpec[],
+  at: ScreenPoint | 'center' | 'viewport',
+  layerIds: readonly string[],
+  radius: number,
+): Promise<MapFeature[]> {
+  const specs = new Map(forPhones(layers).map((spec) => [spec.id, spec]));
+  const found: MapFeature[] = [];
+  try {
+    for (const layerId of layerIds) {
+      const spec = specs.get(layerId);
+      if (spec === undefined) continue;
+      const options = { layers: [layerId] };
+      let features: GeoJSON.Feature[];
+      if (at === 'viewport') {
+        features = await view.queryRenderedFeatures(
+          [
+            [0, 0],
+            [size.width, size.height],
+          ],
+          options,
+        );
+      } else {
+        const area = queryArea(at === 'center' ? centrePoint(size) : at, radius);
+        features =
+          'x' in area
+            ? await view.queryRenderedFeatures(asPixel(area), options)
+            : await view.queryRenderedFeatures([asPixel(area[0]), asPixel(area[1])], options);
+      }
+      for (const feature of features) found.push(toFeature(feature, spec));
+    }
+  } catch {
+    return [];
+  }
+  return found;
+}
+
 type Live = {
   onStatus: (status: MapStatus) => void;
+  onPress: ((hit: MapHit) => void) | undefined;
+  onCameraIdle: ((camera: MapCamera) => void) | undefined;
   layers: readonly MapLayerSpec[];
+  interactiveLayerIds: readonly string[];
   size: { width: number; height: number };
   styleLoaded: boolean;
   styleUrl: string;
@@ -156,20 +235,35 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     accessibilityLabel,
     testID,
     children,
+    interactiveLayerIds,
+    renderMode,
   } = props;
   const onStatus = props.onStatus.bind(props);
   const mapRef = useRef<MapRef | null>(null);
+  const cameraRef = useRef<CameraRef | null>(null);
   const [sourceRefs] = useState(() => new Map<string, VectorSourceRef>());
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const live = useRef<Live>({ onStatus, layers, size, styleLoaded: false, styleUrl });
+  const live = useRef<Live>({
+    onStatus,
+    onPress: props.onPress,
+    onCameraIdle: props.onCameraIdle,
+    layers,
+    interactiveLayerIds,
+    size,
+    styleLoaded: false,
+    styleUrl,
+  });
 
   useEffect(() => {
     live.current.onStatus = onStatus;
+    live.current.onPress = props.onPress;
+    live.current.onCameraIdle = props.onCameraIdle;
     live.current.layers = layers;
+    live.current.interactiveLayerIds = interactiveLayerIds;
     live.current.size = size;
   });
 
-  // A transition is read from its layer's first appearance only (PM-map-spike). Kept as state adjusted
+  // A transition is read from its layer's first appearance only (PM-map). Kept as state adjusted
   // during render, so the first render of a new layer already carries its pinned values.
   const [pinned, setPinned] = useState<PinnedTransitions>(NO_PINS);
   const nextPinned = pinTransitions(pinned, layers);
@@ -180,7 +274,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     live.current.onStatus({ kind: 'loading' });
   }, []);
 
-  // A new style reloads; the style-loaded event reports `ready` again (PM-map-spike).
+  // A new style reloads; the style-loaded event reports `ready` again (PM-map).
   useEffect(() => {
     if (live.current.styleUrl === styleUrl) return;
     live.current.styleUrl = styleUrl;
@@ -208,36 +302,64 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       async queryRenderedFeatures(at, layerIds, radius = 0) {
         const view = mapRef.current;
         if (view === null) return [];
-        const { width, height } = live.current.size;
-        const specs = new Map(forPhones(live.current.layers).map((spec) => [spec.id, spec]));
-        const found: MapFeature[] = [];
-        try {
-          for (const layerId of layerIds) {
-            const spec = specs.get(layerId);
-            if (spec === undefined) continue;
-            const options = { layers: [layerId] };
-            let features: GeoJSON.Feature[];
-            if (at === 'viewport') {
-              features = await view.queryRenderedFeatures(
-                [
-                  [0, 0],
-                  [width, height],
-                ],
-                options,
-              );
-            } else {
-              const area = queryArea(at === 'center' ? centrePoint({ width, height }) : at, radius);
-              features =
-                'x' in area
-                  ? await view.queryRenderedFeatures(asPixel(area), options)
-                  : await view.queryRenderedFeatures([asPixel(area[0]), asPixel(area[1])], options);
-            }
-            for (const feature of features) found.push(toFeature(feature, spec));
-          }
-        } catch {
-          return [];
+        return queryLayers(view, live.current.size, live.current.layers, at, layerIds, radius);
+      },
+      flyTo(target, opts) {
+        const camera = cameraRef.current;
+        if (camera === null) return;
+        const center: [number, number] = [target.center[0], target.center[1]];
+        if (isJump(opts.durationMs)) {
+          quietly(() => {
+            camera.jumpTo({ center, zoom: target.zoom, padding: opts.padding });
+          });
+          return;
         }
-        return found;
+        quietly(() => {
+          camera.flyTo({
+            center,
+            zoom: target.zoom,
+            duration: opts.durationMs,
+            padding: opts.padding,
+          });
+        });
+      },
+      fitBounds(bounds, opts) {
+        const camera = cameraRef.current;
+        if (camera === null) return;
+        // MLRN 11.5's own fitBounds takes no maximum zoom, so both moves go to the fitted camera.
+        const fit = cameraForBounds(bounds, live.current.size, opts.padding, opts.maxZoom);
+        if (fit === null) return;
+        const center: [number, number] = [fit.center[0], fit.center[1]];
+        if (isJump(opts.durationMs)) {
+          quietly(() => {
+            camera.jumpTo({ center, zoom: fit.zoom, padding: NO_PADDING });
+          });
+          return;
+        }
+        quietly(() => {
+          camera.flyTo({ center, zoom: fit.zoom, duration: opts.durationMs, padding: NO_PADDING });
+        });
+      },
+      jumpTo(target) {
+        const camera = cameraRef.current;
+        if (camera === null) return;
+        quietly(() => {
+          camera.jumpTo({ center: [target.center[0], target.center[1]], zoom: target.zoom });
+        });
+      },
+      async getCamera() {
+        const view = mapRef.current;
+        if (view === null) throw new PlatformError('map', 'map.load_failed');
+        try {
+          const [center, zoom, bounds] = await Promise.all([
+            view.getCenter(),
+            view.getZoom(),
+            view.getBounds(),
+          ]);
+          return { center: lngLatOf(center), zoom, bounds: boundsOf(bounds) };
+        } catch {
+          throw new PlatformError('map', 'map.load_failed');
+        }
       },
     }),
     [sourceRefs],
@@ -260,6 +382,27 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       kind: 'error',
       code: live.current.styleLoaded ? 'map.load_failed' : 'map.style_failed',
     });
+  };
+
+  // A press reports the interactive features under it, also none: an empty press clears the selection.
+  const onMapPress = (event: NativeSyntheticEvent<PressEvent>): void => {
+    if (live.current.onPress === undefined) return;
+    const point: ScreenPoint = { x: event.nativeEvent.point[0], y: event.nativeEvent.point[1] };
+    const lngLat = lngLatOf(event.nativeEvent.lngLat);
+    const view = mapRef.current;
+    const layerIds = live.current.interactiveLayerIds;
+    const features: Promise<readonly MapFeature[]> =
+      view === null || layerIds.length === 0
+        ? Promise.resolve([])
+        : queryLayers(view, live.current.size, live.current.layers, point, layerIds, 0);
+    void features.then((found) => {
+      live.current.onPress?.({ point, lngLat, features: found });
+    });
+  };
+
+  const onRegionDidChange = (event: NativeSyntheticEvent<ViewStateChangeEvent>): void => {
+    const { center, zoom, bounds } = event.nativeEvent;
+    live.current.onCameraIdle?.({ center: lngLatOf(center), zoom, bounds: boundsOf(bounds) });
   };
 
   const phoneLayers = forPhones(layers);
@@ -290,11 +433,15 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         attributionPosition={ornamentPosition(attributionPosition)}
         logo={false}
         compass={false}
+        {...(renderMode === 'composited' ? { androidView: 'texture' as const } : {})}
+        onPress={onMapPress}
+        onRegionDidChange={onRegionDidChange}
         onDidFinishLoadingStyle={onStyleLoaded}
         onDidFailLoadingMap={onLoadFailed}
         ref={mapRef}
       >
         <Camera
+          ref={cameraRef}
           initialViewState={{ bounds: [...initialBounds], padding: initialPadding }}
           {...(maxBounds === null ? {} : { maxBounds: [...maxBounds] })}
           minZoom={minZoom}
@@ -342,6 +489,12 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
 });
 
-export const map: MapModule = { Surface, Marker };
+export const map: MapModule = {
+  Surface,
+  Marker,
+  hoverSupported: false,
+  keyboardSupported: false,
+  preload: () => Promise.resolve(),
+};
 
 export type * from './types';
