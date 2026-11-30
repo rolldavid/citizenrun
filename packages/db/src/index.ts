@@ -72,7 +72,15 @@ export {
 } from './sql/search.ts';
 export { recomputeHeadlineDeadlines } from './sql/headline-deadline.ts';
 export { lookupDistrictsAtPoint } from './sql/point-lookup.ts';
-export type { DistrictLevel, GeometryQuality, PointDistrictRow } from './sql/point-lookup.ts';
+// The root's DistrictLevel is the four levels drawn as tile fills; the lookup's five are Level.
+export type {
+  DistrictLevel as PointDistrictLevel,
+  GeometryQuality,
+  PointDistrictRow,
+} from './sql/point-lookup.ts';
+export * from './sql/tiles.ts';
+export * from './sql/tiles-layers.ts';
+export * from './sql/tiles-covered.ts';
 export {
   DISPLAY_BAND_FULL,
   SUBDIVIDE_MAX_VERTICES,
