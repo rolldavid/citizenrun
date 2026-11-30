@@ -90,6 +90,7 @@ const EXPECTED_OBJECTS = {
     'search_log',
     'office_score_snapshots',
     'tile_versions',
+    'tile_mask_unions',
   ],
   indexes: [
     'client_errors_created',
@@ -256,6 +257,7 @@ const EXPECTED_OBJECTS = {
     'tile_versions_pkey',
     'tile_versions_version_key',
     'tile_versions_one_current',
+    'tile_mask_unions_pkey',
   ],
   constraints: [
     'client_errors_platform_check',
@@ -373,6 +375,7 @@ const EXPECTED_OBJECTS = {
     'field_reports_source_url_check',
     'tile_versions_version_check',
     'tile_versions_status_check',
+    'tile_mask_unions_band_check',
   ],
   // Primary keys and unique constraints, under PostgreSQL's names.
   keys: [
@@ -455,6 +458,7 @@ const EXPECTED_OBJECTS = {
     'office_score_snapshots_pkey',
     'tile_versions_pkey',
     'tile_versions_version_key',
+    'tile_mask_unions_pkey',
   ],
   functions: [
     'os_drop_month_partitions',
@@ -519,6 +523,7 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   office_score_snapshots_office_id_fkey: 'c',
   office_score_snapshots_election_id_fkey: 'c',
   tile_versions_bundle_id_fkey: 'n',
+  tile_mask_unions_version_fkey: 'c',
 };
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));

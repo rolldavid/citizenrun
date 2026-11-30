@@ -747,7 +747,7 @@ async function servedTileVersions(ctx: JobContext, now: Date): Promise<Set<strin
 const N15: RetentionRule = {
   id: 'N15',
   scope: 'nightly',
-  tables: [],
+  tables: ['tile_mask_unions'],
   run: async (ctx, now) => {
     // Listed before the rows are read: a pre-warm inserts its row before it writes a tile, so
     // every prefix listed here already has the row the read below finds.
@@ -775,7 +775,19 @@ const N15: RetentionRule = {
       });
       await ctx.touch();
     }
-    return deleted;
+    // The stored mask unions of every version whose prefix is not served (D-929), decided in one
+    // statement, so a pre-warm that starts meanwhile keeps the rows it has just written.
+    // index: tile_mask_unions_pkey; tile_versions_version_key
+    const unions = await ctx.db.execute<{ version: string }>(
+      sql`delete from tile_mask_unions u
+          using tile_versions v
+          where v.version = u.version
+            and v.status <> 'current'
+            and not (v.status = 'warming' and v.created_at > ${before(now, TILE_WARMING_GRACE_SECONDS * SECOND_MS)})
+          returning u.version`,
+      'objects',
+    );
+    return deleted + unions.length;
   },
 };
 

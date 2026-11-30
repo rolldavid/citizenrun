@@ -1,5 +1,6 @@
+import { maskUnionFillSql } from '@citizenrun/db';
 import { insertTileVersion, resetStorage } from '@citizenrun/db/testing';
-import { tileOf } from '@citizenrun/shared';
+import { maskStatesFor, tileOf } from '@citizenrun/shared';
 import type { LngLat } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -43,6 +44,9 @@ beforeEach(async () => {
     status: 'current',
     activatedAt: T0,
   });
+  // The union the pre-warm stores for the version before its mask tiles (D-929).
+  const states = maskStatesFor((await getCoverage(testApp.deps)).areas);
+  await testApp.deps.db.execute(maskUnionFillSql({ version: VERSION, states }));
 }, SAMPLE_TIMEOUT_MS);
 
 function maskPath(at: LngLat, z: number, version: string = VERSION): string {
@@ -157,6 +161,35 @@ describe('GET /tiles/:version/mask/:z/:x/:y.mvt', { timeout: SAMPLE_TIMEOUT_MS }
     await maskFeatures(maskPath(OPEN_WATER, 8));
     await tileServerFor(testApp.deps).settled();
     expect(await buildCount()).toBe(1);
+  });
+
+  it("builds from the current version's stored union", async () => {
+    // With the state shapes gone, only the stored union can still cut North Carolina out.
+    await testApp.deps.db.execute(sql`delete from district_display where level = 'state'`);
+    expect((await requestTile(testApp, maskPath(RALEIGH, 10))).status).toBe(EMPTY_TILE_STATUS);
+    // A retired version is built with the current version's union too.
+    await insertTileVersion(testApp.deps.db, {
+      version: RETIRED,
+      status: 'retired',
+      retiredAt: T0,
+    });
+    expect((await requestTile(testApp, maskPath(RALEIGH, 9, RETIRED))).status).toBe(
+      EMPTY_TILE_STATUS,
+    );
+    await tileServerFor(testApp.deps).settled();
+  });
+
+  it('a current version with no stored union cuts the land out as before', async () => {
+    await testApp.deps.db.execute(sql`delete from tile_mask_unions`);
+    expect((await requestTile(testApp, maskPath(RALEIGH, 10))).status).toBe(EMPTY_TILE_STATUS);
+    const features = await maskFeatures(maskPath(CAPE_HATTERAS, 8));
+    expect(features).toHaveLength(1);
+    const [coast] = features;
+    if (coast === undefined) {
+      return;
+    }
+    expect(area(coast)).toBeGreaterThan(0);
+    expect(area(coast)).toBeLessThan(BUFFERED_EXTENT * BUFFERED_EXTENT);
   });
 
   it('a retired version', async () => {

@@ -87,7 +87,12 @@ describe('preparedExplainText', () => {
   });
 
   it('every parameter of a tile statement becomes a literal', () => {
-    const inputs = { issues: ISSUE_IDS, legend: MAP_LEGEND, maskStates: ['NC'] };
+    const inputs = {
+      version: 'abcdef123456',
+      issues: ISSUE_IDS,
+      legend: MAP_LEGEND,
+      maskStates: ['NC'],
+    };
     for (const layer of ['offices', 'districts-state', 'mask'] as const) {
       const query = targetQuery({ layer, z: 9, x: 143, y: 202, reason: 'fixture' }, inputs);
       const text = preparedExplainText(2, query);
@@ -102,6 +107,7 @@ describe('print-sql', () => {
   it('print-sql inputs', () => {
     const record = fixtureRecord();
     const inputs = printSqlInputs(record);
+    expect(inputs.version).toBe(record.tileVersion);
     expect(inputs.issues).toEqual(ISSUE_IDS);
     expect(inputs.maskStates).toEqual([...LOWER48_STATES].sort());
     expect(LOWER48_STATES).toHaveLength(49);
@@ -115,6 +121,8 @@ describe('print-sql', () => {
       .map((s) => `'${s}'`)
       .join(',')}]::text[]`;
     expect(text).toContain(array);
+    // The mask reads the union stored for the record's version.
+    expect(text).toContain(`'${record.tileVersion}'`);
 
     const file = printSqlText(record, FIRST);
     expect(file.startsWith('begin read only;\n')).toBe(true);

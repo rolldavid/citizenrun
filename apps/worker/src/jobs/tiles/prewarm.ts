@@ -7,6 +7,7 @@ import {
   districtTileSql,
   maskBandForZoom,
   maskTileSql,
+  maskUnionFillSql,
   officeTileSql,
   selectCoveredDistrictTiles,
   selectCoveredOfficeTiles,
@@ -53,6 +54,7 @@ const gzip = promisify(gzipCallback);
 
 /** What every tile of one run is built from, read once. */
 type RunInputs = {
+  version: string;
   issues: readonly string[];
   legend: MapLegend;
   areas: readonly MapArea[];
@@ -123,7 +125,7 @@ function tileStatement(layer: TileLayer, z: number, tile: TileAt, inputs: RunInp
     if (band === null) {
       throw new RangeError('The mask needs a band.');
     }
-    return maskTileSql({ z, x, y, band, states: inputs.maskStates });
+    return maskTileSql({ z, x, y, band, version: inputs.version, states: inputs.maskStates });
   }
   const level = DISTRICT_LEVEL_OF[layer];
   const band = districtBandForZoom(z);
@@ -201,6 +203,12 @@ async function walkTiles(
   }
 }
 
+/** Deletes a version's stored mask unions, with its prefix (D-929). */
+async function deleteMaskUnions(ctx: JobContext, version: string): Promise<void> {
+  // index: tile_mask_unions_pkey (version prefix)
+  await ctx.db.execute(sql`delete from tile_mask_unions where version = ${version}::text`);
+}
+
 /** Retires the `current` row and makes the new version `current`; returns the retired versions. */
 async function switchVersion(ctx: JobContext, id: string): Promise<string[]> {
   return ctx.db.transaction(async (tx) => {
@@ -238,16 +246,21 @@ export function createTilesPrewarmJob(
       const issues = await selectTileIssueIds(ctx.db);
       const areas = coverageAreas(await selectCoveredStates(ctx.db));
       const inputs: RunInputs = {
+        version,
         issues,
         legend: MAP_LEGEND,
         areas,
         maskStates: maskStatesFor(areas),
       };
+      // The covered states' union per mask band, stored before any mask tile is built (D-929).
+      await ctx.db.execute(maskUnionFillSql({ version, states: inputs.maskStates }));
+      await ctx.touch();
       const stats = createBuildStats();
       await walkTiles(ctx, version, zooms, inputs, stats, options.buildSql);
       const retired = await switchVersion(ctx, id);
       for (const old of retired) {
         await deletePrefix(ctx.storage.media, tileVersionPrefix(old), { signal: ctx.signal });
+        await deleteMaskUnions(ctx, old);
       }
       ctx.log.info('tiles.prewarm.done', {
         version,

@@ -33,6 +33,7 @@ import type { TileRecord } from './tiles.ts';
 export type ExplainTarget = { layer: TileLayer; z: number; x: number; y: number; reason: string };
 export type TileQuery = { sql: string; params: readonly unknown[] };
 export type TileInputs = {
+  version: string;
   issues: readonly string[];
   legend: MapLegend;
   maskStates: readonly string[];
@@ -144,7 +145,7 @@ export function targetStatement(
   if (target.layer === 'mask') {
     const band = maskBandForZoom(z);
     if (band === null) throw new RangeError('The mask has no band at this zoom.');
-    return maskTileSql({ z, x, y, band, states: inputs.maskStates });
+    return maskTileSql({ z, x, y, band, version: inputs.version, states: inputs.maskStates });
   }
   const level = DISTRICT_LEVEL_OF[target.layer];
   const band = districtBandForZoom(z);
@@ -193,7 +194,12 @@ export function preparedExplainText(n: number, query: TileQuery): string {
 
 /** The --print-sql inputs: ISSUE_IDS in issues.sort order and the mask states of the record's areas. */
 export function printSqlInputs(record: TileRecord): TileInputs {
-  return { issues: ISSUE_IDS, legend: MAP_LEGEND, maskStates: maskStatesFor(record.areas) };
+  return {
+    version: record.tileVersion,
+    issues: ISSUE_IDS,
+    legend: MAP_LEGEND,
+    maskStates: maskStatesFor(record.areas),
+  };
 }
 
 function label(n: number, target: ExplainTarget): string {
@@ -224,7 +230,12 @@ async function explainOnDatabase(
     const db = createDb(pool);
     const issues = await selectTileIssueIds(db);
     const maskStates = maskStatesFor(coverageAreas(await selectCoveredStates(db)));
-    const inputs: TileInputs = { issues, legend: MAP_LEGEND, maskStates };
+    const inputs: TileInputs = {
+      version: record.tileVersion,
+      issues,
+      legend: MAP_LEGEND,
+      maskStates,
+    };
     const firstPoint = TILE_PERF_POINTS[0];
     if (firstPoint === undefined) throw new RangeError('No measurement point.');
     const sections = [

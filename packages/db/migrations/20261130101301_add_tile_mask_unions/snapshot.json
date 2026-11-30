@@ -1,0 +1,172 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "37375e63-42fe-4132-8404-b19a26a2e49b",
+  "prevIds": [
+    "4a420f28-3a55-4b6a-b7de-31531140f03d"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "tile_mask_unions"
+      ],
+      "writes": [
+        "s|tbl|public.tile_mask_unions",
+        "n|tbl|public.tile_mask_unions",
+        "e|tbl|public.tile_mask_unions",
+        "n|rel|public.tile_mask_unions",
+        "n|type|public.tile_mask_unions",
+        "n|rel|public.tile_mask_unions_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "tile_mask_unions"
+      ],
+      "writes": [
+        "s|fk|public.tile_mask_unions.tile_mask_unions_version_fkey",
+        "n|fk|public.tile_mask_unions.tile_mask_unions_version_fkey",
+        "e|fk|public.tile_mask_unions.tile_mask_unions_version_fkey",
+        "n|con|public.tile_mask_unions.tile_mask_unions_version_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.tile_mask_unions",
+        "n|sch|public",
+        "n|tbl|public.tile_versions",
+        "n|sch|public",
+        "n|col|public.tile_mask_unions.version",
+        "n|col|public.tile_versions.version",
+        "e|uniqueness|public.tile_versions.version"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "tile_mask_unions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_mask_unions",
+        "name": "version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_mask_unions",
+        "name": "band",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_mask_unions",
+        "name": "geom",
+        "type": "geometry(MultiPolygon,3857)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_mask_unions",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_mask_unions",
+        "name": "tile_mask_unions_version_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "version"
+        ],
+        "schemaTo": "public",
+        "tableTo": "tile_versions",
+        "columnsTo": [
+          "version"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_mask_unions",
+        "name": "tile_mask_unions_pkey",
+        "columns": [
+          "version",
+          "band"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "tile_mask_unions",
+        "name": "tile_mask_unions_band_check",
+        "value": "\"band\" in (1, 2)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

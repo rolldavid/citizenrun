@@ -25,7 +25,13 @@ export type DistrictTileParams = TileParamsBase & {
   legend: MapLegend;
 };
 export type OfficeTileParams = TileParamsBase & { issues: readonly string[]; legend: MapLegend };
-export type MaskTileParams = TileParamsBase & { band: 1 | 2; states: readonly string[] };
+/** `version` is the tile version whose stored union is read; `states` serve a version that has none. */
+export type MaskTileParams = TileParamsBase & {
+  band: 1 | 2;
+  version: string;
+  states: readonly string[];
+};
+export type MaskUnionParams = { version: string; states: readonly string[] };
 
 // The issue-id form of the issues reference rows.
 const ISSUE_ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -344,23 +350,55 @@ export function officeTileSql(p: OfficeTileParams): SQL {
 // ---------------------------------------------------------------------------------------------------
 // L-tile-mask
 
-/** The one feature row of a mask tile: id 1 and the tile minus the covered states' land (MVT space), or a null geom inside land. */
+/**
+ * The one feature row of a mask tile: id 1 and the tile minus the covered states' land (MVT space),
+ * or a null geom inside land. The land is the union stored for the version (D-929); a version with
+ * no stored union, made before the table existed, takes the union of the tile's land as before.
+ */
 export function maskTileFeatures(p: MaskTileParams): SQL {
   const { z, x, y } = p;
   return sql`with b as (
   select st_tileenvelope(${z}::int, ${x}::int, ${y}::int) as env,
          st_tileenvelope(${z}::int, ${x}::int, ${y}::int, margin => 64.0 / 4096) as env_m
+), stored as (
+  -- index: tile_mask_unions_pkey
+  select u.geom as g from tile_mask_unions u
+  where u.version = ${p.version}::text and u.band = ${p.band}::smallint
 ), land as (
+  select g from stored
+  union all
   -- index: district_display_band1 / district_display_band2 for the && on dd.geom
   select st_union(dd.geom) as g
   from b
   join district_display dd on dd.zoom_band = ${p.band}::smallint and dd.level = 'state' and dd.geom && b.env_m
   join districts d on d.id = dd.district_id and d.source_key like 'tiger:state:%'
   join jurisdictions j on j.id = d.jurisdiction_id and j.state = any(${sql.param(p.states)}::text[])
+  where not exists (select 1 from stored)
+  having not exists (select 1 from stored)
 )
 select 1 as id,
        st_asmvtgeom(case when land.g is null then b.env_m else st_difference(b.env_m, land.g) end, b.env, 4096, 64, true) as geom
 from b, land`;
+}
+
+/**
+ * Stores, for one tile version, the union of the covered states' display geometry at each mask
+ * band (D-929): null at a band with no covered state. Run again for the same version, it replaces
+ * the rows.
+ */
+export function maskUnionFillSql(p: MaskUnionParams): SQL {
+  return sql`insert into tile_mask_unions (version, band, geom)
+select ${p.version}::text, mb.band,
+       (
+         -- index: none: every state row of the band is read once per version
+         select st_multi(st_collectionextract(st_union(dd.geom), 3))
+         from district_display dd
+         join districts d on d.id = dd.district_id and d.source_key like 'tiger:state:%'
+         join jurisdictions j on j.id = d.jurisdiction_id and j.state = any(${sql.param(p.states)}::text[])
+         where dd.zoom_band = mb.band and dd.level = 'state'
+       )
+from unnest(array[1, 2]::smallint[]) as mb(band)
+on conflict (version, band) do update set geom = excluded.geom`;
 }
 
 /**

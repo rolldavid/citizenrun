@@ -183,6 +183,14 @@ async function readObject(objectKey: string): Promise<{
   };
 }
 
+/** The stored mask union rows, and whether each holds land. */
+async function unionBands(): Promise<{ version: string; band: number; covered: boolean }[]> {
+  return getTestDb().execute(
+    sql`select version, band, geom is not null as covered from tile_mask_unions order by version, band`,
+    'objects',
+  );
+}
+
 function doneLines(): Record<string, unknown>[] {
   return captureLogs()
     .lines.filter((line) => line.parsed.event === 'tiles.prewarm.done')
@@ -278,7 +286,36 @@ describe('J-tiles.prewarm', () => {
     expect(await listTestKeys('media', `tiles/${second.version}/`)).toEqual(
       expectedKeys(second.version, world),
     );
+    // The stored mask unions go with the prefix (D-929).
+    expect(await unionBands()).toEqual([
+      { version: second.version, band: 1, covered: true },
+      { version: second.version, band: 2, covered: true },
+    ]);
   });
+
+  it(
+    'stores the mask union before it builds a mask tile',
+    { timeout: RUN_TIMEOUT_MS },
+    async () => {
+      const job = createTilesPrewarmJob({
+        zooms: [3],
+        // A mask tile's bytes are the count of the run's stored union rows when it is built.
+        buildSql: (layer) =>
+          layer === 'mask'
+            ? sql`select convert_to((select count(*)::text from tile_mask_unions u
+                  join tile_versions v on v.version = u.version and v.status = 'warming'), 'UTF8') as mvt`
+            : sql`select null::bytea as mvt`,
+      });
+      expect((await runJob(job, SCORE)).outcome).toBe('completed');
+      const { version } = await currentVersion();
+      const [tile] = coveredMaskTiles(['guam'], 3);
+      if (tile === undefined) {
+        throw new Error('No covered mask tile.');
+      }
+      const object = await readObject(key(version, 'mask', tile));
+      expect(new TextDecoder().decode(gunzipSync(object.bytes))).toBe('2');
+    },
+  );
 
   it('is idempotent', { timeout: RUN_TIMEOUT_MS }, async () => {
     expect((await runJob(tilesPrewarmJob, SCORE)).outcome).toBe('completed');

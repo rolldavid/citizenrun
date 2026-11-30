@@ -15,6 +15,7 @@ import {
   getTestDb,
   insertDistrict,
   insertJurisdiction,
+  insertTileVersion,
   insertTileWorld,
 } from '../testing/index.ts';
 import type { TileWorld } from '../testing/index.ts';
@@ -24,6 +25,7 @@ import {
   legendBucketSql,
   maskTileFeatures,
   maskTileSql,
+  maskUnionFillSql,
   officeTileFeatures,
   officeTileSql,
   payBandSql,
@@ -134,12 +136,29 @@ async function insertLand(): Promise<void> {
 
 type MaskRow = { id: number; props: Props; area: number | null };
 
-async function maskRows(at: LngLat, z: number, states: readonly string[]): Promise<MaskRow[]> {
+// A version with no tile_versions row and so no stored union.
+const UNSTORED_VERSION = 'fixture00000';
+
+/** A new tile version with the covered states' union stored, as the pre-warm stores it (D-929). */
+async function storedMaskVersion(states: readonly string[]): Promise<string> {
+  const { version } = await insertTileVersion(db());
+  await db().execute(maskUnionFillSql({ version, states }));
+  return version;
+}
+
+/** The mask features of the tile at `at`, built against a new version's stored union, or against `version` when given. */
+async function maskRows(
+  at: LngLat,
+  z: number,
+  states: readonly string[],
+  version?: string,
+): Promise<MaskRow[]> {
   const band = z <= 7 ? 1 : 2;
   const { x, y } = tileOf(at, z);
+  const built = version ?? (await storedMaskVersion(states));
   return db().execute<MaskRow>(
     sql`select f.id, jsonb_strip_nulls(to_jsonb(f) - 'geom' - 'id') as props, st_area(f.geom) as area
-        from (${maskTileFeatures({ z, x, y, band, states })}) f`,
+        from (${maskTileFeatures({ z, x, y, band, version: built, states })}) f`,
     'objects',
   );
 }
@@ -523,6 +542,57 @@ describe('L-tile-mask', () => {
     const rows = await maskRows(world.labelPoints.county, 10, []);
     expect(rows).toEqual([{ id: 1, props: {}, area: FULL_TILE_AREA }]);
   });
+
+  it('the union is stored per version at each mask band', async () => {
+    await insertLand();
+    const covered = await storedMaskVersion(['ZZ']);
+    const none = await storedMaskVersion([]);
+    const rows = await db().execute<{ version: string; band: number; kind: string | null }>(
+      sql`select version, band, st_geometrytype(geom) as kind from tile_mask_unions
+          where version in (${covered}::text, ${none}::text) order by version = ${none}::text, band`,
+      'objects',
+    );
+    expect(rows).toEqual([
+      { version: covered, band: 1, kind: 'ST_MultiPolygon' },
+      { version: covered, band: 2, kind: 'ST_MultiPolygon' },
+      { version: none, band: 1, kind: null },
+      { version: none, band: 2, kind: null },
+    ]);
+    // A second fill of the same version replaces its rows.
+    await db().execute(maskUnionFillSql({ version: covered, states: [] }));
+    const [after] = await db().execute<{ n: number }>(
+      sql`select count(*)::int as n from tile_mask_unions where version = ${covered}::text and geom is null`,
+      'objects',
+    );
+    expect(after?.n).toBe(2);
+  });
+
+  it('the mask is cut from the stored union, not from the land as it is now', async () => {
+    await insertLand();
+    const version = await storedMaskVersion(['ZZ']);
+    await db().execute(sql`delete from district_display where level = 'state'`);
+    expect(await maskRows(world.labelPoints.county, 10, ['ZZ'], version)).toEqual([
+      { id: 1, props: {}, area: null },
+    ]);
+    // With no stored union the land is read as it is now: none is left.
+    expect(await maskRows(world.labelPoints.county, 10, ['ZZ'], UNSTORED_VERSION)).toEqual([
+      { id: 1, props: {}, area: FULL_TILE_AREA },
+    ]);
+  });
+
+  it('a version with no stored union takes the union of the tile land', async () => {
+    await insertLand();
+    for (const [at, z] of [
+      [world.labelPoints.county, 10],
+      [WATER, 8],
+      [COAST, 8],
+      [COAST, 5],
+    ] as const) {
+      expect(await maskRows(at, z, ['ZZ'], UNSTORED_VERSION), String(z)).toEqual(
+        await maskRows(at, z, ['ZZ']),
+      );
+    }
+  });
 });
 
 describe('the builders', () => {
@@ -539,7 +609,9 @@ describe('the builders', () => {
     expect(await mvtLength(officeAt(away))).toBe(0);
     const water = tileOf(WATER, 8);
     const land = tileOf(world.labelPoints.county, 10);
-    expect(await mvtLength(maskTileSql({ ...water, band: 2, states: ['ZZ'] }))).toBeGreaterThan(0);
-    expect(await mvtLength(maskTileSql({ ...land, band: 2, states: ['ZZ'] }))).toBe(0);
+    const version = await storedMaskVersion(['ZZ']);
+    const maskAt = (tile: TileXY) => maskTileSql({ ...tile, band: 2, version, states: ['ZZ'] });
+    expect(await mvtLength(maskAt(water))).toBeGreaterThan(0);
+    expect(await mvtLength(maskAt(land))).toBe(0);
   });
 });

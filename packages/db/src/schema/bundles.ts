@@ -6,12 +6,17 @@ import {
   index,
   jsonb,
   pgTable,
+  primaryKey,
+  smallint,
   text,
   timestamp,
   unique,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { geometry } from '../types.ts';
+
+const multiPolygon3857 = geometry('MultiPolygon', 3857);
 
 /** The history of bundle loads with their counts and gate results (T-data_bundles). */
 export const dataBundles = pgTable(
@@ -99,3 +104,26 @@ export const tileVersions = pgTable(
 
 export type TileVersionRow = typeof tileVersions.$inferSelect;
 export type NewTileVersionRow = typeof tileVersions.$inferInsert;
+
+/**
+ * The union of the covered states' display geometry, per tile version and mask band, which every
+ * mask tile of that version is cut from (D-929). Null when no state is covered.
+ */
+export const tileMaskUnions = pgTable(
+  'tile_mask_unions',
+  {
+    version: text('version').notNull(),
+    band: smallint('band').notNull(),
+    geom: multiPolygon3857('geom'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ name: 'tile_mask_unions_pkey', columns: [table.version, table.band] }),
+    foreignKey({
+      name: 'tile_mask_unions_version_fkey',
+      columns: [table.version],
+      foreignColumns: [tileVersions.version],
+    }).onDelete('cascade'),
+    check('tile_mask_unions_band_check', sql`${table.band} in (1, 2)`),
+  ],
+);

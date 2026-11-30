@@ -128,6 +128,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   field_reports: { rules: ['N12'] },
   search_log: { rules: ['N13'] },
   tile_versions: { rules: ['N14'] },
+  tile_mask_unions: { rules: ['N15'] },
   office_score_snapshots: 'permanent',
   search_synonyms: { none: 'replaced whole by each full bundle load' },
   state_rules: 'permanent',
@@ -928,6 +929,10 @@ describe('J-cleanup.retention', () => {
     });
     for (const row of [current, retired, oldWarming, recentWarming]) {
       await putTile(row.version);
+      await getTestDb().execute(
+        sql`insert into tile_mask_unions (version, band)
+            values (${row.version}::text, 1::smallint), (${row.version}::text, 2::smallint)`,
+      );
     }
     await putTile('abcdef123456');
     await putObject('tiles/Not_A_Version/x');
@@ -945,7 +950,18 @@ describe('J-cleanup.retention', () => {
     expect(await listTestKeys('media', 'tiles/Not_A_Version/')).toEqual(['tiles/Not_A_Version/x']);
     expect(await objectExists('avatars/x')).toBe(true);
     expect(unknownPrefixWarnings()).toEqual([{ level: 'warn', prefix: 'tiles/Not_A_Version/' }]);
-    expect(ruleRows()['N15']).toBe(3);
+    // The stored mask unions go with the prefixes: those of the retired and the old warming version.
+    const unions = await getTestDb().execute<{ version: string; band: number }>(
+      sql`select version, band from tile_mask_unions order by version, band`,
+      'objects',
+    );
+    expect(unions).toEqual(
+      [current.version, recentWarming.version].sort().flatMap((version) => [
+        { version, band: 1 },
+        { version, band: 2 },
+      ]),
+    );
+    expect(ruleRows()['N15']).toBe(3 + 4);
   });
 
   it('N15 deletes more than one batch of objects', { timeout: 120_000 }, async () => {
