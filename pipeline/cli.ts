@@ -694,6 +694,11 @@ function spikeFecSelftestCommand(): Command {
         { dryRun: args.dryRun },
       );
       if (result.lists !== null) {
+        for (const file of result.lists.bulkFiles) {
+          console.log(
+            `dry run ${file.file}: ${file.read ? 'read' : `not read (${file.reason ?? 'unknown'})`}`,
+          );
+        }
         for (const list of result.lists.lists) {
           console.log(
             `dry run ${list.committeeId} ${String(list.cycle)}: ${list.source}, ${String(list.fileNumbers.length)} filings`,

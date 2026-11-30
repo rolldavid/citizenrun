@@ -11,12 +11,15 @@ import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
 import type { FetchRequest, FetchResult, Fetcher, StreamMeta } from '../../lib/fetch/types.ts';
 import { productToken } from '../../lib/fetch/user-agent.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { DatasetUnavailableError } from '../../sources/dataset.ts';
+import { BulkFileError, cycleSuffix } from '../../sources/fec/common.ts';
 import { listF3xFilings } from '../../sources/fec/openfec.ts';
 import { streamOth } from '../../sources/fec/oth.ts';
 import { streamPas2 } from '../../sources/fec/pas2.ts';
 import { RssUnavailableError, fetchRssFilings } from '../../sources/fec/rss.ts';
 import type { RssFiling } from '../../sources/fec/rss.ts';
-import { loadCommitteeSummaries } from '../../sources/fec/summaries.ts';
+import { SummaryHeaderError, loadCommitteeSummaries } from '../../sources/fec/summaries.ts';
+import type { CommitteeSummary } from '../../sources/fec/summaries.ts';
 import { loadFecMapping } from '../../sources/fec-raw/mapping.ts';
 import type { FecMapping } from '../../sources/fec-raw/mapping.ts';
 import { readFiling } from '../../sources/fec-raw/reader.ts';
@@ -557,11 +560,21 @@ export const SelftestJsonSchema = z.strictObject({
         'openfec',
         'bulk_and_rss',
         'bulk',
+        'bulk_partial_and_rss',
+        'bulk_partial',
         'openfec_rate_limited',
         'openfec_unavailable',
       ]),
       filings_found: z.int().min(0),
       lookups_skipped: z.boolean(),
+    }),
+  ),
+  bulk_files: z.array(
+    z.strictObject({
+      file: z.string(),
+      cycle: z.int(),
+      read: z.boolean(),
+      reason: z.string().nullable(),
     }),
   ),
   over_itemised: z
@@ -632,8 +645,17 @@ export type FilingList = {
   readonly dates: ReadonlyMap<number, string>;
 };
 
+/** One bulk file the lists and the pick are read from, and whether it was read whole. */
+export type BulkFileRead = {
+  readonly file: string;
+  readonly cycle: number;
+  readonly read: boolean;
+  readonly reason: string | null;
+};
+
 export type SelftestLists = {
   readonly targets: readonly SelftestTarget[];
+  readonly bulkFiles: readonly BulkFileRead[];
   readonly lists: readonly FilingList[];
   readonly pick: OverItemisedPick | null;
 };
@@ -656,6 +678,28 @@ async function buildLists(run: RunContext): Promise<SelftestLists> {
   const sixIds = new Set(SELFTEST_COMMITTEES.map((c) => c.committeeId));
   const bulk = new Map<number, Map<string, Set<number>>>();
   const giverSums = new Map<string, number>();
+  const bulkFiles: BulkFileRead[] = [];
+  // A bulk file that cannot be read is recorded, and the lists that needed it are marked partial.
+  const pass = async (file: string, cycle: number, call: () => Promise<unknown>) => {
+    try {
+      await call();
+      bulkFiles.push({ file, cycle, read: true, reason: null });
+      return true;
+    } catch (error) {
+      if (!(
+        error instanceof DatasetUnavailableError ||
+        error instanceof BulkFileError ||
+        error instanceof SummaryHeaderError
+      )) {
+        throw error;
+      }
+      const reason = error instanceof SummaryHeaderError ? 'summary_header' : error.reason;
+      bulkFiles.push({ file, cycle, read: false, reason });
+      run.log.warn('spike_fec_selftest.bulk_unavailable', { file, cycle, reason });
+      return false;
+    }
+  };
+  let pickInputsRead = true;
   for (const cycle of [2024, 2026] as const) {
     const numbers = new Map<string, Set<number>>();
     bulk.set(cycle, numbers);
@@ -663,16 +707,30 @@ async function buildLists(run: RunContext): Promise<SelftestLists> {
     const keep = (filer: string) =>
       cycle === OVER_ITEMISED_CYCLE ||
       SELFTEST_COMMITTEES.some((c) => c.committeeId === filer && c.cycles.includes(cycle));
-    await streamOth(run, cycle, (row) => {
-      if (keep(row.filer)) addTo(numbers, row.filer, row.fileNumber);
-      if (cycle === OVER_ITEMISED_CYCLE) addGiverRow(giverSums, row);
-    });
-    await streamPas2(run, cycle, (row) => {
-      if (keep(row.filer)) addTo(numbers, row.filer, row.fileNumber);
-    });
+    const oth = await pass(`oth${cycleSuffix(cycle)}.zip`, cycle, () =>
+      streamOth(run, cycle, (row) => {
+        if (keep(row.filer)) addTo(numbers, row.filer, row.fileNumber);
+        if (cycle === OVER_ITEMISED_CYCLE) addGiverRow(giverSums, row);
+      }),
+    );
+    if (cycle === OVER_ITEMISED_CYCLE && !oth) pickInputsRead = false;
+    await pass(`pas2${cycleSuffix(cycle)}.zip`, cycle, () =>
+      streamPas2(run, cycle, (row) => {
+        if (keep(row.filer)) addTo(numbers, row.filer, row.fileNumber);
+      }),
+    );
   }
-  const summaries = await loadCommitteeSummaries(run, OVER_ITEMISED_CYCLE);
-  const pick = overItemisedPick(giverSums, summaries, sixIds);
+  let summaries: ReadonlyMap<string, CommitteeSummary> = new Map();
+  const summariesRead = await pass(
+    `committee_summary_${String(OVER_ITEMISED_CYCLE)}.csv`,
+    OVER_ITEMISED_CYCLE,
+    async () => {
+      summaries = await loadCommitteeSummaries(run, OVER_ITEMISED_CYCLE);
+    },
+  );
+  // The pick is made only on a whole `oth` file and a summary file, never on a part (recorded).
+  const pick =
+    pickInputsRead && summariesRead ? overItemisedPick(giverSums, summaries, sixIds) : null;
   const targets: SelftestTarget[] = [
     ...SELFTEST_COMMITTEES.map((c) => ({ ...c, judged: true })),
     ...(pick === null
@@ -728,6 +786,9 @@ async function buildLists(run: RunContext): Promise<SelftestLists> {
         source = key === null ? 'bulk_and_rss' : 'openfec_rate_limited';
       }
       const numbers = new Set(bulk.get(cycle)?.get(target.committeeId) ?? []);
+      const partial = bulkFiles.some(
+        (f) => f.cycle === cycle && !f.read && !f.file.endsWith('.csv'),
+      );
       const latest = Math.max(...target.cycles);
       for (const item of await rssOf(target.committeeId)) {
         const itemCycle = item.coverageThrough === null ? latest : cycleOf(item.coverageThrough);
@@ -738,7 +799,16 @@ async function buildLists(run: RunContext): Promise<SelftestLists> {
       lists.push({
         committeeId: target.committeeId,
         cycle,
-        source: source === 'bulk_and_rss' && !rss.available ? 'bulk' : source,
+        source:
+          source !== 'bulk_and_rss'
+            ? source
+            : partial
+              ? rss.available
+                ? 'bulk_partial_and_rss'
+                : 'bulk_partial'
+              : rss.available
+                ? 'bulk_and_rss'
+                : 'bulk',
         fileNumbers: [...numbers].sort((a, b) => a - b),
         dates: new Map(),
       });
@@ -752,7 +822,7 @@ async function buildLists(run: RunContext): Promise<SelftestLists> {
       filings: list.fileNumbers.length,
     });
   }
-  return { targets, lists, pick };
+  return { targets, bulkFiles, lists, pick };
 }
 
 /** Step 4: each listed filing fetched once, read, and its raw object deleted. */
@@ -922,6 +992,7 @@ export async function runFecSelftest(
         filings_found: list.fileNumbers.length,
         lookups_skipped: list.source !== 'openfec',
       })),
+      bulk_files: [...lists.bulkFiles],
       over_itemised: lists.pick,
       hosts,
       known_figures: knownFigures(lists.targets, outcomes),

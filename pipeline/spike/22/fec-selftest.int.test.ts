@@ -147,6 +147,8 @@ type Options = {
   openfec?: (committeeId: string, cycle: number) => Scripted;
   /** Answers a posted filing instead of the fixture, by the order of docquery requests (1-based). */
   docquery?: (fileNumber: number, nth: number) => Scripted | null;
+  /** Bulk files answered 404. */
+  missing?: readonly string[];
 };
 
 function handler(f: Files, opts: Options): Handler {
@@ -161,6 +163,9 @@ function handler(f: Files, opts: Options): Handler {
       headers: { 'content-type': 'application/zip' },
       body: storedZip([{ name: entry, data: new TextEncoder().encode(text) }]),
     });
+    if (opts.missing?.some((name) => url.pathname.endsWith(`/${name}`)) === true) {
+      return { status: 404, body: 'not found' };
+    }
     switch (url.href) {
       case `${BULK}2026/oth26.zip`:
         return zip(f.oth26, 'itoth.txt');
@@ -562,5 +567,31 @@ describe('spike-fec-selftest', () => {
       // The RSS item the fake does not serve is judged and open.
       filings: { result: 'pending', detail: 'C00247403/2049388' },
     });
+  });
+  it('a bulk file that cannot be read is recorded and its lists are marked partial', async () => {
+    const { result, csv, selftest } = await run({ missing: ['oth24.zip'] });
+    expect(result.exitCode).toBe(0);
+    expect(selftest?.bulk_files).toEqual([
+      { file: 'oth24.zip', cycle: 2024, read: false, reason: 'http_status' },
+      { file: 'pas224.zip', cycle: 2024, read: true, reason: null },
+      { file: 'oth26.zip', cycle: 2026, read: true, reason: null },
+      { file: 'pas226.zip', cycle: 2026, read: true, reason: null },
+      { file: 'committee_summary_2026.csv', cycle: 2026, read: true, reason: null },
+    ]);
+    expect(selftest?.committees[0]).toMatchObject({
+      committee_id: 'C00797670',
+      cycle: 2024,
+      list_source: 'bulk_partial_and_rss',
+    });
+    expect(selftest?.committees[1]?.list_source).toBe('bulk_and_rss');
+    expect(csv).toBe(await readFile(EXPECTED, 'utf8'));
+
+    // Without the pick's `oth` file no committee is picked, and the rest still runs.
+    await resetStorage();
+    const noPick = await run({ missing: ['oth26.zip'] });
+    expect(noPick.result.exitCode).toBe(0);
+    expect(noPick.selftest?.over_itemised).toBeNull();
+    expect(noPick.selftest?.committees.map((c) => c.committee_id)).not.toContain(OVER_ID);
+    expect(noPick.csv).not.toContain(OVER_ID);
   });
 });
