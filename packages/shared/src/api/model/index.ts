@@ -22,6 +22,8 @@ export * from './confidence.ts';
 export * from './consentKind.ts';
 export * from './consentState.ts';
 export * from './consentStateNeededItem.ts';
+export * from './coverage.ts';
+export * from './coverageAreasItem.ts';
 export * from './createAuthNonceBody.ts';
 export * from './createClientErrorBody.ts';
 export * from './createClientErrorBodyPlatform.ts';

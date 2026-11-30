@@ -136,6 +136,17 @@ describe('the route registry', () => {
     }
   });
 
+  it('the coverage route reads no session and has the map policy', () => {
+    const coverage = operations.find((operation) => operation.operationId === 'getCoverage');
+    expect(coverage?.method).toBe('get');
+    expect(coverage?.path).toBe('/v1/coverage');
+    expect(coverage === undefined ? {} : routeMetaOf(coverage)).toMatchObject({
+      auth: 'none',
+      rateLimit: 'map_static',
+      public: true,
+    });
+  });
+
   it('no policy is unlimited', () => {
     const policies: Readonly<Record<string, readonly { limit: number }[]>> = RATE_LIMIT_POLICIES;
     for (const operation of operations) {

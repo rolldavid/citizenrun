@@ -4,6 +4,7 @@
  * development mailbox is not listed: no deployed process registers it.
  */
 export const PUBLIC_ROUTES = [
+  'GET /v1/coverage',
   'GET /v1/issues',
   'GET /v1/office-types',
   'GET /v1/offices/:id/candidates',

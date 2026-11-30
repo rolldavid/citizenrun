@@ -383,6 +383,40 @@
           "needed"
         ]
       },
+      "Coverage": {
+        "type": "object",
+        "properties": {
+          "states": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "maxItems": 56
+          },
+          "areas": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "lower48",
+                "alaska",
+                "hawaii",
+                "puerto_rico",
+                "guam",
+                "us_virgin_islands",
+                "american_samoa",
+                "northern_mariana_islands"
+              ]
+            },
+            "maxItems": 8
+          }
+        },
+        "required": [
+          "states",
+          "areas"
+        ]
+      },
       "CreateAuthNonceBody": {
         "type": "object",
         "properties": {}
@@ -6280,6 +6314,66 @@
           },
           "413": {
             "description": "The body is over 4,096 bytes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/coverage": {
+      "get": {
+        "operationId": "getCoverage",
+        "tags": [
+          "map"
+        ],
+        "x-route": {
+          "auth": "none",
+          "rateLimit": "map_static",
+          "public": true
+        },
+        "x-errors": [
+          "client_header_required",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "responses": {
+          "200": {
+            "description": "The covered states and the Jump areas they make.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Coverage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The client header is missing or malformed.",
             "content": {
               "application/json": {
                 "schema": {

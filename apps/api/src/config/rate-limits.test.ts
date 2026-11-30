@@ -80,6 +80,7 @@ describe('rate-limit policies', () => {
       search_click: [{ subject: 'user', action: 'sclick', limit: 60, window: '1m', store: 'db' }],
       office_toggle: [{ subject: 'user', action: 'toggle', limit: 120, window: '1m', store: 'db' }],
       field_report: [{ subject: 'user', action: 'freport', limit: 5, window: '1m', store: 'db' }],
+      map_static: [{ subject: 'ip', action: 'map', limit: 300, window: '1m', store: 'memory' }],
       'v1.unmatched': [
         { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },
       ],

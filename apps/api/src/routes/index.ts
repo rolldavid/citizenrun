@@ -13,6 +13,7 @@ import { registerDevRoutes } from './dev/index.ts';
 import { registerExploreRoutes } from './explore/index.ts';
 import { registerGeoRoutes } from './geo/index.ts';
 import { registerHealthRoutes } from './health/index.ts';
+import { registerMapRoutes } from './map/index.ts';
 import { registerMeRoutes } from './me/index.ts';
 import { registerMetaRoutes } from './meta/index.ts';
 import { registerOfficeRoutes } from './offices/index.ts';
@@ -47,6 +48,7 @@ export function registerRoutes(
   registerExploreRoutes(v1, deps, ctx);
   registerSearchRoutes(v1, deps, ctx);
   registerOfficeRoutes(v1, deps, ctx);
+  registerMapRoutes(v1, deps, ctx);
   registerPeopleRoutes(v1, deps, ctx);
   registerMetaRoutes(v1, deps, ctx);
   registerSafetyRoutes(v1, deps, ctx);

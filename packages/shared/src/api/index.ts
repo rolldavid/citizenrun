@@ -4,6 +4,7 @@
 export * from './auth/auth.ts';
 export * from './explore/explore.ts';
 export * from './geo/geo.ts';
+export * from './map/map.ts';
 export * from './me/me.ts';
 export * from './offices/offices.ts';
 export * from './people/people.ts';
