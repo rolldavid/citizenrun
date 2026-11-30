@@ -31,6 +31,7 @@ export * from './tooltip';
 export * from './toast';
 export * from './form-field';
 export * from './text-field';
+export * from './search-field';
 export * from './address-field';
 export * from './handle-field';
 export * from './code-field';

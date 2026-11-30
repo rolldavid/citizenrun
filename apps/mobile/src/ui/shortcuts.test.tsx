@@ -9,6 +9,7 @@ import { links, linksFake } from '@/test/platform/links';
 import {
   ShortcutProvider,
   useActiveShortcuts,
+  useDefaultShortcut,
   useEscapeListener,
   useShortcut,
   useShortcutBlocker,
@@ -43,6 +44,19 @@ function Shortcut(props: {
 }): null {
   useShortcut(
     { key: props.k, description: props.description ?? `fixture ${props.k}`, handler: props.onKey },
+    props.enabled ?? true,
+  );
+  return null;
+}
+
+function DefaultShortcut(props: {
+  k: string;
+  description?: string;
+  onKey: () => void;
+  enabled?: boolean;
+}): null {
+  useDefaultShortcut(
+    { key: props.k, description: props.description ?? `default ${props.k}`, handler: props.onKey },
     props.enabled ?? true,
   );
   return null;
@@ -338,5 +352,137 @@ describe('the shortcut registry', () => {
     expect(later).toHaveBeenCalledTimes(1);
     expect(disabled).not.toHaveBeenCalled();
     expect(subscriptions()).toBe(1);
+  });
+
+  it('a default fires when nothing holds the key', () => {
+    const fallback = vi.fn();
+    const lists: ActiveList[] = [];
+    render(
+      <Provider>
+        <DefaultShortcut k="/" description="Go to search" onKey={fallback} />
+        <ActiveListProbe
+          onList={(list) => {
+            lists.push(list);
+          }}
+        />
+      </Provider>,
+    );
+    const event = key('/');
+    emit(event);
+    expect(fallback).toHaveBeenCalledTimes(1);
+    expect(event.preventDefault).toHaveBeenCalledTimes(1);
+    // With no registration for its key, the default is what the list shows.
+    expect(lists.at(-1)).toEqual([{ key: '/', description: 'Go to search' }]);
+    // Another key is not its business.
+    emit(key('j'));
+    expect(fallback).toHaveBeenCalledTimes(1);
+  });
+
+  it('a registration wins over the default', () => {
+    const fallback = vi.fn();
+    const field = vi.fn();
+    const lists: ActiveList[] = [];
+    const record = (list: ActiveList): void => {
+      lists.push(list);
+    };
+    // The default is mounted first: the order of mounting does not decide.
+    const view = render(
+      <Provider>
+        <DefaultShortcut k="/" description="Default" onKey={fallback} />
+        <Shortcut k="/" description="Field" onKey={field} enabled={true} />
+        <ActiveListProbe onList={record} />
+      </Provider>,
+    );
+    emit(key('/'));
+    expect(field).toHaveBeenCalledTimes(1);
+    expect(fallback).not.toHaveBeenCalled();
+    // The default is not listed while a registration holds its key.
+    expect(lists.at(-1)).toEqual([{ key: '/', description: 'Field' }]);
+
+    view.rerender(
+      <Provider>
+        <DefaultShortcut k="/" description="Default" onKey={fallback} />
+        <Shortcut k="/" description="Field" onKey={field} enabled={false} />
+        <ActiveListProbe onList={record} />
+      </Provider>,
+    );
+    emit(key('/'));
+    expect(field).toHaveBeenCalledTimes(1);
+    expect(fallback).toHaveBeenCalledTimes(1);
+    expect(lists.at(-1)).toEqual([{ key: '/', description: 'Default' }]);
+
+    // A default that is switched off leaves the key to nobody.
+    view.rerender(
+      <Provider>
+        <DefaultShortcut k="/" description="Default" onKey={fallback} enabled={false} />
+        <Shortcut k="/" description="Field" onKey={field} enabled={false} />
+        <ActiveListProbe onList={record} />
+      </Provider>,
+    );
+    const unheld = key('/');
+    emit(unheld);
+    expect(fallback).toHaveBeenCalledTimes(1);
+    expect(unheld.preventDefault).not.toHaveBeenCalled();
+    expect(lists.at(-1)).toEqual([]);
+  });
+
+  it('two defaults for one key throw', () => {
+    expect(__DEV__).toBe(true);
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      expect(() =>
+        render(
+          <Provider>
+            <DefaultShortcut k="/" onKey={() => undefined} />
+            <DefaultShortcut k="/" onKey={() => undefined} />
+          </Provider>,
+        ),
+      ).toThrow('Two default shortcuts registered for "/"');
+      // A second default that is switched off is no second default, and neither is one of another key.
+      expect(() =>
+        render(
+          <Provider>
+            <DefaultShortcut k="/" onKey={() => undefined} />
+            <DefaultShortcut k="/" onKey={() => undefined} enabled={false} />
+            <DefaultShortcut k="?" onKey={() => undefined} />
+          </Provider>,
+        ),
+      ).not.toThrow();
+    } finally {
+      quiet.mockRestore();
+    }
+  });
+
+  it('the default obeys the rules', () => {
+    const fallback = vi.fn();
+    const view = render(
+      <Provider>
+        <DefaultShortcut k="/" onKey={fallback} />
+        <Blocker active={false} />
+      </Provider>,
+    );
+    emit(key('/', { inTextField: true }));
+    emit(key('/', { metaKey: true }));
+    emit(key('/', { ctrlKey: true }));
+    emit(key('/', { altKey: true }));
+    expect(fallback).not.toHaveBeenCalled();
+    view.rerender(
+      <Provider>
+        <DefaultShortcut k="/" onKey={fallback} />
+        <Blocker active={true} />
+      </Provider>,
+    );
+    emit(key('/'));
+    expect(fallback).not.toHaveBeenCalled();
+    view.rerender(
+      <Provider>
+        <DefaultShortcut k="/" onKey={fallback} />
+        <Blocker active={false} />
+      </Provider>,
+    );
+    emit(key('/'));
+    expect(fallback).toHaveBeenCalledTimes(1);
+    // Outside a provider it registers nothing and does not throw.
+    expect(() => render(<DefaultShortcut k="/" onKey={fallback} />)).not.toThrow();
   });
 });

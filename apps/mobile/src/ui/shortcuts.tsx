@@ -32,10 +32,15 @@ type Registration = ActiveShortcut & {
   handler: { current: () => void };
 };
 
+/** A registration, or a key's default: what the key calls when no registration holds it. */
+type Entry = Registration & { isDefault: boolean };
+
 type Registry = {
   onKeyDown: (event: KeyEventLike) => void;
   /** Adds a registration at the end of the list; the returned function removes it. */
   register: (registration: Registration) => () => void;
+  /** Adds a key's default at the end of the list; the returned function removes it. */
+  registerDefault: (registration: Registration) => () => void;
   /** Counts one more open overlay; the returned function counts it out. */
   block: () => () => void;
   /** Adds a listener for every Escape key event; the returned function removes it. */
@@ -51,24 +56,47 @@ function sameKey(a: string, b: string): boolean {
 }
 
 function createRegistry(): Registry {
-  // In registration order. The first registration of a key holds it.
-  const registrations: Registration[] = [];
+  // Registrations and defaults together, in the order they were added. The first registration of a
+  // key holds it; a default holds its key only while no registration does.
+  const entries: Entry[] = [];
   const listeners = new Set<() => void>();
   let blockers = 0;
   let active: readonly ActiveShortcut[] = [];
   // Not registrations: they hear Escape whatever else holds the key, and are never listed.
   const escapeListeners = new Set<{ current: () => void }>();
 
-  const holderOf = (key: string): Registration | undefined =>
-    registrations.find((registration) => sameKey(registration.key, key));
+  const first = (key: string, isDefault: boolean): Entry | undefined =>
+    entries.find((entry) => entry.isDefault === isDefault && sameKey(entry.key, key));
+
+  /** What a key calls: its registration, else its default. */
+  const holderOf = (key: string): Entry | undefined => first(key, false) ?? first(key, true);
 
   const publish = (): void => {
-    active = registrations
-      .filter((registration) => holderOf(registration.key) === registration)
+    active = entries
+      .filter((entry) => holderOf(entry.key) === entry)
       .map(({ key, description }) => ({ key, description }));
     for (const listener of [...listeners]) {
       listener();
     }
+  };
+
+  const add = (registration: Registration, isDefault: boolean): (() => void) => {
+    if (__DEV__ && first(registration.key, isDefault) !== undefined) {
+      throw new Error(
+        isDefault
+          ? `Two default shortcuts registered for "${registration.key}"`
+          : `Two shortcuts registered for "${registration.key}"`,
+      );
+    }
+    const entry: Entry = { ...registration, isDefault };
+    entries.push(entry);
+    publish();
+    return () => {
+      const index = entries.indexOf(entry);
+      if (index === -1) return;
+      entries.splice(index, 1);
+      publish();
+    };
   };
 
   return {
@@ -86,19 +114,8 @@ function createRegistry(): Registry {
       event.preventDefault();
       holder.handler.current();
     },
-    register: (registration) => {
-      if (__DEV__ && holderOf(registration.key) !== undefined) {
-        throw new Error(`Two shortcuts registered for "${registration.key}"`);
-      }
-      registrations.push(registration);
-      publish();
-      return () => {
-        const index = registrations.indexOf(registration);
-        if (index === -1) return;
-        registrations.splice(index, 1);
-        publish();
-      };
-    },
+    register: (registration) => add(registration, false),
+    registerDefault: (registration) => add(registration, true),
     block: () => {
       blockers += 1;
       return () => {
@@ -168,7 +185,32 @@ export function useShortcut(shortcut: Shortcut, enabled = true): void {
   }, [registry, key, description, enabled]);
 }
 
-/** The shortcuts registered right now, in registration order, for the list dialog. */
+/**
+ * A key's default: called only when no enabled useShortcut registration holds the same key. It obeys
+ * the rules a registration does, and is listed only while it is what the key calls.
+ *
+ * At most one enabled default per key: a second is an error in development; elsewhere the first is
+ * the key's default. Outside a ShortcutProvider nothing is registered.
+ */
+export function useDefaultShortcut(shortcut: Shortcut, enabled = true): void {
+  const registry = useContext(RegistryContext);
+  const { key, description, handler } = shortcut;
+  const latest = useRef(handler);
+
+  useEffect(() => {
+    latest.current = handler;
+  }, [handler]);
+
+  useEffect(() => {
+    if (registry === null || !enabled) return undefined;
+    return registry.registerDefault({ key, description, handler: latest });
+  }, [registry, key, description, enabled]);
+}
+
+/**
+ * The shortcuts registered right now, in registration order, for the list dialog. A default is
+ * listed only when no registration holds its key.
+ */
 export function useActiveShortcuts(): readonly { key: string; description: string }[] {
   const registry = useContext(RegistryContext);
   return useSyncExternalStore(

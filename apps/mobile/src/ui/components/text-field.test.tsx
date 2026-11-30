@@ -1,9 +1,12 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { createRef } from 'react';
+import type { TextInputInstance } from 'react-native';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, rule, size, space } from '@/ui/tokens';
+import { motion } from '@/ui/motion';
+import { color, opacity, rule, size, space } from '@/ui/tokens';
 
 import { InteractionPreview } from './pressable';
 import { TextField } from './text-field';
@@ -443,5 +446,81 @@ describe('TextField', () => {
     const input = draw(probe({ autoFocus: true }));
     expect(document.activeElement).toBe(input);
     expect(frameOf(input).style.outlineStyle).toBe('solid');
+  });
+
+  it('ref, focus and key reports', () => {
+    const ref = createRef<TextInputInstance>();
+    const onFocusChange = vi.fn();
+    const onKeyPress = vi.fn();
+    const input = draw(probe({ ref, onFocusChange, onKeyPress }));
+    // The caller's handle is the input itself.
+    expect(ref.current).toBe(input);
+    act(() => {
+      ref.current?.focus();
+    });
+    expect(document.activeElement).toBe(input);
+    expect(frameOf(input).style.outlineStyle).toBe('solid');
+    expect(onFocusChange.mock.calls).toEqual([[true]]);
+    act(() => {
+      ref.current?.blur();
+    });
+    expect(document.activeElement).not.toBe(input);
+    expect(onFocusChange.mock.calls).toEqual([[true], [false]]);
+    // A key press reports its key, whatever the key.
+    fireEvent.keyDown(input, { key: 'Escape' });
+    fireEvent.keyDown(input, { key: 'a' });
+    expect(onKeyPress.mock.calls).toEqual([['Escape'], ['a']]);
+
+    // A function is a handle too, given the input and then null.
+    const seen: (TextInputInstance | null)[] = [];
+    const held = draw(
+      probe({
+        ref: (node) => {
+          seen.push(node);
+        },
+      }),
+    );
+    expect(seen.at(-1)).toBe(held);
+    cleanup();
+    expect(seen.at(-1)).toBeNull();
+    // The frame's own press still reaches the input beside a caller's handle.
+    const pressed = draw(probe({ ref }));
+    fireEvent.click(frameOf(pressed));
+    expect(document.activeElement).toBe(pressed);
+  });
+
+  it('a leading icon that waits pulses, and one that is not asked to stands as before', () => {
+    vi.useFakeTimers();
+    try {
+      const wrapperOf = (input: HTMLElement): HTMLElement | null =>
+        frameOf(input).querySelector('svg')?.closest<HTMLElement>('[aria-hidden="true"]')
+          ?.parentElement ?? null;
+      const watch = (input: HTMLElement): number[] => {
+        const seen: number[] = [];
+        for (let elapsed = 0; elapsed < motion.duration.pulse; elapsed += 100) {
+          act(() => {
+            vi.advanceTimersByTime(100);
+          });
+          const drawn = wrapperOf(input)?.style.opacity ?? '';
+          seen.push(drawn === '' ? 1 : Number(drawn));
+        }
+        return seen;
+      };
+      const busy = watch(draw(probe({ leadingIcon: 'search', leadingIconBusy: true })));
+      expect(Math.min(...busy)).toBeLessThan(1);
+      expect(Math.min(...busy)).toBeGreaterThanOrEqual(opacity.skeletonLow - 0.001);
+      const idle = watch(draw(probe({ leadingIcon: 'search', leadingIconBusy: false })));
+      expect(new Set(idle)).toEqual(new Set([1]));
+      // Under reduced motion the wait is the low point, held.
+      const held = watch(
+        draw(probe({ leadingIcon: 'search', leadingIconBusy: true }), { reducedMotion: true }),
+      );
+      expect(new Set(held)).toEqual(new Set([opacity.skeletonLow]));
+      // Without the prop the icon stands straight in the frame, as it always has.
+      const plain = draw(probe({ leadingIcon: 'search' }));
+      expect(wrapperOf(plain)).toBe(frameOf(plain));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

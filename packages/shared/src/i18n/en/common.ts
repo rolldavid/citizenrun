@@ -225,6 +225,7 @@ export const common = {
     sheet: { close: 'Close' },
     link: { external: '{{label}}, opens in your browser' },
     list: { label: 'Scrolling list' },
+    shortcuts: { search: 'Go to search' },
     row: { unread: 'Unread. {{label}}' },
     avatar: { label: 'Photo of {{name}}' },
     badge: { overflow: '99+' },

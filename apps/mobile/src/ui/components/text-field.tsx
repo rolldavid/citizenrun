@@ -1,11 +1,13 @@
 import { typeRoles } from '@citizenrun/shared';
-import { useRef, useState } from 'react';
-import type { JSX } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import type { JSX, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text as NativeText, TextInput, View } from 'react-native';
 import type { TextInputInstance, TextStyle, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import type { IconName } from '@/ui/icons';
+import { usePulse } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { space } from '@/ui/tokens';
@@ -38,6 +40,14 @@ export type TextFieldProps = {
   autoFocus?: boolean;
   submitLabel?: 'done' | 'next' | 'search' | 'send';
   onSubmit?: () => void;
+  /** Reaches the input, so a caller can focus or blur it. */
+  ref?: Ref<TextInputInstance>;
+  /** Called when the input takes focus and when it loses it. */
+  onFocusChange?: (focused: boolean) => void;
+  /** The key of each key press in the input. */
+  onKeyPress?: (key: string) => void;
+  /** The leading icon shows a wait: the loading pulse (MO-loading). */
+  leadingIconBusy?: boolean;
   testID: string;
 };
 
@@ -53,6 +63,10 @@ type InputProps = Pick<
   | 'onClear'
   | 'submitLabel'
   | 'onSubmit'
+  | 'ref'
+  | 'onFocusChange'
+  | 'onKeyPress'
+  | 'leadingIconBusy'
   | 'testID'
 > & {
   kind: Kind;
@@ -97,6 +111,27 @@ const COPY: TextStyle = { width: '100%', marginRight: '-100%', flexShrink: 0, op
 // Clear of the frame's edge by the room the icon keeps inside its own target.
 const CLEAR: ViewStyle = { marginRight: -space.x2 };
 
+/**
+ * A leading icon that can show a wait. It pulses while `busy`; under reduced motion it is held at
+ * the low point of the pulse instead (D-844).
+ */
+function BusyIcon({
+  name,
+  busy,
+  disabled,
+}: {
+  name: IconName;
+  busy: boolean;
+  disabled: boolean;
+}): JSX.Element {
+  const pulse = usePulse(busy, 'held');
+  return (
+    <Animated.View style={pulse}>
+      <Icon name={name} size="medium" tone={disabled ? 'disabled' : 'secondary'} />
+    </Animated.View>
+  );
+}
+
 /** The input in its frame; it reads its name and its description from the field around it. */
 function Input({
   value,
@@ -111,6 +146,10 @@ function Input({
   autoFocus,
   submitLabel,
   onSubmit,
+  ref,
+  onFocusChange,
+  onKeyPress,
+  leadingIconBusy,
   testID,
 }: InputProps): JSX.Element {
   const theme = useTheme();
@@ -129,10 +168,22 @@ function Input({
   const focus = (): void => {
     input.current?.focus();
   };
+  // The input serves the field's own handle and the caller's.
+  const attach = useCallback(
+    (node: TextInputInstance | null): void => {
+      input.current = node;
+      if (typeof ref === 'function') {
+        ref(node);
+      } else if (ref !== undefined && ref !== null) {
+        ref.current = node;
+      }
+    },
+    [ref],
+  );
 
   const field = (
     <TextInput
-      ref={input}
+      ref={attach}
       {...KIND_PROPS[kind]}
       {...named}
       {...describedByProps(describedBy)}
@@ -150,10 +201,19 @@ function Input({
       onSubmitEditing={onSubmit}
       onFocus={() => {
         setFocused(true);
+        onFocusChange?.(true);
       }}
       onBlur={() => {
         setFocused(false);
+        onFocusChange?.(false);
       }}
+      onKeyPress={
+        onKeyPress === undefined
+          ? undefined
+          : (event) => {
+              onKeyPress(event.nativeEvent.key);
+            }
+      }
       testID={testID}
     />
   );
@@ -167,9 +227,12 @@ function Input({
       {...(leadingIcon === undefined
         ? {}
         : {
-            leading: (
-              <Icon name={leadingIcon} size="medium" tone={disabled ? 'disabled' : 'secondary'} />
-            ),
+            leading:
+              leadingIconBusy === undefined ? (
+                <Icon name={leadingIcon} size="medium" tone={disabled ? 'disabled' : 'secondary'} />
+              ) : (
+                <BusyIcon name={leadingIcon} busy={leadingIconBusy} disabled={disabled} />
+              ),
           })}
       {...(onClear === undefined || value === '' || disabled
         ? {}
@@ -238,6 +301,10 @@ export function TextField({
   autoFocus = false,
   submitLabel,
   onSubmit,
+  ref,
+  onFocusChange,
+  onKeyPress,
+  leadingIconBusy,
   testID,
 }: TextFieldProps): JSX.Element {
   const { t } = useTranslation('common');
@@ -283,6 +350,10 @@ export function TextField({
         {...(onClear === undefined ? {} : { onClear })}
         {...(submitLabel === undefined ? {} : { submitLabel })}
         {...(onSubmit === undefined ? {} : { onSubmit })}
+        {...(ref === undefined ? {} : { ref })}
+        {...(onFocusChange === undefined ? {} : { onFocusChange })}
+        {...(onKeyPress === undefined ? {} : { onKeyPress })}
+        {...(leadingIconBusy === undefined ? {} : { leadingIconBusy })}
       />
     </FieldShell>
   );
