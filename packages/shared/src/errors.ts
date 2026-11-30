@@ -59,6 +59,7 @@ export const ERROR_CODES = {
   geocoder_unavailable: { status: 503, message: 'The address lookup service is unavailable.' },
   office_retired: { status: 422, message: 'The office is retired.' },
   area_too_large: { status: 422, message: 'The area holds too many offices.' },
+  not_in_results: { status: 422, message: 'The office was not shown by this search.' },
   account_too_new: { status: 422, message: 'The account is too new for this action.' },
   link_invalid: { status: 422, message: 'The link is not a safe https link.' },
 } as const;

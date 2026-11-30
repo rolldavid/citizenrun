@@ -13,6 +13,7 @@ import {
   FieldReportInputSchema,
   LEGAL_VERSIONS,
   ListOfficesQuerySchema,
+  SearchQuerySchema,
   SetHandleBodySchema,
   SetLocationBodySchema,
   SignInWithAppleBodySchema,
@@ -45,8 +46,16 @@ import {
   locationBody,
 } from './testing/location.ts';
 import type { TestAuth, TestResponse } from './testing/request.ts';
+import { insertSearchWorld } from './services/search/testing/search-world.fixtures.ts';
+import {
+  restorePowersAfterEachTest,
+  seedSearchVocabulary,
+} from './services/search/testing/search-vocabulary.fixtures.ts';
 
 // TEST-privacy-logscan's API suite. The always-on scan of the harness runs after every case as well.
+
+// The search rows write the committed sample's phrases into powers; they are put back after each case.
+restorePowersAfterEachTest();
 
 /** How a row's request is sent. */
 type Transport = {
@@ -92,7 +101,7 @@ const ANDROID = 'android/1.4.0';
 const APPLE_ORIGIN = 'https://appleid.apple.com';
 const APPLE_RETURN_PREFIX = `${brandVariant(variantForAppEnv('ci')).scheme}://auth/apple?`;
 // The lengths an over-long marked value tries in turn: one past each maximum of the listed schemas.
-const OVER_MAXIMUM_LENGTHS = [101, 257, 513, 1025, 4097, 8193];
+const OVER_MAXIMUM_LENGTHS = [101, 201, 257, 513, 1025, 4097, 8193];
 
 const START_EMAIL = '/v1/auth/email/start';
 const VERIFY_EMAIL = '/v1/auth/email/verify';
@@ -108,6 +117,7 @@ const SET_HANDLE = '/v1/me/handle';
 const SUGGEST_PLACES = '/v1/geo/autocomplete';
 const SET_LOCATION = '/v1/me/location';
 const LIST_OFFICES = '/v1/offices';
+const SEARCH = '/v1/search';
 // A field report's path: validation answers before the office is read, so any office id serves.
 const FIELD_REPORTS_OF_UNKNOWN = '/v1/offices/00000000-0000-7000-8000-00000000ffff/field-reports';
 // A fixture key, never a real one: Geoapify with the suggestion fake behind it.
@@ -421,6 +431,28 @@ async function reportingUser(
   const office = await insertOffice(testApp.deps.db);
   const { userId, auth } = await unmarkedUserWithId(testApp);
   return { path: `/v1/offices/${office.id}/field-reports`, userId, auth };
+}
+
+/** A test app holding TEST-search's fixture world and the committed sample's search vocabulary. */
+async function searchApp(): Promise<TestApp> {
+  const testApp = await createTestApp();
+  await seedSearchVocabulary(testApp.deps.db);
+  await insertSearchWorld(testApp.deps.db);
+  return testApp;
+}
+
+/** A question that finds offices on the search world, with the marker in it. */
+function markedSearch(): string {
+  return `who sets my electric rates ${marker()}`;
+}
+
+/** The search_log rows' query text, joined. */
+async function searchLogText(): Promise<string> {
+  const rows = await getTestDb().execute<{ text: string }>(
+    sql`select coalesce(string_agg(query, ' '), '') as text from search_log`,
+    'objects',
+  );
+  return rows[0]?.text ?? '';
 }
 
 /** A test app with the location fixture and a Census fake that matches the marked address. */
@@ -1038,6 +1070,52 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       return { testApp, response, secrets: [] };
     },
   },
+  search: {
+    path: SEARCH,
+    transport: { method: 'get' },
+    fields: ['q'],
+    validBody: () => ({ q: 'Fixture office' }),
+    isValid: (body) => SearchQuerySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 200,
+    // A marked question that finds offices: logged in search_log, its one store.
+    success: async () => {
+      const testApp = await searchApp();
+      const auth = await unmarkedUser(testApp);
+      const response = await sendSignedIn(
+        testApp,
+        SEARCH,
+        { q: markedSearch() },
+        { method: 'get' },
+        auth,
+      );
+      expect(response.status).toBe(200);
+      const body = await response.json<{ searchId: string | null; items: unknown[] }>();
+      expect(body.items.length).toBeGreaterThan(0);
+      expect(body.searchId).not.toBeNull();
+      expect(await searchLogText()).toContain(marker().toLowerCase());
+      return { testApp, response, secrets: [] };
+    },
+    // The marker alone finds no office, so nothing is stored.
+    failInside: async () => {
+      const testApp = await searchApp();
+      const auth = await unmarkedUser(testApp);
+      // The rows of this test so far (the success run's among them) stay as they were.
+      const before = await searchLogText();
+      const response = await sendSignedIn(
+        testApp,
+        SEARCH,
+        { q: marker() },
+        { method: 'get' },
+        auth,
+      );
+      expect(response.status).toBe(200);
+      const body = await response.json<{ searchId: string | null; items: unknown[] }>();
+      expect(body).toMatchObject({ searchId: null, items: [] });
+      expect(await searchLogText()).toBe(before);
+      return { testApp, response, secrets: [] };
+    },
+  },
   createFieldReport: {
     path: FIELD_REPORTS_OF_UNKNOWN,
     fields: ['message', 'sourceUrl'],
@@ -1103,6 +1181,8 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   createUpload: 'Enumerated kind, purpose and content type, and a size.',
   getOffice: 'An issue id from the reference list.',
   listOfficeCandidates: 'An election id and an opaque cursor.',
+  recordSearchClick:
+    'searchId is a server-signed token and officeId a uuid; the request log keeps the route pattern only.',
 };
 
 function setAt(body: Record<string, unknown>, path: string, value: unknown): void {
@@ -1488,6 +1568,36 @@ describe('the API privacy suite', () => {
     );
     await expectEnvelope(invalid, 'invalid_request');
     await expectNothingLeaked(testApp, []);
+  });
+
+  it('search text is not logged', async () => {
+    const testApp = await searchApp();
+    const auth = await unmarkedUser(testApp);
+    const logged = await sendSignedIn(
+      testApp,
+      SEARCH,
+      { q: markedSearch() },
+      { method: 'get' },
+      auth,
+    );
+    expect(logged.status).toBe(200);
+    // The normalized question, marker included, is in search_log.query and nowhere else.
+    const normalized = markedSearch().toLowerCase();
+    expect(await searchLogText()).toBe(normalized);
+    await expectNothingLeaked(testApp, [normalized]);
+    const events = await getTestDb().execute<{ text: string }>(
+      sql`select coalesce(string_agg(props::text, ''), '') as text from app_events`,
+      'objects',
+    );
+    expectNoMarkerIn(events[0]?.text ?? '');
+    // Neither the marker alone (no office) nor an address beside it leaves a row holding it.
+    for (const q of [marker(), `123 Main St ${marker()}`]) {
+      const response = await sendSignedIn(testApp, SEARCH, { q }, { method: 'get' }, auth);
+      expect(response.status).toBe(200);
+      expect(await response.json<{ searchId: string | null }>()).toMatchObject({ searchId: null });
+    }
+    expect(await searchLogText()).toBe(normalized);
+    await expectNothingLeaked(testApp, [normalized]);
   });
 
   it('every operation that takes text is listed', async () => {

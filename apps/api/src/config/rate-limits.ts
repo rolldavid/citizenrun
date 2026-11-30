@@ -73,6 +73,8 @@ export const RATE_LIMIT_POLICIES = {
     },
   ],
   explore_list: [{ subject: 'user', action: 'explore', limit: 120, window: '1m', store: 'db' }], // E-EXP-01
+  search: [{ subject: 'user', action: 'search', limit: 60, window: '1m', store: 'db' }], // E-EXP-04
+  search_click: [{ subject: 'user', action: 'sclick', limit: 60, window: '1m', store: 'db' }], // E-EXP-05
   office_toggle: [{ subject: 'user', action: 'toggle', limit: 120, window: '1m', store: 'db' }], // E-OFF-04 to E-OFF-07
   field_report: [{ subject: 'user', action: 'freport', limit: 5, window: '1m', store: 'db' }], // E-OFF-09; the daily limit is counted from field_reports
   // D-854: a /v1 request that no route's metadata matches

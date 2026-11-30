@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { LevelSchema } from '../bundle/common.ts';
 import { isIssueId } from '../design/issues.ts';
+import { SEARCH_MAX_QUERY_CHARS } from '../search/normalize.ts';
 import type { IssueId } from '../design/issues.ts';
 import { JurisdictionKindSchema, OfficeSortSchema } from './civic.ts';
 import type { JurisdictionKind, Level, OfficeSort } from './civic.ts';
@@ -130,3 +131,31 @@ export function parseOfficeListQuery(raw: ListOfficesQuery): OfficeListQuery {
     limit: raw.limit,
   };
 }
+
+/** The query of `GET /v1/search` (E-EXP-04): 1 to 200 characters before normalising. */
+export const SearchQuerySchema = z
+  .object({
+    q: z.string().min(1).max(SEARCH_MAX_QUERY_CHARS),
+    type: z.enum(['all', 'office', 'person', 'user']).default('all'),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .meta({ id: 'SearchQuery' });
+
+export type SearchQuery = z.infer<typeof SearchQuerySchema>;
+
+/**
+ * The path of `POST /v1/search/:searchId/click` (E-EXP-05). It carries no pattern: a path that
+ * fails the token's form answers 404 like an invalid token, so the service checks it.
+ */
+export const RecordSearchClickParamsSchema = z
+  .object({ searchId: z.string().min(1).max(4096) })
+  .meta({ id: 'RecordSearchClickParams' });
+
+export type RecordSearchClickParams = z.infer<typeof RecordSearchClickParamsSchema>;
+
+/** The body of `POST /v1/search/:searchId/click` (E-EXP-05): the office tapped. */
+export const RecordSearchClickBodySchema = z
+  .object({ officeId: z.uuid() })
+  .meta({ id: 'RecordSearchClickBody' });
+
+export type RecordSearchClickBody = z.infer<typeof RecordSearchClickBodySchema>;

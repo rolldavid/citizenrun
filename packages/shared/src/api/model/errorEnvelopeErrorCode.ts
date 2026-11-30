@@ -59,6 +59,7 @@ export const ErrorEnvelopeErrorCode = {
   geocoder_unavailable: 'geocoder_unavailable',
   office_retired: 'office_retired',
   area_too_large: 'area_too_large',
+  not_in_results: 'not_in_results',
   account_too_new: 'account_too_new',
   link_invalid: 'link_invalid',
 } as const;

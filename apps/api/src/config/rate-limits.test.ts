@@ -76,6 +76,8 @@ describe('rate-limit policies', () => {
         },
       ],
       explore_list: [{ subject: 'user', action: 'explore', limit: 120, window: '1m', store: 'db' }],
+      search: [{ subject: 'user', action: 'search', limit: 60, window: '1m', store: 'db' }],
+      search_click: [{ subject: 'user', action: 'sclick', limit: 60, window: '1m', store: 'db' }],
       office_toggle: [{ subject: 'user', action: 'toggle', limit: 120, window: '1m', store: 'db' }],
       field_report: [{ subject: 'user', action: 'freport', limit: 5, window: '1m', store: 'db' }],
       'v1.unmatched': [

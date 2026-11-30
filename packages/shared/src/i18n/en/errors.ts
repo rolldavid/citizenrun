@@ -58,6 +58,7 @@ export const errors = {
   geocoder_unavailable: "We can't look up addresses right now. Try again, or use your location.",
   office_retired: 'This office is no longer listed.',
   area_too_large: 'That area has too many offices. Zoom in or choose a smaller area.',
+  not_in_results: "That office wasn't in these results.",
   account_too_new: 'New accounts can do this after their first 24 hours.',
   link_invalid: 'Use a full link that starts with https:// and names a website.',
 } as const;

@@ -71,6 +71,7 @@ const CIVIC_CODE_STATUSES: Record<string, number> = {
   geocoder_unavailable: 503,
   office_retired: 422,
   area_too_large: 422,
+  not_in_results: 422,
   account_too_new: 422,
   link_invalid: 422,
 };
@@ -109,7 +110,9 @@ describe('error registry', () => {
       ]),
     );
     expect(registered).toEqual(CIVIC_CODE_STATUSES);
-    expect(Object.values(CIVIC_CODE_STATUSES)).toEqual([422, 422, 422, 503, 422, 422, 422, 422]);
+    expect(Object.values(CIVIC_CODE_STATUSES)).toEqual([
+      422, 422, 422, 503, 422, 422, 422, 422, 422,
+    ]);
   });
 
   it('withdrawn codes do not exist', () => {
@@ -131,6 +134,7 @@ describe('error registry', () => {
     expect(errors.area_too_large).toBe(
       'That area has too many offices. Zoom in or choose a smaller area.',
     );
+    expect(errors.not_in_results).toBe("That office wasn't in these results.");
     expect(errors.account_too_new).toBe('New accounts can do this after their first 24 hours.');
     expect(errors.link_invalid).toBe(
       'Use a full link that starts with https:// and names a website.',
@@ -169,7 +173,6 @@ describe('error registry', () => {
       'id_conflict',
       'email_required',
       'office_not_runnable',
-      'not_in_results',
       'person_retired',
       'claim_email_domain_mismatch',
       'source_not_official',

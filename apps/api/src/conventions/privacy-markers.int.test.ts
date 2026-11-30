@@ -38,6 +38,8 @@ function explicitParameters(target: Target): Readonly<Record<string, readonly Ca
     listOffices: [{ query: {} }, { query: { scope: 'nation' } }],
     // The holder of the office A saved.
     getPerson: [{ path: { idOrSlug: target.personSlug }, query: {} }],
+    // A name search that reaches the factory's county and its offices.
+    search: [{ query: { q: 'fixture county' } }],
   };
 }
 

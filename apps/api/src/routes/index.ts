@@ -19,6 +19,7 @@ import { registerOfficeRoutes } from './offices/index.ts';
 import { registerPeopleRoutes } from './people/index.ts';
 import { registerReferenceRoutes } from './reference/index.ts';
 import { registerSafetyRoutes } from './safety/index.ts';
+import { registerSearchRoutes } from './search/index.ts';
 import { registerUploadRoutes } from './uploads/index.ts';
 
 /** What registration takes from the environment, through `createApp`'s options and never `deps`. */
@@ -44,6 +45,7 @@ export function registerRoutes(
   registerReferenceRoutes(v1, deps, ctx);
   registerGeoRoutes(v1, deps, ctx);
   registerExploreRoutes(v1, deps, ctx);
+  registerSearchRoutes(v1, deps, ctx);
   registerOfficeRoutes(v1, deps, ctx);
   registerPeopleRoutes(v1, deps, ctx);
   registerMetaRoutes(v1, deps, ctx);

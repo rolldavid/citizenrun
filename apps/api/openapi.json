@@ -887,6 +887,7 @@
                   "geocoder_unavailable",
                   "office_retired",
                   "area_too_large",
+                  "not_in_results",
                   "account_too_new",
                   "link_invalid"
                 ]
@@ -3177,6 +3178,39 @@
           "retiredAt"
         ]
       },
+      "OfficeSearchItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "office"
+            ]
+          },
+          "office": {
+            "$ref": "#/components/schemas/OfficeSummary"
+          },
+          "via": {
+            "type": "string",
+            "enum": [
+              "power",
+              "name"
+            ]
+          },
+          "powerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "office",
+          "via",
+          "powerId"
+        ]
+      },
       "OfficeSort": {
         "type": "string",
         "enum": [
@@ -4155,6 +4189,18 @@
           "granted"
         ]
       },
+      "RecordSearchClickBody": {
+        "type": "object",
+        "properties": {
+          "officeId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "officeId"
+        ]
+      },
       "RequestExportBody": {
         "type": "object",
         "properties": {}
@@ -4276,6 +4322,71 @@
           "certified",
           "sourceUrl",
           "checkedAt"
+        ]
+      },
+      "SearchItem": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/OfficeSearchItem"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "office": "#/components/schemas/OfficeSearchItem"
+          }
+        }
+      },
+      "SearchResult": {
+        "type": "object",
+        "properties": {
+          "searchId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "intent": {
+            "type": "string",
+            "enum": [
+              "power",
+              "name"
+            ]
+          },
+          "powers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "powerId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "powerId",
+                "name",
+                "score"
+              ]
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchItem"
+            }
+          }
+        },
+        "required": [
+          "searchId",
+          "intent",
+          "powers",
+          "items"
         ]
       },
       "SessionInfo": {
@@ -8568,6 +8679,251 @@
           },
           "404": {
             "description": "No person has that id or slug, or the person has no profile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/search": {
+      "get": {
+        "operationId": "search",
+        "tags": [
+          "explore"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "search"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "client_header_required",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "office",
+                "person",
+                "user"
+              ],
+              "default": "all"
+            },
+            "required": false,
+            "name": "type",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The search result: the intent, the kept powers of a power-intent search and the items in display order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/search/{searchId}/click": {
+      "post": {
+        "operationId": "recordSearchClick",
+        "tags": [
+          "explore"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "search_click"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "client_header_required",
+          "upgrade_required",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "not_in_results",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "required": true,
+            "name": "searchId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordSearchClickBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The click is recorded, or the search already has its first click."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The searchId is not a valid, unexpired token, or its search is gone.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The search did not show the office.",
             "content": {
               "application/json": {
                 "schema": {

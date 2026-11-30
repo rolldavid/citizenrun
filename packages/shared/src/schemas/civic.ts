@@ -619,6 +619,37 @@ export const OfficeListPageSchema = z
 
 export type OfficeListPage = z.infer<typeof OfficeListPageSchema>;
 
+/** A search hit that is an office: which branch found it and, from the power branch, the power. */
+export const OfficeSearchItemSchema = z
+  .object({
+    kind: z.literal('office'),
+    office: OfficeSummarySchema,
+    via: z.enum(['power', 'name']),
+    powerId: z.string().nullable(),
+  })
+  .meta({ id: 'OfficeSearchItem' });
+
+export type OfficeSearchItem = z.infer<typeof OfficeSearchItemSchema>;
+
+/** One item of a search; the person and user members join later as new values of `kind`. */
+export const SearchItemSchema = z
+  .discriminatedUnion('kind', [OfficeSearchItemSchema])
+  .meta({ id: 'SearchItem' });
+
+export type SearchItem = z.infer<typeof SearchItemSchema>;
+
+/** The answer of `GET /v1/search` (E-EXP-04). */
+export const SearchResultSchema = z
+  .object({
+    searchId: z.string().nullable(),
+    intent: z.enum(['power', 'name']),
+    powers: z.array(z.object({ powerId: z.string(), name: z.string(), score: z.number() })),
+    items: z.array(SearchItemSchema),
+  })
+  .meta({ id: 'SearchResult' });
+
+export type SearchResult = z.infer<typeof SearchResultSchema>;
+
 /** The keys of OfficeDetail that hold user-written or user-identifying content (D-480). */
 export const OFFICE_USER_CONTENT_KEYS = ['declaredRunners', 'declaredRunnersCount'] as const;
 
