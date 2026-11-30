@@ -94,6 +94,7 @@ function datasetFetcher(
   const pageFetcher = fakeFetcher(bucket, pages);
   return {
     fetch: (req) => pageFetcher.fetch(req),
+    stream: () => Promise.reject(new Error('this fixture streams nothing')),
     async download(req, key) {
       const file = files[req.url];
       if (file === undefined) {

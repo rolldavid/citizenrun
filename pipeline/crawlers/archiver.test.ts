@@ -95,6 +95,10 @@ class ScriptedFetcher implements Fetcher {
       cacheKey: key,
     };
   }
+
+  stream(): Promise<never> {
+    return Promise.reject(new Error('this fixture streams nothing'));
+  }
 }
 
 function csv(body: string = LIST_BODY, etag?: string): Script {

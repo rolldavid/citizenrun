@@ -574,6 +574,7 @@ function recorder(ctx: RunContext): StatusRecorder {
     const statuses = new Map<string, number | null>();
     const fetcher: Fetcher = {
       fetch: (req) => ctx.fetcher.fetch(req),
+      stream: (req, consume) => ctx.fetcher.stream(req, consume),
       async download(req, key) {
         const result = await ctx.fetcher.download(req, key);
         if (result.kind === 'error') {

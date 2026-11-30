@@ -1,3 +1,5 @@
+import type { Readable } from 'node:stream';
+
 export type FetchClass =
   | 'dataset' // bulk downloads from statistical agencies and open-data hosts (stage 1, 2, 7, 11)
   | 'adapter' // candidate lists, results exports, forms (stage 8, 7, 12)
@@ -47,8 +49,34 @@ export type FetchResult =
       readonly reason: 'timeout' | 'too_large' | 'network' | 'http_status' | 'too_many_redirects';
     };
 
+/** What `stream()` came to: the body was handed to the consumer, or any result but `ok`. */
+export type StreamResult =
+  | {
+      readonly kind: 'streamed';
+      readonly finalUrl: string;
+      readonly status: number;
+      readonly bytes: number;
+      readonly aborted: boolean;
+    }
+  | Exclude<FetchResult, { kind: 'ok' }>;
+
+/** The answer's status and headers, given to the consumer before it reads a byte. */
+export type StreamMeta = {
+  readonly status: number;
+  readonly contentType: string | null;
+  readonly etag: string | null;
+  readonly lastModified: string | null;
+  readonly contentRange: string | null;
+  readonly contentLength: number | null;
+};
+
 export interface Fetcher {
   fetch(req: FetchRequest): Promise<FetchResult>;
   /** Streams the body into the data bucket under `key` instead of the cache (datasets). */
   download(req: FetchRequest, key: string): Promise<FetchResult>;
+  /** Applies every rule of the crawl policy (D-331) but never writes the body to the cache or the bucket; `consume` reads it and may abort. */
+  stream(
+    req: FetchRequest,
+    consume: (body: Readable, meta: StreamMeta) => Promise<'done' | 'abort'>,
+  ): Promise<StreamResult>;
 }

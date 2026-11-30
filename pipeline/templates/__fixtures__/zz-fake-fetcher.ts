@@ -56,6 +56,9 @@ export function fakeFetcher(bucket: DataBucket, answers: Readonly<Record<string,
     download() {
       return Promise.reject(new Error('the fake fetcher downloads nothing'));
     },
+    stream() {
+      return Promise.reject(new Error('the fake fetcher streams nothing'));
+    },
   };
 }
 

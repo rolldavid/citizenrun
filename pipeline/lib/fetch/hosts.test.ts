@@ -1,15 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { bucketKeys } from '../bucket.ts';
+import { FetchRequestError, ForbiddenHostError } from './fetcher.ts';
 import {
   BLOCKED_RETRY_MS,
+  DOCQUERY_POSTED_PATH,
   HostRegistry,
+  RECORD_HOST_CLASSES,
+  assertHostClass,
+  assertPathAllowed,
   HostRegistrySchema,
   isForbiddenHost,
   queueForLocalFetch,
   readQueue,
   removeFromQueue,
 } from './hosts.ts';
+import { makeFetcher, removeStateDirs, robotsAnswer } from './test-fakes.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const T0 = Date.parse('2026-11-26T12:00:00.000Z');
@@ -88,5 +94,124 @@ describe('blocked hosts are marked, not evaded', () => {
       true,
     );
     expect(isForbiddenHost('il.gov', { forbiddenHosts: [], resultsHosts: [] })).toBe(false);
+  });
+});
+
+describe('record hosts and the docquery path rule', () => {
+  afterEach(async () => {
+    await removeStateDirs();
+  });
+
+  it('docquery serves only posted .fec files', async () => {
+    expect(DOCQUERY_POSTED_PATH.test('/dcdev/posted/2032495.fec')).toBe(true);
+    expect(() => {
+      assertPathAllowed('docquery.fec.gov', '/dcdev/posted/2032495.fec');
+    }).not.toThrow();
+    expect(() => {
+      assertPathAllowed('docquery.fec.gov', '/robots.txt');
+    }).not.toThrow();
+    expect(() => {
+      assertPathAllowed('docquery.fec.gov', '/cgi-bin/forms/C00797670/2032495/');
+    }).toThrow(ForbiddenHostError);
+    expect(() => {
+      assertPathAllowed('docquery.fec.gov', '/dcdev/posted/2032495.pdf');
+    }).toThrow(ForbiddenHostError);
+    expect(() => {
+      assertPathAllowed('docquery.fec.gov', '/dcdev/posted/0123.fec');
+    }).toThrow(ForbiddenHostError);
+
+    const { fetcher, transport } = await makeFetcher({
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt' ? robotsAnswer(url) : { status: 200, body: 'HDR' },
+    });
+    await expect(
+      fetcher.fetch({
+        url: 'https://docquery.fec.gov/cgi-bin/forms/C00797670/2032495/',
+        class: 'adapter',
+      }),
+    ).rejects.toThrow(ForbiddenHostError);
+    await expect(
+      fetcher.download(
+        { url: 'https://docquery.fec.gov/dcdev/posted/2032495.pdf', class: 'adapter' },
+        'raw/x',
+      ),
+    ).rejects.toThrow(ForbiddenHostError);
+    expect(transport.requests).toEqual([]);
+    const posted = await fetcher.fetch({
+      url: 'https://docquery.fec.gov/dcdev/posted/2032495.fec',
+      class: 'adapter',
+    });
+    expect(posted.kind).toBe('ok');
+    expect(transport.requests.map((req) => req.path)).toEqual([
+      '/robots.txt',
+      '/dcdev/posted/2032495.fec',
+    ]);
+  });
+
+  it('a redirect to a docquery viewer page is never followed', async () => {
+    const { fetcher, transport } = await makeFetcher({
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? robotsAnswer(url)
+          : {
+              status: 302,
+              headers: { location: 'https://docquery.fec.gov/cgi-bin/forms/C00797670/2032495/' },
+            },
+    });
+    await expect(
+      fetcher.fetch({ url: 'https://docquery.fec.gov/dcdev/posted/2032495.fec', class: 'adapter' }),
+    ).rejects.toThrow(ForbiddenHostError);
+    expect(transport.pages().map((req) => req.path)).toEqual(['/dcdev/posted/2032495.fec']);
+  });
+
+  it('a listed host with another class is refused', async () => {
+    expect(RECORD_HOST_CLASSES['www.govinfo.gov']).toBe('dataset');
+    expect(() => {
+      assertHostClass('www.govinfo.gov', 'crawl');
+    }).toThrow(FetchRequestError);
+    expect(() => {
+      assertHostClass('www.govinfo.gov', 'crawl');
+    }).toThrow('host_class');
+    expect(() => {
+      assertHostClass('WWW.GovInfo.gov', 'dataset');
+    }).not.toThrow();
+    expect(() => {
+      assertHostClass('api.open.fec.gov', 'api');
+    }).not.toThrow();
+    expect(() => {
+      assertHostClass('docquery.fec.gov', 'dataset');
+    }).toThrow('host_class');
+
+    const { fetcher, transport } = await makeFetcher({
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt' ? robotsAnswer(url) : { status: 200, body: 'x' },
+    });
+    await expect(
+      fetcher.fetch({ url: 'https://www.govinfo.gov/bulkdata/BILLSTATUS/119', class: 'crawl' }),
+    ).rejects.toThrow('host_class');
+    await expect(
+      fetcher.stream({ url: 'https://voteview.com/static/data/out/x.csv', class: 'api' }, () =>
+        Promise.resolve('done'),
+      ),
+    ).rejects.toThrow('host_class');
+    expect(transport.requests).toEqual([]);
+  });
+
+  it('an unlisted host is unaffected', async () => {
+    expect(() => {
+      assertHostClass('www.example.gov', 'crawl');
+    }).not.toThrow();
+    expect(() => {
+      assertPathAllowed('www.example.gov', '/cgi-bin/forms/x');
+    }).not.toThrow();
+    const { fetcher } = await makeFetcher({
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt' ? robotsAnswer(url) : { status: 200, body: 'x' },
+    });
+    for (const cls of ['dataset', 'adapter', 'crawl', 'api'] as const) {
+      expect(
+        (await fetcher.fetch({ url: `https://unlisted.example.test/${cls}`, class: cls })).kind,
+      ).toBe('ok');
+    }
   });
 });

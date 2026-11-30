@@ -1,20 +1,35 @@
 // The pipeline's one way out to the network (PIPE-fetch). Every rule of the crawl policy (D-331)
-// is applied here, in one request path shared by fetch() and download().
+// is applied here, in one request path shared by fetch(), download() and stream().
 import { Readable } from 'node:stream';
 import type { Logger } from '@citizenrun/shared';
 import type { DataBucket } from '../bucket.ts';
 import { storeRawBody } from './cache.ts';
 import { isChallenge } from './challenge.ts';
 import type { Clock } from './clock.ts';
+import { FetchRequestError, ForbiddenHostError } from './errors.ts';
 import { HostLock } from './host-lock.ts';
 import { FALLBACK_ZONE, isElectionNight } from './hours.ts';
-import { HostRegistry, hostIsOrUnder, isForbiddenHost, queueForLocalFetch } from './hosts.ts';
+import {
+  HostRegistry,
+  assertHostClass,
+  assertPathAllowed,
+  hostIsOrUnder,
+  isForbiddenHost,
+  queueForLocalFetch,
+} from './hosts.ts';
 import type { BlockReason, SourceHostRules } from './hosts.ts';
 import { DailyCapError, HostLimiter } from './rate.ts';
 import { ROBOTS_MAX_BYTES, RobotsCache, robotsDecision, robotsDecisionForUrl } from './robots.ts';
 import type { RobotsRecord, RobotsVerdict } from './robots.ts';
 import type { Transport, TransportResponse } from './transport.ts';
-import type { FetchClass, FetchRequest, FetchResult, Fetcher } from './types.ts';
+import type {
+  FetchClass,
+  FetchRequest,
+  FetchResult,
+  Fetcher,
+  StreamMeta,
+  StreamResult,
+} from './types.ts';
 import { assertFetcherMayStart, productToken } from './user-agent.ts';
 
 /** Default body limit of fetch() (PIPE-fetch). */
@@ -42,21 +57,7 @@ export const CHALLENGE_SCAN_BYTES = 65_536;
 /** The only hosts an Authorization header may go to: those of the api.data.gov key (PIPE-fetch). */
 export const AUTHORIZATION_HOSTS: readonly string[] = ['api.data.gov', 'api.congress.gov'];
 
-/** A request the fetcher will not make because the caller asked for something it never does. */
-export class FetchRequestError extends Error {
-  override readonly name = 'FetchRequestError';
-}
-
-/** A request to a forbidden host (D-331): a bug in the caller, never a result. */
-export class ForbiddenHostError extends Error {
-  override readonly name = 'ForbiddenHostError';
-  readonly host: string;
-
-  constructor(host: string) {
-    super(`forbidden host ${host}`);
-    this.host = host;
-  }
-}
+export { FetchRequestError, ForbiddenHostError };
 
 export type FetcherDeps = {
   transport: Transport;
@@ -93,12 +94,18 @@ export interface PipelineFetcher extends Fetcher {
 
 type Target = { url: URL; upgraded: boolean };
 
+type Consume = (body: Readable, meta: StreamMeta) => Promise<'done' | 'abort'>;
+
 type Mode =
-  { kind: 'fetch'; maxBytes: number } | { kind: 'download'; key: string; maxBytes: number };
+  | { kind: 'fetch'; maxBytes: number }
+  | { kind: 'download'; key: string; maxBytes: number }
+  | { kind: 'stream'; consume: Consume; maxBytes: number | null };
+
+type Streamed = Extract<StreamResult, { kind: 'streamed' }>;
 
 /** What one request to one URL came to, decided while the host's slot was held. */
 type Attempt =
-  | { kind: 'final'; result: FetchResult; bytes?: number; cached?: boolean }
+  | { kind: 'final'; result: FetchResult | Streamed; bytes?: number; cached?: boolean }
   | { kind: 'body'; status: number; headers: Headers; body: Uint8Array }
   | { kind: 'redirect'; status: number; location: string }
   | { kind: 'retry'; status: number; retryAfterMs: number | null; waitMs: number | null }
@@ -115,6 +122,26 @@ type Trace = {
 
 class TooLargeError extends Error {
   override readonly name = 'TooLargeError';
+}
+
+/** An error `stream()`'s consumer threw; re-thrown to the caller once the request is aborted. */
+class ConsumerError extends Error {
+  override readonly name = 'ConsumerError';
+  readonly original: unknown;
+
+  constructor(original: unknown) {
+    super('the stream consumer threw');
+    this.original = original;
+  }
+}
+
+/** A header value as a non-negative integer, or null. */
+function nonNegativeInt(value: string | null): number | null {
+  if (value === null || !/^\d{1,16}$/.test(value.trim())) {
+    return null;
+  }
+  const parsed = Number(value.trim());
+  return Number.isSafeInteger(parsed) ? parsed : null;
 }
 
 function parseTarget(raw: string): Target {
@@ -193,6 +220,14 @@ async function readLimited(
     total += chunk.byteLength;
   }
   return { bytes: new Uint8Array(Buffer.concat(chunks)), over };
+}
+
+/** fetch() and download() never take the stream path. */
+function notStreamed(result: FetchResult | Streamed): FetchResult {
+  if (result.kind === 'streamed') {
+    throw new Error('a fetch or download request was streamed');
+  }
+  return result;
 }
 
 function utcDate(ms: number): string {
@@ -435,6 +470,11 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         }
         return { kind: 'body', status, headers: response.headers, body: read.bytes };
       }
+      if (mode.kind === 'stream') {
+        return await streamToConsumer(response, mode, target, controller, abortForTime, trace, () =>
+          transportFailure(),
+        );
+      }
       return await streamToBucket(response, mode, target, controller, abortForTime, trace, () =>
         transportFailure(),
       );
@@ -527,8 +567,111 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     }
   };
 
+  /**
+   * Hands the body to the consumer with the answer's metadata, counting the bytes that pass and
+   * resetting the idle timer on each chunk. Nothing is written to the cache or the bucket. On
+   * `'abort'` or a throw the request is aborted and the stream destroyed; a throw is re-thrown.
+   */
+  const streamToConsumer = async (
+    response: TransportResponse,
+    mode: Extract<Mode, { kind: 'stream' }>,
+    target: Target,
+    controller: AbortController,
+    onIdle: () => void,
+    trace: Trace,
+    transportFailure: () => Attempt,
+  ): Promise<Attempt> => {
+    const { status } = response;
+    const source = response.body;
+    let idle: ReturnType<typeof setTimeout> | null = null;
+    const resetIdle = () => {
+      if (idle !== null) {
+        clearTimeout(idle);
+      }
+      idle = setTimeout(onIdle, DOWNLOAD_IDLE_TIMEOUT_MS);
+    };
+    let counted = 0;
+    let ended = false;
+    const failure = { tooLarge: false, bodyFailed: false };
+    async function* counting(): AsyncGenerator<Uint8Array> {
+      resetIdle();
+      try {
+        if (source === null) {
+          return;
+        }
+        for await (const chunk of source) {
+          counted += chunk.byteLength;
+          if (mode.maxBytes !== null && counted > mode.maxBytes) {
+            failure.tooLarge = true;
+            controller.abort();
+            throw new TooLargeError('too_large');
+          }
+          resetIdle();
+          yield chunk;
+        }
+      } catch (error) {
+        if (!failure.tooLarge && !ended) {
+          failure.bodyFailed = true;
+        }
+        throw error;
+      } finally {
+        if (idle !== null) {
+          clearTimeout(idle);
+        }
+      }
+    }
+    const body = Readable.from(counting(), { objectMode: false });
+    const meta: StreamMeta = {
+      status,
+      contentType: response.headers.get('content-type'),
+      etag: response.headers.get('etag'),
+      lastModified: response.headers.get('last-modified'),
+      contentRange: response.headers.get('content-range'),
+      contentLength: nonNegativeInt(response.headers.get('content-length')),
+    };
+    const stop = () => {
+      ended = true;
+      controller.abort();
+      body.destroy();
+      if (idle !== null) {
+        clearTimeout(idle);
+      }
+    };
+    let verdict: 'done' | 'abort';
+    try {
+      verdict = await mode.consume(body, meta);
+    } catch (error) {
+      const bodyFailed = failure.bodyFailed;
+      stop();
+      trace.bytes = counted;
+      if (failure.tooLarge) {
+        return { kind: 'final', result: { kind: 'error', status, reason: 'too_large' } };
+      }
+      if (bodyFailed) {
+        return transportFailure();
+      }
+      throw new ConsumerError(error);
+    }
+    stop();
+    trace.bytes = counted;
+    return {
+      kind: 'final',
+      result: {
+        kind: 'streamed',
+        finalUrl: target.url.href,
+        status,
+        bytes: counted,
+        aborted: verdict === 'abort',
+      },
+    };
+  };
+
   /** Rules 1 to 11 for one request and every hop and retry it leads to. */
-  const requestPath = async (req: FetchRequest, mode: Mode, trace: Trace): Promise<FetchResult> => {
+  const requestPath = async (
+    req: FetchRequest,
+    mode: Mode,
+    trace: Trace,
+  ): Promise<FetchResult | Streamed> => {
     const entry: ChallengeEntry = {
       url: req.url,
       class: req.class,
@@ -542,6 +685,8 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     for (let hops = 0; ;) {
       const host = target.url.hostname.toLowerCase();
       trace.host = host;
+      assertHostClass(host, req.class);
+      assertPathAllowed(host, target.url.pathname);
       checkHeaders(extraHeaders, host);
       if (isForbidden(host)) {
         throw new ForbiddenHostError(host);
@@ -731,10 +876,28 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     }
   };
 
-  const run = async (req: FetchRequest, mode: Mode): Promise<FetchResult> => {
+  const run = async (req: FetchRequest, mode: Mode): Promise<FetchResult | Streamed> => {
     const started = clock.now();
     const trace: Trace = { host: null, status: null, robots: null, bytes: 0, cached: false };
-    const result = await requestPath(req, mode, trace);
+    let result: FetchResult | Streamed;
+    try {
+      result = await requestPath(req, mode, trace);
+    } catch (error) {
+      if (!(error instanceof ConsumerError)) {
+        throw error;
+      }
+      log.info('fetch.done', {
+        host: trace.host,
+        class: req.class,
+        status: trace.status,
+        result: 'streamed',
+        ...(trace.robots === null ? {} : { robots: trace.robots }),
+        bytes: trace.bytes,
+        durationMs: clock.now() - started,
+        cached: false,
+      });
+      throw error.original;
+    }
     log.info('fetch.done', {
       host: trace.host,
       class: req.class,
@@ -752,11 +915,22 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   return {
     userAgent: deps.userAgent,
     origin: deps.isCi ? 'github_runner' : 'owner_machine',
-    fetch(req) {
-      return run(req, { kind: 'fetch', maxBytes: req.maxBytes ?? PAGE_MAX_BYTES });
+    async fetch(req) {
+      return notStreamed(
+        await run(req, { kind: 'fetch', maxBytes: req.maxBytes ?? PAGE_MAX_BYTES }),
+      );
     },
-    download(req, key) {
-      return run(req, { kind: 'download', key, maxBytes: req.maxBytes ?? DOWNLOAD_MAX_BYTES });
+    async download(req, key) {
+      return notStreamed(
+        await run(req, { kind: 'download', key, maxBytes: req.maxBytes ?? DOWNLOAD_MAX_BYTES }),
+      );
+    },
+    async stream(req, consume) {
+      const result = await run(req, { kind: 'stream', consume, maxBytes: req.maxBytes ?? null });
+      if (result.kind === 'ok') {
+        throw new Error('a stream request produced a stored body');
+      }
+      return result;
     },
     async robotsFor(url) {
       const { url: parsed } = parseTarget(url);

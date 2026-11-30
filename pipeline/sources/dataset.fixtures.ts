@@ -98,6 +98,7 @@ export function scriptedFetcher(
       requests.push({ url: req.url, mode: 'download', req, key });
       return answer(req, key);
     },
+    stream: () => Promise.reject(new Error('this fixture streams nothing')),
   };
 }
 

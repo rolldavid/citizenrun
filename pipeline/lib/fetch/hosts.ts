@@ -3,10 +3,52 @@ import { IsoInstantSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { bucketKeys } from '../bucket.ts';
 import type { DataBucket } from '../bucket.ts';
+import { FetchRequestError, ForbiddenHostError } from './errors.ts';
 import type { FetchClass } from './types.ts';
 
 /** Never requested, whatever the registers say (D-325: robots.txt disallows everything). */
 export const NEVER_FETCHED_HOSTS = ['elections.il.gov'] as const;
+
+/**
+ * The fetch class of each host of the records and funding sources (PIPE-host-registry). A
+ * request to a listed host with another class is a caller bug.
+ */
+export const RECORD_HOST_CLASSES: Readonly<Record<string, FetchClass>> = {
+  'voteview.com': 'dataset',
+  'www.govinfo.gov': 'dataset',
+  'data.openstates.org': 'dataset',
+  'www.fec.gov': 'dataset',
+  'docquery.fec.gov': 'adapter',
+  'efilingapps.fec.gov': 'api',
+  'api.open.fec.gov': 'api',
+};
+
+/** Throws `host_class` when `host` is listed in RECORD_HOST_CLASSES with another class. */
+export function assertHostClass(host: string, cls: FetchClass): void {
+  const listed = RECORD_HOST_CLASSES[host.toLowerCase()];
+  if (listed !== undefined && listed !== cls) {
+    throw new FetchRequestError('host_class');
+  }
+}
+
+/** The only files the pipeline reads from docquery.fec.gov: posted `.fec` filings (D-331). */
+export const DOCQUERY_POSTED_PATH = /^\/dcdev\/posted\/[1-9]\d{0,9}\.fec$/;
+
+const DOCQUERY_HOST = 'docquery.fec.gov';
+
+/**
+ * On docquery.fec.gov only `/robots.txt` and a posted `.fec` file may be requested: the report
+ * viewer pages are receipt links and are never fetched (D-331).
+ */
+export function assertPathAllowed(host: string, pathname: string): void {
+  if (host.toLowerCase() !== DOCQUERY_HOST) {
+    return;
+  }
+  if (pathname === '/robots.txt' || DOCQUERY_POSTED_PATH.test(pathname)) {
+    return;
+  }
+  throw new ForbiddenHostError(DOCQUERY_HOST);
+}
 
 /** A blocked host is tried again from CI once this long has passed. */
 export const BLOCKED_RETRY_MS = 30 * 24 * 60 * 60 * 1000;

@@ -181,12 +181,15 @@ export class StageOutputNameError extends Error {
   override readonly name = 'StageOutputNameError';
 }
 
-/** The fetcher of a command that makes no outside request: both methods throw. */
+/** The fetcher of a command that makes no outside request: every method throws. */
 export const NO_FETCHER: Fetcher = Object.freeze({
   fetch(): Promise<never> {
     return Promise.reject(new FetcherUnavailableError());
   },
   download(): Promise<never> {
+    return Promise.reject(new FetcherUnavailableError());
+  },
+  stream(): Promise<never> {
     return Promise.reject(new FetcherUnavailableError());
   },
 });

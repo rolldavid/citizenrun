@@ -100,7 +100,11 @@ export function zzFetcher(
       cacheKey: target,
     };
   };
-  return { fetch: (req) => answer(req, null), download: (req, key) => answer(req, key) };
+  return {
+    fetch: (req) => answer(req, null),
+    download: (req, key) => answer(req, key),
+    stream: () => Promise.reject(new Error('this fixture streams nothing')),
+  };
 }
 
 function openStatesCsv(): string {

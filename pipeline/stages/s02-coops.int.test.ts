@@ -66,6 +66,7 @@ function recordingFetcher(
     requests,
     fetch: (req) => answer(req, null),
     download: (req, key) => answer(req, key),
+    stream: () => Promise.reject(new Error('this fixture streams nothing')),
   };
 }
 
