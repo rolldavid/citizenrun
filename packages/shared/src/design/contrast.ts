@@ -43,6 +43,58 @@ export function blend(fg: string, alpha: number, bg: string): string {
     .toUpperCase()}`;
 }
 
+type Matrix = readonly [
+  readonly [number, number, number],
+  readonly [number, number, number],
+  readonly [number, number, number],
+];
+type Vector = readonly [number, number, number];
+
+/** Linear sRGB to the cone responses LMS, before the cube root. */
+const TO_LMS: Matrix = [
+  [0.4122214708, 0.5363325363, 0.0514459929],
+  [0.2119034982, 0.6806995451, 0.1073969566],
+  [0.0883024619, 0.2817188376, 0.6299787005],
+];
+/** The cube roots of LMS to L, a and b. */
+const TO_LAB: Matrix = [
+  [0.2104542553, 0.793617785, -0.0040720468],
+  [1.9779984951, -2.428592205, 0.4505937099],
+  [0.0259040371, 0.7827717662, -0.808675766],
+];
+
+function apply(matrix: Matrix, [x, y, z]: Vector): [number, number, number] {
+  const [r0, r1, r2] = matrix;
+  return [
+    r0[0] * x + r0[1] * y + r0[2] * z,
+    r1[0] * x + r1[1] * y + r1[2] * z,
+    r2[0] * x + r2[1] * y + r2[2] * z,
+  ];
+}
+
+/** The inverse of a 3 by 3 matrix, by its adjugate. */
+function invert([[a, b, c], [d, e, f], [g, h, i]]: Matrix): Matrix {
+  const A = e * i - f * h;
+  const B = f * g - d * i;
+  const C = d * h - e * g;
+  const det = a * A + b * B + c * C;
+  return [
+    [A / det, (c * h - b * i) / det, (b * f - c * e) / det],
+    [B / det, (a * i - c * g) / det, (c * d - a * f) / det],
+    [C / det, (b * g - a * h) / det, (a * e - b * d) / det],
+  ];
+}
+
+const FROM_LAB = invert(TO_LAB);
+const FROM_LMS = invert(TO_LMS);
+
+/** One linear channel (0 to 1, clamped) as an sRGB channel from 0 to 255, rounded. */
+function encoded(value: number): number {
+  const c = Math.min(Math.max(value, 0), 1);
+  const gamma = c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+  return Math.round(gamma * 255);
+}
+
 /** OKLab coordinates and OKLCH chroma and hue of an sRGB hex color. */
 export function oklab(hex: string): {
   L: number;
@@ -51,13 +103,9 @@ export function oklab(hex: string): {
   chroma: number;
   hue: number;
 } {
-  const [r, g, b] = parseHex(hex).map(linear) as [number, number, number]; // map keeps the three channels
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
-  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const rgb = parseHex(hex).map(linear) as [number, number, number]; // map keeps the three channels
+  const [l, m, s] = apply(TO_LMS, rgb).map(Math.cbrt) as [number, number, number]; // likewise
+  const [L, A, B] = apply(TO_LAB, [l, m, s]);
   return {
     L,
     a: A,
@@ -65,6 +113,25 @@ export function oklab(hex: string): {
     chroma: Math.hypot(A, B),
     hue: ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360,
   };
+}
+
+/**
+ * The color `share` (0 to 1) of the way from `from` to `to`, mixed in OKLab with the matrices
+ * `oklab` uses, each channel clamped to 0 to 255 and rounded, as upper-case #RRGGBB.
+ */
+export function mixOklab(from: string, to: string, share: number): string {
+  const x = oklab(from);
+  const y = oklab(to);
+  const lab: Vector = [
+    x.L + (y.L - x.L) * share,
+    x.a + (y.a - x.a) * share,
+    x.b + (y.b - x.b) * share,
+  ];
+  const lms = apply(FROM_LAB, lab).map((value) => value ** 3) as [number, number, number]; // map keeps the three channels
+  return `#${apply(FROM_LMS, lms)
+    .map((value) => encoded(value).toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase()}`;
 }
 
 /** Euclidean distance in OKLab. */

@@ -2,6 +2,7 @@ import {
   blend,
   contrastRatio,
   MARK_PAIRS,
+  mixOklab,
   oklab,
   oklabDistance,
   REPORTED_PAIRS,
@@ -10,7 +11,19 @@ import {
 } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
-import { color, fixed, glow, gradient, issue, ISSUE_IDS, mapRamp, opacity, WHITE } from './tokens';
+import {
+  color,
+  fixed,
+  glow,
+  gradient,
+  issue,
+  ISSUE_IDS,
+  MAP_NEUTRAL_STOPS,
+  MAP_RAMP_STOPS,
+  mapRamp,
+  opacity,
+  WHITE,
+} from './tokens';
 import type { ColorToken, IssueId, ThemeName } from './tokens';
 
 const THEMES: readonly ThemeName[] = ['light', 'dark'];
@@ -537,12 +550,28 @@ describe('the issue colors', () => {
   });
 });
 
+/** The largest difference in any one channel between two #RRGGBB colors. */
+function channelGap(a: string, b: string): number {
+  let gap = 0;
+  for (const at of [1, 3, 5]) {
+    const x = Number.parseInt(a.slice(at, at + 2), 16);
+    const y = Number.parseInt(b.slice(at, at + 2), 16);
+    gap = Math.max(gap, Math.abs(x - y));
+  }
+  return gap;
+}
+
+/** The 20 ramps: the 19 issues, then the neutral one. */
+const RAMP_IDS: readonly (IssueId | 'neutral')[] = [...ISSUE_IDS, 'neutral'];
+
 describe('the map ramps', () => {
-  it('an ink line or its casing holds 3:1 on every ramp step', () => {
+  it('map: ink with its casing', () => {
     const failures: string[] = [];
+    let checked = 0;
     for (const theme of THEMES) {
-      for (const [id, ramp] of Object.entries(mapRamp)) {
-        for (const step of ramp[theme]) {
+      for (const id of RAMP_IDS) {
+        for (const step of mapRamp[id][theme]) {
+          checked += 1;
           const better = Math.max(
             contrastRatio(color[theme].mapSelection, step),
             contrastRatio(color[theme].mapLineCasing, step),
@@ -551,18 +580,44 @@ describe('the map ramps', () => {
         }
       }
     }
+    expect(checked).toBe(200);
     expect(failures).toEqual([]);
   });
 
-  it('the no-data outline holds 3:1 against the lowest step of every ramp', () => {
+  it('map: no data against the lowest step', () => {
     const failures: string[] = [];
     for (const theme of THEMES) {
-      for (const [id, ramp] of Object.entries(mapRamp)) {
-        const lowest = ramp[theme][0];
+      for (const id of RAMP_IDS) {
+        const lowest = mapRamp[id][theme][0];
         const measured = contrastRatio(color[theme].mapNoDataLine, lowest);
-        if (measured < 3) failures.push(`${theme} ${id} is ${measured.toFixed(2)}`);
+        if (measured < 3) failures.push(`${theme} ${id} ${lowest} is ${measured.toFixed(2)}`);
       }
     }
+    expect(failures).toEqual([]);
+  });
+
+  it('ramp values', () => {
+    expect(Object.keys(mapRamp).sort()).toEqual([...RAMP_IDS].sort());
+    const failures: string[] = [];
+    let checked = 0;
+    for (const theme of THEMES) {
+      const land = color[theme].mapLand;
+      for (const id of RAMP_IDS) {
+        const [to, stops] =
+          id === 'neutral'
+            ? [color[theme].text, MAP_NEUTRAL_STOPS]
+            : [issue[id][theme], MAP_RAMP_STOPS];
+        for (const [index, share] of stops.entries()) {
+          checked += 1;
+          const value = mapRamp[id][theme][index] ?? '';
+          const mixed = mixOklab(land, to, share);
+          if (channelGap(value, mixed) > 1) {
+            failures.push(`${theme} ${id} step ${String(index)} is ${value}, the mix is ${mixed}`);
+          }
+        }
+      }
+    }
+    expect(checked).toBe(200);
     expect(failures).toEqual([]);
   });
 });
