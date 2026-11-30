@@ -38,7 +38,12 @@ import {
 } from '../testing/bundle-fixtures.ts';
 import type { FixtureBundleInput, FixtureRows } from '../testing/index.ts';
 import { createMediaAssetWriter } from './assets.ts';
-import { insertLoadingBundle, loadBundle, markBundleRejected } from './load.ts';
+import {
+  LOAD_ANALYZED_TABLES,
+  insertLoadingBundle,
+  loadBundle,
+  markBundleRejected,
+} from './load.ts';
 import { revertBundle } from './revert.ts';
 import { bucketReader } from './reader.ts';
 import { clearStaging } from './stage.ts';
@@ -260,6 +265,53 @@ describe('loadBundle', () => {
       sql`select status from data_bundles where id = ${bundleId}::uuid`,
     );
     expect(bundle?.status).toBe('loading');
+  });
+
+  it('the written tables are analyzed before score.offices is sent', async () => {
+    const db = getTestDb();
+    const fixture = input(0);
+    const { manifestKey } = await writeFixtureBundle(fixture);
+    const bundleId = await db.transaction((tx) =>
+      insertLoadingBundle(tx, { version: fixture.version, kind: 'full' }),
+    );
+    if (bundleId === null) {
+      throw new Error('No bundle row.');
+    }
+    const [start] = await query<{ at: string }>(sql`select clock_timestamp()::text as at`);
+    // The tables whose last analyze (manual or automatic) is not after the load began.
+    const notAnalyzed = async (): Promise<string[]> => {
+      const rows = await query<{ relname: string }>(
+        sql`select t.name as relname
+            from unnest(${sql.param([...LOAD_ANALYZED_TABLES])}::text[]) as t(name)
+            left join pg_stat_user_tables s on s.schemaname = 'public' and s.relname = t.name
+            where coalesce(greatest(s.last_analyze, s.last_autoanalyze), '-infinity')
+                  < ${start?.at ?? 'infinity'}::timestamptz
+            order by 1`,
+      );
+      return rows.map((row) => row.relname);
+    };
+    const send = await fixtureEnqueue();
+    let atScoreSend: string[] | null = null;
+    const result = await loadBundle(
+      db,
+      bucketReader(testDataBucketClient(), manifestKey),
+      'manifest.json',
+      {
+        bundleId,
+        approved: false,
+        now: NOW,
+        enqueue: async (name, payload, options) => {
+          if (name === 'score.offices') {
+            atScoreSend = await notAnalyzed();
+          }
+          return send(name, payload, options);
+        },
+        media: createMediaAssetWriter(testMediaStore()),
+      },
+    );
+    expect(result.status).toBe('loaded');
+    expect(atScoreSend).toEqual([]);
+    expect(await notAnalyzed()).toEqual([]);
   });
 
   it('a rejected load enqueues no scoring', async () => {

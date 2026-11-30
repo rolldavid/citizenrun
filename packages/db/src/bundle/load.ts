@@ -40,6 +40,37 @@ export { revertBundle } from './revert.ts';
 /** The zone whose calendar date is "today" for the holds: the last United States zone to change date. */
 const HOLD_TODAY_ZONE = 'Pacific/Pago_Pago';
 
+/**
+ * The public tables a load writes (the upsert's file tables, `powers` for the power phrases, and
+ * the geometry step's tables), and `office_issues`, which the load's scoring rebuilds (D-928).
+ */
+export const LOAD_ANALYZED_TABLES = [
+  'jurisdictions',
+  'districts',
+  'district_fallbacks',
+  'district_display',
+  'district_parts',
+  'offices',
+  'office_powers',
+  'office_issues',
+  'elections',
+  'filing_tracks',
+  'results',
+  'people',
+  'person_aliases',
+  'given_name_aliases',
+  'officeholders',
+  'powers',
+  'search_synonyms',
+  'zip_centroids',
+] as const;
+
+/** Gives the planner statistics for what the merge wrote, before any scoring or tile build reads it (D-928). */
+async function analyzeLoadedTables(db: Db): Promise<void> {
+  const tables = LOAD_ANALYZED_TABLES.map((table) => sql.identifier(table));
+  await db.execute(sql`analyze ${sql.join(tables, sql`, `)}`);
+}
+
 /** J-bundle.poll's insert: on conflict (version) do nothing; returns the new id or null. */
 export async function insertLoadingBundle(
   tx: Tx,
@@ -224,6 +255,8 @@ export async function loadBundle(
   });
 
   await applyGeometry(db, bundleId, prepared.geometry.states, prepared.geometry.staged, opts.log);
+  // After the merge has committed and before record() enqueues score.offices.
+  await analyzeLoadedTables(db);
 
   const stats = await record(db, prepared, opts);
   return { status: 'loaded', stats };
