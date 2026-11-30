@@ -289,4 +289,44 @@ describe('coverageStats', () => {
       budget_exhausted: false,
     });
   });
+
+  it('results_source is medsl, mixed or estimate by the share of offices with results', () => {
+    const result = (slug: string) => ({
+      source_key: `${slug}|2024-11-05|general|`,
+      office_key: slug,
+      election_key: null,
+      election_date: '2024-11-05',
+      kind: 'general' as const,
+      party: null,
+      turnout_class: 'presidential_general' as const,
+      total_votes: 10,
+      winner_votes: 6,
+      margin_votes: 2,
+      contested: true,
+      candidates: null,
+      certified: true,
+      source_url: 'https://example.test/zz/results',
+      checked_at: '2026-11-01T00:00:00.000Z',
+    });
+    const base = input(bundleInputs([zz()]));
+    const withResults = (slugs: readonly string[]): CoverageInput => ({
+      ...base,
+      states: base.states.map((s) => ({
+        ...s,
+        rows: { ...s.rows, results: slugs.map(result) },
+      })),
+    });
+    const source = (stats: ReturnType<typeof coverageStats>, type: string) =>
+      stats.states['ZZ']?.by_office_type[type]?.results_source;
+    // county-commission has two offices, school-board one.
+    const none = coverageStats(withResults([]));
+    expect(source(none, 'county-commission')).toBe('estimate');
+    expect(source(none, 'school-board')).toBe('estimate');
+    const some = coverageStats(withResults(['zz-commission', 'zz-placeholder']));
+    expect(source(some, 'county-commission')).toBe('mixed');
+    expect(source(some, 'school-board')).toBe('medsl');
+    const every = coverageStats(withResults(['zz-commission', 'zz-commission-2']));
+    expect(source(every, 'county-commission')).toBe('medsl');
+    expect(source(every, 'school-board')).toBe('estimate');
+  });
 });

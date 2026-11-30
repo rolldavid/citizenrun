@@ -1,4 +1,5 @@
 import { localDateTimeIn, newId } from '@citizenrun/shared';
+import type { Logger } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
@@ -13,8 +14,8 @@ import type { BundleReader } from './reader.ts';
 import { clearStaging } from './stage.ts';
 import { BundleStatsSchema, emptyStats } from './stats.ts';
 import type { BundleStats, GateResult } from './stats.ts';
-import { isFullFileR0 } from './tables.ts';
-import type { FullFileR0 } from './tables.ts';
+import { isFullFile } from './tables.ts';
+import type { FullFile } from './tables.ts';
 import { applyUpsert } from './upsert.ts';
 
 // loadBundle of PIPE-loader: the gates (prepareLoad), then the holds, the assets, the one
@@ -27,6 +28,7 @@ export type LoadOptions = {
   readonly now: Date;
   readonly enqueue: Enqueue; // the one enqueue helper
   readonly media: MediaAssetWriter; // PIPE-loader-assets
+  readonly log?: Logger; // the geometry step's warnings
 };
 export type LoadResult = {
   readonly status: 'loaded' | 'rejected' | 'held';
@@ -214,14 +216,14 @@ export async function loadBundle(
     return { status: 'rejected', stats };
   }
 
-  const files = new Set<FullFileR0>(
-    prepared.manifest.files.map((file) => file.name).filter(isFullFileR0),
+  const files = new Set<FullFile>(
+    prepared.manifest.files.map((file) => file.name).filter(isFullFile),
   );
   await db.transaction(async (tx) => {
     await applyUpsert(tx, { bundleId, now: opts.now, files, photos });
   });
 
-  await applyGeometry(db, bundleId, prepared.geometry.states, prepared.geometry.staged);
+  await applyGeometry(db, bundleId, prepared.geometry.states, prepared.geometry.staged, opts.log);
 
   const stats = await record(db, prepared, opts);
   return { status: 'loaded', stats };

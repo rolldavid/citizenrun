@@ -10,6 +10,9 @@ import {
   BFilingTrackSchema,
   BGeometrySchema,
   BGivenNameAliasSchema,
+  BPowerPhrasesSchema,
+  BResultSchema,
+  BSearchSynonymSchema,
   BJurisdictionSchema,
   BOfficePowerSchema,
   BOfficeSchema,
@@ -73,6 +76,9 @@ const SCHEMAS: Readonly<Record<FullFileName, z.ZodType>> = {
   person_aliases: BPersonAliasSchema,
   officeholders: BOfficeholderSchema,
   given_name_aliases: BGivenNameAliasSchema,
+  results: BResultSchema,
+  power_phrases: BPowerPhrasesSchema,
+  search_synonyms: BSearchSynonymSchema,
 };
 
 type Square = readonly [number, number, number];
@@ -222,6 +228,41 @@ function json(value: unknown): Uint8Array {
 }
 
 /** Writes the ZZ source bundles, their pointers, the photos and the parsed listing. */
+const SOURCE_REVISION = 1;
+const SOURCE_PHRASES = ['budget', 'zoning-land-use'].map((id) => ({
+  source_key: id,
+  power_id: id,
+  phrases: Array.from({ length: 20 }, (_, i) => `fixture question ${String(i + 1)} on ${id}`),
+}));
+const SOURCE_SYNONYMS = [
+  { source_key: 'fixture light', term: 'fixture light', expands_to: ['fixture power'] },
+  { source_key: 'fixture rent', term: 'fixture rent', expands_to: ['fixture housing'] },
+];
+
+/** A past general result of an office, with two fixture candidates. */
+function fixtureResult(slug: string): AssembledRows['results'][number] {
+  return {
+    source_key: `${slug}|2024-11-05|general|`,
+    office_key: slug,
+    election_key: null,
+    election_date: '2024-11-05',
+    kind: 'general',
+    party: null,
+    turnout_class: 'presidential_general',
+    total_votes: 1000,
+    winner_votes: 600,
+    margin_votes: 200,
+    contested: true,
+    candidates: [
+      { name: 'Fixture Winner', party: null, votes: 600, winner: true },
+      { name: 'Fixture Runner', party: null, votes: 400, winner: false },
+    ],
+    certified: true,
+    source_url: 'https://example.test/zz/results',
+    checked_at: '2026-11-01T00:00:00.000Z',
+  };
+}
+
 async function writeSource(bucket: DataBucket, ctx: RunContext): Promise<void> {
   const rows: AssembledRows = emptyRows();
   const shapes: BGeometry[] = [];
@@ -314,6 +355,11 @@ async function writeSource(bucket: DataBucket, ctx: RunContext): Promise<void> {
     alias: 'bill',
     source: 'nicknames',
   });
+  for (const [slug] of offices) {
+    rows.results.push(fixtureResult(slug));
+  }
+  rows.power_phrases.push(...SOURCE_PHRASES);
+  rows.search_synonyms.push(...SOURCE_SYNONYMS);
 
   const files: BundleManifest['files'] = [];
   for (const name of FULL_FILES) {
@@ -356,7 +402,7 @@ async function writeSource(bucket: DataBucket, ctx: RunContext): Promise<void> {
   const base = {
     format: 'citizenrun-bundle',
     schema_version: 1,
-    schema_revision: 0,
+    schema_revision: SOURCE_REVISION,
     created_at: '2026-11-26T12:00:00.000Z',
     git_sha: '1'.repeat(40),
     states: ['ZZ'],
@@ -728,5 +774,38 @@ describe('buildSample', () => {
     expect(await readFile(join(dir, 'geometry', 'ATTRIBUTION.md'), 'utf8')).toBe(
       GEOMETRY_ATTRIBUTION,
     );
+  });
+
+  it('results are kept for kept offices only', async () => {
+    const { ctx } = await setup();
+    const dir = await tempDir();
+    await buildSample(ctx(), options(dir));
+    const rows = await sampleRows(dir);
+    const kept = new Set(rows.offices.map((office) => office.slug));
+    expect(rows.results.length).toBeGreaterThan(0);
+    for (const result of rows.results) expect(kept.has(result.office_key)).toBe(true);
+    // One result per source office: every kept office keeps its own, every other office's is left out.
+    expect(rows.results.map((result) => result.office_key).sort()).toEqual([...kept].sort());
+    expect(rows.results.length).toBeLessThan(8);
+  });
+
+  it('phrases and synonyms are copied whole', async () => {
+    const { ctx } = await setup();
+    const dir = await tempDir();
+    await buildSample(ctx(), options(dir));
+    const rows = await sampleRows(dir);
+    expect(rows.power_phrases).toEqual(SOURCE_PHRASES);
+    expect(rows.search_synonyms).toEqual(SOURCE_SYNONYMS);
+  });
+
+  it("the sample manifest declares the source's revision", async () => {
+    const { ctx } = await setup();
+    const dir = await tempDir();
+    await buildSample(ctx(), options(dir));
+    const full = await manifest(dir, 'full');
+    expect(full.schema_revision).toBe(SOURCE_REVISION);
+    expect(full.files.map((file) => file.name)).toEqual([...FULL_FILES]);
+    expect(full.files.find((file) => file.name === 'power_phrases')?.rows).toBe(2);
+    expect(full.files.find((file) => file.name === 'search_synonyms')?.rows).toBe(2);
   });
 });

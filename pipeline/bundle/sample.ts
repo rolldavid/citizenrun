@@ -12,6 +12,10 @@ import {
   BFilingTrackSchema,
   BGeometrySchema,
   BGivenNameAliasSchema,
+  BPowerPhrasesSchema,
+  BResultSchema,
+  BSearchSynonymSchema,
+  FILE_FIRST_REVISION,
   BJurisdictionSchema,
   BOfficePowerSchema,
   BOfficeSchema,
@@ -124,6 +128,9 @@ const FILE_SCHEMAS: Readonly<Record<FullFileName, z.ZodType>> = {
   person_aliases: BPersonAliasSchema,
   officeholders: BOfficeholderSchema,
   given_name_aliases: BGivenNameAliasSchema,
+  results: BResultSchema,
+  power_phrases: BPowerPhrasesSchema,
+  search_synonyms: BSearchSynonymSchema,
 };
 
 // two_source_fields as the bundle writer counts it (PIPE-bundle-writer step 9): an act-on field
@@ -456,6 +463,10 @@ export function selectSample(
     person_aliases: rows.person_aliases.filter((row) => personKeys.has(row.person_key)),
     officeholders,
     given_name_aliases: [...rows.given_name_aliases],
+    // Results of kept offices; the national lists whole (B-sample).
+    results: rows.results.filter((row) => officeKeys.has(row.office_key)),
+    power_phrases: [...rows.power_phrases],
+    search_synonyms: [...rows.search_synonyms],
   };
 
   // Geometry: the selection's districts keep their shapes; a district kept only by the closure
@@ -671,6 +682,9 @@ async function readSource(ctx: RunContext, states: readonly string[]): Promise<L
     person_aliases: await read('person_aliases'),
     officeholders: await read('officeholders'),
     given_name_aliases: await read('given_name_aliases'),
+    results: await read('results'),
+    power_phrases: await read('power_phrases'),
+    search_synonyms: await read('search_synonyms'),
   };
   const geometry = new Map<string, BGeometry[]>();
   for (const state of states) {
@@ -765,8 +779,11 @@ async function writeSample(
   await mkdir(join(dir, 'assets', 'photos'), { recursive: true });
   const counts: Record<string, number> = {};
 
+  // The files of the source's revision, so the sample declares that revision truly.
   const fullFiles: BundleManifest['files'] = [];
-  for (const name of FULL_FILES) {
+  for (const name of FULL_FILES.filter(
+    (file) => FILE_FIRST_REVISION[file] <= source.fullManifest.schema_revision,
+  )) {
     const encoded = encodeFile(
       selection.rows[name] as readonly unknown[],
       FILE_SCHEMAS[name],

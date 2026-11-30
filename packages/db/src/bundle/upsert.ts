@@ -17,7 +17,8 @@ import {
 import type { LoaderTable } from './columns.ts';
 import type { PhotoPlacement } from './copy-assets.ts';
 import { materialChangeQuery } from './holds.ts';
-import type { FullFileR0 } from './tables.ts';
+import { refreshPowerSearch } from './power-search.ts';
+import type { FullFile } from './tables.ts';
 
 // The upsert of PIPE-loader (P8-53), run in one transaction. Each table's statement
 // captures the prior row, upserts and writes its bundle_changes rows in one data-modifying
@@ -28,7 +29,7 @@ import type { FullFileR0 } from './tables.ts';
 export type UpsertContext = {
   bundleId: string;
   now: Date;
-  files: ReadonlySet<FullFileR0>;
+  files: ReadonlySet<FullFile>;
   photos: ReadonlyMap<string, PhotoPlacement>;
 };
 
@@ -377,6 +378,33 @@ async function filingTracksStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
+async function resultsStep(tx: Tx, bound: Bound): Promise<void> {
+  const { b } = bound;
+  // The office and election ids: the staged row's, else the live row's of that source_key. A
+  // result is upserted and never removed by a load (T-results).
+  // index: bundle_rows_key; offices_source_key_key; elections_source_key_key
+  const source = sql`select s.id, ${stagedColumns('results', {
+    office_id: sql`coalesce(so.id, lo.id)`,
+    election_id: sql`case when s.data ->> 'election_key' is null then null else coalesce(se.id, le.id) end`,
+  })}
+    from staging.bundle_rows s
+    left join staging.bundle_rows so on so.bundle_id = ${b} and so.file = 'offices'
+                                    and so.source_key = s.data ->> 'office_key'
+    left join offices lo on lo.source_key = s.data ->> 'office_key'
+    left join staging.bundle_rows se on se.bundle_id = ${b} and se.file = 'elections'
+                                    and se.source_key = s.data ->> 'election_key'
+    left join elections le on le.source_key = s.data ->> 'election_key'
+    where s.bundle_id = ${b} and s.file = 'results'`;
+  await run(
+    tx,
+    upsertWithChanges(bound, {
+      table: 'results',
+      source,
+      columns: ['id', ...loaderColumnNames('results')],
+    }),
+  );
+}
+
 async function headlineStep(tx: Tx, bound: Bound): Promise<void> {
   const { b } = bound;
   // index: bundle_changes_bundle; filing_tracks_pkey
@@ -600,6 +628,68 @@ async function officeholdersStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
+async function powersStep(tx: Tx, bound: Bound): Promise<void> {
+  const { b } = bound;
+  // Only phrases are written; a power is never inserted or deleted (T-powers).
+  // index: bundle_rows_key; powers_pkey
+  await run(
+    tx,
+    sql`with s as (
+        select r.data ->> 'power_id' as id, ${stagedValue('r', 'phrases', 'text[]')} as phrases
+        from staging.bundle_rows r
+        where r.bundle_id = ${b} and r.file = 'power_phrases'),
+      prior as (select p.* from powers p join s on s.id = p.id),
+      up as (
+        update powers p set phrases = s.phrases
+        from s
+        where p.id = s.id and p.phrases is distinct from s.phrases
+        returning p.id)
+      insert into bundle_changes (bundle_id, table_name, row_key, op, before)
+      select ${b}, 'powers', ${rowKeyObject('powers', 'up')}, 'update', ${beforeObject('powers', 'prior')}
+      from up join prior on ${keyMatch('powers', 'prior', 'up')}`,
+  );
+  // index: bundle_changes_bundle; powers_pkey
+  const [stale] = await tx.execute<{ stale: boolean }>(
+    sql`select exists (select 1 from bundle_changes c where c.bundle_id = ${b} and c.table_name = 'powers')
+            or exists (select 1 from powers where search is null) as stale`,
+    'objects',
+  );
+  if (stale?.stale === true) {
+    await refreshPowerSearch(tx);
+  }
+}
+
+async function searchSynonymsStep(tx: Tx, bound: Bound): Promise<void> {
+  const { b } = bound;
+  // The table is replaced by the file (T-search_synonyms): every staged term upserted, every other
+  // term deleted, each change recorded so a revert can restore the table.
+  // index: bundle_rows_key
+  const source = sql`select s.data ->> 'term' as term, ${stagedValue('s', 'expands_to', 'text[]')} as expands_to
+    from staging.bundle_rows s
+    where s.bundle_id = ${b} and s.file = 'search_synonyms'`;
+  await run(
+    tx,
+    upsertWithChanges(bound, {
+      table: 'search_synonyms',
+      source,
+      columns: ['term', ...loaderColumnNames('search_synonyms')],
+    }),
+  );
+  // index: search_synonyms_pkey; bundle_rows_key
+  await run(
+    tx,
+    recordDeleted(
+      bound,
+      'search_synonyms',
+      'y',
+      sql`delete from search_synonyms y
+          where not exists (select 1 from staging.bundle_rows s
+                            where s.bundle_id = ${b} and s.file = 'search_synonyms'
+                              and s.data ->> 'term' = y.term)`,
+    ),
+  );
+}
+
 async function officeSearchStep(tx: Tx, bound: Bound): Promise<void> {
   const { b, now } = bound;
   // index: bundle_changes_bundle; offices_jurisdiction; offices_district
@@ -655,7 +745,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<void> {
     b: sql`${ctx.bundleId}::uuid`,
     now: sql`${ctx.now.toISOString()}::timestamptz`,
   };
-  const has = (file: FullFileR0): boolean => ctx.files.has(file);
+  const has = (file: FullFile): boolean => ctx.files.has(file);
   // A utility statement takes no parameters: create first, then fill with an insert that does.
   await run(
     tx,
@@ -691,6 +781,9 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<void> {
     await filingTracksStep(tx, bound);
   }
   await headlineStep(tx, bound);
+  if (has('results')) {
+    await resultsStep(tx, bound);
+  }
   if (has('people') || has('person_aliases') || has('officeholders')) {
     await personTargetsStep(tx, bound);
   }
@@ -706,6 +799,13 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<void> {
   if (has('officeholders')) {
     await officeholdersStep(tx, bound);
   }
+  if (has('power_phrases')) {
+    await powersStep(tx, bound);
+  }
+  if (has('search_synonyms')) {
+    await searchSynonymsStep(tx, bound);
+  }
+  // Results and phrases never feed offices.search (D-292).
   await officeSearchStep(tx, bound);
   await staleDistrictsStep(tx, bound);
 }

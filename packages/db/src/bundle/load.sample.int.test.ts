@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SAMPLE_MANIFEST_PATH } from '../seed/steps/020-sample-bundle.ts';
 import {
   fixtureEnqueue,
@@ -26,8 +26,37 @@ async function count(table: string): Promise<number> {
   return row?.n ?? -1;
 }
 
+/** The live rows a sample file loads into: power_phrases into the powers it names. */
+async function rowsOf(file: string): Promise<number> {
+  if (file === 'power_phrases') {
+    const [row] = await getTestDb().execute<{ n: number }>(
+      sql`select count(*)::int as n from powers where cardinality(phrases) > 0`,
+      'objects',
+    );
+    return row?.n ?? -1;
+  }
+  return count(file);
+}
+
+type PowerState = { id: string; phrases: string[]; search: string | null };
+let powersBefore: PowerState[] = [];
+
 beforeEach(async () => {
   await resetStorage();
+  powersBefore = await getTestDb().execute<PowerState>(
+    sql`select id, phrases, search::text as search from powers`,
+    'objects',
+  );
+});
+
+// powers is a reference table the harness keeps between tests: the sample's phrases are undone.
+afterEach(async () => {
+  await getTestDb().execute(
+    sql`update powers p set phrases = s.phrases, search = s.search::tsvector
+        from (select * from jsonb_to_recordset(${JSON.stringify(powersBefore)}::jsonb)
+              as x(id text, phrases text[], search text)) s
+        where p.id = s.id`,
+  );
 });
 
 describe('the loader on the sample bundle', () => {
@@ -50,7 +79,7 @@ describe('the loader on the sample bundle', () => {
     expect(result.status).toBe('loaded');
 
     for (const file of manifest.files) {
-      expect(await count(file.name), file.name).toBe(file.rows);
+      expect(await rowsOf(file.name), file.name).toBe(file.rows);
     }
     const zip = geometry.files.find((file) => file.name === 'zip_centroids');
     expect(await count('zip_centroids')).toBe(zip?.rows);
@@ -77,5 +106,41 @@ describe('the loader on the sample bundle', () => {
       for (const id of officeIds) queued.add(id);
     }
     expect([...queued].sort()).toEqual(withPowers);
+  });
+
+  it('the sample loads at revision 1', { timeout: LOAD_TIMEOUT_MS }, async () => {
+    const db = getTestDb();
+    const reader = diskReader(SAMPLE_MANIFEST_PATH);
+    const manifest = await reader.readManifest('manifest.json');
+    expect(manifest.schema_revision).toBe(1);
+    const bundleId = await db.transaction((tx) =>
+      insertLoadingBundle(tx, { version: manifest.version, kind: 'full' }),
+    );
+    if (bundleId === null) throw new Error('No bundle row.');
+    const result = await loadBundle(db, reader, 'manifest.json', {
+      bundleId,
+      approved: false,
+      now: NOW,
+      enqueue: await fixtureEnqueue(),
+      media: createMediaAssetWriter(testMediaStore()),
+    });
+    expect(result.status).toBe('loaded');
+    const names = manifest.files.map((file) => file.name);
+    expect(names).toEqual(expect.arrayContaining(['results', 'power_phrases', 'search_synonyms']));
+    for (const file of manifest.files) {
+      expect(await rowsOf(file.name), file.name).toBe(file.rows);
+    }
+    const [searchable] = await db.execute<{ n: number; all: number }>(
+      sql`select count(*) filter (where search is not null)::int as n, count(*)::int as all
+          from powers`,
+      'objects',
+    );
+    expect(searchable?.n).toBe(searchable?.all);
+    expect(searchable?.n).toBeGreaterThan(0);
+    const bands = await db.execute<{ zoom_band: number }>(
+      sql`select distinct zoom_band from district_display order by 1`,
+      'objects',
+    );
+    expect(bands.map((row) => row.zoom_band)).toEqual([0, 1, 2, 3]);
   });
 });

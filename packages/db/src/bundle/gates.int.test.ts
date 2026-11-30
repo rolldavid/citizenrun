@@ -200,10 +200,10 @@ describe('the gates', () => {
         fault('revision').build(await baseInput()),
         'schema_compatible',
       );
-      expect(failedDetail(stats)).toBe('schema_revision 1 above 0');
+      expect(failedDetail(stats)).toBe('schema_revision 2 above 1');
     });
 
-    it('rejects a manifest listing a results file', async () => {
+    it('rejects a revision 0 manifest listing a results file', async () => {
       const stats = await expectRejected(
         await baseInput(),
         'schema_compatible',
@@ -211,6 +211,7 @@ describe('the gates', () => {
           const { manifest } = await writeFixtureBundle(await baseInput());
           const listed = {
             ...manifest,
+            schema_revision: 0,
             files: [
               ...manifest.files,
               {
@@ -232,6 +233,37 @@ describe('the gates', () => {
         },
       );
       expect(failedDetail(stats)).toBe('file results not supported');
+    });
+
+    it('rejects a manifest listing a file of a later revision', async () => {
+      const stats = await expectRejected(
+        await baseInput(),
+        'schema_compatible',
+        async (manifestKey) => {
+          const { manifest } = await writeFixtureBundle(await baseInput());
+          const listed = {
+            ...manifest,
+            files: [
+              ...manifest.files,
+              {
+                name: 'forms',
+                state: null,
+                path: 'forms.ndjson.gz',
+                sha256: '0'.repeat(64),
+                bytes: 0,
+                rows: 0,
+              },
+            ],
+          };
+          await putTestObject(
+            'data',
+            manifestKey,
+            Buffer.from(JSON.stringify(listed)),
+            'application/json',
+          );
+        },
+      );
+      expect(failedDetail(stats)).toBe('file forms not supported');
     });
 
     it('rejects a manifest of kind filings', async () => {

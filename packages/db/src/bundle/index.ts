@@ -10,6 +10,13 @@ export { GATE_ORDER } from './gates.ts';
 export type { AssetRef } from './gates.ts';
 export * from './prepare.ts';
 export * from './load.ts';
+export { refreshPowerSearch } from './power-search.ts';
+export {
+  DISPLAY_BANDS,
+  displayPartition,
+  partitionsWithoutBands,
+  rebuildDisplayBands,
+} from './geometry.ts';
 export { ID_CHUNK, chunk } from './chunk.ts';
 export {
   FUTURE_DEADLINES_MIN,

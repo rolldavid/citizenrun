@@ -30,7 +30,10 @@ export type LoaderTable =
   | 'people'
   | 'person_aliases'
   | 'given_name_aliases'
-  | 'officeholders';
+  | 'officeholders'
+  | 'results'
+  | 'powers'
+  | 'search_synonyms';
 
 export type LoaderColumn = { readonly name: string; readonly type: ColumnType };
 
@@ -55,6 +58,9 @@ export const KEY_COLUMNS: { readonly [T in LoaderTable]: readonly string[] } = {
   person_aliases: ['person_id', 'alias'],
   given_name_aliases: ['canonical', 'alias'],
   officeholders: ['id'],
+  results: ['id'],
+  powers: ['id'], // text, the power id
+  search_synonyms: ['term'],
 };
 
 /** The type of every key column. */
@@ -65,6 +71,12 @@ export const KEY_COLUMN_TYPES: Readonly<Record<string, ColumnType>> = {
   person_id: 'uuid',
   alias: 'text',
   canonical: 'text',
+  term: 'text',
+};
+
+/** A key column whose type differs from KEY_COLUMN_TYPES on one table. */
+const TABLE_KEY_TYPES: { readonly [T in LoaderTable]?: Readonly<Record<string, ColumnType>> } = {
+  powers: { id: 'text' },
 };
 
 function cols(...entries: [string, ColumnType][]): readonly LoaderColumn[] {
@@ -215,6 +227,26 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['cash_as_of', 'date'],
     ['cash_source_url', 'text'],
   ),
+  results: cols(
+    ['source_key', 'text'],
+    ['office_id', 'uuid'],
+    ['election_id', 'uuid'],
+    ['election_date', 'date'],
+    ['kind', 'text'],
+    ['party', 'text'],
+    ['turnout_class', 'text'],
+    ['total_votes', 'int'],
+    ['winner_votes', 'int'],
+    ['margin_votes', 'int'],
+    ['contested', 'bool'],
+    ['candidates', 'jsonb'],
+    ['certified', 'bool'],
+    ['source_url', 'text'],
+    ['checked_at', 'timestamptz'],
+  ),
+  // Never search, name or description: no bundle writes them (T-powers).
+  powers: cols(['phrases', 'text[]']),
+  search_synonyms: cols(['expands_to', 'text[]']),
 };
 
 const NAME = /^[a-z][a-z0-9_]*$/;
@@ -259,7 +291,7 @@ export function loaderColumnNames(table: LoaderTable): string[] {
 /** The type of a loader or key column of `table`. */
 export function columnType(table: LoaderTable, name: string): ColumnType {
   const found = LOADER_COLUMNS[table].find((column) => column.name === name);
-  const type = found?.type ?? KEY_COLUMN_TYPES[name];
+  const type = found?.type ?? TABLE_KEY_TYPES[table]?.[name] ?? KEY_COLUMN_TYPES[name];
   if (type === undefined) {
     throw new RangeError('No such loader column.');
   }

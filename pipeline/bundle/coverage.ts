@@ -158,8 +158,14 @@ function stateStats(
       deadlineOffices.add(election.office_key);
     }
   }
+  const withResults = new Set(rows.results.map((row) => row.office_key));
+  const typeResults = new Map<string, { with: number; without: number }>();
   const byType: StateStats['by_office_type'] = {};
   for (const office of rows.offices) {
+    const tally = typeResults.get(office.office_type_id) ?? { with: 0, without: 0 };
+    if (withResults.has(office.slug)) tally.with += 1;
+    else tally.without += 1;
+    typeResults.set(office.office_type_id, tally);
     const entry = (byType[office.office_type_id] ??= {
       offices: 0,
       pay_known: 0,
@@ -182,6 +188,13 @@ function stateStats(
     }
   }
 
+  // Every result is a MEDSL row until state exports arrive (PIPE-coverage-stats, D-322).
+  for (const [type, tally] of typeResults) {
+    const entry = byType[type];
+    if (entry === undefined) continue;
+    entry.results_source = tally.with === 0 ? 'estimate' : tally.without === 0 ? 'medsl' : 'mixed';
+  }
+
   const reported: Record<string, number> = {};
   for (const meta of [
     input.base.meta,
@@ -191,6 +204,9 @@ function stateStats(
     input.expand.meta,
     input.deadlines.meta,
     input.people.meta,
+    input.results?.meta ?? null,
+    input.money?.meta ?? null,
+    input.lean?.meta ?? null,
   ]) {
     reportChecks(reported, meta, ctx.blockingChecks);
   }

@@ -12,6 +12,9 @@ import type {
   BOfficeholder,
   BPerson,
   BPersonAlias,
+  BPowerPhrases,
+  BResult,
+  BSearchSynonym,
   BZipCentroid,
 } from '@citizenrun/shared';
 import type { Fact } from '../lib/facts.ts';
@@ -19,7 +22,7 @@ import type { StageId, StageMeta } from '../lib/runner.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
 
-/** The rows of the eleven files of revision 0. */
+/** The rows of the full-bundle files of revisions 0 and 1. */
 export type AssembledRows = {
   jurisdictions: BJurisdiction[];
   districts: BDistrict[];
@@ -28,13 +31,16 @@ export type AssembledRows = {
   office_powers: BOfficePower[];
   elections: BElection[];
   filing_tracks: BFilingTrack[];
+  results: BResult[];
   people: BPerson[];
   person_aliases: BPersonAlias[];
   officeholders: BOfficeholder[];
   given_name_aliases: BGivenNameAlias[];
+  power_phrases: BPowerPhrases[];
+  search_synonyms: BSearchSynonym[];
 };
 
-/** The bundle files in the order of 3.1. */
+/** The files a full bundle carries, in BundleFileNameSchema's order; a writer emits those of its revision (filesOfRevision). */
 export const FULL_FILES = [
   'jurisdictions',
   'districts',
@@ -43,10 +49,13 @@ export const FULL_FILES = [
   'office_powers',
   'elections',
   'filing_tracks',
+  'results',
   'people',
   'person_aliases',
   'officeholders',
   'given_name_aliases',
+  'power_phrases',
+  'search_synonyms',
 ] as const satisfies readonly (keyof AssembledRows)[];
 export type FullFileName = (typeof FULL_FILES)[number];
 
@@ -69,6 +78,9 @@ export type AssembledState = {
 export type Assembled = {
   readonly states: readonly AssembledState[];
   readonly givenNameAliases: readonly BGivenNameAlias[];
+  /** The national lists of data/power-phrases.yaml and data/search-synonyms.yaml as bundle rows. */
+  readonly powerPhrases: readonly BPowerPhrases[];
+  readonly searchSynonyms: readonly BSearchSynonym[];
   /** Every geometry row of each state: stage 1, co-ops and stage 4. */
   readonly geometry: ReadonlyMap<string, readonly BGeometry[]>;
   readonly zipCentroids: readonly BZipCentroid[];
@@ -87,17 +99,24 @@ export function emptyRows(): AssembledRows {
     office_powers: [],
     elections: [],
     filing_tracks: [],
+    results: [],
     people: [],
     person_aliases: [],
     officeholders: [],
     given_name_aliases: [],
+    power_phrases: [],
+    search_synonyms: [],
   };
 }
 
-/** Every state's rows in one set, with the national given-name aliases. */
+/** Every state's rows in one set, with the national lists. */
 export function combineRows(
   states: readonly { readonly rows: AssembledRows }[],
   givenNameAliases: readonly BGivenNameAlias[] = [],
+  national: {
+    readonly powerPhrases?: readonly BPowerPhrases[];
+    readonly searchSynonyms?: readonly BSearchSynonym[];
+  } = {},
 ): AssembledRows {
   const out = emptyRows();
   for (const { rows } of states) {
@@ -106,6 +125,8 @@ export function combineRows(
     }
   }
   out.given_name_aliases.push(...givenNameAliases);
+  out.power_phrases.push(...(national.powerPhrases ?? []));
+  out.search_synonyms.push(...(national.searchSynonyms ?? []));
   return out;
 }
 
@@ -170,6 +191,8 @@ function assembleState(input: StateInputs): {
     's05-deadlines',
     deadlines.meta,
   );
+  // Stage 7's results; the writer keeps those of offices in the bundle (PIPE-bundle-writer).
+  rows.results = [...(input.results?.results ?? [])];
 
   // People: stage 2's people, plus every stage 9 person a kept stage 9 holder names (statewide
   // holders and the `roster:` people of stage 6's rosters alike).
@@ -212,7 +235,14 @@ function assembleState(input: StateInputs): {
   for (const power of rows.office_powers) keys.add(`office_powers|${power.source_key}`);
   const facts: Fact[] = [];
   // Stage 6's office facts reach the merge as ordinary facts (PIPE-confidence ranks them).
-  for (const fact of [...coops.facts, ...deadlines.facts, ...(input.extractFacts ?? [])]) {
+  // Stage 7's cash facts on officeholders and stage 11's lean facts on districts likewise.
+  for (const fact of [
+    ...coops.facts,
+    ...deadlines.facts,
+    ...(input.extractFacts ?? []),
+    ...(input.money?.facts ?? []),
+    ...(input.lean?.facts ?? []),
+  ]) {
     if (keys.has(`${fact.table}|${fact.key}`)) {
       facts.push(fact);
     } else {
@@ -251,6 +281,16 @@ export function assemble(inputs: BundleInputs): Assembled {
   return {
     states,
     givenNameAliases: [...inputs.givenNameAliases],
+    powerPhrases: (inputs.powerPhrases ?? []).map((row) => ({
+      source_key: row.power_id,
+      power_id: row.power_id,
+      phrases: [...row.phrases],
+    })),
+    searchSynonyms: (inputs.searchSynonyms ?? []).map((row) => ({
+      source_key: row.term,
+      term: row.term,
+      expands_to: [...row.expands_to],
+    })),
     geometry,
     zipCentroids: [...inputs.zipCentroids],
     officeRefs,

@@ -29,6 +29,9 @@ import type {
   BOfficeholder,
   BPerson,
   BPersonAlias,
+  BPowerPhrases,
+  BResult,
+  BSearchSynonym,
   BZipCentroid,
 } from './schemas.ts';
 
@@ -262,7 +265,40 @@ const givenNameAliases: BGivenNameAlias = {
   source: 'supplement',
 };
 
-/** One valid row per file kind of bundle schema revision 0. */
+const results: BResult = {
+  source_key: electionKey(OFFICE_SLUG, '2022-11-08', 'general', null),
+  office_key: OFFICE_SLUG,
+  election_key: null,
+  election_date: '2022-11-08',
+  kind: 'general',
+  party: null,
+  turnout_class: 'midterm_general',
+  total_votes: 1500,
+  winner_votes: 900,
+  margin_votes: 300,
+  contested: true,
+  candidates: [
+    { name: 'Fixture Candidate One', party: 'dem', votes: 900, winner: true },
+    { name: 'Fixture Candidate Two', party: 'rep', votes: 600, winner: false },
+  ],
+  certified: true,
+  source_url: 'https://example.test/fixture-results',
+  checked_at: FIXTURE_CHECKED_AT,
+};
+
+const powerPhrases: BPowerPhrases = {
+  source_key: 'zoning-land-use',
+  power_id: 'zoning-land-use',
+  phrases: Array.from({ length: 20 }, (_, i) => `fixture phrase number ${String(i + 1)}`),
+};
+
+const searchSynonyms: BSearchSynonym = {
+  source_key: 'fixture term',
+  term: 'fixture term',
+  expands_to: ['fixture word', 'fixture other'],
+};
+
+/** One valid row per file kind of bundle schema revisions 0 and 1. */
 export const ROW_FIXTURES = {
   jurisdictions,
   districts,
@@ -277,6 +313,9 @@ export const ROW_FIXTURES = {
   person_aliases: personAliases,
   officeholders,
   given_name_aliases: givenNameAliases,
+  results,
+  power_phrases: powerPhrases,
+  search_synonyms: searchSynonyms,
 };
 
 const file = (

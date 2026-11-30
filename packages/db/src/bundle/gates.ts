@@ -1,5 +1,9 @@
 import { posix } from 'node:path';
-import { BUNDLE_SCHEMA_VERSION, LOADER_SCHEMA_REVISION } from '@citizenrun/shared';
+import {
+  BUNDLE_SCHEMA_VERSION,
+  FILE_FIRST_REVISION,
+  LOADER_SCHEMA_REVISION,
+} from '@citizenrun/shared';
 import type { BundleManifest } from '@citizenrun/shared';
 import { civicFormKey, civicPhotoKey } from '@citizenrun/shared/storage';
 import { sql } from 'drizzle-orm';
@@ -12,8 +16,8 @@ import { assetShaFromPath, resolveRelative } from './paths.ts';
 import type { BundleReader } from './reader.ts';
 import type { StageReport } from './stage.ts';
 import type { GateResult } from './stats.ts';
-import { isFullFileR0 } from './tables.ts';
-import type { FullFileR0 } from './tables.ts';
+import { isFullFile } from './tables.ts';
+import type { FullFile } from './tables.ts';
 
 // The sanity gates of PIPE-loader-gates (CTL-30). Every statement binds the bundle id
 // and never builds SQL from a bundle value; table names come from the constants below.
@@ -39,7 +43,12 @@ export const SHRINK_RETIRING = [
   'elections',
   'people',
 ] as const;
-export const SHRINK_ALL_ROWS = ['office_powers', 'filing_tracks', 'officeholders'] as const; // 'results' and 'forms' join with their files (r1, r2)
+export const SHRINK_ALL_ROWS = [
+  'office_powers',
+  'filing_tracks',
+  'officeholders',
+  'results',
+] as const; // 'forms' joins with its file (r2)
 
 const DETAIL_ENTRIES = 20; // PIPE-loader-gates
 const DETAIL_MAX_CHARS = 2000; // T-data_bundles
@@ -91,9 +100,10 @@ export function checkCompatibility(
     return failed(name, `kind ${manifest.kind}`);
   }
   for (const file of manifest.files) {
+    // A file of a later revision than the manifest declares is never staged.
     const allowed =
       kind === 'full'
-        ? isFullFileR0(file.name)
+        ? isFullFile(file.name) && FILE_FIRST_REVISION[file.name] <= manifest.schema_revision
         : file.name === 'geometry' || file.name === 'zip_centroids';
     if (!allowed) {
       return failed(name, `file ${file.name} not supported`);
@@ -202,7 +212,7 @@ async function shrinkGates(
 }
 
 /** A key field of a staged file and the file its key names (PIPE-loader-gates). */
-type Reference = { file: FullFileR0; field: string; target: FullFileR0; nullable: boolean };
+type Reference = { file: FullFile; field: string; target: FullFile; nullable: boolean };
 
 const REFERENCES: readonly Reference[] = [
   { file: 'jurisdictions', field: 'parent_key', target: 'jurisdictions', nullable: true },
@@ -217,6 +227,8 @@ const REFERENCES: readonly Reference[] = [
   { file: 'filing_tracks', field: 'election_key', target: 'elections', nullable: false },
   { file: 'person_aliases', field: 'person_key', target: 'people', nullable: false },
   { file: 'officeholders', field: 'person_key', target: 'people', nullable: false },
+  { file: 'results', field: 'office_key', target: 'offices', nullable: false },
+  { file: 'results', field: 'election_key', target: 'elections', nullable: true },
 ];
 
 /** The live tables a reference can resolve against when its target file is absent. */
@@ -228,7 +240,7 @@ const LIVE_TARGETS = {
   people: 'people',
 } as const;
 
-function liveTarget(target: FullFileR0): (typeof LIVE_TARGETS)[keyof typeof LIVE_TARGETS] {
+function liveTarget(target: FullFile): (typeof LIVE_TARGETS)[keyof typeof LIVE_TARGETS] {
   if (!(target in LIVE_TARGETS)) {
     throw new RangeError('No live table for this reference target.');
   }
@@ -349,6 +361,19 @@ async function referenceIdsGate(
           limit ${DETAIL_ENTRIES - entries.length}`,
     );
     entries.push(...found.map((line) => `office_powers:${String(line)} power_id`));
+  }
+  if (files.includes('power_phrases') && entries.length < DETAIL_ENTRIES) {
+    // A phrases row whose power id does not exist rejects the bundle (T-powers).
+    // index: bundle_rows_key; powers_pkey
+    const found = await lines(
+      db,
+      sql`select r.line from staging.bundle_rows r
+          where r.bundle_id = ${bundleId}::uuid and r.file = 'power_phrases'
+            and not exists (select 1 from powers t where t.id = r.data ->> 'power_id')
+          order by r.line
+          limit ${DETAIL_ENTRIES - entries.length}`,
+    );
+    entries.push(...found.map((line) => `power_phrases:${String(line)} power_id`));
   }
   return gate('reference_ids', entries);
 }

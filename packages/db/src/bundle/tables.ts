@@ -11,13 +11,18 @@ import {
   BOfficeSchema,
   BPersonAliasSchema,
   BPersonSchema,
+  BPowerPhrasesSchema,
+  BResultSchema,
+  BSearchSynonymSchema,
   BZipCentroidSchema,
+  LOADER_SCHEMA_REVISION,
+  filesOfRevision,
 } from '@citizenrun/shared';
-import type { CivicTable } from '@citizenrun/shared';
+import type { BundleFileName, CivicTable } from '@citizenrun/shared';
 import type { z } from 'zod';
 
-/** PIPE-loader's staging order for the files of schema revision 0. */
-export const FULL_FILES_R0 = [
+/** PIPE-loader's staging order of every full-bundle file. */
+const STAGING_ORDER = [
   'jurisdictions',
   'districts',
   'district_fallbacks',
@@ -25,33 +30,43 @@ export const FULL_FILES_R0 = [
   'office_powers',
   'elections',
   'filing_tracks',
+  'results',
   'people',
   'person_aliases',
   'given_name_aliases',
   'officeholders',
-] as const;
-export type FullFileR0 = (typeof FULL_FILES_R0)[number];
+  'power_phrases',
+  'search_synonyms',
+] as const satisfies readonly BundleFileName[];
+
+/** PIPE-loader's staging order for the full-bundle files of every revision up to LOADER_SCHEMA_REVISION. */
+export const FULL_FILES = STAGING_ORDER.filter((name) =>
+  filesOfRevision(LOADER_SCHEMA_REVISION).includes(name),
+);
+export type FullFile = (typeof STAGING_ORDER)[number];
 
 /** The strict row schema of each file, imported from @citizenrun/shared. */
-export const ROW_SCHEMAS: { readonly [F in FullFileR0 | 'zip_centroids' | 'geometry']: z.ZodType } =
-  {
-    jurisdictions: BJurisdictionSchema,
-    districts: BDistrictSchema,
-    district_fallbacks: BDistrictFallbackSchema,
-    offices: BOfficeSchema,
-    office_powers: BOfficePowerSchema,
-    elections: BElectionSchema,
-    filing_tracks: BFilingTrackSchema,
-    people: BPersonSchema,
-    person_aliases: BPersonAliasSchema,
-    given_name_aliases: BGivenNameAliasSchema,
-    officeholders: BOfficeholderSchema,
-    zip_centroids: BZipCentroidSchema,
-    geometry: BGeometrySchema,
-  };
+export const ROW_SCHEMAS: { readonly [F in FullFile | 'zip_centroids' | 'geometry']: z.ZodType } = {
+  jurisdictions: BJurisdictionSchema,
+  districts: BDistrictSchema,
+  district_fallbacks: BDistrictFallbackSchema,
+  offices: BOfficeSchema,
+  office_powers: BOfficePowerSchema,
+  elections: BElectionSchema,
+  filing_tracks: BFilingTrackSchema,
+  results: BResultSchema,
+  people: BPersonSchema,
+  person_aliases: BPersonAliasSchema,
+  given_name_aliases: BGivenNameAliasSchema,
+  officeholders: BOfficeholderSchema,
+  power_phrases: BPowerPhrasesSchema,
+  search_synonyms: BSearchSynonymSchema,
+  zip_centroids: BZipCentroidSchema,
+  geometry: BGeometrySchema,
+};
 
-/** The civic table whose id civicId gives; null for files whose table has a composite key. */
-export const CIVIC_ID_TABLE: { readonly [F in FullFileR0 | 'zip_centroids']: CivicTable | null } = {
+/** The civic table whose id civicId gives; null for files whose table is keyed otherwise. */
+export const CIVIC_ID_TABLE: { readonly [F in FullFile | 'zip_centroids']: CivicTable | null } = {
   jurisdictions: 'jurisdictions',
   districts: 'districts',
   district_fallbacks: null,
@@ -59,14 +74,17 @@ export const CIVIC_ID_TABLE: { readonly [F in FullFileR0 | 'zip_centroids']: Civ
   office_powers: null,
   elections: 'elections',
   filing_tracks: 'filing_tracks',
+  results: 'results',
   people: 'people',
   person_aliases: null,
   given_name_aliases: null,
   officeholders: 'officeholders',
+  power_phrases: null, // keyed by the power id
+  search_synonyms: null, // keyed by the term
   zip_centroids: null,
 };
 
-/** True when `name` is a file of FULL_FILES_R0. */
-export function isFullFileR0(name: string): name is FullFileR0 {
-  return (FULL_FILES_R0 as readonly string[]).includes(name);
+/** True when `name` is a file of FULL_FILES. */
+export function isFullFile(name: string): name is FullFile {
+  return (FULL_FILES as readonly string[]).includes(name);
 }

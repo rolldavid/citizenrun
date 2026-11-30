@@ -12,6 +12,7 @@ import {
   BOfficeholderSchema,
   BPersonAliasSchema,
   BPersonSchema,
+  BResultSchema,
   BZipCentroidSchema,
   Hex64Schema,
 } from '@citizenrun/shared';
@@ -28,6 +29,7 @@ import type {
   BOfficeholder,
   BPerson,
   BPersonAlias,
+  BResult,
   BZipCentroid,
 } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -35,8 +37,8 @@ import { ledgerMonth, readStopped } from '../extract/ledger.ts';
 import { NoticeRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
-import { loadBoundarySources } from '../lib/data-files.ts';
-import type { BoundarySource } from '../lib/data-files.ts';
+import { loadBoundarySources, loadPowerPhrases, loadSearchSynonyms } from '../lib/data-files.ts';
+import type { BoundarySource, PowerPhrasesRow, SearchSynonymRow } from '../lib/data-files.ts';
 import { FactSchema } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { HostRegistry, readQueue } from '../lib/fetch/hosts.ts';
@@ -140,6 +142,12 @@ export type StateInputs = {
   readonly notices?: readonly NoticeRow[];
   /** The `extraction` check of that output; null without one (the coverage then reports zeros). */
   readonly extraction?: ExtractionCounts | null;
+  /** Stage 7's results from the newest complete `s07-results` output; none without one. */
+  readonly results?: { readonly meta: StageMeta | null; readonly results: readonly BResult[] };
+  /** Stage 7's cash facts on officeholders from the newest complete `s07-money` output. */
+  readonly money?: { readonly meta: StageMeta | null; readonly facts: readonly Fact[] };
+  /** Stage 11's lean facts on districts from the newest complete `s11-lean` output. */
+  readonly lean?: { readonly meta: StageMeta | null; readonly facts: readonly Fact[] };
 };
 
 /** The share extracted (PIPE-coverage-stats `ai`), from the `extraction` check of `s06-extract`. */
@@ -159,6 +167,9 @@ export type BundleInputs = {
   readonly boundarySources: readonly BoundarySource[];
   /** The month's `pipeline-stopped.json` exists: the AI budget is exhausted (coverage `ai`). */
   readonly aiStopped?: boolean;
+  /** data/power-phrases.yaml and data/search-synonyms.yaml, the national lists of revision 1. */
+  readonly powerPhrases?: readonly PowerPhrasesRow[];
+  readonly searchSynonyms?: readonly SearchSynonymRow[];
 };
 
 const EXTRACTION_CHECK = 'extraction';
@@ -264,6 +275,9 @@ async function readState(
   const deadlines = await stageReader(ctx, 's05-deadlines', state);
   const people = await stageReader(ctx, 's09-people', state);
   const extract = await stageReader(ctx, 's06-extract', state);
+  const results = await stageReader(ctx, 's07-results', state);
+  const money = await stageReader(ctx, 's07-money', state);
+  const lean = await stageReader(ctx, 's11-lean', state);
   const districts = await base.rows('districts', BDistrictSchema);
   const stateDistrict = districts.find((row) => row.source_key.startsWith('tiger:state:'));
   const quotes = await templates.rows(S03_FILES.quotes, QuoteRowSchema);
@@ -341,6 +355,9 @@ async function readState(
     extractFacts: await extract.rows(S06_EXTRACT_FILES.facts, FactSchema),
     notices: await extract.rows(S06_EXTRACT_FILES.notices, NoticeRowSchema),
     extraction: extractionCounts(extract.meta),
+    results: { meta: results.meta, results: await results.rows('results', BResultSchema) },
+    money: { meta: money.meta, facts: await money.rows('facts', FactSchema) },
+    lean: { meta: lean.meta, facts: await lean.rows('facts', FactSchema) },
   };
 }
 
@@ -385,5 +402,7 @@ export async function readInputs(
     listingWebsites: await listingWebsites(ctx, editions),
     boundarySources: await loadBoundarySources(),
     aiStopped: (await readStopped(ctx.bucket, ledgerMonth(ctx.now))) !== null,
+    powerPhrases: await loadPowerPhrases(),
+    searchSynonyms: await loadSearchSynonyms(),
   };
 }

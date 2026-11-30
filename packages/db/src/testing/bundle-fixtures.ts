@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import {
+  BUNDLE_SCHEMA_REVISION,
   BUNDLE_SCHEMA_VERSION,
   BundleManifestSchema,
   BundlePointerSchema,
@@ -27,8 +28,8 @@ import { createMediaAssetWriter } from '../bundle/assets.ts';
 import { insertLoadingBundle, loadBundle } from '../bundle/load.ts';
 import type { LoadResult } from '../bundle/load.ts';
 import { bucketReader } from '../bundle/reader.ts';
-import { FULL_FILES_R0 } from '../bundle/tables.ts';
-import type { FullFileR0 } from '../bundle/tables.ts';
+import { FULL_FILES } from '../bundle/tables.ts';
+import type { FullFile } from '../bundle/tables.ts';
 import type { Db } from '../client.ts';
 import { createEnqueue } from '../queue/enqueue.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
@@ -40,7 +41,7 @@ import { createTestBoss } from './worker.ts';
 // Fixture bundles for the load core (TEST-bundle-loader): every row is made up, for the fixture
 // state ZZ, with names that start "Fixture" and links on example.test.
 
-export type FixtureRows = Partial<Record<FullFileR0, Record<string, unknown>[]>>;
+export type FixtureRows = Partial<Record<FullFile, Record<string, unknown>[]>>;
 
 export type FixtureAsset = {
   kind: 'photo' | 'form';
@@ -60,7 +61,7 @@ export type FixtureBundleInput = {
   };
   assets?: FixtureAsset[];
   manifest?: Partial<BundleManifest>; // applied last: schema_revision, checks, kind
-  corrupt?: { file: FullFileR0; mode: 'flip_byte' | 'truncate' | 'missing' }; // applied after the manifest's sha256 is computed
+  corrupt?: { file: FullFile; mode: 'flip_byte' | 'truncate' | 'missing' }; // applied after the manifest's sha256 is computed
   pointer?: boolean; // also write bundles/index/full.json (BundlePointerSchema)
 };
 
@@ -126,7 +127,7 @@ function baseManifest(kind: 'full' | 'geometry', version: string): BundleManifes
     kind,
     version,
     schema_version: BUNDLE_SCHEMA_VERSION,
-    schema_revision: 0,
+    schema_revision: BUNDLE_SCHEMA_REVISION,
     created_at: versionInstant(version),
     git_sha: FIXTURE_GIT_SHA,
     geometry_version: null,
@@ -239,7 +240,7 @@ export async function writeFixtureBundle(
 ): Promise<{ manifestKey: string; manifest: BundleManifest }> {
   const folder = `bundles/${input.version}`;
   const files: ManifestFile[] = [];
-  for (const name of FULL_FILES_R0) {
+  for (const name of FULL_FILES) {
     const rows = input.files[name];
     if (rows === undefined) {
       continue;
@@ -315,8 +316,28 @@ const ALDER_DISTRICT = tigerDistrictKey('county', '99001');
 const BIRCH_DISTRICT = tigerDistrictKey('county', '99003');
 const CEDAR_DISTRICT = tigerDistrictKey('place', '9900100');
 const WATER_DISTRICT = countyApproxDistrictKey(WATER_KEY);
+const CD_DISTRICT = tigerDistrictKey('cd', '9901');
 
-type Box = readonly [number, number, number, number];
+/** The keys of the ZZ fixture districts: two adjacent counties, a city, the state and its one congressional district. */
+export const ZZ_DISTRICTS = {
+  state: STATE_DISTRICT,
+  alder: ALDER_DISTRICT,
+  birch: BIRCH_DISTRICT,
+  cedar: CEDAR_DISTRICT,
+  water: WATER_DISTRICT,
+  cd: CD_DISTRICT,
+} as const;
+
+/** A box [west, south, east, north] in degrees. */
+export type Box = readonly [number, number, number, number];
+
+/** Options shared by zzBundle and zzGeometry, so the districts' geom_hash and shapes agree. */
+export type ZzShapeOptions = {
+  /** Add the congressional district `tiger:cd:9901` over the state's square. */
+  cd?: boolean;
+  /** Replace the square of a district, keyed by its source key. */
+  boxes?: Readonly<Record<string, Box>>;
+};
 
 const ZZ_SQUARES: readonly { key: string; box: Box }[] = [
   { key: STATE_DISTRICT, box: [-41, 29, -39, 31] },
@@ -324,6 +345,14 @@ const ZZ_SQUARES: readonly { key: string; box: Box }[] = [
   { key: BIRCH_DISTRICT, box: [-40, 29, -39, 31] },
   { key: CEDAR_DISTRICT, box: [-40.8, 29.8, -40.4, 30.2] },
 ];
+
+function zzSquares(options: ZzShapeOptions): { key: string; box: Box }[] {
+  const squares = [...ZZ_SQUARES];
+  if (options.cd === true) {
+    squares.push({ key: CD_DISTRICT, box: [-41, 29, -39, 31] });
+  }
+  return squares.map(({ key, box }) => ({ key, box: options.boxes?.[key] ?? box }));
+}
 const OUTLINE_SVG = 'M0 0L1000 0L1000 1000L0 1000Z';
 const OUTLINE_BBOX = [0, 0, 1000, 1000] as const;
 
@@ -334,9 +363,9 @@ function fallbackHash(viaKeys: readonly string[]): string {
     .digest('hex');
 }
 
-function zzGeomHashes(): Map<string, string> {
+function zzGeomHashes(options: ZzShapeOptions = {}): Map<string, string> {
   const hashes = new Map<string, string>();
-  for (const { key, box } of ZZ_SQUARES) {
+  for (const { key, box } of zzSquares(options)) {
     hashes.set(key, sha256Hex(squareWkbHex(...box)));
   }
   hashes.set(WATER_DISTRICT, fallbackHash([ALDER_DISTRICT]));
@@ -349,11 +378,11 @@ function centre(box: Box): [number, number] {
 
 /** The ZZ geometry bundle: four exact squares around (-40, 30), the approximate water district with no shapes, one ZIP centroid. */
 export function zzGeometry(
-  options: { version?: string } = {},
+  options: { version?: string } & ZzShapeOptions = {},
 ): NonNullable<FixtureBundleInput['geometry']> {
-  const hashes = zzGeomHashes();
+  const hashes = zzGeomHashes(options);
   const alder = ZZ_SQUARES[1]?.box ?? [0, 0, 0, 0];
-  const rows: Record<string, unknown>[] = ZZ_SQUARES.map(({ key, box }) => {
+  const rows: Record<string, unknown>[] = zzSquares(options).map(({ key, box }) => {
     const wkb = squareWkbHex(...box);
     return {
       source_key: key,
@@ -497,22 +526,66 @@ function track(key: string, electionDate: string, today: string): Record<string,
   };
 }
 
+/** The power ids of the fixture phrase lists, and a word every fixture phrase holds. */
+export const ZZ_PHRASE_POWERS = ['zoning-land-use', 'rent-tenant-rules'] as const;
+export const ZZ_PHRASE_WORD = 'quokka';
+
+/** The fixture search synonyms: lower-case terms with what each expands to. */
+export const ZZ_SYNONYMS: readonly { term: string; expands_to: readonly string[] }[] = [
+  { term: 'fixture light', expands_to: ['fixture electricity', 'fixture power'] },
+  { term: 'fixture rent', expands_to: ['fixture housing'] },
+  { term: 'fixture water', expands_to: ['fixture utility'] },
+];
+
+/** A past general result of an office: two fixture candidates, the first the winner. */
+function result(slug: string, number: string, date: string, today: string, k: number) {
+  const winner = 600 + k;
+  const runner = 400;
+  return {
+    source_key: electionKey(slug, date, 'general', null),
+    office_key: slug,
+    election_key: null,
+    election_date: date,
+    kind: 'general',
+    party: null,
+    turnout_class: 'midterm_general',
+    total_votes: winner + runner,
+    winner_votes: winner,
+    margin_votes: winner - runner,
+    contested: true,
+    candidates: [
+      { name: `Fixture Winner ${number}`, party: null, votes: winner, winner: true },
+      { name: `Fixture Runner ${number}`, party: null, votes: runner, winner: false },
+    ],
+    certified: true,
+    source_url: 'https://example.test/fixture-results',
+    checked_at: `${today}T00:00:00.000Z`,
+  };
+}
+
 /**
  * A consistent fixture bundle for the state ZZ: five jurisdictions, five districts (one
  * approximate, with its fallback), `offices` county-commission seats (default 20) alternating
  * between the two counties, each with one power, `electionsPerOffice` elections (default 2) with one
- * track each, one holder and one alias; and one given-name pair.
+ * track each, one holder and one alias; and one given-name pair. With `results`, each office has
+ * that many past general results; with `powerPhrases`, the phrase lists of ZZ_PHRASE_POWERS; with
+ * `searchSynonyms`, ZZ_SYNONYMS; with `cd`, the congressional district over the state.
  */
-export function zzBundle(options: {
-  today: string;
-  offices?: number;
-  electionsPerOffice?: 1 | 2;
-  photoSha?: string;
-}): FixtureRows {
+export function zzBundle(
+  options: {
+    today: string;
+    offices?: number;
+    electionsPerOffice?: 1 | 2;
+    photoSha?: string;
+    results?: number;
+    powerPhrases?: boolean;
+    searchSynonyms?: boolean;
+  } & ZzShapeOptions,
+): FixtureRows {
   const { today } = options;
   const officeCount = options.offices ?? 20;
   const electionsPerOffice = options.electionsPerOffice ?? 2;
-  const hashes = zzGeomHashes();
+  const hashes = zzGeomHashes(options);
   const rows: Required<FixtureRows> = {
     jurisdictions: [
       jurisdiction(STATE_KEY, 'state', 'Fixture State', null),
@@ -585,7 +658,22 @@ export function zzBundle(options: {
       },
     ],
     officeholders: [],
+    results: [],
+    power_phrases: [],
+    search_synonyms: [],
   };
+  if (options.cd === true) {
+    rows.districts.push(
+      district(
+        CD_DISTRICT,
+        STATE_KEY,
+        'Fixture Congressional District 1',
+        'federal',
+        'exact',
+        hashes.get(CD_DISTRICT),
+      ),
+    );
+  }
   for (let index = 1; index <= officeCount; index += 1) {
     const number = String(index).padStart(3, '0');
     const slug = `zz-fixture-seat-${number}`;
@@ -661,8 +749,34 @@ export function zzBundle(options: {
       cash_as_of: null,
       cash_source_url: null,
     });
+    for (let k = 0; k < (options.results ?? 0); k += 1) {
+      rows.results.push(result(slug, number, datePlus(today, -800 - 365 * k), today, k));
+    }
   }
-  return rows;
+  if (options.powerPhrases === true) {
+    rows.power_phrases = ZZ_PHRASE_POWERS.map((powerId) => ({
+      source_key: powerId,
+      power_id: powerId,
+      phrases: Array.from(
+        { length: 20 },
+        (_, i) => `fixture ${ZZ_PHRASE_WORD} question ${String(i + 1)} about ${powerId}`,
+      ),
+    }));
+  }
+  if (options.searchSynonyms === true) {
+    rows.search_synonyms = ZZ_SYNONYMS.map(({ term, expands_to }) => ({
+      source_key: term,
+      term,
+      expands_to: [...expands_to],
+    }));
+  }
+  const { results, power_phrases: powerPhrases, search_synonyms: synonyms, ...r0 } = rows;
+  return {
+    ...r0,
+    ...(options.results === undefined ? {} : { results }),
+    ...(options.powerPhrases === true ? { power_phrases: powerPhrases } : {}),
+    ...(options.searchSynonyms === true ? { search_synonyms: synonyms } : {}),
+  };
 }
 
 /** The photo record of a fixture person whose photo is at `asset`. */
@@ -708,6 +822,9 @@ const SNAPSHOT_TABLES: readonly { table: string; keys: readonly string[] }[] = [
   { table: 'person_aliases', keys: ['person_id', 'alias'] },
   { table: 'given_name_aliases', keys: ['canonical', 'alias'] },
   { table: 'officeholders', keys: ['id'] },
+  { table: 'results', keys: ['id'] },
+  { table: 'powers', keys: ['id'] },
+  { table: 'search_synonyms', keys: ['term'] },
   { table: 'bundle_changes', keys: ['id'] },
   { table: 'users', keys: ['id'] },
 ];

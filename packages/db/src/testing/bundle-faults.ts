@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { LOADER_SCHEMA_REVISION } from '@citizenrun/shared';
-import type { FullFileR0 } from '../bundle/tables.ts';
+import type { FullFile } from '../bundle/tables.ts';
 import { fixturePhotoRecord, zzBundle, zzGeometry } from './bundle-fixtures.ts';
 import type { FixtureBundleInput, FixtureRows } from './bundle-fixtures.ts';
 
@@ -18,12 +18,16 @@ export type GateFault = {
 /** A geometry version no base input uses, so a fault's geometry is always staged. */
 const FAULT_GEOMETRY_VERSION = '20270103T000000Z-geometry';
 const SHRINK_DROPPED_ROWS = 51; // 5.1% of 1,000
+const FIXTURE_PHRASES = Array.from(
+  { length: 20 },
+  (_, i) => `fixture question ${String(i + 1)} about no power`,
+);
 
 function hash(text: string): string {
   return createHash('sha256').update(text, 'utf8').digest('hex');
 }
 
-function rowsOf(input: FixtureBundleInput, file: FullFileR0): Record<string, unknown>[] {
+function rowsOf(input: FixtureBundleInput, file: FullFile): Record<string, unknown>[] {
   const rows = input.files[file];
   if (rows === undefined || rows.length === 0) {
     throw new Error(`The base input has no ${file} rows.`);
@@ -31,7 +35,7 @@ function rowsOf(input: FixtureBundleInput, file: FullFileR0): Record<string, unk
   return rows;
 }
 
-function firstRow(input: FixtureBundleInput, file: FullFileR0): Record<string, unknown> {
+function firstRow(input: FixtureBundleInput, file: FullFile): Record<string, unknown> {
   const [row] = rowsOf(input, file);
   if (row === undefined) {
     throw new Error(`The base input has no ${file} rows.`);
@@ -138,6 +142,61 @@ export const GATE_FAULTS: readonly GateFault[] = [
     build: (base) => {
       const input = structuredClone(base);
       firstRow(input, 'offices').district_key = 'tiger:county:99999';
+      return input;
+    },
+  },
+  {
+    label: 'result-unknown-office',
+    gate: 'references',
+    needsPriorLoad: false,
+    build: (base) => {
+      const input = structuredClone(base);
+      input.files.results = [
+        {
+          source_key: 'zz-fixture-no-such-office|2024-11-05|general|',
+          office_key: 'zz-fixture-no-such-office',
+          election_key: null,
+          election_date: '2024-11-05',
+          kind: 'general',
+          party: null,
+          turnout_class: 'presidential_general',
+          total_votes: 10,
+          winner_votes: 6,
+          margin_votes: 2,
+          contested: true,
+          candidates: null,
+          certified: true,
+          source_url: null,
+          checked_at: null,
+        },
+      ];
+      return input;
+    },
+  },
+  {
+    label: 'shrink-results',
+    gate: 'shrink:results',
+    needsPriorLoad: true,
+    build: (base) => {
+      const input = structuredClone(base);
+      const rows = rowsOf(input, 'results');
+      input.files.results = rows.slice(0, Math.max(rows.length - SHRINK_DROPPED_ROWS, 0));
+      return input;
+    },
+  },
+  {
+    label: 'unknown-power-phrases',
+    gate: 'reference_ids',
+    needsPriorLoad: false,
+    build: (base) => {
+      const input = structuredClone(base);
+      input.files.power_phrases = [
+        {
+          source_key: 'fixture-no-such-power',
+          power_id: 'fixture-no-such-power',
+          phrases: [...FIXTURE_PHRASES],
+        },
+      ];
       return input;
     },
   },

@@ -58,6 +58,8 @@ const CIVIC_TABLES = [
   'offices',
   'people',
   'person_aliases',
+  'results',
+  'search_synonyms',
   'zip_centroids',
 ];
 // Every bio a seed user may carry.

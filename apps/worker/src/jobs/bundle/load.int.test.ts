@@ -161,8 +161,8 @@ async function expectGateRejects(fault: GateFault): Promise<void> {
   const db = getTestDb();
   let base: FixtureBundleInput;
   if (fault.needsPriorLoad) {
-    // The shrink gate compares with 1,000 live rows.
-    const files = zzBundle({ today: TODAY, offices: 1000, electionsPerOffice: 1 });
+    // The shrink gates compare with 1,000 live rows: office powers, and one result per office.
+    const files = zzBundle({ today: TODAY, offices: 1000, electionsPerOffice: 1, results: 1 });
     await loadFixture(db, input(0, files), { now: NOW });
     base = input(1, files);
   } else {

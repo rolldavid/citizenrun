@@ -217,6 +217,14 @@ describe('J-bundle.poll', () => {
     expect(second.updated_at).toBe(clock.now().toISOString());
   });
 
+  it('loader.json holds revision 1', async () => {
+    await poll(new FakeClock(NOW));
+    const info = await loaderInfo();
+    expect(LOADER_SCHEMA_REVISION).toBe(1);
+    expect(info.schema_revision).toBe(LOADER_SCHEMA_REVISION);
+    expect(info.schema_version).toBe(1);
+  });
+
   it('the alarm fires at 49 hours', async () => {
     const db = getTestDb();
     const row = await insertDataBundle(db, {

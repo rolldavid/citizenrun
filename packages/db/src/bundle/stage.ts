@@ -11,8 +11,8 @@ import {
 import { checkCompatibility } from './gates.ts';
 import { geometryManifestRelPath, geometryManifestRelPathOf, joinRelative } from './paths.ts';
 import type { BundleReader } from './reader.ts';
-import { CIVIC_ID_TABLE, FULL_FILES_R0, ROW_SCHEMAS } from './tables.ts';
-import type { FullFileR0 } from './tables.ts';
+import { CIVIC_ID_TABLE, FULL_FILES, ROW_SCHEMAS } from './tables.ts';
+import type { FullFile } from './tables.ts';
 
 // Staging (PIPE-loader): every validated line into staging.bundle_rows with its civic
 // id, changed geometry into staging.district_geometry. A failing line is recorded by file and line
@@ -26,14 +26,14 @@ const REPORT_ENTRIES_KEPT = 20; // PIPE-loader-gates: at most 20 entries per lis
 export type LineRef = { file: string; line: number }; // line is 1-based
 
 export type StageReport = {
-  rows: Partial<Record<FullFileR0 | 'zip_centroids', number>>;
+  rows: Partial<Record<FullFile | 'zip_centroids', number>>;
   checksumFailures: string[]; // bundle-relative file paths
   schemaFailures: LineRef[]; // at most SCHEMA_FAILURES_KEPT
   personalData: (LineRef & { field: string })[]; // at most 20
   duplicateKeys: LineRef[]; // the second and later rows of a file with the same source_key, at most 20
 };
 
-type StagedFile = FullFileR0 | 'zip_centroids';
+type StagedFile = FullFile | 'zip_centroids';
 type StagedRow = { line: number; id: string | null; sourceKey: string; data: string };
 
 /** The scanned name fields of each file (PIPE-loader-gates `personal_data`, D-084). */
@@ -42,6 +42,9 @@ const PERSONAL_FIELDS: Partial<Record<StagedFile, readonly string[]>> = {
   person_aliases: ['alias'],
   officeholders: ['seat_label'],
 };
+
+/** The name field of each entry of a result's candidates (PIPE-loader-gates `personal_data`). */
+const CANDIDATE_NAME_FIELD = 'candidates.name';
 
 /** A report with nothing in it. */
 export function emptyStageReport(): StageReport {
@@ -102,6 +105,18 @@ function scanPersonal(
       report.personalData.length < REPORT_ENTRIES_KEPT
     ) {
       report.personalData.push({ file, line, field });
+    }
+  }
+  if (file === 'results' && Array.isArray(row.candidates)) {
+    for (const candidate of row.candidates as unknown[]) {
+      const name = isRecord(candidate) ? candidate.name : undefined;
+      if (
+        typeof name === 'string' &&
+        looksPersonal(name) &&
+        report.personalData.length < REPORT_ENTRIES_KEPT
+      ) {
+        report.personalData.push({ file, line, field: CANDIDATE_NAME_FIELD });
+      }
     }
   }
 }
@@ -202,7 +217,7 @@ async function stageRows(
   await recordDuplicates(db, bundleId, file, report);
 }
 
-/** Stages every FULL_FILES_R0 file the manifest lists, in that order; a file it does not list is skipped and its table left untouched. */
+/** Stages every FULL_FILES file the manifest lists, in that order; a file it does not list is skipped and its table left untouched. */
 export async function stageFullFiles(
   db: Db,
   reader: BundleReader,
@@ -210,7 +225,7 @@ export async function stageFullFiles(
   bundleId: string,
 ): Promise<StageReport> {
   const report = emptyStageReport();
-  for (const file of FULL_FILES_R0) {
+  for (const file of FULL_FILES) {
     const entry = manifest.files.find((candidate) => candidate.name === file);
     if (entry !== undefined) {
       await stageRows(db, reader, bundleId, file, entry, report);

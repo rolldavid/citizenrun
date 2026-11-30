@@ -1,11 +1,11 @@
 {
   "format": "citizenrun-bundle",
   "kind": "full",
-  "version": "sample-20261128T035124Z-full",
+  "version": "sample-20261130T000108Z-full",
   "schema_version": 1,
-  "schema_revision": 0,
-  "created_at": "2026-11-28T03:58:26.208Z",
-  "git_sha": "1cccc85037ced9ff6fcf4f91e3af17d4ef70e8da",
+  "schema_revision": 1,
+  "created_at": "2026-11-30T00:50:17.431Z",
+  "git_sha": "ffe8e837f0a6fac332ac48c9abcc2f49cc77d40d",
   "geometry_version": "sample-20261128T013452Z-geometry",
   "tiger_vintage": null,
   "states": [
@@ -41,8 +41,8 @@
       "name": "offices",
       "state": null,
       "path": "offices.ndjson.gz",
-      "sha256": "76a4334467c87200ee723291c5065cb6ad36e62d549fcd4174f343e5c182c0de",
-      "bytes": 17744,
+      "sha256": "92c7792454eb3feee9548b22d04650aa19e39df9121f164d64c58282d8b8f4dd",
+      "bytes": 17752,
       "rows": 194
     },
     {
@@ -70,6 +70,14 @@
       "rows": 658
     },
     {
+      "name": "results",
+      "state": null,
+      "path": "results.ndjson.gz",
+      "sha256": "04251a987f518168c6d4e6103f42021da176279a3e6de92ad7e342995d1fd878",
+      "bytes": 853,
+      "rows": 6
+    },
+    {
       "name": "people",
       "state": null,
       "path": "people.ndjson.gz",
@@ -89,8 +97,8 @@
       "name": "officeholders",
       "state": null,
       "path": "officeholders.ndjson.gz",
-      "sha256": "dd15f0a15bb1a643a1656d77a876dd0dc5d8968174c33ffdb5f997da2aa45aed",
-      "bytes": 1793,
+      "sha256": "708a718587d3268e2c99ecb28fa677933a0094b9c2fe5ec84b9d6a96852774d9",
+      "bytes": 1977,
       "rows": 49
     },
     {
@@ -100,6 +108,22 @@
       "sha256": "cebd9879e9361e3dc8eec426a162850912106bbb5eca4f607271606d04fe20d9",
       "bytes": 25184,
       "rows": 2825
+    },
+    {
+      "name": "power_phrases",
+      "state": null,
+      "path": "power_phrases.ndjson.gz",
+      "sha256": "bd6061dc58a0be6dc955af339dd49fd6c82a7c6e06b8cf7ea310cdc3f0c5d44a",
+      "bytes": 13300,
+      "rows": 41
+    },
+    {
+      "name": "search_synonyms",
+      "state": null,
+      "path": "search_synonyms.ndjson.gz",
+      "sha256": "4b945ff262b89d3db97421ce410e269857689f6a8bf6135107c1af621a7be20e",
+      "bytes": 564,
+      "rows": 36
     }
   ],
   "assets": [
@@ -270,6 +294,16 @@
       "downloaded_on": "2026-11-26",
       "source_url": "https://www.eia.gov/electricity/data/eia861/zip/f8612025.zip"
     },
+    "fec-weball:2024": {
+      "edition": "2026-11-29",
+      "downloaded_on": "2026-11-29",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/2024/weball24.zip"
+    },
+    "fec-weball:2026": {
+      "edition": "2026-11-29",
+      "downloaded_on": "2026-11-29",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/2026/weball26.zip"
+    },
     "irs-eobmf": {
       "edition": "2026-11-10",
       "downloaded_on": "2026-11-27",
@@ -279,6 +313,16 @@
       "edition": "2026",
       "downloaded_on": "2026-11-26",
       "source_url": "https://apps.irs.gov/pub/epostcard/990/xml/2026/index_2026.csv"
+    },
+    "medsl-precinct-2022": {
+      "edition": "2026-09-18",
+      "downloaded_on": "2026-11-29",
+      "source_url": "https://doi.org/10.7910/DVN/UYQIEP"
+    },
+    "medsl-precinct-2024": {
+      "edition": "2026-05-01",
+      "downloaded_on": "2026-11-29",
+      "source_url": "https://doi.org/10.7910/DVN/NYTPDU"
     },
     "nicknames": {
       "edition": "ed160b3af2d17e1af8ebd570f10a10e4dade4ff4",
@@ -309,6 +353,31 @@
       "edition": "2026",
       "downloaded_on": "2026-11-27",
       "source_url": "https://www2.census.gov/geo/tiger/TIGER2026/"
+    },
+    "tiger-cd-past:2022": {
+      "edition": "2022",
+      "downloaded_on": "2026-11-29",
+      "source_url": "https://www2.census.gov/geo/tiger/TIGER2022/CD/"
+    },
+    "tiger-cd-past:2024": {
+      "edition": "2024",
+      "downloaded_on": "2026-11-29",
+      "source_url": "https://www2.census.gov/geo/tiger/TIGER2024/CD/"
+    },
+    "tiger-sld-past:2022": {
+      "edition": "2022",
+      "downloaded_on": "2026-11-29",
+      "source_url": "https://www2.census.gov/geo/tiger/TIGER2022/SLDU/"
+    },
+    "tiger-sld-past:2024": {
+      "edition": "2024",
+      "downloaded_on": "2026-11-29",
+      "source_url": "https://www2.census.gov/geo/tiger/TIGER2024/SLDU/"
+    },
+    "vest": {
+      "edition": "2026-10-03",
+      "downloaded_on": "2026-11-29",
+      "source_url": "https://doi.org/10.7910/DVN/K7760H"
     },
     "wikidata": {
       "edition": "2026-11-28",
@@ -651,6 +720,11 @@
       "name": "geometry_valid:WY",
       "passed": true,
       "detail": "passed"
+    },
+    {
+      "name": "results_without_office",
+      "passed": true,
+      "detail": "NC=0 WA=0"
     },
     {
       "name": "slug_unique",

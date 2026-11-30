@@ -3,8 +3,13 @@
 import { fitsDayJob } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, BOffice, FieldMetaRow } from '@citizenrun/shared';
 import type { NoticeRow } from '../extract/stage6-files.ts';
-import { FRESHNESS_DAYS } from '../lib/confidence.ts';
-import { factKey, groupFacts, mergeFacts as mergeTableFacts } from '../lib/facts.ts';
+import { FRESHNESS_DAYS, resolve } from '../lib/confidence.ts';
+import {
+  UnknownFactFieldError,
+  factKey,
+  groupFacts,
+  mergeFacts as mergeTableFacts,
+} from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import {
   checkDateInRange,
@@ -23,6 +28,7 @@ import { settleDeadlineNotices } from './notices.ts';
 import type { NoticeOffice } from './notices.ts';
 
 const MS_PER_DAY = 86_400_000;
+const LEAN_LIMIT = 100; // B-districts: a lean is in points, -100 to 100
 
 type Confidence = FieldMetaRow['confidence'];
 
@@ -34,6 +40,73 @@ const META_TABLES: readonly MetaTable[] = [
   'elections',
   'filing_tracks',
 ];
+
+/** The officeholders columns a fact may set: stage 7's cash values, which carry no field_meta. */
+const OFFICEHOLDER_FACT_FIELDS: ReadonlySet<string> = new Set([
+  'cash_on_hand_cents',
+  'cash_as_of',
+  'cash_source_url',
+]);
+
+function isHttps(url: string | null): url is string {
+  return url !== null && url.startsWith('https://');
+}
+
+/**
+ * The proof URL of a field whose only evidence is `estimate` evidence carrying a source URL: an
+ * estimate has no quote, so resolve leaves its source_url null; the merge sets the URL the
+ * estimate was taken from (PIPE-lean `field_meta.lean`). Other entries are returned unchanged.
+ */
+function estimateUrl(
+  meta: FieldMetaRow,
+  evidence: readonly { kind: string; source_url: string | null }[],
+): FieldMetaRow {
+  if (meta.source_url !== null || evidence.length === 0) return meta;
+  if (!evidence.every((item) => item.kind === 'estimate')) return meta;
+  const url = evidence.find((item) => isHttps(item.source_url))?.source_url ?? null;
+  return url === null ? meta : { ...meta, source_url: url };
+}
+
+/** Stage 7's cash facts on officeholders: values only, each resolved by PIPE-confidence. */
+function mergeHolderFacts(
+  rows: AssembledRows['officeholders'],
+  grouped: ReturnType<typeof groupFacts>,
+  now: Date,
+): { rows: AssembledRows['officeholders']; conflicts: number } {
+  const fields = new Map<string, string[]>();
+  for (const key of grouped.keys()) {
+    const [table, rowKey, field] = splitFactKey(key);
+    if (table !== 'officeholders') continue;
+    const list = fields.get(rowKey) ?? [];
+    list.push(field);
+    fields.set(rowKey, list);
+  }
+  let conflicts = 0;
+  const out = rows.map((row) => {
+    const rowFields = fields.get(row.source_key);
+    if (rowFields === undefined) return row;
+    const merged: Record<string, unknown> = { ...row };
+    for (const field of [...rowFields].sort()) {
+      if (!OFFICEHOLDER_FACT_FIELDS.has(field)) {
+        throw new UnknownFactFieldError('officeholders', field);
+      }
+      const evidence =
+        grouped.get(factKey({ table: 'officeholders', key: row.source_key, field })) ?? [];
+      const result = resolve(field, evidence, now);
+      merged[field] = result.value ?? null;
+      if (result.conflict !== null) conflicts += 1;
+    }
+    return merged as AssembledRows['officeholders'][number];
+  });
+  return { rows: out, conflicts };
+}
+
+/** `<table>|<key>|<field>` split back into its parts; the key may itself hold `|`. */
+function splitFactKey(key: string): [string, string, string] {
+  const first = key.indexOf('|');
+  const last = key.lastIndexOf('|');
+  return [key.slice(0, first), key.slice(first + 1, last), key.slice(last + 1)];
+}
 
 /**
  * For each row and field with at least one fact: the facts' evidence plus the owning stage's
@@ -70,9 +143,27 @@ export function mergeFacts(
       },
       now,
     );
-    (out as Record<MetaTable, unknown[]>)[table] = merged.rows;
+    const before = new Map(
+      (rows[table] as readonly { source_key: string }[]).map((row) => [row.source_key, row]),
+    );
+    (out as Record<MetaTable, unknown[]>)[table] = merged.rows.map((row) => {
+      let fieldMeta = row.field_meta;
+      for (const [field, meta] of Object.entries(row.field_meta)) {
+        const evidence = grouped.get(factKey({ table, key: row.source_key, field }));
+        if (evidence === undefined) continue;
+        const own = before.get(row.source_key) as Record<string, unknown> | undefined;
+        // Only when the owning stage gave no value: the estimate is then the field's only evidence.
+        if (own?.[field] !== null && own?.[field] !== undefined) continue;
+        const fixed = estimateUrl(meta, evidence);
+        if (fixed !== meta) fieldMeta = { ...fieldMeta, [field]: fixed };
+      }
+      return fieldMeta === row.field_meta ? row : { ...row, field_meta: fieldMeta };
+    });
     conflicts += merged.conflicts.length;
   }
+  const holders = mergeHolderFacts(rows.officeholders, grouped, now);
+  out.officeholders = holders.rows;
+  conflicts += holders.conflicts;
   return { rows: out, conflicts };
 }
 
@@ -387,9 +478,23 @@ export function applyPlausibility(
     const electionDate = electionDates.get(track.election_key);
     tracks.push(electionDate === undefined ? track : dropTrackValues(track, electionDate, dropped));
   }
+  // A lean is a share of the vote in points: outside -100 to 100 it is dropped with its basis.
+  const districts = rows.districts.map((district) => {
+    if (district.lean === null || (district.lean >= -LEAN_LIMIT && district.lean <= LEAN_LIMIT)) {
+      return district;
+    }
+    count(dropped, 'plausibility_dropped:lean_range');
+    return {
+      ...district,
+      lean: null,
+      lean_basis: null,
+      field_meta: withoutMeta(district.field_meta, ['lean', 'lean_basis']),
+    };
+  });
   return {
     rows: {
       ...rows,
+      districts,
       offices,
       office_powers: rows.office_powers.filter((power) => !droppedOffices.has(power.office_key)),
       elections,

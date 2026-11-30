@@ -1,6 +1,16 @@
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
 import type { Db } from '@citizenrun/db';
 import {
+  createMediaAssetWriter,
+  diskReader,
+  insertLoadingBundle,
+  loadBundle,
+} from '@citizenrun/db/bundle';
+import {
   captureLogs,
+  fixtureEnqueue,
   fixtureVersion,
   getTestDb,
   insertDistrict,
@@ -11,6 +21,7 @@ import {
   insertOfficeholder,
   insertResult,
   loadFixture,
+  testMediaStore,
   zzBundle,
   zzGeometry,
 } from '@citizenrun/db/testing';
@@ -777,4 +788,169 @@ describe('J-score.offices', () => {
     expect(offices).toEqual([{ n: 20, unscored: 0 }]);
     expect(doneLines()).toEqual([expect.objectContaining({ reason: 'bundle', offices: 20 })]);
   });
+
+  it("votes to win on the sample's real results", { timeout: 180_000 }, async () => {
+    const db = getTestDb();
+    // powers is a reference table the harness keeps between tests: the sample's phrases are undone.
+    const powers = await db.execute<{ id: string; phrases: string[]; search: string | null }>(
+      sql`select id, phrases, search::text as search from powers`,
+      'objects',
+    );
+    try {
+      await votesOnTheSample(db);
+    } finally {
+      await db.execute(
+        sql`update powers p set phrases = s.phrases, search = s.search::tsvector
+            from (select * from jsonb_to_recordset(${JSON.stringify(powers)}::jsonb)
+                  as x(id text, phrases text[], search text)) s
+            where p.id = s.id`,
+      );
+    }
+  });
 });
+
+/** The turnout factors in percent, copied from L-scoring-constants' TURNOUT_TABLE. */
+const TURNOUT_PERCENT: Readonly<Record<TurnoutClass, number>> = {
+  presidential_general: 100,
+  midterm_general: 75,
+  odd_year_general: 45,
+  primary: 35,
+  standalone_local: 25,
+  odd_year_statewide: 45,
+  spring_local: 25,
+  spring_with_presidential_primary: 35,
+  runoff: 25,
+};
+
+/** The committed sample's full manifest, read as seed step 020-sample-bundle reads it. */
+const SAMPLE_MANIFEST = fileURLToPath(
+  new URL('../../../../../packages/db/src/seed/sample-bundle/full/manifest.json', import.meta.url),
+);
+
+/** Live NC and WA offices whose election is fileable at `$now` in their jurisdiction's zone. */
+function fileableGeneral(now: Date): ReturnType<typeof sql> {
+  return sql`exists (
+    select 1 from elections e
+    where e.office_id = o.id and e.retired_at is null and e.kind = 'general'
+      and (e.filing_deadline >= (${now.toISOString()}::timestamptz at time zone z.zone)::date
+           or (e.filing_deadline is null
+               and e.election_date > (${now.toISOString()}::timestamptz at time zone z.zone)::date)))`;
+}
+
+/** The zone of an office: its jurisdiction's, else its state's. */
+const OFFICE_ZONE = sql`cross join lateral (
+    select coalesce(j.timezone, sj.timezone) as zone
+    from jurisdictions j left join jurisdictions sj on sj.source_key = 'state:' || o.state
+    where j.id = o.jurisdiction_id) z`;
+
+const GENERAL_RESULT = sql`exists (select 1 from results r
+    where r.office_id = o.id and r.kind = 'general' and r.winner_votes > 0)`;
+
+async function votesOnTheSample(db: Db): Promise<void> {
+  const reader = diskReader(SAMPLE_MANIFEST);
+  const manifest = await reader.readManifest('manifest.json');
+  const now = new Date(manifest.created_at);
+  const bundleId = await db.transaction((tx) =>
+    insertLoadingBundle(tx, { version: manifest.version, kind: 'full' }),
+  );
+  if (bundleId === null) throw new Error('No bundle row.');
+  const loaded = await loadBundle(db, reader, 'manifest.json', {
+    bundleId,
+    approved: true,
+    now,
+    enqueue: await fixtureEnqueue(),
+    media: createMediaAssetWriter(testMediaStore()),
+  });
+  expect(loaded.status).toBe('loaded');
+  const run = await runJob(scoreOffices, NIGHTLY, { clock: new FakeClock(now) });
+  expect(run.outcome).toBe('completed');
+
+  // Selected by query, never by slug or count: North Carolina's in slug order, then Washington's.
+  const taken = await db.execute<{ id: string; slug: string; state: string }>(
+    sql`select o.id, o.slug, o.state::text as state from offices o ${OFFICE_ZONE}
+        where o.retired_at is null and o.state in ('NC', 'WA')
+          and o.votes_estimated = false and o.decided_in = 'general'
+          and ${fileableGeneral(now)}
+        order by case o.state when 'NC' then 0 else 1 end, o.slug
+        limit 3`,
+    'objects',
+  );
+  if (taken.length === 0) {
+    const [counts] = await db.execute<{ m: number; n: number }>(
+      sql`select count(*) filter (where ${GENERAL_RESULT})::int as m,
+                 count(*) filter (where ${GENERAL_RESULT} and o.decided_in = 'general'
+                                    and ${fileableGeneral(now)})::int as n
+          from offices o ${OFFICE_ZONE}
+          where o.retired_at is null and o.state in ('NC', 'WA')`,
+      'objects',
+    );
+    throw new Error(
+      `no qualifying office: withResult=${String(counts?.m)} withGeneralResult=${String(counts?.n)}`,
+    );
+  }
+
+  const sampleResults = new Map(
+    gunzipSync(await readFile(SAMPLE_MANIFEST.replace(/manifest\.json$/, 'results.ndjson.gz')))
+      .toString('utf8')
+      .split('\n')
+      .filter((line) => line !== '')
+      .map((line) => {
+        const row = JSON.parse(line) as {
+          source_key: string;
+          winner_votes: number | null;
+          turnout_class: string;
+        };
+        return [row.source_key, row] as const;
+      }),
+  );
+  for (const office of taken) {
+    const [target] = await db.execute<{ turnout_class: TurnoutClass }>(
+      sql`select e.turnout_class from elections e
+          join offices o on o.id = e.office_id ${OFFICE_ZONE}
+          where o.id = ${office.id}::uuid and e.retired_at is null and e.kind = 'general'
+            and (e.filing_deadline >= (${now.toISOString()}::timestamptz at time zone z.zone)::date
+                 or (e.filing_deadline is null
+                     and e.election_date > (${now.toISOString()}::timestamptz at time zone z.zone)::date))
+          order by e.election_date, e.id
+          limit 1`,
+      'objects',
+    );
+    const results = await db.execute<{
+      source_key: string;
+      winner_votes: number | null;
+      turnout_class: TurnoutClass;
+    }>(
+      sql`select source_key, winner_votes, turnout_class from results
+          where office_id = ${office.id}::uuid and kind = 'general'
+          order by election_date desc, certified desc, id`,
+      'objects',
+    );
+    const last = results.find((row) => row.winner_votes !== null && row.winner_votes > 0);
+    if (target === undefined || last?.winner_votes === undefined || last.winner_votes === null) {
+      throw new Error(`office ${office.slug} has no target or no general result`);
+    }
+    // ceil(winner × target% × 110 / (last% × 100)), in integers (L-votes-to-win).
+    const numerator = last.winner_votes * TURNOUT_PERCENT[target.turnout_class] * 110;
+    const denominator = TURNOUT_PERCENT[last.turnout_class] * 100;
+    const expected = Math.floor((numerator + denominator - 1) / denominator);
+    const [stored] = await db.execute<{
+      votes_to_win: number | null;
+      votes_low: number | null;
+      votes_high: number | null;
+    }>(
+      sql`select votes_to_win, votes_low, votes_high from offices where id = ${office.id}::uuid`,
+      'objects',
+    );
+    expect(stored, office.slug).toEqual({
+      votes_to_win: expected,
+      votes_low: null,
+      votes_high: null,
+    });
+    for (const row of results) {
+      const inSample = sampleResults.get(row.source_key);
+      expect(inSample, row.source_key).toBeDefined();
+      expect(inSample?.winner_votes).toBe(row.winner_votes);
+      expect(inSample?.turnout_class).toBe(row.turnout_class);
+    }
+  }
+}

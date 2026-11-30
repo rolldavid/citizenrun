@@ -19,7 +19,7 @@ import { clearStaging, stageFullFiles, stageGeometry } from './stage.ts';
 import type { StageReport } from './stage.ts';
 import { BundleStatsSchema, emptyStats, initialStats } from './stats.ts';
 import type { BundleStats, GateResult } from './stats.ts';
-import type { FullFileR0 } from './tables.ts';
+import type { FullFile } from './tables.ts';
 
 // The first half of PIPE-loader: read the manifest, stage, and evaluate every gate before any live
 // table, media object or user row is written (CTL-30, D-504).
@@ -28,7 +28,7 @@ export type PreparedLoad = {
   readonly bundleId: string;
   readonly manifest: BundleManifest;
   readonly geometry: { readonly staged: boolean; readonly states: readonly string[] };
-  readonly rows: Readonly<Partial<Record<FullFileR0 | 'zip_centroids', number>>>;
+  readonly rows: Readonly<Partial<Record<FullFile | 'zip_centroids', number>>>;
   readonly gates: readonly GateResult[]; // every gate evaluated, all passed
   readonly assets: readonly AssetRef[];
   readonly stats: BundleStats; // initialStats with counts.rows and gates filled

@@ -39,7 +39,8 @@ function strings(value: unknown, out: string[]): void {
  * officeholder row, nested ones included. `where_to_file` is on offices and tracks and is not scanned.
  */
 export function personalDataCheck(
-  rows: Pick<AssembledRows, 'people' | 'person_aliases' | 'officeholders'>,
+  rows: Pick<AssembledRows, 'people' | 'person_aliases' | 'officeholders'> &
+    Partial<Pick<AssembledRows, 'results'>>,
 ): CheckResult {
   const matches: string[] = [];
   for (const file of ['people', 'person_aliases', 'officeholders'] as const) {
@@ -49,6 +50,12 @@ export function personalDataCheck(
       if (found.some((text) => looksPersonal(text))) {
         matches.push(`${file}:${row.source_key}`);
       }
+    }
+  }
+  // The candidates' names of each result (D-084).
+  for (const row of rows.results ?? []) {
+    if ((row.candidates ?? []).some((candidate) => looksPersonal(candidate.name))) {
+      matches.push(`results:${row.source_key}`);
     }
   }
   return {
@@ -136,6 +143,11 @@ export function integrityCheck(
   }
   for (const row of rows.person_aliases)
     need('person_aliases.person_key', row.person_key, people, row.source_key);
+  const officeSlugs = new Set(rows.offices.map((row) => row.slug));
+  for (const row of rows.results) {
+    need('results.office_key', row.office_key, officeSlugs, row.source_key);
+    need('results.election_key', row.election_key, elections, row.source_key);
+  }
   for (const district of rows.districts) {
     const shape = geometry.get(district.source_key);
     if (shape === undefined) {

@@ -13,11 +13,22 @@ import {
   BOfficeholderSchema,
   BPersonAliasSchema,
   BPersonSchema,
+  BPowerPhrasesSchema,
+  BResultSchema,
+  BSearchSynonymSchema,
+  BUNDLE_SCHEMA_REVISION,
   BZipCentroidSchema,
   BundleManifestSchema,
   BundlePointerSchema,
 } from '@citizenrun/shared';
-import type { BElection, BFilingTrack, BOffice, BundleManifest } from '@citizenrun/shared';
+import type {
+  BElection,
+  BFilingTrack,
+  BOffice,
+  BOfficeholder,
+  BResult,
+  BundleManifest,
+} from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { ZZ_RULES_IMPLAUSIBLE } from '../__fixtures__/s05/zz-rules-implausible.ts';
@@ -719,5 +730,318 @@ describe('the bundle writer', () => {
       const b = await bucket.getBytes(`bundles/20261126T160001Z-full/${name}.ndjson.gz`);
       expect(Buffer.from(a ?? []).equals(Buffer.from(b ?? []))).toBe(true);
     }
+  });
+});
+
+// Revision 1: results, phrases and synonyms, and the cash and lean facts.
+
+const LOADER_R1 = { ...LOADER, schema_revision: 1 };
+const STAGE_DATASET = { downloaded_on: '2026-11-26' };
+
+function fixtureResult(officeKey: string, date: string, extra: Partial<BResult> = {}): BResult {
+  return BResultSchema.parse({
+    source_key: `${officeKey}|${date}|general|`,
+    office_key: officeKey,
+    election_key: null,
+    election_date: date,
+    kind: 'general',
+    party: null,
+    turnout_class: 'midterm_general',
+    total_votes: 1000,
+    winner_votes: 600,
+    margin_votes: 200,
+    contested: true,
+    candidates: [
+      { name: 'Fixture Winner', party: null, votes: 600, winner: true },
+      { name: 'Fixture Runner', party: null, votes: 400, winner: false },
+    ],
+    certified: true,
+    source_url: 'https://example.test/zz/results',
+    checked_at: '2026-11-01T00:00:00.000Z',
+    ...extra,
+  });
+}
+
+type R1Stages = {
+  office: BOffice;
+  election: BElection;
+  holder: BOfficeholder;
+  district: string;
+  results: BResult[];
+};
+
+/** The ZZ stage outputs with stage 7 results, stage 7 cash facts and stage 11 lean facts, and a revision 1 loader. */
+async function setupR1(): Promise<{ bucket: DataBucket; deps: BundleDeps; stages: R1Stages }> {
+  const { bucket } = await getTestBucket('data');
+  await writeZzStageOutputs(bucket);
+  await writeLoader(bucket, LOADER_R1);
+  const deps = zzBundleDeps(await zzTemplatesDir(), { writerRevision: BUNDLE_SCHEMA_REVISION });
+  const ctx = await context(bucket, T1);
+  const offices = (await loadStageRows(ctx, 's04-expand', 'ZZ', 'offices', BOfficeSchema)) ?? [];
+  const elections =
+    (await loadStageRows(ctx, 's04-expand', 'ZZ', 'elections', BElectionSchema)) ?? [];
+  const holders =
+    (await loadStageRows(ctx, 's02-known', 'ZZ', 'officeholders', BOfficeholderSchema)) ?? [];
+  const election = elections.find((row) => row.kind === 'general');
+  const office = offices.find((row) => row.slug === election?.office_key);
+  const holder = holders.find((row) => row.until === null);
+  if (election === undefined || office === undefined || holder === undefined) {
+    throw new Error('The ZZ outputs have no general election, office or holder.');
+  }
+  const results = [
+    // Its source_key is the election's: election_key is set to it.
+    fixtureResult(office.slug, election.election_date, { kind: election.kind }),
+    // A past result: no election of the bundle, so election_key is null whatever the stage wrote.
+    fixtureResult(office.slug, '2022-11-08', { election_key: 'zz-stale-election-key' }),
+    // An office that is not in the bundle: left out and counted.
+    fixtureResult('zz-fixture-retired-office', '2022-11-08'),
+  ];
+  results[0] = { ...results[0], source_key: election.source_key } as BResult;
+  const district = 'tiger:sldu:99001';
+  const checkedAt = '2026-11-20T00:00:00.000Z';
+  const write = async (
+    stage: 's07-results' | 's07-money' | 's11-lean',
+    files: Record<string, readonly Record<string, unknown>[]>,
+    datasets: Record<string, { edition: string; downloaded_on: string; source_url: string }>,
+  ) => {
+    const result = await runStage(fixtureStage(stage, 'ZZ', files, { datasets }), ctx, ['ZZ'], {
+      dryRun: false,
+    });
+    expect(result.exitCode).toBe(0);
+  };
+  await write(
+    's07-results',
+    { results, unmapped: [], coverage: [] },
+    {
+      'medsl-precinct-2024': {
+        edition: '2026-05-01',
+        ...STAGE_DATASET,
+        source_url: 'https://doi.org/10.7910/DVN/NYTPDU',
+      },
+      'tiger-cd-past:2024': {
+        edition: '2024',
+        ...STAGE_DATASET,
+        source_url: 'https://www2.census.gov/geo/tiger/TIGER2024/CD/',
+      },
+    },
+  );
+  const cash: Fact[] = [
+    ['cash_on_hand_cents', 12_345_600],
+    ['cash_as_of', '2026-09-30'],
+    ['cash_source_url', 'https://www.fec.gov/data/candidate/H0ZZ00001/'],
+  ].map(([field, value]) => ({
+    table: 'officeholders',
+    key: holder.source_key,
+    field: String(field),
+    value: value as string | number,
+    evidence: {
+      kind: 'dataset',
+      value,
+      source_url: 'https://www.fec.gov/data/candidate/H0ZZ00001/',
+      quote: 'H0ZZ00001 COH_COP 123456.00 CVG_END_DT 09/30/2026',
+      rule_citation: null,
+      checked_at: checkedAt,
+    },
+    origin: 's07-money',
+  }));
+  await write(
+    's07-money',
+    { facts: cash, coverage: [] },
+    {
+      'fec-weball:2026': {
+        edition: '2026-11-26',
+        ...STAGE_DATASET,
+        source_url: 'https://www.fec.gov/files/bulk-downloads/2026/weball26.zip',
+      },
+    },
+  );
+  const lean: Fact[] = [
+    ['lean', 12.5],
+    ['lean_basis', 'precinct_2020_county_swing'],
+  ].map(([field, value]) => ({
+    table: 'districts',
+    key: district,
+    field: String(field),
+    value: value as string | number,
+    evidence: {
+      kind: 'estimate',
+      value,
+      source_url: 'https://doi.org/10.7910/DVN/K7760H',
+      quote: null,
+      rule_citation: null,
+      checked_at: checkedAt,
+    },
+    origin: 's11-lean',
+  }));
+  await write(
+    's11-lean',
+    { facts: lean, coverage: [] },
+    {
+      vest: {
+        edition: '2026-10-03',
+        ...STAGE_DATASET,
+        source_url: 'https://doi.org/10.7910/DVN/K7760H',
+      },
+    },
+  );
+  return { bucket, deps, stages: { office, election, holder, district, results } };
+}
+
+const R1_FILES = [...ELEVEN, 'results', 'power_phrases', 'search_synonyms'];
+
+describe('the bundle writer at revision 1', () => {
+  it('a revision 1 bundle writes results, power_phrases and search_synonyms', async () => {
+    const { bucket, deps } = await setupR1();
+    const result = await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    expect(result.status).toBe('published');
+    const version = '20261126T160000Z-full';
+    expect(await keys(bucket, `bundles/${version}/`)).toEqual(
+      [
+        ...R1_FILES.map((name) => `bundles/${version}/${name}.ndjson.gz`),
+        `bundles/${version}/ATTRIBUTION.md`,
+        `bundles/${version}/manifest.json`,
+      ].sort(),
+    );
+    const manifest = await manifestOf(bucket, version);
+    expect(manifest.files.map((file) => file.name)).toEqual([
+      'jurisdictions',
+      'districts',
+      'district_fallbacks',
+      'offices',
+      'office_powers',
+      'elections',
+      'filing_tracks',
+      'results',
+      'people',
+      'person_aliases',
+      'officeholders',
+      'given_name_aliases',
+      'power_phrases',
+      'search_synonyms',
+    ]);
+    const phrases = await bundleRows(bucket, version, 'power_phrases', BPowerPhrasesSchema);
+    expect(phrases).toHaveLength(41);
+    for (const row of phrases) expect(row.source_key).toBe(row.power_id);
+    const synonyms = await bundleRows(bucket, version, 'search_synonyms', BSearchSynonymSchema);
+    expect(synonyms).toHaveLength(36);
+    for (const row of synonyms) expect(row.source_key).toBe(row.term);
+    expect(await bundleRows(bucket, version, 'results', BResultSchema)).toHaveLength(2);
+    expect(manifest.checks.every((check) => check.passed)).toBe(true);
+  });
+
+  it('the manifest declares schema revision 1', async () => {
+    const { bucket, deps } = await setupR1();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    const manifest = await manifestOf(bucket, '20261126T160000Z-full');
+    expect(manifest.schema_revision).toBe(1);
+    expect((await manifestOf(bucket, '20261126T160000Z-geometry')).schema_revision).toBe(1);
+  });
+
+  it('a loader at revision 0 stops the run with loader_too_old and writes nothing under bundles/', async () => {
+    const { bucket, deps } = await setupR1();
+    await writeLoader(bucket, LOADER);
+    expect(await runBundle(await context(bucket, T1), FULL, deps)).toEqual({
+      status: 'stopped',
+      reason: 'loader_too_old',
+      failed: [],
+    });
+    await expectNothingPublished(bucket);
+  });
+
+  it('results of an office not in the bundle are left out and counted', async () => {
+    const { bucket, deps } = await setupR1();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    const version = '20261126T160000Z-full';
+    const rows = await bundleRows(bucket, version, 'results', BResultSchema);
+    expect(rows.map((row) => row.office_key)).not.toContain('zz-fixture-retired-office');
+    const manifest = await manifestOf(bucket, version);
+    expect(manifest.checks).toContainEqual({
+      name: 'results_without_office',
+      passed: true,
+      detail: 'ZZ=1',
+    });
+    const coverage = CoverageStatsSchema.parse(
+      await json(bucket, `reports/coverage/${version}.json`),
+    );
+    expect(coverage.states['ZZ']?.reported['results_without_office']).toBe(1);
+  });
+
+  it("election_key is the result's key when the bundle has that election and null otherwise", async () => {
+    const { bucket, deps, stages } = await setupR1();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    const rows = await bundleRows(bucket, '20261126T160000Z-full', 'results', BResultSchema);
+    const byKey = new Map(rows.map((row) => [row.source_key, row]));
+    expect(byKey.get(stages.election.source_key)?.election_key).toBe(stages.election.source_key);
+    expect(byKey.get(stages.results[1]?.source_key ?? '')?.election_key).toBeNull();
+    // The bundle's results never name an election the bundle lacks.
+    const elections = new Set(
+      (await bundleRows(bucket, '20261126T160000Z-full', 'elections', BElectionSchema)).map(
+        (row) => row.source_key,
+      ),
+    );
+    for (const row of rows) {
+      if (row.election_key !== null) expect(elections.has(row.election_key)).toBe(true);
+    }
+  });
+
+  it('cash and lean facts reach the officeholder and district rows', async () => {
+    const { bucket, deps, stages } = await setupR1();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    const version = '20261126T160000Z-full';
+    const holder = (await bundleRows(bucket, version, 'officeholders', BOfficeholderSchema)).find(
+      (row) => row.source_key === stages.holder.source_key,
+    );
+    expect(holder).toMatchObject({
+      cash_on_hand_cents: 12_345_600,
+      cash_as_of: '2026-09-30',
+      cash_source_url: 'https://www.fec.gov/data/candidate/H0ZZ00001/',
+    });
+    const district = (await bundleRows(bucket, version, 'districts', BDistrictSchema)).find(
+      (row) => row.source_key === stages.district,
+    );
+    expect(district?.lean).toBe(12.5);
+    expect(district?.lean_basis).toBe('precinct_2020_county_swing');
+    expect(district?.field_meta['lean']).toEqual({
+      source_url: 'https://doi.org/10.7910/DVN/K7760H',
+      quote: null,
+      confidence: 'low',
+      checked_at: '2026-11-20T00:00:00.000Z',
+    });
+    const manifest = await manifestOf(bucket, version);
+    expect(Object.keys(manifest.datasets)).toEqual(
+      expect.arrayContaining([
+        'medsl-precinct-2024',
+        'tiger-cd-past:2024',
+        'fec-weball:2026',
+        'vest',
+      ]),
+    );
+  });
+
+  it('the same outputs give byte-identical files', async () => {
+    const { bucket, deps } = await setupR1();
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    expect((await runBundle(await context(bucket, T2), NO_RERUN, deps)).status).toBe('published');
+    for (const name of R1_FILES) {
+      const a = await bucket.getBytes(`bundles/20261126T160000Z-full/${name}.ndjson.gz`);
+      const b = await bucket.getBytes(`bundles/20261126T160001Z-full/${name}.ndjson.gz`);
+      expect(a, name).not.toBeNull();
+      expect(Buffer.from(a ?? []).equals(Buffer.from(b ?? [])), name).toBe(true);
+    }
+  });
+
+  it('ATTRIBUTION.md credits VEST and MEDSL when their datasets are in the manifest', async () => {
+    const { bucket, deps } = await setupR1();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    const text = Buffer.from(
+      (await bucket.getBytes('bundles/20261126T160000Z-full/ATTRIBUTION.md')) ?? [],
+    ).toString('utf8');
+    const lines = text.split('\n');
+    const vest = lines.filter((line) => line.includes('Voting and Election Science Team'));
+    expect(vest).toHaveLength(1);
+    expect(vest[0]).toContain('CC-BY-4.0');
+    expect(lines.some((line) => line.includes('MIT Election Data and Science Lab'))).toBe(true);
+    expect(lines.some((line) => line.includes('(2024)') && line.includes('Census'))).toBe(true);
+    expect(lines.some((line) => line.includes('Federal Election Commission'))).toBe(true);
   });
 });

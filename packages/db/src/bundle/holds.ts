@@ -87,7 +87,7 @@ export function materialChangeQuery(bundleId: string): SQL {
     sql` or `,
   );
   // index: bundle_rows_key; <table>_source_key_key; elections_contest_key; officeholders_office;
-  // filing_tracks_track_key
+  // filing_tracks_track_key; results_pkey
   return sql`with recursive
     so as (select s.source_key, s.data from staging.bundle_rows s
            where s.bundle_id = ${b} and s.file = 'offices'),
@@ -159,8 +159,15 @@ export function materialChangeQuery(bundleId: string): SQL {
         and not exists (select 1 from staging.bundle_rows h
                         where h.bundle_id = ${b} and h.file = 'officeholders' and h.source_key = l.source_key)
       group by 1),
+    new_results as (
+      select r.data ->> 'office_key' as office_key
+      from staging.bundle_rows r
+      where r.bundle_id = ${b} and r.file = 'results'
+        and not exists (select 1 from results l where l.id = r.id)
+      group by 1),
     child_changes as (
       select office_key from changed_elections
+      union select office_key from new_results
       union select office_key from changed_tracks
       union select office_key from removed_tracks
       union select office_key from changed_holders

@@ -1,10 +1,18 @@
 import { getTableColumns } from 'drizzle-orm';
 import type { Table } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
-import { elections, filingTracks, officePowers, offices } from '../schema/civic.ts';
+import {
+  elections,
+  filingTracks,
+  officePowers,
+  offices,
+  results,
+  searchSynonyms,
+} from '../schema/civic.ts';
 import { districts, jurisdictions } from '../schema/geo.ts';
 import { givenNameAliases, officeholders, people, personAliases } from '../schema/people.ts';
-import { KEY_COLUMNS, LOADER_COLUMNS, RETIRING_TABLES } from './columns.ts';
+import { powers } from '../schema/reference.ts';
+import { KEY_COLUMNS, LOADER_COLUMNS, RETIRING_TABLES, columnType } from './columns.ts';
 import type { LoaderTable } from './columns.ts';
 
 const TABLES: { readonly [T in LoaderTable]: Table } = {
@@ -18,6 +26,9 @@ const TABLES: { readonly [T in LoaderTable]: Table } = {
   person_aliases: personAliases,
   given_name_aliases: givenNameAliases,
   officeholders,
+  results,
+  powers,
+  search_synonyms: searchSynonyms,
 };
 
 function columnNames(table: Table): string[] {
@@ -71,6 +82,22 @@ describe('the loader columns', () => {
         expect(names, `${table}.${key}`).toContain(key);
       }
     }
+  });
+
+  it('covers results, powers and search_synonyms with their key forms', () => {
+    expect(Object.keys(TABLES)).toEqual(
+      expect.arrayContaining(['results', 'powers', 'search_synonyms']),
+    );
+    expect(KEY_COLUMNS.results).toEqual(['id']);
+    expect(KEY_COLUMNS.powers).toEqual(['id']);
+    expect(KEY_COLUMNS.search_synonyms).toEqual(['term']);
+    expect(columnType('powers', 'id')).toBe('text');
+    expect(columnType('results', 'id')).toBe('uuid');
+    expect(columnType('search_synonyms', 'term')).toBe('text');
+    // The loader writes only phrases on powers: never search, name or description (T-powers).
+    expect(LOADER_COLUMNS.powers.map((column) => column.name)).toEqual(['phrases']);
+    expect(LOADER_COLUMNS.search_synonyms.map((column) => column.name)).toEqual(['expands_to']);
+    expect(RETIRING_TABLES).not.toContain('results');
   });
 
   it('nothing private is recorded', () => {

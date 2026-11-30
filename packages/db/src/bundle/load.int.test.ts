@@ -3,7 +3,7 @@ import { HeadObjectCommand } from '@aws-sdk/client-s3';
 import { civicId, newId, zctaKey } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import sharp from 'sharp';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   fixtureEnqueue,
   fixtureJobs,
@@ -27,11 +27,19 @@ import {
   zzBundle,
   zzGeometry,
   zzPhotoJpeg,
+  GATE_FAULTS,
   HOLD_FAULTS,
 } from '../testing/index.ts';
+import {
+  ZZ_DISTRICTS,
+  ZZ_PHRASE_POWERS,
+  ZZ_PHRASE_WORD,
+  ZZ_SYNONYMS,
+} from '../testing/bundle-fixtures.ts';
 import type { FixtureBundleInput, FixtureRows } from '../testing/index.ts';
 import { createMediaAssetWriter } from './assets.ts';
 import { insertLoadingBundle, loadBundle, markBundleRejected } from './load.ts';
+import { revertBundle } from './revert.ts';
 import { bucketReader } from './reader.ts';
 import { clearStaging } from './stage.ts';
 import { BundleStatsSchema } from './stats.ts';
@@ -917,5 +925,514 @@ describe('loadBundle', () => {
       { name: 'load_error', passed: false, detail: 'Error' },
     ]);
     expect(stats.counts).toEqual({});
+  });
+});
+
+// Revision 1: results, phrases, synonyms and display bands 0 to 2.
+
+const THIRD = new Date('2027-01-17T06:00:00Z');
+
+type PowerState = { id: string; phrases: string[]; search: string | null };
+
+/** The powers rows as they stand; powers is a reference table the harness keeps between tests. */
+async function powerState(): Promise<PowerState[]> {
+  return query<PowerState>(sql`select id, phrases, search::text as search from powers order by id`);
+}
+
+async function restorePowers(rows: readonly PowerState[]): Promise<void> {
+  await getTestDb().execute(
+    sql`update powers p set phrases = s.phrases, search = s.search::tsvector
+        from (select * from jsonb_to_recordset(${JSON.stringify(rows)}::jsonb)
+              as x(id text, phrases text[], search text)) s
+        where p.id = s.id`,
+  );
+}
+
+function gateFault(label: string) {
+  const found = GATE_FAULTS.find((candidate) => candidate.label === label);
+  if (found === undefined) {
+    throw new Error(`No fault ${label}.`);
+  }
+  return found;
+}
+
+function failedGates(stats: { gates: readonly { name: string; passed: boolean }[] }): string[] {
+  return stats.gates.filter((gate) => !gate.passed).map((gate) => gate.name);
+}
+
+async function resultRow(sourceKey: string) {
+  return only(
+    await query<{
+      id: string;
+      office_id: string;
+      election_id: string | null;
+      winner_votes: number;
+    }>(
+      sql`select id, office_id, election_id, winner_votes from results where source_key = ${sourceKey}`,
+    ),
+  );
+}
+
+async function bandsOf(sourceKey: string): Promise<number[]> {
+  const rows = await query<{ zoom_band: number }>(
+    sql`select dd.zoom_band from district_display dd join districts d on d.id = dd.district_id
+        where d.source_key = ${sourceKey} order by 1`,
+  );
+  return rows.map((row) => row.zoom_band);
+}
+
+async function bandTimes(sourceKey: string): Promise<Record<number, string>> {
+  const rows = await query<{ zoom_band: number; created_at: string }>(
+    sql`select dd.zoom_band, to_char(dd.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') as created_at
+        from district_display dd
+        join districts d on d.id = dd.district_id
+        where d.source_key = ${sourceKey} order by 1`,
+  );
+  return Object.fromEntries(rows.map((row) => [row.zoom_band, row.created_at]));
+}
+
+describe('loadBundle at schema revision 1', () => {
+  let powersBefore: PowerState[] = [];
+
+  beforeEach(async () => {
+    powersBefore = await powerState();
+  });
+
+  afterEach(async () => {
+    await restorePowers(powersBefore);
+  });
+
+  it('results and lean', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY, results: 1 });
+    const results = rowsOf(files, 'results');
+    const first = results[0];
+    const second = results[1];
+    const election = rowsOf(files, 'elections').find(
+      (row) => row.office_key === officeSlug(1) && row.kind === 'general',
+    );
+    if (first === undefined || second === undefined || election === undefined) {
+      throw new Error('No fixture result or election.');
+    }
+    first.election_key = election.source_key;
+    const alder = rowsOf(files, 'districts').find((row) => row.source_key === ALDER_DISTRICT);
+    if (alder === undefined) {
+      throw new Error('No alder district.');
+    }
+    const leanMeta = {
+      source_url: 'https://example.test/fixture-lean',
+      quote: null,
+      confidence: 'low',
+      checked_at: '2027-01-01T00:00:00.000Z',
+    };
+    Object.assign(alder, {
+      lean: 12.5,
+      lean_basis: 'precinct_2020_county_swing',
+      field_meta: { lean: leanMeta },
+    });
+    const { result } = await loadFixture(db, input(0, files), { now: NOW });
+    expect(result.status).toBe('loaded');
+
+    const withElection = await resultRow(String(first.source_key));
+    expect(withElection.office_id).toBe(civicId('offices', officeSlug(1)));
+    expect(withElection.election_id).toBe(civicId('elections', String(election.source_key)));
+    const without = await resultRow(String(second.source_key));
+    expect(without.office_id).toBe(civicId('offices', officeSlug(2)));
+    expect(without.election_id).toBeNull();
+    expect(await count('results')).toBe(20);
+
+    const [district] = await query<{ lean: string; lean_basis: string; meta: unknown }>(
+      sql`select lean::text as lean, lean_basis, field_meta -> 'lean' as meta
+          from districts where source_key = ${ALDER_DISTRICT}`,
+    );
+    expect(district).toEqual({
+      lean: '12.5',
+      lean_basis: 'precinct_2020_county_swing',
+      meta: leanMeta,
+    });
+  });
+
+  it('results are never removed by a load', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY, results: 1 });
+    await loadFixture(db, input(0, files), { now: NOW });
+    const dropped = rowsOf(files, 'results')[0];
+    if (dropped === undefined) {
+      throw new Error('No fixture result.');
+    }
+    const fewer = structuredClone(files);
+    fewer.results = rowsOf(files, 'results').slice(1);
+    const { bundleId, result } = await loadFixture(db, input(1, fewer), { now: LATER });
+    expect(result.status).toBe('loaded');
+    expect(await count('results')).toBe(20);
+    expect((await resultRow(String(dropped.source_key))).winner_votes).toBe(dropped.winner_votes);
+    expect((await changesOf(bundleId)).filter((c) => c.table_name === 'results')).toEqual([]);
+  });
+
+  it('a new result marks its office changed', async () => {
+    const db = getTestDb();
+    const plain = zzBundle({ today: TODAY });
+    await loadFixture(db, input(0, plain), { now: NOW });
+    const one = structuredClone(plain);
+    one.results = rowsOf(zzBundle({ today: TODAY, results: 1 }), 'results').filter(
+      (row) => row.office_key === officeSlug(1),
+    );
+    const second = await loadFixture(db, input(1, one), { now: LATER });
+    expect(second.result.status).toBe('loaded');
+    expect((await office(officeSlug(1))).changed_at).toBe(LATER.toISOString());
+    expect((await office(officeSlug(2))).changed_at).toBe(NOW.toISOString());
+
+    // The same result again: its values did not change, so changed_at stays.
+    const third = await loadFixture(db, input(2, one), { now: THIRD });
+    expect(third.result.status).toBe('loaded');
+    expect((await office(officeSlug(1))).changed_at).toBe(LATER.toISOString());
+    expect((await changesOf(third.bundleId)).filter((c) => c.table_name === 'results')).toEqual([]);
+  });
+
+  it('power phrases are written and searchable', async () => {
+    const db = getTestDb();
+    const absent = 'housing-court';
+    const [before] = await query<{ phrases: string[] }>(
+      sql`select phrases from powers where id = ${absent}`,
+    );
+    const files = zzBundle({ today: TODAY, powerPhrases: true });
+    const { bundleId, result } = await loadFixture(db, input(0, files), { now: NOW });
+    expect(result.status).toBe('loaded');
+    for (const row of rowsOf(files, 'power_phrases')) {
+      const [stored] = await query<{ phrases: string[]; found: boolean }>(
+        sql`select phrases, search @@ plainto_tsquery('english', ${ZZ_PHRASE_WORD}) as found
+            from powers where id = ${String(row.power_id)}`,
+      );
+      expect(stored).toEqual({ phrases: row.phrases, found: true });
+    }
+    const [kept] = await query<{ phrases: string[]; search: boolean }>(
+      sql`select phrases, search is not null as search from powers where id = ${absent}`,
+    );
+    expect(kept).toEqual({ phrases: before?.phrases, search: true });
+    const changes = (await changesOf(bundleId)).filter((c) => c.table_name === 'powers');
+    expect(changes.map((c) => c.row_key.id).sort()).toEqual([...ZZ_PHRASE_POWERS].sort());
+    for (const change of changes) {
+      expect(change.op).toBe('update');
+      expect(Object.keys(change.before ?? {})).toEqual(['phrases']);
+    }
+  });
+
+  it('an unknown power id rejects the bundle', async () => {
+    const db = getTestDb();
+    const { result } = await loadFixture(db, gateFault('unknown-power-phrases').build(input(0)), {
+      now: NOW,
+    });
+    expect(result.status).toBe('rejected');
+    expect(failedGates(result.stats)).toEqual(['reference_ids']);
+  });
+
+  it('search synonyms are replaced whole', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY, searchSynonyms: true });
+    await loadFixture(db, input(0, files), { now: NOW });
+    const next = structuredClone(files);
+    next.search_synonyms = [
+      {
+        source_key: 'fixture light',
+        term: 'fixture light',
+        expands_to: ['fixture electricity', 'fixture power'],
+      },
+      {
+        source_key: 'fixture rent',
+        term: 'fixture rent',
+        expands_to: ['fixture housing', 'fixture lease'],
+      },
+    ];
+    const { bundleId, result } = await loadFixture(db, input(1, next), { now: LATER });
+    expect(result.status).toBe('loaded');
+    expect(
+      await query<{ term: string; expands_to: string[] }>(
+        sql`select term, expands_to from search_synonyms order by term`,
+      ),
+    ).toEqual([
+      { term: 'fixture light', expands_to: ['fixture electricity', 'fixture power'] },
+      { term: 'fixture rent', expands_to: ['fixture housing', 'fixture lease'] },
+    ]);
+    const changes = (await changesOf(bundleId)).filter((c) => c.table_name === 'search_synonyms');
+    expect(changes).toEqual([
+      {
+        table_name: 'search_synonyms',
+        op: 'update',
+        row_key: { term: 'fixture rent' },
+        before: { expands_to: ['fixture housing'] },
+      },
+      {
+        table_name: 'search_synonyms',
+        op: 'delete',
+        row_key: { term: 'fixture water' },
+        before: { expands_to: ['fixture utility'] },
+      },
+    ]);
+  });
+
+  it('a revert restores results, phrases and synonyms', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY, results: 1, powerPhrases: true, searchSynonyms: true });
+    await loadFixture(db, input(0, files), { now: NOW });
+    const added = rowsOf(zzBundle({ today: TODAY, results: 2 }), 'results').find(
+      (row) =>
+        row.office_key === officeSlug(1) &&
+        row.source_key !== rowsOf(files, 'results')[0]?.source_key,
+    );
+    if (added === undefined) {
+      throw new Error('No second result.');
+    }
+    const next = structuredClone(files);
+    next.results = [...rowsOf(files, 'results'), added];
+    next.power_phrases = rowsOf(files, 'power_phrases').map((row) => ({
+      ...row,
+      phrases: (row.phrases as string[]).map((phrase) => phrase.replace(ZZ_PHRASE_WORD, 'wombat')),
+    }));
+    next.search_synonyms = rowsOf(files, 'search_synonyms').slice(0, 2);
+    const second = await loadFixture(db, input(1, next), { now: LATER });
+    expect(second.result.status).toBe('loaded');
+    expect(await count('results')).toBe(21);
+    expect(await count('search_synonyms')).toBe(2);
+
+    await revertBundle(db, second.bundleId, THIRD);
+    expect(await count('results')).toBe(20);
+    expect(
+      await query(sql`select 1 from results where source_key = ${String(added.source_key)}`),
+    ).toEqual([]);
+    const [zoning] = await query<{ phrases: string[]; quokka: boolean; wombat: boolean }>(
+      sql`select phrases,
+                 search @@ plainto_tsquery('english', ${ZZ_PHRASE_WORD}) as quokka,
+                 search @@ plainto_tsquery('english', 'wombat') as wombat
+          from powers where id = ${ZZ_PHRASE_POWERS[0]}`,
+    );
+    expect(zoning).toEqual({
+      phrases: rowsOf(files, 'power_phrases')[0]?.phrases,
+      quokka: true,
+      wombat: false,
+    });
+    expect(
+      await query<{ term: string; expands_to: string[] }>(
+        sql`select term, expands_to from search_synonyms order by term`,
+      ),
+    ).toEqual(ZZ_SYNONYMS.map(({ term, expands_to }) => ({ term, expands_to: [...expands_to] })));
+  });
+
+  it('a result with an unknown office key rejects the bundle', async () => {
+    const db = getTestDb();
+    const { result } = await loadFixture(db, gateFault('result-unknown-office').build(input(0)), {
+      now: NOW,
+    });
+    expect(result.status).toBe('rejected');
+    expect(failedGates(result.stats)).toEqual(['references']);
+  });
+
+  it('the results shrink gate', async () => {
+    const db = getTestDb();
+    // 20 offices with 50 results each: 1,000 live results.
+    const files = zzBundle({ today: TODAY, results: 50 });
+    expect(rowsOf(files, 'results')).toHaveLength(1000);
+    await loadFixture(db, input(0, files), { now: NOW });
+    const rejected = await loadFixture(db, gateFault('shrink-results').build(input(1, files)), {
+      now: LATER,
+    });
+    expect(rejected.result.status).toBe('rejected');
+    expect(failedGates(rejected.result.stats)).toEqual(['shrink:results']);
+    expect(rejected.result.stats.gates.find((gate) => gate.name === 'shrink:results')?.detail).toBe(
+      'rows 949 of live 1000',
+    );
+    const fewer = structuredClone(files);
+    fewer.results = rowsOf(files, 'results').slice(0, 950);
+    const passed = await loadFixture(db, input(2, fewer), { now: LATER });
+    expect(passed.result.status).toBe('loaded');
+    expect(passed.result.stats.gates).toContainEqual({
+      name: 'shrink:results',
+      passed: true,
+      detail: null,
+    });
+    expect(await count('results')).toBe(1000);
+  });
+
+  it('a candidate name shaped like an address rejects the bundle', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY, results: 1 });
+    const candidates = rowsOf(files, 'results')[0]?.candidates as { name: string }[] | undefined;
+    if (candidates?.[0] === undefined) {
+      throw new Error('No fixture candidate.');
+    }
+    candidates[0].name = 'Fixture 12 Main Street';
+    const { result } = await loadFixture(db, input(0, files), { now: NOW });
+    expect(result.status).toBe('rejected');
+    expect(failedGates(result.stats)).toEqual(['personal_data']);
+    expect(result.stats.gates.find((gate) => gate.name === 'personal_data')?.detail).toBe(
+      'results:1 candidates.name',
+    );
+    expect(await count('results')).toBe(0);
+  });
+
+  it('a revision 0 bundle leaves results, phrases and synonyms untouched', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY, results: 1, powerPhrases: true, searchSynonyms: true });
+    await loadFixture(db, input(0, files), { now: NOW });
+    const phrases = await powerState();
+    const r0 = zzBundle({ today: TODAY });
+    const { bundleId, result } = await loadFixture(
+      db,
+      { ...input(1, r0), manifest: { schema_revision: 0 } },
+      { now: LATER },
+    );
+    expect(result.status).toBe('loaded');
+    expect(await count('results')).toBe(20);
+    expect(await count('search_synonyms')).toBe(ZZ_SYNONYMS.length);
+    expect(await powerState()).toEqual(phrases);
+    const touched = (await changesOf(bundleId)).filter((change) =>
+      ['results', 'powers', 'search_synonyms'].includes(change.table_name),
+    );
+    expect(touched).toEqual([]);
+  });
+
+  it('a revision 2 manifest is rejected', async () => {
+    const db = getTestDb();
+    const { result } = await loadFixture(db, gateFault('revision').build(input(0)), { now: NOW });
+    expect(result.status).toBe('rejected');
+    expect(failedGates(result.stats)).toEqual(['schema_compatible']);
+    expect(result.stats.gates[0]?.detail).toBe('schema_revision 2 above 1');
+  });
+
+  it('display bands 0 to 2 keep shared edges', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY, cd: true });
+    const { result } = await loadFixture(
+      db,
+      { version: version(0), files, geometry: zzGeometry({ cd: true }) },
+      { now: NOW },
+    );
+    expect(result.status).toBe('loaded');
+    expect(await bandsOf(ZZ_DISTRICTS.alder)).toEqual([1, 2, 3]);
+    expect(await bandsOf(ZZ_DISTRICTS.birch)).toEqual([1, 2, 3]);
+    expect(await bandsOf(ZZ_DISTRICTS.cd)).toEqual([0, 1, 2, 3]);
+    expect(await bandsOf(ZZ_DISTRICTS.state)).toEqual([1, 2, 3]);
+    expect(await bandsOf(ZZ_DISTRICTS.cedar)).toEqual([2, 3]);
+    const [edge] = await query<{ meets: boolean; overlap: number; srid: number; valid: boolean }>(
+      sql`select st_intersects(a.geom, b.geom) as meets,
+                 st_area(st_intersection(a.geom, b.geom)) as overlap,
+                 st_srid(a.geom) as srid,
+                 st_isvalid(a.geom) and st_isvalid(b.geom) as valid
+          from district_display a, district_display b
+          where a.zoom_band = 2 and b.zoom_band = 2
+            and a.district_id = ${civicId('districts', ZZ_DISTRICTS.alder)}::uuid
+            and b.district_id = ${civicId('districts', ZZ_DISTRICTS.birch)}::uuid`,
+    );
+    expect(edge).toEqual({ meets: true, overlap: 0, srid: 3857, valid: true });
+  });
+
+  it('special-level and approximate districts get no band rows', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY });
+    const cedar = rowsOf(files, 'districts').find((row) => row.source_key === ZZ_DISTRICTS.cedar);
+    if (cedar === undefined) {
+      throw new Error('No cedar district.');
+    }
+    cedar.level = 'special';
+    const { result } = await loadFixture(db, input(0, files), { now: NOW });
+    expect(result.status).toBe('loaded');
+    expect(await bandsOf(ZZ_DISTRICTS.cedar)).toEqual([]);
+    expect(await bandsOf(ZZ_DISTRICTS.water)).toEqual([]);
+    const [wrong] = await query<{ n: number }>(
+      sql`select count(*)::int as n from district_display dd join districts d on d.id = dd.district_id
+          where d.level = 'special' or d.geometry_quality <> 'exact'`,
+    );
+    expect(wrong?.n).toBe(0);
+  });
+
+  it('a change to one district rebuilds its whole partition', async () => {
+    const db = getTestDb();
+    await loadFixture(
+      db,
+      { version: version(0), files: zzBundle({ today: TODAY }), geometry: zzGeometry() },
+      { now: NOW },
+    );
+    const alder = await bandTimes(ZZ_DISTRICTS.alder);
+    const birch = await bandTimes(ZZ_DISTRICTS.birch);
+    const cedar = await bandTimes(ZZ_DISTRICTS.cedar);
+    const boxes = { [ZZ_DISTRICTS.birch]: [-40, 29, -39, 30.5] as const };
+    const { result } = await loadFixture(
+      db,
+      {
+        version: version(1),
+        files: zzBundle({ today: TODAY, boxes }),
+        geometry: zzGeometry({
+          version: fixtureVersion('2027-01-10T00:00:00Z', 'geometry'),
+          boxes,
+        }),
+      },
+      { now: LATER },
+    );
+    expect(result.status).toBe('loaded');
+    const alderAfter = await bandTimes(ZZ_DISTRICTS.alder);
+    const birchAfter = await bandTimes(ZZ_DISTRICTS.birch);
+    for (const band of [1, 2]) {
+      expect(alderAfter[band], `alder band ${String(band)}`).not.toBe(alder[band]);
+      expect(birchAfter[band], `birch band ${String(band)}`).not.toBe(birch[band]);
+    }
+    // Band 3 follows only the changed district; another partition is left alone.
+    expect(alderAfter[3]).toBe(alder[3]);
+    expect(birchAfter[3]).not.toBe(birch[3]);
+    expect(await bandTimes(ZZ_DISTRICTS.cedar)).toEqual(cedar);
+  });
+
+  it('a self-intersecting display shape still gets its band rows', async () => {
+    const db = getTestDb();
+    // A bow tie over the Birch square: its ring crosses itself at (-39.5, 30).
+    const wkb = ringWkbHex([
+      [-40, 29],
+      [-39, 31],
+      [-39, 29],
+      [-40, 31],
+    ]);
+    const hash = sha256Hex(wkb);
+    const geometry = zzGeometry();
+    const row = geometry.states.ZZ?.find((candidate) => candidate.source_key === BIRCH_DISTRICT);
+    if (row === undefined) {
+      throw new Error('No birch row.');
+    }
+    Object.assign(row, { lookup_wkb: wkb, display_wkb: wkb, geom_hash: hash });
+    const files = zzBundle({ today: TODAY });
+    const district = rowsOf(files, 'districts').find(
+      (candidate) => candidate.source_key === BIRCH_DISTRICT,
+    );
+    if (district === undefined) {
+      throw new Error('No birch district.');
+    }
+    district.geom_hash = hash;
+    const { result } = await loadFixture(
+      db,
+      { version: version(0), files, geometry },
+      { now: NOW },
+    );
+    expect(result.status).toBe('loaded');
+    expect(await bandsOf(BIRCH_DISTRICT)).toEqual([1, 2, 3]);
+    expect(await bandsOf(ALDER_DISTRICT)).toEqual([1, 2, 3]);
+    const [valid] = await query<{ n: number }>(
+      sql`select count(*)::int as n from district_display
+          where zoom_band < 3 and (not st_isvalid(geom) or geometrytype(geom) <> 'MULTIPOLYGON')`,
+    );
+    expect(valid?.n).toBe(0);
+  });
+
+  it('a partition with no band rows gets them on the next load', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY });
+    await loadFixture(db, input(0, files), { now: NOW });
+    const bands = async () =>
+      query<{ zoom_band: number; n: number }>(
+        sql`select zoom_band, count(*)::int as n from district_display group by 1 order by 1`,
+      );
+    const before = await bands();
+    expect(before.map((row) => row.zoom_band)).toEqual([1, 2, 3]);
+    await db.execute(sql`delete from district_display where zoom_band < 3`);
+    // The same geometry version: nothing is staged, and the bands are built again.
+    const { result } = await loadFixture(db, input(1, files), { now: LATER });
+    expect(result.status).toBe('loaded');
+    expect(await bands()).toEqual(before);
   });
 });

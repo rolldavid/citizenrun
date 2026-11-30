@@ -13,6 +13,7 @@ import {
   rowKeyMatch,
 } from './columns.ts';
 import type { LoaderTable } from './columns.ts';
+import { refreshPowerSearch } from './power-search.ts';
 import { officesKept, peopleKept } from './upsert.ts';
 
 // revertBundle of PIPE-loader-hold-revert and J-bundle.revert: one transaction that
@@ -196,6 +197,7 @@ export async function revertBundle(db: Db, bundleId: string, now: Date): Promise
     await tx.execute(sql`create temp table revert_elections (id uuid primary key) on commit drop`);
     await tx.execute(sql`create temp table revert_offices (id uuid primary key) on commit drop`);
     let below: string | null = null;
+    let phrasesRestored = false;
     for (;;) {
       const before: SQL = below === null ? sql`` : sql`and c.id < ${below}::bigint`;
       // index: bundle_changes_bundle
@@ -211,6 +213,7 @@ export async function revertBundle(db: Db, bundleId: string, now: Date): Promise
       }
       for (const run of runsOf(page)) {
         await undo(tx, run, at);
+        phrasesRestored ||= run.table === 'powers';
       }
       below = page.at(-1)?.id ?? null;
     }
@@ -222,6 +225,10 @@ export async function revertBundle(db: Db, bundleId: string, now: Date): Promise
       await tx.execute(
         sql`update offices set updated_at = ${at} where id = any(${sql.param(piece)}::uuid[])`,
       );
+    }
+    if (phrasesRestored) {
+      // powers.search is never left built from the reverted phrases.
+      await refreshPowerSearch(tx);
     }
     await tx.execute(sql`update data_bundles set status = 'reverted' where id = ${b}`);
   });

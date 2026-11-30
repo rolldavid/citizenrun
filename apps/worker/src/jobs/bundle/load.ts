@@ -81,6 +81,7 @@ async function runCore(ctx: JobContext, row: BundleRow, payload: Payload): Promi
       now: ctx.now(),
       enqueue: ctx.enqueue,
       media: createMediaAssetWriter(mediaObjectStore(ctx.storage.media)),
+      log: ctx.log,
     });
   } catch (error) {
     if (ctx.job.isFinalAttempt) {

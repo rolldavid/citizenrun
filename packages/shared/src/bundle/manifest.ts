@@ -34,6 +34,34 @@ export const BundleFileNameSchema = z.enum([
 ]);
 export type BundleFileName = z.infer<typeof BundleFileNameSchema>;
 
+/** The schema revision in which each file first appears. */
+export const FILE_FIRST_REVISION: Readonly<Record<BundleFileName, number>> = {
+  jurisdictions: 0,
+  districts: 0,
+  district_fallbacks: 0,
+  offices: 0,
+  office_powers: 0,
+  elections: 0,
+  filing_tracks: 0,
+  results: 1,
+  people: 0,
+  person_aliases: 0,
+  officeholders: 0,
+  given_name_aliases: 0,
+  power_phrases: 1,
+  search_synonyms: 1,
+  forms: 2,
+  filings: 3,
+  field_report_resolutions: 4,
+  zip_centroids: 0,
+  geometry: 0,
+};
+
+/** The files a bundle of `revision` may carry, in BundleFileNameSchema's order. */
+export function filesOfRevision(revision: number): readonly BundleFileName[] {
+  return BundleFileNameSchema.options.filter((name) => FILE_FIRST_REVISION[name] <= revision);
+}
+
 export const BundleManifestSchema = z
   .strictObject({
     format: z.literal('citizenrun-bundle'),

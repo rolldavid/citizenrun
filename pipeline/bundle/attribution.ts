@@ -139,22 +139,36 @@ export function renderBundleAttribution(
   registers: ReadonlySet<string> = new Set(),
 ): string {
   const byId = new Map(sources.map((entry) => [entry.id, entry]));
-  for (const id of [...Object.keys(manifest.datasets), ...registers]) {
+  // A dataset read in several parts is listed once per part as `<id>:<part>` (a cycle or a year).
+  const registerId = (key: string): string => {
+    const colon = key.indexOf(':');
+    return colon === -1 ? key : key.slice(0, colon);
+  };
+  for (const id of [...Object.keys(manifest.datasets).map(registerId), ...registers]) {
     if (!byId.has(id)) throw new AttributionSourceMissing(id);
   }
+  const keysOf = (id: string): string[] =>
+    Object.keys(manifest.datasets)
+      .filter((key) => registerId(key) === id)
+      .sort((a, b) => Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8')));
   const datasets = sources
-    .filter((entry) => Object.hasOwn(manifest.datasets, entry.id) || registers.has(entry.id))
-    .map((entry) => {
+    .filter((entry) => keysOf(entry.id).length > 0 || registers.has(entry.id))
+    .flatMap((entry) => {
       const licence = `Licence: ${entry.licence_spdx ?? 'no licence stated'}.`;
-      const used = manifest.datasets[entry.id];
-      if (used === undefined) {
+      const keys = keysOf(entry.id);
+      if (keys.length === 0) {
         // Read through a register under data/: no edition or download date of a run to state.
-        return `- ${creditName(entry)}. ${entry.name}. ${licence} Source: ${entry.url}`;
+        return [`- ${creditName(entry)}. ${entry.name}. ${licence} Source: ${entry.url}`];
       }
-      return (
-        `- ${creditName(entry)}. ${entry.name}, edition ${used.edition}, downloaded ` +
-        `${used.downloaded_on}. ${licence} Source: ${used.source_url}`
-      );
+      return keys.flatMap((key) => {
+        const used = manifest.datasets[key];
+        if (used === undefined) return [];
+        const part = key === entry.id ? '' : ` (${key.slice(entry.id.length + 1)})`;
+        return [
+          `- ${creditName(entry)}. ${entry.name}${part}, edition ${used.edition}, downloaded ` +
+            `${used.downloaded_on}. ${licence} Source: ${used.source_url}`,
+        ];
+      });
     });
   const local = sources
     .filter(

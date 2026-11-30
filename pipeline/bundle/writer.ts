@@ -14,13 +14,17 @@ import {
   BOfficeholderSchema,
   BPersonAliasSchema,
   BPersonSchema,
+  BPowerPhrasesSchema,
+  BResultSchema,
+  BSearchSynonymSchema,
   BUNDLE_SCHEMA_REVISION,
   BUNDLE_SCHEMA_VERSION,
   BundleManifestSchema,
   BundlePointerSchema,
+  FILE_FIRST_REVISION,
   LoaderInfoSchema,
 } from '@citizenrun/shared';
-import type { BGeometry, BundleManifest, BundlePointer } from '@citizenrun/shared';
+import type { BGeometry, BResult, BundleManifest, BundlePointer } from '@citizenrun/shared';
 import { rulesFor as registeredRules } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import type { z } from 'zod';
@@ -35,7 +39,10 @@ import { s02Known } from '../stages/s02-known.ts';
 import { s03Templates } from '../stages/s03-templates.ts';
 import { s04Expand } from '../stages/s04-expand.ts';
 import { s05Deadlines } from '../stages/s05-deadlines.ts';
+import { s07Money } from '../stages/s07-money.ts';
+import { s07Results } from '../stages/s07-results.ts';
 import { s09People } from '../stages/s09-people.ts';
+import { s11Lean } from '../stages/s11-lean.ts';
 import { rulesFixtureInfo } from '../stages/shared/rules-fixtures.ts';
 import { defaultTemplatesDir, listTemplateFiles } from '../templates/load.ts';
 import { FULL_FILES, assemble, combineRows } from './assemble.ts';
@@ -114,7 +121,43 @@ const FILE_SCHEMAS: Readonly<Record<FullFileName, z.ZodType>> = {
   person_aliases: BPersonAliasSchema,
   officeholders: BOfficeholderSchema,
   given_name_aliases: BGivenNameAliasSchema,
+  results: BResultSchema,
+  power_phrases: BPowerPhrasesSchema,
+  search_synonyms: BSearchSynonymSchema,
 };
+
+const RESULTS_WITHOUT_OFFICE = 'results_without_office';
+
+/**
+ * A state's results kept for this bundle (PIPE-bundle-writer): only those whose office is
+ * in the bundle's offices, each with `election_key` its own key when the bundle has that election
+ * and null otherwise. `dropped` counts the rest.
+ */
+export function keepResults(
+  results: readonly BResult[],
+  rows: Pick<AssembledRows, 'offices' | 'elections'>,
+): { results: BResult[]; dropped: number } {
+  const offices = new Set(rows.offices.map((office) => office.slug));
+  const elections = new Set(rows.elections.map((election) => election.source_key));
+  const kept: BResult[] = [];
+  for (const result of results) {
+    if (!offices.has(result.office_key)) continue;
+    kept.push({
+      ...result,
+      election_key: elections.has(result.source_key) ? result.source_key : null,
+    });
+  }
+  return { results: kept, dropped: results.length - kept.length };
+}
+
+/** The non-blocking check `results_without_office`: the count per state with a stage 7 output. */
+function resultsWithoutOfficeCheck(counts: ReadonlyMap<string, number>): ManifestCheck {
+  const detail = [...counts.entries()]
+    .sort(([a], [b]) => byteOrder(a, b))
+    .map(([state, n]) => `${state}=${String(n)}`)
+    .join(' ');
+  return { name: RESULTS_WITHOUT_OFFICE, passed: true, detail: detail === '' ? 'none' : detail };
+}
 
 const TRACK_ACT_ON = [
   'opens_on',
@@ -294,6 +337,9 @@ function stageMetas(inputs: BundleInputs): (StageMeta | null)[] {
       s.expand.meta,
       s.deadlines.meta,
       s.people.meta,
+      s.results?.meta ?? null,
+      s.money?.meta ?? null,
+      s.lean?.meta ?? null,
     ]),
     inputs.zipMeta,
     inputs.givenNameMeta,
@@ -394,6 +440,7 @@ export async function runBundle(
   // and plausibility, per state.
   const assembled = assemble(inputs);
   const stateInputs = new Map(inputs.states.map((input) => [input.state, input]));
+  const withoutOffice = new Map<string, number>();
   const states = assembled.states.map((state) => {
     const input = stateInputs.get(state.state);
     const finished = input?.expand.meta?.finished_at;
@@ -408,14 +455,24 @@ export async function runBundle(
     const fresh = freshenRows(merged.rows, state.facts, ctx.now, noticed.settled);
     const derived = { ...fresh, offices: fresh.offices.map(deriveFitsDayJob) };
     const plausible = applyPlausibility(derived, assembled.officeRefs, ctx.today);
+    const kept = keepResults(plausible.rows.results, plausible.rows);
     const counts: Record<string, number> = { ...state.counts, ...plausible.dropped };
+    if (input?.results?.meta !== null && input?.results?.meta !== undefined) {
+      withoutOffice.set(state.state, kept.dropped);
+      counts[RESULTS_WITHOUT_OFFICE] = kept.dropped;
+    }
     for (const [name, value] of Object.entries(noticed.counts)) {
       counts[name] = (counts[name] ?? 0) + value;
     }
     counts.confidence_conflict = merged.conflicts;
-    return { state: state.state, rows: plausible.rows, counts };
+    return { state: state.state, rows: { ...plausible.rows, results: kept.results }, counts };
   });
-  const rows = combineRows(states, assembled.givenNameAliases);
+  const rows = combineRows(states, assembled.givenNameAliases, {
+    powerPhrases: assembled.powerPhrases,
+    searchSynonyms: assembled.searchSynonyms,
+  });
+  // The files this writer's revision declares.
+  const fullFiles = FULL_FILES.filter((name) => FILE_FIRST_REVISION[name] <= deps.writerRevision);
 
   // 5. Personal data, integrity and stage 1's checks.
   const geometryIndex = new Map<string, BGeometry>();
@@ -430,6 +487,9 @@ export async function runBundle(
   const stepFailed = [...failed, ...stepChecks.filter((c) => !c.passed).map((c) => c.name)];
   if (stepFailed.length > 0) return stop('checks_failed', stepFailed);
   checks.push(...stepChecks);
+  if (fullFiles.includes('results')) {
+    checks.push(resultsWithoutOfficeCheck(withoutOffice));
+  }
 
   // 6. Slugs. A geometry bundle publishes no office, so it registers no slug.
   const slugs = await updateSlugRegistries(
@@ -515,7 +575,7 @@ export async function runBundle(
   const fileRows: Record<string, number> = {};
   if (opts.kind === 'full') {
     const files: BundleManifest['files'] = [];
-    for (const name of FULL_FILES) {
+    for (const name of fullFiles) {
       const encoded = encodeFile(rows[name] as readonly unknown[], FILE_SCHEMAS[name], name);
       const path = `${name}.ndjson.gz`;
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
@@ -561,6 +621,9 @@ export async function runBundle(
         's04-expand': deps.stages.s04.blockingChecks,
         's05-deadlines': deps.stages.s05.blockingChecks,
         's09-people': s09People.blockingChecks,
+        's07-results': s07Results.blockingChecks,
+        's07-money': s07Money.blockingChecks,
+        's11-lean': s11Lean.blockingChecks,
       },
     });
     const manifest = BundleManifestSchema.parse({

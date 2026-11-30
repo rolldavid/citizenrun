@@ -15,8 +15,13 @@ import {
   BOfficeholderSchema,
   BPersonAliasSchema,
   BPersonSchema,
+  BPowerPhrasesSchema,
+  BResultSchema,
+  BSearchSynonymSchema,
   BZipCentroidSchema,
 } from './schemas.ts';
+import { BUNDLE_SCHEMA_REVISION, LOADER_SCHEMA_REVISION } from './common.ts';
+import { filesOfRevision } from './manifest.ts';
 
 type FileKind = keyof typeof ROW_FIXTURES;
 
@@ -34,6 +39,9 @@ const SCHEMAS: Record<FileKind, z.ZodType> = {
   person_aliases: BPersonAliasSchema,
   officeholders: BOfficeholderSchema,
   given_name_aliases: BGivenNameAliasSchema,
+  results: BResultSchema,
+  power_phrases: BPowerPhrasesSchema,
+  search_synonyms: BSearchSynonymSchema,
 };
 
 const KINDS = Object.keys(SCHEMAS) as FileKind[]; // Object.keys widens to string[]
@@ -88,11 +96,12 @@ const URL_FIELDS: readonly [FileKind, readonly (string | number)[]][] = [
   ['people', ['photo', 'source_url']],
   ['people', ['photo', 'license_url']],
   ['officeholders', ['cash_source_url']],
+  ['results', ['source_url']],
 ];
 
 describe('bundle row schemas', () => {
   it('accepts a valid row of every file kind', () => {
-    expect(KINDS).toHaveLength(13);
+    expect(KINDS).toHaveLength(16);
     for (const kind of KINDS) {
       const result = SCHEMAS[kind].safeParse(ROW_FIXTURES[kind]);
       expect(result.success, kind).toBe(true);
@@ -203,6 +212,64 @@ describe('bundle row schemas', () => {
 
     expect(passes('elections', { ...ROW_FIXTURES.elections, deadline_conflict: [] })).toBe(false);
     expect(passes('elections', { ...ROW_FIXTURES.elections, deadline_conflict: null })).toBe(true);
+  });
+
+  it('power phrases hold 20 to 40 phrases', () => {
+    const phrases = (n: number) =>
+      Array.from({ length: n }, (_, i) => `fixture phrase number ${String(i + 1)}`);
+    expect(passes('power_phrases', rowWith('power_phrases', ['phrases'], phrases(19)))).toBe(false);
+    expect(passes('power_phrases', rowWith('power_phrases', ['phrases'], phrases(20)))).toBe(true);
+    expect(passes('power_phrases', rowWith('power_phrases', ['phrases'], phrases(40)))).toBe(true);
+    expect(passes('power_phrases', rowWith('power_phrases', ['phrases'], phrases(41)))).toBe(false);
+  });
+
+  it('a synonym term must be lower-case', () => {
+    expect(passes('search_synonyms', rowWith('search_synonyms', ['term'], 'Light'))).toBe(false);
+    expect(passes('search_synonyms', rowWith('search_synonyms', ['term'], 'light'))).toBe(true);
+    expect(
+      passes('search_synonyms', rowWith('search_synonyms', ['expands_to'], ['Power bill'])),
+    ).toBe(false);
+  });
+
+  it('a result lists at most 200 candidates', () => {
+    const candidate = { name: 'Fixture Candidate', party: null, votes: 1, winner: false };
+    const many = (n: number) => Array.from({ length: n }, () => ({ ...candidate }));
+    expect(passes('results', rowWith('results', ['candidates'], many(200)))).toBe(true);
+    expect(passes('results', rowWith('results', ['candidates'], many(201)))).toBe(false);
+    expect(passes('results', rowWith('results', ['candidates'], null))).toBe(true);
+  });
+
+  it('the schema revision is 1 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(1);
+    expect(LOADER_SCHEMA_REVISION).toBe(1);
+  });
+
+  it('filesOfRevision(1) adds results, power_phrases and search_synonyms to revision 0', () => {
+    const r0 = filesOfRevision(0);
+    const r1 = filesOfRevision(1);
+    expect(r0).toEqual([
+      'jurisdictions',
+      'districts',
+      'district_fallbacks',
+      'offices',
+      'office_powers',
+      'elections',
+      'filing_tracks',
+      'people',
+      'person_aliases',
+      'officeholders',
+      'given_name_aliases',
+      'zip_centroids',
+      'geometry',
+    ]);
+    expect(r1.filter((name) => !r0.includes(name))).toEqual([
+      'results',
+      'power_phrases',
+      'search_synonyms',
+    ]);
+    expect(r0.every((name) => r1.includes(name))).toBe(true);
+    expect(filesOfRevision(2)).toContain('forms');
+    expect(r1).not.toContain('forms');
   });
 
   it('no personal contact fields', () => {
