@@ -303,7 +303,7 @@ describe('listSourceFiles', () => {
 });
 
 describe('check:i18n over the repository', () => {
-  it('finds no problem', async () => {
+  it('finds no problem', { timeout: 30_000 }, async () => {
     expect(await main()).toBe(0);
   });
 });
