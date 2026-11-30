@@ -35,7 +35,17 @@ vi.mock('react-native', async (importOriginal) => {
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['payHours', 'payOnly', 'unknown', 'about', 'long'] as const;
+const STATE_NAMES = [
+  'payHours',
+  'payOnly',
+  'unknown',
+  'about',
+  'long',
+  'fourParts',
+  'impactNone',
+  'votesUnknown',
+  'fourPartsLong',
+] as const;
 
 const ALL: Readonly<Record<StateName, DealLineProps>> = STATES;
 
@@ -123,7 +133,7 @@ describe('DealLine', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the five states', () => {
+  it('the fixtures hold the nine states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.deal-line-${kebab(state)}`);
@@ -139,6 +149,21 @@ describe('DealLine', () => {
     ]);
     expect(STATES.about.parts[0].text).toBe('Pays about $52,900 a year.');
     expect(STATES.long.parts).toHaveLength(4);
+    expect(STATES.fourParts.parts.map((part) => part.id)).toEqual([
+      'pay',
+      'hours',
+      'impact',
+      'votes',
+    ]);
+    expect(STATES.impactNone.parts.map((part) => part.text)).toContain(
+      'No impact on your issues.',
+    );
+    expect(STATES.votesUnknown.parts.map((part) => part.text)).toContain(
+      'Votes to win not known yet.',
+    );
+    // The long issue name is 40 characters.
+    const impact = STATES.fourPartsLong.parts[2];
+    expect(impact.text.slice('High impact on '.length, -1)).toHaveLength(40);
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -361,5 +386,58 @@ describe('DealLine', () => {
     });
     expect(underlinedIn(plain)).toHaveLength(0);
     expect(within(plain).queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('four parts', () => {
+    const paragraph = draw(STATES.fourParts);
+    // Four sentences joined by single spaces.
+    expect(paragraph.textContent).toBe(
+      'Pays $52,900 a year. About 20 hours a week. High impact on Property taxes. About 2,100 votes win it.',
+    );
+    // Each part a button that opens its inputs, with the hint that says so.
+    const buttons = within(paragraph).getAllByRole('button');
+    expect(buttons.map((button) => button.textContent)).toEqual(
+      STATES.fourParts.parts.map((part) => part.text),
+    );
+    const hinted = texts.props.filter((props) => props.accessibilityHint !== undefined);
+    expect(hinted.map((props) => props.testID)).toEqual(
+      ['pay', 'hours', 'impact', 'votes'].map((id) => `gallery.deal-line-four-parts-${id}`),
+    );
+    for (const props of hinted) {
+      expect(props.accessibilityHint).toBe(HINT);
+    }
+    // The underline only under each figure, once.
+    expect(underlinedIn(paragraph).map((part) => part.textContent)).toEqual([
+      '$52,900',
+      '20 hours',
+      'High impact',
+      '2,100',
+    ]);
+    // The long issue name wraps with its sentence and keeps its underline under the figure alone.
+    const long = draw(STATES.fourPartsLong);
+    expect(underlinedIn(long).map((part) => part.textContent)).toEqual([
+      '$52,900',
+      '20 hours',
+      'High impact',
+      '2,100',
+    ]);
+    expect(within(long).getAllByRole('button')).toHaveLength(4);
+  });
+
+  it('parts that are not known are plain', () => {
+    for (const state of ['impactNone', 'votesUnknown'] as const) {
+      const paragraph = draw(STATES[state]);
+      const [part] = STATES[state].parts;
+      // Plain text: no button, no focus stop, no hint and no underline.
+      expect(paragraph.textContent, state).toBe(part.text);
+      expect(within(paragraph).queryAllByRole('button'), state).toHaveLength(0);
+      expect(paragraph.querySelectorAll('[tabindex]'), state).toHaveLength(0);
+      expect(underlinedIn(paragraph), state).toHaveLength(0);
+      expect(
+        texts.props.filter((props) => props.accessibilityHint !== undefined),
+        state,
+      ).toHaveLength(0);
+      expect(screen.queryByTestId(`${STATES[state].testID}-${part.id}`), state).toBeNull();
+    }
   });
 });

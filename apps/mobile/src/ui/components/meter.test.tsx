@@ -35,6 +35,14 @@ const STATE_NAMES = [
   'pageExpanded',
   'pageUnknown',
   'withMotion',
+  'pageEase',
+  'pageEaseLow',
+  'pageImpactHigh',
+  'pageImpactNone',
+  'pageImpactExpanded',
+  'feedEaseScored',
+  'feedImpactScored',
+  'pageAveraged',
 ] as const;
 
 const ALL: Readonly<Record<StateName, MeterProps>> = STATES;
@@ -57,6 +65,14 @@ const EXPECTED: Readonly<Record<StateName, { lit: number; label: string }>> = {
   pageExpanded: { lit: 5, label: 'Impact: Medium on Property taxes. 5 of 10.' },
   pageUnknown: { lit: 0, label: 'Impact: not known yet. 0 of 10.' },
   withMotion: { lit: 7, label: 'Ease: Easier than most. 7 of 10.' },
+  pageEase: { lit: 7, label: 'Ease: Easier than most. 7 of 10.' },
+  pageEaseLow: { lit: 7, label: 'Ease: About: easier than most. 7 of 10.' },
+  pageImpactHigh: { lit: 6, label: 'Impact: High on Property taxes. 6 of 10.' },
+  pageImpactNone: { lit: 0, label: 'Impact: Does not touch your issues. 0 of 10.' },
+  pageImpactExpanded: { lit: 6, label: 'Impact: High on Property taxes. 6 of 10.' },
+  feedEaseScored: { lit: 7, label: 'Ease: Easier than most. 7 of 10.' },
+  feedImpactScored: { lit: 5, label: 'Impact: Medium on Rent. 5 of 10.' },
+  pageAveraged: { lit: 5, label: 'Ease: Average to win. 5 of 10.' },
 };
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
@@ -169,7 +185,7 @@ describe('Meter', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the nine states', () => {
+  it('the fixtures hold the seventeen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.meter-${kebab(state)}`);
@@ -183,6 +199,24 @@ describe('Meter', () => {
     expect(STATES.pageExpanded.expanded).toBe(true);
     expect(STATES.pageUnknown).toMatchObject({ form: 'page', score: null, phrase: null });
     expect(STATES.withMotion.itemKey).toBe('fixture-meter');
+    // The scored states of the office page and the feed.
+    expect(STATES.pageEase).toMatchObject({ form: 'page', name: 'Ease', score: 72 });
+    expect(STATES.pageEase.phrase).toBe('Easier than most');
+    expect(STATES.pageEaseLow).toMatchObject({ form: 'page', score: 72 });
+    expect(STATES.pageEaseLow.phrase).toBe('About: easier than most');
+    expect(STATES.pageImpactHigh).toMatchObject({ form: 'page', name: 'Impact', score: 64 });
+    expect(STATES.pageImpactNone).toMatchObject({ form: 'page', name: 'Impact', score: 0 });
+    expect(STATES.pageImpactNone.phrase).toBe('Does not touch your issues');
+    expect(STATES.pageImpactExpanded).toEqual({
+      ...STATES.pageImpactHigh,
+      expanded: true,
+      testID: 'gallery.meter-page-impact-expanded',
+    });
+    expect(STATES.feedEaseScored).toMatchObject({ form: 'feed', name: 'Ease', score: 72 });
+    expect(STATES.feedImpactScored).toMatchObject({ form: 'feed', name: 'Impact', score: 45 });
+    expect(STATES.feedImpactScored.phrase).toBe('Medium on Rent');
+    expect(STATES.pageAveraged).toMatchObject({ form: 'page', name: 'Ease', score: 50 });
+    expect(STATES.pageAveraged.phrase).toBe('Average to win');
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -379,5 +413,38 @@ describe('Meter', () => {
       '',
     );
     expect(barOf(draw(STATES.withMotion)).fill.style.transform).toBe('scaleX(0)');
+  });
+
+  it('scored pips', () => {
+    // Lit tenths are the score's tenth, rounded: no numeral is drawn, the phrase says it in words.
+    const lit: readonly [StateName, number][] = [
+      ['pageEase', 7],
+      ['pageImpactHigh', 6],
+      ['pageImpactNone', 0],
+      ['pageAveraged', 5],
+      ['feedEaseScored', 7],
+      ['feedImpactScored', 5],
+    ];
+    for (const [state, tenths] of lit) {
+      const meter = draw(ALL[state]);
+      expect(tenthsOf(meter), state).toBeCloseTo(tenths);
+      expect(meter.textContent, state).not.toMatch(/\d/);
+    }
+    // Low confidence changes the phrase alone: the same bar, the phrase drawn as given.
+    const low = draw(STATES.pageEaseLow);
+    expect(low.getAttribute('aria-label')).toBe('Ease: About: easier than most. 7 of 10.');
+    expect(within(low).getByText('About: easier than most')).toBeDefined();
+    expect(tenthsOf(low)).toBeCloseTo(tenthsOf(draw(STATES.pageEase)));
+  });
+
+  it('expanded page meter', () => {
+    const meter = draw(STATES.pageImpactExpanded);
+    expect(meter.getAttribute('aria-expanded')).toBe('true');
+    expect(meter.querySelector('path')?.getAttribute('d')).toBe(CHEVRON_DOWN);
+    expect(meter.getAttribute('aria-label')).toBe('Impact: High on Property taxes. 6 of 10.');
+    // The same meter closed points right.
+    const closed = draw(STATES.pageImpactHigh);
+    expect(closed.getAttribute('aria-expanded')).toBe('false');
+    expect(closed.querySelector('path')?.getAttribute('d')).toBe(CHEVRON_RIGHT);
   });
 });

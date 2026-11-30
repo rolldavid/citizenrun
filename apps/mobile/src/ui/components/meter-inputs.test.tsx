@@ -25,7 +25,15 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['known', 'unknown', 'knownNoSource', 'withSourceLink'] as const;
+const STATE_NAMES = [
+  'known',
+  'unknown',
+  'knownNoSource',
+  'withSourceLink',
+  'easeInputs',
+  'easeInputsLow',
+  'impactInputs',
+] as const;
 
 const ALL: Readonly<Record<StateName, MeterInputsProps>> = STATES;
 
@@ -123,7 +131,7 @@ describe('MeterInputs', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the four states', () => {
+  it('the fixtures hold the seven states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.meter-inputs-${kebab(state)}`);
@@ -142,6 +150,23 @@ describe('MeterInputs', () => {
     });
     expect(STATES.withSourceLink.inputs).toBe(STATES.known.inputs);
     expect(STATES.withSourceLink.sourceLink.text).toBe('Low confidence · Sources');
+    // The inputs of the office page's Ease and Impact scores.
+    expect(STATES.easeInputs.inputs.map((input) => input.sentence)).toEqual([
+      'Nobody filed against the holder in 2023.',
+      'About 2,100 votes won it last time. 14,800 people are registered.',
+      '$50 to file. No signatures needed.',
+      null,
+    ]);
+    expect(STATES.easeInputsLow.inputs).toBe(STATES.easeInputs.inputs);
+    expect(STATES.easeInputsLow.sourceLink).toMatchObject({
+      confidence: 'low',
+      text: 'Low confidence · Sources',
+    });
+    expect(STATES.impactInputs.inputs.map((input) => input.sentence)).toEqual([
+      'This office decides rent rules in Fixture Alder.',
+      'It shares that power with the city council.',
+      'The term is four years.',
+    ]);
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -276,5 +301,42 @@ describe('MeterInputs', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
     // Without the prop there is no row.
     expect(within(draw(STATES.known)).queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('real inputs', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const panel = draw(STATES.easeInputs, { theme });
+      const { blocks } = partsOf(panel);
+      expect(blocks, theme).toHaveLength(4);
+      // Three sentences in body, each followed by its own source in grey meta.
+      STATES.easeInputs.inputs.slice(0, 3).forEach((input, index) => {
+        const block = blocks[index] as HTMLElement;
+        const sentence = within(block).getByText(input.sentence ?? '');
+        const source = within(block).getByText(input.source ?? '');
+        expectRole(sentence, 'body', 1, `${theme} ${input.id}`);
+        expectRole(source, 'meta', 1, `${theme} ${input.id}`);
+        expect(source.style.color, theme).toBe(written(color[theme].textSecondary));
+        expect(
+          sentence.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING,
+          theme,
+        ).toBeTruthy();
+      });
+      // Then the input nobody knows: its label and the unknown tag, at full contrast, and no source.
+      const last = blocks[3] as HTMLElement;
+      const label = within(last).getByText('Is the holder running again?');
+      expectRole(label, 'body', 1, theme);
+      expect(label.style.color, theme).toBe(written(color[theme].text));
+      expect(within(last).getByText(UNKNOWN), theme).toBeDefined();
+      expect(last.textContent, theme).toBe(`Is the holder running again?${UNKNOWN}`);
+    }
+    // Low confidence: the source row is last, after every input, and says so first.
+    const low = draw(STATES.easeInputsLow);
+    const { blocks } = partsOf(low);
+    expect(blocks).toHaveLength(5);
+    const link = screen.getByTestId(STATES.easeInputsLow.sourceLink.testID);
+    const last = blocks.at(-1);
+    expect(last === link || last?.contains(link) === true).toBe(true);
+    expect(link.getAttribute('aria-label')).toBe('Low confidence · Sources');
+    expect(link.textContent).toBe('Low confidence · Sources');
   });
 });
