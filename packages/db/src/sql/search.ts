@@ -1,0 +1,240 @@
+import { sql } from 'drizzle-orm';
+import { SEARCH_MAX_OFFICES } from '@citizenrun/shared';
+import type { Level } from '@citizenrun/shared';
+import type { Db, Tx } from '../client.ts';
+import { personalImpactSql } from './impact.ts';
+
+// L-search-power-sql, L-search-office-sql and L-search-name-sql: the statements of the power and
+// name branches of search, with the text-search configuration 'english' written in every call
+// (D-292). Each function returns rows and nothing more: no clock, no log line, no write.
+
+type NumberText = number | string;
+
+function toNumber(value: NumberText): number {
+  const n = Number(value);
+  if (!Number.isFinite(n)) {
+    throw new RangeError('A search score or relevance is not a finite number.');
+  }
+  return n;
+}
+
+export type PowerScoreRow = { powerId: string; score: number };
+
+/** L-search-power-sql: every power with a search vector, best first, ties by id; groups are the synonym groups of the normalized query. */
+export async function scorePowers(
+  db: Db | Tx,
+  groups: readonly string[],
+  normalized: string,
+): Promise<PowerScoreRow[]> {
+  const rows = await db.execute<{ power_id: string; score: NumberText }>(
+    sql`-- index: none, powers is read whole (41 rows)
+with g as (
+  select t.ord, tsvector_to_array(to_tsvector('english', t.grp)) as lex
+  from unnest(${sql.param(groups)}::text[]) with ordinality as t(grp, ord)
+), gq as (
+  select ord, lex from g where cardinality(lex) > 0
+), total as (
+  select count(*)::float8 as n from gq
+)
+select p.id as power_id,
+       0.6 * coalesce((select count(*) from gq where gq.lex && tsvector_to_array(p.search))::float8
+                      / nullif(total.n, 0), 0)
+     + 0.4 * coalesce((select max(similarity(${normalized}, ph)) from unnest(p.phrases) as ph), 0) as score
+from powers p cross join total
+where p.search is not null
+order by score desc, p.id`,
+    'objects',
+  );
+  return rows.map((row) => ({ powerId: row.power_id, score: toNumber(row.score) }));
+}
+
+/** "The user's state" of L-feed-sources: their state-level district's state, else their most frequent state, the smaller code on a tie; null with no districts. */
+export async function viewerSearchState(db: Db | Tx, viewerId: string): Promise<string | null> {
+  const [row] = await db.execute<{ state: string | null }>(
+    sql`-- index: user_districts primary key, districts primary key, jurisdictions primary key
+select coalesce(
+  (select j.state from user_districts ud
+     join districts d on d.id = ud.district_id
+     join jurisdictions j on j.id = d.jurisdiction_id
+    where ud.user_id = ${viewerId} and d.level = 'state' and d.retired_at is null
+    order by j.state limit 1),
+  (select j.state from user_districts ud
+     join districts d on d.id = ud.district_id
+     join jurisdictions j on j.id = d.jurisdiction_id
+    where ud.user_id = ${viewerId} and d.retired_at is null
+    group by j.state order by count(*) desc, j.state limit 1)
+) as state`,
+    'objects',
+  );
+  return row?.state ?? null;
+}
+
+export type PowerOfficeRow = { officeId: string; relevance: number; level: Level };
+
+type PowerOfficeDbRow = { id: string; relevance: NumberText; level: Level };
+
+function toPowerOfficeRows(rows: readonly PowerOfficeDbRow[]): PowerOfficeRow[] {
+  return rows.map((row) => ({
+    officeId: row.id,
+    relevance: toNumber(row.relevance),
+    level: row.level,
+  }));
+}
+
+/** L-search-office-sql tier 1: offices of the viewer's districts holding a kept power, read whole, by relevance, level, Impact, id. */
+export async function powerOfficesInViewerDistricts(
+  db: Db | Tx,
+  keptPowerIds: readonly string[],
+  viewerId: string,
+): Promise<PowerOfficeRow[]> {
+  const rows = await db.execute<PowerOfficeDbRow>(
+    sql`-- index: user_districts primary key, offices_district, office_powers primary key
+select o.id, max(op.relevance) as relevance, t.level, ${personalImpactSql(viewerId, 'o')} as impact
+from user_districts ud
+join offices o on o.district_id = ud.district_id
+join office_powers op on op.office_id = o.id and op.power_id = any(${sql.param(keptPowerIds)}::text[])
+join office_types t on t.id = o.office_type_id
+where ud.user_id = ${viewerId}::uuid and o.retired_at is null and not o.placeholder
+group by o.id, t.level
+order by relevance desc,
+         case t.level when 'local' then 0 when 'county' then 1 when 'special' then 2 when 'state' then 3 else 4 end,
+         impact desc nulls last, o.id`,
+    'objects',
+  );
+  return toPowerOfficeRows(rows);
+}
+
+/** L-search-office-sql tier 2: at most `limit` offices of `state` holding a kept power, outside `excludeIds`, by relevance, level, rank_base, id. */
+export async function powerOfficesInState(
+  db: Db | Tx,
+  keptPowerIds: readonly string[],
+  state: string,
+  excludeIds: readonly string[],
+  limit: number,
+): Promise<PowerOfficeRow[]> {
+  const rows = await db.execute<PowerOfficeDbRow>(
+    sql`-- index: offices_state_rank (state prefix), office_powers primary key
+select o.id, max(op.relevance) as relevance, t.level, o.rank_base
+from offices o
+join office_powers op on op.office_id = o.id and op.power_id = any(${sql.param(keptPowerIds)}::text[])
+join office_types t on t.id = o.office_type_id
+where o.state = ${state} and o.retired_at is null and not o.placeholder and o.id <> all(${sql.param(excludeIds)}::uuid[])
+group by o.id, t.level, o.rank_base
+order by relevance desc,
+         case t.level when 'local' then 0 when 'county' then 1 when 'special' then 2 when 'state' then 3 else 4 end,
+         o.rank_base desc nulls last, o.id
+limit ${limit}`,
+    'objects',
+  );
+  return toPowerOfficeRows(rows);
+}
+
+/** L-search-office-sql tier 3: at most `limit` (office, kept power) rows of the nation, by relevance, level, rank_base, id; an office may repeat. */
+export async function powerOfficesInNation(
+  db: Db | Tx,
+  keptPowerIds: readonly string[],
+  limit: number,
+): Promise<PowerOfficeRow[]> {
+  const rows = await db.execute<PowerOfficeDbRow>(
+    sql`-- index: office_powers_power
+select o.id, op.relevance, t.level, o.rank_base
+from office_powers op
+join offices o on o.id = op.office_id
+join office_types t on t.id = o.office_type_id
+where op.power_id = any(${sql.param(keptPowerIds)}::text[]) and o.retired_at is null and not o.placeholder
+order by op.relevance desc,
+         case t.level when 'local' then 0 when 'county' then 1 when 'special' then 2 when 'state' then 3 else 4 end,
+         o.rank_base desc nulls last, o.id
+limit ${limit}`,
+    'objects',
+  );
+  return toPowerOfficeRows(rows);
+}
+
+/** L-search-office-sql: at most SEARCH_MAX_OFFICES offices in tier order (tier 1 is read whole and may pass it); [] when no power is kept. */
+export async function powerOffices(
+  db: Db | Tx,
+  input: { keptPowerIds: readonly string[]; viewerId: string },
+): Promise<string[]> {
+  if (input.keptPowerIds.length === 0) {
+    return [];
+  }
+  const tier1 = await powerOfficesInViewerDistricts(db, input.keptPowerIds, input.viewerId);
+  const state = await viewerSearchState(db, input.viewerId);
+  if (state !== null) {
+    const ids = tier1.map((row) => row.officeId);
+    const room = SEARCH_MAX_OFFICES - tier1.length;
+    if (room <= 0) {
+      return ids;
+    }
+    const tier2 = await powerOfficesInState(db, input.keptPowerIds, state, ids, room);
+    return [...ids, ...tier2.map((row) => row.officeId)];
+  }
+  // Tier 3 keeps the first row of an office that holds two kept powers.
+  const tier3 = await powerOfficesInNation(db, input.keptPowerIds, SEARCH_MAX_OFFICES);
+  return [...new Set(tier3.map((row) => row.officeId))];
+}
+
+export type NameOfficeRow = { officeId: string; score: number };
+
+/** L-search-name-sql, offices: at most 50, best first; placeholders kept, retired offices and jurisdictions left out; reads no power (D-292). */
+export async function nameOffices(db: Db | Tx, normalized: string): Promise<NameOfficeRow[]> {
+  const rows = await db.execute<{ id: string; score: NumberText }>(
+    sql`-- index: offices_search, offices_title_trgm, jurisdictions_name_trgm, offices_jurisdiction
+with q as (select websearch_to_tsquery('english', ${normalized}) as tsq),
+hits as (
+  select o.id from offices o, q
+   where o.search @@ q.tsq and o.retired_at is null          -- offices_search
+  union
+  select o.id from offices o
+   where o.title % ${normalized} and o.retired_at is null              -- offices_title_trgm
+  union
+  select o.id from jurisdictions j join offices o on o.jurisdiction_id = j.id
+   where j.name % ${normalized} and j.retired_at is null and o.retired_at is null   -- jurisdictions_name_trgm, offices_jurisdiction
+)
+select o.id,
+       greatest(ts_rank_cd(o.search, q.tsq, 32), similarity(o.title, ${normalized}), similarity(j.name, ${normalized})) as score
+from hits h
+join offices o on o.id = h.id
+join jurisdictions j on j.id = o.jurisdiction_id
+cross join q
+order by score desc, similarity(o.title, ${normalized}) desc, o.id
+limit 50`,
+    'objects',
+  );
+  return rows.map((row) => ({ officeId: row.id, score: toNumber(row.score) }));
+}
+
+export type PowerHitRow = { officeId: string; powerId: string; relevance: number };
+
+/** The kept powers each given office holds, for SearchItem.powerId; [] without a statement when no power is kept. */
+export async function powerHitsForOffices(
+  db: Db | Tx,
+  officeIds: readonly string[],
+  keptPowerIds: readonly string[],
+): Promise<PowerHitRow[]> {
+  if (keptPowerIds.length === 0) {
+    return [];
+  }
+  const rows = await db.execute<{ office_id: string; power_id: string; relevance: NumberText }>(
+    sql`-- index: office_powers primary key
+select office_id, power_id, relevance from office_powers where office_id = any(${sql.param(officeIds)}::uuid[]) and power_id = any(${sql.param(keptPowerIds)}::text[])`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    officeId: row.office_id,
+    powerId: row.power_id,
+    relevance: toNumber(row.relevance),
+  }));
+}
+
+export type PowerName = { id: string; name: string };
+
+/** The names of the given powers, by id; an unknown id is absent. */
+export async function powerNames(db: Db | Tx, powerIds: readonly string[]): Promise<PowerName[]> {
+  return db.execute<PowerName>(
+    sql`-- index: powers primary key
+select id, name from powers where id = any(${sql.param(powerIds)}::text[]) order by id`,
+    'objects',
+  );
+}

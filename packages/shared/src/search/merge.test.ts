@@ -1,0 +1,154 @@
+import { describe, expect, it } from 'vitest';
+import type { SearchHit } from './merge.ts';
+import { mergeSearch } from './merge.ts';
+
+const LISTS = {
+  powerOffices: ['p1', 'p2'],
+  nameOffices: ['n1'],
+  people: ['h1'],
+  users: ['u1'],
+} as const;
+
+function order(hits: readonly SearchHit[]): string[] {
+  return hits.map((hit) => `${hit.type}:${hit.id}:${hit.branch}`);
+}
+
+describe('mergeSearch', () => {
+  it('puts power first by score', () => {
+    const result = mergeSearch({
+      type: 'all',
+      normalized: 'electric rates',
+      bestPowerScore: 0.45,
+      ...LISTS,
+    });
+    expect(result.powerFirst).toBe(true);
+    expect(order(result.hits)).toEqual([
+      'office:p1:power',
+      'office:p2:power',
+      'office:n1:name',
+      'person:h1:name',
+      'user:u1:name',
+    ]);
+  });
+
+  it('puts power first by question word and leaves users out', () => {
+    const result = mergeSearch({
+      type: 'all',
+      normalized: 'who runs the jail',
+      bestPowerScore: 0.1,
+      ...LISTS,
+    });
+    expect(result.powerFirst).toBe(true);
+    expect(order(result.hits)).toEqual([
+      'office:p1:power',
+      'office:p2:power',
+      'office:n1:name',
+      'person:h1:name',
+    ]);
+  });
+
+  it('puts names first under the threshold', () => {
+    const result = mergeSearch({
+      type: 'all',
+      normalized: 'wake county sheriff',
+      bestPowerScore: 0.44,
+      ...LISTS,
+    });
+    expect(result.powerFirst).toBe(false);
+    expect(order(result.hits)).toEqual([
+      'office:n1:name',
+      'person:h1:name',
+      'office:p1:power',
+      'office:p2:power',
+      'user:u1:name',
+    ]);
+  });
+
+  it('puts names first for a null best score and no question word', () => {
+    const result = mergeSearch({
+      type: 'all',
+      normalized: 'sheriff',
+      bestPowerScore: null,
+      ...LISTS,
+    });
+    expect(result.powerFirst).toBe(false);
+    expect(order(result.hits)[0]).toBe('office:n1:name');
+  });
+
+  it('puts power first for a null best score with a question word', () => {
+    const result = mergeSearch({
+      type: 'office',
+      normalized: 'how do i vote',
+      bestPowerScore: null,
+      ...LISTS,
+    });
+    expect(result.powerFirst).toBe(true);
+  });
+
+  it('gives offices only for type office, in both orders', () => {
+    const power = mergeSearch({
+      type: 'office',
+      normalized: 'electric rates',
+      bestPowerScore: 0.6,
+      ...LISTS,
+    });
+    expect(order(power.hits)).toEqual(['office:p1:power', 'office:p2:power', 'office:n1:name']);
+    const name = mergeSearch({
+      type: 'office',
+      normalized: 'wake county sheriff',
+      bestPowerScore: 0.2,
+      ...LISTS,
+    });
+    expect(order(name.hits)).toEqual(['office:n1:name', 'office:p1:power', 'office:p2:power']);
+  });
+
+  it('gives people only for type person and users only for type user', () => {
+    expect(
+      order(
+        mergeSearch({ type: 'person', normalized: 'smith', bestPowerScore: 0.9, ...LISTS }).hits,
+      ),
+    ).toEqual(['person:h1:name']);
+    expect(
+      order(
+        mergeSearch({ type: 'user', normalized: 'who is smith', bestPowerScore: 0.9, ...LISTS })
+          .hits,
+      ),
+    ).toEqual(['user:u1:name']);
+  });
+
+  it('de-duplicates keeping the first branch', () => {
+    const powerFirst = mergeSearch({
+      type: 'all',
+      normalized: 'who sets rates',
+      bestPowerScore: 0.8,
+      powerOffices: ['a', 'b'],
+      nameOffices: ['b', 'c'],
+      people: [],
+      users: [],
+    });
+    expect(order(powerFirst.hits)).toEqual(['office:a:power', 'office:b:power', 'office:c:name']);
+    const nameFirst = mergeSearch({
+      type: 'office',
+      normalized: 'fixture county',
+      bestPowerScore: 0.1,
+      powerOffices: ['a', 'b'],
+      nameOffices: ['b', 'c'],
+      people: [],
+      users: [],
+    });
+    expect(order(nameFirst.hits)).toEqual(['office:b:name', 'office:c:name', 'office:a:power']);
+  });
+
+  it('keeps an office and a person with the same id apart', () => {
+    const result = mergeSearch({
+      type: 'all',
+      normalized: 'smith',
+      bestPowerScore: null,
+      powerOffices: [],
+      nameOffices: ['x'],
+      people: ['x'],
+      users: [],
+    });
+    expect(order(result.hits)).toEqual(['office:x:name', 'person:x:name']);
+  });
+});

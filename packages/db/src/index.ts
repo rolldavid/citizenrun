@@ -54,6 +54,22 @@ export {
   type RankedRound,
 } from './sql/civic-ranked.ts';
 export { refreshOfficeSearch } from './sql/office-search.ts';
+export {
+  nameOffices,
+  powerHitsForOffices,
+  powerNames,
+  powerOffices,
+  powerOfficesInNation,
+  powerOfficesInState,
+  powerOfficesInViewerDistricts,
+  scorePowers,
+  viewerSearchState,
+  type NameOfficeRow,
+  type PowerHitRow,
+  type PowerName,
+  type PowerOfficeRow,
+  type PowerScoreRow,
+} from './sql/search.ts';
 export { recomputeHeadlineDeadlines } from './sql/headline-deadline.ts';
 export { lookupDistrictsAtPoint } from './sql/point-lookup.ts';
 export type { DistrictLevel, GeometryQuality, PointDistrictRow } from './sql/point-lookup.ts';
