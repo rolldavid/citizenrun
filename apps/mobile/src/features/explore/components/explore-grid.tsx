@@ -33,35 +33,48 @@ export type ExploreGridProps = {
 /** Where the grid keeps its scroll offset. */
 const RESTORE_KEY = '/explore#grid';
 
-const UNDER_NOTICE: ViewStyle = { paddingBottom: space.x3 };
+const UNDER_NOTICE: ViewStyle = { paddingBottom: space.x3, gap: space.x3 };
 
 /** What stands in a cell until the app's faces have loaded: a canvas is never drawn in a fallback face. */
 function CellWait({ width }: { width: number }): JSX.Element {
   return <Skeleton shape="cell" width={width} />;
 }
 
-/** What stands above the grid's first cell: the notice that says the offices are the whole country's. */
+/**
+ * What stands above the grid's first cell: the notice that says the device cannot draw the map,
+ * then the notice that says the offices are the whole country's.
+ */
 function GridHeader({ data, edge }: { data: ExploreReadyData; edge: boolean }): JSX.Element | null {
   const { t } = useExploreT();
   const { gutter } = useBreakpoint();
-  if (data.hasLocation) {
+  const noMap = data.map.status === 'unsupported';
+  if (data.hasLocation && !noMap) {
     return null;
   }
   return (
     // A phone's grid runs to the screen's edges; what stands above it keeps to the gutter.
     <View style={[UNDER_NOTICE, edge ? { paddingHorizontal: gutter } : null]}>
-      <Notice
-        kind="info"
-        text={t('explore:locationOff')}
-        action={{
-          label: t('feed:offices.setLocation'),
-          onPress: () => {
-            navigateTo(data.setLocationHref);
-          },
-          testID: EXPLORE_TEST_IDS.locationOffSet,
-        }}
-        testID={EXPLORE_TEST_IDS.locationOff}
-      />
+      {noMap ? (
+        <Notice
+          kind="info"
+          text={t('common:device.map.unavailable')}
+          testID={EXPLORE_TEST_IDS.mapUnsupported}
+        />
+      ) : null}
+      {data.hasLocation ? null : (
+        <Notice
+          kind="info"
+          text={t('explore:locationOff')}
+          action={{
+            label: t('feed:offices.setLocation'),
+            onPress: () => {
+              navigateTo(data.setLocationHref);
+            },
+            testID: EXPLORE_TEST_IDS.locationOffSet,
+          }}
+          testID={EXPLORE_TEST_IDS.locationOff}
+        />
+      )}
     </View>
   );
 }

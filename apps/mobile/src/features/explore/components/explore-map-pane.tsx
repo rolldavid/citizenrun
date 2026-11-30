@@ -7,11 +7,11 @@ import type { ViewStyle } from 'react-native';
 import type { MapPadding } from '@/platform/map';
 import { useGestureParts } from '@/ui/components/gesture-parts-loader';
 
-import { OfficeMap } from '../map/office-map';
 import type { OfficeMapHandle } from '../map/office-map.types';
 import type { ExploreMap, ExploreMapSheet } from '../view-models/explore.types';
 
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
+import { useExploreMapParts } from './explore-map-loader';
 import { ExploreMapStandIn } from './explore-map-stand-in';
 import { presentSheet } from './present-explore';
 import { useExploreT } from './use-explore-t';
@@ -94,10 +94,15 @@ export function ExploreMapPane({
   useNearMeToast(map.nearMe.failure);
 
   const { props } = map;
+  const mounts = props !== null && map.status !== 'unsupported';
+  // The map's code is a chunk of its own: until it has loaded, the pane shows a loading map.
+  const parts = useExploreMapParts(mounts);
   return (
     <View style={PANE}>
-      {props !== null && map.status !== 'unsupported' ? (
-        <OfficeMap {...props} ref={mapRef} testID={EXPLORE_TEST_IDS.map} insets={insets} />
+      {props !== null && mounts && parts !== null ? (
+        <parts.OfficeMap {...props} ref={mapRef} testID={EXPLORE_TEST_IDS.map} insets={insets} />
+      ) : mounts ? (
+        <ExploreMapStandIn state="loading" onRetry={map.onRetry} />
       ) : (
         <ExploreMapStandIn
           state={map.status === 'error' ? 'error' : stale ? 'offline' : 'loading'}

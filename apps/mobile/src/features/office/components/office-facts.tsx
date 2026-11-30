@@ -16,6 +16,8 @@ const WIDE: ReadonlySet<string> = new Set([
   'payChangeNote',
   'whereToFile',
   'electionDate',
+  'costToRunCents',
+  'cashOnHandCents',
 ]);
 
 /** The icon before a fact's label, for the facts that have one. */
@@ -27,6 +29,10 @@ const ICONS: Readonly<Record<string, IconName>> = {
   filingFeeCents: 'coins',
   signaturesRequired: 'people',
   seatsUpNext: 'people',
+  costToRunCents: 'coins',
+  cashOnHandCents: 'coins',
+  effortHours: 'clock',
+  effortCostCents: 'coins',
 };
 
 // Under what stands above them in a section: a figure, a card, a sentence.

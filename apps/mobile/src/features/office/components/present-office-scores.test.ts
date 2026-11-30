@@ -1,0 +1,458 @@
+import { createI18n, formatDate } from '@citizenrun/shared';
+import type { OfficeDetail, TFunction } from '@citizenrun/shared';
+import { FakeClock } from '@citizenrun/shared/testing';
+import { isValidElement } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+
+import * as fixtures from '@/features/office/view-models/office.fixtures';
+import type { OfficeReadyData, OfficeViewModel } from '@/features/office/view-models/office.types';
+
+import {
+  presentCash,
+  presentDealParts,
+  presentEaseInputs,
+  presentEffort,
+  presentImpactInputs,
+  presentLean,
+  presentResults,
+} from './present-office-scores';
+
+// The presenters are pure. The parts their index loads draw only on a page or a phone, and this
+// project has neither; the year cell of a result that is not certified is read by its props.
+vi.mock('@/ui/components/flag', () => ({ Flag: (): null => null }));
+vi.mock('@/ui/components/text', () => ({ Text: (): null => null }));
+vi.mock('@/ui/components/office-tile', () => ({ OfficeTile: (): null => null }));
+vi.mock('@/ui/components/mini-map-still', () => ({
+  miniMapText: (): { levelLabel: string; approximateText: null; openLabel: string } => ({
+    levelLabel: 'the level',
+    approximateText: null,
+    openLabel: 'the open label',
+  }),
+}));
+vi.mock('./office-result-year', () => ({ OfficeResultYear: (): null => null }));
+
+// The typed t accepts catalog keys only; the presenters pass each key as a plain string.
+const t = createI18n().getFixedT('en') as unknown as TFunction;
+const ctx = { locale: 'en', now: new FakeClock('2026-11-15T17:00:00.000Z').now() };
+
+type EaseRow = NonNullable<OfficeDetail['easeInputs']>[number];
+
+function dataOf(vm: OfficeViewModel): OfficeReadyData {
+  if (vm.status !== 'ready') {
+    throw new Error('the fixture is not a ready state');
+  }
+  return vm.data;
+}
+
+const READY = dataOf(fixtures.officeReady);
+const OFFICE = READY.office;
+const UNKNOWN = dataOf(fixtures.officeAllUnknown);
+
+function officeWith(over: Partial<OfficeDetail>): OfficeDetail {
+  return { ...OFFICE, ...over };
+}
+
+/** The office with one of its Ease rows changed. */
+function withEaseRow(key: EaseRow['key'], over: Partial<EaseRow>): OfficeDetail {
+  return officeWith({
+    easeInputs: (OFFICE.easeInputs ?? []).map((row) =>
+      row.key === key ? { ...row, ...over } : row,
+    ),
+  });
+}
+
+function opens(): { pay: () => void; impact: () => void; votes: () => void } {
+  return { pay: vi.fn(), impact: vi.fn(), votes: vi.fn() };
+}
+
+describe('the deal', () => {
+  it('the deal has four sentences', () => {
+    const open = opens();
+    const parts = presentDealParts(OFFICE, READY.issues, t, ctx, open);
+    expect(parts.map((part) => part.id)).toEqual(['pay', 'hours', 'impact', 'votes']);
+    expect(parts.map((part) => part.text)).toEqual([
+      'Pays $52,900 a year plus benefits.',
+      'About 20 hours a week.',
+      'High impact on Property taxes.',
+      'About 2,100 votes win it.',
+    ]);
+    // Each stated figure opens what explains it; the hours open nothing.
+    expect(parts.map((part) => part.figure)).toEqual(['$52,900', undefined, 'High', '2,100']);
+    parts[0]?.onPress?.();
+    expect(open.pay).toHaveBeenCalledTimes(1);
+    expect(parts[1]?.onPress).toBeUndefined();
+    parts[2]?.onPress?.();
+    expect(open.impact).toHaveBeenCalledTimes(1);
+    parts[3]?.onPress?.();
+    expect(open.votes).toHaveBeenCalledTimes(1);
+  });
+
+  it('a value nobody knows is said so and opens nothing', () => {
+    const parts = presentDealParts(UNKNOWN.office, UNKNOWN.issues, t, ctx, opens());
+    expect(parts.map((part) => part.id)).toEqual(['pay', 'hours', 'votes']);
+    expect(parts.map((part) => part.text)).toEqual([
+      'Pay not known yet.',
+      'Hours not known yet.',
+      'Votes to win not known yet.',
+    ]);
+    for (const part of parts) {
+      expect(part.onPress, part.id).toBeUndefined();
+      expect(part.figure, part.id).toBeUndefined();
+    }
+  });
+
+  it('an office that moves none of the viewer’s issues says so, with nothing to open', () => {
+    const parts = presentDealParts(
+      officeWith({ headlineIssue: null, headlineIssueId: null, impact: 0 }),
+      READY.issues,
+      t,
+      ctx,
+      opens(),
+    );
+    const impact = parts.find((part) => part.id === 'impact');
+    expect(impact?.text).toBe(t('cards:deal.impactNone'));
+    expect(impact?.onPress).toBeUndefined();
+  });
+});
+
+describe('past results', () => {
+  it('results rows', () => {
+    const onOpenSource = vi.fn<(url: string) => void>();
+    const table = presentResults(OFFICE, t, ctx, onOpenSource);
+    expect(table?.testID).toBe('office.results');
+    expect(table?.caption).toBe('Past results');
+    expect(table?.columns.map((column) => [column.header, column.numeric ?? false])).toEqual([
+      ['Year', false],
+      ['Winner', false],
+      ['Margin', true],
+      ['Votes cast', true],
+    ]);
+    // The year, the name and the margin have widths their words fit; the votes take what is left.
+    expect(table?.columns.map((column) => column.width !== undefined)).toEqual([
+      true,
+      true,
+      true,
+      false,
+    ]);
+    const rows = table?.rows ?? [];
+    expect(rows).toHaveLength(2);
+    // Newest first, as sent.
+    expect(rows[0]?.cells).toEqual({
+      year: { text: '2024 general', about: false },
+      winner: { text: 'Fixture Holder', about: false },
+      margin: { text: '1,903', about: false },
+      votes: { text: '34,505', about: false },
+    });
+    expect(rows[1]?.cells.year).toEqual({ text: '2020 general', about: false });
+    expect(rows[1]?.cells.margin).toEqual({ text: 'Nobody else ran', about: false });
+    // A row opens its own source.
+    rows[0]?.onPress?.();
+    expect(onOpenSource).toHaveBeenCalledWith('https://example.test/fixture-results-2024');
+  });
+
+  it('a result that is not certified says so, and one with no source opens nothing', () => {
+    const [newest] = OFFICE.results;
+    if (newest === undefined) {
+      throw new Error('the fixture has no result');
+    }
+    const table = presentResults(
+      officeWith({
+        results: [
+          {
+            ...newest,
+            kind: 'primary_runoff',
+            certified: false,
+            sourceUrl: null,
+            candidates: null,
+            marginVotes: null,
+            totalVotes: null,
+          },
+        ],
+      }),
+      t,
+      ctx,
+      vi.fn(),
+    );
+    const row = table?.rows[0];
+    const year = row?.cells.year;
+    expect(isValidElement(year)).toBe(true);
+    expect(isValidElement(year) ? year.props : null).toEqual({
+      year: '2024 primary runoff',
+      unofficial: 'Unofficial',
+    });
+    expect(row?.onPress).toBeUndefined();
+    // What nobody loaded is the unknown value, never a zero.
+    expect(row?.cells.winner).toEqual({ text: null, about: false });
+    expect(row?.cells.margin).toEqual({ text: null, about: false });
+    expect(row?.cells.votes).toEqual({ text: null, about: false });
+  });
+
+  it('an office with no result loaded has no table', () => {
+    expect(presentResults(UNKNOWN.office, t, ctx, vi.fn())).toBeNull();
+  });
+});
+
+describe('how the district votes', () => {
+  it('lean', () => {
+    const ready = presentLean(OFFICE, t);
+    expect(ready?.bar).toMatchObject({
+      points: 4.2,
+      text: 'D+4',
+      approximate: false,
+      leadingLabel: 'Democratic',
+      trailingLabel: 'Republican',
+      testID: 'office.lean',
+    });
+    expect(ready?.label).toBe('How the district votes: D+4.');
+    expect(ready?.bar.accessibilityLabel).toBe(ready?.label);
+    expect(ready?.primaryDecides).toBe(false);
+
+    const primary = presentLean(dataOf(fixtures.officePrimaryDecides).office, t);
+    expect(primary?.bar).toMatchObject({ text: 'D+17', approximate: true });
+    expect(primary?.label).toBe('How the district votes: D+17, approximate.');
+    expect(primary?.primaryDecides).toBe(true);
+
+    // Half a point rounds away from zero. The party words keep their ends: the bar itself fills
+    // from the end a negative lean points to.
+    const republican = presentLean(
+      officeWith({ lean: { points: -0.5, basis: 'precinct', approximate: false } }),
+      t,
+    );
+    expect(republican?.bar).toMatchObject({
+      points: -0.5,
+      text: 'R+1',
+      leadingLabel: 'Democratic',
+      trailingLabel: 'Republican',
+    });
+    expect(republican?.label).toBe('How the district votes: R+1.');
+
+    const none = { points: null, basis: null, approximate: false };
+    expect(presentLean(officeWith({ partisan: false, lean: none }), t)).toBeNull();
+    const unknown = presentLean(officeWith({ partisan: true, lean: none }), t);
+    expect(unknown?.bar).toMatchObject({
+      points: null,
+      text: null,
+      approximate: false,
+      leadingLabel: 'Democratic',
+    });
+    expect(unknown?.label).toBe('How the district votes is not known yet.');
+    // An office whose kind of ballot nobody knows still shows that the lean is not known.
+    expect(presentLean(UNKNOWN.office, t)?.bar.points).toBeNull();
+  });
+});
+
+describe('what Ease is worked out from', () => {
+  it('ease inputs', () => {
+    const inputs = presentEaseInputs(OFFICE, t, ctx);
+    expect(inputs.map((input) => input.id)).toEqual([
+      'votes_to_win',
+      'uncontested',
+      'open_seat',
+      'margin_pct',
+      'incumbent_cash',
+      'ballot_cost',
+      'deadline_pressure',
+      'lean',
+    ]);
+    expect(inputs.map((input) => input.sentence)).toEqual([
+      'Votes to win: about 4,523.',
+      'Someone ran against the winner in each of the last two elections.',
+      'No seat up next is known to be open.',
+      'The last winning margin was 8% of the votes cast.',
+      'Campaign cash of the holder up next: $125,000.',
+      'Signatures needed: 25. Filing fee: $50.',
+      'Filing closes in under 30 days.',
+      'How the district votes: D+4.',
+    ]);
+    // Each sourced input names its source and the day it was checked; one with no link names none.
+    inputs.forEach((input, index) => {
+      if (OFFICE.easeInputs?.[index]?.sourceUrl == null) {
+        expect(input.source, input.id).toBeNull();
+      } else {
+        expect(input.source, input.id).toContain('example.test');
+      }
+    });
+    expect(inputs[2]?.source).toBeNull();
+    expect(inputs[0]?.source).toContain('Nov 9');
+    // The stored weights and contributions are never shown.
+    for (const input of inputs) {
+      expect(input.sentence, input.id).not.toContain('0.75');
+    }
+  });
+
+  it('an input nobody knows is named and has no sentence', () => {
+    const inputs = presentEaseInputs(
+      withEaseRow('margin_pct', { known: false, value: null }),
+      t,
+      ctx,
+    );
+    expect(inputs.find((input) => input.id === 'margin_pct')).toMatchObject({
+      sentence: null,
+      unknownLabel: 'The last winning margin',
+    });
+    expect(
+      presentEaseInputs(withEaseRow('votes_to_win', { known: false }), t, ctx)[0],
+    ).toMatchObject({ sentence: null, unknownLabel: 'Votes to win' });
+  });
+
+  it('what filing asks is read from the office, in each of its forms', () => {
+    const ballot = (signaturesRequired: number | null, filingFeeCents: number | null) =>
+      presentEaseInputs(officeWith({ signaturesRequired, filingFeeCents }), t, ctx).find(
+        (input) => input.id === 'ballot_cost',
+      )?.sentence;
+    expect(ballot(500, 0)).toBe('Signatures needed: 500. No filing fee.');
+    expect(ballot(500, null)).toBe('Signatures needed: 500.');
+    expect(ballot(null, 5000)).toBe('Filing fee: $50.');
+    expect(ballot(null, 0)).toBe('No filing fee.');
+    expect(ballot(1200, 15000)).toBe('Signatures needed: 1,200. Filing fee: $150.');
+    expect(ballot(null, null)).toBeNull();
+  });
+
+  it('a note follows its input, and closed filing is said in its place', () => {
+    const noted = presentEaseInputs(withEaseRow('lean', { note: 'lean_approximate' }), t, ctx);
+    expect(noted.map((input) => input.id).slice(-2)).toEqual(['lean', 'lean-note']);
+    const note = noted.at(-1);
+    expect(note?.sentence).toBe(t('office:ease.note.leanApproximate'));
+    expect(note?.source).toBe(noted.at(-2)?.source);
+
+    const closed = presentEaseInputs(
+      withEaseRow('deadline_pressure', { note: 'filing_closed', value: 0 }),
+      t,
+      ctx,
+    );
+    expect(closed).toHaveLength(8);
+    expect(closed.find((input) => input.id === 'deadline_pressure')?.sentence).toBe(
+      'Filing has closed for the next election',
+    );
+  });
+
+  it('an office with no stored inputs has none', () => {
+    expect(presentEaseInputs(UNKNOWN.office, t, ctx)).toEqual([]);
+  });
+});
+
+describe('what Impact is worked out from', () => {
+  it('impact inputs', () => {
+    const inputs = presentImpactInputs(OFFICE, READY.issues, t, ctx);
+    expect(inputs.map((input) => input.id)).toEqual([
+      'issue-property-taxes',
+      'issue-corporate-subsidies',
+      'issue-rent-housing',
+      'population',
+      'board',
+      'term',
+    ]);
+    const [decides, indirect, none, population, board, term] = inputs.map(
+      (input) => input.sentence,
+    );
+    expect(decides).toMatch(/^This office decides on .+\.$/u);
+    expect(indirect).toMatch(/^This office touches .+ indirectly\.$/u);
+    expect(none).toMatch(/^This office does not decide on .+\.$/u);
+    // An issue is named by its short name, as the meters name it.
+    expect(decides).toBe('This office decides on Property taxes.');
+    expect(indirect).toBe('This office touches Corporate subsidies indirectly.');
+    expect(none).toBe('This office does not decide on Rent.');
+    expect(population).toBe('People in this district: 100,000.');
+    expect(board).toBe('One person holds this office.');
+    expect(term).toBe('A term lasts 4 years.');
+    // A decided issue carries the source of the power that says so; an issue with no power has none.
+    expect(inputs[0]?.source).toContain('wrencounty.example');
+    expect(inputs[2]?.source).toBeNull();
+    expect(inputs[3]?.source).toBeNull();
+    expect(inputs[5]?.source).toContain('wrencounty.example');
+  });
+
+  it('shared decisions, a board and what nobody knows', () => {
+    const board = dataOf(fixtures.officeBoard);
+    const inputs = presentImpactInputs(
+      {
+        ...board.office,
+        termYears: 1,
+        impactInputs: {
+          ...board.office.impactInputs,
+          issues: [{ issueId: 'public-money', starred: true, a: 0.9, relevance: 2 }],
+        },
+      },
+      board.issues,
+      t,
+      ctx,
+    );
+    expect(inputs[0]?.sentence).toMatch(/^This office shares decisions on .+\.$/u);
+    expect(inputs.find((input) => input.id === 'board')?.sentence).toBe(
+      'The holder is one of 7 members.',
+    );
+    expect(inputs.find((input) => input.id === 'term')?.sentence).toBe('A term lasts 1 year.');
+
+    const unknown = presentImpactInputs(UNKNOWN.office, UNKNOWN.issues, t, ctx);
+    expect(unknown.find((input) => input.id === 'population')).toMatchObject({
+      sentence: null,
+      unknownLabel: 'People in this district',
+    });
+    expect(unknown.find((input) => input.id === 'term')).toMatchObject({
+      sentence: null,
+      unknownLabel: 'Term length',
+    });
+  });
+});
+
+describe('the campaign', () => {
+  it('effort', () => {
+    const effort = presentEffort(OFFICE, t, ctx);
+    // Both are estimates: each is drawn with "about" before it.
+    expect(effort.hours).toEqual({ text: '1,151 hours', about: true });
+    expect(effort.cost).toEqual({ text: '$6,927.60', about: true });
+    expect(effort.assumptions).toEqual([
+      { key: 'conversations_per_vote', text: '3 conversations for each vote needed' },
+      { key: 'conversations_per_hour', text: '12 conversations an hour' },
+      { key: 'paperwork_hours', text: '20 hours of filing and paperwork' },
+      { key: 'dollars_per_vote', text: '$1.20 for each vote needed' },
+      { key: 'dollars_floor', text: 'At least $200 in all' },
+      { key: 'filing_fee', text: 'Filing fee: $1,500' },
+    ]);
+  });
+
+  it('a fee nobody knows is said, and an assumption with no words is left out', () => {
+    const effort = presentEffort(
+      officeWith({
+        effort: {
+          hours: 1,
+          costCents: 0,
+          assumptions: [
+            { key: 'filing_fee', value: null, unit: 'cents' },
+            { key: 'never_heard_of', value: 4, unit: 'hours' },
+            { key: 'notarization', value: null, unit: 'cents' },
+          ],
+        },
+      }),
+      t,
+      ctx,
+    );
+    expect(effort.hours.text).toBe('1 hour');
+    expect(effort.assumptions).toEqual([{ key: 'filing_fee', text: 'Filing fee not known yet' }]);
+
+    const none = presentEffort(UNKNOWN.office, t, ctx);
+    expect(none.hours).toEqual({ text: null, about: false });
+    expect(none.cost).toEqual({ text: null, about: false });
+    expect(none.assumptions).toEqual([]);
+  });
+});
+
+describe('campaign cash', () => {
+  it('cash', () => {
+    const [first] = READY.officeholders;
+    if (first === undefined) {
+      throw new Error('the fixture has no holder');
+    }
+    const cash = presentCash(first.holder, t, ctx);
+    expect(cash).toEqual({
+      text: `$12,500 on ${formatDate('2026-10-01', 'en', 'medium')}`,
+      about: false,
+    });
+    expect(cash?.text).toMatch(/^\$12,500 on \S/u);
+    expect(presentCash({ ...first.holder, cashAsOf: null }, t, ctx)).toEqual({
+      text: '$12,500',
+      about: false,
+    });
+    expect(presentCash({ ...first.holder, cashOnHandCents: null }, t, ctx)).toBeNull();
+  });
+});

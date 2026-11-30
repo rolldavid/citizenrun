@@ -15,6 +15,8 @@ const EASE_NOTE = 'office:ease.note.<note in camelCase>, from ease_inputs[].note
 const EFFORT_ROW =
   "office:effort.<key> for each effort.assumptions[] row; filingFeeUnknown when the fee's value is null (L-ease-labels)";
 const IMPACT_LEVEL = 'common:impact.<ImpactLevel>, from impactLevel (L-impact-label)';
+const REVEAL_SUMMARY =
+  'onboarding:reveal.summaryOneOffice or summaryManyOffices, picked by the plural category of the office count (SCR-onboarding-reveal)';
 
 export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'common:issueShort.rentHousing', reason: ISSUE_SHORT },
@@ -103,4 +105,8 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'common:impact.high', reason: IMPACT_LEVEL },
   { key: 'common:impact.medium', reason: IMPACT_LEVEL },
   { key: 'common:impact.low', reason: IMPACT_LEVEL },
+  { key: 'onboarding:reveal.summaryOneOffice_one', reason: REVEAL_SUMMARY },
+  { key: 'onboarding:reveal.summaryOneOffice_other', reason: REVEAL_SUMMARY },
+  { key: 'onboarding:reveal.summaryManyOffices_one', reason: REVEAL_SUMMARY },
+  { key: 'onboarding:reveal.summaryManyOffices_other', reason: REVEAL_SUMMARY },
 ];

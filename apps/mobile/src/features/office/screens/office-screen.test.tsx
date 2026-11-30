@@ -61,6 +61,16 @@ function dataOf(vm: OfficeViewModel): OfficeReadyData {
   return vm.data;
 }
 
+/** The ready office with parts of its data replaced. */
+function readyWith(over: Partial<OfficeReadyData>): OfficeViewModel {
+  return {
+    status: 'ready',
+    data: { ...dataOf(fixtures.officeReady), ...over },
+    refreshing: false,
+    stale: false,
+  };
+}
+
 /** A ready fixture with its field report's callbacks replaced. */
 function withReport(vm: OfficeViewModel, over: Partial<OfficeFieldReport>): OfficeViewModel {
   const data = dataOf(vm);
@@ -171,22 +181,24 @@ describe('OfficeScreenView', () => {
     expect(onToggleBookmark).toHaveBeenCalledTimes(1);
   });
 
-  it('later sections are absent', () => {
+  it('the sections stand in their order, and the ones of a later build are absent', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeReady);
-    for (const name of ['Results', 'How the district votes', 'How hard, how much', 'Posts']) {
-      expect(screen.queryByRole('heading', { name }), name).toBeNull();
-    }
+    expect(screen.queryByRole('heading', { name: 'Posts' })).toBeNull();
     expect(screen.queryByTestId('office.share')).toBeNull();
-    // The sections of this page, in their order.
+    // The sections of this page, in their order: the results and how the district votes after the
+    // budget, and the scores after filing.
     expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
       'The deal',
       'Where it is',
       'Pay and time',
       'What it controls',
       'Budget',
+      'Results',
+      'How the district votes',
       'Who holds it',
       'Filing',
+      'How hard, how much',
       'Sources',
       'Who is running',
     ]);
@@ -196,6 +208,196 @@ describe('OfficeScreenView', () => {
     expect(screen.getByTestId('office.field-seatsUpNext').textContent).toContain(
       '3 of 7 seats are up',
     );
+  });
+
+  it('the results, the lean and the scores stand in their blocks', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeReady);
+    const budget = sectionOf(screen.getByRole('heading', { name: 'Budget' }));
+    const results = sectionOf(screen.getByTestId('office.results'));
+    const lean = sectionOf(screen.getByTestId('office.lean'));
+    const holders = sectionOf(screen.getByRole('heading', { name: 'Who holds it' }));
+    const filing = sectionOf(screen.getByRole('heading', { name: 'Filing' }));
+    const effort = sectionOf(screen.getByTestId('office.meter-ease'));
+    const sources = sectionOf(screen.getByRole('heading', { name: 'Sources' }));
+    const order = [budget, results, lean, holders, filing, effort, sources];
+    order.slice(1).forEach((block, index) => {
+      const before = order[index];
+      expect(
+        before !== undefined && before !== block && follows(before, block),
+        String(index),
+      ).toBe(true);
+    });
+    expect(within(effort).getByTestId('office.meter-impact')).toBeTruthy();
+
+    // The table: a caption, four columns, and a row a result, newest first.
+    const table = screen.getByTestId('office.results');
+    expect(table.textContent).toContain('2024 general');
+    expect(table.textContent).toContain('Nobody else ran');
+    expect(table.textContent).not.toContain('Unofficial');
+    expect(
+      follows(within(table).getByText('2024 general'), within(table).getByText('2020 general')),
+    ).toBe(true);
+
+    // The lean is read as one sentence, and the general election decides this seat.
+    expect(nameOf(screen.getByTestId('office.lean'))).toBe('How the district votes: D+4.');
+    expect(screen.queryByTestId('office.lean-primary-decides')).toBeNull();
+    expect(screen.queryByTestId('office.holder-entrenched')).toBeNull();
+
+    // Both meters carry their score and their words; neither panel is open before a press.
+    expect(nameOf(screen.getByTestId('office.meter-ease'))).toContain('Average to win');
+    expect(nameOf(screen.getByTestId('office.meter-impact'))).toContain('High on Property taxes');
+    expect(screen.queryByTestId('office.ease-inputs')).toBeNull();
+    expect(screen.queryByTestId('office.impact-inputs')).toBeNull();
+
+    // The campaign's time and cost are estimates, and so is the cost to run under Election day.
+    expect(screen.getByTestId('office.field-effortHours').textContent).toMatch(
+      /about 1,151 hours/iu,
+    );
+    expect(screen.getByTestId('office.field-effortCostCents').textContent).toMatch(
+      /about \$6,927\.60/iu,
+    );
+    expect(screen.getByTestId('office.field-costToRunCents').textContent).toMatch(
+      /about \$6,927\.60/iu,
+    );
+    expect(
+      follows(
+        screen.getByTestId('office.field-electionDate'),
+        screen.getByTestId('office.field-costToRunCents'),
+      ),
+    ).toBe(true);
+    // What the estimate assumes, one sentence each.
+    expect(screen.getByTestId('office.effort-assumption-conversations_per_vote').textContent).toBe(
+      '3 conversations for each vote needed',
+    );
+    expect(screen.getByTestId('office.effort-assumption-filing_fee').textContent).toBe(
+      'Filing fee: $1,500',
+    );
+  });
+
+  it('the mini map opens the place on the map', () => {
+    setViewport(...COMPACT);
+    const onOpen = vi.fn<() => void>();
+    const data = dataOf(fixtures.officeReady);
+    draw(readyWith({ mapRow: { ...data.mapRow, onOpen } }));
+    const map = screen.getByTestId('office.mini-map');
+    // One target: the place and its level, then what pressing it does.
+    expect(map.getAttribute('role')).toBe('button');
+    expect(nameOf(map)).toMatch(/Show Fixture Wren County on the map$/u);
+    fireEvent.click(map);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    // A place with no map to open is a picture, not a target.
+    draw(readyWith({ mapRow: { ...data.mapRow, onOpen: null } }));
+    const still = screen.getByTestId('office.mini-map');
+    expect(still.getAttribute('role')).not.toBe('button');
+    expect(still.closest('a')).toBeNull();
+  });
+
+  it('a figure of the deal opens the panel its score is worked out in', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeReady);
+    const deal = screen.getByTestId('office.deal-line');
+    // The votes to win are an input of Ease.
+    fireEvent.click(within(deal).getByRole('button', { name: /2,100/u }));
+    const ease = screen.getByTestId('office.ease-inputs');
+    expect(ease.textContent).toContain('Votes to win: about 4,523.');
+    expect(ease.textContent).toContain('example.test');
+    expect(screen.queryByTestId('office.impact-inputs')).toBeNull();
+    expect(screen.getByTestId('office.meter-ease').getAttribute('aria-expanded')).toBe('true');
+    // The impact opens the other panel, and the first stays open.
+    fireEvent.click(within(deal).getByRole('button', { name: /High/u }));
+    expect(screen.getByTestId('office.impact-inputs').textContent).toContain(
+      'This office decides on Property taxes.',
+    );
+    expect(screen.getByTestId('office.ease-inputs')).toBeTruthy();
+    // Pressing a figure again leaves its panel open: a figure opens, it does not close.
+    fireEvent.click(within(deal).getByRole('button', { name: /2,100/u }));
+    expect(screen.getByTestId('office.ease-inputs')).toBeTruthy();
+  });
+
+  it('a meter opens and closes its own panel', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeReady);
+    const impact = screen.getByTestId('office.meter-impact');
+    expect(impact.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(impact);
+    const panel = screen.getByTestId('office.impact-inputs');
+    expect(panel.textContent).toContain('People in this district: 100,000.');
+    expect(panel.textContent).toContain('One person holds this office.');
+    expect(panel.textContent).toContain('A term lasts 4 years.');
+    expect(screen.getByTestId('office.meter-impact').getAttribute('aria-expanded')).toBe('true');
+    expect(screen.queryByTestId('office.ease-inputs')).toBeNull();
+    fireEvent.click(screen.getByTestId('office.meter-impact'));
+    expect(screen.queryByTestId('office.impact-inputs')).toBeNull();
+
+    // A panel's last row opens the page's sources.
+    fireEvent.click(screen.getByTestId('office.meter-ease'));
+    expect(screen.queryByTestId('office.sources-sheet')).toBeNull();
+    fireEvent.click(screen.getByTestId('office.ease-inputs-sources'));
+    expect(screen.getByTestId('office.sources-sheet')).toBeTruthy();
+  });
+
+  it('the primary decides, and a holder nobody runs against', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officePrimaryDecides);
+    const notice = screen.getByTestId('office.lean-primary-decides');
+    expect(notice.textContent).toBe('The primary decides this one.');
+    expect(sectionOf(notice)).toBe(sectionOf(screen.getByTestId('office.lean')));
+    expect(nameOf(screen.getByTestId('office.lean'))).toBe(
+      'How the district votes: D+17, approximate.',
+    );
+
+    draw(fixtures.officeEntrenched);
+    const entrenched = screen.getByTestId('office.holder-entrenched');
+    expect(entrenched.textContent).toBe(
+      'May be entrenched: nobody has run against the holder in years.',
+    );
+    expect(sectionOf(entrenched)).toBe(
+      sectionOf(screen.getByRole('heading', { name: 'Who holds it' })),
+    );
+    // Nobody else ran in either of the elections on record.
+    expect(
+      within(screen.getByTestId('office.results')).getAllByText('Nobody else ran'),
+    ).toHaveLength(2);
+  });
+
+  it('a holder’s campaign cash opens the report it is from', () => {
+    setViewport(...COMPACT);
+    const onOpenSource = vi.fn<(url: string) => void>();
+    draw(readyWith({ onOpenSource }));
+    const cash = screen.getByTestId('office.field-cashOnHandCents');
+    expect(cash.textContent).toContain('Campaign cash');
+    expect(cash.textContent).toMatch(/\$12,500 on \S/u);
+    expect(cash.textContent).not.toMatch(/about/iu);
+    fireEvent.click(cash);
+    expect(onOpenSource).toHaveBeenCalledWith('https://example.test/fixture-campaign-finance');
+  });
+
+  it('an office nobody has scored says so', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeAllUnknown);
+    // An empty bar and "not known yet" on both meters: none of the ten tenths is filled.
+    expect(nameOf(screen.getByTestId('office.meter-ease'))).toBe('Ease: not known yet. 0 of 10.');
+    expect(nameOf(screen.getByTestId('office.meter-impact'))).toBe(
+      'Impact: not known yet. 0 of 10.',
+    );
+    expect(sectionOf(screen.getByRole('heading', { name: 'Results' })).textContent).toContain(
+      'No past results loaded yet.',
+    );
+    expect(screen.queryByTestId('office.results')).toBeNull();
+    expect(screen.queryByTestId('office.lean-primary-decides')).toBeNull();
+    expect(screen.queryByTestId('office.holder-entrenched')).toBeNull();
+    expect(screen.getByTestId('office.field-effortHours').textContent).toMatch(/not known yet/iu);
+    expect(screen.getByTestId('office.field-costToRunCents').textContent).toMatch(
+      /not known yet/iu,
+    );
+    // The votes to win are not known, so the deal has nothing to open.
+    expect(within(screen.getByTestId('office.deal-line')).queryAllByRole('button')).toHaveLength(0);
+    // The mini map has no target.
+    const map = screen.queryByTestId('office.mini-map');
+    expect(map?.getAttribute('role') ?? null).not.toBe('button');
+    expect(map?.closest('a') ?? null).toBeNull();
   });
 
   it('every act-on field shows its footing', () => {
@@ -468,8 +670,25 @@ describe('OfficeScreenView', () => {
     const days = within(card).getByTestId('office.action-card-days-live');
     expect(within(days).getByLabelText('12 days left to file').textContent).toBe('12');
     expect(days.textContent).toContain('Nov 27');
+    // The card's meters say what the fixture's scores say; neither has a panel on the card.
+    expect(nameOf(within(card).getByTestId('office.action-card-ease'))).toContain('Average to win');
+    expect(nameOf(within(card).getByTestId('office.action-card-impact'))).toContain(
+      'High on Property taxes',
+    );
+    expect(within(card).queryByTestId('office.ease-inputs')).toBeNull();
+    // Pressing one opens that meter's panel in the section of the scores.
+    fireEvent.click(within(card).getByTestId('office.action-card-impact'));
+    const panel = screen.getByTestId('office.impact-inputs');
+    expect(sectionOf(panel)).toBe(sectionOf(screen.getByTestId('office.meter-impact')));
+    expect(card.contains(panel)).toBe(false);
+    expect(screen.queryByTestId('office.ease-inputs')).toBeNull();
+    fireEvent.click(within(card).getByTestId('office.action-card-ease'));
+    expect(screen.getByTestId('office.ease-inputs')).toBeTruthy();
+
+    // An office with no score says so on the card too.
+    draw(fixtures.officeAllUnknown);
     for (const meter of ['office.action-card-ease', 'office.action-card-impact']) {
-      expect(nameOf(within(card).getByTestId(meter)), meter).toMatch(/not known yet/iu);
+      expect(nameOf(screen.getByTestId(meter)), meter).toMatch(/not known yet/iu);
     }
 
     // Where filing is not open the closing line stands alone.
@@ -710,14 +929,14 @@ describe('OfficeScreenView', () => {
     ).toBeTruthy();
     const home = screen.getByTestId('office.not-found-action');
     expect(home.getAttribute('role') ?? home.tagName.toLowerCase()).toMatch(/^(link|a)$/u);
-    expect(home.getAttribute('href')).toBe('/');
-    expect(nameOf(home)).toBe('See your offices');
-    // The one button of an empty state is a primary one.
+    expect(home.getAttribute('href')).toBe('/explore');
+    expect(nameOf(home)).toBe('Explore offices');
+    // The way on is a secondary button: it is not filled with the brand color.
     const brand = document.createElement('span');
     brand.style.color = color.light.brand;
-    expect(home.querySelector<HTMLElement>('[style*="min-height"]')?.style.backgroundColor).toBe(
-      brand.style.color,
-    );
+    expect(
+      home.querySelector<HTMLElement>('[style*="min-height"]')?.style.backgroundColor,
+    ).not.toBe(brand.style.color);
     expect(screen.queryByTestId('office.actions')).toBeNull();
   });
 

@@ -1,0 +1,644 @@
+import type { CardContext } from '@citizenrun/cards';
+import {
+  assertNever,
+  dealLine,
+  formatDate,
+  formatMoney,
+  formatNumber,
+  leanLabel,
+} from '@citizenrun/shared';
+import type {
+  DealInput,
+  ImpactLevel,
+  Issue,
+  OfficeDetail,
+  ResultView,
+  TFunction,
+} from '@citizenrun/shared';
+import { createElement } from 'react';
+
+import type { DealLineProps } from '@/ui/components/deal-line';
+import type { LeanBarProps } from '@/ui/components/lean-bar';
+import type { MeterInputsProps } from '@/ui/components/meter-inputs';
+import type { TableProps } from '@/ui/components/table';
+import { toDisplayValue } from '@/ui/display-value';
+import type { DisplayValue } from '@/ui/display-value';
+import { formatList, sourceDomain, sourceLine } from '@/ui/present';
+import { size, space } from '@/ui/tokens';
+
+import { OfficeResultYear } from './office-result-year';
+import { OFFICE_TEST_IDS } from './office-test-ids';
+import { dealPayAndHours, issueName, payOf } from './present-office';
+
+// SCR-office-slug: the wording of the blocks that state the office's scores, its lean and its past
+// results. Each turns the office into the props its block lays out; none reads a clock or a hook.
+
+type DealPart = DealLineProps['parts'][number];
+type MeterInput = MeterInputsProps['inputs'][number];
+type EaseRow = NonNullable<OfficeDetail['easeInputs']>[number];
+type Holder = OfficeDetail['officeholders'][number];
+
+const UNKNOWN: DisplayValue = { text: null, about: false };
+
+/** Words drawn as written: "about" stands before a number, never before a name or a sentence. */
+function words(text: string): DisplayValue {
+  return { text, about: false };
+}
+
+/** `filing_closed` as `filingClosed`: the catalog's name for a stored key. */
+function camelCase(key: string): string {
+  return key.replaceAll(/_([a-z0-9])/g, (_match, letter: string) => letter.toUpperCase());
+}
+
+/**
+ * A sentence whose key is built from a stored value. Null for a key the catalog lacks: a value
+ * this build has no words for is left out, never shown as its key.
+ */
+function lookup(
+  key: string,
+  t: TFunction,
+  vars?: Readonly<Record<string, string | number>>,
+): string | null {
+  const text = t(key, vars);
+  return text === key || text === key.slice(key.indexOf(':') + 1) ? null : text;
+}
+
+/** The source line of a value checked at a link: "wrencounty.gov. Checked Nov 9."; null with no link to name. */
+function sourceText(
+  sourceUrl: string | null,
+  checkedAt: string | null,
+  t: TFunction,
+  ctx: CardContext,
+): string | null {
+  const domain = sourceDomain(sourceUrl);
+  if (domain === null) {
+    return null;
+  }
+  // A source checked at no known time has no date to print: the line names the source alone.
+  if (checkedAt === null) {
+    return domain;
+  }
+  return sourceLine(
+    { sourceUrl, quote: null, confidence: 'high', checkedAt, ruleCitation: null },
+    t,
+    ctx,
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Block 3: the deal
+
+function impactWord(level: ImpactLevel, t: TFunction): string {
+  switch (level) {
+    case 'high':
+      return t('common:impact.high');
+    case 'medium':
+      return t('common:impact.medium');
+    case 'low':
+      return t('common:impact.low');
+    default:
+      return assertNever(level);
+  }
+}
+
+/** The impact the deal states: the headline issue's, or that the office moves none of the viewer's. */
+function dealImpact(
+  office: OfficeDetail,
+  issues: readonly Issue[],
+  t: TFunction,
+): DealInput['impact'] {
+  const headline = office.headlineIssue;
+  if (headline !== null) {
+    return { level: headline.impactLabel, issueName: issueName(headline.issueId, issues, t) };
+  }
+  // Scored for this viewer, and none of their issues is the office's.
+  if (office.impactMode === 'personal' && office.impact !== null) {
+    return { level: null, issueName: null };
+  }
+  return null;
+}
+
+/** A sentence of the deal: one that states its figure opens what explains the figure. */
+function dealPart(
+  id: DealPart['id'],
+  text: string,
+  figure: string | null,
+  onPress: () => void,
+): DealPart {
+  return figure !== null && text.includes(figure) ? { id, text, figure, onPress } : { id, text };
+}
+
+/**
+ * The deal in whole sentences (L-deal-line, D-517): pay, hours, the impact on the headline issue
+ * and the votes it takes to win. Pay opens the pay section; impact and votes open the panel their
+ * score is worked out in. A sentence whose value is not known opens nothing.
+ */
+export function presentDealParts(
+  office: OfficeDetail,
+  issues: readonly Issue[],
+  t: TFunction,
+  ctx: CardContext,
+  open: { pay: () => void; impact: () => void; votes: () => void },
+): DealLineProps['parts'] {
+  const impact = dealImpact(office, issues, t);
+  const sentences = dealLine(
+    {
+      ...dealPayAndHours(office),
+      impact,
+      votes: { value: office.votesToWin, about: office.votesEstimated === true },
+    },
+    t,
+    ctx.locale,
+  );
+  // The sentences come in this order; the impact one only with an impact to state.
+  const ids: DealPart['id'][] =
+    impact === null ? ['pay', 'hours', 'votes'] : ['pay', 'hours', 'impact', 'votes'];
+  const pay = payOf(office);
+  const parts: DealPart[] = [];
+  sentences.forEach((text, index) => {
+    const id = ids[index];
+    switch (id) {
+      case 'pay':
+        parts.push(
+          dealPart(
+            id,
+            text,
+            pay.cents === null ? null : formatMoney(pay.cents, ctx.locale),
+            open.pay,
+          ),
+        );
+        break;
+      case 'hours':
+        parts.push({ id, text });
+        break;
+      case 'impact':
+        parts.push(
+          dealPart(
+            id,
+            text,
+            impact?.level == null ? null : impactWord(impact.level, t),
+            open.impact,
+          ),
+        );
+        break;
+      case 'votes':
+        parts.push(
+          dealPart(
+            id,
+            text,
+            office.votesToWin === null ? null : formatNumber(office.votesToWin, ctx.locale),
+            open.votes,
+          ),
+        );
+        break;
+      case undefined:
+        break;
+      default:
+        assertNever(id);
+    }
+  });
+  return parts;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Block 8: past results
+
+// The columns whose words stand whole: a year with its kind, then a name and a margin said in
+// words. The votes take the room that is left; on a phone the table moves sideways under the year.
+const YEAR_WIDTH = size.target * 3 + space.x3;
+const WORDS_WIDTH = size.target * 3 + space.x6;
+
+/** "2024 general": the year of the election and what kind it was. */
+function resultYear(result: ResultView, t: TFunction): string {
+  const year = result.electionDate.slice(0, 4);
+  switch (result.kind) {
+    case 'primary':
+      return t('office:results.yearPrimary', { year });
+    case 'primary_runoff':
+      return t('office:results.yearPrimaryRunoff', { year });
+    case 'general':
+      return t('office:results.yearGeneral', { year });
+    case 'general_runoff':
+      return t('office:results.yearGeneralRunoff', { year });
+    case 'special':
+      return t('office:results.yearSpecial', { year });
+    default:
+      return assertNever(result.kind);
+  }
+}
+
+/** Who won, by the names the result was sent with: a name is data and is never translated. */
+function resultWinner(result: ResultView, t: TFunction): DisplayValue {
+  const winners = (result.candidates ?? []).filter((candidate) => candidate.winner);
+  return winners.length === 0
+    ? UNKNOWN
+    : words(
+        formatList(
+          winners.map((candidate) => candidate.name),
+          t,
+        ),
+      );
+}
+
+/**
+ * The past results as a table, newest first as sent: the year, who won, by how many votes and how
+ * many were cast. A result that is not certified says so beside its year (D-322). A row with a
+ * source opens it. Null for an office with no result loaded.
+ */
+export function presentResults(
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: CardContext,
+  onOpenSource: (url: string) => void,
+): TableProps | null {
+  if (office.results.length === 0) {
+    return null;
+  }
+  const count = (value: number | null): DisplayValue =>
+    value === null ? UNKNOWN : words(formatNumber(value, ctx.locale));
+  return {
+    columns: [
+      { id: 'year', header: t('office:results.colYear'), width: YEAR_WIDTH },
+      { id: 'winner', header: t('office:results.colWinner'), width: WORDS_WIDTH },
+      { id: 'margin', header: t('office:results.colMargin'), numeric: true, width: WORDS_WIDTH },
+      { id: 'votes', header: t('office:results.colVotes'), numeric: true },
+    ],
+    rows: office.results.map((result) => {
+      const year = resultYear(result, t);
+      const { sourceUrl } = result;
+      return {
+        id: result.id,
+        cells: {
+          year: result.certified
+            ? words(year)
+            : createElement(OfficeResultYear, {
+                year,
+                unofficial: t('office:results.unofficial'),
+              }),
+          winner: resultWinner(result, t),
+          margin:
+            result.contested === false
+              ? words(t('office:results.uncontested'))
+              : count(result.marginVotes),
+          votes: count(result.totalVotes),
+        },
+        ...(sourceUrl === null
+          ? {}
+          : {
+              onPress: () => {
+                onOpenSource(sourceUrl);
+              },
+            }),
+      };
+    }),
+    caption: t('office:results.caption'),
+    testID: OFFICE_TEST_IDS.results,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Block 9: how the district votes
+
+export type LeanProps = {
+  bar: LeanBarProps;
+  /** The sentence a screen reader hears for the bar. */
+  label: string;
+  /** The seat is decided in the primary, not in November. */
+  primaryDecides: boolean;
+};
+
+/**
+ * How the district votes (L-lean-label): the bar, its label and whether the primary decides. The
+ * party words keep their ends, and the bar fills from the end the district leans to (C-LeanBar).
+ * Null for a nonpartisan office with no lean to show.
+ */
+export function presentLean(office: OfficeDetail, t: TFunction): LeanProps | null {
+  const { lean } = office;
+  if (office.partisan === false && lean.points === null) {
+    return null;
+  }
+  const worded = leanLabel(lean.points, lean.basis, t);
+  let label: string;
+  if (worded === null) {
+    label = t('office:lean.a11yUnknown');
+  } else if (worded.approximate) {
+    label = t('office:lean.a11yApproximate', { lean: worded.text });
+  } else {
+    label = t('office:lean.a11y', { lean: worded.text });
+  }
+  return {
+    bar: {
+      points: lean.points,
+      text: worded?.text ?? null,
+      approximate: worded?.approximate ?? false,
+      // Positive points lean Democratic: that word stands at the start end.
+      leadingLabel: t('common:party.democratic'),
+      trailingLabel: t('common:party.republican'),
+      accessibilityLabel: label,
+      testID: OFFICE_TEST_IDS.lean,
+    },
+    label,
+    primaryDecides: office.decidedIn === 'primary',
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Block 13: what Ease is worked out from
+
+type Worded = { sentence: string | null; unknownLabel: string };
+
+/** What filing asks, from the office's own signatures and fee: the stored weight is never shown. */
+function ballotCostSentence(office: OfficeDetail, t: TFunction, ctx: CardContext): string | null {
+  const { signaturesRequired, filingFeeCents } = office;
+  const signatures =
+    signaturesRequired === null ? null : formatNumber(signaturesRequired, ctx.locale);
+  const fee = filingFeeCents === null ? null : formatMoney(filingFeeCents, ctx.locale);
+  if (signatures !== null) {
+    if (fee === null) {
+      return t('office:ease.input.ballotCostSignatures', { signatures });
+    }
+    return filingFeeCents === 0
+      ? t('office:ease.input.ballotCostSignaturesNoFee', { signatures })
+      : t('office:ease.input.ballotCostBoth', { signatures, fee });
+  }
+  if (fee === null) {
+    return null;
+  }
+  return filingFeeCents === 0
+    ? t('office:ease.input.ballotCostNoFee')
+    : t('office:ease.input.ballotCostFee', { fee });
+}
+
+/** One input of Ease in words: its sentence when it is known, and what it is called when it is not. */
+function easeWords(row: EaseRow, office: OfficeDetail, t: TFunction, ctx: CardContext): Worded {
+  const { value } = row;
+  // A value the score was worked out without has no sentence, whatever the row carries.
+  const known = row.known ? value : null;
+  switch (row.key) {
+    case 'votes_to_win': {
+      const unknownLabel = t('office:ease.input.votesToWinUnknown');
+      if (known === null) {
+        return { sentence: null, unknownLabel };
+      }
+      const votes = { value: formatNumber(known, ctx.locale) };
+      return {
+        sentence:
+          office.votesEstimated === true
+            ? t('office:ease.input.votesToWin_about', votes)
+            : t('office:ease.input.votesToWin', votes),
+        unknownLabel,
+      };
+    }
+    case 'uncontested': {
+      let sentence: string | null = null;
+      if (known === 0) {
+        sentence = t('office:ease.input.uncontestedNone');
+      } else if (known === 0.5) {
+        sentence = t('office:ease.input.uncontestedOne');
+      } else if (known === 1) {
+        sentence = t('office:ease.input.uncontestedBoth');
+      }
+      return { sentence, unknownLabel: t('office:ease.input.uncontestedUnknown') };
+    }
+    case 'open_seat': {
+      let sentence: string | null = null;
+      if (known === 1) {
+        sentence = t('office:ease.input.openSeatYes');
+      } else if (known === 0) {
+        sentence = t('office:ease.input.openSeatNo');
+      }
+      return { sentence, unknownLabel: t('office:ease.input.openSeatUnknown') };
+    }
+    case 'margin_pct':
+      return {
+        sentence:
+          known === null
+            ? null
+            : t('office:ease.input.marginPct', {
+                value: formatNumber(Math.round(known), ctx.locale),
+              }),
+        unknownLabel: t('office:ease.input.marginPctUnknown'),
+      };
+    case 'incumbent_cash':
+      return {
+        sentence:
+          known === null
+            ? null
+            : t('office:ease.input.incumbentCash', { amount: formatMoney(known, ctx.locale) }),
+        unknownLabel: t('office:ease.input.incumbentCashUnknown'),
+      };
+    case 'ballot_cost':
+      return {
+        sentence: row.known ? ballotCostSentence(office, t, ctx) : null,
+        unknownLabel: t('office:ease.input.ballotCostUnknown'),
+      };
+    case 'deadline_pressure': {
+      const unknownLabel = t('office:ease.input.deadlineUnknown');
+      // Filing that has closed is said in the note's own words, in place of how soon it closes.
+      if (row.note === 'filing_closed') {
+        return { sentence: lookup('office:ease.note.filingClosed', t), unknownLabel };
+      }
+      let sentence: string | null = null;
+      if (known === 1) {
+        sentence = t('office:ease.input.deadlineSoon');
+      } else if (known === 0.5) {
+        sentence = t('office:ease.input.deadlineMonth');
+      } else if (known === 0) {
+        sentence = t('office:ease.input.deadlineLater');
+      }
+      return { sentence, unknownLabel };
+    }
+    case 'lean': {
+      const worded = known === null ? null : leanLabel(known, office.lean.basis, t);
+      return {
+        sentence: worded === null ? null : t('office:ease.input.lean', { lean: worded.text }),
+        unknownLabel: t('office:ease.input.leanUnknown'),
+      };
+    }
+    default:
+      return assertNever(row.key);
+  }
+}
+
+/**
+ * What Ease was worked out from, one input per stored row in its order (L-ease-labels): a whole
+ * sentence with its source, or the input's name when nobody knows it. A row's note follows it as
+ * a sentence of its own. An office with no stored inputs has none.
+ */
+export function presentEaseInputs(
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: CardContext,
+): MeterInputsProps['inputs'] {
+  const inputs: MeterInput[] = [];
+  for (const row of office.easeInputs ?? []) {
+    const source = sourceText(row.sourceUrl, row.checkedAt, t, ctx);
+    inputs.push({ id: row.key, ...easeWords(row, office, t, ctx), source });
+    if (row.note === null || row.note === 'filing_closed') {
+      continue;
+    }
+    const note = lookup(`office:ease.note.${camelCase(row.note)}`, t);
+    if (note !== null) {
+      inputs.push({ id: `${row.key}-note`, sentence: note, unknownLabel: '', source });
+    }
+  }
+  return inputs;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Block 13: what Impact is worked out from
+
+function relevanceSentence(relevance: 0 | 1 | 2 | 3, issue: string, t: TFunction): string {
+  switch (relevance) {
+    case 3:
+      return t('office:impact.input.decides', { issue });
+    case 2:
+      return t('office:impact.input.shares', { issue });
+    case 1:
+      return t('office:impact.input.indirect', { issue });
+    case 0:
+      return t('office:impact.input.none', { issue });
+    default:
+      return assertNever(relevance);
+  }
+}
+
+/** How many people share the office's decisions: the board's size, or that one person holds it. */
+function boardSentence(office: OfficeDetail, t: TFunction, ctx: CardContext): string | null {
+  const { bodySize } = office;
+  if (bodySize !== null && bodySize > 1) {
+    return t('office:impact.input.board', { size: formatNumber(bodySize, ctx.locale) });
+  }
+  return office.seats === 1 ? t('office:impact.input.boardOne') : null;
+}
+
+/**
+ * What Impact was worked out from: what the office does about each of the viewer's issues, with
+ * the source of the power that says so, then the people it serves, how many share its decisions
+ * and how long a term lasts.
+ */
+export function presentImpactInputs(
+  office: OfficeDetail,
+  issues: readonly Issue[],
+  t: TFunction,
+  ctx: CardContext,
+): MeterInputsProps['inputs'] {
+  const { impactInputs, fieldMeta } = office;
+  const ofField = (field: 'bodySize' | 'termYears'): string | null => {
+    const meta = fieldMeta[field];
+    return meta === undefined ? null : sourceText(meta.sourceUrl, meta.checkedAt, t, ctx);
+  };
+  const inputs: MeterInput[] = impactInputs.issues.map(({ issueId, relevance }) => {
+    const power = office.powers.find((each) => each.issueIds.includes(issueId));
+    return {
+      id: `issue-${issueId}`,
+      sentence: relevanceSentence(relevance, issueName(issueId, issues, t), t),
+      unknownLabel: '',
+      source: power === undefined ? null : sourceText(power.sourceUrl, power.checkedAt, t, ctx),
+    };
+  });
+  const { population } = impactInputs;
+  inputs.push(
+    {
+      id: 'population',
+      sentence:
+        population === null
+          ? null
+          : t('office:impact.input.population', {
+              population: formatNumber(population, ctx.locale),
+            }),
+      unknownLabel: t('office:impact.input.populationUnknown'),
+      source: null,
+    },
+    {
+      id: 'board',
+      sentence: boardSentence(office, t, ctx),
+      unknownLabel: t('office:impact.input.boardUnknown'),
+      source: ofField('bodySize'),
+    },
+    {
+      id: 'term',
+      sentence:
+        office.termYears === null
+          ? null
+          : t('office:impact.input.term', { count: office.termYears }),
+      unknownLabel: t('office:impact.input.termUnknown'),
+      source: ofField('termYears'),
+    },
+  );
+  return inputs;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Block 13: the campaign's time and cost
+
+export type EffortProps = {
+  hours: DisplayValue;
+  cost: DisplayValue;
+  /** What the estimate assumes, one sentence each, by the stored key. */
+  assumptions: readonly { key: string; text: string }[];
+};
+
+/** One assumption in words; null for one this build has no words for, or no value to state. */
+function assumptionSentence(
+  entry: NonNullable<OfficeDetail['effort']>['assumptions'][number],
+  t: TFunction,
+  ctx: CardContext,
+): string | null {
+  const { key, value } = entry;
+  if (value === null) {
+    // A fee nobody knows is still an assumption the estimate was made without.
+    return key === 'filing_fee' ? lookup('office:effort.filingFeeUnknown', t) : null;
+  }
+  return lookup(
+    `office:effort.${camelCase(key)}`,
+    t,
+    entry.unit === 'cents'
+      ? { amount: formatMoney(value, ctx.locale) }
+      : { value: formatNumber(value, ctx.locale) },
+  );
+}
+
+/**
+ * The campaign's time and cost, both estimates and so both "about", and what the estimate assumes.
+ * Neither is known for an office with no estimate.
+ */
+export function presentEffort(office: OfficeDetail, t: TFunction, ctx: CardContext): EffortProps {
+  const { effort } = office;
+  return {
+    hours: toDisplayValue(
+      { value: effort?.hours ?? null, meta: null },
+      (hours) => t('office:effort.hours', { count: hours }),
+      true,
+    ),
+    cost: toDisplayValue(
+      { value: effort?.costCents ?? null, meta: null },
+      (cents) => formatMoney(cents, ctx.locale),
+      true,
+    ),
+    assumptions: (effort?.assumptions ?? []).flatMap((entry) => {
+      const text = assumptionSentence(entry, t, ctx);
+      return text === null ? [] : [{ key: entry.key, text }];
+    }),
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Block 10: a holder's campaign cash
+
+/** A holder's campaign cash with the day it was reported; null for a holder with none on record. */
+export function presentCash(holder: Holder, t: TFunction, ctx: CardContext): DisplayValue | null {
+  const { cashOnHandCents, cashAsOf } = holder;
+  if (cashOnHandCents === null) {
+    return null;
+  }
+  const amount = formatMoney(cashOnHandCents, ctx.locale);
+  return words(
+    cashAsOf === null
+      ? amount
+      : t('office:holder.cashAsOf', {
+          amount,
+          date: formatDate(cashAsOf, ctx.locale, 'medium'),
+        }),
+  );
+}

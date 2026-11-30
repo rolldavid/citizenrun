@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -7,29 +8,71 @@ import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
-import { ROWS } from './office-facts';
+import { FactGrid, ROWS } from './office-facts';
 import type { OfficeBlockProps } from './office-sheets';
+import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentHolders } from './present-office';
+import type { Fact } from './present-office';
+import { presentCash } from './present-office-scores';
 
 const NONE: ViewStyle = { paddingVertical: space.x3 };
+const ENTRENCHED: ViewStyle = { marginTop: space.x2 };
 
-/** Block 10: who holds the office now, every person the same row card. */
+/**
+ * Block 10: who holds the office now, every person the same row card. Under a holder with campaign
+ * cash on record, the cash and the day it was reported, which opens the report. Under them all,
+ * the one line that says nobody has run against the holder in years, when that is so.
+ */
 export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const holders = presentHolders(data.office, data.officeholders, t, ctx);
+  // In the order of the rows: a holder's cash, or null for a holder with none on record.
+  const cash = data.officeholders.map(({ holder }): Fact | null => {
+    const value = presentCash(holder, t, ctx);
+    if (value === null) {
+      return null;
+    }
+    const { cashSourceUrl } = holder;
+    return {
+      key: 'cashOnHandCents',
+      label: t('office:holder.cash'),
+      value,
+      testID: `${OFFICE_TEST_IDS.field}-cashOnHandCents`,
+      ...(cashSourceUrl === null
+        ? {}
+        : {
+            onPress: () => {
+              data.onOpenSource(cashSourceUrl);
+            },
+          }),
+    };
+  });
   return (
     <View>
       <SectionHeader label={t('office:section.holders')} />
       {holders.none === null ? (
         <View style={ROWS}>
-          {holders.rows.map((row) => (
-            <PersonRow key={row.testID} {...row} />
-          ))}
+          {holders.rows.map((row, index) => {
+            const reported = cash[index] ?? null;
+            return (
+              <Fragment key={row.testID}>
+                <PersonRow {...row} />
+                {reported === null ? null : <FactGrid rows={[reported]} />}
+              </Fragment>
+            );
+          })}
         </View>
       ) : (
         <View style={NONE}>
           <Text role="body">{holders.none}</Text>
         </View>
       )}
+      {data.office.entrenched === true ? (
+        <View style={ENTRENCHED}>
+          <Text role="caption" tone="secondary" testID={OFFICE_TEST_IDS.holderEntrenched}>
+            {t('office:holder.entrenched')}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }

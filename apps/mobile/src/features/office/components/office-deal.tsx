@@ -7,10 +7,17 @@ import { IssueChip } from '@/ui/components/issue-chip';
 import { SectionHeader } from '@/ui/components/section-header';
 import { space } from '@/ui/tokens';
 
+import type { OfficePanel } from './office-panels';
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { presentDeal, presentIssueChips } from './present-office';
+import { presentIssueChips } from './present-office';
+import { presentDealParts } from './present-office-scores';
+
+export type OfficeDealProps = OfficeBlockProps & {
+  /** Moves the page to the effort section with one of its panels open. */
+  onOpenPanel: (panel: OfficePanel) => void;
+};
 
 const CHIPS: ViewStyle = {
   flexDirection: 'row',
@@ -21,11 +28,22 @@ const CHIPS: ViewStyle = {
 
 /**
  * Block 3: the deal in whole sentences under its head, then the issues the office moves as small
- * chips.
+ * chips. A sentence that states a figure opens what explains it: pay the pay section, impact and
+ * the votes to win the panel their score is worked out in.
  */
-export function OfficeDeal({ data, t, ctx }: OfficeBlockProps): JSX.Element {
+export function OfficeDeal({ data, t, ctx, onOpenPanel }: OfficeDealProps): JSX.Element {
   const page = useOfficeSheets();
-  const parts = presentDeal(data.office, t, ctx, page);
+  const parts = presentDealParts(data.office, data.issues, t, ctx, {
+    pay: () => {
+      page.scrollToBlock('pay');
+    },
+    impact: () => {
+      onOpenPanel('impact');
+    },
+    votes: () => {
+      onOpenPanel('ease');
+    },
+  });
   const chips = presentIssueChips(data.office, data.issues, data.singleIssue, t);
   return (
     <View>

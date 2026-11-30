@@ -15,7 +15,6 @@ import {
   presentBoard,
   presentBudget,
   presentControls,
-  presentDeal,
   presentFiling,
   presentIssueChips,
   presentNotices,
@@ -71,28 +70,6 @@ function payRow(office: OfficeDetail, key: string): string | null | undefined {
 }
 
 describe('the deal', () => {
-  it('deal line has pay and hours only', () => {
-    const page = pageActions();
-    const parts = presentDeal(OFFICE, t, ctx, page);
-    expect(parts.map((part) => part.text)).toEqual([
-      'Pays $52,900 a year plus benefits.',
-      'About 20 hours a week.',
-    ]);
-    expect(parts.map((part) => part.id)).toEqual(['pay', 'hours']);
-    // Pay opens the section that explains it; hours opens nothing.
-    expect(parts[0]?.figure).toBe('$52,900');
-    parts[0]?.onPress?.();
-    expect(page.scrollToBlock).toHaveBeenCalledWith('pay');
-    expect(parts[1]?.onPress).toBeUndefined();
-  });
-
-  it('deal parts say not known yet', () => {
-    const parts = presentDeal(dataOf(fixtures.officeAllUnknown).office, t, ctx, pageActions());
-    expect(parts.map((part) => part.text)).toEqual(['Pay not known yet.', 'Hours not known yet.']);
-    expect(parts[0]?.onPress).toBeUndefined();
-    expect(parts[0]?.figure).toBeUndefined();
-  });
-
   it('the issues are small chips, and a choice of one in single-issue mode', () => {
     const shown = presentIssueChips(OFFICE, READY.issues, null, t);
     expect(shown.map((chip) => chip.testID)).toEqual(
@@ -416,7 +393,18 @@ describe('the board and filing', () => {
       ['Signatures', '25'],
       ['Where to file', OFFICE.whereToFile],
       ['Election day', 'Tuesday, April 6, 2027'],
+      ['Cost to run', '$6,927.60'],
     ]);
+    // The cost to run is an estimate: it reads "about" and opens no source.
+    const cost = filing.rows.find((row) => row.key === 'costToRunCents');
+    expect(cost?.value.about).toBe(true);
+    expect(cost?.testID).toBe('office.field-costToRunCents');
+    expect(cost?.onPress).toBeUndefined();
+    const noEstimate = presentFiling(officeWith({ effort: null }), t, ctx, page);
+    expect(noEstimate.rows.find((row) => row.key === 'costToRunCents')?.value).toEqual({
+      text: null,
+      about: false,
+    });
     expect(filing.steps?.label).toBe('See the filing steps');
     filing.steps?.onPress();
     expect(page.openSteps).toHaveBeenCalledTimes(1);
@@ -522,8 +510,22 @@ describe('who is running, and the action card', () => {
     const open = presentActionCard(OFFICE, t, ctx);
     expect(open.days).toEqual({ figure: '12', label: '12 days left to file' });
     expect(open.closingLine).toContain('Nov 27');
-    expect(open.ease.score).toBeNull();
-    expect(open.impact.testID).toBe('office.action-card-impact');
+    // Each meter carries its score and the words an office card says beside it.
+    expect(open.ease).toMatchObject({
+      score: 64,
+      phrase: 'Average to win',
+      itemKey: `office:${OFFICE.id}:ease`,
+      testID: 'office.action-card-ease',
+    });
+    expect(open.impact).toMatchObject({
+      score: 72,
+      phrase: 'High on Property taxes',
+      itemKey: `office:${OFFICE.id}:impact`,
+      testID: 'office.action-card-impact',
+    });
+    const unscored = presentActionCard(dataOf(fixtures.officeAllUnknown).office, t, ctx);
+    expect(unscored.ease).toMatchObject({ score: null, phrase: null });
+    expect(unscored.impact).toMatchObject({ score: null, phrase: null });
 
     // No day count where filing is not open: the closing line stands alone.
     const notOpen = {

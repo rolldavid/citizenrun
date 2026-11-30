@@ -17,6 +17,7 @@ import { settings } from './en/settings.ts';
 import { calendar } from './en/calendar.ts';
 
 export * from './format/index.ts';
+export { pluralCategory } from './format/plural-category.ts';
 
 export const RESOURCES = {
   en: {

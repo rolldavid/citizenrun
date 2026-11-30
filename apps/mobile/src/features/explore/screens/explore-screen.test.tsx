@@ -16,6 +16,7 @@ import { resetRouterMock, routerCalls, setScreenFocused } from '@/test/router-mo
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 import type * as ToastModule from '@/ui/components/toast';
 
+import { loadExploreMapParts } from '../components/explore-map-loader';
 import { EXPLORE_TEST_IDS } from '../components/explore-test-ids';
 import { FIXTURE_EXPLORE_NOW } from '../view-models/__fixtures__/explore-offices';
 import * as fixtures from '../view-models/explore.fixtures';
@@ -291,6 +292,8 @@ async function frame(): Promise<void> {
 beforeAll(async () => {
   // The map sheet is a part of a chunk of its own; the screen draws it once that has loaded.
   await loadGestureParts();
+  // So is the map: the pane draws its loading state until the map's code has loaded.
+  await loadExploreMapParts();
 });
 
 beforeEach(() => {
@@ -542,7 +545,20 @@ describe('ExploreScreenView', () => {
       expect(screen.queryByTestId(EXPLORE_TEST_IDS.map)).toBeNull();
       expect(screen.queryByTestId('explore.map-loading')).toBeNull();
       expect(within(gridAt(viewport[0])).getAllByRole('link')).toHaveLength(8);
+      // The grid says why there is no map to switch to.
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.mapUnsupported).textContent).toBe(
+        "The map can't be shown in this browser. Use the list instead.",
+      );
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.locationOff)).toBeNull();
     }
+    // With no location either, both notices stand above the grid, the map's first.
+    draw(withData(fixtures.exploreMapUnsupported, { hasLocation: false }));
+    gridAt(COMPACT[0]);
+    const noMap = screen.getByTestId(EXPLORE_TEST_IDS.mapUnsupported);
+    const noLocation = screen.getByTestId(EXPLORE_TEST_IDS.locationOff);
+    expect(
+      noMap.compareDocumentPosition(noLocation) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     // Asked for the map all the same, the screen keeps the grid.
     draw(withData(fixtures.exploreMapUnsupported, { mode: 'map' }));
     expect(screen.getByTestId(EXPLORE_TEST_IDS.grid)).toBeTruthy();

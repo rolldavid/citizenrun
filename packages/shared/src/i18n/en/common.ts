@@ -86,7 +86,10 @@ export const common = {
         "This sign-in option isn't available right now. Try another way to sign in.",
     },
     photos: { blocked: 'Photo access is off for this app. Allow it in Settings to choose photos.' },
-    map: { loadFailed: "The map didn't load." },
+    map: {
+      loadFailed: "The map didn't load.",
+      unavailable: "The map can't be shown in this browser. Use the list instead.",
+    },
     upload: {
       unsupportedFormat:
         "This file type isn't supported. Choose a JPEG, PNG or WebP photo, or an MP4, MOV or WebM video.",

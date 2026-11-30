@@ -1,7 +1,7 @@
 import type { CardContext } from '@citizenrun/cards';
 import { assertNever } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -13,12 +13,17 @@ import { OfficeBoard } from '@/features/office/components/office-board';
 import { OfficeBudget } from '@/features/office/components/office-budget';
 import { OfficeControls } from '@/features/office/components/office-controls';
 import { OfficeDeal } from '@/features/office/components/office-deal';
+import { OfficeEffort } from '@/features/office/components/office-effort';
 import { OfficeFiling } from '@/features/office/components/office-filing';
 import { OfficeHero } from '@/features/office/components/office-hero';
 import { OfficeHolders } from '@/features/office/components/office-holders';
+import { OfficeLean } from '@/features/office/components/office-lean';
 import { OfficeLoading } from '@/features/office/components/office-loading';
 import { OfficeNotices } from '@/features/office/components/office-notices';
+import { NO_PANEL_OPEN } from '@/features/office/components/office-panels';
+import type { OfficePanel, OfficePanels } from '@/features/office/components/office-panels';
 import { OfficePay } from '@/features/office/components/office-pay';
+import { OfficeResults } from '@/features/office/components/office-results';
 import { OfficeRunning } from '@/features/office/components/office-running';
 import { OfficeSheets } from '@/features/office/components/office-sheets';
 import { OfficeSources } from '@/features/office/components/office-sources';
@@ -26,6 +31,7 @@ import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
 import { OfficeWhere } from '@/features/office/components/office-where';
 import { errorSentence, presentActions } from '@/features/office/components/present-office';
 import type { OfficeBlockId } from '@/features/office/components/present-office';
+import { presentLean } from '@/features/office/components/present-office-scores';
 import type { OfficeViewModel } from '@/features/office/view-models/office.types';
 import { useOfficeViewModel } from '@/features/office/view-models/use-office-view-model';
 import { goBack } from '@/lib/navigation';
@@ -42,7 +48,7 @@ export type OfficeScreenProps = { slug: string };
 
 type ReadyOffice = Extract<OfficeViewModel, { status: 'ready' }>;
 
-const OFFICE_NAMESPACES = ['office', 'common', 'errors'] as const;
+const OFFICE_NAMESPACES = ['office', 'common', 'errors', 'profile'] as const;
 
 const FILL: ViewStyle = { flex: 1 };
 const CONTENT: ViewStyle = { paddingBottom: space.x12 };
@@ -152,9 +158,24 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
     tops.current.set(id, y);
   }, []);
 
+  // The panels of the effort section. The page holds which are open: the deal's sentences and the
+  // action card's meters open one from elsewhere on the page.
+  const [panels, setPanels] = useState<OfficePanels>(NO_PANEL_OPEN);
+  const togglePanel = useCallback((panel: OfficePanel): void => {
+    setPanels((open) => ({ ...open, [panel]: !open[panel] }));
+  }, []);
+  const openPanel = useCallback(
+    (panel: OfficePanel): void => {
+      setPanels((open) => (open[panel] ? open : { ...open, [panel]: true }));
+      scrollToBlock('effort');
+    },
+    [scrollToBlock],
+  );
+
   const { data, stale } = vm;
   const { office } = data;
   const block = { data, t, ctx };
+  const lean = presentLean(office, t);
   const compact = layout.breakpoint === 'compact';
   // On a phone the scroll area leaves the frame's gutters, so the hero reaches both edges, and its
   // content takes them back. Beside the rail the column is centered and the scroll area runs to
@@ -182,7 +203,7 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
       // The bar stands on the hero, whose title is the page's heading.
       appBar={null}
       {...(layout.showsRightColumn
-        ? { aside: <OfficeActionCard data={data} t={t} ctx={ctx} /> }
+        ? { aside: <OfficeActionCard data={data} t={t} ctx={ctx} onOpenPanel={openPanel} /> }
         : {
             footer: <ActionRow {...presentActions(office, data.actions, t)} layout="sticky" />,
           })}
@@ -197,7 +218,7 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
             <OfficeNotices data={data} t={t} />
           </Block>
           <Block id="deal" enter={2} style={UNDER_HERO} onPlace={place}>
-            <OfficeDeal {...block} />
+            <OfficeDeal {...block} onOpenPanel={openPanel} />
           </Block>
           <Block id="where" enter={3} style={SECTION} onPlace={place}>
             <OfficeWhere data={data} t={t} />
@@ -211,6 +232,14 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
           <Block id="budget" style={SECTION} onPlace={place}>
             <OfficeBudget {...block} />
           </Block>
+          <Block id="results" style={SECTION} onPlace={place}>
+            <OfficeResults {...block} />
+          </Block>
+          {lean === null ? null : (
+            <Block id="lean" style={SECTION} onPlace={place}>
+              <OfficeLean lean={lean} t={t} />
+            </Block>
+          )}
           <Block id="holders" style={SECTION} onPlace={place}>
             <OfficeHolders {...block} />
           </Block>
@@ -221,6 +250,9 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
           )}
           <Block id="filing" style={SECTION} onPlace={place}>
             <OfficeFiling {...block} />
+          </Block>
+          <Block id="effort" style={SECTION} onPlace={place}>
+            <OfficeEffort {...block} panels={panels} onTogglePanel={togglePanel} />
           </Block>
           <Block id="sources" style={SECTION} onPlace={place}>
             <OfficeSources {...block} stale={stale} />
@@ -258,8 +290,9 @@ function OfficeStates({ vm }: { vm: OfficeViewModel }): JSX.Element {
               headingLevel={1}
               title={t('office:notFound.title')}
               action={{
-                label: t('office:notFound.home'),
-                href: '/',
+                label: t('profile:empty.explore'),
+                href: '/explore',
+                variant: 'secondary',
                 testID: OFFICE_TEST_IDS.notFoundAction,
               }}
             />

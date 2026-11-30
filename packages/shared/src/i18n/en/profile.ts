@@ -17,6 +17,9 @@ export const profile = {
     title: "We can't find that profile.",
     home: 'See your offices',
   },
+  empty: {
+    explore: 'Explore offices',
+  },
   photo: {
     credit: 'Photo: {{credit}}, {{license}}.',
     creditNoLicense: 'Photo: {{credit}}.',

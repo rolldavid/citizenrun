@@ -2,7 +2,6 @@ import { buildOfficeHeroModel } from '@citizenrun/cards';
 import type { CardContext } from '@citizenrun/cards';
 import {
   assertNever,
-  dealLine,
   filingWindowState,
   formatCompact,
   formatDate,
@@ -14,6 +13,7 @@ import {
   roundDiv,
 } from '@citizenrun/shared';
 import type {
+  DealInput,
   ElectionView,
   ErrorCode,
   FieldMeta,
@@ -30,7 +30,6 @@ import type { BigNumberProps } from '@/ui/components/big-number';
 import type { DeadlineBlockProps } from '@/ui/components/deadline-block';
 import { closingLineText } from '@/ui/components/deadline-line';
 import type { ClosingInput } from '@/ui/components/deadline-line';
-import type { DealLineProps } from '@/ui/components/deal-line';
 import type { FactRowProps } from '@/ui/components/fact-row';
 import type { FactTileProps } from '@/ui/components/fact-tile';
 import type { IssueChipProps } from '@/ui/components/issue-chip';
@@ -71,9 +70,12 @@ export type OfficeBlockId =
   | 'pay'
   | 'controls'
   | 'budget'
+  | 'results'
+  | 'lean'
   | 'holders'
   | 'board'
   | 'filing'
+  | 'effort'
   | 'sources'
   | 'running';
 
@@ -656,7 +658,7 @@ export function presentNotices(
 // ---------------------------------------------------------------------------------------------------
 // Block 3: the deal
 
-type Pay = {
+export type Pay = {
   cents: number | null;
   period: PayPeriod | null;
   /** The field whose proof stands behind the amount. */
@@ -669,7 +671,7 @@ type Pay = {
  * also stands in for an amount whose period is not known, so no amount is given a period it was
  * not sent with.
  */
-function payOf(office: OfficeDetail): Pay {
+export function payOf(office: OfficeDetail): Pay {
   const { payAmountCents, payAnnualCents, payPeriod, fieldMeta } = office;
   if (payAmountCents !== null && (payPeriod !== null || payAnnualCents === null)) {
     return {
@@ -690,59 +692,27 @@ function payOf(office: OfficeDetail): Pay {
   return { cents: null, period: null, field: 'payAmountCents', proof: null };
 }
 
-/** The deal in whole sentences: pay, then hours (L-deal-line). Pay opens the pay section. */
-export function presentDeal(
-  office: OfficeDetail,
-  t: TFunction,
-  ctx: CardContext,
-  page: Pick<OfficePageActions, 'scrollToBlock'>,
-): DealLineProps['parts'] {
+/** The pay and the hours of the deal, as its sentences are built from them (L-deal-line). */
+export function dealPayAndHours(office: OfficeDetail): Pick<DealInput, 'pay' | 'hours'> {
   const pay = payOf(office);
-  const [payText, hoursText] = dealLine(
-    {
-      pay: {
-        amountCents: pay.cents,
-        period: pay.period,
-        kind: office.payKind,
-        benefits: office.benefits,
-        about: isAbout(pay.cents, pay.proof, null),
-      },
-      hours: {
-        perWeek: office.hoursPerWeek,
-        fullTime: office.fullTime,
-        about: isAbout(office.hoursPerWeek, office.fieldMeta.hoursPerWeek ?? null, null),
-      },
-      impact: null,
-      votes: { value: null, about: false },
+  return {
+    pay: {
+      amountCents: pay.cents,
+      period: pay.period,
+      kind: office.payKind,
+      benefits: office.benefits,
+      about: isAbout(pay.cents, pay.proof, null),
     },
-    t,
-    ctx.locale,
-  );
-  const parts: DealLineProps['parts'][number][] = [];
-  if (payText !== undefined) {
-    const figure = pay.cents === null ? null : formatMoney(pay.cents, ctx.locale);
-    // Only a sentence that states the figure opens the section that explains it.
-    parts.push(
-      figure !== null && payText.includes(figure)
-        ? {
-            id: 'pay',
-            text: payText,
-            figure,
-            onPress: () => {
-              page.scrollToBlock('pay');
-            },
-          }
-        : { id: 'pay', text: payText },
-    );
-  }
-  if (hoursText !== undefined) {
-    parts.push({ id: 'hours', text: hoursText });
-  }
-  return parts;
+    hours: {
+      perWeek: office.hoursPerWeek,
+      fullTime: office.fullTime,
+      about: isAbout(office.hoursPerWeek, office.fieldMeta.hoursPerWeek ?? null, null),
+    },
+  };
 }
 
 /** The name an issue is shown by: its short name, else the name it is stored with, else its id. */
-function issueName(issueId: string, issues: readonly Issue[], t: TFunction): string {
+export function issueName(issueId: string, issues: readonly Issue[], t: TFunction): string {
   return (
     issueShortName(issueId, t) ??
     issues.find((issue) => issue.id === issueId)?.name ??
@@ -1382,6 +1352,17 @@ export function presentFiling(
       entriesFor(proofs, ['electionDate'], t, ctx),
       page,
     ),
+    // An estimate of the campaign, not a sourced fact: it reads "about" and opens no source.
+    {
+      key: 'costToRunCents',
+      label: t('office:filing.costToRun'),
+      value: toDisplayValue(
+        { value: office.effort?.costCents ?? null, meta: null },
+        (cents) => formatMoney(cents, ctx.locale),
+        true,
+      ),
+      testID: `${OFFICE_TEST_IDS.field}-costToRunCents`,
+    },
   ];
 
   // The source row of the deadline, or of a party seat's sentence, stands above the rows; a row is
@@ -1710,7 +1691,65 @@ function daysUntilClose(office: OfficeDetail, ctx: CardContext): number {
   return stands.state === 'open' ? stands.daysLeft : 0;
 }
 
-/** The action card's day count, closing line and meters. The scores are not known yet. */
+/** The ease score from which an office is easier than most, and from which it is average (PC6B-04). */
+const EASE_HIGH_FROM = 67;
+const EASE_MEDIUM_FROM = 34;
+/** Impact is high above this score, and medium from the lower one up to it. */
+const IMPACT_HIGH_ABOVE = 50;
+const IMPACT_MEDIUM_FROM = 25;
+
+/**
+ * What the Ease meter says beside its score, in the words an office card uses: it begins with
+ * "about" when the score's confidence is low. Null for an office with no score.
+ */
+export function presentEasePhrase(office: OfficeDetail, t: TFunction): string | null {
+  const { ease, easeConfidence } = office;
+  if (ease === null) {
+    return null;
+  }
+  const about = isAbout(
+    ease,
+    easeConfidence === null ? null : { confidence: easeConfidence },
+    null,
+  );
+  if (ease >= EASE_HIGH_FROM) {
+    return about ? t('office:meter.ease.high_about') : t('office:meter.ease.high');
+  }
+  if (ease >= EASE_MEDIUM_FROM) {
+    return about ? t('office:meter.ease.medium_about') : t('office:meter.ease.medium');
+  }
+  return about ? t('office:meter.ease.low_about') : t('office:meter.ease.low');
+}
+
+/**
+ * What the Impact meter says beside its score, in the words an office card uses: the level, on the
+ * headline issue, or on the one issue the viewer chose. Null for an office with no score, and for
+ * an issue this build has no words for.
+ */
+export function presentImpactPhrase(office: OfficeDetail, t: TFunction): string | null {
+  const { impact } = office;
+  if (impact === null) {
+    return null;
+  }
+  // In single-issue mode the score is about the issue the viewer chose.
+  const issueId =
+    office.impactMode === 'single_issue' ? office.impactIssueId : office.headlineIssueId;
+  if (issueId === null) {
+    return t('office:meter.impact.none');
+  }
+  const issue = issueShortName(issueId, t);
+  if (issue === null) {
+    return null;
+  }
+  if (impact > IMPACT_HIGH_ABOVE) {
+    return t('office:meter.impact.high', { issue });
+  }
+  return impact >= IMPACT_MEDIUM_FROM
+    ? t('office:meter.impact.medium', { issue })
+    : t('office:meter.impact.low', { issue });
+}
+
+/** The action card's day count, closing line and meters, each with its score and its phrase. */
 export function presentActionCard(
   office: OfficeDetail,
   t: TFunction,
@@ -1721,14 +1760,14 @@ export function presentActionCard(
     ease: {
       name: t('office:meter.easeName'),
       score: office.ease,
-      phrase: null,
+      phrase: presentEasePhrase(office, t),
       itemKey: `office:${office.id}:ease`,
       testID: OFFICE_TEST_IDS.actionCardEase,
     },
     impact: {
       name: t('office:meter.impactName'),
       score: office.impact,
-      phrase: null,
+      phrase: presentImpactPhrase(office, t),
       itemKey: `office:${office.id}:impact`,
       testID: OFFICE_TEST_IDS.actionCardImpact,
     },

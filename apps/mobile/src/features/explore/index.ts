@@ -1,6 +1,7 @@
-export { DistrictRevealMap } from './map/district-reveal-map';
+// The map's components are a chunk of their own: a screen takes them through the loader.
+export { loadExploreMapParts, useExploreMapParts } from './components/explore-map-loader';
+export type { ExploreMapParts } from './components/explore-map-loader';
 export type { DistrictRevealMapProps } from './map/district-reveal-map';
-export { OfficeMap } from './map/office-map';
 export type {
   MapCameraRequest,
   MapSelection,

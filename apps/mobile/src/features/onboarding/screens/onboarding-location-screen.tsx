@@ -19,6 +19,7 @@ import type { StickyFooterProps } from '@/ui/components/sticky-footer';
 import { space } from '@/ui/tokens';
 
 import { LocationControlsView } from './location-controls-view';
+import { OnboardingRevealScreenView } from './onboarding-reveal-screen';
 
 // The chair stands at the column's left edge, over the step's control.
 const CHAIR: ViewStyle = { alignItems: 'flex-start', marginBottom: space.x6 };
@@ -33,7 +34,8 @@ const CONTROL_IDS = {
 
 /**
  * SCR-onboarding-location: step 5 of sign-up. Find the person's districts from the device or a
- * typed address, or skip. Where the app is not offered, that screen stands in place of the step.
+ * typed address, or skip. Where the app is not offered, that screen stands in place of the step,
+ * and once the districts are found the reveal does.
  */
 export function OnboardingLocationScreenView({
   vm,
@@ -45,6 +47,10 @@ export function OnboardingLocationScreenView({
 
   if (vm.result?.kind === 'stateUnavailable') {
     return <UnavailableInStateScreenView vm={vm.result.view} />;
+  }
+  if (vm.result?.kind === 'reveal') {
+    // The districts were found: the reveal stands in place of the whole step.
+    return <OnboardingRevealScreenView vm={vm.result.reveal} />;
   }
   const notCovered = vm.result?.kind === 'notCoveredYet' ? vm.result : null;
   const skipping = vm.skipStatus === 'sending';

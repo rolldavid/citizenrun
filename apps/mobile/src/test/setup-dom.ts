@@ -38,7 +38,15 @@ vi.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }]
 // The original expo-router does not import in jsdom; src/ui uses no other member of it.
 vi.mock('expo-router', async () => {
   const { TestLink, useTestIsFocused, useTestNavigation } = await import('./router');
-  return { Link: TestLink, useIsFocused: useTestIsFocused, useNavigation: useTestNavigation };
+  const { routerModule } = await import('./router-mock');
+  return {
+    Link: TestLink,
+    useIsFocused: useTestIsFocused,
+    useNavigation: useTestNavigation,
+    useFocusEffect: (effect: Parameters<typeof routerModule.useFocusEffect>[0]): void => {
+      routerModule.useFocusEffect(effect);
+    },
+  };
 });
 
 beforeEach(() => {

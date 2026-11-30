@@ -17,6 +17,18 @@ export const OFFICE_TEST_IDS = {
   /** Base: one id per issue. */
   issue: 'office.issue',
   miniMap: 'office.mini-map',
+  results: 'office.results',
+  lean: 'office.lean',
+  leanPrimaryDecides: 'office.lean-primary-decides',
+  holderEntrenched: 'office.holder-entrenched',
+  meterEase: 'office.meter-ease',
+  meterImpact: 'office.meter-impact',
+  easeInputs: 'office.ease-inputs',
+  impactInputs: 'office.impact-inputs',
+  easeInputsSources: 'office.ease-inputs-sources',
+  impactInputsSources: 'office.impact-inputs-sources',
+  /** Base: one id per assumption of the effort estimate, by its key. */
+  effortAssumption: 'office.effort-assumption',
   /** Base: one id per field, by its camelCase name. */
   field: 'office.field',
   /** Base: one id per source row of a section, and the deadline's. */

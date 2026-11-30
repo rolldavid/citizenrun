@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { loadExploreMapParts } from '@/features/explore';
 import * as fixtures from '@/features/onboarding/view-models/location.fixtures';
 import type { OnboardingLocationViewModel } from '@/features/onboarding/view-models/location.types';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -70,6 +71,7 @@ const NAMES = [
   'locationAgeSignal',
   'locationRateLimited',
   'locationStateUnavailable',
+  'locationReveal',
   'locationOffline',
   'locationSkipError',
 ];
@@ -84,13 +86,20 @@ const VIEWPORTS = [
 const TITLE = 'Where do you live?';
 const HELPER = 'We use it to find your districts and the offices on your ballot.';
 const UNAVAILABLE = 'system.state-unavailable';
+const REVEAL = 'onboarding.reveal';
+// The fixtures whose screen stands in place of the step.
+const IN_PLACE = ['locationStateUnavailable', 'locationReveal'];
 
 /** Renders the screen from one view-model, in place of whatever was drawn before. */
 function draw(vm: OnboardingLocationViewModel): HTMLElement {
   cleanup();
   renderWithProviders(<OnboardingLocationScreenView vm={vm} />);
   return screen.getByTestId(
-    vm.result?.kind === 'stateUnavailable' ? UNAVAILABLE : 'onboarding.location',
+    vm.result?.kind === 'stateUnavailable'
+      ? UNAVAILABLE
+      : vm.result?.kind === 'reveal'
+        ? REVEAL
+        : 'onboarding.location',
   );
 }
 
@@ -119,6 +128,11 @@ function notices(role: 'status' | 'alert'): string[] {
     .map((notice) => notice.textContent);
 }
 
+beforeAll(async () => {
+  // The reveal's map is a chunk of its own; loaded first, no load is still running when the file ends.
+  await loadExploreMapParts();
+});
+
 describe('OnboardingLocationScreenView', () => {
   it('has a fixture for every state', () => {
     expect(Object.keys(FIXTURES).sort()).toEqual([...NAMES].sort());
@@ -129,7 +143,7 @@ describe('OnboardingLocationScreenView', () => {
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
-      if (name === 'locationStateUnavailable') {
+      if (IN_PLACE.includes(name)) {
         continue;
       }
       expect(within(root).getByText(HELPER), name).toBeTruthy();
@@ -148,7 +162,7 @@ describe('OnboardingLocationScreenView', () => {
       draw(vm);
       const headings = screen.getAllByRole('heading', { level: 1 });
       expect(headings, name).toHaveLength(1);
-      if (name !== 'locationStateUnavailable') {
+      if (!IN_PLACE.includes(name)) {
         expect(headings[0]?.textContent, name).toBe(TITLE);
       }
     }
@@ -235,6 +249,23 @@ describe('OnboardingLocationScreenView', () => {
     expect(screen.queryByText(TITLE)).toBeNull();
     expect(screen.getByTestId('system.state-unavailable-browse')).toBeTruthy();
     expect(screen.getByTestId('system.state-unavailable-delete')).toBeTruthy();
+  });
+
+  it('shows the reveal once the districts are found', () => {
+    const root = draw(fixtures.locationReveal);
+    expect(root.getAttribute('data-testid')).toBe(REVEAL);
+    // In place of the step: none of its parts is drawn.
+    expect(screen.queryByTestId('onboarding.location')).toBeNull();
+    expect(screen.queryByTestId('onboarding.location-device')).toBeNull();
+    expect(screen.queryByTestId('onboarding.location-address')).toBeNull();
+    expect(screen.queryByTestId('onboarding.location-skip')).toBeNull();
+    expect(screen.queryByText(TITLE)).toBeNull();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.getByTestId('onboarding.reveal-summary').textContent).toBe(
+      'You live in 14 districts with 38 elected offices.',
+    );
+    expect(screen.getAllByTestId('onboarding.reveal-row')).toHaveLength(14);
+    expect(screen.getByTestId('onboarding.reveal-continue')).toBeTruthy();
   });
 
   it('disables writes offline', () => {

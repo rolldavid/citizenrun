@@ -56,4 +56,19 @@ export const onboarding = {
     usOnly: 'United States only.',
     lookupDown: "We can't look up addresses right now. Try again, or use your location.",
   },
+  reveal: {
+    // The office count picks the key by its plural category; the plural is the district count's.
+    summaryOneOffice_one:
+      'You live in <n>{{count}}</n> district with <n>{{offices}}</n> elected office.',
+    summaryOneOffice_other:
+      'You live in <n>{{count}}</n> districts with <n>{{offices}}</n> elected office.',
+    summaryManyOffices_one:
+      'You live in <n>{{count}}</n> district with <n>{{offices}}</n> elected offices.',
+    summaryManyOffices_other:
+      'You live in <n>{{count}}</n> districts with <n>{{offices}}</n> elected offices.',
+    mayInclude_one: '{{count}} more district may include you. Each office page says how to check.',
+    mayInclude_other:
+      '{{count}} more districts may include you. Each office page says how to check.',
+    action: 'See them',
+  },
 } as const;

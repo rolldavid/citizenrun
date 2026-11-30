@@ -11,10 +11,17 @@ import { Meter } from '@/ui/components/meter';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
+import type { OfficePanel } from './office-panels';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentActionCard, presentActions } from './present-office';
 
-export type OfficeActionCardProps = { data: OfficeReadyData; t: TFunction; ctx: CardContext };
+export type OfficeActionCardProps = {
+  data: OfficeReadyData;
+  t: TFunction;
+  ctx: CardContext;
+  /** Moves the page to the effort section with one of its panels open. */
+  onOpenPanel: (panel: OfficePanel) => void;
+};
 
 const CARD: ViewStyle = { gap: space.x4 };
 // The day count stands on the baseline of the line that names its date.
@@ -22,14 +29,17 @@ const DAYS: ViewStyle = { flexDirection: 'row', alignItems: 'baseline', gap: spa
 const LINE: ViewStyle = { flex: 1 };
 const METERS: ViewStyle = { gap: space.x3 };
 
-/** The meters open nothing here: the section they would scroll to is not on this page yet. */
-function opensNothing(): void {}
-
 /**
  * The action card of the wide layout, in the right column: the actions stacked, the days left
- * beside the date they are counted to, and the two meters, on one raised card.
+ * beside the date they are counted to, and the two meters, on one raised card. A meter has no
+ * panel here: it moves the page to the effort section and opens its panel there.
  */
-export function OfficeActionCard({ data, t, ctx }: OfficeActionCardProps): JSX.Element {
+export function OfficeActionCard({
+  data,
+  t,
+  ctx,
+  onOpenPanel,
+}: OfficeActionCardProps): JSX.Element {
   const { office } = data;
   const card = presentActionCard(office, t, ctx);
   return (
@@ -51,8 +61,20 @@ export function OfficeActionCard({ data, t, ctx }: OfficeActionCardProps): JSX.E
             </View>
           )}
           <View style={METERS}>
-            <Meter form="page" {...card.ease} onPress={opensNothing} />
-            <Meter form="page" {...card.impact} onPress={opensNothing} />
+            <Meter
+              form="page"
+              {...card.ease}
+              onPress={() => {
+                onOpenPanel('ease');
+              }}
+            />
+            <Meter
+              form="page"
+              {...card.impact}
+              onPress={() => {
+                onOpenPanel('impact');
+              }}
+            />
           </View>
         </View>
       </GroupCard>

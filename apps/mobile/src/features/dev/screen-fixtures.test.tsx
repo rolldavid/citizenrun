@@ -4,11 +4,13 @@ import type { PostProcessorModule } from 'i18next';
 import { isValidElement } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { SCREEN_FIXTURES } from '@/features/dev/screen-fixtures';
+import { loadExploreMapParts } from '@/features/explore';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { avatarInitials } from '@/ui/components/avatar';
+import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 import { sourceDomain } from '@/ui/present';
 
 import { FixtureView } from './screens/fixture-screen';
@@ -322,6 +324,13 @@ function InPortal({ text }: { text: string }): JSX.Element {
 const PAIRS = Object.entries(SCREEN_FIXTURES).flatMap(([screen, entry]) =>
   entry.fixtures.map((fixture) => [screen, fixture] as const),
 );
+
+beforeAll(async () => {
+  // The map and the parts drawn with the gesture library are chunks of their own: loaded before the
+  // first screen asks for them, so no load is still running when the file ends.
+  await loadGestureParts();
+  await loadExploreMapParts();
+});
 
 afterEach(() => {
   cleanup();
