@@ -107,6 +107,7 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'db.size-check': {},
   'field-reports.export': {},
   'score.offices': { scope: 'all', reason: 'nightly' },
+  'tiles.prewarm': { reason: 'score' },
 };
 
 const LONG = 'a'.repeat(65);
@@ -323,6 +324,19 @@ describe('the job list', () => {
     expect(schema.safeParse({ scope: 'all', reason: 'weekly' }).success).toBe(false);
     expect(schema.safeParse({ scope: 'all' }).success).toBe(false);
     expect(schema.safeParse({ scope: 'all', reason: 'nightly', extra: 1 }).success).toBe(false);
+  });
+
+  it('the tiles.prewarm payload', () => {
+    expect(JOB_NAMES.indexOf('tiles.prewarm')).toBe(JOB_NAMES.indexOf('score.offices') + 1);
+    const schema = JOB_PAYLOADS['tiles.prewarm'];
+    // The table above holds one sample per queue; the second reason is checked the same way here.
+    for (const sample of [{ reason: 'score' }, { reason: 'manual' }]) {
+      expect(schema.safeParse(sample).success, sample.reason).toBe(true);
+      expect(JSON.stringify(sample)).not.toContain(marker());
+    }
+    expect(schema.safeParse({ reason: 'nightly' }).success).toBe(false);
+    expect(schema.safeParse({ reason: 'score', version: 'abc123' }).success).toBe(false);
+    expect(schema.safeParse({}).success).toBe(false);
   });
 
   it('empty payloads refuse extra keys', () => {

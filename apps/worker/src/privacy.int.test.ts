@@ -44,6 +44,7 @@ import { opsAlertJob } from './jobs/ops/alert.ts';
 import { opsDeadJob } from './jobs/ops/dead.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
+import { tilesPrewarmJob } from './jobs/tiles/prewarm.ts';
 import { PermanentJobError, RetryableJobError } from './jobs/types.ts';
 import { solidJpeg, truncated } from './lib/media/images.fixtures.ts';
 import type { Bucket } from './lib/storage.ts';
@@ -577,6 +578,35 @@ async function scoreOfficesPaths(): Promise<void> {
   expect(anyLineHolds(office.id)).toBe(false);
 }
 
+async function tilesPrewarmPaths(): Promise<void> {
+  const db = getTestDb();
+  const office = await insertOffice(db, { title: `Fixture Office ${marker()}` });
+  // Retry: the media bucket does not exist, so the first PutObject throws and nothing switches.
+  const retried = await runJob(
+    tilesPrewarmJob,
+    { reason: 'score' },
+    { media: await missingMediaBucket() },
+  );
+  expect(retried.outcome).toBe('failed');
+  const warming = await db.execute<{ status: string }>(
+    sql`select status from tile_versions`,
+    'objects',
+  );
+  expect(warming.map((row) => row.status)).toEqual(['warming']);
+  // Success: the tiles are written and no line names a tile key, the office or its text.
+  const done = await runJob(tilesPrewarmJob, { reason: 'manual' });
+  expect(done.outcome).toBe('completed');
+  const [current] = await db.execute<{ version: string }>(
+    sql`select version from tile_versions where status = 'current'`,
+    'objects',
+  );
+  expect(current).toBeDefined();
+  expect(await listTestKeys('media', `tiles/${current?.version ?? ''}/`)).not.toEqual([]);
+  await expectNoMarkerOutsideRows();
+  expect(anyLineHolds('tiles/')).toBe(false);
+  expect(anyLineHolds(office.id)).toBe(false);
+}
+
 async function fieldReportsExportPaths(): Promise<void> {
   const clock = new FakeClock(BUNDLE_NOW);
   const report = await insertFieldReport(getTestDb(), {
@@ -688,6 +718,11 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     noPermanentPath:
       'a failure is a database error or a shutdown, which is retried; no permanent path',
   },
+  'tiles.prewarm': {
+    covered: true,
+    run: tilesPrewarmPaths,
+    noPermanentPath: 'every failure of the pre-warm is retried; it has no permanent failure',
+  },
 };
 
 async function runCovered(name: JobName): Promise<void> {
@@ -771,5 +806,9 @@ describe('worker privacy', () => {
 
   it('office scoring never logs an office or its text', async () => {
     await runCovered('score.offices');
+  });
+
+  it('the tile pre-warm never logs a tile key', async () => {
+    await runCovered('tiles.prewarm');
   });
 });

@@ -215,6 +215,7 @@ describe('the queue registry', () => {
       'db.size-check': ['stately', 300, 3600, 120, null],
       'field-reports.export': ['stately', 300, 3600, 600, null],
       'score.offices': ['singleton', 300, 3600, 7200, 60],
+      'tiles.prewarm': ['stately', 300, 3600, 7200, 60],
     };
     const boss = await startBoss();
     // ops.dead last: the other queues name it as their dead letter.
@@ -1380,6 +1381,69 @@ describe('the office scoring queue and schedule', () => {
       expect(SCHEDULE_REGISTRY.find((entry) => entry.queue === 'score.offices')?.id).toBe(
         'S-score.offices.nightly',
       );
+    } finally {
+      for (const entry of SCHEDULE_REGISTRY) {
+        await boss.unschedule(entry.queue, entry.key);
+      }
+    }
+  });
+});
+
+describe('the tile pre-warm queue', () => {
+  it("tiles.prewarm is registered with 04's options", async () => {
+    expect(JOB_NAMES.indexOf('tiles.prewarm')).toBe(JOB_NAMES.indexOf('score.offices') + 1);
+    const registry = QUEUE_REGISTRY.filter((definition) => definition.name === 'tiles.prewarm');
+    expect(registry).toHaveLength(1);
+
+    const boss = await startBoss();
+    await boss.deleteQueue('tiles.prewarm');
+    const workOptions = new Map<string, unknown>();
+    const record = (name: string, options: unknown): Promise<string> => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    };
+    vi.spyOn(boss, 'work').mockImplementation(record);
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    // Written out, not read from QUEUE_OPTIONS, so a changed value fails here.
+    const queue = await boss.getQueue('tiles.prewarm');
+    expect({
+      policy: queue?.policy,
+      retryLimit: queue?.retryLimit,
+      retryBackoff: queue?.retryBackoff,
+      retryDelay: queue?.retryDelay,
+      retryDelayMax: queue?.retryDelayMax,
+      expireInSeconds: queue?.expireInSeconds,
+      heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+      deleteAfterSeconds: queue?.deleteAfterSeconds,
+      deadLetter: queue?.deadLetter,
+    }).toEqual({
+      policy: 'stately',
+      retryLimit: 2,
+      retryBackoff: true,
+      retryDelay: 300,
+      retryDelayMax: 3600,
+      expireInSeconds: 7200,
+      heartbeatSeconds: 60,
+      deleteAfterSeconds: 86400,
+      deadLetter: 'ops.dead',
+    });
+    expect(workOptions.get('tiles.prewarm')).toEqual({
+      batchSize: 1,
+      includeMetadata: true,
+      localConcurrency: 1,
+      pollingIntervalSeconds: 10,
+    });
+    // A second send while one pre-warm is queued is refused.
+    expect(await boss.send('tiles.prewarm', { reason: 'score' })).not.toBeNull();
+    expect(await boss.send('tiles.prewarm', { reason: 'score' })).toBeNull();
+    // No schedule: J-score.offices enqueues it.
+    expect(SCHEDULE_REGISTRY.some((entry) => entry.queue === 'tiles.prewarm')).toBe(false);
+    try {
+      await registerSchedules(boss, testLogger());
+      expect(
+        (await boss.getSchedules()).filter((schedule) => schedule.name === 'tiles.prewarm'),
+      ).toEqual([]);
     } finally {
       for (const entry of SCHEDULE_REGISTRY) {
         await boss.unschedule(entry.queue, entry.key);

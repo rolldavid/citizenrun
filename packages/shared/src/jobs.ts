@@ -26,6 +26,7 @@ export const JOB_NAMES = [
   'db.size-check',
   'field-reports.export',
   'score.offices',
+  'tiles.prewarm',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -56,6 +57,7 @@ export const JOB_POLICIES = {
   'db.size-check': 'stately',
   'field-reports.export': 'stately',
   'score.offices': 'singleton',
+  'tiles.prewarm': 'stately',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -132,6 +134,7 @@ export const JOB_PAYLOADS = {
   'score.offices': z
     .object({ scope: z.literal('all'), reason: z.enum(['nightly', 'bundle', 'revert', 'manual']) })
     .strict(),
+  'tiles.prewarm': z.object({ reason: z.enum(['score', 'manual']) }).strict(),
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;

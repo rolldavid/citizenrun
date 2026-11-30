@@ -24,6 +24,7 @@ import { opsDeadJob } from './jobs/ops/dead.ts';
 import { opsHeartbeatJob } from './jobs/ops/heartbeat.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
+import { tilesPrewarmJob } from './jobs/tiles/prewarm.ts';
 import { JobFailedError, PermanentJobError, errorClassOf } from './jobs/types.ts';
 import type { AnyJobDefinition, JobDefinition, QueueOptions } from './jobs/types.ts';
 import { QUEUE_OPTIONS } from './queue-options.ts';
@@ -59,6 +60,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   dbSizeCheck,
   fieldReportsExport,
   scoreOffices,
+  tilesPrewarmJob,
 ];
 
 /** Every schedule, crons in UTC; nothing else calls pg-boss `schedule`. */

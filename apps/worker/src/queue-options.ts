@@ -333,4 +333,21 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 5, // J-score.offices
     },
   },
+  'tiles.prewarm': {
+    queue: {
+      policy: JOB_POLICIES['tiles.prewarm'], // J-tiles.prewarm
+      retryLimit: 2, // D-238
+      retryDelay: 300, // J-tiles.prewarm
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600, // J-tiles.prewarm
+      expireInSeconds: 7200, // J-tiles.prewarm
+      heartbeatSeconds: 60, // J-tiles.prewarm
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-tiles.prewarm
+      pollingIntervalSeconds: 10, // J-tiles.prewarm
+    },
+  },
 };
