@@ -1,0 +1,518 @@
+import { readdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { repoRoot } from '../../lib/paths.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
+import {
+  FIXTURE_FILER,
+  FIXTURE_RECIPIENT,
+  f3xLine,
+  fecLine,
+  filingBytes,
+  hdrLine,
+  sb23Line,
+} from './__fixtures__/zz-build-filing.ts';
+import type { FecLineType } from './kept-fields.ts';
+import { FIELD_SEPARATOR, recordTypeOf, splitFields, splitLines } from './lines.ts';
+import { fieldsFor, loadFecMapping, parseFecMapping } from './mapping.ts';
+import { readFiling } from './reader.ts';
+import type { FecRow, FilingRead } from './reader.ts';
+
+const DIR = join(import.meta.dirname, '__fixtures__');
+const mapping = loadFecMapping(repoRoot());
+const READ_TYPES: readonly FecLineType[] = ['SB23', 'SA11AI', 'SA16', 'SE', 'SA3L'];
+
+type Fixture = { name: string; fileNumber: number; bytes: Uint8Array; types: FecLineType[] };
+
+async function fixtures(): Promise<Fixture[]> {
+  const names = (await readdir(DIR)).filter((name) => name.endsWith('.redacted.fec')).sort();
+  const out: Fixture[] = [];
+  for (const name of names) {
+    const { bytes } = await readSavedSample(join(DIR, name));
+    const types = new Set<FecLineType>();
+    for (const line of splitLines(bytes)) {
+      const type = recordTypeOf(splitFields(line.text));
+      if (type !== null && type !== 'HDR' && type !== 'F3X' && type !== 'F1') types.add(type);
+    }
+    out.push({ name, fileNumber: Number(/_(\d+)\./.exec(name)?.[1]), bytes, types: [...types] });
+  }
+  return out;
+}
+
+async function fixture(name: string): Promise<Fixture> {
+  const found = (await fixtures()).find((entry) => entry.name === name);
+  if (found === undefined) throw new Error(`no fixture ${name}`);
+  return found;
+}
+
+function ok(read: FilingRead): Extract<FilingRead, { kind: 'ok' }> {
+  if (read.kind !== 'ok') throw new Error(`read failed: ${read.reason} at ${String(read.line)}`);
+  return read;
+}
+
+/** The fields of a fixture's line `n` (1-based) by the mapping's names. */
+function lineValues(bytes: Uint8Array, n: number): Record<string, string> {
+  const text = new TextDecoder().decode(bytes).split('\n');
+  const version = splitFields(text[0] ?? '')[2] ?? '';
+  const fields = splitFields((text[n - 1] ?? '').replace(/\r$/, ''));
+  const names = fieldsFor(mapping, fields[0] ?? '', version) ?? [];
+  return Object.fromEntries(names.map((name, at) => [name, fields[at] ?? '']));
+}
+
+/** SB23 recipients of a filing as filed: committee id → name, as the capture passes them. */
+function recipientsOf(bytes: Uint8Array): Map<string, string> {
+  const out = new Map<string, string>();
+  const lines = splitLines(bytes);
+  const version = splitFields(lines[0]?.text ?? '')[2] ?? '';
+  for (const line of lines) {
+    const fields = splitFields(line.text);
+    if (recordTypeOf(fields) !== 'SB23') continue;
+    const names = fieldsFor(mapping, 'SB23', version) ?? [];
+    const id = fields[names.indexOf('beneficiary_committee_fec_id')]?.trim() ?? '';
+    const name = fields[names.indexOf('beneficiary_committee_name')]?.trim() ?? '';
+    if (id !== '' && name !== '' && !out.has(id)) out.set(id, name);
+  }
+  return out;
+}
+
+describe('readFiling on the redacted fixtures', () => {
+  it('every fixture filing reconciles to the cent on every line it reads', async () => {
+    const all = await fixtures();
+    expect(all.length).toBeGreaterThanOrEqual(8);
+    for (const entry of all) {
+      const read = ok(
+        readFiling(entry.bytes, mapping, { fileNumber: entry.fileNumber, lines: entry.types }),
+      );
+      for (const check of read.checks) {
+        expect(check.differenceCents, `${entry.name} line ${check.line}`).toBe(0);
+      }
+      if (read.header.form.startsWith('F3X')) {
+        expect(read.checks.length, entry.name).toBe(
+          entry.types.filter((type) => ['SB23', 'SE', 'SA11AI', 'SA16'].includes(type)).length,
+        );
+      }
+    }
+  });
+
+  it('the seven line types are read', async () => {
+    const seen = new Set<string>();
+    for (const entry of await fixtures()) {
+      const read = ok(
+        readFiling(entry.bytes, mapping, { fileNumber: entry.fileNumber, lines: READ_TYPES }),
+      );
+      for (const row of read.rows) seen.add(row.type);
+      if (read.header.form.startsWith('F3X')) seen.add('F3X');
+    }
+    expect([...seen].sort()).toEqual(['F1', 'F3X', 'SA11AI', 'SA16', 'SA3L', 'SB23', 'SE']);
+
+    const aipac = await fixture('C00797670_2032495.redacted.fec');
+    const aipacRead = ok(
+      readFiling(aipac.bytes, mapping, { fileNumber: 2032495, lines: READ_TYPES }),
+    );
+    expect(aipacRead.header).toEqual({
+      fileNumber: 2032495,
+      version: '8.5',
+      form: 'F3XN',
+      amendment: 'N',
+      reportType: 'M10',
+      coverageFrom: '2026-09-01',
+      coverageThrough: '2026-09-30',
+      amendsFileNumber: null,
+    });
+    // Line 5377: an earmark forwarded to a House member's committee.
+    expect(lineValues(aipac.bytes, 5377)['expenditure_amount']).toBe('2000.00');
+    const sb23 = aipacRead.rows.filter((row) => row.type === 'SB23');
+    expect(sb23).toContainEqual({
+      type: 'SB23',
+      memo: false,
+      cents: 200_000,
+      date: '2026-09-09',
+      recipientCommitteeId: 'C00430991',
+      recipientCandidateId: 'H8NY06048',
+      electionCode: 'O2026',
+      earmarkText: true,
+      transactionId: 'FIXTURE-5375',
+      backReferenceId: null,
+    });
+    // Line 5371: a refund of the filer's own contribution, line 16.
+    expect(aipacRead.rows.filter((row) => row.type === 'SA16')[0]).toEqual({
+      type: 'SA16',
+      memo: false,
+      cents: 500_000,
+      date: '2026-09-30',
+      refundingCommitteeId: 'C00657304',
+    });
+
+    const dmfi = await fixture('C00710848_1985835.redacted.fec');
+    const dmfiRead = ok(readFiling(dmfi.bytes, mapping, { fileNumber: 1985835, lines: ['SE'] }));
+    // Line 110.
+    expect(
+      dmfiRead.rows.find((row) => row.type === 'SE' && row.transactionId === 'FIXTURE-108'),
+    ).toEqual({
+      type: 'SE',
+      memo: false,
+      cents: 4_345_486,
+      date: '2026-05-07',
+      disseminationDate: '2026-05-12',
+      candidateId: 'H6TX35095',
+      supportOppose: 'S',
+      electionCode: 'O2026',
+      transactionId: 'FIXTURE-108',
+    });
+
+    const form3l = await fixture('C00000935_2040810.redacted.fec');
+    const form3lRead = ok(
+      readFiling(form3l.bytes, mapping, { fileNumber: 2040810, lines: ['SA3L'] }),
+    );
+    expect(form3lRead.header).toMatchObject({
+      form: 'F3L',
+      amendment: 'A',
+      amendsFileNumber: 1999956,
+    });
+    expect(form3lRead.rows).toHaveLength(87);
+    // Line 40: a committee bundler, its FEC id in field 26.
+    expect(
+      form3lRead.rows.find((row) => row.type === 'SA3L' && row.bundlerCommitteeId === 'C00441949'),
+    ).toEqual({
+      type: 'SA3L',
+      memo: false,
+      cents: 5_000_000,
+      bundlerEntityType: 'PAC',
+      bundlerCommitteeId: 'C00441949',
+      periodFrom: '2026-06-01',
+      periodThrough: '2026-06-30',
+    });
+
+    const form1 = await fixture('C00441949_1892580.redacted.fec');
+    const form1Read = ok(readFiling(form1.bytes, mapping, { fileNumber: 1892580, lines: [] }));
+    expect(form1Read.header).toMatchObject({
+      form: 'F1A',
+      amendment: 'A',
+      amendsFileNumber: 1587562,
+    });
+    expect(form1Read.rows).toEqual([
+      {
+        type: 'F1',
+        committeeId: 'C00441949',
+        designation: null,
+        committeeType: 'E',
+        connectedOrgName: 'J Street',
+        connectedOrgRelationship: 'ORG',
+        sponsorCandidateId: null,
+      },
+    ]);
+  });
+
+  it("an SA11AI fixture row whose memo is EARMARK OF FIXTURE PERSON FOR <name> gives namesRecipient that committee's id", async () => {
+    const jstreet = await fixture('C00441949_1877522.redacted.fec');
+    expect(lineValues(jstreet.bytes, 5)['memo_text_description']).toBe(
+      'EARMARK OF FIXTURE PERSON FOR OSSOFF VICTORY FUND',
+    );
+    const recipients = recipientsOf(jstreet.bytes);
+    expect(recipients.get('C00750919')).toBe('OSSOFF VICTORY FUND');
+    const read = ok(
+      readFiling(jstreet.bytes, mapping, {
+        fileNumber: 1877522,
+        lines: ['SA11AI'],
+        recipientNames: recipients,
+      }),
+    );
+    // Line 5 is the third SA11AI row.
+    expect(read.rows[2]).toEqual({
+      type: 'SA11AI',
+      memo: false,
+      cents: 1_500_000,
+      date: '2025-01-02',
+      earmarkText: true,
+      namesRecipient: 'C00750919',
+    });
+    expect(
+      read.rows.filter((row) => row.type === 'SA11AI' && row.namesRecipient !== null),
+    ).toHaveLength(2);
+    // Without the names, no row names a recipient.
+    const without = ok(
+      readFiling(jstreet.bytes, mapping, { fileNumber: 1877522, lines: ['SA11AI'] }),
+    );
+    expect(without.rows.every((row) => row.type === 'SA11AI' && row.namesRecipient === null)).toBe(
+      true,
+    );
+  });
+
+  it('a version 7.0 HDR returns version_unsupported', async () => {
+    const aipac = await fixture('C00797670_2032495.redacted.fec');
+    const text = new TextDecoder().decode(aipac.bytes);
+    const changed = text.replace(
+      `HDR${FIELD_SEPARATOR}FEC${FIELD_SEPARATOR}8.5`,
+      `HDR${FIELD_SEPARATOR}FEC${FIELD_SEPARATOR}7.0`,
+    );
+    expect(changed).not.toBe(text);
+    expect(
+      readFiling(new TextEncoder().encode(changed), mapping, {
+        fileNumber: 2032495,
+        lines: ['SB23'],
+      }),
+    ).toEqual({
+      kind: 'error',
+      reason: 'version_unsupported',
+      line: 1,
+    });
+  });
+
+  it("the reader's output holds none of the fixture's replaced tokens", async () => {
+    for (const entry of await fixtures()) {
+      const read = ok(
+        readFiling(entry.bytes, mapping, {
+          fileNumber: entry.fileNumber,
+          lines: READ_TYPES,
+          recipientNames: recipientsOf(entry.bytes),
+        }),
+      );
+      // Transaction ids are kept for SB23 and SE by rule 4; they are left out of this check.
+      const output = JSON.stringify({
+        header: read.header,
+        rows: read.rows.map((row) => ({ ...row, transactionId: null, backReferenceId: null })),
+        checks: read.checks,
+      });
+      // ZIP 00000 is checked as a whole value: committee ids such as C00000935 hold the digits.
+      for (const token of [
+        'Fixture',
+        'Person',
+        '123 Fixture St',
+        'Testville',
+        '"00000"',
+        'FIXTURE PERSON',
+        'FIXTURE',
+      ]) {
+        expect(output, `${entry.name} ${token}`).not.toContain(token);
+      }
+    }
+  });
+
+  it('the earmark test marks rows whose memo text says EARMARK, EARMK, ERMK or conduit and no others', async () => {
+    const aipac = await fixture('C00797670_2032495.redacted.fec');
+    const read = ok(
+      readFiling(aipac.bytes, mapping, { fileNumber: 2032495, lines: ['SB23', 'SA11AI'] }),
+    );
+    // Expected per line: the redaction left the earmark form exactly where the original passed the test.
+    const expected: boolean[] = [];
+    const lines = splitLines(aipac.bytes);
+    const version = splitFields(lines[0]?.text ?? '')[2] ?? '';
+    for (const line of lines) {
+      const fields = splitFields(line.text);
+      const type = recordTypeOf(fields);
+      if (type !== 'SB23' && type !== 'SA11AI') continue;
+      const names = fieldsFor(mapping, fields[0] ?? '', version) ?? [];
+      const texts = names
+        .map((name, at) => (/memo_text|purpose/.test(name) ? (fields[at] ?? '') : ''))
+        .filter((value) => value !== '');
+      expect(texts.every((value) => value.startsWith('EARMARK OF FIXTURE PERSON'))).toBe(true);
+      expected.push(texts.length > 0);
+    }
+    const marked = read.rows.map(
+      (row) => row.type !== 'F1' && 'earmarkText' in row && row.earmarkText,
+    );
+    expect(marked).toEqual(expected);
+    const sb23Earmarks = read.rows.filter((row) => row.type === 'SB23' && row.earmarkText).length;
+    const { meta } = await readSavedSample(join(DIR, aipac.name));
+    const recorded = (meta.transformations ?? [])
+      .map((line) => /^replaced ([\d,]+) memo texts with the earmark form/.exec(line)?.[1])
+      .find((value) => value !== undefined);
+    expect(sb23Earmarks).toBe(Number((recorded ?? '').replaceAll(',', '')));
+    expect(sb23Earmarks).toBe(2678);
+
+    // The four words, in either text, and nothing else.
+    const built = (memo: string, purpose: string) =>
+      readFiling(
+        filingBytes([
+          hdrLine(),
+          f3xLine(mapping, { col_a_contributions_to_candidates: '10.00' }),
+          sb23Line(mapping, {
+            expenditure_amount: '10.00',
+            memo_text_description: memo,
+            expenditure_purpose_descrip: purpose,
+          }),
+        ]),
+        mapping,
+        { fileNumber: 1, lines: ['SB23'] },
+      );
+    for (const [memo, purpose, earmark] of [
+      ['EARMARK', '', true],
+      ['', 'Earmk', true],
+      ['ERMK FIXTURE', '', true],
+      ['', 'via conduit', true],
+      ['CONTRIBUTION', 'PAC CONTRIBUTION', false],
+      ['', '', false],
+    ] as const) {
+      const row = ok(built(memo, purpose)).rows[0];
+      expect(row?.type === 'SB23' && row.earmarkText, `${memo}|${purpose}`).toBe(earmark);
+    }
+  });
+});
+
+describe('readFiling on built filings', () => {
+  it('line 23 at $10.00 with no SB23 rows returns reader_no_rows', () => {
+    const bytes = filingBytes([
+      hdrLine(),
+      f3xLine(mapping, { col_a_contributions_to_candidates: '10.00' }),
+    ]);
+    expect(readFiling(bytes, mapping, { fileNumber: 1, lines: ['SB23'] })).toEqual({
+      kind: 'error',
+      reason: 'reader_no_rows',
+      line: null,
+    });
+    // A zero line with no rows is a check with difference 0.
+    const zero = filingBytes([hdrLine(), f3xLine(mapping)]);
+    expect(ok(readFiling(zero, mapping, { fileNumber: 1, lines: ['SB23'] })).checks).toEqual([
+      { line: '23', summaryCents: 0, rowsCents: 0, differenceCents: 0 },
+    ]);
+  });
+
+  it('an amount of 10.005 returns amount_format', () => {
+    const bytes = filingBytes([
+      hdrLine(),
+      f3xLine(mapping, { col_a_contributions_to_candidates: '20.00' }),
+      sb23Line(mapping, { expenditure_amount: '10.00' }),
+      sb23Line(mapping, { expenditure_amount: '10.005' }),
+    ]);
+    expect(readFiling(bytes, mapping, { fileNumber: 1, lines: ['SB23'] })).toEqual({
+      kind: 'error',
+      reason: 'amount_format',
+      line: 4,
+    });
+    const empty = filingBytes([
+      hdrLine(),
+      f3xLine(mapping),
+      sb23Line(mapping, { expenditure_amount: '' }),
+    ]);
+    expect(readFiling(empty, mapping, { fileNumber: 1, lines: ['SB23'] })).toMatchObject({
+      reason: 'amount_format',
+      line: 3,
+    });
+  });
+
+  it('a form the mapping lacks returns mapping_missing', async () => {
+    const aipac = await fixture('C00797670_2032495.redacted.fec');
+    const { readFileSync } = await import('node:fs');
+    const json = JSON.parse(
+      readFileSync(join(repoRoot(), 'data', 'funding', 'fec-mapping', 'mapping.json'), 'utf8'),
+    ) as Record<string, unknown>;
+    delete json['^sb'];
+    const withoutSb = parseFecMapping(json);
+    const read = readFiling(aipac.bytes, withoutSb, { fileNumber: 2032495, lines: ['SB23'] });
+    expect(read.kind).toBe('error');
+    expect(read).toMatchObject({ reason: 'mapping_missing' });
+    if (read.kind === 'error') {
+      const line = new TextDecoder().decode(aipac.bytes).split('\n')[(read.line ?? 0) - 1] ?? '';
+      expect(line.startsWith(`SB23${FIELD_SEPARATOR}`)).toBe(true);
+    }
+    // A line too short to hold a kept field is malformed.
+    const short = filingBytes([
+      hdrLine(),
+      f3xLine(mapping),
+      ['SB23', FIXTURE_FILER, 'FIXTURE-1'].join(FIELD_SEPARATOR),
+    ]);
+    expect(readFiling(short, mapping, { fileNumber: 1, lines: ['SB23'] })).toEqual({
+      kind: 'error',
+      reason: 'malformed_line',
+      line: 3,
+    });
+    // A first line that is not HDR.
+    expect(
+      readFiling(filingBytes([f3xLine(mapping)]), mapping, { fileNumber: 1, lines: [] }),
+    ).toEqual({
+      kind: 'error',
+      reason: 'malformed_line',
+      line: 1,
+    });
+  });
+
+  it('the record separator inside a value does not split lines', () => {
+    const odd = `FIXTURE\u001dGROUP\u001eSEP\u0085NEL\u2028LS\fFF\vVT`;
+    const bytes = filingBytes([
+      hdrLine(),
+      f3xLine(mapping, { col_a_contributions_to_candidates: '30.50' }),
+      sb23Line(mapping, { expenditure_amount: '10.25', expenditure_purpose_descrip: odd }),
+      sb23Line(mapping, { expenditure_amount: '20.25', memo_text_description: odd }),
+    ]);
+    const read = ok(readFiling(bytes, mapping, { fileNumber: 1, lines: ['SB23'] }));
+    expect(read.rows.map((row) => (row.type === 'SB23' ? row.cents : null))).toEqual([1025, 2025]);
+    expect(read.checks).toEqual([
+      { line: '23', summaryCents: 3050, rowsCents: 3050, differenceCents: 0 },
+    ]);
+    expect(JSON.stringify(read)).not.toContain('NEL');
+  });
+
+  it('memo rows are excluded from the sums', () => {
+    const bytes = filingBytes([
+      hdrLine(),
+      f3xLine(mapping, { col_a_contributions_to_candidates: '100.00' }),
+      sb23Line(mapping, { expenditure_amount: '100.00' }),
+      sb23Line(mapping, { expenditure_amount: '40.00', memo_code: 'X' }),
+    ]);
+    const read = ok(readFiling(bytes, mapping, { fileNumber: 1, lines: ['SB23'] }));
+    expect(read.rows.map((row: FecRow) => row.type === 'SB23' && row.memo)).toEqual([false, true]);
+    expect(read.checks).toEqual([
+      { line: '23', summaryCents: 10_000, rowsCents: 10_000, differenceCents: 0 },
+    ]);
+  });
+
+  it('a date that is not a real date is malformed; a CRLF filing reads the same', () => {
+    const bad = filingBytes([
+      hdrLine(),
+      f3xLine(mapping),
+      sb23Line(mapping, { expenditure_amount: '0.00', expenditure_date: '20260231' }),
+    ]);
+    expect(readFiling(bad, mapping, { fileNumber: 1, lines: ['SB23'] })).toEqual({
+      kind: 'error',
+      reason: 'malformed_line',
+      line: 3,
+    });
+    const lines = [
+      hdrLine(),
+      f3xLine(mapping, { col_a_contributions_to_candidates: '5.00' }),
+      sb23Line(mapping, { expenditure_amount: '5.00' }),
+    ];
+    const crlf = new TextEncoder().encode(`${lines.join('\r\n')}\r\n`);
+    const read = ok(readFiling(crlf, mapping, { fileNumber: 1, lines: ['SB23'] }));
+    expect(read.rows[0]).toMatchObject({
+      recipientCommitteeId: FIXTURE_RECIPIENT,
+      date: '2026-09-15',
+      cents: 500,
+    });
+    expect(read.header.version).toBe('8.5');
+  });
+
+  it('a filing that is not F3X has no checks, and an F1 row is read whatever the lines', () => {
+    const form1 = filingBytes([
+      hdrLine('8.4'),
+      fecLine(
+        mapping,
+        'F1N',
+        {
+          filer_committee_id_number: FIXTURE_FILER,
+          committee_name: 'Fixture Leadership PAC',
+          committee_type: 'E',
+          leadership_pac: 'X',
+          affiliated_candidate_id_number: 'H0ZZ00001',
+          affiliated_committee_name: 'Fixture Organisation',
+          affiliated_relationship_code: 'ORG',
+          treasurer_last_name: 'Fixture',
+        },
+        '8.4',
+      ),
+    ]);
+    const read = ok(readFiling(form1, mapping, { fileNumber: 1, lines: [] }));
+    expect(read.checks).toEqual([]);
+    expect(read.rows).toEqual([
+      {
+        type: 'F1',
+        committeeId: FIXTURE_FILER,
+        designation: null,
+        committeeType: 'E',
+        connectedOrgName: 'Fixture Organisation',
+        connectedOrgRelationship: 'ORG',
+        sponsorCandidateId: 'H0ZZ00001',
+      },
+    ]);
+  });
+});

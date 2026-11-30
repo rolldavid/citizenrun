@@ -34,6 +34,7 @@ const STORAGE_LOCATIONS = [
   'backups/pg/',
   'backups/replay/deletions/',
   'media/tiles/',
+  'data/raw/fec-filings/',
 ] as const;
 
 const PLAN_CITATIONS: readonly RegExp[] = [

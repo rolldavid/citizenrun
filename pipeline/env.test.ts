@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { EnvError, PipelineEnvSchema, loadEnv } from './env.ts';
+import { EnvError, LABELS_BUDGET_MAX_USD, PipelineEnvSchema, loadEnv } from './env.ts';
 import { captureLogger } from './testing/capture-log.ts';
 
 const BASE: Readonly<Record<string, string>> = {
@@ -60,6 +60,7 @@ describe('loadEnv', () => {
     expect(env.FEC_API_KEY).toBeNull();
     expect(env.ANTHROPIC_API_KEY).toBeNull();
     expect(env.AI_BUDGET_USD).toBe(42);
+    expect(env.AI_LABELS_BUDGET_USD).toBe(5);
   });
 
   it('FEC_API_KEY unset is null and logged once', () => {
@@ -234,5 +235,42 @@ describe('loadEnv', () => {
     expect(env.AI_BUDGET_USD).toBeNull();
     expect(env.ANTHROPIC_API_KEY).toBeNull();
     expect(loadEnv({ ...BASE, AI_BUDGET_USD: '' }, log).AI_BUDGET_USD).toBeNull();
+  });
+
+  it('AI_LABELS_BUDGET_USD parses 5 and 0 and 14.5', () => {
+    const { log } = captureLogger();
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '5' }, log).AI_LABELS_BUDGET_USD).toBe(5);
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '0' }, log).AI_LABELS_BUDGET_USD).toBe(0);
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '14.5' }, log).AI_LABELS_BUDGET_USD).toBe(14.5);
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '15' }, log).AI_LABELS_BUDGET_USD).toBe(
+      LABELS_BUDGET_MAX_USD,
+    );
+  });
+
+  it('AI_LABELS_BUDGET_USD of 16 fails naming the variable', () => {
+    const { log } = captureLogger();
+    for (const value of ['16', '15.01', '100', '4.125', '-1', 'five']) {
+      const message = envErrorMessage(() => loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: value }, log));
+      expect(message).toContain('AI_LABELS_BUDGET_USD');
+      expect(message).not.toContain(value);
+    }
+  });
+
+  it('AI_LABELS_BUDGET_USD unset is null and loadEnv succeeds', () => {
+    const { log } = captureLogger();
+    expect(loadEnv(BASE, log).AI_LABELS_BUDGET_USD).toBeNull();
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '' }, log).AI_LABELS_BUDGET_USD).toBeNull();
+  });
+
+  it('FEC_API_KEY of DEMO_KEY fails naming the variable and not the value', () => {
+    const { log, lines } = captureLogger();
+    const message = envErrorMessage(() => loadEnv({ ...BASE, FEC_API_KEY: 'DEMO_KEY' }, log));
+    expect(message).toContain('FEC_API_KEY');
+    expect(message).not.toContain('DEMO_KEY');
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('DEMO_KEY');
+    // Any other key is accepted.
+    expect(loadEnv({ ...BASE, FEC_API_KEY: 'fixture-demo-key' }, log).FEC_API_KEY).toBe(
+      'fixture-demo-key',
+    );
   });
 });

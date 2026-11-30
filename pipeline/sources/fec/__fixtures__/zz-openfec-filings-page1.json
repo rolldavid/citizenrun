@@ -1,0 +1,34 @@
+{
+  "api_version": "1.0",
+  "pagination": { "count": 3, "page": 1, "pages": 2, "per_page": 2, "is_count_exact": true },
+  "results": [
+    {
+      "amendment_indicator": "N",
+      "committee_id": "C00797670",
+      "committee_name": "AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE POLITICAL ACTION COMMITTEE",
+      "coverage_end_date": "2026-09-30T00:00:00",
+      "coverage_start_date": "2026-09-01T00:00:00",
+      "cycle": 2026,
+      "file_number": 2032495,
+      "form_type": "F3X",
+      "receipt_date": "2026-10-20T00:00:00",
+      "report_type": "M10",
+      "report_year": 2026,
+      "total_receipts": null
+    },
+    {
+      "amendment_indicator": "N",
+      "committee_id": "C00797670",
+      "committee_name": "AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE POLITICAL ACTION COMMITTEE",
+      "coverage_end_date": "2026-08-31T00:00:00",
+      "coverage_start_date": "2026-08-01T00:00:00",
+      "cycle": 2026,
+      "file_number": 2014018,
+      "form_type": "F3X",
+      "receipt_date": null,
+      "report_type": "M9",
+      "report_year": 2026,
+      "total_receipts": null
+    }
+  ]
+}

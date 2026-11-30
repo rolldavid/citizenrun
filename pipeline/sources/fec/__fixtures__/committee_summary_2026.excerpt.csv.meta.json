@@ -1,0 +1,11 @@
+{
+  "url": "https://cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com/bulk-downloads/2026/committee_summary_2026.csv",
+  "fetchedAt": "2026-11-30T20:04:00.000Z",
+  "sha256": "52ece711cd21ffc4b4854fc14925ca9bdab83bdfe0a1b3bc96dab75b72416e9e",
+  "contentType": "text/csv",
+  "originalSha256": "4c923fbaf60549a37e789ff7a74ace0be868af812e6452bd24540b79b4652aed",
+  "transformations": [
+    "cut to the header and the rows of C00797670, C00441949, C00247403, C00004036, C00799031, C00710848, each kept byte for byte but below",
+    "replaced the treasurer's name (TRES_NM) of 6 rows with Fixture Person"
+  ]
+}

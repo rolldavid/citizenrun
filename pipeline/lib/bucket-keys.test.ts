@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { BucketKeyError, bucketKeys } from './bucket.ts';
+import { captureLogger } from '../testing/capture-log.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { BucketKeyError, bucketKeys, describeKey, isPrivateKey, loggedKey } from './bucket.ts';
 
 describe('the AI key builders', () => {
   it('give the exact keys', () => {
@@ -44,5 +46,88 @@ describe('the AI key builders', () => {
       'ai-batches/msgbatch_01ab/results.jsonl.gz',
     );
     expect(bucketKeys.aiBatchOpen('msgbatch_01ab')).toBe('ai-batches/open/msgbatch_01ab.json');
+  });
+});
+
+const HASH = 'a'.repeat(64);
+
+describe('the spike 22 key builders', () => {
+  it('give the exact keys', () => {
+    expect(bucketKeys.rawFecFiling('C00797670', 2032495)).toBe(
+      'raw/fec-filings/C00797670/2032495.fec',
+    );
+    expect(bucketKeys.rawFecFilingsPrefix()).toBe('raw/fec-filings/');
+    expect(bucketKeys.labelsQueue()).toBe('pipeline-state/ai/labels-queue.ndjson.gz');
+    expect(bucketKeys.labelFindings(HASH, 'LA')).toBe(`labels/findings/${HASH}/LA.json`);
+    expect(bucketKeys.labelFindings(HASH, 'LB')).toBe(`labels/findings/${HASH}/LB.json`);
+    expect(bucketKeys.labelFindings(HASH, 'S')).toBe(`labels/findings/${HASH}/S.json`);
+    expect(bucketKeys.spikeReport('local-run-1', 'labels.csv')).toBe(
+      'reports/spike-22/local-run-1/labels.csv',
+    );
+    expect(bucketKeys.spikeReport('12345-1', 'screen/measure.json')).toBe(
+      'reports/spike-22/12345-1/screen/measure.json',
+    );
+    expect(bucketKeys.spikeReportPrefix()).toBe('reports/spike-22/');
+    expect(bucketKeys.aiLabelsTotal('2026-11')).toBe('ai-ledger/2026-11/labels-total.json');
+    expect(bucketKeys.aiLabelsStopped('2026-11')).toBe('ai-ledger/2026-11/labels-stopped.json');
+  });
+
+  it('refuse inputs that are not of their form', () => {
+    expect(() => bucketKeys.rawFecFiling('C0079767', 1)).toThrow(BucketKeyError);
+    expect(() => bucketKeys.rawFecFiling('c00797670', 1)).toThrow(BucketKeyError);
+    expect(() => bucketKeys.rawFecFiling('C00797670', 0)).toThrow(BucketKeyError);
+    expect(() => bucketKeys.rawFecFiling('C00797670', 1.5)).toThrow(BucketKeyError);
+    expect(() => bucketKeys.labelFindings('A'.repeat(64), 'LA')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.labelFindings(HASH, 'T' as 'LA')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.spikeReport('run/1', 'labels.csv')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.spikeReport('run-1', '../labels.csv')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.spikeReport('run-1', 'a/../b')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.spikeReport('run-1', 'a/b/c.csv')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.spikeReport('run-1', 'Labels.csv')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.spikeReport('run-1', '..')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.aiLabelsTotal('2026-13')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.aiLabelsStopped('202611')).toThrow(BucketKeyError);
+  });
+});
+
+describe('private keys', () => {
+  it('everything under raw/ is private, and nothing else', () => {
+    expect(isPrivateKey('raw/fec-filings/C00797670/2032495.fec')).toBe(true);
+    expect(isPrivateKey('raw/filings/ZZ/2026-11-30/fixture-source/120000Z.html')).toBe(true);
+    expect(isPrivateKey(`labels/findings/${HASH}/LA.json`)).toBe(false);
+    expect(isPrivateKey('pipeline-state/ai/labels-queue.ndjson.gz')).toBe(false);
+    expect(isPrivateKey('reports/spike-22/run-1/filings.csv')).toBe(false);
+    expect(isPrivateKey('ai-ledger/2026-11/labels-total.json')).toBe(false);
+  });
+
+  it('a private key is shown as its first two path segments', () => {
+    expect(loggedKey('raw/fec-filings/C00797670/2032495.fec')).toBe('raw/fec-filings/');
+    expect(describeKey('raw/filings/ZZ/2026-11-30/fixture-source/120000Z.html')).toBe(
+      'raw/filings/',
+    );
+    expect(loggedKey('reports/spike-22/run-1/filings.csv')).toBe(
+      'reports/spike-22/run-1/filings.csv',
+    );
+  });
+
+  it('a private key is logged as its prefix', async () => {
+    const { log, lines } = captureLogger();
+    const bucket = createMemoryBucket({ log });
+    const raw = bucketKeys.rawFecFiling('C00797670', 2032495);
+    const other = bucketKeys.rawFecFiling('C00441949', 1877522);
+    const report = bucketKeys.spikeReport('run-1', 'filings.csv');
+    for (const key of [raw, other, report]) {
+      await bucket.putBytes(key, Buffer.from('x'), 'text/plain');
+    }
+    await bucket.delete([raw, other, report]);
+    const deleted = lines.filter((line) => line.parsed.event === 'bucket.deleted');
+    expect(deleted.map((line) => [line.parsed.objectKey, line.parsed.count])).toEqual([
+      ['raw/fec-filings/', 2],
+      [report, 1],
+    ]);
+    const all = lines.map((line) => line.raw).join('\n');
+    expect(all).not.toContain('C00797670');
+    expect(all).not.toContain('2032495');
+    expect(bucket.keys()).toEqual([]);
   });
 });

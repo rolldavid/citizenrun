@@ -5,6 +5,12 @@ import { z } from 'zod';
 
 export { EnvError };
 
+/** The highest monthly `labels` sub-cap in dollars the schema accepts. */
+export const LABELS_BUDGET_MAX_USD = 15; // D-414; O-42
+
+/** api.data.gov's shared demonstration key, refused: it allowed about 10 calls an hour. */
+const DEMO_KEY = 'DEMO_KEY';
+
 // Every raw value has a maximum length.
 const MAX_VALUE_LENGTH = 512;
 
@@ -48,7 +54,11 @@ export const PipelineEnvSchema = z.object({
     .regex(/^[A-Za-z0-9-]{1,40}$/)
     .optional(),
   CI: z.string().max(MAX_VALUE_LENGTH).optional(),
-  FEC_API_KEY: z.string().max(MAX_VALUE_LENGTH).optional(),
+  FEC_API_KEY: z
+    .string()
+    .max(MAX_VALUE_LENGTH)
+    .refine((value) => value !== DEMO_KEY)
+    .optional(),
   // D-869: the throwaway PostGIS server of the block sums, in place of the fixed default.
   PIPELINE_SCRATCH_URL: postgresUrl.optional(),
   // D-562: the `pipeline` workspace key; without it the AI commands skip.
@@ -58,6 +68,12 @@ export const PipelineEnvSchema = z.object({
     .string()
     .regex(/^\d{1,3}(\.\d{1,2})?$/)
     .refine((value) => Number(value) <= AI_SHARE_USD.pipeline)
+    .optional(),
+  // The `labels` sub-cap inside AI_BUDGET_USD, in dollars a month; only the label call kinds need it.
+  AI_LABELS_BUDGET_USD: z
+    .string()
+    .regex(/^\d{1,2}(\.\d{1,2})?$/)
+    .refine((value) => Number(value) <= LABELS_BUDGET_MAX_USD)
     .optional(),
 });
 
@@ -77,6 +93,8 @@ export type PipelineEnv = Readonly<{
   ANTHROPIC_API_KEY: string | null;
   /** The month's AI budget in dollars, at most AI_SHARE_USD.pipeline; only the AI commands need it. */
   AI_BUDGET_USD: number | null;
+  /** The month's `labels` sub-cap in dollars, at most LABELS_BUDGET_MAX_USD; only the label call kinds need it. */
+  AI_LABELS_BUDGET_USD: number | null;
   /** True only when CI is `true` (GitHub Actions); only the fetcher reads it. */
   isCi: boolean;
 }>;
@@ -85,7 +103,8 @@ export type PipelineEnv = Readonly<{
  * Parses the pipeline's environment. An empty value counts as unset. Throws EnvError naming each
  * bad variable, never a value. While FEC_API_KEY (OI-datagov-key) or ANTHROPIC_API_KEY
  * (OI-anthropic-workspaces) is unset it logs one `env.input_missing` line for it, which names the
- * variable and never holds a value (D-416). AI_BUDGET_USD above the pipeline's share fails here.
+ * variable and never holds a value (D-416). AI_BUDGET_USD above the pipeline's share,
+ * AI_LABELS_BUDGET_USD above LABELS_BUDGET_MAX_USD and a FEC_API_KEY of DEMO_KEY fail here.
  * `source` defaults to the process environment, read only here.
  */
 export function loadEnv(
@@ -112,6 +131,8 @@ export function loadEnv(
     PIPELINE_SCRATCH_URL: parsed.PIPELINE_SCRATCH_URL ?? null,
     ANTHROPIC_API_KEY: parsed.ANTHROPIC_API_KEY ?? null,
     AI_BUDGET_USD: parsed.AI_BUDGET_USD === undefined ? null : Number(parsed.AI_BUDGET_USD),
+    AI_LABELS_BUDGET_USD:
+      parsed.AI_LABELS_BUDGET_USD === undefined ? null : Number(parsed.AI_LABELS_BUDGET_USD),
     isCi: parsed.CI === 'true',
   });
   const missing: { variable: string; ownerInput: string }[] = [];

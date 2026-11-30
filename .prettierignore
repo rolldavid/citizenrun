@@ -20,3 +20,6 @@ admin/
 ml
 .review-evidence
 packages/db/src/seed/sample-bundle/
+
+# fecfile mapping file, stored unchanged (DATA-funding-fec-mapping)
+data/funding/fec-mapping/mapping.json

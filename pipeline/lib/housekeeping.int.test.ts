@@ -40,6 +40,32 @@ describe('housekeeping', () => {
     expect(await keysOf(bucket)).toEqual([kept]);
   });
 
+  it('raw/fec-filings older than 7 days by LastModified go; labels and spike reports stay', async () => {
+    const { bucket } = await getTestBucket('data');
+    const raw = bucketKeys.rawFecFiling('C00797670', 2032495);
+    const kept = [
+      bucketKeys.labelFindings(hash('fixture text'), 'LA'),
+      bucketKeys.labelsQueue(),
+      bucketKeys.spikeReport('run-1', 'filings.csv'),
+    ];
+    await put(bucket, [raw, ...kept]);
+    const uploaded = (await bucket.head(raw))?.lastModified ?? new Date();
+    const six = await housekeeping(
+      bucket,
+      new Date(uploaded.getTime() + 6 * DAY_MS),
+      captureLogger().log,
+    );
+    expect(six.rawFecFilings).toBe(0);
+    expect(await keysOf(bucket)).toEqual([raw, ...kept].sort());
+    const { log, lines } = captureLogger();
+    const eight = await housekeeping(bucket, new Date(uploaded.getTime() + 8 * DAY_MS), log);
+    expect(eight.rawFecFilings).toBe(1);
+    expect(await keysOf(bucket)).toEqual([...kept].sort());
+    const counted = lines.find((line) => line.parsed.event === 'housekeeping.raw_fec_filings');
+    expect(counted?.parsed).toMatchObject({ deleted: 1 });
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('C00797670');
+  });
+
   it('only the two newest editions stay', async () => {
     const { bucket } = await getTestBucket('data');
     await put(bucket, [
@@ -112,12 +138,17 @@ describe('housekeeping', () => {
     await put(bucket, [
       bucketKeys.aiLedgerTotal('2024-10'),
       bucketKeys.aiLedgerRun('2024-10', 'run-1'),
+      bucketKeys.aiLabelsTotal('2024-10'),
+      bucketKeys.aiLabelsStopped('2024-10'),
       bucketKeys.aiLedgerTotal('2024-11'),
+      bucketKeys.aiLabelsTotal('2024-11'),
       bucketKeys.aiLedgerTotal('2026-11'),
     ]);
     const report = await housekeeping(bucket, NOW, captureLogger().log);
-    expect(report.aiLedger).toBe(2);
+    // The labels line's files go with their month folder.
+    expect(report.aiLedger).toBe(4);
     expect(await keysOf(bucket)).toEqual([
+      bucketKeys.aiLabelsTotal('2024-11'),
       bucketKeys.aiLedgerTotal('2024-11'),
       bucketKeys.aiLedgerTotal('2026-11'),
     ]);
@@ -140,6 +171,7 @@ describe('housekeeping', () => {
     );
     expect(report).toMatchObject({
       rawFilings: 0,
+      rawFecFilings: 0,
       cache: 0,
       datasets: 0,
       aiBatches: 0,

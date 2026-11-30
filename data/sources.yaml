@@ -332,6 +332,263 @@
   ci_status: unknown
   notes: 'Verified on 2026-11-29 against the description page: pipe-delimited, no header, line feed line ends, 30 columns in this order: 1 CAND_ID, 2 CAND_NAME, 3 CAND_ICI, 4 PTY_CD, 5 CAND_PTY_AFFILIATION, 6 TTL_RECEIPTS, 7 TRANS_FROM_AUTH, 8 TTL_DISB, 9 TRANS_TO_AUTH, 10 COH_BOP, 11 COH_COP, 12 CAND_CONTRIB, 13 CAND_LOANS, 14 OTHER_LOANS, 15 CAND_LOAN_REPAY, 16 OTHER_LOAN_REPAY, 17 DEBTS_OWED_BY, 18 TTL_INDIV_CONTRIB, 19 CAND_OFFICE_ST, 20 CAND_OFFICE_DISTRICT, 21 SPEC_ELECTION, 22 PRIM_ELECTION, 23 RUN_ELECTION, 24 GEN_ELECTION, 25 GEN_ELECTION_PRECENT, 26 OTHER_POL_CMTE_CONTRIB, 27 POL_PTY_CONTRIB, 28 CVG_END_DT (MM/DD/YYYY), 29 INDIV_REFUNDS, 30 CMTE_REFUNDS. The bulk-data page links one file per two-year cycle at https://www.fec.gov/files/bulk-downloads/<cycle>/weball<yy>.zip; weball26.zip holds one member, weball26.txt. Only CAND_ID, CAND_ICI, COH_COP, CAND_OFFICE_ST, CAND_OFFICE_DISTRICT and CVG_END_DT are kept. No key is needed. robots.txt of www.fec.gov allows both pages and the files; the file links redirect to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
 
+- id: fec-oth
+  kind: dataset
+  name: Any transaction from one committee to another
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/oth<yy>.zip
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-11-30
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-11-30
+  ci_status: unknown
+  notes: 'Verified on 2026-11-30 against the description page and oth26.zip: pipe-delimited, no header, line feed line ends, 21 fields in the order below; the zip holds one member, itoth.txt, of 1,905,624,759 bytes, read line by line and never whole. Only CMTE_ID, AMNDT_IND, RPT_TP, TRANSACTION_TP, ENTITY_TP, OTHER_ID, TRANSACTION_DT (MMDDYYYY), TRANSACTION_AMT (whole dollars), MEMO_CD, FILE_NUM and SUB_ID are kept. robots.txt of www.fec.gov allows the files; the file links redirect to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
+  cadence: weekly
+  fetch_class: dataset
+  fields:
+    - CMTE_ID
+    - AMNDT_IND
+    - RPT_TP
+    - TRANSACTION_PGI
+    - IMAGE_NUM
+    - TRANSACTION_TP
+    - ENTITY_TP
+    - NAME
+    - CITY
+    - STATE
+    - ZIP_CODE
+    - EMPLOYER
+    - OCCUPATION
+    - TRANSACTION_DT
+    - TRANSACTION_AMT
+    - OTHER_ID
+    - TRAN_ID
+    - FILE_NUM
+    - MEMO_CD
+    - MEMO_TEXT
+    - SUB_ID
+  credit: false
+
+- id: fec-pas2
+  kind: dataset
+  name: Contributions from committees to candidates
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/pas2<yy>.zip
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-11-30
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-11-30
+  ci_status: unknown
+  notes: 'Verified on 2026-11-30 against the description page and pas226.zip: pipe-delimited, no header, line feed line ends, 22 fields in the order below; the zip holds one member, itpas2.txt. Only CMTE_ID, AMNDT_IND, RPT_TP, TRANSACTION_TP, ENTITY_TP, OTHER_ID, CAND_ID, TRANSACTION_DT, TRANSACTION_AMT, MEMO_CD, FILE_NUM and SUB_ID are kept. robots.txt of www.fec.gov allows the files; the file links redirect to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
+  cadence: weekly
+  fetch_class: dataset
+  fields:
+    - CMTE_ID
+    - AMNDT_IND
+    - RPT_TP
+    - TRANSACTION_PGI
+    - IMAGE_NUM
+    - TRANSACTION_TP
+    - ENTITY_TP
+    - NAME
+    - CITY
+    - STATE
+    - ZIP_CODE
+    - EMPLOYER
+    - OCCUPATION
+    - TRANSACTION_DT
+    - TRANSACTION_AMT
+    - OTHER_ID
+    - CAND_ID
+    - TRAN_ID
+    - FILE_NUM
+    - MEMO_CD
+    - MEMO_TEXT
+    - SUB_ID
+  credit: false
+
+- id: fec-committee-summary
+  kind: dataset
+  name: Committee summary
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/committee_summary_<yyyy>.csv
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-11-30
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; this file holds committee summary totals and no contributor, and the reader drops the treasurer's name and the addresses."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-11-30
+  ci_status: unknown
+  notes: 'Verified on 2026-11-30 against committee_summary_2026.csv: comma-separated, every value quoted, one unquoted header line of the 92 columns below, line feed line ends. The header differs from the description page in three names (OTHER_FED_OP_EXP, EXP_PRIOR_YRS_SUBJECT_LIM, TTL_COMMUNICATION_COST). The header has CMTE_TP and CMTE_DSGN. Only CMTE_ID, CMTE_TP, CMTE_DSGN, FED_CAND_CMTE_CONTB (dollars with up to two decimals) and CVG_END_DT (YYYYMMDD) are kept. robots.txt of www.fec.gov allows the file; it redirects to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
+  cadence: weekly
+  fetch_class: dataset
+  fields:
+    - Link_Image
+    - CMTE_ID
+    - CMTE_NM
+    - CMTE_TP
+    - CMTE_DSGN
+    - CMTE_FILING_FREQ
+    - CMTE_ST1
+    - CMTE_ST2
+    - CMTE_CITY
+    - CMTE_ST
+    - CMTE_ZIP
+    - TRES_NM
+    - CAND_ID
+    - FEC_ELECTION_YR
+    - INDV_CONTB
+    - PTY_CMTE_CONTB
+    - OTH_CMTE_CONTB
+    - TTL_CONTB
+    - TRANF_FROM_OTHER_AUTH_CMTE
+    - OFFSETS_TO_OP_EXP
+    - OTHER_RECEIPTS
+    - TTL_RECEIPTS
+    - TRANF_TO_OTHER_AUTH_CMTE
+    - OTH_LOAN_REPYMTS
+    - INDV_REF
+    - POL_PTY_CMTE_REF
+    - TTL_CONTB_REF
+    - OTHER_DISB
+    - TTL_DISB
+    - NET_CONTB
+    - NET_OP_EXP
+    - COH_BOP
+    - CVG_START_DT
+    - COH_COP
+    - CVG_END_DT
+    - DEBTS_OWED_BY_CMTE
+    - DEBTS_OWED_TO_CMTE
+    - INDV_ITEM_CONTB
+    - INDV_UNITEM_CONTB
+    - OTH_LOANS
+    - TRANF_FROM_NONFED_ACCT
+    - TRANF_FROM_NONFED_LEVIN
+    - TTL_NONFED_TRANF
+    - LOAN_REPYMTS_RECEIVED
+    - OFFSETS_TO_FNDRSG
+    - OFFSETS_TO_LEGAL_ACCTG
+    - FED_CAND_CONTB_REF
+    - TTL_FED_RECEIPTS
+    - SHARED_FED_OP_EXP
+    - SHARED_NONFED_OP_EXP
+    - OTHER_FED_OP_EXP
+    - TTL_OP_EXP
+    - FED_CAND_CMTE_CONTB
+    - INDT_EXP
+    - COORD_EXP_BY_PTY_CMTE
+    - LOANS_MADE
+    - SHARED_FED_ACTVY_FED_SHR
+    - SHARED_FED_ACTVY_NONFED
+    - NON_ALLOC_FED_ELECT_ACTVY
+    - TTL_FED_ELECT_ACTVY
+    - TTL_FED_DISB
+    - CAND_CNTB
+    - CAND_LOAN
+    - TTL_LOANS
+    - OP_EXP
+    - CAND_LOAN_REPYMNT
+    - TTL_LOAN_REPYMTS
+    - OTH_CMTE_REF
+    - TTL_OFFSETS_TO_OP_EXP
+    - EXEMPT_LEGAL_ACCTG_DISB
+    - FNDRSG_DISB
+    - ITEM_REF_REB_RET
+    - SUBTTL_REF_REB_RET
+    - UNITEM_REF_REB_RET
+    - ITEM_OTHER_REF_REB_RET
+    - UNITEM_OTHER_REF_REB_RET
+    - SUBTTL_OTHER_REF_REB_RET
+    - ITEM_OTHER_INCOME
+    - UNITEM_OTHER_INCOME
+    - EXP_PRIOR_YRS_SUBJECT_LIM
+    - EXP_SUBJECT_LIMITS
+    - FED_FUNDS
+    - ITEM_CONVN_EXP_DISB
+    - ITEM_OTHER_DISB
+    - SUBTTL_CONVN_EXP_DISB
+    - TTL_EXP_SUBJECT_LIMITS
+    - UNITEM_CONVN_EXP_DISB
+    - UNITEM_OTHER_DISB
+    - TTL_COMMUNICATION_COST
+    - COH_BOY
+    - COH_COY
+    - ORG_TP
+  credit: false
+
+- id: fec-raw
+  kind: dataset
+  name: Raw electronic filings
+  publisher: Federal Election Commission
+  url: https://docquery.fec.gov/dcdev/posted/<file_number>.fec
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-11-30
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-11-30
+  ci_status: unknown
+  notes: 'Posted filings only; the report viewer pages are never fetched. Fields are separated by ASCII 28. robots.txt of docquery.fec.gov, read on 2026-11-30, asks every agent for a crawl delay of 10 seconds and disallows three report viewer paths and no posted file. Filings name individual contributors: they are kept only under raw/fec-filings/ while they are parsed.'
+  cadence: per_filing
+  fetch_class: adapter
+  fields:
+    - 'F3X, SB23, SA11AI, SA16, SE, SA3L, F1: field positions from data/funding/fec-mapping/mapping.json, versions 8.1 to 8.5'
+  credit: false
+
+- id: fec-rss
+  kind: dataset
+  name: Electronic filing RSS feed
+  publisher: Federal Election Commission
+  url: https://efilingapps.fec.gov/rss/generate?preDefinedFilingType=ALL
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-11-30
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105). The feed lists filings by committee, file number, form, coverage and report type, and holds no contributor information.'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-11-30
+  ci_status: unknown
+  notes: 'Verified on 2026-11-30: RSS 2.0, 1,907 items over the last seven days. Each item description carries its metadata between two runs of nine asterisks as CommitteeId | FilingId | FormType | CoverageFrom (MM/DD/YYYY) | CoverageThrough | ReportType. The help page documents a custom feed by committee id, but it is a form post to https://efilingapps.fec.gov/rss/display with a page token and no documented URL, so the ALL feed is read once per run and filtered by committee id in memory. robots.txt of efilingapps.fec.gov answered 404 (no rules).'
+  cadence: per_run
+  fetch_class: api
+  fields:
+    - title
+    - link
+    - 'description: CommitteeId | FilingId | FormType | CoverageFrom | CoverageThrough | ReportType'
+    - pubDate
+    - guid
+    - dc:date
+  credit: false
+
+- id: fec-api
+  kind: dataset
+  name: openFEC API, filings
+  publisher: Federal Election Commission
+  url: https://api.open.fec.gov/v1/
+  terms_url: https://github.com/fecgov/FEC/blob/master/TERMS-OF-SERVICE.md
+  terms_read_on: 2026-11-30
+  basis: Committee filing data published by the FEC; the API's terms ask that the source be identified as openFEC API and forbid commercial use as AI training data.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-11-30
+  ci_status: unknown
+  notes: 'Read only with FEC_API_KEY set, sent in the X-Api-Key header and never in a URL; DEMO_KEY is refused. The terms of service and the acceptable use policy (https://github.com/fecgov/FEC/blob/master/ACCEPTABLE-USE-POLICY.md) were read on 2026-11-30. robots.txt of api.open.fec.gov, read on 2026-11-30, disallows /v1/* for every agent, so the fetcher refuses the filings request while it says so and the lookup is skipped. A 429 stops OpenFEC for the run.'
+  cadence: per_run
+  fetch_class: api
+  fields:
+    - file_number
+    - form_type
+    - report_type
+    - coverage_start_date
+    - coverage_end_date
+    - amendment_indicator
+    - receipt_date
+  credit: false
+
 - id: voteview-rollcalls
   kind: dataset
   name: 'Voteview: Congressional Roll-Call Votes Database, roll calls'

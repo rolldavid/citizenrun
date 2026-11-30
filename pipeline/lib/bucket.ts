@@ -114,9 +114,26 @@ export class BucketKeyError extends Error {
   override readonly name = 'BucketKeyError';
 }
 
-/** A key as it may appear in an error message: a key under `raw/` is never written out. */
+/**
+ * True for a key under a private prefix: everything under `raw/` (`raw/filings/`,
+ * `raw/fec-filings/`). Such a key is logged as its prefix only (INV-86).
+ */
+export function isPrivateKey(key: string): boolean {
+  return key.startsWith(RAW_ROOT);
+}
+
+/** A key as a log line or an error may show it: a private key as its first two path segments and `/`. */
+export function loggedKey(key: string): string {
+  if (!isPrivateKey(key)) {
+    return key;
+  }
+  const segments = key.split('/');
+  return `${segments.slice(0, 2).join('/')}/`;
+}
+
+/** A key as it may appear in an error message: a private key is never written out in full. */
 export function describeKey(key: string): string {
-  return key.startsWith(RAW_ROOT) ? 'under raw/' : key;
+  return loggedKey(key);
 }
 
 /** The top-level prefix of a key, the part before its first `/`. */
@@ -147,6 +164,9 @@ const HHMMSS = /^([01]\d|2[0-3])[0-5]\d[0-5]\d$/;
 const PART = /^[0-9]{1,10}$/;
 const VERSION = /^(sample-)?\d{8}T\d{6}Z-[a-z]+$/;
 const REL_PATH_SEGMENT = /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,199}$/;
+const COMMITTEE_ID = /^C\d{8}$/;
+const LABEL_PASS = /^(LA|LB|S)$/;
+const SPIKE_FILE = /^[a-z0-9][a-z0-9._-]{0,60}(\/[a-z0-9][a-z0-9._-]{0,60})?$/;
 
 function check(value: string, pattern: RegExp, what: string): string {
   if (!pattern.test(value)) {
@@ -189,6 +209,21 @@ function relPath(value: string): string {
   }
   if (segments.some((segment) => segment === '.' || segment === '..')) {
     throw new BucketKeyError('not a valid relative path');
+  }
+  return value;
+}
+
+function fileNumber(value: number): string {
+  if (!Number.isSafeInteger(value) || value < 1) {
+    throw new BucketKeyError('not a valid file number');
+  }
+  return String(value);
+}
+
+function spikeFile(value: string): string {
+  check(value, SPIKE_FILE, 'report file');
+  if (value.split('/').some((segment) => segment === '..')) {
+    throw new BucketKeyError('not a valid report file');
   }
   return value;
 }
@@ -279,10 +314,21 @@ export const bucketKeys = Object.freeze({
     return `ai-batches/pending-${aiRunId(run)}-${String(n)}/manifest.json`;
   },
   calibrationPointer: () => 'pipeline-state/ai/calibration.json',
+  /** A raw `.fec` filing while it is parsed; private (INV-86). */
+  rawFecFiling: (committeeId: string, n: number) =>
+    `raw/fec-filings/${check(committeeId, COMMITTEE_ID, 'committee id')}/${fileNumber(n)}.fec`,
+  labelsQueue: () => 'pipeline-state/ai/labels-queue.ndjson.gz',
+  labelFindings: (textSha256: string, pass: 'LA' | 'LB' | 'S') =>
+    `labels/findings/${sha(textSha256)}/${check(pass, LABEL_PASS, 'pass')}.json`,
+  spikeReport: (run: string, file: string) => `reports/spike-22/${runId(run)}/${spikeFile(file)}`,
+  aiLabelsTotal: (m: string) => `ai-ledger/${month(m)}/labels-total.json`,
+  aiLabelsStopped: (m: string) => `ai-ledger/${month(m)}/labels-stopped.json`,
 
   // Listing prefixes.
   rawFilingsPrefix: (st?: string) =>
     st === undefined ? 'raw/filings/' : `raw/filings/${state(st)}/`,
+  rawFecFilingsPrefix: () => 'raw/fec-filings/',
+  spikeReportPrefix: () => 'reports/spike-22/',
   rawCachePrefix: () => 'cache/raw/',
   textCachePrefix: () => 'cache/text/',
   datasetsRoot: () => 'datasets/',
@@ -420,7 +466,7 @@ export function withCommonMethods(
         return await bucket.getJson(key, schema);
       } catch (error) {
         if (error instanceof BucketJsonError) {
-          log.warn('index_file.invalid', { objectKey: key });
+          log.warn('index_file.invalid', { objectKey: loggedKey(key) });
           return null;
         }
         throw error;
@@ -429,6 +475,21 @@ export function withCommonMethods(
     async putJson(key, value, schema) {
       schema.parse(value);
       await base.putBytes(key, Buffer.from(JSON.stringify(value)), 'application/json');
+    },
+    async delete(keys) {
+      await base.delete(keys);
+      if (base.dryRun) {
+        return;
+      }
+      // One line per logged key: the private keys of a prefix collapse into one line (INV-86).
+      const counts = new Map<string, number>();
+      for (const key of keys) {
+        const shown = loggedKey(key);
+        counts.set(shown, (counts.get(shown) ?? 0) + 1);
+      }
+      for (const [objectKey, count] of counts) {
+        log.debug('bucket.deleted', { objectKey, count });
+      }
     },
     async copyFrom(source, key) {
       const found = await source.getStream(key);

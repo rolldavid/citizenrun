@@ -10,10 +10,13 @@ const KEEP_DAYS = 400;
 const KEEP_EDITIONS = 2;
 const AI_BATCH_DAYS = 60;
 const AI_LEDGER_MONTHS = 24;
+/** Raw `.fec` filings are deleted by the run that parsed them; this is the backstop (PC12B-02). */
+const RAW_FEC_FILING_DAYS = 7;
 
 export type HousekeepingReport = {
   readonly dryRun: boolean;
   readonly rawFilings: number;
+  readonly rawFecFilings: number;
   readonly cache: number;
   readonly datasets: number;
   readonly aiBatches: number;
@@ -99,7 +102,9 @@ async function referencedHashes(bucket: DataBucket): Promise<ReadonlySet<string>
  * date is more than 400 days before today (the key's date, never LastModified, since the home
  * copy rewrites LastModified); `cache/raw/` and `cache/text/` objects older than 400 days that no
  * page index references; dataset editions beyond the two greatest; AI batches whose manifest is
- * more than 60 days old; AI ledger months before the month 24 months back. Never a key under
+ * more than 60 days old; AI ledger months before the month 24 months back, every file of the month
+ * folder included; `raw/fec-filings/` objects whose LastModified is more than 7 days before `now`
+ * (PC12B-02). Never a key under
  * `bundles/`, `assets/`, `reports/` or `field-reports/`. A dry-run bucket deletes nothing.
  */
 export async function housekeeping(
@@ -114,6 +119,10 @@ export async function housekeeping(
       const parts = bucketKeyParts.rawFilings(info.key);
       return parts !== null && (today - utcDay(parts.date)) / DAY_MS > KEEP_DAYS;
     })
+    .map((info) => info.key);
+
+  const rawFecFilings = (await listAll(bucket, bucketKeys.rawFecFilingsPrefix()))
+    .filter((info) => now.getTime() - info.lastModified.getTime() > RAW_FEC_FILING_DAYS * DAY_MS)
     .map((info) => info.key);
 
   const cacheObjects = [
@@ -177,15 +186,25 @@ export async function housekeeping(
     })
     .map((info) => info.key);
 
-  const doomed = [...rawFilings, ...cache, ...datasets, ...aiBatches, ...aiLedger];
+  const doomed = [
+    ...rawFilings,
+    ...rawFecFilings,
+    ...cache,
+    ...datasets,
+    ...aiBatches,
+    ...aiLedger,
+  ];
   if (doomed.some((key) => PROTECTED_PREFIXES.some((prefix) => key.startsWith(prefix)))) {
     throw new HousekeepingGuardError();
   }
   await bucket.delete(doomed);
+  // The prefix is private: its count is logged, never a key (INV-86).
+  log.info('housekeeping.raw_fec_filings', { deleted: rawFecFilings.length });
 
   const report: HousekeepingReport = {
     dryRun: bucket.dryRun,
     rawFilings: rawFilings.length,
+    rawFecFilings: rawFecFilings.length,
     cache: cache.length,
     datasets: datasets.length,
     aiBatches: aiBatches.length,

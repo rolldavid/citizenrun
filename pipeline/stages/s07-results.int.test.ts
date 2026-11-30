@@ -50,6 +50,7 @@ function env(runId: string): PipelineEnv {
     PIPELINE_SCRATCH_URL: testScratchUrl(),
     ANTHROPIC_API_KEY: null,
     AI_BUDGET_USD: null,
+    AI_LABELS_BUDGET_USD: null,
     isCi: false,
   });
 }

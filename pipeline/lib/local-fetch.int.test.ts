@@ -27,6 +27,7 @@ const ENV: PipelineEnv = Object.freeze({
   PIPELINE_SCRATCH_URL: null,
   ANTHROPIC_API_KEY: null,
   AI_BUDGET_USD: null,
+  AI_LABELS_BUDGET_USD: null,
   isCi: false,
 });
 
