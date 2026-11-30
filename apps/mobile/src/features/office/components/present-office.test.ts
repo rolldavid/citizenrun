@@ -31,9 +31,10 @@ import type { OfficePageActions } from './present-office';
 // The closing text and the map row's words are pure and live in their components' files. The parts
 // that draw them load modules only a page or a phone can, and this project has neither. The closing
 // text needs none of them; the map row's words are stood in for here and read for real where the
-// page is drawn.
+// page is drawn. The row card's tile, which the presenters' index loads, draws nothing here.
 vi.mock('@/ui/components/flag', () => ({ Flag: (): null => null }));
 vi.mock('@/ui/components/text', () => ({ Text: (): null => null }));
+vi.mock('@/ui/components/office-tile', () => ({ OfficeTile: (): null => null }));
 vi.mock('@/ui/components/mini-map-still', () => ({
   miniMapText: (): { levelLabel: string; approximateText: null; openLabel: string } => ({
     levelLabel: 'the level',
