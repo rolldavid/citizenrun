@@ -88,17 +88,6 @@ async function focusGalleryTooltip(page: Page): Promise<void> {
   await expect(bubble).toHaveCSS('opacity', '1');
 }
 
-/**
- * The map spike has drawn its first frame, or says why it cannot: a headless browser with no WebGL2
- * reads `error map.webgl_unavailable`, which is still a capture.
- */
-async function waitForMapSpike(page: Page): Promise<void> {
-  await expect(page.getByTestId('dev.map-spike-status')).toHaveText(
-    /^(ready \d+|error map\.[a-z_]+)$/,
-    { timeout: 60000 },
-  );
-}
-
 /** The card spike has drawn its card. */
 async function waitForCardSpike(page: Page): Promise<void> {
   await page.getByTestId('dev.card-spike-card').waitFor({ state: 'visible', timeout: 30000 });
@@ -2987,7 +2976,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/settings-location/settingsLocationSet?textScale=1.3',
     auth: 'none',
   },
-  { id: 'dev-spike-map', path: '/dev/spikes/map', auth: 'none', prepare: waitForMapSpike },
   { id: 'dev-spike-card', path: '/dev/spikes/card', auth: 'none', prepare: waitForCardSpike },
   // The spike's 1,000 rows are far more than the 60 screens one capture takes, so the design review
   // captures twelve of them, four of each kind; the scroll test covers the whole list.
