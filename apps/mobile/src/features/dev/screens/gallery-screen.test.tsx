@@ -49,6 +49,7 @@ import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
 import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
 import * as groupCardFixtures from '@/ui/components/group-card.fixtures';
 import * as heroFixtures from '@/ui/components/hero.fixtures';
+import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as pillFixtures from '@/ui/components/pill.fixtures';
 import * as progressCardFixtures from '@/ui/components/progress-card.fixtures';
@@ -258,6 +259,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-ActionRow', slug: 'action-row', states: Object.keys(actionRowFixtures.STATES) },
   { id: 'C-FollowButton', slug: 'follow-button', states: Object.keys(followButtonFixtures.STATES) },
   { id: 'C-OfficeCard', slug: 'office-card', states: Object.keys(officeCardFixtures.STATES) },
+  { id: 'C-MapSheet', slug: 'map-sheet', states: Object.keys(mapSheetFixtures.STATES) },
   { id: 'MiniMapStill', slug: 'mini-map-still', states: Object.keys(miniMapStillFixtures.STATES) },
   { id: 'C-Pill', slug: 'pill', states: Object.keys(pillFixtures.STATES) },
   { id: 'C-Hero', slug: 'hero', states: Object.keys(heroFixtures.STATES) },
@@ -478,6 +480,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-ActionRow',
       'C-FollowButton',
       'C-OfficeCard',
+      'C-MapSheet',
       'MiniMapStill',
       'C-Pill',
       'C-Hero',

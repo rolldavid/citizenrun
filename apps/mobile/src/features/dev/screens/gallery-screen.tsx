@@ -47,6 +47,7 @@ import {
   Link,
   List,
   ListRow,
+  MapSheet,
   MediumShell,
   Meter,
   MeterInputs,
@@ -113,6 +114,7 @@ import type {
   IssueGridProps,
   IssueTileProps,
   ListProps,
+  MapSheetProps,
   NamedShadow,
   OfficeCardProps,
   PopoverProps,
@@ -170,6 +172,7 @@ import * as listRowFixtures from '@/ui/components/list-row.fixtures';
 import * as listFixtures from '@/ui/components/list.fixtures';
 import * as meterInputsFixtures from '@/ui/components/meter-inputs.fixtures';
 import * as meterFixtures from '@/ui/components/meter.fixtures';
+import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as noticeFixtures from '@/ui/components/notice.fixtures';
 import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
@@ -923,6 +926,51 @@ const PHONE_WINDOW = 390;
 const COLUMN_WINDOW = size.feedColumn;
 const GRID_NOTE: ViewStyle = { marginTop: space.x2 };
 
+const MAP_SHEET_STATES: Readonly<Record<string, MapSheetProps>> = mapSheetFixtures.STATES;
+// The results column the panel stands in beside the map, with room for its shadow.
+const MAP_SHEET_PANEL: ViewStyle = {
+  width: size.exploreResults,
+  maxWidth: '100%',
+  margin: space.x3,
+};
+
+/**
+ * One state of C-MapSheet in the frame that stands in for the map's box: the sheet over it on a
+ * phone and a tablet, the panel in a results column on a desktop. A closed sheet rises again, so
+ * the drag can be tried more than once.
+ */
+function MapSheetSpecimen({ fixture }: { fixture: MapSheetProps }): JSX.Element {
+  const layout = useBreakpoint();
+  const [round, setRound] = useState(0);
+  const sheet = (
+    <MapSheet
+      key={round}
+      {...fixture}
+      onClose={() => {
+        setRound((count) => count + 1);
+      }}
+    />
+  );
+  return layout.breakpoint === 'expanded' ? <View style={MAP_SHEET_PANEL}>{sheet}</View> : sheet;
+}
+
+/** C-MapSheet: every state in a frame as high as the feed column is wide, on the well. */
+function mapSheetSection(): GallerySection {
+  return {
+    id: 'C-MapSheet',
+    slug: 'map-sheet',
+    cell: 'full',
+    states: Object.keys(MAP_SHEET_STATES),
+    preview: mapSheetFixtures.PREVIEW,
+    ground: mapSheetFixtures.GROUND,
+    frame: () => size.feedColumn,
+    render: (state) => {
+      const fixture = MAP_SHEET_STATES[state];
+      return fixture === undefined ? null : <MapSheetSpecimen fixture={fixture} />;
+    },
+  };
+}
+
 /**
  * A frame that stands in for a window `width` points wide: outlined, with the gutters such a
  * window has. In a gallery narrower than the frame the gallery's own column is the window, so the
@@ -1368,6 +1416,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     officeCardFixtures,
     (fixture) => <OfficeCardSpecimen fixture={fixture} />,
   ),
+  mapSheetSection(),
   section('MiniMapStill', 'mini-map-still', 'wide', MiniMapStill, miniMapStillFixtures),
   section('C-Pill', 'pill', 'narrow', Pill, pillFixtures),
   // A hero and a featured card stand on the page's ground, never inside a card.
