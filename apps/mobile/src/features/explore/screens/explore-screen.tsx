@@ -1,32 +1,377 @@
-import { useRef } from 'react';
+import type { CardContext } from '@citizenrun/cards';
+import { assertNever } from '@citizenrun/shared';
+import { useMemo, useRef, useState } from 'react';
 import type { JSX, RefObject } from 'react';
+import { View } from 'react-native';
+import type { TextInstance, ViewStyle } from 'react-native';
 
+import { useScreenFocused } from '@/lib/navigation';
+import { useNow } from '@/lib/now';
+import { head } from '@/platform/head';
+import { Button } from '@/ui/components/button';
+import { EmptyState } from '@/ui/components/empty-state';
+import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
-import { Skeleton } from '@/ui/components/skeleton';
+import { useFocusOnMount } from '@/ui/focus';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { radius, size, space } from '@/ui/tokens';
 
+import { ExploreChipRow } from '../components/explore-chip-row';
+import { ExploreFilters } from '../components/explore-filters';
+import { ExploreGrid } from '../components/explore-grid';
+import { ExploreLoading } from '../components/explore-loading';
+import { ExploreMapPane, ExploreSheet, mapIssueOf } from '../components/explore-map-pane';
+import { ExploreResultsBar, ExploreResultsHead } from '../components/explore-results-bar';
+import { ExploreSearchResults } from '../components/explore-search-results';
+import { ExploreSearchField, ExploreSearchRow } from '../components/explore-search-row';
+import type { ExploreFieldState } from '../components/explore-search-row';
+import { EXPLORE_TEST_IDS } from '../components/explore-test-ids';
+import { errorSentence, presentFilterButtonLabel } from '../components/present-explore';
+import { useExploreT } from '../components/use-explore-t';
+import { useSearchFieldFocus } from '../components/use-search-field-focus';
 import type { OfficeMapHandle } from '../map/office-map.types';
 import type { ExploreViewModel } from '../view-models/explore.types';
 import { useExploreViewModel } from '../view-models/use-explore-view-model';
 
 export type ExploreScreenProps = { view: 'map' | null };
 
-/** SCR-explore: every state of the screen, drawn from its view-model. */
-export function ExploreScreenView(props: {
-  vm: ExploreViewModel;
-  mapRef?: RefObject<OfficeMapHandle | null>;
-}): JSX.Element {
+type ReadyExplore = Extract<ExploreViewModel, { status: 'ready' }>;
+type FieldFocus = ReturnType<typeof useSearchFieldFocus>;
+
+type ReadyProps = {
+  vm: ReadyExplore;
+  mapRef: RefObject<OfficeMapHandle | null>;
+  /** Explore is the screen in front. */
+  screenFocused: boolean;
+  fieldFocus: FieldFocus;
+};
+
+type LayoutProps = {
+  vm: ReadyExplore;
+  mapRef: RefObject<OfficeMapHandle | null>;
+  field: ExploreFieldState;
+  headingRef: RefObject<TextInstance | null>;
+  ctx: CardContext;
+};
+
+const FILL: ViewStyle = { flex: 1, minHeight: 0 };
+// The chip row measures its chips in a row nobody sees, which runs past the screen's edge, and a
+// phone's grid runs a hair past both: neither may widen the page.
+const CUT: ViewStyle = { overflow: 'hidden' };
+// A tablet's rows and its grid keep to the feed's measure, in the middle of the screen.
+const COLUMN: ViewStyle = { width: size.feedColumn, maxWidth: '100%', alignSelf: 'center' };
+const STATE: ViewStyle = { flex: 1, justifyContent: 'center' };
+
+const TOP_ROW: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x3,
+  paddingVertical: space.x3,
+};
+const TOP_FIELD: ViewStyle = { width: size.filterPanel };
+const TOP_CHIPS: ViewStyle = { flex: 1, minWidth: 0 };
+const PANES: ViewStyle = {
+  flex: 1,
+  minHeight: 0,
+  flexDirection: 'row',
+  gap: space.x6,
+  paddingVertical: space.x4,
+};
+const PANES_ALONE: ViewStyle = { justifyContent: 'center' };
+const RESULTS: ViewStyle = { width: size.exploreResults };
+const RESULTS_ALONE: ViewStyle = { width: size.feedColumn, flexShrink: 1 };
+// The map stays in place beside the results, which scroll: a rounded surface with no edge.
+const MAP_PANEL: ViewStyle = {
+  flex: 1,
+  minWidth: 0,
+  borderRadius: radius.card,
+  overflow: 'hidden',
+};
+
+/** Moves focus to the screen's heading as the screen mounts, so a screen reader announces it. */
+function HeadingFocus({ target }: { target: RefObject<TextInstance | null> }): null {
+  useFocusOnMount(target);
+  return null;
+}
+
+/** A phone and a tablet: one column, the grid or the map under the three rows. */
+function NarrowLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.Element {
+  const layout = useBreakpoint();
+  const { data } = vm;
+  const { search, map } = data;
+  const compact = layout.breakpoint === 'compact';
+  const column = compact ? null : COLUMN;
+  // What runs to the screen's edges leaves the gutters the screen holds its rows in.
+  const bleed: ViewStyle = { marginHorizontal: -layout.gutter };
+  const showMap = data.mode === 'map' && map.status !== 'unsupported';
+
+  let body: JSX.Element;
+  if (search.active) {
+    body = (
+      <View style={[FILL, column]}>
+        <ExploreSearchResults search={search} ctx={ctx} />
+      </View>
+    );
+  } else if (showMap) {
+    body = (
+      <>
+        <View style={bleed}>
+          <Rule variant="strong" />
+        </View>
+        {/* The map is no child of a scroll view: its sheet scrolls and the map pans. */}
+        <View style={[FILL, bleed]}>
+          <ExploreMapPane
+            map={map}
+            mapRef={mapRef}
+            selectedIssueId={data.selectedIssueId}
+            stale={vm.stale}
+            ctx={ctx}
+            sheet="over"
+          />
+        </View>
+      </>
+    );
+  } else {
+    body = (
+      <View style={[FILL, compact ? bleed : column]}>
+        <ExploreGrid
+          data={data}
+          refreshing={vm.refreshing}
+          ctx={ctx}
+          form={compact ? 'edge' : 'column'}
+        />
+      </View>
+    );
+  }
+
   return (
-    <Screen testID="explore.screen">
-      <Skeleton shape="row" />
-      <Skeleton shape="row" />
-      <Skeleton shape="row" />
+    <Screen
+      width="full"
+      appBar={null}
+      scroll={false}
+      offline={vm.stale}
+      testID={EXPLORE_TEST_IDS.screen}
+    >
+      {/* The screen from edge to edge: what a row lays out past an edge is cut there. */}
+      <View style={[FILL, CUT, bleed, { paddingHorizontal: layout.gutter }]}>
+        <View style={column}>
+          <ExploreSearchRow data={data} field={field} />
+          {search.active ? null : (
+            <>
+              {/* A phone's chips scroll sideways from edge to edge. */}
+              <View style={compact ? bleed : null}>
+                <ExploreChipRow data={data} />
+              </View>
+              <ExploreResultsBar data={data} headingRef={headingRef} />
+            </>
+          )}
+        </View>
+        {body}
+      </View>
+      <ExploreFilters data={data} />
     </Screen>
   );
 }
 
+/** A desktop: the top row, then the results column beside the map. */
+function WideLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.Element {
+  const { t } = useExploreT();
+  const layout = useBreakpoint();
+  const { data } = vm;
+  const { search, map } = data;
+  const mapShown = map.status !== 'unsupported';
+
+  let results: JSX.Element;
+  if (search.active) {
+    results = <ExploreSearchResults search={search} ctx={ctx} />;
+  } else {
+    results = (
+      <>
+        <ExploreResultsHead data={data} headingRef={headingRef} />
+        {mapShown && map.sheet !== null ? (
+          <ExploreSheet
+            sheet={map.sheet}
+            issueId={mapIssueOf(map, data.selectedIssueId)}
+            ctx={ctx}
+          />
+        ) : (
+          <View style={FILL}>
+            <ExploreGrid data={data} refreshing={vm.refreshing} ctx={ctx} form="column" />
+          </View>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <Screen
+      width="split"
+      appBar={null}
+      scroll={false}
+      offline={vm.stale}
+      testID={EXPLORE_TEST_IDS.screen}
+    >
+      <View style={[FILL, CUT, { paddingHorizontal: layout.gutter }]}>
+        <View style={TOP_ROW}>
+          <View style={TOP_FIELD}>
+            <ExploreSearchField search={search} field={field} />
+          </View>
+          <View style={TOP_CHIPS}>
+            <ExploreChipRow data={data} />
+          </View>
+          <Button
+            variant="secondary"
+            icon="filter"
+            label={presentFilterButtonLabel(data.activeFilterCount, t)}
+            onPress={data.filtersOpen ? data.onCloseFilters : data.onOpenFilters}
+            testID={EXPLORE_TEST_IDS.filterOpen}
+          />
+        </View>
+        <View style={{ marginHorizontal: -layout.gutter }}>
+          <Rule variant="strong" />
+        </View>
+        <View style={[PANES, mapShown ? null : PANES_ALONE]}>
+          <ExploreFilters data={data} />
+          <View style={mapShown ? RESULTS : RESULTS_ALONE}>{results}</View>
+          {mapShown ? (
+            <View style={MAP_PANEL}>
+              <ExploreMapPane
+                map={map}
+                mapRef={mapRef}
+                selectedIssueId={data.selectedIssueId}
+                stale={vm.stale}
+                ctx={ctx}
+                sheet="beside"
+              />
+            </View>
+          ) : null}
+        </View>
+      </View>
+    </Screen>
+  );
+}
+
+/** The ready screen: what both layouts share, which outlives a change of width. */
+function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyProps): JSX.Element {
+  const { locale } = useExploreT();
+  const layout = useBreakpoint();
+  const now = useNow();
+  const ctx = useMemo<CardContext>(() => ({ locale, now }), [locale, now]);
+  const { search } = vm.data;
+
+  /** What is typed in the search field. It is held here and never leaves the screen. */
+  const [text, setText] = useState('');
+  /** Counts the times search was cancelled: each gives the field a new key, so it lets go of focus. */
+  const [cancels, setCancels] = useState(0);
+  const [wasActive, setWasActive] = useState(search.active);
+  if (wasActive !== search.active) {
+    setWasActive(search.active);
+    // Search was closed for the viewer (a place was chosen, an office opened): the field empties.
+    if (!search.active && text !== '') setText('');
+  }
+
+  const headingRef = useRef<TextInstance | null>(null);
+  // A screen that opens to search gives its focus to the field, not to the heading.
+  const [headingTakesFocus] = useState(() => !fieldFocus.autoFocus);
+
+  const field: ExploreFieldState = {
+    text,
+    onText: setText,
+    fieldKey: `${fieldFocus.fieldKey}-${String(cancels)}`,
+    autoFocus: fieldFocus.autoFocus,
+    slashShortcut: screenFocused,
+    onCancel: () => {
+      setText('');
+      setCancels((count) => count + 1);
+      search.onClose();
+    },
+  };
+
+  const Layout = layout.breakpoint === 'expanded' ? WideLayout : NarrowLayout;
+  return (
+    <>
+      <Layout vm={vm} mapRef={mapRef} field={field} headingRef={headingRef} ctx={ctx} />
+      {headingTakesFocus ? <HeadingFocus target={headingRef} /> : null}
+    </>
+  );
+}
+
+/** SCR-explore: every state of the screen, drawn from its view-model. */
+export function ExploreScreenView({
+  vm,
+  mapRef,
+}: {
+  vm: ExploreViewModel;
+  mapRef?: RefObject<OfficeMapHandle | null>;
+}): JSX.Element {
+  const { t } = useExploreT();
+  const ownMapRef = useRef<OfficeMapHandle | null>(null);
+  const screenFocused = useScreenFocused();
+  const fieldFocus = useSearchFieldFocus(vm.status === 'ready' ? vm.data.search.focusSeq : 0);
+
+  switch (vm.status) {
+    case 'loading':
+      return <ExploreLoading />;
+    case 'error':
+      return (
+        <Screen width="full" appBar={null} scroll={false} testID={EXPLORE_TEST_IDS.screen}>
+          <View style={STATE}>
+            <EmptyState
+              kind="error"
+              art="chair"
+              headingLevel={1}
+              title={t('common:states.errorTitle')}
+              body={errorSentence(vm.code, t)}
+              action={{
+                label: t('common:ui.retry'),
+                onPress: vm.onRetry,
+                testID: EXPLORE_TEST_IDS.retry,
+              }}
+            />
+          </View>
+        </Screen>
+      );
+    case 'offline':
+      return (
+        <Screen width="full" appBar={null} scroll={false} testID={EXPLORE_TEST_IDS.screen}>
+          <View style={STATE}>
+            <EmptyState
+              art="chair"
+              headingLevel={1}
+              title={t('common:states.offlineTitle')}
+              body={t('common:states.offlineBody')}
+              action={{
+                label: t('common:ui.retry'),
+                onPress: vm.onRetry,
+                testID: EXPLORE_TEST_IDS.retry,
+              }}
+            />
+          </View>
+        </Screen>
+      );
+    case 'ready':
+      return (
+        <ExploreReady
+          vm={vm}
+          mapRef={mapRef ?? ownMapRef}
+          screenFocused={screenFocused}
+          fieldFocus={fieldFocus}
+        />
+      );
+    default:
+      return assertNever(vm);
+  }
+}
+
 /** SCR-explore: the route's screen. */
 export function ExploreScreen({ view }: ExploreScreenProps): JSX.Element {
+  const { t } = useExploreT();
   const mapRef = useRef<OfficeMapHandle | null>(null);
   const vm = useExploreViewModel({ view, mapRef });
-  return <ExploreScreenView vm={vm} mapRef={mapRef} />;
+  return (
+    <>
+      <head.Title>{t('common:documentTitle', { title: t('explore:documentTitle') })}</head.Title>
+      <ExploreScreenView vm={vm} mapRef={mapRef} />
+    </>
+  );
 }

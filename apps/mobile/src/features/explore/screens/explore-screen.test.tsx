@@ -1,0 +1,856 @@
+import { runAgainstAltText } from '@citizenrun/cards';
+import { createI18n } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { createElement, useImperativeHandle } from 'react';
+import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { NowOverrideContext } from '@/lib/now';
+import { linksFake } from '@/test/platform/links';
+import { mapFake } from '@/test/platform/map';
+import { renderWithProviders, setViewport } from '@/test/render';
+import type { RenderWithProvidersOptions } from '@/test/render';
+import { resetRouterMock, routerCalls, setScreenFocused } from '@/test/router-mock';
+import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
+import type * as ToastModule from '@/ui/components/toast';
+
+import { EXPLORE_TEST_IDS } from '../components/explore-test-ids';
+import { FIXTURE_EXPLORE_NOW } from '../view-models/__fixtures__/explore-offices';
+import * as fixtures from '../view-models/explore.fixtures';
+import { DEFAULT_EXPLORE_FILTERS } from '../view-models/explore.types';
+import type {
+  ExploreMap,
+  ExploreReadyData,
+  ExploreSearch,
+  ExploreViewModel,
+} from '../view-models/explore.types';
+
+import { ExploreScreenView } from './explore-screen';
+
+/** The two methods of the library's list that the screen's lists call. */
+type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
+
+/** What a list hands the list library, as far as the stand-in reads it. */
+type Handed = {
+  ref?: Ref<Handle>;
+  data?: readonly unknown[] | null;
+  renderItem?:
+    ((info: { item: unknown; index: number; target: 'Cell' }) => ReactElement | null) | null;
+  keyExtractor?: (item: unknown, index: number) => string;
+  ItemSeparatorComponent?: ComponentType | null;
+  ListHeaderComponent?: ReactNode;
+  ListFooterComponent?: ReactNode;
+};
+
+// jsdom lays nothing out, so the library draws a header and a footer and no item there. A stand-in
+// that draws every item takes its place.
+vi.mock('@shopify/flash-list', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  function StandIn(props: Handed): ReactElement {
+    const { ref, data, renderItem, keyExtractor } = props;
+    // The stand-in draws no scroll element, so there is nothing to scroll and no node to give.
+    useImperativeHandle(
+      ref,
+      () => ({ scrollToOffset: () => undefined, getScrollableNode: () => null }),
+      [],
+    );
+    const items = data ?? [];
+    return createElement(
+      'div',
+      { 'data-stand-in': 'list' },
+      createElement('div', { 'data-part': 'header' }, props.ListHeaderComponent),
+      items.map((item, index) =>
+        createElement(
+          'div',
+          { key: keyExtractor?.(item, index) ?? String(index), 'data-cell': index },
+          renderItem?.({ item, index, target: 'Cell' }),
+        ),
+      ),
+      createElement('div', { 'data-part': 'footer' }, props.ListFooterComponent),
+    );
+  }
+  return { ...actual, FlashList: StandIn };
+});
+
+// The screen's notice navigates through the router; the screen asks it whether it is in front.
+vi.mock('expo-router', async () => {
+  const { routerModule } = await import('@/test/router-mock');
+  const { TestLink, useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  return {
+    ...routerModule,
+    Link: TestLink,
+    useIsFocused: useTestIsFocused,
+    useNavigation: useTestNavigation,
+  };
+});
+
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
+// that build, and it loads the phone's React Native; the module build is the one that runs on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+// A drawing of the app loads no asset, so a call fails the test.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+
+// What the screen asks the toast to say.
+const toasts = vi.hoisted(() => ({ shown: [] as { kind: string; text: string }[] }));
+
+vi.mock('@/ui/components/toast', async (importOriginal) => {
+  const actual = await importOriginal<typeof ToastModule>();
+  return {
+    ...actual,
+    showToast: (input: { kind: string; text: string }): void => {
+      toasts.shown.push({ kind: input.kind, text: input.text });
+    },
+  };
+});
+
+type ReadyExplore = Extract<ExploreViewModel, { status: 'ready' }>;
+
+const FIXTURES: Readonly<Record<string, ExploreViewModel>> = fixtures;
+const t = createI18n().getFixedT('en') as unknown as TFunction;
+const ctx = { locale: 'en', now: FIXTURE_EXPLORE_NOW };
+const NARROW = [340, 740] as const;
+const COMPACT = [390, 844] as const;
+const EXPANDED = [1440, 900] as const;
+/** The height of the box the map and its sheet are laid out in. */
+const BOX = 600;
+const IDS: ReadonlySet<string> = new Set(Object.values(EXPLORE_TEST_IDS));
+const SECTIONS = [
+  'Sort by',
+  'Issue',
+  'Where',
+  'Pays at least',
+  'Fits around a job',
+  'Time each week',
+  'Filing closes',
+  'Impact on your issues',
+  'Ease',
+] as const;
+
+/** Renders the screen from one view-model in a window, in place of whatever was drawn before. */
+function draw(
+  vm: ExploreViewModel,
+  viewport: readonly [number, number] = COMPACT,
+  options: RenderWithProvidersOptions = {},
+): HTMLElement {
+  cleanup();
+  setViewport(viewport[0], viewport[1]);
+  renderWithProviders(
+    <NowOverrideContext.Provider value={FIXTURE_EXPLORE_NOW}>
+      <ExploreScreenView vm={vm} />
+    </NowOverrideContext.Provider>,
+    options,
+  );
+  return screen.getByTestId(EXPLORE_TEST_IDS.screen);
+}
+
+function readyOf(vm: ExploreViewModel): ReadyExplore {
+  if (vm.status !== 'ready') {
+    throw new Error('the fixture is not a ready state');
+  }
+  return vm;
+}
+
+/** A ready fixture with its data changed as given. */
+function withData(vm: ExploreViewModel, data: Partial<ExploreReadyData>): ReadyExplore {
+  const ready = readyOf(vm);
+  return { ...ready, data: { ...ready.data, ...data } };
+}
+
+function withSearch(vm: ExploreViewModel, search: Partial<ExploreSearch>): ReadyExplore {
+  const ready = readyOf(vm);
+  return withData(ready, { search: { ...ready.data.search, ...search } });
+}
+
+function withMap(vm: ExploreViewModel, map: Partial<ExploreMap>): ReadyExplore {
+  const ready = readyOf(vm);
+  return withData(ready, { map: { ...ready.data.map, ...map } });
+}
+
+/**
+ * Tells an element its size, as the first layout does. jsdom lays nothing out, so the handler the
+ * page keeps on the element is called directly:
+ * https://github.com/necolas/react-native-web/blob/0.21.2/packages/react-native-web/src/modules/useElementLayout/index.js
+ */
+function tell(element: Element, width: number, height: number): void {
+  const handler: unknown = Reflect.get(element, '__reactLayoutHandler');
+  if (typeof handler !== 'function') {
+    throw new Error('the element does not read its layout');
+  }
+  act(() => {
+    Reflect.apply(handler, element, [{ nativeEvent: { layout: { x: 0, y: 0, width, height } } }]);
+  });
+}
+
+function readsLayout(element: Element): boolean {
+  return typeof Reflect.get(element, '__reactLayoutHandler') === 'function';
+}
+
+/** Gives the part with this id its size. */
+function layOut(testID: string, width: number, height: number): void {
+  const part = screen.getAllByTestId(testID).find(readsLayout);
+  if (part === undefined) {
+    throw new Error(`${testID} does not read its layout`);
+  }
+  tell(part, width, height);
+}
+
+/** The map, told its size: its root is the nearest box around its status line that reads its layout. */
+function mapAt(width: number): HTMLElement {
+  let root: Element | null = screen.getByTestId(EXPLORE_TEST_IDS.mapStatus);
+  while (root !== null && !readsLayout(root)) {
+    root = root.parentElement;
+  }
+  if (root === null) throw new Error('the map listens for no layout');
+  tell(root, width, BOX);
+  return screen.getByTestId(EXPLORE_TEST_IDS.map);
+}
+
+/** The words of a part of the page outside its drawings. */
+function nativeWords(part: HTMLElement): string {
+  const copy = part.cloneNode(true) as HTMLElement; // a clone of an element is an element
+  for (const drawing of copy.querySelectorAll('svg')) {
+    drawing.remove();
+  }
+  return copy.textContent;
+}
+
+/** The grid, laid out as wide as its column. */
+function gridAt(width: number): HTMLElement {
+  layOut(EXPLORE_TEST_IDS.grid, width, width);
+  return screen.getByTestId(EXPLORE_TEST_IDS.grid);
+}
+
+/** The alt text the cell of each office in the grid is named by. */
+function altTexts(vm: ReadyExplore): string[] {
+  return vm.data.grid.items.map((cell) =>
+    runAgainstAltText(
+      {
+        office: cell.office.office,
+        featuredPerson: cell.office.office.featuredOfficeholder,
+        lastResult: null,
+      },
+      t,
+      ctx,
+    ),
+  );
+}
+
+/** What a screen reader calls an element: its label, or the words in it. */
+function nameOf(element: Element): string {
+  return (element.getAttribute('aria-label') ?? element.textContent).trim();
+}
+
+/** Every control the page draws. */
+function controls(): HTMLElement[] {
+  return ['button', 'link', 'radio', 'switch', 'textbox', 'checkbox'].flatMap((role) =>
+    screen.queryAllByRole(role),
+  );
+}
+
+/** True when the id is one of the screen's own, or a part or an option of one. */
+function isExploreId(id: string): boolean {
+  return [...IDS].some((own) => id === own || id.startsWith(`${own}-`));
+}
+
+function slash(): void {
+  act(() => {
+    linksFake.emitKey({
+      key: '/',
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      inTextField: false,
+      preventDefault: () => undefined,
+    });
+  });
+}
+
+/** Lets a frame pass, with what it sets drawn. */
+async function frame(): Promise<void> {
+  await act(async () => {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 40);
+    });
+  });
+}
+
+beforeAll(async () => {
+  // The map sheet is a part of a chunk of its own; the screen draws it once that has loaded.
+  await loadGestureParts();
+});
+
+beforeEach(() => {
+  markNavigationReady();
+  toasts.shown = [];
+  setViewport(...COMPACT);
+});
+
+afterEach(() => {
+  cleanup();
+  resetRouterMock();
+  resetNavigationState();
+  vi.restoreAllMocks();
+});
+
+describe('ExploreScreenView', () => {
+  it('has a fixture for every state', () => {
+    expect(Object.keys(FIXTURES)).toHaveLength(29);
+  });
+
+  // One case for each state and window, so none of them is a long one.
+  describe.each([
+    ['a phone', COMPACT, 'light'],
+    ['a desktop', EXPANDED, 'dark'],
+  ] as const)('on %s', (_window, viewport, theme) => {
+    it.each(Object.keys(FIXTURES))('renders %s', (name) => {
+      const vm = FIXTURES[name];
+      if (vm === undefined) throw new Error(`no fixture ${name}`);
+      const errors = vi.spyOn(console, 'error');
+      const root = draw(vm, viewport, { theme });
+      expect(root.textContent).not.toContain('{{');
+      expect(root.textContent).not.toMatch(/\b(?:explore|feed|common|errors|cards):/u);
+      // Every control has a role, a name and an id of the screen's own.
+      for (const control of controls()) {
+        expect(nameOf(control)).not.toBe('');
+        const id = control.getAttribute('data-testid') ?? '';
+        expect(isExploreId(id), `${nameOf(control)} is ${id}`).toBe(true);
+      }
+      // One heading leads the screen, except while search has it or it is loading.
+      const searching = vm.status === 'ready' && vm.data.search.active;
+      expect(screen.queryAllByRole('heading', { level: 1 })).toHaveLength(
+        vm.status === 'loading' || searching ? 0 : 1,
+      );
+      cleanup();
+      expect(errors).not.toHaveBeenCalled();
+    });
+  });
+
+  it('draws the grid of offices, each a link named by its card', () => {
+    const vm = fixtures.exploreGrid;
+    draw(vm);
+    const grid = gridAt(COMPACT[0]);
+    const links = within(grid).getAllByRole('link');
+    expect(links).toHaveLength(8);
+    expect(links.map(nameOf)).toEqual(altTexts(vm));
+    // Every cell is an office: the grid holds no post and no candidate.
+    expect(links.map((link) => link.getAttribute('data-testid'))).toEqual(
+      vm.data.grid.items.map((cell) => `explore.grid-${cell.office.office.id}`),
+    );
+    // Each cell is a thumbnail, drawn under its link.
+    expect(grid.querySelectorAll('svg text').length).toBeGreaterThanOrEqual(8);
+    expect(nativeWords(grid)).not.toContain('Fixture County Treasurer');
+    expect(screen.getByTestId('explore.issue-chip-mine').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('explore.issue-chip-climate').getAttribute('aria-checked')).toBe(
+      'false',
+    );
+    expect(screen.getByTestId('explore.mode-grid').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence).textContent).toBe(
+      'Offices in your districts',
+    );
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.map)).toBeNull();
+  });
+
+  it('draws row cards where a cell is too narrow for a thumbnail', () => {
+    draw(fixtures.exploreGrid, NARROW);
+    const grid = gridAt(NARROW[0]);
+    const links = within(grid).getAllByRole('link');
+    expect(links).toHaveLength(8);
+    // A row card says its office in native text.
+    expect(nativeWords(grid)).toContain('Fixture County Treasurer');
+    draw(fixtures.exploreGrid, [360, 740]);
+    const wide = gridAt(360);
+    expect(nativeWords(wide)).not.toContain('Fixture County Treasurer');
+    expect(within(wide).getAllByRole('link')).toHaveLength(8);
+  });
+
+  it('hands the chip, the mode and the filter button to the view-model', () => {
+    const onSelectIssue = vi.fn<(id: string | null) => void>();
+    const onModeChange = vi.fn<(mode: 'grid' | 'map') => void>();
+    const onOpenFilters = vi.fn<() => void>();
+    draw(withData(fixtures.exploreGrid, { onSelectIssue, onModeChange, onOpenFilters }));
+    fireEvent.click(screen.getByTestId('explore.issue-chip-climate'));
+    expect(onSelectIssue).toHaveBeenLastCalledWith('climate');
+    fireEvent.click(screen.getByTestId('explore.mode-map'));
+    expect(onModeChange).toHaveBeenLastCalledWith('map');
+    fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen));
+    expect(onOpenFilters).toHaveBeenCalledTimes(1);
+
+    draw(withData(fixtures.exploreGrid, { selectedIssueId: 'climate', onSelectIssue }));
+    expect(screen.getByTestId('explore.issue-chip-climate').getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    fireEvent.click(screen.getByTestId('explore.issue-chip-mine'));
+    expect(onSelectIssue).toHaveBeenLastCalledWith(null);
+  });
+
+  it('counts the filters in force and the offices they leave', () => {
+    draw(fixtures.exploreGridFiltered);
+    const button = screen.getByTestId(EXPLORE_TEST_IDS.filterOpen);
+    expect(nameOf(button)).toBe('Filters 2');
+    // The badge shows the count the name carries.
+    expect(button.textContent).toBe('2');
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence).textContent).toBe(
+      '38 offices in your districts',
+    );
+
+    const root = draw(fixtures.exploreGridFiltered, EXPANDED);
+    expect(nameOf(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen))).toBe('Filters 2');
+    expect(root.textContent).toContain('Sorted by ease');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      '38 offices in your districts',
+    );
+    // A desktop shows the grid and the map side by side, with no switch between them.
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.mode)).toBeNull();
+    expect(mapAt(EXPANDED[0] / 2)).toBeTruthy();
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.grid)).toBeTruthy();
+  });
+
+  it('says that nothing matches and offers to clear the filters', () => {
+    const onClearFilters = vi.fn<() => void>();
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(withData(fixtures.exploreNoResults, { onClearFilters }), viewport);
+      gridAt(viewport[0]);
+      expect(screen.getByRole('heading', { name: 'No offices match.' })).toBeTruthy();
+      expect(screen.getByText('Try fewer filters or a wider area.')).toBeTruthy();
+      fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.emptyClear));
+    }
+    expect(onClearFilters).toHaveBeenCalledTimes(2);
+  });
+
+  it("says the offices are the whole country's and offers to set a location", () => {
+    draw(fixtures.exploreLocationOff);
+    gridAt(COMPACT[0]);
+    const notice = screen.getByTestId(EXPLORE_TEST_IDS.locationOff);
+    expect(notice.textContent).toContain(
+      'Showing offices nationwide. Add where you live to see your own.',
+    );
+    const action = screen.getByTestId(EXPLORE_TEST_IDS.locationOffSet);
+    expect(nameOf(action)).toBe('Set location');
+    fireEvent.click(action);
+    expect(routerCalls.at(-1)).toEqual({ op: 'push', path: '/settings/location' });
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.resultsSentence).textContent).toBe(
+      'Offices across the country',
+    );
+  });
+
+  it('stands in for the map while it has nothing to mount with', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(fixtures.exploreMapLoading, viewport);
+      expect(screen.getByTestId('explore.map-loading')).toBeTruthy();
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.map)).toBeNull();
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.mapNotice)).toBeNull();
+    }
+
+    const onRetry = vi.fn<() => void>();
+    const failed = withMap(fixtures.exploreMapError, { status: 'error', props: null, onRetry });
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(failed, viewport);
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.map)).toBeNull();
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.mapNotice).textContent).toContain(
+        "The map didn't load.",
+      );
+      fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.mapRetry));
+    }
+    expect(onRetry).toHaveBeenCalledTimes(2);
+
+    // Offline with no map resources: the sentence that says when it loads, and no pulse to wait on.
+    const offline = withMap(fixtures.exploreMapLoading, {});
+    draw({ ...offline, stale: true });
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.mapNotice).textContent).toContain(
+      'No connection. The map loads when you are back online.',
+    );
+  });
+
+  it('draws the map from the view-model', () => {
+    const vm = fixtures.exploreMap;
+    const mounts = mapFake.mountCount();
+    draw(vm);
+    expect(mapAt(COMPACT[0])).toBeTruthy();
+    expect(mapFake.mountCount()).toBe(mounts + 1);
+    expect(screen.getByTestId('explore.mode-map').getAttribute('aria-checked')).toBe('true');
+    // The level the view-model holds is the one the map's switch shows.
+    expect(screen.getByTestId('explore.level-county').getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.grid)).toBeNull();
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.mapSheet)).toBeNull();
+  });
+
+  it('lays the offices of the selected place over the map on a phone', () => {
+    draw(fixtures.exploreMapSelected);
+    layOut(EXPLORE_TEST_IDS.mapSheet, COMPACT[0], BOX);
+    const sheet = screen.getByTestId(EXPLORE_TEST_IDS.mapSheet);
+    expect(sheet.textContent).toContain('Fixture County');
+    expect(sheet.textContent).toContain('1 of 6 offices');
+    const offices = readyOf(fixtures.exploreMapSelected).data.map.sheet?.offices.items ?? [];
+    expect(offices).toHaveLength(6);
+    const rows = offices.map((entry) => screen.getByTestId(`explore.map-sheet-${entry.office.id}`));
+    const council = rows.find((row) => row.textContent.includes('Fixture City Council, Ward 3'));
+    // The office whose filing closes within a week carries the flag.
+    expect(council?.textContent).toMatch(/days to file/iu);
+    expect(sheet.textContent).toContain('Confirm with your election office.');
+    expect(mapAt(COMPACT[0])).toBeTruthy();
+  });
+
+  it('puts the offices of the selected place in the results column on a desktop', () => {
+    const onClose = vi.fn<() => void>();
+    const ready = readyOf(fixtures.exploreMapSelected);
+    const { sheet } = ready.data.map;
+    if (sheet === null) throw new Error('the fixture has no sheet');
+    draw(withMap(ready, { sheet: { ...sheet, onClose } }), EXPANDED);
+    const panel = screen.getByTestId(EXPLORE_TEST_IDS.mapSheet);
+    expect(panel.textContent).toContain('1 of 6 offices');
+    for (const entry of sheet.offices.items) {
+      expect(within(panel).getByTestId(`explore.map-sheet-${entry.office.id}`)).toBeTruthy();
+    }
+    // The panel takes the grid's place; the heading stays above it.
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.grid)).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Offices in your districts');
+    expect(mapAt(EXPANDED[0] / 2)).toBeTruthy();
+    fireEvent.click(screen.getByTestId('explore.map-sheet-close'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks for a closer look where the area holds too many offices', () => {
+    draw(fixtures.exploreMapSheetTooLarge);
+    layOut(EXPLORE_TEST_IDS.mapSheet, COMPACT[0], BOX);
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.mapSheet).textContent).toContain(
+      'Zoom in to see offices.',
+    );
+    draw(fixtures.exploreMapSheetTooLarge, EXPANDED);
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.mapSheet).textContent).toContain(
+      'Zoom in to see offices.',
+    );
+  });
+
+  it('offers no map where the device cannot draw one', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(fixtures.exploreMapUnsupported, viewport);
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.mode)).toBeNull();
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.map)).toBeNull();
+      expect(screen.queryByTestId('explore.map-loading')).toBeNull();
+      expect(within(gridAt(viewport[0])).getAllByRole('link')).toHaveLength(8);
+    }
+    // Asked for the map all the same, the screen keeps the grid.
+    draw(withData(fixtures.exploreMapUnsupported, { mode: 'map' }));
+    expect(screen.getByTestId(EXPLORE_TEST_IDS.grid)).toBeTruthy();
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.map)).toBeNull();
+  });
+
+  it('says once why "Near me" failed', () => {
+    cleanup();
+    setViewport(...COMPACT);
+    const vm = fixtures.exploreNearMeDenied;
+    const view = renderWithProviders(
+      <NowOverrideContext.Provider value={FIXTURE_EXPLORE_NOW}>
+        <ExploreScreenView vm={vm} />
+      </NowOverrideContext.Provider>,
+    );
+    expect(toasts.shown).toEqual([
+      { kind: 'warning', text: 'Location is off for this app. Type your address instead.' },
+    ]);
+    // The same failure drawn again says nothing more.
+    view.rerender(
+      <NowOverrideContext.Provider value={FIXTURE_EXPLORE_NOW}>
+        <ExploreScreenView vm={{ ...vm, refreshing: true }} />
+      </NowOverrideContext.Provider>,
+    );
+    expect(toasts.shown).toHaveLength(1);
+    // A failure that went away and came back is said again.
+    for (const next of [fixtures.exploreMap, fixtures.exploreNearMeOutside]) {
+      view.rerender(
+        <NowOverrideContext.Provider value={FIXTURE_EXPLORE_NOW}>
+          <ExploreScreenView vm={next} />
+        </NowOverrideContext.Provider>,
+      );
+    }
+    expect(toasts.shown.at(-1)).toEqual({
+      kind: 'warning',
+      text: 'You are outside the area we cover.',
+    });
+    expect(toasts.shown).toHaveLength(2);
+  });
+
+  it('draws what a search found, places then offices', () => {
+    const onOpenOffice = vi.fn<(officeId: string) => void>();
+    const onSelectPlace = vi.fn<(placeId: string) => void>();
+    const onClose = vi.fn<() => void>();
+    const vm = withSearch(fixtures.exploreSearch, { onOpenOffice, onSelectPlace, onClose });
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(vm, viewport);
+      const list = screen.getByTestId(EXPLORE_TEST_IDS.searchResults);
+      const heads = within(list).getAllByRole('heading');
+      expect(heads.map((head) => head.textContent)).toEqual(['Places', 'Offices']);
+      const places = screen.getAllByTestId(EXPLORE_TEST_IDS.searchPlace);
+      expect(places.map((place) => place.textContent)).toEqual([
+        'Fixture City, ZZ',
+        'Fixture County, ZZ',
+      ]);
+      const results = screen.getAllByTestId(EXPLORE_TEST_IDS.searchResult);
+      expect(results).toHaveLength(4);
+      const [first] = vm.data.search.offices;
+      if (first === undefined) throw new Error('the fixture found no office');
+      expect(nameOf(results[0] ?? list)).toContain(first.office.title);
+      fireEvent.click(results[0] ?? list);
+      expect(onOpenOffice).toHaveBeenLastCalledWith(first.office.id);
+      fireEvent.click(places[1] ?? list);
+      expect(onSelectPlace).toHaveBeenLastCalledWith('p1');
+      // The grid, the chips and the results line make room for the results.
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.grid)).toBeNull();
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.resultsSentence)).toBeNull();
+    }
+    // A press opens the office through the view-model, never as a link of its own.
+    expect(routerCalls).toEqual([]);
+
+    // On a phone Cancel stands in the filter button's place.
+    draw(vm);
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.filterOpen)).toBeNull();
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.chips)).toBeNull();
+    fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.searchCancel));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws a search with nothing found, and one still running', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(fixtures.exploreSearchEmpty, viewport);
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.searchEmpty).textContent).toBe(
+        'Nothing found. Try a place, an office or a question such as: who sets electric rates?',
+      );
+      expect(screen.queryAllByTestId(EXPLORE_TEST_IDS.searchResult)).toHaveLength(0);
+
+      draw(fixtures.exploreSearchLoading, viewport);
+      const list = screen.getByTestId(EXPLORE_TEST_IDS.searchResults);
+      expect(within(list).getAllByRole('progressbar').length).toBeGreaterThanOrEqual(3);
+      expect(screen.queryByTestId(EXPLORE_TEST_IDS.searchEmpty)).toBeNull();
+    }
+    draw(withSearch(fixtures.exploreSearchEmpty, { status: 'error' }));
+    expect(screen.getByRole('alert').textContent).toContain(t('errors:internal'));
+  });
+
+  it('keeps what is typed in the field and tells the view-model', () => {
+    const onQueryChange = vi.fn<(text: string) => void>();
+    const onFocusChange = vi.fn<(focused: boolean) => void>();
+    draw(withSearch(fixtures.exploreGrid, { onQueryChange, onFocusChange }));
+    const field = screen.getByTestId<HTMLInputElement>(EXPLORE_TEST_IDS.searchField);
+    expect(screen.getByRole('textbox', { name: 'Search offices and places' })).toBe(field);
+    expect(field.getAttribute('placeholder')).toBe('Search offices or places');
+    act(() => {
+      field.focus();
+    });
+    expect(onFocusChange).toHaveBeenLastCalledWith(true);
+    fireEvent.change(field, { target: { value: 'zzqx' } });
+    expect(onQueryChange).toHaveBeenLastCalledWith('zzqx');
+    expect(screen.getByTestId<HTMLInputElement>(EXPLORE_TEST_IDS.searchField).value).toBe('zzqx');
+    // What is typed is in the field and nowhere else on the page.
+    expect(document.title).not.toContain('zzqx');
+    expect(document.querySelector('[data-testid*="zzqx"]')).toBeNull();
+  });
+
+  it('edits a copy of the filters on a phone and applies it from the foot', () => {
+    const onApplyFilters = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
+    const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
+    const onCloseFilters = vi.fn<() => void>();
+    const onClearFilters = vi.fn<() => void>();
+    const onSelectIssue = vi.fn<(id: string | null) => void>();
+    draw(
+      withData(fixtures.exploreFiltersOpen, {
+        onApplyFilters,
+        onPendingFiltersChange,
+        onCloseFilters,
+        onClearFilters,
+        onSelectIssue,
+      }),
+    );
+    const sheet = screen.getByTestId(EXPLORE_TEST_IDS.filter);
+    const heads = within(sheet)
+      .getAllByRole('heading')
+      .map((head) => head.textContent);
+    expect(heads.filter((head) => (SECTIONS as readonly string[]).includes(head))).toEqual([
+      ...SECTIONS,
+    ]);
+    const apply = screen.getByTestId('explore.filter-apply');
+    expect(nameOf(apply)).toBe('Show 38 offices');
+    expect(within(sheet).getAllByText('Offices with no known value are left out.')).toHaveLength(4);
+    expect(screen.getByTestId('explore.sort-opportunity').getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    expect(screen.getByTestId('explore.filter-where-mine')).toBeTruthy();
+    expect(screen.getByTestId('explore.filter-where-state')).toBeTruthy();
+    expect(screen.getByTestId('explore.filter-min-pay-40000').textContent).toBe('$40,000');
+    expect(screen.getByTestId('explore.filter-hours-20').textContent).toBe('Up to 20 hours');
+    expect(screen.getByTestId('explore.filter-deadline-30').textContent).toBe('Within 30 days');
+
+    // A change is kept in the sheet and counted, and applied only by the button.
+    fireEvent.click(screen.getByTestId('explore.filter-min-pay-40000'));
+    const pending = { ...DEFAULT_EXPLORE_FILTERS, minPayCents: 4000000 };
+    expect(onPendingFiltersChange).toHaveBeenLastCalledWith(pending);
+    expect(onApplyFilters).not.toHaveBeenCalled();
+    expect(screen.getByTestId('explore.filter-min-pay-40000').getAttribute('aria-checked')).toBe(
+      'true',
+    );
+    // A press on the chosen chip leaves it chosen.
+    fireEvent.click(screen.getByTestId('explore.filter-min-pay-40000'));
+    expect(onPendingFiltersChange).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId('explore.sort-ease'));
+    expect(onPendingFiltersChange).toHaveBeenLastCalledWith({ ...pending, sort: 'ease' });
+    // The issue is the chip row's choice: it is taken at once.
+    fireEvent.click(screen.getByTestId('explore.filter-issue-climate'));
+    expect(onSelectIssue).toHaveBeenLastCalledWith('climate');
+
+    fireEvent.click(apply);
+    expect(onApplyFilters).toHaveBeenCalledExactlyOnceWith({ ...pending, sort: 'ease' });
+    expect(onCloseFilters).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByTestId('explore.filter-clear'));
+    expect(onClearFilters).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('explore.filter-min-pay-any').getAttribute('aria-checked')).toBe(
+      'true',
+    );
+  });
+
+  it('offers the whole country alone to a viewer with no location', () => {
+    draw(withData(fixtures.exploreFiltersOpen, { hasLocation: false }));
+    expect(screen.getByTestId('explore.filter-where-nation').textContent).toBe('Nationwide');
+    expect(screen.queryByTestId('explore.filter-where-mine')).toBeNull();
+    expect(screen.queryByTestId('explore.filter-where-state')).toBeNull();
+  });
+
+  it('applies each change at once from the panel on a desktop', () => {
+    const onApplyFilters = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
+    const onPendingFiltersChange = vi.fn<(filters: typeof DEFAULT_EXPLORE_FILTERS) => void>();
+    const onCloseFilters = vi.fn<() => void>();
+    const onOpenFilters = vi.fn<() => void>();
+    const vm = withData(fixtures.exploreFiltersOpen, {
+      onApplyFilters,
+      onPendingFiltersChange,
+      onCloseFilters,
+      onOpenFilters,
+    });
+    draw(vm, EXPANDED);
+    const panel = screen.getByTestId(EXPLORE_TEST_IDS.filter);
+    expect(screen.queryByTestId('explore.filter-apply')).toBeNull();
+    expect(within(panel).getByTestId('explore.filter-clear')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('explore.filter-min-pay-40000'));
+    expect(onApplyFilters).toHaveBeenCalledExactlyOnceWith({
+      ...DEFAULT_EXPLORE_FILTERS,
+      minPayCents: 4000000,
+    });
+    expect(onPendingFiltersChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('explore.filter-fits-day-job'));
+    expect(onApplyFilters).toHaveBeenLastCalledWith({
+      ...DEFAULT_EXPLORE_FILTERS,
+      fitsDayJob: true,
+    });
+    // The button that opened the panel closes it, and so does Escape.
+    fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen));
+    expect(onCloseFilters).toHaveBeenCalledTimes(1);
+    expect(onOpenFilters).not.toHaveBeenCalled();
+    act(() => {
+      linksFake.emitKey({
+        key: 'Escape',
+        altKey: false,
+        ctrlKey: false,
+        metaKey: false,
+        inTextField: false,
+        preventDefault: () => undefined,
+      });
+    });
+    expect(onCloseFilters).toHaveBeenCalledTimes(2);
+
+    // Closed, the panel is not drawn and the button opens it.
+    draw(withData(vm, { filtersOpen: false }), EXPANDED);
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.filter)).toBeNull();
+    fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.filterOpen));
+    expect(onOpenFilters).toHaveBeenCalledTimes(1);
+  });
+
+  it('says what is not known, never a guess', () => {
+    const vm = fixtures.exploreAllUnknown;
+    draw(vm);
+    const links = within(gridAt(COMPACT[0])).getAllByRole('link');
+    expect(links).toHaveLength(4);
+    for (const link of links) {
+      expect(nameOf(link)).toMatch(/not known yet/iu);
+    }
+  });
+
+  it("draws the error and the offline states as the screen's heading", () => {
+    const onRetry = vi.fn<() => void>();
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw({ ...fixtures.exploreError, onRetry }, viewport);
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+        t('common:states.errorTitle'),
+      );
+      fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.retry));
+
+      draw({ ...fixtures.exploreOffline, onRetry }, viewport);
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+        t('common:states.offlineTitle'),
+      );
+      expect(screen.getByText(t('common:states.offlineBody'))).toBeTruthy();
+      fireEvent.click(screen.getByTestId(EXPLORE_TEST_IDS.retry));
+    }
+    expect(onRetry).toHaveBeenCalledTimes(4);
+  });
+
+  it('keeps the last offices under the offline line', () => {
+    const root = draw(fixtures.exploreStale);
+    expect(root.textContent).toContain(t('common:ui.offline'));
+    expect(within(gridAt(COMPACT[0])).getAllByRole('link')).toHaveLength(8);
+    expect(draw(fixtures.exploreGrid).textContent).not.toContain(t('common:ui.offline'));
+  });
+
+  it('draws the frame of the screen while it loads', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      const root = draw(fixtures.exploreLoading, viewport);
+      expect(within(root).getAllByRole('progressbar').length).toBeGreaterThanOrEqual(5);
+      expect(controls()).toHaveLength(0);
+    }
+  });
+
+  describe('the slash key and a focus request', () => {
+    it('focuses the field on the slash key while Explore is in front', () => {
+      draw(fixtures.exploreGrid);
+      const field = screen.getByTestId(EXPLORE_TEST_IDS.searchField);
+      expect(document.activeElement).not.toBe(field);
+      slash();
+      expect(document.activeElement).toBe(field);
+
+      // Behind another screen, the key is not Explore's.
+      setScreenFocused(false);
+      draw(fixtures.exploreGrid);
+      slash();
+      expect(document.activeElement).not.toBe(screen.getByTestId(EXPLORE_TEST_IDS.searchField));
+    });
+
+    it('focuses the field once for a request, and never takes the focus back', async () => {
+      draw(withSearch(fixtures.exploreGrid, { focusSeq: 1 }));
+      const field = screen.getByTestId(EXPLORE_TEST_IDS.searchField);
+      expect(document.activeElement).toBe(field);
+      await frame();
+      // The request is spent: the same field stands, and still has the focus it was given.
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.searchField)).toBe(field);
+      act(() => {
+        field.blur();
+      });
+      expect(document.activeElement).not.toBe(field);
+      // A wider window draws the field in another place: it does not take the focus again.
+      setViewport(...EXPANDED);
+      const moved = screen.getByTestId(EXPLORE_TEST_IDS.searchField);
+      expect(moved).not.toBe(field);
+      expect(document.activeElement).not.toBe(moved);
+    });
+  });
+});

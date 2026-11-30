@@ -1,0 +1,280 @@
+import { canvasColorsFrom, runAgainstAltText } from '@citizenrun/cards';
+import { createI18n } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
+import { describe, expect, it, vi } from 'vitest';
+
+import { color, issue } from '@/ui/tokens';
+
+import {
+  FIXTURE_EXPLORE_NOW,
+  FIXTURE_EXPLORE_OFFICES,
+  FIXTURE_UNKNOWN_OFFICE,
+} from '../view-models/__fixtures__/explore-offices';
+import { officeEntryOf } from '../view-models/explore.build';
+import {
+  exploreGrid,
+  exploreGridFiltered,
+  exploreMapSelected,
+  exploreMapSheetTooLarge,
+} from '../view-models/explore.fixtures';
+import type { ExploreMapSheet, ExploreReadyData } from '../view-models/explore.types';
+
+import { EXPLORE_TEST_IDS } from './explore-test-ids';
+import {
+  exploreCellPresenter,
+  presentApplyLabel,
+  presentChips,
+  presentExploreCell,
+  presentFilterButtonLabel,
+  presentNearMeFailure,
+  presentScopeSentence,
+  presentSheet,
+  presentSortLine,
+} from './present-explore';
+
+// The words are pure. The parts that draw a row (its tile, its flag, its text) load modules only a
+// page or a phone can, and this project has neither; the words need none of them.
+vi.mock('@/ui/components/flag', () => ({ Flag: (): null => null }));
+vi.mock('@/ui/components/text', () => ({ Text: (): null => null }));
+vi.mock('@/ui/components/office-tile', () => ({ OfficeTile: (): null => null }));
+
+const t = createI18n().getFixedT('en') as unknown as TFunction;
+const ctx = { locale: 'en', now: FIXTURE_EXPLORE_NOW };
+const colors = canvasColorsFrom('light', color.light, issue);
+const noop = (): void => undefined;
+
+const FILTERED: ExploreReadyData = exploreGridFiltered.data;
+const MIXED: ExploreReadyData = exploreGrid.data;
+
+function entryOf(index: number) {
+  const office = FIXTURE_EXPLORE_OFFICES[index];
+  if (office === undefined) throw new Error(`no fixture office ${String(index)}`);
+  return officeEntryOf(office, { setFollowing: noop, setBookmarked: noop });
+}
+
+function sheetOf(vm: { data: ExploreReadyData }): ExploreMapSheet {
+  const { sheet } = vm.data.map;
+  if (sheet === null) throw new Error('the fixture has no sheet');
+  return sheet;
+}
+
+describe('presentScopeSentence', () => {
+  it('the counted sentence needs a total', () => {
+    expect(presentScopeSentence(FILTERED, t)).toBe('38 offices in your districts');
+    expect(presentScopeSentence({ ...FILTERED, total: null }, t)).toBe('Offices in your districts');
+    expect(presentScopeSentence({ ...FILTERED, total: 1 }, t)).toBe('1 office in your districts');
+  });
+
+  it('the mixed grid is never counted', () => {
+    expect(MIXED.grid.source).toBe('mix');
+    expect(presentScopeSentence({ ...MIXED, total: 38 }, t)).toBe('Offices in your districts');
+  });
+
+  it('the issue form names the short name', () => {
+    const nation: ExploreReadyData = {
+      ...FILTERED,
+      selectedIssueId: 'rent-housing',
+      filters: { ...FILTERED.filters, scope: 'nation' },
+    };
+    expect(presentScopeSentence({ ...nation, total: null }, t)).toBe(
+      'Offices across the country that touch Rent',
+    );
+    expect(presentScopeSentence(nation, t)).toBe('38 offices across the country that touch Rent');
+    expect(presentScopeSentence({ ...nation, total: 1 }, t)).toBe(
+      '1 office across the country that touches Rent',
+    );
+  });
+
+  it('a viewer with no location is shown the whole country', () => {
+    expect(presentScopeSentence({ ...MIXED, hasLocation: false }, t)).toBe(
+      'Offices across the country',
+    );
+  });
+
+  it('the state scope names the state of the first office, when it has a name', () => {
+    const [first] = FILTERED.grid.items;
+    if (first === undefined) throw new Error('the fixture has no office');
+    const inOhio = {
+      ...first,
+      office: { ...first.office, office: { ...first.office.office, state: 'OH' } },
+    };
+    const state: ExploreReadyData = {
+      ...FILTERED,
+      filters: { ...FILTERED.filters, scope: 'state' },
+      grid: { ...FILTERED.grid, items: [inOhio] },
+    };
+    expect(presentScopeSentence(state, t)).toBe('38 offices in Ohio');
+    expect(presentScopeSentence({ ...state, selectedIssueId: 'climate', total: null }, t)).toBe(
+      'Offices in Ohio that touch Climate',
+    );
+    // The fixtures' own state has no name, and an empty grid has no office to read one from.
+    expect(
+      presentScopeSentence({ ...FILTERED, filters: { ...FILTERED.filters, scope: 'state' } }, t),
+    ).toBe('My state');
+  });
+
+  it('says how the offices are sorted', () => {
+    expect(presentSortLine('ease', t)).toBe('Sorted by ease');
+    expect(presentSortLine('deadline', t)).toBe('Sorted by filing deadline');
+  });
+});
+
+describe('presentChips', () => {
+  it("chips put the viewer's issues first", () => {
+    const chips = presentChips(MIXED.issues, MIXED.viewerIssueIds, t);
+    expect(chips).toHaveLength(20);
+    expect(chips[0]).toEqual({ kind: 'plain', id: 'mine', label: 'My issues' });
+    // The viewer's three, in the issues' order, then the other sixteen in theirs.
+    expect(chips.slice(1, 4).map((chip) => chip.id)).toEqual([
+      'rent-housing',
+      'climate',
+      'schools',
+    ]);
+    const rest = MIXED.issues
+      .filter((each) => !MIXED.viewerIssueIds.includes(each.id))
+      .map((each) => each.id);
+    expect(rest).toHaveLength(16);
+    expect(chips.slice(4).map((chip) => chip.id)).toEqual(rest);
+    expect(chips[1]).toEqual({
+      kind: 'issue',
+      id: 'rent-housing',
+      issueId: 'rent-housing',
+      label: 'Rent',
+    });
+  });
+
+  it("keeps the issues' order whatever order they arrive in", () => {
+    const reversed = [...MIXED.issues].reverse();
+    expect(presentChips(reversed, MIXED.viewerIssueIds, t)).toEqual(
+      presentChips(MIXED.issues, MIXED.viewerIssueIds, t),
+    );
+  });
+});
+
+describe('presentExploreCell', () => {
+  it('cells carry both forms', () => {
+    const entry = entryOf(0);
+    const cell = presentExploreCell(entry, t, ctx, colors);
+    const data = {
+      office: entry.office,
+      featuredPerson: entry.office.featuredOfficeholder,
+      lastResult: null,
+    };
+    expect(cell.id).toBe(entry.office.id);
+    expect(cell.href).toBe(entry.href);
+    expect(cell.altText).toBe(runAgainstAltText(data, t, ctx));
+    expect(cell.canvas.props.width).toBe(0);
+    expect(cell.row.title).toBe(entry.office.title);
+    expect(cell.row.href).toBe(entry.href);
+    expect(cell.row.testID).toBe(EXPLORE_TEST_IDS.grid);
+  });
+
+  it('an office with nothing known says so', () => {
+    const entry = officeEntryOf(FIXTURE_UNKNOWN_OFFICE, {
+      setFollowing: noop,
+      setBookmarked: noop,
+    });
+    const cell = presentExploreCell(entry, t, ctx, colors);
+    expect(cell.altText).toContain('Pay not known yet.');
+  });
+
+  it('keeps the cell of an office it has seen', () => {
+    const present = exploreCellPresenter(t, ctx, colors);
+    const entry = entryOf(1);
+    const first = present(entry);
+    expect(present(entry)).toBe(first);
+    // The same office in a new entry: nothing is laid out again.
+    expect(present({ ...entry })).toBe(first);
+    // A changed office is presented again.
+    const changed = { ...entry, office: { ...entry.office, title: 'Fixture Other Office' } };
+    expect(present(changed)).not.toBe(first);
+  });
+});
+
+describe('the filter labels', () => {
+  it('the apply label waits for a count', () => {
+    expect(presentApplyLabel(null, t)).toBe('Show offices');
+    expect(presentApplyLabel(38, t)).toBe('Show 38 offices');
+    expect(presentApplyLabel(1, t)).toBe('Show 1 office');
+  });
+
+  it('the filter button counts the filters in force', () => {
+    expect(presentFilterButtonLabel(0, t)).toBe('Filters');
+    expect(presentFilterButtonLabel(2, t)).toBe('Filters 2');
+  });
+});
+
+describe('presentSheet', () => {
+  it("the sheet's words", () => {
+    const sheet = sheetOf(exploreMapSelected);
+    const mine = presentSheet(sheet, { issueId: null }, t, ctx);
+    expect(mine.place).toEqual({ title: 'Fixture County', countLabel: '1 of 6 offices' });
+    expect(mine.status).toBe('ready');
+    expect(mine.offices).toHaveLength(6);
+    expect(mine.caution).toBe('Confirm with your election office.');
+    expect(mine.emptyText).toBe('No offices here yet.');
+    // "My issues" gives each row its lead issue; a chosen issue gives none.
+    expect(mine.offices.some((office) => office.issueId !== null)).toBe(true);
+    const chosen = presentSheet(sheet, { issueId: 'climate' }, t, ctx);
+    expect(chosen.offices.every((office) => office.issueId === null)).toBe(true);
+    expect(chosen.offices.every((office) => office.issueName === null)).toBe(true);
+    expect(chosen.offices.map((office) => office.id)).toEqual(
+      mine.offices.map((office) => office.id),
+    );
+  });
+
+  it('a place of one office is counted in the singular', () => {
+    const sheet = sheetOf(exploreMapSelected);
+    const one = presentSheet(
+      { ...sheet, place: { name: null, officeCount: 1, position: 1, of: 1 } },
+      { issueId: null },
+      t,
+      ctx,
+    );
+    // A place with no name takes its first office's title.
+    expect(one.place).toEqual({ title: 'Fixture County Treasurer', countLabel: '1 of 1 office' });
+  });
+
+  it('an area too large asks for a closer look', () => {
+    const tooLarge = presentSheet(sheetOf(exploreMapSheetTooLarge), { issueId: null }, t, ctx);
+    expect(tooLarge.status).toBe('empty');
+    expect(tooLarge.emptyText).toBe('Zoom in to see offices.');
+  });
+
+  it('follows the page of offices', () => {
+    const sheet = sheetOf(exploreMapSelected);
+    const none = { ...sheet.offices, items: [] };
+    const statusOf = (offices: ExploreMapSheet['offices']): string =>
+      presentSheet({ ...sheet, offices }, { issueId: null }, t, ctx).status;
+    expect(statusOf({ ...none, status: 'loading' })).toBe('loading');
+    expect(statusOf({ ...none, status: 'end' })).toBe('empty');
+    expect(statusOf({ ...sheet.offices, status: 'loadingMore' })).toBe('ready');
+    const failed = presentSheet(
+      { ...sheet, offices: { ...none, status: 'end' }, errorCode: 'internal' },
+      { issueId: null },
+      t,
+      ctx,
+    );
+    expect(failed.status).toBe('empty');
+    expect(failed.emptyText).toBe(t('errors:internal'));
+  });
+});
+
+describe('presentNearMeFailure', () => {
+  it('near me failures', () => {
+    expect(presentNearMeFailure('denied', t)).toBe(
+      'Location is off for this app. Type your address instead.',
+    );
+    expect(presentNearMeFailure('blocked', t)).toBe(
+      'Location access is turned off in your settings. Turn it on there, or type your address.',
+    );
+    expect(presentNearMeFailure('services_off', t)).toBe(
+      'Location services are off on this device. Turn them on, or type your address.',
+    );
+    expect(presentNearMeFailure('failed', t)).toBe(
+      "We couldn't get your location. Try again, or type your address.",
+    );
+    expect(presentNearMeFailure('outside_us', t)).toBe('You are outside the area we cover.');
+    expect(presentNearMeFailure('not_covered', t)).toBe("We don't cover this place yet.");
+  });
+});

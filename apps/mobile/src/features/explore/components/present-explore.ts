@@ -1,0 +1,326 @@
+// SCR-explore: the words and the component props the Explore screen draws from its view-model.
+// Pure: every function takes the translate function and, where a date is worded, the clock.
+import { ThumbnailCanvas, buildOfficeThumb, runAgainstAltText } from '@citizenrun/cards';
+import type { CanvasColors, CardContext, RunAgainstData } from '@citizenrun/cards';
+import { STATE_CODES, assertNever } from '@citizenrun/shared';
+import type { ErrorCode, Issue, TFunction } from '@citizenrun/shared';
+import { createElement } from 'react';
+
+import type { OfficeEntry } from '@/lib/view-models/common.types';
+import type { ChipRowProps } from '@/ui/components/chip-row';
+import type { MapSheetProps } from '@/ui/components/map-sheet';
+import type { MediaGridProps } from '@/ui/components/media-grid';
+import { issueShortName } from '@/ui/present/issue-short-name';
+import { presentMapSheetOffice } from '@/ui/present/present-map-sheet-office';
+import { presentRowCard } from '@/ui/present/present-row-card';
+
+import type {
+  ExploreFilters,
+  ExploreMap,
+  ExploreMapSheet,
+  ExploreReadyData,
+} from '../view-models/explore.types';
+
+import { EXPLORE_TEST_IDS } from './explore-test-ids';
+
+export type ExploreSort = ExploreFilters['sort'];
+export type ExploreScope = NonNullable<ExploreFilters['scope']>;
+export type ExploreGridCell = MediaGridProps['cells'][number];
+
+/** The sorts in the order the filter sheet lists them. */
+export const EXPLORE_SORTS: readonly ExploreSort[] = [
+  'opportunity',
+  'impact',
+  'ease',
+  'pay',
+  'deadline',
+];
+
+/** The id of the chip that stands for the viewer's own issues. */
+export const MINE_CHIP_ID = 'mine';
+
+const KNOWN_STATES: ReadonlySet<string> = new Set(STATE_CODES);
+
+/** The sentence of an error code; the one that needs a date the screen does not have is the generic one. */
+export function errorSentence(code: ErrorCode, t: TFunction): string {
+  return code === 'handle_change_too_soon' ? t('errors:generic') : t(`errors:${code}`);
+}
+
+/** What an issue is called on a chip and in a sentence: its short name, else the name it is stored with. */
+function issueLabel(issue: Issue, t: TFunction): string {
+  return issueShortName(issue.id, t) ?? issue.name;
+}
+
+/** The chosen issue as a sentence names it; null for "My issues" and for an issue nobody can name. */
+function chosenIssueLabel(data: ExploreReadyData, t: TFunction): string | null {
+  const id = data.selectedIssueId;
+  if (id === null) {
+    return null;
+  }
+  return issueShortName(id, t) ?? data.issues.find((each) => each.id === id)?.name ?? null;
+}
+
+/** The name of the state the grid's first office is in; null when no office or no such state is known. */
+function stateName(data: ExploreReadyData, t: TFunction): string | null {
+  const code = data.grid.items[0]?.office.office.state;
+  if (code === undefined || !KNOWN_STATES.has(code)) {
+    return null;
+  }
+  return t(`common:state.${code.toLowerCase()}`);
+}
+
+/** The scope in force: the chosen one, else the viewer's districts, else the whole country. */
+function scopeOf(data: ExploreReadyData): ExploreScope {
+  return data.filters.scope ?? (data.hasLocation ? 'mine' : 'nation');
+}
+
+/**
+ * The scope sentence: where the offices are, the issue they touch when one is chosen, and how many
+ * there are when that was counted. The mixed grid carries no count, and none is ever estimated.
+ */
+export function presentScopeSentence(data: ExploreReadyData, t: TFunction): string {
+  const issue = chosenIssueLabel(data, t);
+  const count = data.grid.source === 'mix' ? null : data.total;
+  const scope = scopeOf(data);
+  switch (scope) {
+    case 'mine':
+      if (issue === null) {
+        return count === null
+          ? t('explore:results.mine')
+          : t('explore:results.mineCount', { count });
+      }
+      return count === null
+        ? t('explore:results.mineIssue', { issue })
+        : t('explore:results.mineIssueCount', { count, issue });
+    case 'state': {
+      const state = stateName(data, t);
+      if (state === null) {
+        // No office names the state yet: the scope is said as the filter says it.
+        return t('explore:filterOption.whereState');
+      }
+      if (issue === null) {
+        return count === null
+          ? t('explore:results.state', { state })
+          : t('explore:results.stateCount', { count, state });
+      }
+      return count === null
+        ? t('explore:results.stateIssue', { state, issue })
+        : t('explore:results.stateIssueCount', { count, state, issue });
+    }
+    case 'nation':
+      if (issue === null) {
+        return count === null
+          ? t('explore:results.nation')
+          : t('explore:results.nationCount', { count });
+      }
+      return count === null
+        ? t('explore:results.nationIssue', { issue })
+        : t('explore:results.nationIssueCount', { count, issue });
+    default:
+      return assertNever(scope);
+  }
+}
+
+export function presentSortLine(sort: ExploreSort, t: TFunction): string {
+  switch (sort) {
+    case 'opportunity':
+      return t('explore:results.sortedBy.opportunity');
+    case 'impact':
+      return t('explore:results.sortedBy.impact');
+    case 'ease':
+      return t('explore:results.sortedBy.ease');
+    case 'pay':
+      return t('explore:results.sortedBy.pay');
+    case 'deadline':
+      return t('explore:results.sortedBy.deadline');
+    default:
+      return assertNever(sort);
+  }
+}
+
+/** A sort as the filter sheet names it. */
+export function presentSortOption(sort: ExploreSort, t: TFunction): string {
+  switch (sort) {
+    case 'opportunity':
+      return t('explore:sort.opportunity');
+    case 'impact':
+      return t('explore:sort.impact');
+    case 'ease':
+      return t('explore:sort.ease');
+    case 'pay':
+      return t('explore:sort.pay');
+    case 'deadline':
+      return t('explore:sort.deadline');
+    default:
+      return assertNever(sort);
+  }
+}
+
+/** The chips: "My issues", then the viewer's issues, then the others, each group in the issues' order. */
+export function presentChips(
+  issues: readonly Issue[],
+  viewerIssueIds: readonly string[],
+  t: TFunction,
+): ChipRowProps['chips'] {
+  const ordered = [...issues].sort((a, b) => a.sort - b.sort);
+  const mine = new Set(viewerIssueIds);
+  const chipOf = (issue: Issue): ChipRowProps['chips'][number] => ({
+    kind: 'issue',
+    id: issue.id,
+    issueId: issue.id,
+    label: issueLabel(issue, t),
+  });
+  return [
+    { kind: 'plain', id: MINE_CHIP_ID, label: t('explore:chips.mine') },
+    ...ordered.filter((issue) => mine.has(issue.id)).map(chipOf),
+    ...ordered.filter((issue) => !mine.has(issue.id)).map(chipOf),
+  ];
+}
+
+/**
+ * An office as a cell of the grid, in both of its forms: the thumbnail, which the grid sizes, and
+ * the row card it draws where a cell is too narrow for a canvas (D-521). The link is named by the
+ * card's alt text.
+ */
+export function presentExploreCell(
+  entry: OfficeEntry,
+  t: TFunction,
+  ctx: CardContext,
+  colors: CanvasColors,
+): ExploreGridCell {
+  const { office } = entry;
+  // An office that comes from a list has no stage result with it.
+  const data: RunAgainstData = {
+    office,
+    featuredPerson: office.featuredOfficeholder,
+    lastResult: null,
+  };
+  return {
+    kind: 'canvas',
+    id: office.id,
+    // The grid gives the thumbnail its cell's width.
+    canvas: createElement(ThumbnailCanvas, {
+      model: buildOfficeThumb(data, t, ctx),
+      colors,
+      width: 0,
+    }),
+    altText: runAgainstAltText(data, t, ctx),
+    href: entry.href,
+    row: { ...presentRowCard(office, t, ctx), href: entry.href, testID: EXPLORE_TEST_IDS.grid },
+  };
+}
+
+/**
+ * `presentExploreCell` for one language, day and theme, keeping each office's cell: an office that
+ * is handed in again lays no text out again (D-178).
+ */
+export function exploreCellPresenter(
+  t: TFunction,
+  ctx: CardContext,
+  colors: CanvasColors,
+): (entry: OfficeEntry) => ExploreGridCell {
+  const kept = new Map<string, { entry: OfficeEntry; cell: ExploreGridCell }>();
+  return (entry) => {
+    const { office } = entry;
+    const before = kept.get(office.id);
+    if (
+      before !== undefined &&
+      before.entry.office === office &&
+      before.entry.href === entry.href
+    ) {
+      return before.cell;
+    }
+    const cell = presentExploreCell(entry, t, ctx, colors);
+    kept.set(office.id, { entry, cell });
+    return cell;
+  };
+}
+
+/** The filter sheet's apply button: counted when the pending filters could be counted. */
+export function presentApplyLabel(pendingTotal: number | null, t: TFunction): string {
+  return pendingTotal === null
+    ? t('explore:filters.apply')
+    : t('explore:filters.applyCount', { count: pendingTotal });
+}
+
+/** The filter button's name: with the number of filters in force when there are any. */
+export function presentFilterButtonLabel(count: number, t: TFunction): string {
+  return count > 0 ? t('explore:filters.buttonCount', { count }) : t('explore:filters.button');
+}
+
+/**
+ * The selected place as C-MapSheet draws it. A place with no name takes its first office's title.
+ * A row carries its lead issue only in "My issues" mode. A first page that failed draws the empty
+ * sheet: the zoom-in sentence where the area was too large, else the failure's own sentence.
+ */
+export function presentSheet(
+  sheet: ExploreMapSheet,
+  colorBy: { issueId: string | null },
+  t: TFunction,
+  ctx: CardContext,
+): Omit<MapSheetProps, 'onCoveredHeightChange' | 'testID'> {
+  const { offices, errorCode } = sheet;
+  const rows = offices.items.map((entry) => {
+    const row = presentMapSheetOffice(entry.office, t, ctx);
+    return colorBy.issueId === null ? row : { ...row, issueId: null, issueName: null };
+  });
+  const title = sheet.place === null ? null : (sheet.place.name ?? rows[0]?.title ?? null);
+  const place =
+    sheet.place === null || title === null
+      ? null
+      : {
+          title,
+          countLabel: t('explore:map.sheetCount', {
+            position: sheet.place.position,
+            count: sheet.place.of,
+          }),
+        };
+
+  let status: MapSheetProps['status'] = 'ready';
+  if (errorCode !== null || (offices.status === 'end' && rows.length === 0)) {
+    status = 'empty';
+  } else if (offices.status === 'loading') {
+    status = 'loading';
+  }
+
+  let emptyText = t('explore:map.sheetEmpty');
+  if (errorCode === 'area_too_large') {
+    emptyText = t('explore:map.zoomInNotice');
+  } else if (errorCode !== null) {
+    emptyText = errorSentence(errorCode, t);
+  }
+
+  return {
+    place,
+    offices: rows,
+    status,
+    emptyText,
+    caution: t('common:confirmBeforeFiling'),
+    onSwipePlace: sheet.onSwipePlace,
+    onHoverOffice: sheet.onHoverOffice,
+    onClose: sheet.onClose,
+  };
+}
+
+/** Why "Near me" did not move the map. */
+export function presentNearMeFailure(
+  failure: NonNullable<ExploreMap['nearMe']['failure']>,
+  t: TFunction,
+): string {
+  switch (failure) {
+    case 'denied':
+      return t('common:device.location.denied');
+    case 'blocked':
+      return t('common:device.location.blocked');
+    case 'services_off':
+      return t('common:device.location.servicesOff');
+    case 'failed':
+      return t('common:device.location.failed');
+    case 'outside_us':
+      return t('explore:map.nearMeOutside');
+    case 'not_covered':
+      return t('explore:map.nearMeNotCovered');
+    default:
+      return assertNever(failure);
+  }
+}
