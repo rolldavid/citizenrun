@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "id",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "organization_id",
+      "legislative_session_id",
+      "bill_id"
+    ],
+    "row": [
+      "ocd-vote/256b0381-85ad-4d87-955d-0211630c9efa",
+      "3rd Reading & Final Passage (#28)",
+      "{}",
+      "2023-03-06",
+      "pass",
+      "ocd-organization/7417a716-eba8-4437-a6e9-df14694bcb79",
+      "849c971c-c541-4ef2-8653-0151c17de6e2",
+      "ocd-bill/fec5d690-b840-494a-af94-9a0ffef2a20b"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "23fea1c6-0ee0-4556-83cb-d55f34d55d22",
+        "no",
+        "21",
+        "ocd-vote/256b0381-85ad-4d87-955d-0211630c9efa"
+      ],
+      [
+        "6ddbacfe-4b47-426e-a5c2-4c5d20dace29",
+        "yes",
+        "75",
+        "ocd-vote/256b0381-85ad-4d87-955d-0211630c9efa"
+      ],
+      [
+        "9ddd0d41-3e95-4a1f-8060-ba0afec1e2cf",
+        "other",
+        "2",
+        "ocd-vote/256b0381-85ad-4d87-955d-0211630c9efa"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "legislative_session_id",
+      "from_organization_id",
+      "first_action_date",
+      "latest_action_date"
+    ],
+    "row": [
+      "ocd-bill/fec5d690-b840-494a-af94-9a0ffef2a20b",
+      "HB 1110",
+      "Increasing middle housing in areas traditionally dedicated to single-family detached housing.",
+      "{bill}",
+      "{}",
+      "849c971c-c541-4ef2-8653-0151c17de6e2",
+      "ocd-organization/7417a716-eba8-4437-a6e9-df14694bcb79",
+      "2023-01-04",
+      "2023-05-08"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id"
+    ],
+    "rows": [
+      [
+        "028ac34b-63e5-4d0b-abfc-12ac60b6f554",
+        "Substitute Bill",
+        "",
+        "ocd-bill/fec5d690-b840-494a-af94-9a0ffef2a20b"
+      ],
+      [
+        "55e0a51a-efa8-485c-871c-7403befa8863",
+        "Bill",
+        "",
+        "ocd-bill/fec5d690-b840-494a-af94-9a0ffef2a20b"
+      ],
+      [
+        "7c7b1728-0206-448b-aaab-915fa1d60124",
+        "Second Substitute Passed Legislature",
+        "",
+        "ocd-bill/fec5d690-b840-494a-af94-9a0ffef2a20b"
+      ],
+      [
+        "96550b7d-c625-4c1a-b672-5b88a0c2c910",
+        "Engrossed Second Substitute Bill",
+        "",
+        "ocd-bill/fec5d690-b840-494a-af94-9a0ffef2a20b"
+      ],
+      [
+        "e9b15c96-2589-4b00-b8c7-54b2a5a636c7",
+        "Second Substitute Bill",
+        "",
+        "ocd-bill/fec5d690-b840-494a-af94-9a0ffef2a20b"
+      ]
+    ]
+  }
+}

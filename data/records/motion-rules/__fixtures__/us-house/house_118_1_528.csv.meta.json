@@ -1,0 +1,10 @@
+{
+  "url": "https://voteview.com/static/data/out/rollcalls/HS118_rollcalls.csv",
+  "fetchedAt": "2026-11-30T20:39:01.916Z",
+  "sha256": "b123c393966d67c229815a5977e1aec425cbb6dc0d10d9628f471f2bdf532353",
+  "contentType": "application/octet-stream",
+  "originalSha256": "40e4b8edb248f38c8375d46472cd088d3d2a4529d48163f27f69fd813931ef2e",
+  "transformations": [
+    "kept the header line and this roll call's row, unchanged"
+  ]
+}

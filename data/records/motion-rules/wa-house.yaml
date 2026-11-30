@@ -1,0 +1,18 @@
+# DATA-records-motion-rules
+# Patterns never use named groups.
+body: wa-house
+version: '2026.1'
+rules:
+  - id: wa-committee
+    match: { procedure: '^committee-' }
+    kind: committee
+  - id: wa-final-passage
+    match: { question_pattern: '^(3rd Reading & )?Final Passage' }
+    kind: passage
+  - id: wa-amendment
+    match: { question_pattern: 'amendment' }
+    kind: amendment
+  - id: wa-procedure
+    match: { procedure: '^(reading|motion)' }
+    kind: procedure
+default: unknown

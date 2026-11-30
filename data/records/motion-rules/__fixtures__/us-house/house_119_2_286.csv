@@ -1,0 +1,2 @@
+congress,chamber,rollnumber,date,session,clerk_rollnumber,majority_requirement,yea_count,nay_count,nominate_mid_1,nominate_mid_2,nominate_spread_1,nominate_spread_2,nominate_log_likelihood,bill_number,vote_result,vote_desc,vote_question,dtl_desc
+119,House,646,2026-09-01,2,286,2/3,370,48,0.407,-0.5,0.035,-0.963,-98.248,HR6500,Passed,AGOA Extension Act,On Motion to Suspend the Rules and Concur in the Senate Amendments,

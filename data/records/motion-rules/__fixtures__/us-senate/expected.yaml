@@ -1,0 +1,16 @@
+# DATA-records-motion-rules fixtures: what the rules give on each saved record.
+senate_119_1_454.csv:
+  roll_call: senate:119:1:454
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_5.csv:
+  roll_call: senate:119:2:5
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: two_deciding_kinds
+senate_119_2_9.csv:
+  roll_call: senate:119:2:9
+  kind: killing
+  yes_relation: stopped_measure
+  not_counted_reason: motion_kind

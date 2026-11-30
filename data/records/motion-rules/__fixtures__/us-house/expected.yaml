@@ -1,0 +1,51 @@
+# DATA-records-motion-rules fixtures: what the rules give on each saved record.
+house_118_1_528.csv:
+  roll_call: house:118:1:528
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+house_118_1_577.csv:
+  roll_call: house:118:1:577
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: null
+house_119_1_52.csv:
+  roll_call: house:119:1:52
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: null
+house_119_1_144.csv:
+  roll_call: house:119:1:144
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+house_119_1_145.csv:
+  roll_call: house:119:1:145
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_deciding
+house_119_1_190.csv:
+  roll_call: house:119:1:190
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: null
+house_119_1_346.csv:
+  roll_call: house:119:1:346
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+house_119_2_11.csv:
+  roll_call: house:119:2:11
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: null
+house_119_2_14.csv:
+  roll_call: house:119:2:14
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_deciding
+house_119_2_286.csv:
+  roll_call: house:119:2:286
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: null

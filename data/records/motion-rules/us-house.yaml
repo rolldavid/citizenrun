@@ -1,0 +1,56 @@
+# DATA-records-motion-rules
+# Patterns never use named groups.
+body: us-house
+version: '2026.1'
+rules:
+  - id: house-special-rule
+    match:
+      question: On Agreeing to the Resolution
+      procedure: '^Providing for (the )?consideration'
+      measure_types: [resolution]
+    kind: special_rule
+  - id: house-passage
+    match: { question_pattern: '^On Passage' }
+    kind: passage
+  - id: house-suspend-pass
+    match: { question_pattern: '^On Motion to Suspend the Rules and (Pass|Agree)' }
+    kind: passage
+  - id: house-suspend-concur
+    match: { question_pattern: '^On Motion to Suspend the Rules and Concur' }
+    kind: passage
+  - id: house-agree-resolution
+    match:
+      question_pattern: '^On Agreeing to the (Concurrent )?Resolution'
+      measure_types: [resolution, concurrent_resolution]
+    kind: passage
+  - id: house-concur
+    match: { question_pattern: '^On (Motion to )?Concur' }
+    kind: passage
+  - id: house-conference-report
+    match: { question_pattern: '^On Agreeing to the Conference Report' }
+    kind: passage
+  - id: house-veto-override
+    match: { question_pattern: '(Objections of the President|^On Overriding the Veto)' }
+    kind: passage
+  - id: house-table-reconsider
+    match: { question_pattern: '^On Motion to Table the Motion to Reconsider' }
+    kind: procedure
+  - id: house-table
+    match: { question_pattern: '^On Motion to Table' }
+    kind: killing
+  - id: house-recommit
+    match: { question_pattern: '^On Motion to Recommit' }
+    kind: procedure
+  - id: house-previous-question
+    match: { question_pattern: '^On Ordering the Previous Question' }
+    kind: procedure
+  - id: house-amendment
+    match: { question_pattern: '^On Agreeing to the Amendment' }
+    kind: amendment
+  - id: house-adjourn
+    match: { question_pattern: '^On Motion to Adjourn' }
+    kind: procedure
+  - id: house-journal
+    match: { question_pattern: '^On Approving the Journal' }
+    kind: procedure
+default: unknown

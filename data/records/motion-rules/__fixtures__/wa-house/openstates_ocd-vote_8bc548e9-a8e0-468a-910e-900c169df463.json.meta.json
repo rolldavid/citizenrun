@@ -1,0 +1,10 @@
+{
+  "url": "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump",
+  "fetchedAt": "2026-11-30T20:41:19.818Z",
+  "sha256": "b4d4530ae213867f6eeef60bcd1d7913caef57d2002e4b0b7e7868e217afb9f9",
+  "contentType": "application/json",
+  "originalSha256": "1c0fb3e6849e7e6743d5f27eda57c0bf9ec56401627f2008b48de04a107a5f9b",
+  "transformations": [
+    "decoded from opencivicdata_voteevent, opencivicdata_votecount, opencivicdata_bill and opencivicdata_billversion of the 2026-11 dump; the rows of this vote and its bill only"
+  ]
+}

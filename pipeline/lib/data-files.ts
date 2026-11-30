@@ -22,6 +22,12 @@ import {
   phraseKey,
   phraseProblem,
 } from './data-files-phrases.ts';
+import {
+  loadFecMappingSource,
+  loadMotionRules,
+  loadRubricFiles,
+  loadScreenKeywords,
+} from './data-files-records.ts';
 import type { SourceHostRules } from './fetch/hosts.ts';
 import type { FetchClass } from './fetch/types.ts';
 import { dataDir } from './paths.ts';
@@ -900,6 +906,10 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     powerPhrases: loadPowerPhrases,
     searchSynonyms: loadSearchSynonyms,
     medslOfficeMap: loadMedslOfficeMap,
+    motionRules: loadMotionRules,
+    rubric: loadRubricFiles,
+    screenKeywords: loadScreenKeywords,
+    fecMappingSource: loadFecMappingSource,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

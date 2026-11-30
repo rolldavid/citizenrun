@@ -1,0 +1,95 @@
+# DATA-records-motion-rules
+# Patterns never use named groups.
+body: us-senate
+version: '2026.1'
+statutes:
+  aeca_36b:
+    - 'providing for congressional disapproval of the proposed (foreign military sale|direct commercial sale|sale|export|transfer)'
+  war_powers:
+    - 'direct(ing)? the removal of United States Armed Forces from hostilities'
+  nea:
+    - 'terminat(e|ing) the national emergency declared'
+  cra:
+    - 'providing for congressional disapproval under chapter 8 of title 5'
+rules:
+  - id: senate-discharge-aeca-36b
+    match: { question_pattern: '^On the Motion to Discharge', statute: aeca_36b }
+    kind: fast_track
+    fast_track_statute: aeca_36b
+  - id: senate-discharge-war-powers
+    match: { question_pattern: '^On the Motion to Discharge', statute: war_powers }
+    kind: fast_track
+    fast_track_statute: war_powers
+  - id: senate-discharge-nea
+    match: { question_pattern: '^On the Motion to Discharge', statute: nea }
+    kind: fast_track
+    fast_track_statute: nea
+  - id: senate-discharge-cra
+    match: { question_pattern: '^On the Motion to Discharge', statute: cra }
+    kind: fast_track
+    fast_track_statute: cra
+  - id: senate-proceed-aeca-36b
+    match: { question_pattern: '^On the Motion to Proceed', statute: aeca_36b }
+    kind: fast_track
+    fast_track_statute: aeca_36b
+  - id: senate-proceed-war-powers
+    match: { question_pattern: '^On the Motion to Proceed', statute: war_powers }
+    kind: fast_track
+    fast_track_statute: war_powers
+  - id: senate-proceed-nea
+    match: { question_pattern: '^On the Motion to Proceed', statute: nea }
+    kind: fast_track
+    fast_track_statute: nea
+  - id: senate-proceed-cra
+    match: { question_pattern: '^On the Motion to Proceed', statute: cra }
+    kind: fast_track
+    fast_track_statute: cra
+  - id: senate-point-of-order
+    match: { question_pattern: '^On the Point of Order', measure_types: [joint_resolution] }
+    kind: killing
+  - id: senate-table-amendment
+    match: { question_pattern: '^On the Motion to Table', procedure: '(amdt|amendment)' }
+    kind: amendment
+  - id: senate-table
+    match: { question_pattern: '^On the Motion to Table' }
+    kind: killing
+  - id: senate-en-bloc
+    match: { question_pattern: '^On the Resolution', procedure: 'en bloc' }
+    kind: nomination
+  - id: senate-passage-joint
+    match: { question: On the Joint Resolution, measure_types: [joint_resolution] }
+    kind: passage
+  - id: senate-passage-bill
+    match: { question_pattern: '^On Passage of the Bill' }
+    kind: passage
+  - id: senate-resolution
+    match: { question_pattern: '^On the Resolution', measure_types: [resolution] }
+    kind: passage
+  - id: senate-concurrent
+    match: { question_pattern: '^On the Concurrent Resolution' }
+    kind: passage
+  - id: senate-concur
+    match: { question_pattern: '^On the Motion to Concur' }
+    kind: passage
+  - id: senate-conference-report
+    match: { question_pattern: '^On the Conference Report' }
+    kind: passage
+  - id: senate-veto-override
+    match: { question_pattern: '(Objections of the President|veto)' }
+    kind: passage
+  - id: senate-cloture
+    match: { question_pattern: '^On the Cloture Motion' }
+    kind: procedure
+  - id: senate-proceed
+    match: { question_pattern: '^On the Motion to Proceed' }
+    kind: procedure
+  - id: senate-nomination
+    match: { question_pattern: '^On the Nomination' }
+    kind: nomination
+  - id: senate-amendment
+    match: { question_pattern: '^On the Amendment' }
+    kind: amendment
+  - id: senate-waive
+    match: { question_pattern: '^On the Motion to Waive' }
+    kind: procedure
+default: unknown

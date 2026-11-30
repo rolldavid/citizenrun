@@ -1,0 +1,9 @@
+# DATA-records-motion-rules fixtures: what the rules give on each saved record.
+openstates_ocd-vote_256b0381-85ad-4d87-955d-0211630c9efa.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_deciding
+openstates_ocd-vote_8bc548e9-a8e0-468a-910e-900c169df463.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
