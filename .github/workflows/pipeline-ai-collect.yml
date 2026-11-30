@@ -40,6 +40,7 @@ jobs:
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       AI_BUDGET_USD: ${{ vars.AI_BUDGET_USD }}
+      AI_LABELS_BUDGET_USD: ${{ vars.AI_LABELS_BUDGET_USD }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup

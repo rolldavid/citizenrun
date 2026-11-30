@@ -524,10 +524,13 @@ const AI_ENV = {
   ...DATA_ENV,
   ANTHROPIC_API_KEY: '${{ secrets.ANTHROPIC_API_KEY }}',
   AI_BUDGET_USD: '${{ vars.AI_BUDGET_USD }}',
+  AI_LABELS_BUDGET_USD: '${{ vars.AI_LABELS_BUDGET_USD }}',
 };
 const ONE_WRITER = { group: 'pipeline-ai', 'cancel-in-progress': false };
 /** The label stage6Jobs gives the phrases-draft job. */
 const PHRASES_JOB = 'pipeline-ai-submit.yml phrases-draft';
+/** The daily submit job, which also submits the labels queue (PIPE-ai-label). */
+const SUBMIT_JOB = 'pipeline-ai-submit.yml ai-submit';
 /** The pin every workflow of the repository uses for actions/upload-artifact. */
 const UPLOAD_ARTIFACT = 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9';
 
@@ -604,8 +607,14 @@ describe('the stage 6 workflows', () => {
       command: {
         description: expect.any(String),
         type: 'choice',
-        options: ['ai-submit', 'ai-calibrate', 'phrases-draft'],
+        options: ['ai-submit', 'ai-calibrate', 'phrases-draft', 'spike-labels'],
         default: 'ai-submit',
+      },
+      part: {
+        description: 'spike-labels part',
+        type: 'choice',
+        options: ['select', 'submit', 'report'],
+        default: 'select',
       },
       states,
     });
@@ -613,17 +622,27 @@ describe('the stage 6 workflows', () => {
 
   it('has its jobs, each with its time limit and command', () => {
     expect(Object.keys(crawl.jobs)).toEqual(['plan', 'crawl']);
-    expect(Object.keys(submit.jobs)).toEqual(['ai-submit', 'ai-calibrate', 'phrases-draft']);
+    expect(Object.keys(submit.jobs)).toEqual([
+      'ai-submit',
+      'ai-calibrate',
+      'phrases-draft',
+      'spike-labels',
+    ]);
     expect(Object.keys(collect.jobs)).toEqual(['ai-collect']);
     expect(job(crawl, 'plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'crawl')['timeout-minutes']).toBe(360);
     expect(job(submit, 'ai-submit')['timeout-minutes']).toBe(60);
     expect(job(submit, 'ai-calibrate')['timeout-minutes']).toBe(60);
     expect(job(submit, 'phrases-draft')['timeout-minutes']).toBe(30);
+    expect(job(submit, 'spike-labels')['timeout-minutes']).toBe(240);
     // An hourly collect ends before the next one starts.
     expect(job(collect, 'ai-collect')['timeout-minutes']).toBe(50);
     expect(runs(crawl, 'crawl')).toEqual(['pnpm run pipeline crawl --state "$STATE"']);
-    expect(runs(submit, 'ai-submit')).toEqual(['pnpm run pipeline ai-submit']);
+    expect(runs(submit, 'ai-submit')).toEqual([
+      'pnpm run pipeline ai-submit',
+      'pnpm run pipeline ai-submit --kind label',
+    ]);
+    expect(runs(submit, 'spike-labels')).toEqual(['pnpm run pipeline spike-labels --part "$PART"']);
     expect(runs(submit, 'ai-calibrate')).toEqual(['pnpm run pipeline ai-calibrate --pages 200']);
     expect(runs(submit, 'phrases-draft')).toEqual([
       'pnpm run pipeline phrases-draft --out "$RUNNER_TEMP/phrases-draft.yaml"',
@@ -654,8 +673,9 @@ describe('the stage 6 workflows', () => {
     for (const [label, entry] of stage6Jobs()) {
       expect(entry.steps[0]?.uses, label).toBe(CHECKOUT);
       expect(entry.steps[1]?.uses, label).toBe('./.github/actions/setup');
-      // The phrases-draft job also uploads its draft after the command.
-      expect(entry.steps.length, label).toBe(label === PHRASES_JOB ? 4 : 3);
+      // The phrases-draft job also uploads its draft after the command; the daily submit job
+      // submits the labels queue after the pages.
+      expect(entry.steps.length, label).toBe(label === PHRASES_JOB || label === SUBMIT_JOB ? 4 : 3);
       expect(entry.steps[2]?.uses, label).toBeUndefined();
       expect(entry.steps[2]?.run, label).toMatch(/^(if .*; then )?pnpm run pipeline /);
     }
@@ -811,6 +831,45 @@ describe('the stage 6 workflows', () => {
     }
   });
 
+  it('pipeline-ai-submit offers spike-labels with a part input and its job runs only when dispatched with that command', () => {
+    expect(job(submit, 'spike-labels').if).toBe(
+      `${READY} && github.event_name == 'workflow_dispatch' && inputs.command == 'spike-labels'`,
+    );
+    expect(submit.on.workflow_dispatch.inputs['command']?.options).toContain('spike-labels');
+    expect(submit.on.workflow_dispatch.inputs['part']?.options).toEqual([
+      'select',
+      'submit',
+      'report',
+    ]);
+    // The part reaches the script through env, never spliced into the shell.
+    expect(job(submit, 'spike-labels').steps[2]?.env).toEqual({ PART: '${{ inputs.part }}' });
+    expect(job(submit, 'spike-labels').env).toEqual(AI_ENV);
+    expect(job(submit, 'spike-labels').concurrency).toEqual(ONE_WRITER);
+    // No other job runs on that dispatch: the daily job's condition names its own command.
+    for (const id of ['ai-submit', 'ai-calibrate', 'phrases-draft']) {
+      expect(job(submit, id).if, id).not.toContain('spike-labels');
+    }
+  });
+
+  it('the daily ai-submit job runs ai-submit --kind label after the page submit', () => {
+    const steps = job(submit, 'ai-submit').steps;
+    expect(steps[2]?.run?.trim()).toBe('pnpm run pipeline ai-submit');
+    expect(steps[3]?.run?.trim()).toBe('pnpm run pipeline ai-submit --kind label');
+    expect(steps[3]?.uses).toBeUndefined();
+  });
+
+  it('both AI workflows pass AI_LABELS_BUDGET_USD and stay in the pipeline-ai group', () => {
+    for (const flow of [submit, collect]) {
+      for (const [id, entry] of Object.entries(flow.jobs)) {
+        expect(entry.env?.['AI_LABELS_BUDGET_USD'], `${flow.name} ${id}`).toBe(
+          '${{ vars.AI_LABELS_BUDGET_USD }}',
+        );
+        expect(entry.concurrency, `${flow.name} ${id}`).toEqual(ONE_WRITER);
+      }
+    }
+    expect(text('pipeline-crawl.yml')).not.toContain('AI_LABELS_BUDGET_USD');
+  });
+
   it('ai-calibrate runs only when dispatched with that command', () => {
     expect(job(submit, 'ai-calibrate').if).toBe(
       `${READY} && github.event_name == 'workflow_dispatch' && inputs.command == 'ai-calibrate'`,
@@ -841,7 +900,12 @@ describe('the phrases-draft dispatch', () => {
     const command = submit.on.workflow_dispatch.inputs.command;
     expect(command?.options).toContain('phrases-draft');
     expect(command?.default).toBe('ai-submit');
-    expect(command?.options).toEqual(['ai-submit', 'ai-calibrate', 'phrases-draft']);
+    expect(command?.options).toEqual([
+      'ai-submit',
+      'ai-calibrate',
+      'phrases-draft',
+      'spike-labels',
+    ]);
   });
 
   it('the phrases-draft job runs only on that dispatch, with the staging condition and the pipeline key, and uploads one artifact kept 7 days', () => {
@@ -885,7 +949,8 @@ describe('the phrases-draft dispatch', () => {
     const lines = text('pipeline-ai-submit.yml')
       .split('\n')
       .filter((row) => /uses: (?!\.\/)/.test(row));
-    expect(lines).toHaveLength(4);
+    // One checkout per job (four) and the phrases-draft upload.
+    expect(lines).toHaveLength(5);
     for (const line of lines) {
       expect(line).toMatch(
         /uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/,

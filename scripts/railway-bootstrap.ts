@@ -2377,6 +2377,32 @@ async function copyFecKey(ctx: Ctx, out: StepPrinter): Promise<void> {
   );
 }
 
+/** The `labels` sub-cap of the pipeline's AI budget, in US dollars a month (PIPE-ai-label). */
+export const AI_LABELS_BUDGET_USD = '5';
+
+// The labels sub-cap into staging's GitHub Environment only, on standard input (OPS-gh-secrets).
+async function setLabelsBudget(ctx: Ctx, out: StepPrinter): Promise<void> {
+  if (ctx.args.env !== 'staging') {
+    return;
+  }
+  const result = await cli(
+    ctx,
+    'gh',
+    ['variable', 'set', 'AI_LABELS_BUDGET_USD', '--env', 'staging'],
+    { stdin: AI_LABELS_BUDGET_USD, mutating: true },
+  );
+  if (result.code !== 0) {
+    out.line('fail', `gh variable set AI_LABELS_BUDGET_USD: exit ${String(result.code)}`);
+    return;
+  }
+  out.line(
+    ctx.args.dryRun ? 'skip' : 'ok',
+    ctx.args.dryRun
+      ? 'dry-run: AI_LABELS_BUDGET_USD not set'
+      : 'AI_LABELS_BUDGET_USD set in the GitHub Environment staging',
+  );
+}
+
 async function stepTokens(ctx: Ctx, out: StepPrinter): Promise<void> {
   if (!(await setProjectToken(ctx, out))) {
     return;
@@ -2385,6 +2411,7 @@ async function stepTokens(ctx: Ctx, out: StepPrinter): Promise<void> {
     return;
   }
   await copyFecKey(ctx, out);
+  await setLabelsBudget(ctx, out);
 }
 
 const FAILED_STATES = new Set(['FAILED', 'CRASHED', 'REMOVED']);

@@ -463,6 +463,7 @@ function defaultRules(env: Env, options: CaseOptions): { railway: FakeRule[]; gh
         captureStdin: true,
       },
       { args: ['secret', 'set', 'FEC_API_KEY', '--env', env], captureStdin: true },
+      { args: ['variable', 'set', 'AI_LABELS_BUDGET_USD', '--env', env], captureStdin: true },
     ],
   };
 }
@@ -2774,6 +2775,27 @@ describe('data bucket and FEC key values', { timeout: 30_000 }, () => {
     expect(result.code).toBe(0);
     expect(result.lines).toContain('tokens skip FEC_API_KEY (OI-datagov-key)');
     expect(ghCalls(result.calls, 'secret', 'FEC_API_KEY')).toEqual([]);
+  });
+
+  it('step 12 on staging sets the AI_LABELS_BUDGET_USD variable to 5 from standard input', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'tokens']);
+    expect(result.code).toBe(0);
+    const calls = ghCalls(result.calls, 'variable', 'AI_LABELS_BUDGET_USD');
+    expect(calls.map(joined)).toEqual(['gh variable set AI_LABELS_BUDGET_USD --env staging']);
+    expect(calls[0]?.stdin).toBe('5');
+    // The value travels on standard input, never as an argument.
+    expect(calls[0]?.args).not.toContain('5');
+    expect(ghCalls(result.calls, 'secret', 'AI_LABELS_BUDGET_USD')).toEqual([]);
+    expect(result.lines).toContain(
+      'tokens ok AI_LABELS_BUDGET_USD set in the GitHub Environment staging',
+    );
+  });
+
+  it('production does not set AI_LABELS_BUDGET_USD', async () => {
+    const result = await runCase(['--env', 'production', '--only', 'tokens']);
+    expect(result.code).toBe(0);
+    expect(ghCalls(result.calls, 'variable', 'AI_LABELS_BUDGET_USD')).toEqual([]);
+    expect(result.output).not.toContain('AI_LABELS_BUDGET_USD');
   });
 
   it('production gets no data copies in this version', async () => {
