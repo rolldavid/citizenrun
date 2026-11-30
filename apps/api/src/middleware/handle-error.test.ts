@@ -6,7 +6,7 @@ import { marker } from '@citizenrun/shared/testing';
 import { createRouter, defineRoute, registerRoute } from '../router.ts';
 import type { RouteContext } from '../router.ts';
 import { createUnitDeps } from '../testing/unit-deps.ts';
-import { handleError, notFound } from './handle-error.ts';
+import { ENVELOPE_PATH_PREFIXES, handleError, isEnvelopePath, notFound } from './handle-error.ts';
 import { logRequest } from './log-request.ts';
 import { requestId } from './request-id.ts';
 import { requestVariables } from './variables.ts';
@@ -39,6 +39,12 @@ function buildApp(fail: () => never) {
   app.get('/page/fail', () => fail());
   app.get('/v1/limited', (c) => {
     c.set('retryAfterSeconds', 17);
+    throw new ApiError('rate_limited');
+  });
+  app.get('/tiles/fail', () => fail());
+  app.get('/map/fail', () => fail());
+  app.get('/tiles/limited', (c) => {
+    c.set('retryAfterSeconds', 23);
     throw new ApiError('rate_limited');
   });
   app.onError(handleError(deps));
@@ -252,6 +258,59 @@ describe('handleError', () => {
     const failed = await app.request('/page/fail');
     expect(failed.status).toBe(413);
     expect(await failed.text()).toBe('Payload too large');
+  });
+
+  it('an ApiError on a /tiles/ path is the envelope', async () => {
+    const { app } = buildApp(failWith(new ApiError('not_found')));
+    const response = await app.request('/tiles/fail');
+    expect(response.status).toBe(404);
+    expect(response.headers.get('content-type')).toBe('application/json; charset=utf-8');
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toEqual({
+      error: { code: 'not_found', message: 'Not found.', fields: {} },
+    });
+    // A path no route claims under /tiles/ is the envelope too.
+    const unclaimed = await app.request('/tiles/nothing/here', { method: 'POST' });
+    expect(unclaimed.status).toBe(404);
+    expect(await unclaimed.json()).toEqual({
+      error: { code: 'not_found', message: 'Not found.', fields: {} },
+    });
+  });
+
+  it('an ApiError on a /map/ path is the envelope', async () => {
+    const { app } = buildApp(
+      failWith(new ApiError('invalid_request', { fields: { z: 'out_of_range' } })),
+    );
+    const response = await app.request('/map/fail');
+    expect(response.status).toBe(400);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(ErrorEnvelopeSchema.parse(await response.json())).toEqual({
+      error: {
+        code: 'invalid_request',
+        message: 'The request is not valid.',
+        fields: { z: 'out_of_range' },
+      },
+    });
+  });
+
+  it('rate_limited on a /tiles/ path carries Retry-After', async () => {
+    const { app } = buildApp(failWith(new Error('unused')));
+    const response = await app.request('/tiles/limited');
+    expect(response.status).toBe(429);
+    expect(response.headers.get('retry-after')).toBe('23');
+    expect(await response.json()).toEqual({
+      error: { code: 'rate_limited', message: 'Too many requests.', fields: {} },
+    });
+  });
+
+  it('the envelope paths are /v1, /tiles/ and /map/', () => {
+    expect(ENVELOPE_PATH_PREFIXES).toEqual(['/v1/', '/tiles/', '/map/']);
+    for (const path of ['/v1', '/v1/me', '/tiles/x', '/map/style-light.json']) {
+      expect(isEnvelopePath(path), path).toBe(true);
+    }
+    for (const path of ['/', '/v10', '/tiles', '/mapping', '/maps/x', '/page/fail']) {
+      expect(isEnvelopePath(path), path).toBe(false);
+    }
   });
 
   it('an unknown error code does not compile', () => {

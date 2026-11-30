@@ -7,7 +7,6 @@ import type { Deps } from '../deps.ts';
 import { JSON_CONTENT_TYPE } from '../respond.ts';
 import type { ApiEnv as RouterEnv } from '../router.ts';
 import { appleReturnLocation } from '../services/auth/apple-callback.ts';
-import { isV1Path } from './route-meta.ts';
 import type { RouteMetaIndex } from './route-meta.ts';
 
 const PLAIN_TEXT = 'text/plain; charset=utf-8';
@@ -23,6 +22,14 @@ const PLAIN_TEXT_BODIES: Readonly<Record<number, string>> = {
   500: 'Internal error',
   503: 'Service unavailable',
 };
+
+/** The paths whose errors are the JSON envelope (03b sections 1.4 and 7.1); every other path gets plain text. */
+export const ENVELOPE_PATH_PREFIXES = ['/v1/', '/tiles/', '/map/'] as const;
+
+/** True for `/v1` and for any path that starts with one of ENVELOPE_PATH_PREFIXES. */
+export function isEnvelopePath(path: string): boolean {
+  return path === '/v1' || ENVELOPE_PATH_PREFIXES.some((prefix) => path.startsWith(prefix));
+}
 
 type Mapped = { code: ErrorCode; fields: Readonly<Record<string, FieldCode>> };
 
@@ -89,7 +96,7 @@ function answer(
 ): Response {
   c.set('errorCode', code);
   const status = ERROR_CODES[code].status;
-  if (isV1Path(c.req.path)) {
+  if (isEnvelopePath(c.req.path)) {
     const headers: Record<string, string> = {
       'Content-Type': JSON_CONTENT_TYPE,
       'Cache-Control': NO_STORE,
@@ -124,7 +131,7 @@ function redirect(deps: Deps, c: Context<RouterEnv>, code: ErrorCode, error: Err
 
 /**
  * The one error handler (L-error-registry): the envelope with the registry's status and fixed
- * message on `/v1`, a fixed plain-text body elsewhere; never user input, SQL, an id or a stack. A
+ * message on `/v1`, `/tiles` and `/map`, a fixed plain-text body elsewhere; never user input, SQL, an id or a stack. A
  * route whose metadata in `index` has `errorRedirect` gets its redirect instead.
  */
 export function handleError(deps: Deps, index?: RouteMetaIndex): ErrorHandler<RouterEnv> {
@@ -137,7 +144,7 @@ export function handleError(deps: Deps, index?: RouteMetaIndex): ErrorHandler<Ro
   };
 }
 
-/** A path no route claims: the `not_found` envelope on `/v1` (OPTIONS included), else plain text. */
+/** A path no route claims: the `not_found` envelope on an envelope path (OPTIONS included), else plain text. */
 export function notFound(deps: Deps): NotFoundHandler<RouterEnv> {
   const onError = handleError(deps);
   return (c) => onError(new ApiError('not_found'), c);
