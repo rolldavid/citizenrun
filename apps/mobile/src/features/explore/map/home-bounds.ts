@@ -1,5 +1,5 @@
 // MAP-first-open, MAP-privacy: the area the map opens on, and how close an automatic camera may come
-// to a home (R-116, INV-48). Pure; bounds live in memory only and are never stored or logged.
+// to a home (INV-48). Pure; bounds live in memory only and are never stored or logged.
 import { REGIONS, mercatorBoundsToLngLat } from '@citizenrun/shared';
 import type { MapArea } from '@citizenrun/shared';
 
@@ -37,7 +37,7 @@ export function homeBounds(
   viewerDistricts: readonly MapViewerDistrict[],
   meBbox: LngLatBounds | null,
 ): LngLatBounds | null {
-  // Approximate districts never count (R-055).
+  // Approximate districts never count.
   const drawn = viewerDistricts.filter((district) => district.exact && district.outline !== null);
   for (const level of ['local', 'county'] as const) {
     const boxes = drawn.flatMap((district) =>
@@ -85,7 +85,7 @@ export function boundsAtMaxZoom(
   ];
 }
 
-/** MAP-first-open: Surface.initialBounds. An automatic camera never goes past AUTO_MAX_ZOOM (R-116, INV-48). */
+/** MAP-first-open: Surface.initialBounds. An automatic camera never goes past AUTO_MAX_ZOOM (INV-48). */
 export function initialBounds(input: {
   session: MapViewport | null;
   home: LngLatBounds | null;
