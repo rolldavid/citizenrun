@@ -1,0 +1,737 @@
+// SCR-explore: the data half of Explore. The search text, a place's point and the device's position
+// live only in memory for the visit (MAP-privacy; INV-04, INV-40, INV-48): never in the address, a
+// log, an event, a query key of this file or device storage.
+import { regionOf } from '@citizenrun/shared';
+import type { LngLat, OfficeSummary } from '@citizenrun/shared';
+import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import type { RefObject } from 'react';
+
+import { useOfficeToggles } from '@/features/office';
+import { useMe } from '@/features/system';
+import {
+  navigateTo,
+  subscribePendingExploreOffice,
+  takePendingExploreOffice,
+  takeSearchFocusRequest,
+  useScreenFocused,
+} from '@/lib/navigation';
+import type { OfficeEntry } from '@/lib/view-models/common.types';
+import {
+  failureCode,
+  querySource,
+  readApiFailure,
+  useIsOnline,
+  viewStateOf,
+} from '@/lib/view-models/query';
+import { location } from '@/platform/location';
+import type { PermissionState, PositionOutcome } from '@/platform/location';
+import { map } from '@/platform/map';
+
+import { useExploreMix, useOfficeGrid } from '../data/use-explore-grid';
+import { useFilterCount } from '../data/use-filter-count';
+import { useMapResources } from '../data/use-map-resources';
+import { useMyDistricts } from '../data/use-my-districts';
+import { useOfficeSearch, useRecordSearchClick } from '../data/use-office-search';
+import { usePlaceSheet } from '../data/use-place-sheet';
+import { useSuggestPlaces } from '../data/use-place-search';
+import { useExploreIssues } from '../data/use-reference';
+import { homeBounds } from '../map/home-bounds';
+import type { MapLevel, MapMetric } from '../map/layers';
+import { AUTO_MAX_ZOOM, NEAR_ME_ZOOM, PLACE_ZOOM } from '../map/map-constants';
+import type {
+  MapCameraRequest,
+  MapSelection,
+  MapViewport,
+  OfficeMapHandle,
+  OfficeMapProps,
+} from '../map/office-map.types';
+import { selectionForOffice } from '../map/selection';
+
+import {
+  activeFilterCount,
+  cellsOf,
+  exploreParams,
+  gridSourceOf,
+  highlightOf,
+  initialLevel,
+  officeCellsOf,
+  officeEntryOf,
+  officeListParams,
+  pagedStatusOf,
+  sheetPlaceOf,
+} from './explore.build';
+import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
+import type {
+  ExploreFilters,
+  ExploreMap,
+  ExploreReadyData,
+  ExploreSearch,
+  ExploreViewModel,
+} from './explore.types';
+import { toMapViewerDistricts } from './map-viewer-districts';
+import { nearMeDecision } from './near-me';
+import type { NearMeDecision, NearMeInput } from './near-me';
+
+export type UseExploreViewModelInput = {
+  view: 'map' | null;
+  mapRef: RefObject<OfficeMapHandle | null>;
+};
+
+const SEARCH_DEBOUNCE_MS = 300;
+const SEARCH_MIN_CHARS = 2;
+const PLACE_DEBOUNCE_MS = 250;
+const PLACE_MIN_CHARS = 3;
+const PLACE_MAX = 5;
+const COUNT_DEBOUNCE_MS = 300;
+const GRID_PAGE = 20;
+const COUNT_LIMIT = 1;
+const SET_LOCATION_HREF = '/settings/location';
+
+type PlaceRow = ExploreSearch['places'][number];
+type NearMeState = ExploreMap['nearMe'];
+type MapState = Parameters<OfficeMapProps['onStateChange']>[0];
+type Timer = ReturnType<typeof setTimeout>;
+
+const IDLE_NEAR_ME: NearMeState = { status: 'idle', failure: null };
+const NO_PLACES: readonly PlaceRow[] = [];
+
+/** The visit's state: memory only, never device storage. */
+type State = {
+  mode: 'grid' | 'map';
+  preloadOnMount: boolean;
+  selectedIssueId: string | null;
+  filters: ExploreFilters;
+  filtersOpen: boolean;
+  countFilters: ExploreFilters | null; // the debounced pending filters; null while the sheet is closed
+  searchFocused: boolean;
+  searchHasText: boolean;
+  searchQ: string | null; // the debounced search text
+  focusSeq: number;
+  places: readonly PlaceRow[];
+  chosenLevel: MapLevel | null; // null until decided
+  metric: MapMetric;
+  selection: MapSelection | null;
+  highlight: OfficeMapProps['highlight'];
+  cameraRequest: MapCameraRequest | null;
+  sessionViewport: MapViewport | null;
+  mapStatus: MapState;
+  mapUnsupported: boolean; // OfficeMap said 'unsupported' once in this visit
+  nearMe: NearMeState;
+  hoveredIndex: number | null;
+};
+
+type Update = Partial<State> | ((state: State) => Partial<State>);
+
+function applyUpdate(state: State, update: Update): State {
+  return { ...state, ...(typeof update === 'function' ? update(state) : update) };
+}
+
+function initialState(view: 'map' | null): State {
+  return {
+    mode: view === 'map' ? 'map' : 'grid',
+    preloadOnMount: view !== 'map',
+    selectedIssueId: null,
+    filters: DEFAULT_EXPLORE_FILTERS,
+    filtersOpen: false,
+    countFilters: null,
+    searchFocused: false,
+    searchHasText: false,
+    searchQ: null,
+    focusSeq: 0,
+    places: NO_PLACES,
+    chosenLevel: null,
+    metric: 'opportunity',
+    selection: null,
+    highlight: null,
+    cameraRequest: null,
+    sessionViewport: null,
+    mapStatus: 'loading',
+    mapUnsupported: false,
+    nearMe: IDLE_NEAR_ME,
+    hoveredIndex: null,
+  };
+}
+
+const SEARCH_CLOSED: Partial<State> = {
+  searchQ: null,
+  places: NO_PLACES,
+  searchFocused: false,
+  searchHasText: false,
+};
+
+const NO_SELECTION: Partial<State> = { selection: null, highlight: null, hoveredIndex: null };
+
+/** What the view-model keeps outside React state for the visit: timers, sequences and points. */
+type Live = {
+  searchText: string;
+  searchTimer: Timer | null;
+  placeTimer: Timer | null;
+  countTimer: Timer | null;
+  placeSeq: number;
+  placePoints: Map<string, LngLat>;
+  cameraSeq: number;
+  nearMeBusy: boolean;
+  mounted: boolean;
+};
+
+function newLive(): Live {
+  return {
+    searchText: '',
+    searchTimer: null,
+    placeTimer: null,
+    countTimer: null,
+    placeSeq: 0,
+    placePoints: new Map(),
+    cameraSeq: 0,
+    nearMeBusy: false,
+    mounted: true,
+  };
+}
+
+function stopTimer(timer: Timer | null): null {
+  if (timer !== null) clearTimeout(timer);
+  return null;
+}
+
+function isGrant(state: PermissionState): boolean {
+  return state === 'granted' || state === 'limited';
+}
+
+/** PM-location's sequence for "Near me": the press asks; a blocked permission never does. */
+async function readNearMe(onLocating: () => void): Promise<NearMeInput> {
+  let permission = await location.getPermission();
+  if (permission === 'undetermined' || permission === 'denied') {
+    permission = await location.requestPermission();
+  }
+  if (!isGrant(permission)) {
+    return { kind: 'permission', state: permission };
+  }
+  onLocating();
+  return location.getCurrentPosition();
+}
+
+/** The cells of a list of pages, without repeats. */
+function uniqueOffices(pages: readonly { items: readonly OfficeSummary[] }[]): OfficeSummary[] {
+  const seen = new Set<string>();
+  return pages
+    .flatMap((page) => page.items)
+    .filter((office) => {
+      if (seen.has(office.id)) return false;
+      seen.add(office.id);
+      return true;
+    });
+}
+
+/** SCR-explore. */
+export function useExploreViewModel(input: UseExploreViewModelInput): ExploreViewModel {
+  const { view, mapRef } = input;
+  const { me, source: meSource } = useMe();
+  const hasLocation = me?.location.isSet ?? false;
+  const viewerIssueIds = useMemo(
+    () => (me === null ? [] : me.issues.map((issue) => issue.issueId)),
+    [me],
+  );
+  const issuesQuery = useExploreIssues();
+  const online = useIsOnline();
+  const toggles = useOfficeToggles();
+  const toEntry = useCallback(
+    (office: OfficeSummary): OfficeEntry => officeEntryOf(office, toggles),
+    [toggles],
+  );
+
+  const [state, update] = useReducer(applyUpdate, view, initialState);
+  const {
+    mode,
+    preloadOnMount,
+    selectedIssueId,
+    filters,
+    filtersOpen,
+    countFilters,
+    searchQ,
+    chosenLevel,
+    metric,
+    selection,
+    hoveredIndex,
+  } = state;
+  const liveRef = useRef<Live>(newLive());
+
+  // Every timer stops on unmount, and a late place answer is dropped.
+  useEffect(() => {
+    const live = liveRef.current;
+    live.mounted = true;
+    return () => {
+      live.mounted = false;
+      live.searchTimer = stopTimer(live.searchTimer);
+      live.placeTimer = stopTimer(live.placeTimer);
+      live.countTimer = stopTimer(live.countTimer);
+      live.placePoints.clear();
+      live.placeSeq += 1;
+      live.searchText = '';
+    };
+  }, []);
+
+  // The grid: E-EXP-03 with no filter and the default sort, E-EXP-01 otherwise.
+  const source = gridSourceOf(filters);
+  const mixParams = useMemo(() => exploreParams(selectedIssueId), [selectedIssueId]);
+  const listParams = useMemo(
+    () => officeListParams(filters, selectedIssueId, viewerIssueIds, GRID_PAGE),
+    [filters, selectedIssueId, viewerIssueIds],
+  );
+  const mix = useExploreMix(mixParams, source === 'mix');
+  const list = useOfficeGrid(listParams, source === 'offices');
+  const mixCells = useMemo(
+    () =>
+      mix.data === undefined
+        ? []
+        : cellsOf(
+            mix.data.pages.flatMap((page) => page.items),
+            toEntry,
+          ),
+    [mix.data, toEntry],
+  );
+  const listCells = useMemo(
+    () =>
+      list.data === undefined
+        ? []
+        : officeCellsOf(
+            list.data.pages.flatMap((page) => page.items),
+            toEntry,
+          ),
+    [list.data, toEntry],
+  );
+  const grid = source === 'mix' ? mix : list;
+  const gridCells = source === 'mix' ? mixCells : listCells;
+  // D-518: the mixed grid carries no total.
+  const total = source === 'offices' ? (list.data?.pages[0]?.total ?? null) : null;
+
+  // The filter sheet's count (D-518).
+  const countParams = useMemo(
+    () =>
+      filtersOpen && countFilters !== null
+        ? officeListParams(countFilters, selectedIssueId, viewerIssueIds, COUNT_LIMIT)
+        : null,
+    [filtersOpen, countFilters, selectedIssueId, viewerIssueIds],
+  );
+  const pendingTotal = useFilterCount(countParams).total;
+
+  // Search.
+  const searched = useOfficeSearch(searchQ);
+  const recordClick = useRecordSearchClick();
+  const suggestPlaces = useSuggestPlaces();
+  const searchResult = searched.result;
+  const searchOffices = useMemo(
+    () =>
+      searchResult === null
+        ? []
+        : searchResult.items.flatMap((item) => {
+            // An item of a kind this build does not draw yet is dropped.
+            const kind: string = item.kind;
+            return kind === 'office' ? [toEntry(item.office)] : [];
+          }),
+    [searchResult, toEntry],
+  );
+
+  // The / default's request, taken each time Explore gains focus; never during render.
+  const screenFocused = useScreenFocused();
+  useEffect(() => {
+    if (screenFocused && takeSearchFocusRequest()) {
+      update((current) => ({ focusSeq: current.focusSeq + 1 }));
+    }
+  }, [screenFocused]);
+
+  // The map's inputs.
+  const resources = useMapResources();
+  const districts = useMyDistricts(hasLocation);
+  const viewerDistricts = useMemo(
+    () => toMapViewerDistricts(districts.data ?? []),
+    [districts.data],
+  );
+  const meBbox = me?.location.bbox ?? null;
+  const home = useMemo(() => homeBounds(viewerDistricts, meBbox), [viewerDistricts, meBbox]);
+  // Decided once, when Me is loaded and the viewer's districts have settled (PC7B-13); then only the
+  // level switch and a handed-over office change it.
+  const levelReady = me !== null && (!hasLocation || districts.status !== 'pending');
+  const decidedLevel = levelReady ? initialLevel(home) : null;
+  if (chosenLevel === null && decidedLevel !== null) {
+    update({ chosenLevel: decidedLevel });
+  }
+  const level = chosenLevel ?? decidedLevel;
+
+  useEffect(() => {
+    if (preloadOnMount) void map.preload();
+  }, [preloadOnMount]);
+
+  // The place sheet.
+  const sheetQuery = usePlaceSheet(selection?.districtId ?? null, metric);
+  const sheetOffices = useMemo(
+    () => (sheetQuery.data === undefined ? [] : uniqueOffices(sheetQuery.data.pages)),
+    [sheetQuery.data],
+  );
+  const sheetEntries = useMemo(() => sheetOffices.map(toEntry), [sheetOffices, toEntry]);
+
+  const closeSearch = useCallback(() => {
+    const live = liveRef.current;
+    live.searchTimer = stopTimer(live.searchTimer);
+    live.placeTimer = stopTimer(live.placeTimer);
+    live.searchText = '';
+    live.placeSeq += 1;
+    live.placePoints.clear();
+    update(SEARCH_CLOSED);
+  }, []);
+
+  // An office handed over by the mini map row: taken once.
+  const takeHandedOffice = useCallback((): boolean => {
+    const office = takePendingExploreOffice();
+    if (office === null) return false;
+    const live = liveRef.current;
+    live.cameraSeq += 1;
+    const opened = selectionForOffice(office, live.cameraSeq);
+    closeSearch();
+    update((current) => ({
+      mode: 'map',
+      chosenLevel: opened.level ?? current.chosenLevel,
+      selection: opened.selection,
+      cameraRequest: opened.cameraRequest,
+      highlight: null,
+      hoveredIndex: null,
+    }));
+    return true;
+  }, [closeSearch]);
+
+  useEffect(() => {
+    takeHandedOffice();
+    return subscribePendingExploreOffice(() => {
+      takeHandedOffice();
+    });
+  }, [takeHandedOffice]);
+
+  useEffect(() => {
+    if (view === 'map' && !takeHandedOffice()) {
+      update({ mode: 'map' });
+    }
+  }, [view, takeHandedOffice]);
+
+  const onQueryChange = (text: string): void => {
+    const live = liveRef.current;
+    live.searchText = text;
+    const trimmed = text.trim();
+    live.searchTimer = stopTimer(live.searchTimer);
+    live.placeTimer = stopTimer(live.placeTimer);
+    if (trimmed.length >= SEARCH_MIN_CHARS) {
+      live.searchTimer = setTimeout(() => {
+        live.searchTimer = null;
+        update({ searchQ: trimmed });
+      }, SEARCH_DEBOUNCE_MS);
+      update({ searchHasText: true });
+    } else {
+      update({ searchHasText: trimmed !== '', searchQ: null });
+    }
+    if (trimmed.length < PLACE_MIN_CHARS) {
+      live.placeSeq += 1;
+      live.placePoints.clear();
+      update({ places: NO_PLACES });
+      return;
+    }
+    live.placeTimer = setTimeout(() => {
+      live.placeTimer = null;
+      live.placeSeq += 1;
+      const seq = live.placeSeq;
+      void suggestPlaces(trimmed).then((outcome) => {
+        // An older answer, or one that arrives after Explore is gone, is dropped.
+        if (seq !== live.placeSeq || !live.mounted) return;
+        live.placePoints.clear();
+        if (!outcome.ok) {
+          update({ places: NO_PLACES });
+          return;
+        }
+        const rows = outcome.value.items.slice(0, PLACE_MAX).map((suggestion, index): PlaceRow => {
+          const id = `p${String(index)}`;
+          live.placePoints.set(id, [suggestion.lng, suggestion.lat]);
+          return { id, label: suggestion.label, kind: suggestion.kind };
+        });
+        update({ places: rows });
+      });
+    }, PLACE_DEBOUNCE_MS);
+  };
+
+  const onOpenOffice = (officeId: string): void => {
+    const entry = searchOffices.find((candidate) => candidate.office.id === officeId);
+    if (entry === undefined) return;
+    const searchId = searchResult?.searchId ?? null;
+    // D-406: sent without waiting for it.
+    if (searchId !== null) recordClick(searchId, officeId);
+    navigateTo(entry.href);
+  };
+
+  const { meta, coverage, officeTypes, refetch: refetchResources } = resources;
+  const onSelectPlace = (id: string): void => {
+    const live = liveRef.current;
+    const point = live.placePoints.get(id);
+    if (point === undefined) return;
+    const area = regionOf(point);
+    // A place outside the covered areas is not followed.
+    if (area === null || coverage === null || !coverage.areas.includes(area)) return;
+    closeSearch();
+    live.cameraSeq += 1;
+    update({
+      ...NO_SELECTION,
+      mode: 'map',
+      cameraRequest: { seq: live.cameraSeq, kind: 'point', point, zoom: PLACE_ZOOM },
+    });
+  };
+
+  const search: ExploreSearch = {
+    active: state.searchFocused || state.searchHasText,
+    focusSeq: state.focusSeq,
+    status: searched.status,
+    places: state.places,
+    offices: searchOffices,
+    onQueryChange,
+    onFocusChange: (focused) => {
+      update({ searchFocused: focused });
+    },
+    onSelectPlace,
+    onOpenOffice,
+    onClose: closeSearch,
+  };
+
+  const onRetry = (): void => {
+    refetchResources();
+    update({ mapStatus: 'loading' });
+  };
+
+  const mapReady =
+    resources.status === 'ready' &&
+    level !== null &&
+    meta !== null &&
+    coverage !== null &&
+    officeTypes !== null;
+
+  const finishNearMe = (decision: NearMeDecision): void => {
+    const live = liveRef.current;
+    live.nearMeBusy = false;
+    if (!live.mounted) return;
+    if (decision.kind === 'fly') {
+      live.cameraSeq += 1;
+      update({
+        nearMe: IDLE_NEAR_ME,
+        cameraRequest: {
+          seq: live.cameraSeq,
+          kind: 'point',
+          point: decision.point,
+          zoom: NEAR_ME_ZOOM,
+        },
+      });
+      return;
+    }
+    const failed: Partial<State> = { nearMe: { status: 'idle', failure: decision.failure } };
+    if (decision.fallback === null) {
+      update(failed);
+      return;
+    }
+    live.cameraSeq += 1;
+    update({
+      ...failed,
+      cameraRequest: {
+        seq: live.cameraSeq,
+        kind: 'bounds',
+        bounds: decision.fallback,
+        maxZoom: AUTO_MAX_ZOOM,
+      },
+    });
+  };
+
+  const onNearMe = (): void => {
+    const live = liveRef.current;
+    // Nothing while a request runs, offline, or before the map has its props.
+    if (live.nearMeBusy || state.nearMe.status !== 'idle' || !online || !mapReady) return;
+    live.nearMeBusy = true;
+    update({ nearMe: { status: 'asking', failure: null } });
+    const areas = coverage.areas;
+    void readNearMe(() => {
+      if (live.mounted) update({ nearMe: { status: 'locating', failure: null } });
+    })
+      .catch((): PositionOutcome => ({ kind: 'unavailable', code: 'location.unavailable' }))
+      .then((outcome) => {
+        finishNearMe(nearMeDecision(outcome, areas, home));
+      });
+  };
+
+  const props: ExploreMap['props'] = mapReady
+    ? {
+        meta,
+        coverage,
+        issues: issuesQuery.data ?? [],
+        officeTypes,
+        viewerIssueIds,
+        viewerDistricts,
+        homeBounds: home,
+        sessionViewport: state.sessionViewport,
+        level,
+        colorBy: { issueId: selectedIssueId, metric },
+        selection,
+        highlight: state.highlight,
+        cameraRequest: state.cameraRequest,
+        isOffline: !online,
+        firstOpenSequence: false,
+        onLevelChange: (next) => {
+          update({ ...NO_SELECTION, chosenLevel: next });
+        },
+        onMetricChange: (next) => {
+          update({ metric: next });
+        },
+        onSelectionChange: (next) => {
+          update({ ...NO_SELECTION, selection: next });
+        },
+        onNearMe,
+        // Kept in memory and sent nowhere.
+        onViewportChange: (viewport) => {
+          update({ sessionViewport: viewport });
+        },
+        onStateChange: (mapState) => {
+          update((current) => ({
+            mapStatus: mapState,
+            mapUnsupported: current.mapUnsupported || mapState === 'unsupported',
+          }));
+        },
+        onRetry,
+      }
+    : null;
+
+  const mapStatus: ExploreMap['status'] = state.mapUnsupported
+    ? 'unsupported'
+    : resources.status === 'error'
+      ? 'error'
+      : !mapReady
+        ? 'loading'
+        : state.mapStatus;
+
+  const sheet: ExploreMap['sheet'] =
+    selection === null
+      ? null
+      : {
+          place: sheetPlaceOf(
+            selection,
+            selectedIssueId !== null,
+            sheetQuery.data?.pages[0]?.total ?? null,
+            sheetOffices.length,
+            hoveredIndex,
+          ),
+          offices: {
+            items: sheetEntries,
+            status: pagedStatusOf(sheetQuery),
+            onEndReached: () => {
+              if (sheetQuery.hasNextPage && !sheetQuery.isFetching) void sheetQuery.fetchNextPage();
+            },
+            onRetryMore: () => {
+              void sheetQuery.fetchNextPage();
+            },
+          },
+          errorCode:
+            sheetQuery.isError && sheetQuery.data === undefined
+              ? failureCode(readApiFailure(sheetQuery.error))
+              : null,
+          // The map answers through onSelectionChange.
+          onSwipePlace: (direction) => {
+            mapRef.current?.selectNeighbor(direction);
+          },
+          onHoverOffice: (officeId) => {
+            const index =
+              officeId === null ? -1 : sheetOffices.findIndex((office) => office.id === officeId);
+            update({
+              highlight: highlightOf(sheetOffices[index] ?? null),
+              hoveredIndex: index < 0 ? null : index,
+            });
+          },
+          onClose: () => {
+            mapRef.current?.clearSelection();
+            update(NO_SELECTION);
+          },
+        };
+
+  const mapData: ExploreMap = {
+    status: mapStatus,
+    props,
+    sheet,
+    nearMe: state.nearMe,
+    onRetry,
+  };
+
+  const onPendingFiltersChange = (next: ExploreFilters): void => {
+    const live = liveRef.current;
+    live.countTimer = stopTimer(live.countTimer);
+    live.countTimer = setTimeout(() => {
+      live.countTimer = null;
+      update({ countFilters: next });
+    }, COUNT_DEBOUNCE_MS);
+  };
+
+  const stopCountTimer = (): void => {
+    const live = liveRef.current;
+    live.countTimer = stopTimer(live.countTimer);
+  };
+
+  const issues = issuesQuery.data;
+  const ready = (): ExploreReadyData | null =>
+    issues === undefined
+      ? null
+      : {
+          mode,
+          issues,
+          viewerIssueIds,
+          selectedIssueId,
+          filters,
+          activeFilterCount: activeFilterCount(filters),
+          grid: {
+            items: gridCells,
+            status: pagedStatusOf(grid),
+            source,
+            onEndReached: () => {
+              if (grid.hasNextPage && !grid.isFetching) void grid.fetchNextPage();
+            },
+            onRetryMore: () => {
+              void grid.fetchNextPage();
+            },
+          },
+          total,
+          pendingTotal,
+          onPendingFiltersChange,
+          filtersOpen,
+          onOpenFilters: () => {
+            update((current) => ({ filtersOpen: true, countFilters: current.filters }));
+          },
+          onCloseFilters: () => {
+            stopCountTimer();
+            update({ filtersOpen: false, countFilters: null });
+          },
+          search,
+          map: mapData,
+          hasLocation,
+          setLocationHref: SET_LOCATION_HREF,
+          onModeChange: (next) => {
+            update({ mode: next });
+          },
+          onSelectIssue: (issueId) => {
+            update({ selectedIssueId: issueId });
+          },
+          onApplyFilters: (next) => {
+            update({ filters: next });
+          },
+          onClearFilters: () => {
+            stopCountTimer();
+            update({ filters: DEFAULT_EXPLORE_FILTERS, countFilters: DEFAULT_EXPLORE_FILTERS });
+          },
+          onRefresh: () => {
+            void grid.refetch();
+          },
+        };
+
+  const viewState = viewStateOf(
+    [meSource, querySource(issuesQuery), querySource(grid)],
+    ready,
+    online,
+  );
+  if (viewState.status !== 'ready') return viewState;
+  if (viewState.data === null || me === null) return { status: 'loading' };
+  return { ...viewState, data: viewState.data };
+}

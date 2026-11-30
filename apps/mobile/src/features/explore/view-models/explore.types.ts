@@ -1,0 +1,91 @@
+// SCR-explore: the view-model the Explore screen draws.
+import type { ErrorCode, GeoSuggestion, Issue } from '@citizenrun/shared';
+
+import type { Href, OfficeEntry, Paged } from '@/lib/view-models/common.types';
+import type { ViewState } from '@/lib/view-state';
+
+import type { OfficeMapProps } from '../map/office-map.types';
+
+export type ExploreFilters = {
+  scope: 'mine' | 'state' | 'nation' | null; // null: the API's default
+  minPayCents: 1000000 | 4000000 | 8000000 | null;
+  fitsDayJob: boolean;
+  maxHours: 10 | 20 | 40 | null;
+  deadlineWithin: 30 | 90 | null;
+  minImpact: 25 | 51 | null;
+  minEase: 34 | 67 | null;
+  sort: 'opportunity' | 'impact' | 'ease' | 'pay' | 'deadline';
+};
+
+export const DEFAULT_EXPLORE_FILTERS: ExploreFilters = {
+  scope: null,
+  minPayCents: null,
+  fitsDayJob: false,
+  maxHours: null,
+  deadlineWithin: null,
+  minImpact: null,
+  minEase: null,
+  sort: 'opportunity',
+};
+
+export type ExploreCell = { kind: 'office'; office: OfficeEntry }; // SCR-explore
+
+export type ExploreSearch = {
+  active: boolean; // focused || text.trim() !== ''
+  focusSeq: number; // SCR-explore: raised by one each time Explore takes the / default's request
+  status: 'idle' | 'loading' | 'ready' | 'error';
+  places: readonly { id: string; label: string; kind: GeoSuggestion['kind'] }[];
+  offices: readonly OfficeEntry[];
+  onQueryChange: (text: string) => void;
+  onFocusChange: (focused: boolean) => void;
+  onSelectPlace: (id: string) => void;
+  onOpenOffice: (officeId: string) => void;
+  onClose: () => void;
+};
+
+export type ExploreMapSheet = {
+  place: { name: string | null; officeCount: number | null; position: number; of: number } | null;
+  offices: Paged<OfficeEntry>;
+  errorCode: ErrorCode | null; // the first page's failure; null otherwise
+  onSwipePlace: (direction: 'next' | 'previous') => void;
+  onHoverOffice: (officeId: string | null) => void;
+  onClose: () => void;
+};
+
+export type ExploreMap = {
+  status: 'loading' | 'ready' | 'error' | 'unsupported';
+  props: Omit<OfficeMapProps, 'ref' | 'testID' | 'insets'> | null;
+  sheet: ExploreMapSheet | null; // null: nothing selected
+  nearMe: {
+    status: 'idle' | 'asking' | 'locating';
+    failure: 'denied' | 'blocked' | 'services_off' | 'failed' | 'outside_us' | 'not_covered' | null;
+  };
+  onRetry: () => void; // refetches MapMeta and Coverage
+};
+
+export type ExploreReadyData = {
+  mode: 'grid' | 'map';
+  issues: readonly Issue[];
+  viewerIssueIds: readonly string[];
+  selectedIssueId: string | null; // null: "My issues"
+  filters: ExploreFilters;
+  activeFilterCount: number;
+  grid: Paged<ExploreCell> & { source: 'mix' | 'offices' };
+  total: number | null; // D-518
+  pendingTotal: number | null; // D-518
+  onPendingFiltersChange: (filters: ExploreFilters) => void;
+  filtersOpen: boolean;
+  onOpenFilters: () => void;
+  onCloseFilters: () => void;
+  search: ExploreSearch;
+  map: ExploreMap;
+  hasLocation: boolean;
+  setLocationHref: Href;
+  onModeChange: (mode: 'grid' | 'map') => void;
+  onSelectIssue: (issueId: string | null) => void;
+  onApplyFilters: (filters: ExploreFilters) => void;
+  onClearFilters: () => void;
+  onRefresh: () => void;
+};
+
+export type ExploreViewModel = ViewState<ExploreReadyData>;

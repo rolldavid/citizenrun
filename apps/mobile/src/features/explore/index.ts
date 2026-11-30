@@ -14,3 +14,8 @@ export { boundsAtMaxZoom, homeBounds } from './map/home-bounds';
 export { selectionForOffice } from './map/selection';
 export { useDistrictReveal } from './map/use-district-reveal';
 export type { DistrictReveal } from './map/use-district-reveal';
+export { ExploreScreen, ExploreScreenView } from './screens/explore-screen';
+export type { ExploreScreenProps } from './screens/explore-screen';
+export type { ExploreViewModel } from './view-models/explore.types';
+export { useMapResources } from './data/use-map-resources';
+export { toMapViewerDistrict, toMapViewerDistricts } from './view-models/map-viewer-districts';

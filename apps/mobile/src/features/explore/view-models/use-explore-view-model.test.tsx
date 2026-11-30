@@ -1,0 +1,900 @@
+import { mercatorBoundsToLngLat } from '@citizenrun/shared';
+import type {
+  ExploreItemPage,
+  GeoSuggestion,
+  Me,
+  OfficeListPage,
+  OfficeSummary,
+  SearchResult,
+  ViewerDistrict,
+} from '@citizenrun/shared';
+import { act } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { writeMeToCache } from '@/features/system';
+import {
+  markNavigationReady,
+  openExploreOnOffice,
+  requestSearchFocus,
+  resetNavigationState,
+  takeSearchFocusRequest,
+} from '@/lib/navigation';
+import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { location } from '@/platform/location';
+import { queryClient } from '@/platform/query-client';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub, RecordedRequest, StubReply, StubRoute } from '@/test/api-stub';
+import { locationFake } from '@/test/platform/location';
+import { mapFake } from '@/test/platform/map';
+import { queryClientFake } from '@/test/platform/query-client';
+import { renderHookWithClient } from '@/test/render-hook';
+import { resetRouterMock, routerCalls, setScreenFocused } from '@/test/router-mock';
+
+import {
+  FIXTURE_COVERAGE_ONE,
+  FIXTURE_ISSUES,
+  FIXTURE_MAP_META,
+  FIXTURE_OFFICE_TYPES,
+} from '../map/__fixtures__/office-map.fixtures';
+import type { MapSelection, OfficeMapHandle } from '../map/office-map.types';
+
+import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
+import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
+import type { ExploreReadyData, ExploreViewModel } from './explore.types';
+import { useExploreViewModel } from './use-explore-view-model';
+import type { UseExploreViewModelInput } from './use-explore-view-model';
+
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
+// The system and office features' indexes also export their screens. react-native-safe-area-context
+// 5.11.1 and react-native-svg 15.16.0 name their CommonJS builds as `main`, which load the phone
+// files; the module builds are the ones that run on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module only the app's bundler provides on the web; no
+// hook of these tests draws.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a view-model test loads no asset');
+  },
+}));
+
+const [TREASURER, WARD_3, SCHOOL, WATER, COMMISSION] = FIXTURE_EXPLORE_OFFICES as [
+  OfficeSummary,
+  OfficeSummary,
+  OfficeSummary,
+  OfficeSummary,
+  OfficeSummary,
+  ...OfficeSummary[],
+];
+
+const VIEWER_ISSUES: Me['issues'] = [
+  { issueId: 'schools', starred: true },
+  { issueId: 'transit', starred: false },
+];
+
+const WITH_PLACE: Me['location'] = {
+  isSet: true,
+  precision: 'exact',
+  districtCount: 1,
+  bbox: null,
+  placeName: 'Fixture City',
+  officeCount: 3,
+  needsConfirmation: false,
+};
+
+const OUTLINE_BBOX: [number, number, number, number] = [
+  -8_910_000, 4_225_000, -8_890_000, 4_245_000,
+];
+const HOME = mercatorBoundsToLngLat(OUTLINE_BBOX);
+
+const LOCAL_DISTRICT: ViewerDistrict = {
+  district: {
+    id: '01890000-0000-7000-8000-000000000501',
+    tileId: 501,
+    name: 'Fixture City',
+    level: 'local',
+    geometryQuality: 'exact',
+  },
+  approximate: false,
+  outline: { svg: 'M0 0 L1000 0 L1000 1000 L0 1000 Z', bbox: OUTLINE_BBOX },
+  labelPoint: [-80, 35.5],
+};
+
+const MIX_PAGE: ExploreItemPage = {
+  items: [TREASURER, WARD_3, SCHOOL].map((office) => ({ kind: 'office', office })),
+  nextCursor: null,
+};
+
+function officePage(items: OfficeSummary[], total: number | null): OfficeListPage {
+  return { items, nextCursor: null, total };
+}
+
+const RALEIGH: GeoSuggestion = {
+  label: 'Fixture Town, ZZ',
+  lat: 35.78,
+  lng: -78.64,
+  precision: 'approx',
+  kind: 'city',
+};
+
+type Routes = Partial<Record<string, StubRoute['reply']>>;
+
+function baseRoutes(): Record<string, StubRoute['reply']> {
+  return {
+    'GET /v1/issues': json(200, { items: FIXTURE_ISSUES, nextCursor: null }),
+    'GET /v1/office-types': json(200, { items: FIXTURE_OFFICE_TYPES, nextCursor: null }),
+    'GET /v1/map/meta': json(200, FIXTURE_MAP_META),
+    'GET /v1/coverage': json(200, FIXTURE_COVERAGE_ONE),
+    'GET /v1/me/districts': json(200, { districts: [LOCAL_DISTRICT] }),
+    'GET /v1/explore': json(200, MIX_PAGE),
+    'GET /v1/offices': json(200, officePage([TREASURER, COMMISSION], 38)),
+    'GET /v1/search': json(200, searchResult(null)),
+    'POST /v1/geo/autocomplete': json(200, {
+      items: [RALEIGH],
+      nextCursor: null,
+      attribution: null,
+    }),
+    'POST /v1/search/s1/click': { kind: 'empty', status: 204 },
+  };
+}
+
+function searchResult(searchId: string | null): SearchResult {
+  return {
+    searchId,
+    intent: 'name',
+    powers: [],
+    items: [
+      { kind: 'office', office: WARD_3, via: 'name', powerId: null },
+      { kind: 'person', office: SCHOOL } as unknown as SearchResult['items'][number],
+    ],
+  };
+}
+
+let stub: ApiStub;
+
+function useRoutes(overrides: Routes = {}): void {
+  const all = { ...baseRoutes(), ...overrides };
+  stub.use(
+    Object.entries(all).flatMap(([name, reply]) => {
+      if (reply === undefined) return [];
+      const [method, path] = name.split(' ') as [StubRoute['method'], string];
+      return [{ method, path, reply }];
+    }),
+  );
+}
+
+function requests(method: string, path: string): RecordedRequest[] {
+  return stub.requests.filter((request) => request.method === method && request.path === path);
+}
+
+const selectNeighbor = vi.fn((_direction: 'next' | 'previous') => true);
+const clearSelection = vi.fn();
+const handle: OfficeMapHandle = {
+  selectNeighbor,
+  clearSelection,
+  flyToBounds: vi.fn(),
+  flyToPoint: vi.fn(),
+  jumpToRegion: vi.fn(),
+  getViewport: vi.fn(() => Promise.resolve(null)),
+};
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+  stub = installApiStub([]);
+  configureTestApiClient();
+  markNavigationReady();
+  useRoutes();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  resetRouterMock();
+  resetNavigationState();
+});
+
+/** Moves the fake clock and lets every answer and render that follows settle. */
+async function tick(ms = 0): Promise<void> {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+}
+
+async function until(check: () => boolean): Promise<void> {
+  for (let step = 0; step < 100; step += 1) {
+    if (check()) return;
+    await tick(5);
+  }
+  throw new Error('the condition never held');
+}
+
+function mount(
+  options: { me?: Me | null; view?: 'map' | null; onRender?: (vm: ExploreViewModel) => void } = {},
+) {
+  const me = options.me === undefined ? fixtureMe({ issues: VIEWER_ISSUES }) : options.me;
+  if (me !== null) writeMeToCache(queryClient.get(), me);
+  const mapRef = { current: handle };
+  return renderHookWithClient(
+    (props: UseExploreViewModelInput) => {
+      const vm = useExploreViewModel(props);
+      options.onRender?.(vm);
+      return vm;
+    },
+    { initialProps: { view: options.view ?? null, mapRef } },
+  );
+}
+
+type Hook = ReturnType<typeof mount>;
+
+function dataOf(hook: Hook): ExploreReadyData {
+  const vm = hook.result.current;
+  if (vm.status !== 'ready') throw new Error(`expected ready, got ${vm.status}`);
+  return vm.data;
+}
+
+function propsOf(hook: Hook) {
+  const props = dataOf(hook).map.props;
+  if (props === null) throw new Error('the map has no props yet');
+  return props;
+}
+
+async function loaded(options: Parameters<typeof mount>[0] = {}): Promise<Hook> {
+  const hook = mount(options);
+  await until(() => hook.result.current.status === 'ready');
+  return hook;
+}
+
+async function withMap(options: Parameters<typeof mount>[0] = {}): Promise<Hook> {
+  const hook = await loaded(options);
+  await until(() => dataOf(hook).map.props !== null);
+  return hook;
+}
+
+describe('useExploreViewModel', () => {
+  it('starts on the mixed grid', async () => {
+    const hook = await loaded();
+    const data = dataOf(hook);
+    expect(requests('GET', '/v1/explore').map((request) => request.query)).toEqual([{}]);
+    expect(requests('GET', '/v1/offices')).toEqual([]);
+    expect(data.grid.source).toBe('mix');
+    expect(data.total).toBeNull();
+    expect(data.grid.status).toBe('end');
+    expect(data.grid.items.map((cell) => cell.office.office.id)).toEqual([
+      TREASURER.id,
+      WARD_3.id,
+      SCHOOL.id,
+    ]);
+    expect(data.grid.items[0]?.office.actions.runState).toBe('hidden');
+    expect(data.viewerIssueIds).toEqual(['schools', 'transit']);
+    expect(data.activeFilterCount).toBe(0);
+    expect(data.mode).toBe('grid');
+    expect(data.hasLocation).toBe(false);
+    expect(data.setLocationHref).toBe('/settings/location');
+  });
+
+  it('a chip narrows the mixed grid', async () => {
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).onSelectIssue('climate');
+    });
+    await until(() => requests('GET', '/v1/explore').length === 2);
+    expect(requests('GET', '/v1/explore')[1]?.query).toEqual({ issue: 'climate' });
+    await until(() => hook.result.current.status === 'ready');
+    expect(dataOf(hook).selectedIssueId).toBe('climate');
+    expect(dataOf(hook).grid.source).toBe('mix');
+  });
+
+  it('a filter switches to the office list', async () => {
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).onApplyFilters({
+        ...DEFAULT_EXPLORE_FILTERS,
+        sort: 'ease',
+        minPayCents: 4000000,
+      });
+    });
+    await until(
+      () => hook.result.current.status === 'ready' && dataOf(hook).grid.source === 'offices',
+    );
+    await until(() => dataOf(hook).total !== null);
+    expect(requests('GET', '/v1/offices').map((request) => request.query)).toEqual([
+      { sort: 'ease', minPay: '4000000', issue: 'schools,transit', limit: '20' },
+    ]);
+    expect(dataOf(hook).total).toBe(38);
+    expect(dataOf(hook).activeFilterCount).toBe(2);
+    expect(dataOf(hook).grid.items.map((cell) => cell.office.office.id)).toEqual([
+      TREASURER.id,
+      COMMISSION.id,
+    ]);
+  });
+
+  it('counts pending filters after 300 ms and drops the earlier count', async () => {
+    const signals: { maxHours: string | null; signal: AbortSignal | null }[] = [];
+    useRoutes({
+      'GET /v1/offices': (request) =>
+        request.query.maxHours === '10' ? { kind: 'hang' } : json(200, officePage([], 38)),
+    });
+    const stubbed = globalThis.fetch;
+    vi.stubGlobal('fetch', (input: string, init?: RequestInit) => {
+      const url = new URL(input, 'http://api.test');
+      if (url.searchParams.get('limit') === '1') {
+        signals.push({ maxHours: url.searchParams.get('maxHours'), signal: init?.signal ?? null });
+      }
+      return stubbed(input, init);
+    });
+    const counts = (): RecordedRequest[] =>
+      requests('GET', '/v1/offices').filter((request) => request.query.limit === '1');
+
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).onOpenFilters();
+    });
+    await until(() => dataOf(hook).pendingTotal === 38);
+    expect(counts()).toHaveLength(1);
+    expect(dataOf(hook).filtersOpen).toBe(true);
+
+    act(() => {
+      dataOf(hook).onPendingFiltersChange({ ...DEFAULT_EXPLORE_FILTERS, sort: 'pay' });
+    });
+    await tick(100);
+    act(() => {
+      dataOf(hook).onPendingFiltersChange({ ...DEFAULT_EXPLORE_FILTERS, sort: 'impact' });
+    });
+    await tick(299);
+    expect(counts()).toHaveLength(1);
+    await tick(1);
+    expect(counts()).toHaveLength(2);
+    expect(counts()[1]?.query).toEqual({
+      sort: 'impact',
+      issue: 'schools,transit',
+      limit: '1',
+    });
+    expect(dataOf(hook).pendingTotal).toBeNull();
+    await until(() => dataOf(hook).pendingTotal === 38);
+    // Nothing is applied.
+    expect(dataOf(hook).filters).toEqual(DEFAULT_EXPLORE_FILTERS);
+
+    act(() => {
+      dataOf(hook).onPendingFiltersChange({ ...DEFAULT_EXPLORE_FILTERS, maxHours: 10 });
+    });
+    await tick(300);
+    expect(counts()).toHaveLength(3);
+    expect(dataOf(hook).pendingTotal).toBeNull();
+    act(() => {
+      dataOf(hook).onPendingFiltersChange({ ...DEFAULT_EXPLORE_FILTERS, maxHours: 20 });
+    });
+    await tick(300);
+    await until(() => dataOf(hook).pendingTotal === 38);
+    const hung = signals.find((entry) => entry.maxHours === '10');
+    expect(hung?.signal?.aborted).toBe(true);
+
+    act(() => {
+      dataOf(hook).onCloseFilters();
+    });
+    expect(dataOf(hook).pendingTotal).toBeNull();
+    expect(dataOf(hook).filtersOpen).toBe(false);
+  });
+
+  it('searches 300 ms after the last keystroke from two characters', async () => {
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).search.onQueryChange('w');
+    });
+    await tick(1000);
+    expect(requests('GET', '/v1/search')).toEqual([]);
+    expect(dataOf(hook).search.active).toBe(true);
+    expect(dataOf(hook).search.status).toBe('idle');
+
+    for (const text of ['wh', 'who']) {
+      await tick(50);
+      act(() => {
+        dataOf(hook).search.onQueryChange(text);
+      });
+    }
+    await tick(299);
+    expect(requests('GET', '/v1/search')).toEqual([]);
+    await tick(1);
+    expect(requests('GET', '/v1/search').map((request) => request.query)).toEqual([
+      { q: 'who', type: 'all' },
+    ]);
+    await until(() => dataOf(hook).search.status === 'ready');
+    // Only office items are kept.
+    expect(dataOf(hook).search.offices.map((entry) => entry.office.id)).toEqual([WARD_3.id]);
+    // Only the search carries the text in its query; the place search carries it in its body.
+    const carrying = stub.requests.filter((request) => JSON.stringify(request).includes('who'));
+    expect(carrying.map((request) => [request.path, request.query])).toEqual([
+      ['/v1/geo/autocomplete', {}],
+      ['/v1/search', { q: 'who', type: 'all' }],
+    ]);
+  });
+
+  it('asks for places from three characters after 250 ms', async () => {
+    const stubbed = globalThis.fetch;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let posts = 0;
+    vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
+      if (init?.method === 'POST' && input.endsWith('/v1/geo/autocomplete')) {
+        posts += 1;
+        if (posts === 1) await gate;
+      }
+      return stubbed(input, init);
+    });
+    useRoutes({
+      'POST /v1/geo/autocomplete': (request) => {
+        const { q } = request.body as { q: string };
+        const label = q === 'Fix' ? 'Older answer, ZZ' : 'Fixture Town, ZZ';
+        return json(200, { items: [{ ...RALEIGH, label }], nextCursor: null, attribution: null });
+      },
+    });
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).search.onQueryChange('Fi');
+    });
+    await tick(500);
+    expect(posts).toBe(0);
+    act(() => {
+      dataOf(hook).search.onQueryChange('Fix');
+    });
+    await tick(249);
+    expect(posts).toBe(0);
+    await tick(1);
+    expect(posts).toBe(1);
+
+    act(() => {
+      dataOf(hook).search.onQueryChange('Fixt');
+    });
+    await tick(250);
+    await until(() => dataOf(hook).search.places.length === 1);
+    expect(dataOf(hook).search.places).toEqual([
+      { id: 'p0', label: 'Fixture Town, ZZ', kind: 'city' },
+    ]);
+    // The older answer arrives last and is dropped.
+    release();
+    await tick(50);
+    expect(dataOf(hook).search.places).toEqual([
+      { id: 'p0', label: 'Fixture Town, ZZ', kind: 'city' },
+    ]);
+    expect(requests('POST', '/v1/geo/autocomplete').map((request) => request.body)).toEqual([
+      { q: 'Fixt', kind: 'place' },
+      { q: 'Fix', kind: 'place' },
+    ]);
+  });
+
+  it('the search text never reaches the router', async () => {
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).search.onQueryChange('who sets the rates');
+    });
+    await tick(300);
+    await until(() => dataOf(hook).search.offices.length === 1);
+    act(() => {
+      dataOf(hook).search.onOpenOffice(WARD_3.id);
+    });
+    expect(routerCalls).toEqual([{ op: 'push', path: `/office/${WARD_3.slug}` }]);
+    for (const call of routerCalls) {
+      expect(call.path ?? '').not.toContain('who');
+      expect(call.path ?? '').not.toContain('rates');
+    }
+  });
+
+  it('records the click, then opens the office', async () => {
+    useRoutes({ 'GET /v1/search': json(200, searchResult('s1')) });
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).search.onQueryChange('ward');
+    });
+    await tick(300);
+    await until(() => dataOf(hook).search.offices.length === 1);
+    act(() => {
+      dataOf(hook).search.onOpenOffice(WARD_3.id);
+    });
+    // The office opens at once, without waiting for the click.
+    expect(routerCalls).toEqual([{ op: 'push', path: `/office/${WARD_3.slug}` }]);
+    await tick(10);
+    expect(requests('POST', '/v1/search/s1/click').map((request) => request.body)).toEqual([
+      { officeId: WARD_3.id },
+    ]);
+  });
+
+  it('sends no click for a search with no searchId', async () => {
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).search.onQueryChange('ward');
+    });
+    await tick(300);
+    await until(() => dataOf(hook).search.offices.length === 1);
+    act(() => {
+      dataOf(hook).search.onOpenOffice(WARD_3.id);
+    });
+    await tick(10);
+    expect(stub.requests.filter((request) => request.path.endsWith('/click'))).toEqual([]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/office/${WARD_3.slug}` }]);
+  });
+
+  it('a place flies the map', async () => {
+    const hook = await withMap();
+    act(() => {
+      dataOf(hook).search.onFocusChange(true);
+      dataOf(hook).search.onQueryChange('Fixture Town');
+    });
+    await tick(250);
+    await until(() => dataOf(hook).search.places.length === 1);
+    act(() => {
+      dataOf(hook).search.onSelectPlace('p0');
+    });
+    const data = dataOf(hook);
+    expect(data.mode).toBe('map');
+    expect(data.search.active).toBe(false);
+    expect(data.search.places).toEqual([]);
+    expect(data.map.props?.cameraRequest).toEqual({
+      seq: 1,
+      kind: 'point',
+      point: [RALEIGH.lng, RALEIGH.lat],
+      zoom: 10,
+    });
+    // A place id no longer offered does nothing.
+    act(() => {
+      dataOf(hook).search.onSelectPlace('p0');
+    });
+    expect(dataOf(hook).map.props?.cameraRequest?.seq).toBe(1);
+  });
+
+  it('does not follow a place outside the covered areas', async () => {
+    useRoutes({
+      'POST /v1/geo/autocomplete': json(200, {
+        items: [{ ...RALEIGH, lat: 21.31, lng: -157.86 }],
+        nextCursor: null,
+        attribution: null,
+      }),
+    });
+    const hook = await withMap();
+    act(() => {
+      dataOf(hook).search.onQueryChange('Fixture Island');
+    });
+    await tick(250);
+    await until(() => dataOf(hook).search.places.length === 1);
+    act(() => {
+      dataOf(hook).search.onSelectPlace('p0');
+    });
+    expect(dataOf(hook).mode).toBe('grid');
+    expect(dataOf(hook).map.props?.cameraRequest).toBeNull();
+  });
+
+  it('near me flies to the device', async () => {
+    const original = location.getCurrentPosition.bind(location);
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.spyOn(location, 'getCurrentPosition').mockImplementation(async () => {
+      await gate;
+      return original();
+    });
+    locationFake.scriptPosition({ kind: 'position', lat: 35.78, lng: -78.64, precision: 'exact' });
+    const hook = await withMap();
+    act(() => {
+      propsOf(hook).onNearMe();
+    });
+    expect(dataOf(hook).map.nearMe).toEqual({ status: 'asking', failure: null });
+    await tick();
+    expect(dataOf(hook).map.nearMe).toEqual({ status: 'locating', failure: null });
+    release();
+    await tick();
+    expect(dataOf(hook).map.nearMe).toEqual({ status: 'idle', failure: null });
+    expect(propsOf(hook).cameraRequest).toEqual({
+      seq: 1,
+      kind: 'point',
+      point: [-78.64, 35.78],
+      zoom: 11,
+    });
+  });
+
+  it('near me failures', async () => {
+    locationFake.scriptPermission('blocked');
+    const hook = await withMap({ me: fixtureMe({ location: WITH_PLACE }) });
+    act(() => {
+      propsOf(hook).onNearMe();
+    });
+    await tick();
+    expect(locationFake.calls).toEqual([{ op: 'getPermission' }]);
+    expect(dataOf(hook).map.nearMe).toEqual({ status: 'idle', failure: 'blocked' });
+    expect(propsOf(hook).cameraRequest).toEqual({
+      seq: 1,
+      kind: 'bounds',
+      bounds: HOME,
+      maxZoom: 12,
+    });
+
+    locationFake.scriptPermission('granted');
+    locationFake.scriptPosition({ kind: 'position', lat: 30, lng: -40, precision: 'exact' });
+    act(() => {
+      propsOf(hook).onNearMe();
+    });
+    await tick();
+    expect(dataOf(hook).map.nearMe).toEqual({ status: 'idle', failure: 'outside_us' });
+    // No new camera request.
+    expect(propsOf(hook).cameraRequest?.seq).toBe(1);
+    // The fake records operations only, never a coordinate.
+    for (const call of locationFake.calls) {
+      expect(Object.keys(call)).toEqual(['op']);
+    }
+  });
+
+  it('asks for the permission once when it was never asked', async () => {
+    locationFake.scriptPermission('undetermined');
+    locationFake.scriptRequest('denied');
+    const hook = await withMap();
+    act(() => {
+      propsOf(hook).onNearMe();
+    });
+    await tick();
+    expect(locationFake.calls).toEqual([{ op: 'getPermission' }, { op: 'requestPermission' }]);
+    expect(dataOf(hook).map.nearMe).toEqual({ status: 'idle', failure: 'denied' });
+    // No home area: no camera request.
+    expect(propsOf(hook).cameraRequest).toBeNull();
+  });
+
+  it('opens on an office handed over by the mini map', async () => {
+    openExploreOnOffice(TREASURER);
+    const hook = await withMap();
+    const data = dataOf(hook);
+    expect(data.mode).toBe('map');
+    expect(data.map.props?.selection).toMatchObject({
+      kind: 'district',
+      districtId: TREASURER.district.id,
+    });
+    expect(data.map.props?.cameraRequest).toMatchObject({ kind: 'bounds', maxZoom: 14 });
+    expect(data.map.props?.level).toBe('county');
+
+    const other: OfficeSummary = {
+      ...WARD_3,
+      outline: { svg: 'M0 0 L10 0 L10 10 Z', bbox: OUTLINE_BBOX },
+    };
+    act(() => {
+      openExploreOnOffice(other);
+    });
+    expect(propsOf(hook).selection).toMatchObject({ districtId: WARD_3.district.id });
+    expect(propsOf(hook).level).toBe('local');
+    expect(propsOf(hook).cameraRequest?.seq).toBeGreaterThan(
+      data.map.props?.cameraRequest?.seq ?? 0,
+    );
+  });
+
+  it('opens on the map for view=map', async () => {
+    const hook = await loaded({ view: 'map' });
+    expect(dataOf(hook).mode).toBe('map');
+    act(() => {
+      dataOf(hook).onModeChange('grid');
+    });
+    expect(dataOf(hook).mode).toBe('grid');
+  });
+
+  it('opens on the local level for a viewer with districts', async () => {
+    const hook = await withMap({ me: fixtureMe({ location: WITH_PLACE }) });
+    expect(propsOf(hook).level).toBe('local');
+    expect(propsOf(hook).viewerDistricts.map((district) => district.districtId)).toEqual([
+      LOCAL_DISTRICT.district.id,
+    ]);
+    expect(propsOf(hook).homeBounds).toEqual(HOME);
+    expect(requests('GET', '/v1/me/districts')).toHaveLength(1);
+    hook.unmount();
+
+    queryClientFake.reset();
+    stub.requests.length = 0;
+    const without = await withMap({ me: fixtureMe() });
+    expect(propsOf(without).level).toBe('federal');
+    expect(propsOf(without).homeBounds).toBeNull();
+    expect(requests('GET', '/v1/me/districts')).toEqual([]);
+  });
+
+  it('the place sheet follows the selection and the metric', async () => {
+    useRoutes({
+      'GET /v1/offices': (request) =>
+        request.query.sort === 'pay'
+          ? apiError(422, 'area_too_large')
+          : json(200, officePage([TREASURER, COMMISSION], 2)),
+    });
+    const hook = await withMap();
+    const selection: MapSelection = {
+      kind: 'district',
+      districtId: 'd-fixture-county',
+      tileId: 9,
+      level: 'county',
+      name: 'Fixture County',
+      officeCount: null,
+      outline: null,
+    };
+    act(() => {
+      propsOf(hook).onSelectionChange(selection, 'press');
+    });
+    await until(() => dataOf(hook).map.sheet?.offices.status === 'end');
+    expect(requests('GET', '/v1/offices').map((request) => request.query)).toEqual([
+      { district: 'd-fixture-county', sort: 'opportunity', limit: '20' },
+    ]);
+    expect(dataOf(hook).map.sheet?.place).toEqual({
+      name: 'Fixture County',
+      officeCount: null,
+      position: 1,
+      of: 2,
+    });
+
+    act(() => {
+      propsOf(hook).onMetricChange('ease');
+    });
+    await until(() => requests('GET', '/v1/offices').length === 2);
+    expect(requests('GET', '/v1/offices')[1]?.query).toEqual({
+      district: 'd-fixture-county',
+      sort: 'ease',
+      limit: '20',
+    });
+
+    act(() => {
+      propsOf(hook).onMetricChange('pay');
+    });
+    await until(() => dataOf(hook).map.sheet?.errorCode !== null);
+    expect(dataOf(hook).map.sheet?.errorCode).toBe('area_too_large');
+    await tick(5000);
+    expect(
+      requests('GET', '/v1/offices').filter((request) => request.query.sort === 'pay'),
+    ).toHaveLength(1);
+
+    act(() => {
+      dataOf(hook).map.sheet?.onSwipePlace('next');
+    });
+    expect(selectNeighbor).toHaveBeenCalledWith('next');
+    act(() => {
+      dataOf(hook).map.sheet?.onClose();
+    });
+    expect(clearSelection).toHaveBeenCalledTimes(1);
+    expect(dataOf(hook).map.sheet).toBeNull();
+  });
+
+  it('hovering a sheet row highlights its district', async () => {
+    useRoutes({ 'GET /v1/offices': json(200, officePage([WATER, TREASURER], 2)) });
+    const hook = await withMap();
+    act(() => {
+      propsOf(hook).onSelectionChange(
+        {
+          kind: 'district',
+          districtId: 'd-fixture-county',
+          tileId: 9,
+          level: 'county',
+          name: null,
+          officeCount: 2,
+          outline: null,
+        },
+        'press',
+      );
+    });
+    await until(() => dataOf(hook).map.sheet?.offices.items.length === 2);
+    act(() => {
+      dataOf(hook).map.sheet?.onHoverOffice(TREASURER.id);
+    });
+    expect(propsOf(hook).highlight).toEqual({
+      tileId: TREASURER.district.tileId,
+      level: 'county',
+    });
+    expect(dataOf(hook).map.sheet?.place?.position).toBe(2);
+    // The water district is special: it has no layer to highlight.
+    act(() => {
+      dataOf(hook).map.sheet?.onHoverOffice(WATER.id);
+    });
+    expect(propsOf(hook).highlight).toBeNull();
+    expect(dataOf(hook).map.sheet?.place?.position).toBe(1);
+    act(() => {
+      dataOf(hook).map.sheet?.onHoverOffice(null);
+    });
+    expect(propsOf(hook).highlight).toBeNull();
+  });
+
+  it('preloads the map in grid mode', async () => {
+    const grid = await loaded();
+    expect(mapFake.calls.filter((call) => call.op === 'preload')).toHaveLength(1);
+    grid.unmount();
+    mapFake.reset();
+    await loaded({ view: 'map' });
+    expect(mapFake.calls.filter((call) => call.op === 'preload')).toEqual([]);
+  });
+
+  it('reports the map as unsupported for the rest of the visit', async () => {
+    const hook = await withMap();
+    expect(dataOf(hook).map.status).toBe('loading');
+    act(() => {
+      propsOf(hook).onStateChange('ready');
+    });
+    expect(dataOf(hook).map.status).toBe('ready');
+    act(() => {
+      propsOf(hook).onStateChange('unsupported');
+    });
+    act(() => {
+      propsOf(hook).onStateChange('ready');
+    });
+    expect(dataOf(hook).map.status).toBe('unsupported');
+  });
+
+  it('reports a failed map resource and retries it', async () => {
+    let failing = true;
+    useRoutes({
+      'GET /v1/map/meta': (): StubReply =>
+        failing ? apiError(503, 'unavailable') : json(200, FIXTURE_MAP_META),
+    });
+    const hook = await loaded();
+    await until(() => dataOf(hook).map.status === 'error');
+    expect(dataOf(hook).map.props).toBeNull();
+    failing = false;
+    act(() => {
+      dataOf(hook).map.onRetry();
+    });
+    await until(() => dataOf(hook).map.props !== null);
+    expect(dataOf(hook).map.status).toBe('loading');
+  });
+
+  it('ready, stale and offline', async () => {
+    const hook = await loaded();
+    act(() => {
+      queryClientFake.setOnline(false);
+    });
+    expect(hook.result.current).toMatchObject({ status: 'ready', stale: true });
+    hook.unmount();
+
+    queryClientFake.reset();
+    act(() => {
+      queryClientFake.setOnline(false);
+    });
+    const offline = mount();
+    await tick(10);
+    expect(offline.result.current.status).toBe('offline');
+  });
+
+  it('shows the error of a failed grid', async () => {
+    useRoutes({ 'GET /v1/explore': apiError(500, 'internal') });
+    const hook = mount();
+    await until(() => hook.result.current.status === 'error');
+    expect(hook.result.current).toMatchObject({ status: 'error', code: 'internal' });
+  });
+
+  it('takes the slash request when Explore gains focus', async () => {
+    requestSearchFocus();
+    const hook = await loaded();
+    expect(dataOf(hook).search.focusSeq).toBe(1);
+    expect(takeSearchFocusRequest()).toBe(false);
+
+    act(() => {
+      setScreenFocused(false);
+    });
+    requestSearchFocus();
+    act(() => {
+      setScreenFocused(true);
+    });
+    expect(dataOf(hook).search.focusSeq).toBe(2);
+
+    act(() => {
+      setScreenFocused(false);
+    });
+    act(() => {
+      setScreenFocused(true);
+    });
+    expect(dataOf(hook).search.focusSeq).toBe(2);
+
+    // A request made while Explore stays in front waits for the next time it gains focus.
+    requestSearchFocus();
+    await tick(10);
+    expect(dataOf(hook).search.focusSeq).toBe(2);
+    act(() => {
+      setScreenFocused(false);
+    });
+    act(() => {
+      setScreenFocused(true);
+    });
+    expect(dataOf(hook).search.focusSeq).toBe(3);
+  });
+});

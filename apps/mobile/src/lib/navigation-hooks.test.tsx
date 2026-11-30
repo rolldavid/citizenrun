@@ -1,15 +1,46 @@
 import { act } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { linksFake } from '@/test/platform/links';
+import { storageFake } from '@/test/platform/storage';
+import { renderWithProviders } from '@/test/render';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, setScreenFocused } from '@/test/router-mock';
 
-import { useScreenFocused } from './navigation';
+import { SearchShortcutDefault } from '../../app/_layout';
+
+import {
+  resetNavigationState,
+  setRevealShowing,
+  takeSearchFocusRequest,
+  useRevealShowing,
+  useScreenFocused,
+} from './navigation';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('expo-splash-screen', () => ({
+  preventAutoHideAsync: () => Promise.resolve(),
+  hideAsync: () => Promise.resolve(),
+}));
+// The root layout imports the system feature, whose index also exports its screens.
+// react-native-svg 15.16.0 names its CommonJS build as `main`, which loads the phone files; the module
+// build is the one that runs on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/package.json
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module only the app's bundler provides on the web; no
+// test here draws one.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('these tests load no asset');
+  },
+}));
 
 beforeEach(() => {
   resetRouterMock();
+});
+
+afterEach(() => {
+  resetNavigationState();
 });
 
 describe('useScreenFocused', () => {
@@ -32,5 +63,53 @@ describe('useScreenFocused', () => {
     setScreenFocused(false);
     const hook = renderHookWithClient(() => useScreenFocused());
     expect(hook.result.current).toBe(false);
+  });
+});
+
+describe('useRevealShowing', () => {
+  it('the reveal flag is memory only', () => {
+    const hook = renderHookWithClient(() => useRevealShowing());
+    expect(hook.result.current).toBe(false);
+    act(() => {
+      setRevealShowing(true);
+    });
+    expect(hook.result.current).toBe(true);
+    act(() => {
+      setRevealShowing(false);
+    });
+    expect(hook.result.current).toBe(false);
+    expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
+  });
+});
+
+function pressSlash(): void {
+  act(() => {
+    linksFake.emitKey({
+      key: '/',
+      altKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      inTextField: false,
+      preventDefault: () => undefined,
+    });
+  });
+}
+
+describe('SearchShortcutDefault', () => {
+  it('the slash default does nothing in the bare shell', () => {
+    const onNavigate = vi.fn<(item: 'explore') => void>();
+    renderWithProviders(<SearchShortcutDefault onNavigate={onNavigate} enabled={false} />);
+    pressSlash();
+    expect(onNavigate).not.toHaveBeenCalled();
+    expect(takeSearchFocusRequest()).toBe(false);
+  });
+
+  it('the slash default opens Explore in the app shell', () => {
+    const onNavigate = vi.fn<(item: 'explore') => void>();
+    renderWithProviders(<SearchShortcutDefault onNavigate={onNavigate} enabled />);
+    pressSlash();
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+    expect(onNavigate).toHaveBeenCalledWith('explore');
+    expect(takeSearchFocusRequest()).toBe(true);
   });
 });

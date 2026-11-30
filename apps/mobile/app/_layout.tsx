@@ -7,7 +7,7 @@ import {
 } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { I18nextProvider } from 'react-i18next';
+import { I18nextProvider, useTranslation } from 'react-i18next';
 
 import {
   AdultsOnlyScreen,
@@ -20,6 +20,7 @@ import {
 } from '@/features/system';
 import { routePattern } from '@/lib/client-errors';
 import { getI18n } from '@/lib/i18n';
+import { requestSearchFocus } from '@/lib/navigation';
 import { RootErrorBoundary } from '@/lib/root-error-boundary';
 import { links } from '@/platform/links';
 import type { PageKeyEvent } from '@/platform/links';
@@ -27,7 +28,7 @@ import { queryClient } from '@/platform/query-client';
 import { ToastHost } from '@/ui/components/toast';
 import { FontsProvider } from '@/ui/fonts';
 import { useNavigatorTheme } from '@/ui/shells/navigator-theme';
-import { ShortcutProvider } from '@/ui/shortcuts';
+import { ShortcutProvider, useDefaultShortcut } from '@/ui/shortcuts';
 import { ThemeProvider } from '@/ui/theme';
 
 // The native splash stays up until storage and the session have been read.
@@ -58,6 +59,10 @@ export default function RootLayout() {
           <ThemeProvider choice={vm.themeChoice}>
             <FontsProvider ready={vm.fontsReady}>
               <ShortcutProvider subscribeKeyDown={subscribeKeyDown}>
+                <SearchShortcutDefault
+                  onNavigate={vm.onNavigate}
+                  enabled={vm.shell.mode === 'app'}
+                />
                 <ToastHost>
                   <RootLayoutScreenView vm={vm} systemScreen={systemScreen} overlay={overlay}>
                     <NavigationGuard />
@@ -71,6 +76,32 @@ export default function RootLayout() {
       </I18nextProvider>
     </RootErrorBoundary>
   );
+}
+
+/**
+ * SCR-root-layout's / default: where no search field holds the key, it opens Explore with its
+ * search focused. Only in the app shell; in the bare shell the key does nothing.
+ */
+export function SearchShortcutDefault({
+  onNavigate,
+  enabled,
+}: {
+  onNavigate: (item: 'explore') => void;
+  enabled: boolean;
+}): null {
+  const { t } = useTranslation('common');
+  useDefaultShortcut(
+    {
+      key: '/',
+      description: t('ui.shortcuts.search'),
+      handler: () => {
+        requestSearchFocus();
+        onNavigate('explore');
+      },
+    },
+    enabled,
+  );
+  return null;
 }
 
 /** Turns the guard's redirects on. It reads the query cache and the router, so it stands inside both. */

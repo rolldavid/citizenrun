@@ -1,0 +1,275 @@
+import type { ExploreItem, OfficeSummary } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+
+import type { OfficeEntry } from '@/lib/view-models/common.types';
+import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
+
+import type { MapSelection } from '../map/office-map.types';
+
+import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
+import {
+  activeFilterCount,
+  cellsOf,
+  exploreParams,
+  gridSourceOf,
+  highlightOf,
+  initialLevel,
+  officeCellsOf,
+  officeEntryOf,
+  officeListParams,
+  pagedStatusOf,
+  sheetPlaceOf,
+} from './explore.build';
+import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
+import type { ExploreFilters } from './explore.types';
+
+const D = DEFAULT_EXPLORE_FILTERS;
+
+function office(n: number, changes: Partial<OfficeSummary> = {}): OfficeSummary {
+  return fixtureOfficeSummary({
+    id: `01890000-0000-7000-8000-${String(700 + n).padStart(12, '0')}`,
+    slug: `zz-fixture-office-${String(n)}`,
+    ...changes,
+  });
+}
+
+function entryOf(summary: OfficeSummary): OfficeEntry {
+  return officeEntryOf(summary, { setFollowing: () => undefined, setBookmarked: () => undefined });
+}
+
+const DISTRICT: Extract<MapSelection, { kind: 'district' }> = {
+  kind: 'district',
+  districtId: 'd1',
+  tileId: 11,
+  level: 'county',
+  name: 'Fixture County',
+  officeCount: null,
+  outline: null,
+};
+
+const PLACE: Extract<MapSelection, { kind: 'place' }> = {
+  kind: 'place',
+  districtId: 'd2',
+  tileId: 12,
+  point: [-80, 35],
+  officeCount: 7,
+  issueOfficeCount: 3,
+  officeSlug: null,
+  topType: 'city-council',
+  sizeBucket: 'medium',
+};
+
+describe('activeFilterCount', () => {
+  it('counts the filters that differ from the defaults', () => {
+    expect(activeFilterCount(D)).toBe(0);
+    expect(activeFilterCount({ ...D, sort: 'ease' })).toBe(1);
+    expect(
+      activeFilterCount({
+        ...D,
+        minPayCents: 4000000,
+        fitsDayJob: true,
+        maxHours: 20,
+        scope: 'nation',
+      }),
+    ).toBe(4);
+  });
+});
+
+describe('gridSourceOf', () => {
+  it('uses the mixed grid only with no filter and the default sort', () => {
+    expect(gridSourceOf(D)).toBe('mix');
+    expect(gridSourceOf({ ...D, sort: 'pay' })).toBe('offices');
+    expect(gridSourceOf({ ...D, scope: 'nation' })).toBe('offices');
+  });
+});
+
+describe('officeListParams', () => {
+  const all: ExploreFilters[] = [
+    D,
+    { ...D, scope: 'mine', minPayCents: 1000000, maxHours: 10, deadlineWithin: 30 },
+    { ...D, minImpact: 51, minEase: 67, sort: 'deadline', fitsDayJob: true },
+  ];
+
+  it('builds the office list query', () => {
+    expect(
+      officeListParams({ ...D, minPayCents: 4000000, fitsDayJob: true }, null, [], 20),
+    ).toEqual({ sort: 'opportunity', minPay: 4000000, fitsDayJob: 'true', limit: 20 });
+    expect(officeListParams({ ...D, fitsDayJob: false }, null, [], 20)).not.toHaveProperty(
+      'fitsDayJob',
+    );
+    expect(officeListParams(D, 'climate', ['schools', 'transit'], 20).issue).toBe('climate');
+    expect(officeListParams(D, null, ['schools', 'transit', 'climate'], 20).issue).toBe(
+      'schools,transit,climate',
+    );
+    expect(officeListParams(D, null, [], 20)).not.toHaveProperty('issue');
+    expect(
+      officeListParams(
+        { ...D, scope: 'state', maxHours: 40, deadlineWithin: 90, minImpact: 25, minEase: 34 },
+        null,
+        [],
+        1,
+      ),
+    ).toEqual({
+      sort: 'opportunity',
+      scope: 'state',
+      maxHours: 40,
+      deadlineWithin: 90,
+      minImpact: 25,
+      minEase: 34,
+      limit: 1,
+    });
+    for (const filters of all) {
+      for (const issue of [null, 'climate']) {
+        const params = officeListParams(filters, issue, ['schools'], 20);
+        expect(params).not.toHaveProperty('near');
+        expect(params).not.toHaveProperty('bbox');
+        expect(params).not.toHaveProperty('cursor');
+      }
+    }
+  });
+
+  it('asks the mixed grid for the chosen issue, or for none', () => {
+    expect(exploreParams(null)).toEqual({});
+    expect(exploreParams('climate')).toEqual({ issue: 'climate' });
+  });
+});
+
+describe('cellsOf', () => {
+  it('keeps only office items', () => {
+    const items = [
+      { kind: 'office', office: office(1) },
+      { kind: 'post', post: {} },
+      { kind: 'candidate', office: office(2) },
+      { kind: 'office', office: office(1) },
+    ] as unknown as ExploreItem[];
+    const cells = cellsOf(items, entryOf);
+    expect(cells).toHaveLength(1);
+    expect(cells[0]?.office.office.id).toBe(office(1).id);
+    expect(cells[0]?.kind).toBe('office');
+  });
+
+  it('keeps the order of the offices and drops a repeated one', () => {
+    const cells = officeCellsOf([office(2), office(1), office(2)], entryOf);
+    expect(cells.map((cell) => cell.office.office.id)).toEqual([office(2).id, office(1).id]);
+  });
+});
+
+describe('pagedStatusOf', () => {
+  const none = {
+    isPending: false,
+    isFetchingNextPage: false,
+    isFetchNextPageError: false,
+    hasNextPage: false,
+  };
+
+  it('maps the paged status', () => {
+    expect(pagedStatusOf({ ...none, isPending: true, hasNextPage: true })).toBe('loading');
+    expect(pagedStatusOf({ ...none, isFetchingNextPage: true, hasNextPage: true })).toBe(
+      'loadingMore',
+    );
+    expect(pagedStatusOf({ ...none, isFetchNextPageError: true, hasNextPage: true })).toBe(
+      'moreFailed',
+    );
+    expect(pagedStatusOf(none)).toBe('end');
+    expect(pagedStatusOf({ ...none, hasNextPage: true })).toBe('ready');
+  });
+});
+
+describe('initialLevel', () => {
+  it('opens on the local level with a home area', () => {
+    expect(initialLevel([-80.1, 35.4, -79.9, 35.6])).toBe('local');
+    expect(initialLevel(null)).toBe('federal');
+  });
+});
+
+describe('highlightOf', () => {
+  it('highlights only drawn levels', () => {
+    const county = office(1, {
+      district: {
+        id: 'd1',
+        tileId: 77,
+        name: 'Fixture County',
+        level: 'county',
+        geometryQuality: 'exact',
+      },
+    });
+    const special = office(2, {
+      district: {
+        id: 'd2',
+        tileId: 78,
+        name: 'Fixture District',
+        level: 'special',
+        geometryQuality: 'exact',
+      },
+    });
+    expect(highlightOf(county)).toEqual({ tileId: 77, level: 'county' });
+    expect(highlightOf(special)).toBeNull();
+    expect(highlightOf(null)).toBeNull();
+  });
+});
+
+describe('sheetPlaceOf', () => {
+  it("words the sheet's numbers", () => {
+    expect(sheetPlaceOf(PLACE, true, 40, 20, null)).toEqual({
+      name: null,
+      officeCount: 7,
+      position: 1,
+      of: 3,
+    });
+    // Without an issue the place's own count stands.
+    expect(sheetPlaceOf(PLACE, false, 40, 20, null)?.of).toBe(7);
+    expect(sheetPlaceOf(DISTRICT, false, 9, 4, null)).toEqual({
+      name: 'Fixture County',
+      officeCount: null,
+      position: 1,
+      of: 9,
+    });
+    expect(sheetPlaceOf(DISTRICT, true, null, 4, null)?.of).toBe(4);
+    expect(sheetPlaceOf({ ...DISTRICT, officeCount: 12 }, false, 9, 4, null)?.of).toBe(12);
+    expect(sheetPlaceOf(DISTRICT, false, 9, 4, 2)?.position).toBe(3);
+    expect(sheetPlaceOf(DISTRICT, false, 9, 4, null)?.position).toBe(1);
+  });
+});
+
+describe('officeEntryOf', () => {
+  it('office entries keep Run hidden', () => {
+    const calls: [string, boolean][] = [];
+    const open = office(3, { filingStatus: 'open' });
+    const entry = officeEntryOf(open, {
+      setFollowing: (officeId, following) => calls.push([officeId, following]),
+      setBookmarked: () => undefined,
+    });
+    expect(entry.actions.runState).toBe('hidden');
+    expect(entry.actions.runUnavailable).toBeNull();
+    expect(entry.href).toBe(`/office/${open.slug}`);
+    expect(entry.itemKey).toBe(`office:${open.id}`);
+    entry.actions.onToggleFollow();
+    expect(calls).toEqual([[open.id, true]]);
+  });
+});
+
+describe('the fixture offices', () => {
+  it('are eight invented offices of the state ZZ, each in its own tile', () => {
+    expect(FIXTURE_EXPLORE_OFFICES).toHaveLength(8);
+    expect(new Set(FIXTURE_EXPLORE_OFFICES.map((o) => o.district.tileId)).size).toBe(8);
+    for (const o of FIXTURE_EXPLORE_OFFICES) {
+      expect(o.state).toBe('ZZ');
+      expect(o.title.startsWith('Fixture ')).toBe(true);
+      for (const meta of Object.values(o.fieldMeta)) {
+        const url = meta?.sourceUrl ?? null;
+        expect(url === null ? null : new URL(url).hostname).toBe('example.test');
+      }
+    }
+    expect(FIXTURE_EXPLORE_OFFICES.filter((o) => o.outline !== null)).toHaveLength(1);
+    expect(new Set(FIXTURE_EXPLORE_OFFICES.map((o) => o.officeTypeId))).toEqual(
+      new Set([
+        'city-council',
+        'county-treasurer',
+        'sheriff',
+        'school-board',
+        'water-district-board',
+        'utility-commission',
+      ]),
+    );
+  });
+});

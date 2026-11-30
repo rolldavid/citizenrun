@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { resetSessionPresence } from '@/lib/session-state';
+import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
 import { storageFake } from '@/test/platform/storage';
 
@@ -15,15 +16,20 @@ import {
   navigateTo,
   navTargetFor,
   nextPathOf,
+  openExploreOnOffice,
   peekRememberedNext,
   rememberNext,
   rememberTabItem,
   replaceWith,
+  requestSearchFocus,
   resetNavigationState,
   resolveGuard,
   safeInternalPath,
   searchParamOf,
   shellModeFor,
+  subscribePendingExploreOffice,
+  takePendingExploreOffice,
+  takeSearchFocusRequest,
 } from './navigation';
 import type { GuardInput, GuardResult, GuardSession, NavItemId } from './navigation';
 
@@ -294,5 +300,58 @@ describe('location memory', () => {
   it('knows the current location', () => {
     expect(isAtLocation('/sign-in?next=%2Fsettings', '/sign-in', '/settings')).toBe(true);
     expect(isAtLocation('/sign-in?next=%2Fsettings', '/sign-in', null)).toBe(false);
+  });
+});
+
+describe('the office handed to Explore', () => {
+  it('openExploreOnOffice keeps the office for one take', () => {
+    markNavigationReady();
+    const office = fixtureOfficeSummary();
+    openExploreOnOffice(office);
+    expect(takePendingExploreOffice()).toBe(office);
+    expect(takePendingExploreOffice()).toBeNull();
+    expect(routerCalls).toEqual([{ op: 'push', path: '/explore?view=map' }]);
+    expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
+  });
+
+  it('a later office replaces an earlier one', () => {
+    markNavigationReady();
+    const first = fixtureOfficeSummary();
+    const second = fixtureOfficeSummary({ id: '01890000-0000-7000-8000-000000000399' });
+    openExploreOnOffice(first);
+    openExploreOnOffice(second);
+    expect(takePendingExploreOffice()).toBe(second);
+    expect(takePendingExploreOffice()).toBeNull();
+  });
+
+  it('subscribers hear a handed-over office', () => {
+    markNavigationReady();
+    const heard: (string | undefined)[] = [];
+    const unsubscribe = subscribePendingExploreOffice(() => {
+      heard.push(takePendingExploreOffice()?.id);
+    });
+    const office = fixtureOfficeSummary();
+    openExploreOnOffice(office);
+    expect(heard).toEqual([office.id]);
+    unsubscribe();
+    openExploreOnOffice(office);
+    expect(heard).toEqual([office.id]);
+    expect(takePendingExploreOffice()).toBe(office);
+  });
+});
+
+describe('the search-focus request', () => {
+  it('a search-focus request is taken once', () => {
+    markNavigationReady();
+    expect(takeSearchFocusRequest()).toBe(false);
+    requestSearchFocus();
+    expect(takeSearchFocusRequest()).toBe(true);
+    expect(takeSearchFocusRequest()).toBe(false);
+    requestSearchFocus();
+    requestSearchFocus();
+    expect(takeSearchFocusRequest()).toBe(true);
+    expect(takeSearchFocusRequest()).toBe(false);
+    expect(routerCalls).toEqual([]);
+    expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
   });
 });

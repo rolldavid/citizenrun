@@ -1,8 +1,13 @@
 import { BRAND, brandVariant, routeClassOf, siteOrigin } from '@citizenrun/shared';
-import type { BrandVariantName, OnboardingStep, RouteClass } from '@citizenrun/shared';
+import type {
+  BrandVariantName,
+  OfficeSummary,
+  OnboardingStep,
+  RouteClass,
+} from '@citizenrun/shared';
 import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 
 import { assertRouterPath } from '@/lib/router-path';
 import type { Href } from '@/lib/view-models/common.types';
@@ -324,6 +329,77 @@ export function publicPageUrl(path: '/privacy' | '/terms' | '/content-policy'): 
   }
 }
 
+// SCR-explore: the office a mini map row hands to Explore. Memory only, never device storage.
+let pendingExploreOffice: OfficeSummary | null = null;
+const pendingExploreListeners = new Set<() => void>();
+
+/** SCR-office-slug's mini map row: keep the office in memory and open Explore's map. */
+export function openExploreOnOffice(office: OfficeSummary): void {
+  pendingExploreOffice = office;
+  for (const listener of [...pendingExploreListeners]) {
+    listener();
+  }
+  navigateTo('/explore?view=map');
+}
+
+/** The office a mini map row handed to Explore, once; null when none is waiting. */
+export function takePendingExploreOffice(): OfficeSummary | null {
+  const office = pendingExploreOffice;
+  pendingExploreOffice = null;
+  return office;
+}
+
+/** Called whenever openExploreOnOffice stores an office; returns the unsubscribe function. */
+export function subscribePendingExploreOffice(listener: () => void): () => void {
+  pendingExploreListeners.add(listener);
+  return () => {
+    pendingExploreListeners.delete(listener);
+  };
+}
+
+// SCR-onboarding-reveal. Memory only.
+let revealShowing = false;
+const revealListeners = new Set<() => void>();
+
+function subscribeRevealShowing(listener: () => void): () => void {
+  revealListeners.add(listener);
+  return () => {
+    revealListeners.delete(listener);
+  };
+}
+
+function readRevealShowing(): boolean {
+  return revealShowing;
+}
+
+/** True while SCR-onboarding-reveal is drawn. Memory only. */
+export function setRevealShowing(showing: boolean): void {
+  if (revealShowing === showing) return;
+  revealShowing = showing;
+  for (const listener of [...revealListeners]) {
+    listener();
+  }
+}
+
+export function useRevealShowing(): boolean {
+  return useSyncExternalStore(subscribeRevealShowing, readRevealShowing, readRevealShowing);
+}
+
+// SCR-root-layout's / default: a one-shot flag held in memory only.
+let searchFocusRequested = false;
+
+/** The / default of SCR-root-layout: a one-shot flag held in memory only. It navigates nowhere. */
+export function requestSearchFocus(): void {
+  searchFocusRequested = true;
+}
+
+/** Whether a search-focus request was pending; clears it. SCR-explore calls it each time it gains focus. */
+export function takeSearchFocusRequest(): boolean {
+  const requested = searchFocusRequested;
+  searchFocusRequested = false;
+  return requested;
+}
+
 /** Whether the screen it is called in is the one in front. False until the first focus effect. */
 export function useScreenFocused(): boolean {
   const [focused, setFocused] = useState(false);
@@ -338,8 +414,14 @@ export function useScreenFocused(): boolean {
   return focused;
 }
 
-/** Restores every module default: the remembered next and tab, the tracked path, readiness and the held navigation. */
+/**
+ * Restores every module default: the remembered next and tab, the tracked path, readiness, the held
+ * navigation, the office waiting for Explore, the reveal flag and the search-focus request.
+ */
 export function resetNavigationState(): void {
+  pendingExploreOffice = null;
+  revealShowing = false;
+  searchFocusRequested = false;
   rememberedNext = null;
   rememberedTab = null;
   trackedPath = '/';
