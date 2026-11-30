@@ -27,5 +27,9 @@
     "pg-boss": "catalog:",
     "resend": "catalog:",
     "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@mapbox/vector-tile": "2.0.5",
+    "pbf": "4.0.2"
   }
 }
