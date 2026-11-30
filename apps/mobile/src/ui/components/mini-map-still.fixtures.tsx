@@ -27,7 +27,7 @@ export const STATES = {
     testID: 'gallery.mini-map-still-approximate',
   },
   noOutline: { ...EXACT, outline: null, testID: 'gallery.mini-map-still-no-outline' },
-  // The row opens the map: the form it takes once the map exists, shown for its geometry.
+  // The row opens the map on the district: one button, with its chevron.
   pressable: {
     ...EXACT,
     onPress: () => undefined,

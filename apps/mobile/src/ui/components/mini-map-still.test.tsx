@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { getI18n } from '@/lib/i18n';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { motion } from '@/ui/motion';
 import { color, radius, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
@@ -12,6 +13,7 @@ import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { MiniMapStill, miniMapText } from './mini-map-still';
 import type { MiniMapStillProps } from './mini-map-still';
 import { GROUND, PREVIEW, STATES } from './mini-map-still.fixtures';
+import { InteractionPreview } from './pressable';
 
 // react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
 // and it loads the phone files; the module build is the one that draws real svg elements on the web.
@@ -259,6 +261,54 @@ describe('MiniMapStill', () => {
     expect(hasChevron(row)).toBe(true);
     fireEvent.click(row);
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('a press scales the row, and under reduced motion fills it instead', () => {
+    /** The pressable row held down, and the two parts a press changes. */
+    const pressed = (
+      options: RenderWithProvidersOptions,
+    ): { mover: HTMLElement | null; filled: HTMLElement[] } => {
+      cleanup();
+      renderWithProviders(
+        <InteractionPreview state={{ pressed: true }}>
+          <MiniMapStill {...STATES.pressable} />
+        </InteractionPreview>,
+        options,
+      );
+      const row = screen.getByTestId(STATES.pressable.testID);
+      const fill = written(color[options.theme ?? 'light'].pressedBg);
+      return {
+        mover: row.querySelector<HTMLElement>('[style*="transform"]'),
+        filled: [...row.querySelectorAll<HTMLElement>('*')].filter(
+          (part) => part.style.backgroundColor === fill,
+        ),
+      };
+    };
+    for (const theme of ['light', 'dark'] as const) {
+      // MO-press: a scale, and no fill.
+      const moving = pressed({ theme });
+      expect(moving.mover?.style.transform, theme).toBe(`scale(${String(motion.scale.press)})`);
+      expect(moving.filled, theme).toEqual([]);
+      // Reduced motion: nothing scales, and the whole row shows the pressed fill.
+      const still = pressed({ theme, reducedMotion: true });
+      expect(still.mover?.style.transform, theme).toBe('scale(1)');
+      expect(still.filled, theme).toHaveLength(1);
+      expect(still.filled[0]?.style.borderRadius, theme).toBe(`${String(radius.control)}px`);
+      expect(still.filled[0]?.style.minHeight, theme).toBe(`${String(size.target)}px`);
+    }
+    // At rest neither form marks the row.
+    for (const reducedMotion of [false, true]) {
+      const row = draw(STATES.pressable, { reducedMotion });
+      const fill = written(color.light.pressedBg);
+      expect(row.querySelector<HTMLElement>('[style*="transform"]')?.style.transform).toBe(
+        'scale(1)',
+      );
+      expect(
+        [...row.querySelectorAll<HTMLElement>('*')].some(
+          (part) => part.style.backgroundColor === fill,
+        ),
+      ).toBe(false);
+    }
   });
 
   it('a pressable row is named by every line it shows, then by what it opens', () => {

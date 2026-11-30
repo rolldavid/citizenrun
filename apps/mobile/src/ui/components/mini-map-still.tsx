@@ -79,7 +79,8 @@ const CHEVRON: ViewStyle = { marginLeft: space.x2 };
  * MAP-mini-map: where an office is, as a still. The district as one solid shape in a raised
  * square with round corners and no edge line, beside its name and its level. It draws our own
  * shape alone: no base map, no map library and no credit (D-207). The row is a target, with its
- * chevron, only where it opens something.
+ * chevron, only where it opens something: given `onPress` and an outline, the whole row is one
+ * button that opens the map on the district.
  */
 export function MiniMapStill({
   outline,
@@ -94,8 +95,11 @@ export function MiniMapStill({
   // With no outline there is nothing to show on a map.
   const press = outline === null ? null : onPress;
   const opens = press !== null;
-  const row = (
-    <View style={ROW}>
+  /** The row, on `fill` when it shows its pressed state as a fill. */
+  const rowOn = (fill: string | null): JSX.Element => (
+    <View
+      style={[ROW, fill === null ? null : { backgroundColor: fill, borderRadius: radius.control }]}
+    >
       {/* The square is a picture of what the words beside it name. */}
       <View
         style={[
@@ -131,7 +135,7 @@ export function MiniMapStill({
   );
 
   if (press === null) {
-    return <View testID={testID}>{row}</View>;
+    return <View testID={testID}>{rowOn(null)}</View>;
   }
   // The name starts with the words the row shows, in the order it draws them, then says what a
   // press does (D-874). A line that ends a sentence is not given a second full stop.
@@ -148,7 +152,8 @@ export function MiniMapStill({
       testID={testID}
       onPress={press}
     >
-      {row}
+      {/* MO-press: the row scales under a finger. Where nothing may scale, it fills instead. */}
+      {({ swapsFill }) => rowOn(swapsFill ? theme.color.pressedBg : null)}
     </Pressable>
   );
 }
