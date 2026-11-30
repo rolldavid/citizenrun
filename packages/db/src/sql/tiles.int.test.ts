@@ -162,7 +162,7 @@ function sumOf(rows: readonly FeatureRow[], key: string): number {
 }
 
 describe('L-tile-districts', () => {
-  it("district features carry 03b's properties", async () => {
+  it('district features carry the L-tile-districts properties', async () => {
     const rows = await districtRows('county', world.labelPoints.county, 5);
     expect(rowOf(rows, world.districts.county.tileId)).toEqual({
       district_id: world.districts.county.id,
