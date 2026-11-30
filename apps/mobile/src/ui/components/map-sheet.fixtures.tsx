@@ -53,7 +53,7 @@ const SCHOOLS: Office = {
   issueId: null,
   title: 'School Board',
   line: 'Fixture Alder, ZZ · pays $450 a month',
-  deadline: { flagLabel: null, text: 'opens Jan 4, 2027' },
+  deadline: { flagLabel: null, text: 'opens Mon, Jan 4, 2027' },
   href: '/office/fixture-school-board',
 };
 const FIRE: Office = {
@@ -130,7 +130,7 @@ export const STATES = {
     offices: [
       {
         ...WATER,
-        title: 'Fixture Regional Water Reclamation District Board, Seat Four',
+        title: 'Fixture Regional Water Reclamation District Board, Section 4',
         issueId: 'water-land',
         issueName: 'Water and land',
         deadline: { flagLabel: '5 days to file', text: 'closes Fri, Nov 20' },

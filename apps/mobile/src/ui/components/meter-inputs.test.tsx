@@ -165,7 +165,7 @@ describe('MeterInputs', () => {
     expect(STATES.impactInputs.inputs.map((input) => input.sentence)).toEqual([
       'This office decides rent rules in Fixture Alder.',
       'It shares that power with the city council.',
-      'The term is four years.',
+      'The term is 4 years.',
     ]);
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
