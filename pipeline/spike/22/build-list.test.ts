@@ -8,6 +8,7 @@ import {
   drawWashington,
   familyCandidates,
   washingtonEntries,
+  washingtonVersionBasis,
 } from './build-list.ts';
 import { washingtonVersionCode } from './select.ts';
 import type { CongressMeasure, FamilyVerdict, WashingtonBill } from './build-list.ts';
@@ -226,6 +227,7 @@ function bill(n: number, overrides: Partial<WashingtonBill> = {}): WashingtonBil
       }),
     ],
     hasDatedVersion: true,
+    versionCount: 1,
     ...overrides,
   };
 }
@@ -241,7 +243,7 @@ describe('drawWashington', () => {
       facts: [{ ...(bill(5000).facts[0] as RollCallFacts), contest: 'lopsided' }],
     });
     const undated = Array.from({ length: 20 }, (_, i) =>
-      bill(6000 + i, { hasDatedVersion: false }),
+      bill(6000 + i, { hasDatedVersion: false, versionCount: 0 }),
     );
     const draw = drawWashington({
       bills: [...bills, lopsided, ...undated],
@@ -252,7 +254,7 @@ describe('drawWashington', () => {
     expect(draw.drawn[0]?.measureKey).toBe(appendix.measureKey);
     expect(new Set(draw.drawn.map((b) => b.measureKey)).size).toBe(150);
     expect(draw.drawn.some((b) => b.measureKey === lopsided.measureKey)).toBe(false);
-    expect(draw.drawn.slice(1).every((b) => b.hasDatedVersion)).toBe(true);
+    expect(draw.drawn.slice(1).every((b) => washingtonVersionBasis(b) === 'dated')).toBe(true);
     const codes = new Map(draw.drawn.map((b) => [b.measureKey, 'title']));
     const entries = washingtonEntries(
       draw.drawn,
@@ -265,6 +267,32 @@ describe('drawWashington', () => {
       version_key: `${appendix.measureKey}@title`,
     });
     expect(entries.slice(1).every((e) => e.reason === 'random')).toBe(true);
+  });
+
+  it('an undated bill is drawn on its last version and a bill with no version is replaced', () => {
+    const undated = Array.from({ length: 100 }, (_, i) =>
+      bill(i + 1, { hasDatedVersion: false, versionCount: 2 }),
+    );
+    const none = Array.from({ length: 100 }, (_, i) =>
+      bill(1000 + i, { hasDatedVersion: false, versionCount: 0 }),
+    );
+    const dated = Array.from({ length: 100 }, (_, i) => bill(2000 + i));
+    const draw = drawWashington({
+      bills: [appendix, ...undated, ...none, ...dated],
+      appendixKey: appendix.measureKey,
+      count: 150,
+    });
+    expect(draw.drawn).toHaveLength(150);
+    expect(draw.population).toBe(300);
+    expect(draw.drawn.some((b) => b.versionCount === 0)).toBe(false);
+    expect(draw.skippedNoVersion).toBeGreaterThan(0);
+    expect(draw.undatedLast).toBe(
+      draw.drawn.filter((b) => washingtonVersionBasis(b) === 'undated_last').length,
+    );
+    expect(draw.undatedLast).toBeGreaterThan(0);
+    expect(washingtonVersionBasis(undated[0] as WashingtonBill)).toBe('undated_last');
+    expect(washingtonVersionBasis(none[0] as WashingtonBill)).toBeNull();
+    expect(washingtonVersionBasis(dated[0] as WashingtonBill)).toBe('dated');
   });
 
   it('the same bills in another order give the same draw', () => {

@@ -354,7 +354,22 @@ export type WashingtonBill = {
   readonly session: string;
   readonly facts: readonly RollCallFacts[];
   readonly hasDatedVersion: boolean;
+  /** How many version rows the dump lists for the bill. */
+  readonly versionCount: number;
 };
+
+/**
+ * How a drawn bill's version was tied: `dated` by PIPE-version-match rule 4, or `undated_last`,
+ * the last listed version of a bill whose every version row is undated (the spike's Washington
+ * draw only, D-416).
+ */
+export type WashingtonVersionBasis = 'dated' | 'undated_last';
+
+/** The basis of a bill's version, or null when the bill lists no version at all (no_version). */
+export function washingtonVersionBasis(bill: WashingtonBill): WashingtonVersionBasis | null {
+  if (bill.hasDatedVersion) return 'dated';
+  return bill.versionCount > 0 ? 'undated_last' : null;
+}
 
 const DATED = /^\d{4}-\d{2}-\d{2}/;
 
@@ -365,13 +380,19 @@ export function hasDatedVersion(versions: readonly DumpRow[]): boolean {
 
 /**
  * The Washington half: E2SHB 1110 first, then the seeded draw of the bills with a contested
- * `wa-house` passage roll call, a bill with no dated version (no_version) replaced by the next.
+ * `wa-house` passage roll call. A bill whose every version is undated is drawn on its last listed
+ * version (`undated_last`); a bill with no version row at all (no_version) is replaced by the next.
  */
 export function drawWashington(input: {
   bills: readonly WashingtonBill[];
   appendixKey: string;
   count: number;
-}): { drawn: WashingtonBill[]; skippedNoVersion: number; population: number } {
+}): {
+  drawn: WashingtonBill[];
+  skippedNoVersion: number;
+  undatedLast: number;
+  population: number;
+} {
   const appendix = input.bills.find((bill) => bill.measureKey === input.appendixKey);
   if (appendix === undefined) throw new AppendixNotFound('e2shb1110');
   const population = input.bills
@@ -385,13 +406,14 @@ export function drawWashington(input: {
   let skippedNoVersion = 0;
   for (const bill of seededShuffle(population, SPIKE_SEEDS.washington)) {
     if (drawn.length >= input.count) break;
-    if (!bill.hasDatedVersion) {
+    if (washingtonVersionBasis(bill) === null) {
       skippedNoVersion += 1;
       continue;
     }
     drawn.push(bill);
   }
-  return { drawn, skippedNoVersion, population: population.length };
+  const undatedLast = drawn.filter((b) => washingtonVersionBasis(b) === 'undated_last').length;
+  return { drawn, skippedNoVersion, undatedLast, population: population.length };
 }
 
 /** The `wa-house` roll calls of every bill, grouped by bill, with their facts. */
@@ -436,6 +458,7 @@ export function washingtonBills(
       session: sessions.get(bill['legislative_session_id'] ?? '') ?? '',
       facts,
       hasDatedVersion: hasDatedVersion(versions),
+      versionCount: versions.length,
     });
   }
   return out.sort((a, b) => byKey(a.measureKey, b.measureKey));
@@ -699,6 +722,7 @@ async function main(argv: readonly string[]): Promise<number> {
     population: wa.population,
     drawn: wa.drawn.length,
     skippedNoVersion: wa.skippedNoVersion,
+    undatedLast: wa.undatedLast,
   });
 
   const list: MeasureList = {
