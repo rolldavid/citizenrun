@@ -47,6 +47,17 @@ export const cards = {
     captionDays_other: 'days to file · closes {{date}}',
     captionPayOnly: 'pay',
   },
+  thumb: {
+    captionYear: 'a year',
+    captionMonth: 'a month',
+    captionMeeting: 'per meeting',
+    captionUnpaid: 'unpaid',
+    captionVotes: 'votes to win',
+    captionDays_one: 'day to file',
+    captionDays_other: 'days to file',
+    daysDate_one: '{{count}} day · {{date}}',
+    daysDate_other: '{{count}} days · {{date}}',
+  },
   fact: {
     pay: 'Pay',
     votesToWin: 'Votes to win',

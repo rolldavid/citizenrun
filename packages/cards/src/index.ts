@@ -27,6 +27,9 @@ export type { OfficeGlyphSvgProps } from './art/office-glyph.tsx';
 export { OFFICE_ART_IDS } from './generated/index.ts';
 export type { CanvasPage, CardContext, FeedCanvasOptions } from './feed.ts';
 export { CardCanvas } from './templates/card-canvas.tsx';
+export { ThumbnailCanvas } from './templates/thumbnail.tsx';
+export { buildOfficeThumb } from './model/thumbnail.ts';
+export type { ThumbModel } from './model/thumbnail.ts';
 export {
   altText as runAgainstAltText,
   altTextSentences as runAgainstAltTextSentences,
