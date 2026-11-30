@@ -49,3 +49,11 @@ export { registerScanValue, registerScanSource, scanForLeaks, PrivacyLeakError }
 export { KEEP_TABLES } from './keep-tables.ts';
 export * from './factories/index.ts';
 export type { BucketKind } from './names.ts';
+export {
+  TILE_WORLD_BOXES,
+  TILE_WORLD_TODAY,
+  insertTileWorld,
+  type TileWorld,
+  type TileWorldDistrictKey,
+  type TileWorldOfficeKey,
+} from './tile-world.ts';
