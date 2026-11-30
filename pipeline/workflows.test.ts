@@ -1023,15 +1023,15 @@ describe('pipeline-results.yml', () => {
   it('pipeline-results.yml has the cron 37 11 * * * and no push trigger', () => {
     expect(results.on.schedule.map((entry) => entry.cron)).toEqual(['37 11 * * *']);
     expect(Object.keys(results.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
-    expect(Object.keys(results.jobs)).toEqual(['plan', 'results', 'money']);
+    expect(Object.keys(results.jobs)).toEqual(['plan', 'results', 'money', 'spike-fec-selftest']);
   });
 
-  it('the dispatch command input offers all, results and money', () => {
+  it('the dispatch command input offers all, results, money and spike-fec-selftest', () => {
     expect(results.on.workflow_dispatch.inputs).toEqual({
       command: {
         description: expect.any(String),
         type: 'choice',
-        options: ['all', 'results', 'money'],
+        options: ['all', 'results', 'money', 'spike-fec-selftest'],
         default: 'all',
       },
       states: { description: expect.any(String), type: 'string', default: 'all' },
@@ -1049,6 +1049,7 @@ describe('pipeline-results.yml', () => {
     expect(job(results, 'plan')['timeout-minutes']).toBe(15);
     expect(job(results, 'results')['timeout-minutes']).toBe(360);
     expect(job(results, 'money')['timeout-minutes']).toBe(60);
+    expect(job(results, 'spike-fec-selftest')['timeout-minutes']).toBe(300);
     expect(job(results, 'plan').if).toBe(READY);
     expect(job(results, 'results').if).toBe(
       `${READY} && needs.plan.outputs.run_results == 'true' && needs.plan.outputs.states != '[]'`,
@@ -1097,14 +1098,20 @@ describe('pipeline-results.yml', () => {
       for (const step of entry.steps.slice(2)) {
         expect(step.uses, id).toBeUndefined();
       }
-      expect(entry.env, id).toMatchObject({ ...DATA_ENV, STATES: "${{ inputs.states || 'all' }}" });
+      expect(entry.env, id).toMatchObject(
+        id === 'spike-fec-selftest'
+          ? DATA_ENV
+          : { ...DATA_ENV, STATES: "${{ inputs.states || 'all' }}" },
+      );
     }
   });
 
-  it('only the money job receives FEC_API_KEY', () => {
+  it('only the money and self-test jobs receive FEC_API_KEY', () => {
     expect(results.env).toBeUndefined();
     for (const [id, entry] of Object.entries(results.jobs)) {
-      expect(JSON.stringify(entry).includes('FEC_API_KEY'), id).toBe(id === 'money');
+      expect(JSON.stringify(entry).includes('FEC_API_KEY'), id).toBe(
+        id === 'money' || id === 'spike-fec-selftest',
+      );
     }
     expect(job(results, 'money').env?.FEC_API_KEY).toBe('${{ secrets.FEC_API_KEY }}');
     expect(text('pipeline-results.yml')).not.toMatch(/ANTHROPIC|AI_BUDGET_USD/);
@@ -1123,7 +1130,7 @@ describe('pipeline-results.yml', () => {
     const lines = text('pipeline-results.yml')
       .split('\n')
       .filter((row) => /uses: (?!\.\/)/.test(row));
-    expect(lines).toHaveLength(3);
+    expect(lines).toHaveLength(4);
     for (const line of lines) {
       expect(line).toMatch(
         /uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/,
@@ -1173,6 +1180,9 @@ describe('pipeline-results.yml', () => {
     expect(runResultsPlan('workflow_dispatch', 'money', 'NC', '1').output).toMatch(
       /^run_results=false\nrun_money=true\n/,
     );
+    expect(runResultsPlan('workflow_dispatch', 'spike-fec-selftest', 'all', '1').output).toMatch(
+      /^run_results=false\nrun_money=false\n/,
+    );
     // An input that carries shell syntax stays one argument and runs nothing.
     const hostile = 'NC"; touch "$RUNNER_TEMP/ran';
     const injected = runResultsPlan('workflow_dispatch', 'all', hostile, '1');
@@ -1180,6 +1190,51 @@ describe('pipeline-results.yml', () => {
     expect(existsSync(join(injected.dir, 'ran'))).toBe(false);
     for (const step of job(results, 'plan').steps) {
       expect(step.run ?? '').not.toContain('${{');
+    }
+  });
+  it('pipeline-results offers spike-fec-selftest, whose job runs only when dispatched with it and skips results and money', () => {
+    expect(results.on.workflow_dispatch.inputs['command']?.options).toContain('spike-fec-selftest');
+    const selftest = job(results, 'spike-fec-selftest');
+    expect(selftest.if).toBe(
+      `${READY} && github.event_name == 'workflow_dispatch' && inputs.command == 'spike-fec-selftest'`,
+    );
+    expect(selftest.needs).toBeUndefined();
+    expect(selftest['runs-on']).toBe('ubuntu-24.04');
+    expect(selftest.environment).toBe('staging');
+    expect(selftest.services).toBeUndefined();
+    expect(selftest.strategy).toBeUndefined();
+    expect(selftest.steps.map((step) => step.uses ?? step.run)).toEqual([
+      CHECKOUT,
+      './.github/actions/setup',
+      'pnpm run pipeline spike-fec-selftest',
+    ]);
+    // The plan job plans neither results nor money for this command, so both skip.
+    for (const weekday of ['1', '3']) {
+      expect(
+        runResultsPlan('workflow_dispatch', 'spike-fec-selftest', 'all', weekday).output,
+      ).toMatch(/^run_results=false\nrun_money=false\n/);
+    }
+    // No other job runs the self-test.
+    for (const id of Object.keys(results.jobs)) {
+      if (id === 'spike-fec-selftest') continue;
+      expect(runs(results, id).join('\n'), id).not.toContain('pipeline spike-fec-selftest');
+    }
+  });
+
+  it('the self-test job gets FEC_API_KEY and uploads no artifact', () => {
+    const selftest = job(results, 'spike-fec-selftest');
+    expect(selftest.env).toEqual({ ...DATA_ENV, FEC_API_KEY: '${{ secrets.FEC_API_KEY }}' });
+    for (const step of selftest.steps) {
+      expect(step.uses ?? '').not.toMatch(/artifact/);
+      expect(step.env).toBeUndefined();
+    }
+    expect(JSON.stringify(selftest)).not.toMatch(/artifact|ANTHROPIC/);
+  });
+
+  it('every job keeps the RAILWAY_STAGING_READY condition', () => {
+    expect(Object.keys(results.jobs)).toHaveLength(4);
+    for (const [id, entry] of Object.entries(results.jobs)) {
+      expect(entry.if.startsWith(READY), id).toBe(true);
     }
   });
 });

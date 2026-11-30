@@ -156,6 +156,7 @@ describe('the command line', () => {
         'sample-bundle',
         'snapshots',
         'spike-labels',
+        'spike-fec-selftest',
         'reachability',
         'fetch',
         'housekeeping',

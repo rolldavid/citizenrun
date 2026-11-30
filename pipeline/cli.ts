@@ -72,6 +72,7 @@ import {
   sortedStateCodes,
 } from './stages/s06-crawl.ts';
 import { spikeLabelsCommand } from './spike/22/commands.ts';
+import { runFecSelftest } from './spike/22/fec-selftest.ts';
 import { spikeLabelSource } from './spike/22/resolver.ts';
 import { s07Money } from './stages/s07-money.ts';
 import { s07Results } from './stages/s07-results.ts';
@@ -475,6 +476,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       labels: spikeLabelSource,
     }),
     spikeLabelsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
+    spikeFecSelftestCommand(),
     phrasesDraftCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     {
       name: 'datasets seed',
@@ -665,6 +667,48 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     },
     wavesCommand,
   ];
+}
+
+const SPIKE_FEC_SELFTEST_USAGE = 'spike-fec-selftest [--dry-run]';
+
+/**
+ * `spike-fec-selftest` (PIPE-spike-fec-selftest): no arguments. `--dry-run` builds the filing lists
+ * and the over-itemised pick and prints their counts, fetching no filing and writing nothing.
+ */
+function spikeFecSelftestCommand(): Command {
+  return {
+    name: 'spike-fec-selftest',
+    usage: SPIKE_FEC_SELFTEST_USAGE,
+    needsFetcher: () => true,
+    async run(ctx, args, fetcher) {
+      if (args.states !== null || args.flags.size > 0) {
+        console.error(`usage: pnpm run pipeline ${SPIKE_FEC_SELFTEST_USAGE}`);
+        return 2;
+      }
+      const result = await runFecSelftest(
+        ctx,
+        {
+          repoRoot: repoRoot(),
+          ...(fetcher === null ? {} : { stoppedHosts: () => fetcher.stoppedHosts() }),
+        },
+        { dryRun: args.dryRun },
+      );
+      if (result.lists !== null) {
+        for (const list of result.lists.lists) {
+          console.log(
+            `dry run ${list.committeeId} ${String(list.cycle)}: ${list.source}, ${String(list.fileNumbers.length)} filings`,
+          );
+        }
+        const pick = result.lists.pick;
+        console.log(
+          pick === null
+            ? 'dry run over-itemised: none'
+            : `dry run over-itemised: ${pick.committeeId}, rows ${String(pick.rowsCents)} cents, summary ${String(pick.summaryCents)} cents`,
+        );
+      }
+      return result.exitCode;
+    },
+  };
 }
 
 const TEMPLATES_CHECK_USAGE = 'templates --check';
