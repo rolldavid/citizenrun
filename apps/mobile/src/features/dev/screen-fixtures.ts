@@ -9,6 +9,7 @@ import {
   signInFixtures,
   welcomeFixtures,
 } from '@/features/auth';
+import { ExploreScreenView, exploreFixtures } from '@/features/explore';
 import { HomeScreenView, homeFixtures } from '@/features/feed';
 import { OfficeScreenView, officeFixtures } from '@/features/office';
 import {
@@ -63,6 +64,7 @@ import type { RootViewModel } from '@/features/system';
 import { NowOverrideContext } from '@/lib/now';
 import type { NavItemId } from '@/ui/shells/app-shell';
 
+import { withLiveExploreMap } from './live-map';
 import { RootLayoutFixtureView } from './screens/fixture-screen';
 
 /** What stands around a fixture: the app's shell, nothing, or a shell the view draws itself. */
@@ -142,6 +144,13 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     { now: OFFICE_FIXTURE_TIME },
   ),
   'root-layout': defineScreen(RootLayoutView, rootFixtures, { mode: 'own' }),
+  // A fixture with a sentinel tile version draws the running stack's map.
+  explore: defineScreen(
+    withLiveExploreMap(ExploreScreenView),
+    exploreFixtures,
+    { mode: 'app', active: 'explore' },
+    { now: OFFICE_FIXTURE_TIME },
+  ),
   'not-found': defineStaticScreen(NotFoundScreenView, Object.keys(notFoundFixtures)),
   'system-update': defineScreen(SystemUpdateScreenView, systemUpdateFixtures),
   'system-error': defineScreen(SystemErrorScreenView, systemErrorFixtures),

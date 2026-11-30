@@ -284,6 +284,26 @@ async function exportWaitAtFixtureTime(page: Page): Promise<void> {
   await expect(page.getByTestId('settings.export-request')).toContainText('You can request again');
 }
 
+/** The live map's container once the map has drawn its style. */
+const EXPLORE_MAP_READY = '[data-testid="explore.map"][data-map-state="ready"]';
+
+/** Explore's live map has drawn; the first tiles of a cold stack can take a while. */
+async function exploreMapReady(page: Page): Promise<void> {
+  await page.locator(EXPLORE_MAP_READY).waitFor({ timeout: 20000 });
+}
+
+/** Explore's live map at the county level, with the county under its centre pressed and its sheet open. */
+async function exploreMapCountySelected(page: Page): Promise<void> {
+  await exploreMapReady(page);
+  await page.getByTestId('explore.level-county').click();
+  const box = await page.getByTestId('explore.map').boundingBox();
+  if (box === null) {
+    throw new Error('The map has no box to press');
+  }
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.getByTestId('explore.map-sheet').waitFor();
+}
+
 export const SCREENS: ScreenEntry[] = [
   // The whole gallery, at either text size, is taller than one capture takes at every viewport, so
   // it has no entry of its own: the design review captures it one section at a time, in the
@@ -2900,6 +2920,161 @@ export const SCREENS: ScreenEntry[] = [
     id: 'settings-location-settings-location-stale',
     path: '/dev/screens/settings-location/settingsLocationStale',
     auth: 'none',
+  },
+  {
+    id: 'explore-explore-loading',
+    path: '/dev/screens/explore/exploreLoading',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-grid',
+    path: '/dev/screens/explore/exploreGrid',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-grid-filtered',
+    path: '/dev/screens/explore/exploreGridFiltered',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-no-results',
+    path: '/dev/screens/explore/exploreNoResults',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-location-off',
+    path: '/dev/screens/explore/exploreLocationOff',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-map-loading',
+    path: '/dev/screens/explore/exploreMapLoading',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-map',
+    path: '/dev/screens/explore/exploreMap',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-map-selected',
+    path: '/dev/screens/explore/exploreMapSelected',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-map-sheet-loading',
+    path: '/dev/screens/explore/exploreMapSheetLoading',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-map-sheet-empty',
+    path: '/dev/screens/explore/exploreMapSheetEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-map-sheet-too-large',
+    path: '/dev/screens/explore/exploreMapSheetTooLarge',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-map-offline',
+    path: '/dev/screens/explore/exploreMapOffline',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-map-zoom-in',
+    path: '/dev/screens/explore/exploreMapZoomIn',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-map-unsupported',
+    path: '/dev/screens/explore/exploreMapUnsupported',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-map-error',
+    path: '/dev/screens/explore/exploreMapError',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-near-me-denied',
+    path: '/dev/screens/explore/exploreNearMeDenied',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-near-me-blocked',
+    path: '/dev/screens/explore/exploreNearMeBlocked',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-near-me-services-off',
+    path: '/dev/screens/explore/exploreNearMeServicesOff',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-near-me-failed',
+    path: '/dev/screens/explore/exploreNearMeFailed',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-near-me-outside',
+    path: '/dev/screens/explore/exploreNearMeOutside',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-near-me-not-covered',
+    path: '/dev/screens/explore/exploreNearMeNotCovered',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-search',
+    path: '/dev/screens/explore/exploreSearch',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-search-empty',
+    path: '/dev/screens/explore/exploreSearchEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-search-loading',
+    path: '/dev/screens/explore/exploreSearchLoading',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-filters-open',
+    path: '/dev/screens/explore/exploreFiltersOpen',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-all-unknown',
+    path: '/dev/screens/explore/exploreAllUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-error',
+    path: '/dev/screens/explore/exploreError',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-offline',
+    path: '/dev/screens/explore/exploreOffline',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-stale',
+    path: '/dev/screens/explore/exploreStale',
+    auth: 'none',
+  },
+  // The live screen on the running stack, for the design review: the grid, the map once it has
+  // drawn, and the map with a county selected and its sheet open.
+  { id: 'explore-live-grid', path: '/explore', auth: 'user' },
+  { id: 'explore-live-map', path: '/explore?view=map', auth: 'user', prepare: exploreMapReady },
+  {
+    id: 'explore-live-map-selected',
+    path: '/explore?view=map',
+    auth: 'user',
+    prepare: exploreMapCountySelected,
   },
   // An unknown pair renders the not-found content.
   { id: 'dev-screens-unknown-pair', path: '/dev/screens/none/none', auth: 'none' },

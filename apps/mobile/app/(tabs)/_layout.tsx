@@ -10,6 +10,7 @@ export default function TabsLayout() {
   return (
     <Tabs tabBar={() => <RootTabBar />} screenOptions={{ headerShown: false, lazy: true }}>
       <Tabs.Screen name="index" />
+      <Tabs.Screen name="explore" />
     </Tabs>
   );
 }

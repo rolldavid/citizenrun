@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SCREEN_FIXTURES, defineScreen, defineStaticScreen } from '@/features/dev/screen-fixtures';
 import type { ScreenRegistryEntry } from '@/features/dev/screen-fixtures';
 import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth';
+import { exploreFixtures } from '@/features/explore';
 import { homeFixtures } from '@/features/feed';
 import { officeFixtures } from '@/features/office';
 import { personFixtures } from '@/features/profile';
@@ -272,6 +273,7 @@ describe('the registry', () => {
     );
     expect(listed).toEqual({
       home: Object.keys(homeFixtures).sort(),
+      explore: Object.keys(exploreFixtures).sort(),
       'root-layout': Object.keys(rootFixtures).sort(),
       'not-found': Object.keys(notFoundFixtures).sort(),
       'system-update': Object.keys(systemUpdateFixtures).sort(),

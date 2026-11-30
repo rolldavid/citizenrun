@@ -105,6 +105,81 @@ export const SELECTORS = {
     reportSend: 'office.report-send',
     actionCard: 'office.action-card',
   },
+  explore: {
+    screen: 'explore.screen',
+    // Each cell, a thumbnail or a row card, by its office's id.
+    grid: derived('explore.grid', (officeId: string) => `explore.grid-${officeId}`),
+    issueChip: derived('explore.issue-chip', (issueId: string) => `explore.issue-chip-${issueId}`),
+    issueChipMine: derived<'mine'>('explore.issue-chip', () => 'explore.issue-chip-mine'),
+    sort: derived(
+      'explore.sort',
+      (sort: 'opportunity' | 'impact' | 'ease' | 'pay' | 'deadline') => `explore.sort-${sort}`,
+    ),
+    filterOpen: 'explore.filter-open',
+    // The filter sheet, with its footer's buttons.
+    filter: derived(
+      'explore.filter',
+      (part: 'apply' | 'clear' | 'close') => `explore.filter-${part}`,
+    ),
+    filterWhere: derived(
+      'explore.filter-where',
+      (scope: 'mine' | 'state' | 'nation') => `explore.filter-where-${scope}`,
+    ),
+    filterIssue: derived(
+      'explore.filter-issue',
+      (issueId: string) => `explore.filter-issue-${issueId}`,
+    ),
+    filterMinPay: 'explore.filter-min-pay',
+    filterMinPayOption: derived(
+      'explore.filter-min-pay',
+      (dollars: 'any' | '10000' | '40000' | '80000') => `explore.filter-min-pay-${dollars}`,
+    ),
+    filterFitsDayJob: 'explore.filter-fits-day-job',
+    filterHours: derived(
+      'explore.filter-hours',
+      (hours: 'any' | '10' | '20' | '40') => `explore.filter-hours-${hours}`,
+    ),
+    filterDeadline: derived(
+      'explore.filter-deadline',
+      (days: 'any' | '30' | '90') => `explore.filter-deadline-${days}`,
+    ),
+    filterImpact: derived(
+      'explore.filter-impact',
+      (score: 'any' | '25' | '51') => `explore.filter-impact-${score}`,
+    ),
+    filterEase: derived(
+      'explore.filter-ease',
+      (score: 'any' | '34' | '67') => `explore.filter-ease-${score}`,
+    ),
+    resultsSentence: 'explore.results-sentence',
+    locationOff: 'explore.location-off',
+    locationOffSet: 'explore.location-off-set',
+    emptyClear: 'explore.empty-clear',
+    searchField: 'explore.search-field',
+    searchResults: 'explore.search-results',
+    searchPlace: 'explore.search-place',
+    searchResult: 'explore.search-result',
+    searchEmpty: 'explore.search-empty',
+    mode: derived('explore.mode', (mode: 'grid' | 'map') => `explore.mode-${mode}`),
+    map: 'explore.map',
+    // In the development variant only.
+    mapStatus: 'explore.map-status',
+    level: derived(
+      'explore.level',
+      (level: 'local' | 'county' | 'state' | 'federal') => `explore.level-${level}`,
+    ),
+    mapSheet: 'explore.map-sheet',
+    mapNearMe: 'explore.map-near-me',
+    mapJump: 'explore.map-jump',
+    mapLegend: 'explore.map-legend',
+    mapZoomIn: 'explore.map-zoom-in',
+    mapZoomOut: 'explore.map-zoom-out',
+    mapNotice: 'explore.map-notice',
+    mapSelectedPin: 'explore.map-selected-pin',
+    mapUnsupported: 'explore.map-unsupported',
+    mapRetry: 'explore.map-retry',
+    retry: 'explore.retry',
+  },
   settings: {
     rowProfile: 'settings.row-profile',
     rowIssues: 'settings.row-issues',

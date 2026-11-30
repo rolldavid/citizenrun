@@ -19,3 +19,14 @@ export type { ExploreScreenProps } from './screens/explore-screen';
 export type { ExploreViewModel } from './view-models/explore.types';
 export { useMapResources } from './data/use-map-resources';
 export { toMapViewerDistrict, toMapViewerDistricts } from './view-models/map-viewer-districts';
+// For the dev wrapper that draws the running stack's map in a capture fixture
+export {
+  FIXTURE_BROKEN_MAP_META,
+  FIXTURE_BROKEN_MAP_VERSION,
+  FIXTURE_LIVE_COVERAGE,
+  FIXTURE_LIVE_MAP_META,
+  FIXTURE_LIVE_MAP_VERSION,
+  FIXTURE_LIVE_STYLE_URL,
+} from './view-models/live-map-sentinels';
+// For the screen registry only
+export * as exploreFixtures from './view-models/explore.fixtures';
