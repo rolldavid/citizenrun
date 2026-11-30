@@ -1,4 +1,5 @@
 import type { ESLint, Linter } from 'eslint';
+import { mapStylePortable } from './rules/map-style-portable.ts';
 import { noBrandLiteral } from './rules/no-brand-literal.ts';
 import { noForbiddenLogFields } from './rules/no-forbidden-log-fields.ts';
 import { noLiteralText } from './rules/no-literal-text.ts';
@@ -15,6 +16,7 @@ const all: Linter.RulesRecord = {
   'citizenrun/no-forbidden-log-fields': 'error',
   'citizenrun/no-brand-literal': 'error',
   'citizenrun/no-rule-suppression': 'error',
+  'citizenrun/map-style-portable': 'error',
 };
 
 /** Test and fixture files may hold text and visual values, and may read untyped test doubles. */
@@ -39,6 +41,7 @@ export const citizenrun = {
     'no-forbidden-log-fields': noForbiddenLogFields,
     'no-brand-literal': noBrandLiteral,
     'no-rule-suppression': noRuleSuppression,
+    'map-style-portable': mapStylePortable,
   },
   configs: { all, tests },
 } satisfies ESLint.Plugin & { configs: { all: Linter.RulesRecord; tests: Linter.RulesRecord } };
