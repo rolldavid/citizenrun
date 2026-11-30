@@ -109,6 +109,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   search_log: 'search queries stored with no user id',
   office_score_snapshots: 'civic scores kept to calibrate the scores',
   tile_versions: 'map tile versions with no user id',
+  tile_mask_unions: 'covered-area shapes stored per tile version, with no user id',
 };
 
 function testKeys(): KeyRing {
