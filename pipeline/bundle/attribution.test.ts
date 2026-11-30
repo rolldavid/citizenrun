@@ -45,7 +45,10 @@ describe('attribution', () => {
   it("sourceCredits returns one entry per dataset and photo source of data/sources.yaml, in the file's order", async () => {
     const sources = await loadSources();
     const credited = sources.filter(
-      (entry) => (entry.kind === 'dataset' || entry.kind === 'photo_source') && !entry.forbidden,
+      (entry) =>
+        (entry.kind === 'dataset' || entry.kind === 'photo_source') &&
+        !entry.forbidden &&
+        entry.credit !== false,
     );
     const credits = sourceCredits();
     expect(credits).toHaveLength(credited.length);
@@ -89,7 +92,10 @@ describe('attribution', () => {
     const named = new Set(Object.keys(sample.datasets).map((key) => key.split(':')[0]));
     const sources = await loadSources();
     const credited = sources.filter(
-      (entry) => (entry.kind === 'dataset' || entry.kind === 'photo_source') && !entry.forbidden,
+      (entry) =>
+        (entry.kind === 'dataset' || entry.kind === 'photo_source') &&
+        !entry.forbidden &&
+        entry.credit !== false,
     );
     const credits = sourceCredits(sources);
     expect(credits).toHaveLength(credited.length);
@@ -138,6 +144,62 @@ describe('attribution', () => {
   it('the root ATTRIBUTION.md matches data/sources.yaml', async () => {
     const committed = await readFile(join(repoRoot(), 'ATTRIBUTION.md'), 'utf8');
     expect(committed).toBe(renderRootAttribution(await loadSources()));
+  });
+
+  it('an entry with credit false is not a credit', () => {
+    const entry = (id: string, extra: Partial<SourceEntry> = {}): SourceEntry => ({
+      id,
+      kind: 'dataset',
+      name: `Fixture ${id}`,
+      publisher: `Fixture publisher ${id}`,
+      url: `https://${id}.example.com/data.csv`,
+      terms_url: 'https://example.com/terms',
+      terms_read_on: '2026-11-30',
+      basis: 'Fixture basis.',
+      licence_spdx: null,
+      attribution: null,
+      robots_checked_on: '2026-11-30',
+      ci_status: 'unknown',
+      notes: null,
+      forbidden: false,
+      results_host: false,
+      ...extra,
+    });
+    const sources = [entry('shown'), entry('hidden', { credit: false }), entry('after')];
+    expect(sourceCredits(sources)).toEqual([
+      { name: 'Fixture publisher shown', url: 'https://shown.example.com/' },
+      { name: 'Fixture publisher after', url: 'https://after.example.com/' },
+    ]);
+    expect(renderRootAttribution(sources)).not.toContain('hidden');
+  });
+
+  it('the six spike datasets are not credits', async () => {
+    const sources = await loadSources();
+    const spike = [
+      'voteview-rollcalls',
+      'voteview-votes',
+      'voteview-members',
+      'govinfo-billstatus',
+      'govinfo-bills',
+      'openstates-dump',
+    ];
+    const names = new Set(sourceCredits(sources).map((credit) => credit.name));
+    for (const id of spike) {
+      const found = sources.find((candidate) => candidate.id === id);
+      if (found === undefined) throw new Error(`${id} is not in data/sources.yaml`);
+      expect(found.kind).toBe('dataset');
+      expect(found.credit).toBe(false);
+      expect(names.has(found.attribution ?? found.publisher)).toBe(
+        sources.some(
+          (other) =>
+            other.credit !== false &&
+            !other.forbidden &&
+            (other.kind === 'dataset' || other.kind === 'photo_source') &&
+            (other.attribution ?? other.publisher) === (found.attribution ?? found.publisher),
+        ),
+      );
+    }
+    expect(SOURCE_CREDITS).toEqual(sourceCredits(sources));
   });
 
   it('SOURCE_CREDITS matches sourceCredits()', () => {

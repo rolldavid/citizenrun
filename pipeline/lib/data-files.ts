@@ -23,6 +23,7 @@ import {
   phraseProblem,
 } from './data-files-phrases.ts';
 import type { SourceHostRules } from './fetch/hosts.ts';
+import type { FetchClass } from './fetch/types.ts';
 import { dataDir } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
 import { waveJurisdictions } from './waves.ts';
@@ -58,6 +59,15 @@ const NO_ADAPTER_REASONS = [
   'not_reachable',
 ] as const;
 
+/** How often a dataset is read (PIPE-data-registers). */
+const CADENCES = ['daily', 'weekly', 'monthly', 'quarterly', 'per_filing', 'per_run'] as const;
+const FETCH_CLASSES = [
+  'dataset',
+  'adapter',
+  'crawl',
+  'api',
+] as const satisfies readonly FetchClass[];
+
 // --- data/sources.yaml ---
 
 export const SourceEntrySchema = z.strictObject({
@@ -79,6 +89,12 @@ export const SourceEntrySchema = z.strictObject({
   results_host: z.boolean().default(false),
   adapter: z.literal('none').optional(),
   reason: z.enum(NO_ADAPTER_REASONS).optional(),
+  cadence: z.enum(CADENCES).optional(),
+  fetch_class: z.enum(FETCH_CLASSES).optional(),
+  /** The header, field list or element paths the first build verified, in order. */
+  fields: z.array(z.string().min(1).max(300)).min(1).max(400).optional(),
+  /** A dataset whose data no screen shows yet is left out of the credits (B-attribution; CTL-81). */
+  credit: z.literal(false).optional(),
 });
 export type SourceEntry = z.infer<typeof SourceEntrySchema>;
 
@@ -105,6 +121,20 @@ export const SourcesFileSchema = z
           code: 'custom',
           path: [i, 'adapter'],
           message: 'a row with adapter none has kind adapter',
+        });
+      }
+      if (entry.forbidden && entry.fields !== undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'fields'],
+          message: 'a forbidden entry has no fields',
+        });
+      }
+      if (entry.credit === false && entry.kind !== 'dataset') {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'credit'],
+          message: 'an entry with credit false has kind dataset',
         });
       }
       // A source that is not read records no terms (PIPE-data-registers).

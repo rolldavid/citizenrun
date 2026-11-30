@@ -1,0 +1,263 @@
+// GovInfo bill text (PIPE-records-congress step 6; PIPE-version-match rule 5): the BILLS XML of a
+// text version as plain text with block breaks, NFC, stored at `cache/text/<sha>.txt.gz`: the exact
+// string a label request sends and grounding reads.
+import type { CongressMeasureType } from '@citizenrun/shared/record';
+import { load } from 'cheerio';
+import { storeText } from '../crawlers/text-store.ts';
+import type { RunContext } from '../lib/runner.ts';
+
+/** An omnibus bill's XML passes the 20 MB page default. */
+const BILL_TEXT_MAX_BYTES = 50_000_000;
+
+export function billTextUrl(
+  congress: number,
+  session: number,
+  type: CongressMeasureType,
+  number: number,
+  code: string,
+): string {
+  const c = String(congress);
+  return `https://www.govinfo.gov/bulkdata/BILLS/${c}/${String(session)}/${type}/BILLS-${c}${type}${String(number)}${code}.xml`;
+}
+
+/** 1 when the date's year is the Congress's first year (1789 + 2 × (congress − 1)), else 2. */
+export function sessionOfDate(congress: number, date: string): 1 | 2 {
+  return Number(date.slice(0, 4)) === 1789 + 2 * (congress - 1) ? 1 : 2;
+}
+
+export type BillText = {
+  text: string;
+  textSha256: string;
+  divisions: readonly { heading: string; text: string }[];
+  titleHeadings: number;
+  url: string;
+};
+
+/** Elements before which a line break is written. */
+const BLOCKS: ReadonlySet<string> = new Set([
+  'division',
+  'title',
+  'subtitle',
+  'part',
+  'subpart',
+  'chapter',
+  'subchapter',
+  'section',
+  'subsection',
+  'paragraph',
+  'subparagraph',
+  'clause',
+  'subclause',
+  'item',
+  'subitem',
+  'quoted-block',
+  'official-title',
+  'legis-body',
+  'resolution-body',
+  'preamble',
+  'whereas',
+  'toc',
+  'toc-entry',
+  'header',
+  'text',
+]);
+
+/** The document's metadata block (Dublin Core): not the bill's text. */
+const SKIPPED: ReadonlySet<string> = new Set(['metadata']);
+
+type Line = { text: string; heading: 'division' | 'title' | null };
+
+/** The parts of a parsed node this walk reads. */
+type Element = {
+  readonly type: string;
+  readonly name: string;
+  readonly children: readonly unknown[];
+};
+type TextNode = { readonly type: 'text'; readonly data: string };
+
+function isElement(node: unknown): node is Element {
+  if (typeof node !== 'object' || node === null) return false;
+  const candidate = node as Partial<Element>;
+  return (
+    (candidate.type === 'tag' || candidate.type === 'script' || candidate.type === 'style') &&
+    typeof candidate.name === 'string' &&
+    Array.isArray(candidate.children)
+  );
+}
+
+function isText(node: unknown): node is TextNode {
+  if (typeof node !== 'object' || node === null) return false;
+  const candidate = node as Partial<TextNode>;
+  return candidate.type === 'text' && typeof candidate.data === 'string';
+}
+
+function isCdata(node: unknown): node is Element {
+  return (
+    typeof node === 'object' &&
+    node !== null &&
+    (node as Partial<Element>).type === 'cdata' &&
+    Array.isArray((node as Partial<Element>).children)
+  );
+}
+
+function nameOf(node: Element): string {
+  return node.name.toLowerCase();
+}
+
+function collapse(value: string): string {
+  return value.replace(/\s+/g, ' ');
+}
+
+function textContent(node: unknown): string {
+  if (isText(node)) {
+    return node.data;
+  }
+  if (isElement(node) || isCdata(node)) {
+    return node.children.map(textContent).join('');
+  }
+  return '';
+}
+
+function firstChild(node: Element, name: string): Element | null {
+  for (const child of node.children) {
+    if (isElement(child) && nameOf(child) === name) {
+      return child;
+    }
+  }
+  return null;
+}
+
+/**
+ * Element text with block breaks, NFC (the spirit of PIPE-text-extract rule 1). A `division`'s
+ * first line is `DIVISION <enum>—<header>` and a `title`'s `TITLE <enum>—<header>` (U+2014), so the heading
+ * test reads the converted text the model also reads. `divisions` splits the text at each
+ * division heading outside a quoted block; `titleHeadings` counts the title headings outside a
+ * division and a quoted block.
+ */
+export function billXmlToText(xml: string): Omit<BillText, 'textSha256' | 'url'> {
+  const $ = load(xml, { xml: true });
+  const lines: Line[] = [];
+  let current = '';
+  const flush = () => {
+    const trimmed = current.trim();
+    if (trimmed !== '') {
+      lines.push({ text: trimmed, heading: null });
+    }
+    current = '';
+  };
+
+  const walk = (node: unknown, ancestors: readonly string[]): void => {
+    if (isText(node) || isCdata(node)) {
+      current += collapse(textContent(node));
+      return;
+    }
+    if (!isElement(node)) {
+      return;
+    }
+    const name = nameOf(node);
+    if (SKIPPED.has(name)) {
+      return;
+    }
+    const parent = ancestors.at(-1) ?? '';
+    if (BLOCKS.has(name) && !(name === 'header' && parent === 'enum')) {
+      flush();
+    }
+    const inner = [...ancestors, name];
+    if (name === 'division' || name === 'title') {
+      const enumNode = firstChild(node, 'enum');
+      const headerNode = firstChild(node, 'header');
+      if (enumNode !== null && headerNode !== null) {
+        const label = name === 'division' ? 'DIVISION' : 'TITLE';
+        const enumText = collapse(textContent(enumNode)).trim();
+        const headerText = collapse(textContent(headerNode)).trim();
+        const quoted = ancestors.includes('quoted-block');
+        const counted = !quoted && (name === 'division' || !ancestors.includes('division'));
+        lines.push({
+          text: `${label} ${enumText}\u2014${headerText}`,
+          heading: counted ? name : null,
+        });
+        for (const child of node.children) {
+          if (child !== enumNode && child !== headerNode) {
+            walk(child, inner);
+          }
+        }
+        flush();
+        return;
+      }
+    }
+    for (const child of node.children) {
+      walk(child, inner);
+    }
+  };
+
+  for (const node of $.root().contents().toArray() as unknown[]) {
+    walk(node, []);
+  }
+  flush();
+
+  const normalized = lines
+    .map((line) => ({ ...line, text: line.text.normalize('NFC') }))
+    .filter((line) => line.text !== '');
+  const text = normalized.map((line) => line.text).join('\n');
+  const divisions: { heading: string; text: string }[] = [];
+  let open: { heading: string; lines: string[] } | null = null;
+  for (const line of normalized) {
+    if (line.heading === 'division') {
+      if (open !== null) {
+        divisions.push({ heading: open.heading, text: open.lines.join('\n') });
+      }
+      open = { heading: line.text, lines: [line.text] };
+    } else if (open !== null) {
+      open.lines.push(line.text);
+    }
+  }
+  if (open !== null) {
+    divisions.push({ heading: open.heading, text: open.lines.join('\n') });
+  }
+  const titleHeadings = normalized.filter((line) => line.heading === 'title').length;
+  return { text, divisions, titleHeadings };
+}
+
+/** A bill text the run could not read; it carries the HTTP status only. */
+export class BillTextUnavailable extends Error {
+  override readonly name = 'BillTextUnavailable';
+  readonly status: number | null;
+
+  constructor(status: number | null) {
+    super(`bill text unavailable (status ${status === null ? 'none' : String(status)})`);
+    this.status = status;
+  }
+}
+
+/** Fetches one text version (the body is a public record: the raw cache is its place). */
+export async function loadBillText(
+  ctx: RunContext,
+  p: {
+    congress: number;
+    type: CongressMeasureType;
+    number: number;
+    code: string;
+    versionDate: string;
+  },
+): Promise<BillText> {
+  const url = billTextUrl(
+    p.congress,
+    sessionOfDate(p.congress, p.versionDate),
+    p.type,
+    p.number,
+    p.code,
+  );
+  const result = await ctx.fetcher.fetch({ url, class: 'dataset', maxBytes: BILL_TEXT_MAX_BYTES });
+  if (result.kind !== 'ok') {
+    throw new BillTextUnavailable(
+      result.kind === 'error' || result.kind === 'challenge' ? result.status : null,
+    );
+  }
+  const bytes = await ctx.bucket.getBytes(result.cacheKey);
+  if (bytes === null) {
+    throw new BillTextUnavailable(result.status);
+  }
+  const converted = billXmlToText(Buffer.from(bytes).toString('utf8'));
+  const sha = await storeText(ctx.bucket, converted.text);
+  return { ...converted, textSha256: sha, url };
+}

@@ -1,0 +1,10 @@
+{
+  "url": "https://voteview.com/static/data/out/members/HS119_members.csv",
+  "fetchedAt": "2026-11-30T19:32:36.352Z",
+  "sha256": "47195832fcbcee0e536494b22d2050b7eac36800b206596a720f0fcf0cd2a0c9",
+  "contentType": "application/octet-stream",
+  "originalSha256": "c78c898154f97973cd622f04b9ca1a22a03f762e79d1cba23a8fa10aca976811",
+  "transformations": [
+    "kept the header line and the rows of the members in the listed roll calls, unchanged"
+  ]
+}

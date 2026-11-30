@@ -332,6 +332,189 @@
   ci_status: unknown
   notes: 'Verified on 2026-11-29 against the description page: pipe-delimited, no header, line feed line ends, 30 columns in this order: 1 CAND_ID, 2 CAND_NAME, 3 CAND_ICI, 4 PTY_CD, 5 CAND_PTY_AFFILIATION, 6 TTL_RECEIPTS, 7 TRANS_FROM_AUTH, 8 TTL_DISB, 9 TRANS_TO_AUTH, 10 COH_BOP, 11 COH_COP, 12 CAND_CONTRIB, 13 CAND_LOANS, 14 OTHER_LOANS, 15 CAND_LOAN_REPAY, 16 OTHER_LOAN_REPAY, 17 DEBTS_OWED_BY, 18 TTL_INDIV_CONTRIB, 19 CAND_OFFICE_ST, 20 CAND_OFFICE_DISTRICT, 21 SPEC_ELECTION, 22 PRIM_ELECTION, 23 RUN_ELECTION, 24 GEN_ELECTION, 25 GEN_ELECTION_PRECENT, 26 OTHER_POL_CMTE_CONTRIB, 27 POL_PTY_CONTRIB, 28 CVG_END_DT (MM/DD/YYYY), 29 INDIV_REFUNDS, 30 CMTE_REFUNDS. The bulk-data page links one file per two-year cycle at https://www.fec.gov/files/bulk-downloads/<cycle>/weball<yy>.zip; weball26.zip holds one member, weball26.txt. Only CAND_ID, CAND_ICI, COH_COP, CAND_OFFICE_ST, CAND_OFFICE_DISTRICT and CVG_END_DT are kept. No key is needed. robots.txt of www.fec.gov allows both pages and the files; the file links redirect to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
 
+- id: voteview-rollcalls
+  kind: dataset
+  name: 'Voteview: Congressional Roll-Call Votes Database, roll calls'
+  publisher: Voteview
+  url: https://voteview.com/static/data/out/rollcalls/HS<congress>_rollcalls.csv
+  terms_url: https://voteview.com/data
+  terms_read_on: 2026-11-30
+  basis: Roll-call votes of the U.S. Congress are public records. Voteview states no licence and asks to be cited.
+  licence_spdx: null
+  attribution: 'Lewis, Jeffrey B., Keith Poole, Howard Rosenthal, Adam Boche, Aaron Rudkin, and Luke Sonnet (2026). Voteview: Congressional Roll-Call Votes Database. https://voteview.com/'
+  robots_checked_on: 2026-11-30
+  ci_status: unknown
+  notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, rollnumber, date, session, clerk_rollnumber, yea_count, nay_count, bill_number, vote_result, vote_desc and vote_question are read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules).'
+  cadence: per_run
+  fetch_class: dataset
+  fields:
+    - congress
+    - chamber
+    - rollnumber
+    - date
+    - session
+    - clerk_rollnumber
+    - majority_requirement
+    - yea_count
+    - nay_count
+    - nominate_mid_1
+    - nominate_mid_2
+    - nominate_spread_1
+    - nominate_spread_2
+    - nominate_log_likelihood
+    - bill_number
+    - vote_result
+    - vote_desc
+    - vote_question
+    - dtl_desc
+  credit: false
+
+- id: voteview-votes
+  kind: dataset
+  name: 'Voteview: Congressional Roll-Call Votes Database, member votes'
+  publisher: Voteview
+  url: https://voteview.com/static/data/out/votes/HS<congress>_votes.csv
+  terms_url: https://voteview.com/data
+  terms_read_on: 2026-11-30
+  basis: Roll-call votes of the U.S. Congress are public records. Voteview states no licence and asks to be cited.
+  licence_spdx: null
+  attribution: 'Lewis, Jeffrey B., Keith Poole, Howard Rosenthal, Adam Boche, Aaron Rudkin, and Luke Sonnet (2026). Voteview: Congressional Roll-Call Votes Database. https://voteview.com/'
+  robots_checked_on: 2026-11-30
+  ci_status: unknown
+  notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, rollnumber, icpsr and cast_code are read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules).'
+  cadence: per_run
+  fetch_class: dataset
+  fields:
+    - congress
+    - chamber
+    - rollnumber
+    - icpsr
+    - cast_code
+    - prob
+  credit: false
+
+- id: voteview-members
+  kind: dataset
+  name: 'Voteview: Congressional Roll-Call Votes Database, members'
+  publisher: Voteview
+  url: https://voteview.com/static/data/out/members/HS<congress>_members.csv
+  terms_url: https://voteview.com/data
+  terms_read_on: 2026-11-30
+  basis: Roll-call votes of the U.S. Congress are public records. Voteview states no licence and asks to be cited.
+  licence_spdx: null
+  attribution: 'Lewis, Jeffrey B., Keith Poole, Howard Rosenthal, Adam Boche, Aaron Rudkin, and Luke Sonnet (2026). Voteview: Congressional Roll-Call Votes Database. https://voteview.com/'
+  robots_checked_on: 2026-11-30
+  ci_status: unknown
+  notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, icpsr and bioguide_id are read; no name or party column is read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules).'
+  cadence: per_run
+  fetch_class: dataset
+  fields:
+    - congress
+    - chamber
+    - icpsr
+    - state_icpsr
+    - district_code
+    - state_abbrev
+    - party_code
+    - occupancy
+    - last_means
+    - bioname
+    - bioguide_id
+    - born
+    - died
+    - nominate_dim1
+    - nominate_dim2
+    - nominate_log_likelihood
+    - nominate_geo_mean_probability
+    - nominate_number_of_votes
+    - nominate_number_of_errors
+    - conditional
+    - nokken_poole_dim1
+    - nokken_poole_dim2
+  credit: false
+
+- id: govinfo-billstatus
+  kind: dataset
+  name: Bill Status bulk data (BILLSTATUS XML)
+  publisher: U.S. Government Publishing Office
+  url: https://www.govinfo.gov/bulkdata/BILLSTATUS/<congress>/<type>/BILLSTATUS-<congress>-<type>.zip
+  terms_url: https://www.govinfo.gov/about/policies
+  terms_read_on: 2026-11-30
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: null
+  robots_checked_on: 2026-11-30
+  ci_status: unknown
+  notes: "Verified on 2026-11-30 against nine files of the 118th and 119th Congresses (schema version 3.0.0): one zip per Congress and measure type holds BILLSTATUS-<congress><type><number>.xml, and each file is also served alone under the same folder with the same bytes. The fields are the element paths read; sponsors and cosponsors are not read. A recorded vote takes its action's date, because the vote's own date is a UTC instant. The enrolled bill's text version carries an empty date. The policies page states 17 U.S.C. 105 and asks that customary credit be given to the agency. robots.txt of www.govinfo.gov disallows only site paths such as /search/ and /app/search/; /bulkdata/ is allowed."
+  cadence: per_run
+  fetch_class: dataset
+  fields:
+    - billStatus/bill/congress
+    - billStatus/bill/type
+    - billStatus/bill/number
+    - billStatus/bill/title
+    - billStatus/bill/titles/item/titleType
+    - billStatus/bill/titles/item/title
+    - billStatus/bill/textVersions/item/type
+    - billStatus/bill/textVersions/item/date
+    - billStatus/bill/textVersions/item/formats/item/url
+    - billStatus/bill/actions/item/actionDate
+    - billStatus/bill/actions/item/recordedVotes/recordedVote/chamber
+    - billStatus/bill/actions/item/recordedVotes/recordedVote/congress
+    - billStatus/bill/actions/item/recordedVotes/recordedVote/sessionNumber
+    - billStatus/bill/actions/item/recordedVotes/recordedVote/rollNumber
+    - billStatus/bill/policyArea/name
+    - billStatus/bill/subjects/legislativeSubjects/item/name
+    - billStatus/bill/summaries/summary/actionDate
+    - billStatus/bill/summaries/summary/versionCode
+    - billStatus/bill/summaries/summary/text
+  credit: false
+
+- id: govinfo-bills
+  kind: dataset
+  name: Bills bulk data (BILLS XML)
+  publisher: U.S. Government Publishing Office
+  url: https://www.govinfo.gov/bulkdata/BILLS/<congress>/<session>/<type>/BILLS-<congress><type><number><version>.xml
+  terms_url: https://www.govinfo.gov/about/policies
+  terms_read_on: 2026-11-30
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: null
+  robots_checked_on: 2026-11-30
+  ci_status: unknown
+  notes: "Verified on 2026-11-30 against three bill texts of the 119th Congress: one XML file per text version, in the folder of the session of the version's date. The text read is the element text of the whole document but its metadata block, with a line break before each structural element. robots.txt of www.govinfo.gov allows /bulkdata/."
+  cadence: per_run
+  fetch_class: dataset
+  fields: ['BILLS XML: legis-body, resolution-body']
+  credit: false
+
+- id: openstates-dump
+  kind: dataset
+  name: Open States PostgreSQL data dump
+  publisher: Open States (Plural Policy)
+  url: https://data.openstates.org/postgres/monthly/<YYYY-MM>-public.pgdump
+  terms_url: https://open.pluralpolicy.com/data/
+  terms_read_on: 2026-11-30
+  basis: Open States states its bulk data is provided under a public domain dedication and makes no copyright claim over the data it publishes; no attribution is required.
+  licence_spdx: null
+  attribution: Open States
+  robots_checked_on: 2026-11-30
+  ci_status: unknown
+  notes: Read by HTTP Range requests for the byte ranges its table of contents gives; never stored whole.
+  cadence: monthly
+  fetch_class: dataset
+  fields:
+    - 'opencivicdata_jurisdiction: id, name'
+    - 'opencivicdata_legislativesession: id, identifier, name, start_date, end_date, jurisdiction_id'
+    - 'opencivicdata_organization: id, name, classification, jurisdiction_id'
+    - 'opencivicdata_bill: id, identifier, title, classification, subject, legislative_session_id, from_organization_id, first_action_date, latest_action_date'
+    - 'opencivicdata_billabstract: id, abstract, bill_id'
+    - 'opencivicdata_billversion: id, note, date, bill_id'
+    - 'opencivicdata_voteevent: id, motion_text, motion_classification, start_date, result, organization_id, legislative_session_id, bill_id'
+    - 'opencivicdata_votecount: id, option, value, vote_event_id'
+    - 'opencivicdata_searchablebill: id, bill_id, raw_text'
+  credit: false
+
 - id: vest
   kind: dataset
   name: 2020 Precinct-Level Election Results

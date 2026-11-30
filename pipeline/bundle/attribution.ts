@@ -54,13 +54,17 @@ function originUrl(url: string): string | null {
 }
 
 /**
- * One credit per `dataset` and `photo_source` entry of data/sources.yaml that is not forbidden, in
- * the file's order: the entry's attribution line, else its publisher, and the origin of its URL.
+ * One credit per `dataset` and `photo_source` entry of data/sources.yaml that is not forbidden and
+ * not marked `credit: false`, in the file's order: the entry's attribution line, else its
+ * publisher, and the origin of its URL.
  */
 export function sourceCredits(sources: SourcesFile = readSources()): readonly SourceCredit[] {
   return sources
     .filter(
-      (entry) => (entry.kind === 'dataset' || entry.kind === 'photo_source') && !entry.forbidden,
+      (entry) =>
+        (entry.kind === 'dataset' || entry.kind === 'photo_source') &&
+        !entry.forbidden &&
+        entry.credit !== false,
     )
     .map((entry) => ({ name: creditName(entry), url: originUrl(entry.url) }));
 }
