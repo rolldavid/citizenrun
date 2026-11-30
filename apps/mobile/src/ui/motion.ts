@@ -3,9 +3,11 @@
 // worklets. Both run the same way on every platform, and only transform and opacity move, with the
 // one exception of a ring's arc, whose stroke offset is drawn to its value.
 import { motion, REDUCED_MOTION_SPEC } from '@citizenrun/shared';
+import type { SpringName } from '@citizenrun/shared';
 import {
   createContext,
   createElement,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -33,7 +35,7 @@ import {
 } from 'react-native-reanimated';
 import type Animated from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
-import { isWorkletFunction } from 'react-native-worklets';
+import { isWorkletFunction, scheduleOnRN } from 'react-native-worklets';
 
 import { opacity } from './tokens';
 
@@ -65,6 +67,8 @@ const REDUCED_FADE = { duration: REDUCED_FADE_MS, easing: EASE_OUT, reduceMotion
 const STAMP_SPRING = { ...motion.spring.stamp, reduceMotion: NEVER };
 const SNAP_SPRING = { ...motion.spring.snap, reduceMotion: NEVER };
 const STANDARD_SPRING = { ...motion.spring.standard, reduceMotion: NEVER };
+/** The springs by name, for a hook that is told which one to settle on. */
+const SPRINGS = { standard: STANDARD_SPRING, snap: SNAP_SPRING, stamp: STAMP_SPRING } as const;
 
 const PULSE_HALF = { duration: motion.duration.pulse / 2, easing: EASE_OUT, reduceMotion: NEVER };
 
@@ -402,6 +406,50 @@ export function usePulse(active: boolean, whenReduced: 'still' | 'held' = 'still
     'worklet';
     return { opacity: pulses ? pulseClock.get() : resting };
   }, [pulseClock, pulses, resting]);
+}
+
+/**
+ * A value a gesture writes on the UI thread and that settles on a named spring: C-PullToRefresh's
+ * pull (MO-pull-to-refresh) and C-MapSheet's drag (MO-sheet). Nothing but the number is animated.
+ *
+ * `settle` is a worklet, the same function for the life of the component. It springs `value` to `to`
+ * on motion.spring[spring]; under reduced motion it sets `value` at once. It calls `onDone(to)` on the
+ * JS thread when the value lands, and not when a later settle or a gesture write interrupts it. A
+ * worklet calls it directly; the JS thread calls it through scheduleOnUI.
+ */
+export function useSettleValue(initial: number): {
+  value: SharedValue<number>;
+  settle: (to: number, spring: SpringName, onDone?: (to: number) => void) => void;
+} {
+  const reduced = useReducedMotion();
+  const value = useSharedValue(initial);
+  // The setting as a worklet can read it.
+  const still = useSharedValue(reduced);
+
+  useEffect(() => {
+    still.set(reduced);
+  }, [reduced, still]);
+
+  const settle = useCallback(
+    (to: number, spring: SpringName, onDone?: (to: number) => void): void => {
+      'worklet';
+      if (still.get()) {
+        cancelAnimation(value);
+        value.set(to);
+        if (onDone !== undefined) scheduleOnRN(onDone, to);
+        return;
+      }
+      value.set(
+        withSpring(to, SPRINGS[spring], (finished) => {
+          'worklet';
+          if (finished === true && onDone !== undefined) scheduleOnRN(onDone, to);
+        }),
+      );
+    },
+    [value, still],
+  );
+
+  return { value, settle };
 }
 
 /**

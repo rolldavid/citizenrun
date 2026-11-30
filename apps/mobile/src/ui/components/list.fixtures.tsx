@@ -33,6 +33,15 @@ const ROWS: readonly ListFixtureItem[] = OFFICES.map((name, index) => ({
   name,
 }));
 
+/** More rows than a frame holds, so the list scrolls: the twelve offices, then eight more seats. */
+const MANY_ROWS: readonly ListFixtureItem[] = [
+  ...ROWS,
+  ...Array.from({ length: 8 }, (_, index) => ({
+    id: `seat-${String(index + 1)}`,
+    name: `Alder Planning Commission, Seat ${String(index + 1)}`,
+  })),
+];
+
 /** A row keeps the screen's gutter, as the rule between rows does. */
 function Row({ name }: { name: string }): JSX.Element {
   const { gutter } = useBreakpoint();
@@ -119,6 +128,25 @@ export const STATES = {
     testID: 'gallery.list-empty',
   },
   dotted: { ...BASE, status: 'ready', separator: 'dotted', testID: 'gallery.list-dotted' },
+  // Twenty rows that a pull refreshes, where a pull is a gesture of the device.
+  withRefresh: {
+    ...BASE,
+    items: MANY_ROWS,
+    status: 'ready',
+    separator: 'soft',
+    onRefresh: () => undefined,
+    refreshing: false,
+    testID: 'gallery.list-with-refresh',
+  },
+  // Two columns, with the third row across both.
+  spanned: {
+    ...BASE,
+    items: ROWS.slice(0, 6),
+    status: 'ready',
+    columns: 2,
+    spanOf: (_item: ListFixtureItem, index: number) => (index === 2 ? 2 : 1),
+    testID: 'gallery.list-spanned',
+  },
 } as const satisfies Readonly<Record<string, ListProps<ListFixtureItem>>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};

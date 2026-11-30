@@ -74,6 +74,50 @@ describe('motion presets', () => {
     }
   });
 
+  it('pull to refresh preset', () => {
+    // MO-pull-to-refresh: the square lands on the stamp spring; the pull itself has no length.
+    expect(MOTION_SPECS.pullToRefresh).toEqual({
+      animates: ['transform', 'opacity'],
+      spring: 'stamp',
+      durationMs: null,
+      staggerMs: null,
+      delayMs: null,
+      loops: false,
+    });
+    expect(resolveMotion('pullToRefresh', true)).toEqual({
+      animates: ['opacity'],
+      spring: null,
+      durationMs: 120,
+      staggerMs: null,
+      delayMs: null,
+      loops: false,
+    });
+    // The square lands from the like's scale, over the band the size tokens give.
+    expect(motion.scale.like).toBe(1.15);
+  });
+
+  it('map preset', () => {
+    // MO-map: pins on snap, 30 ms apart; levels crossfade over 300 ms; nothing in it repeats.
+    expect(MOTION_SPECS.map).toEqual({
+      animates: ['transform', 'opacity'],
+      spring: 'snap',
+      durationMs: 300,
+      staggerMs: 30,
+      delayMs: null,
+      loops: false,
+    });
+    expect(MOTION_SPECS.map.durationMs).toBe(motion.duration.levelCrossfade);
+    expect(MOTION_SPECS.map.staggerMs).toBe(motion.duration.pinStagger);
+    expect(resolveMotion('map', true)).toEqual({
+      animates: ['opacity'],
+      spring: null,
+      durationMs: 120,
+      staggerMs: null,
+      delayMs: null,
+      loops: false,
+    });
+  });
+
   it('the press is a scale: no distance and no angle is left for it', () => {
     expect(motion.scale.press).toBe(0.96);
     expect(motion.scale.pressIcon).toBe(0.9);

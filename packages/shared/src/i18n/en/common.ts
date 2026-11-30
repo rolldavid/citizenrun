@@ -216,6 +216,7 @@ export const common = {
     loading: 'Loading',
     retry: 'Try again',
     offline: 'No connection. This may be out of date.',
+    refresh: 'Refresh',
     close: 'Close',
     clear: 'Clear',
     more: 'More actions',

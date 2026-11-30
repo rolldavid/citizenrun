@@ -43,3 +43,11 @@ export function playHaptic(name: HapticName): void {
   lastPlayedAt = now;
   play(name);
 }
+
+/**
+ * True where a pull is a phone gesture: the haptics module is supported on phones only. C-List mounts
+ * C-PullToRefresh only then.
+ */
+export function isPullToRefreshSupported(): boolean {
+  return haptics.supported;
+}

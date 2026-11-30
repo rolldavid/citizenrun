@@ -1,14 +1,33 @@
 import { assertNever } from '@citizenrun/shared';
 import { FlashList } from '@shopify/flash-list';
 import type { FlashListRef, ViewToken } from '@shopify/flash-list';
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { JSX, ReactElement, RefObject } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import type { JSX, ReactElement, Ref, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { NativeScrollEvent, NativeSyntheticEvent, ViewStyle } from 'react-native';
+import type {
+  AccessibilityActionEvent,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  ScrollViewInstance,
+  ScrollViewProps,
+  ViewStyle,
+} from 'react-native';
+import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
+import Animated, { useAnimatedRef, useScrollOffset, useSharedValue } from 'react-native-reanimated';
+import type { SharedValue } from 'react-native-reanimated';
 
 import { video } from '@/platform/video';
 import { focusRingStyle } from '@/ui/focus';
+import { isPullToRefreshSupported } from '@/ui/haptic';
 import { useReducedMotion } from '@/ui/motion';
 import { useShell } from '@/ui/shells/app-shell';
 import { useOnReselect } from '@/ui/shells/reselect';
@@ -18,6 +37,7 @@ import { radius, rule, space } from '@/ui/tokens';
 
 import { FeedRule } from './feed-rule';
 import { Notice } from './notice';
+import { PullToRefresh, usePullGesture } from './pull-to-refresh';
 import { useScreenTop } from './screen';
 import { Skeleton } from './skeleton';
 
@@ -32,7 +52,7 @@ export type ListProps<T> = {
   typeOf?: (item: T) => string;
   /** Default 1. */
   columns?: 1 | 2 | 3;
-  /** Not read yet. */
+  /** The columns an item takes; more than `columns` is `columns`. Default 1 for every item. */
   spanOf?: (item: T, index: number) => 1 | 2 | 3;
   /** Above the first item. */
   header?: ReactElement | null;
@@ -48,10 +68,13 @@ export type ListProps<T> = {
   /** Called at the end of the list, and only while the status is 'ready'. */
   onEndReached?: () => void;
   onRetryMore?: () => void;
-  /** Not read yet. */
-  onRefresh?: () => void; // C-PullToRefresh
-  /** Not read yet. */
-  refreshing?: boolean; // C-PullToRefresh
+  /**
+   * Refreshes the list: the screen reader's refresh action everywhere, and C-PullToRefresh where a
+   * pull is a gesture of the device.
+   */
+  onRefresh?: () => void;
+  /** The refresh is running. Default false. */
+  refreshing?: boolean;
   /** The list keeps its scroll offset under this key and takes it back when it mounts again. */
   restoreKey?: string;
   onVisibleChange?: (visibleKeys: readonly string[]) => void;
@@ -142,6 +165,50 @@ export function pickVideoTargets<T>(
     if (inView.has(clip.key)) activeKey = clip.key;
   }
   return { activeKey, preload: null };
+}
+
+/** Where the scroll view of a list that can be pulled writes its vertical offset. */
+const ScrollOffsetContext = createContext<SharedValue<number> | null>(null);
+
+const AnimatedGestureScrollView = Animated.createAnimatedComponent(GestureScrollView);
+
+/**
+ * The scroll view of a list that can be pulled (C-PullToRefresh): the gesture library's, so the
+ * pull's pan runs with the scroll, with the platform's own overscroll off, so the pull alone moves
+ * the content past its top. It writes its vertical offset where the pull reads it.
+ */
+function PullScrollView({
+  ref,
+  ...props
+}: ScrollViewProps & { ref?: Ref<ScrollViewInstance> }): JSX.Element {
+  const offset = useContext(ScrollOffsetContext);
+  const pull = usePullGesture();
+  const scroller = useAnimatedRef<ScrollViewInstance>();
+  useScrollOffset(scroller, offset ?? undefined);
+
+  // The scroll view serves the list library's handle and the offset's. One function for as long as
+  // both stay the same, so neither is let go and taken again at each render.
+  const attach = useCallback(
+    (node: ScrollViewInstance | null): void => {
+      scroller(node);
+      if (typeof ref === 'function') {
+        ref(node);
+      } else if (ref !== undefined && ref !== null) {
+        ref.current = node;
+      }
+    },
+    [scroller, ref],
+  );
+
+  return (
+    <AnimatedGestureScrollView
+      {...props}
+      ref={attach}
+      bounces={false}
+      overScrollMode="never"
+      {...(pull === null ? {} : { simultaneousWith: pull })}
+    />
+  );
 }
 
 const ActiveVideoContext = createContext<string | null>(null);
@@ -373,6 +440,7 @@ export function List<T>({
   keyOf,
   typeOf,
   columns = 1,
+  spanOf,
   header,
   separator = 'none',
   empty,
@@ -381,6 +449,8 @@ export function List<T>({
   end,
   onEndReached,
   onRetryMore,
+  onRefresh,
+  refreshing = false,
   restoreKey,
   onVisibleChange,
   videoOf,
@@ -401,6 +471,18 @@ export function List<T>({
   const activation = useVideoActivation(items, videoOf);
   const drawn = status !== 'loading' && !(status === 'ready' && items.length === 0);
   const focused = useKeyboardScroll(listRef, drawn, t('ui.list.label'));
+  const scrollOffset = useSharedValue(0);
+  // A pull is a gesture of phones; the refresh action is for every screen reader.
+  const pulls = onRefresh !== undefined && isPullToRefreshSupported();
+  const refreshAction =
+    onRefresh === undefined
+      ? {}
+      : {
+          accessibilityActions: [{ name: 'refresh', label: t('ui.refresh') }],
+          onAccessibilityAction: (event: AccessibilityActionEvent): void => {
+            if (event.nativeEvent.actionName === 'refresh') onRefresh();
+          },
+        };
 
   useOnReselect(tab, () => {
     listRef.current?.scrollToOffset({ offset: 0, animated: !reducedMotion });
@@ -408,7 +490,7 @@ export function List<T>({
 
   if (status === 'loading') {
     return (
-      <View style={CLIPPED} testID={testID}>
+      <View style={CLIPPED} testID={testID} {...refreshAction}>
         {top}
         <Skeletons shape={loadingShape} count={LOADING_COUNT} columns={columns} />
       </View>
@@ -416,7 +498,7 @@ export function List<T>({
   }
   if (status === 'ready' && items.length === 0) {
     return (
-      <View style={ROOT} testID={testID}>
+      <View style={ROOT} testID={testID} {...refreshAction}>
         {top}
         {empty}
       </View>
@@ -456,64 +538,90 @@ export function List<T>({
 
   const watchesItems = onVisibleChange !== undefined || videoOf !== undefined;
 
-  return (
-    <View style={ROOT} testID={testID}>
-      <ActiveVideoContext.Provider value={activation.activeKey}>
-        <FlashList
-          ref={listRef}
-          data={items}
-          renderItem={({ item, index }) => renderItem(item, index)}
-          keyExtractor={keyOf}
-          {...(typeOf === undefined ? {} : { getItemType: typeOf })}
-          numColumns={columns}
-          ListHeaderComponent={
-            top === null || top === undefined ? (
-              header
-            ) : (
-              <>
-                {top}
-                {header}
-              </>
-            )
-          }
-          ListFooterComponent={footer()}
-          ItemSeparatorComponent={separatorOf(separator)}
-          onEndReached={() => {
-            if (canLoadMore(status)) onEndReached?.();
-          }}
-          viewabilityConfig={VIEWABILITY}
-          onViewableItemsChanged={
-            watchesItems
-              ? ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
-                  const viewable = viewableItems.map((token) => token.item);
-                  activation.see(viewable);
-                  onVisibleChange?.(viewable.map(keyOf));
-                }
-              : null
-          }
-          scrollEventThrottle={16}
-          onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
-            if (restoreKey !== undefined) {
-              rememberOffset(restoreKey, event.nativeEvent.contentOffset.y);
+  const list = (
+    <FlashList
+      ref={listRef}
+      data={items}
+      renderItem={({ item, index }) => renderItem(item, index)}
+      keyExtractor={keyOf}
+      {...(typeOf === undefined ? {} : { getItemType: typeOf })}
+      numColumns={columns}
+      {...(spanOf === undefined
+        ? {}
+        : {
+            overrideItemLayout: (layout: { span?: number }, item: T, index: number): void => {
+              // Never more columns than the list has.
+              layout.span = Math.min(spanOf(item, index), columns);
+            },
+          })}
+      {...(pulls ? { renderScrollComponent: PullScrollView } : {})}
+      ListHeaderComponent={
+        top === null || top === undefined ? (
+          header
+        ) : (
+          <>
+            {top}
+            {header}
+          </>
+        )
+      }
+      ListFooterComponent={footer()}
+      ItemSeparatorComponent={separatorOf(separator)}
+      onEndReached={() => {
+        if (canLoadMore(status)) onEndReached?.();
+      }}
+      viewabilityConfig={VIEWABILITY}
+      onViewableItemsChanged={
+        watchesItems
+          ? ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
+              const viewable = viewableItems.map((token) => token.item);
+              activation.see(viewable);
+              onVisibleChange?.(viewable.map(keyOf));
             }
-            activation.moved();
-          }}
-          onMomentumScrollEnd={activation.settle}
-          {...(focused
-            ? {
-                overrideProps: {
-                  style: { ...focusRingStyle(theme, radius.none), outlineOffset: RING_INSET },
-                },
-              }
-            : {})}
-          onCommitLayoutEffect={() => {
-            // Before the first paint of the items, so the list opens where it was left.
-            const offset = restore.current;
-            if (offset === null) return;
-            restore.current = null;
-            if (offset > 0) listRef.current?.scrollToOffset({ offset, animated: false });
-          }}
-        />
+          : null
+      }
+      scrollEventThrottle={16}
+      onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        if (restoreKey !== undefined) {
+          rememberOffset(restoreKey, event.nativeEvent.contentOffset.y);
+        }
+        activation.moved();
+      }}
+      onMomentumScrollEnd={activation.settle}
+      {...(focused
+        ? {
+            overrideProps: {
+              style: { ...focusRingStyle(theme, radius.none), outlineOffset: RING_INSET },
+            },
+          }
+        : {})}
+      onCommitLayoutEffect={() => {
+        // Before the first paint of the items, so the list opens where it was left.
+        const offset = restore.current;
+        if (offset === null) return;
+        restore.current = null;
+        if (offset > 0) listRef.current?.scrollToOffset({ offset, animated: false });
+      }}
+    />
+  );
+
+  return (
+    <View style={ROOT} testID={testID} {...refreshAction}>
+      <ActiveVideoContext.Provider value={activation.activeKey}>
+        {pulls ? (
+          <ScrollOffsetContext.Provider value={scrollOffset}>
+            <PullToRefresh
+              onRefresh={onRefresh}
+              refreshing={refreshing}
+              scrollOffset={scrollOffset}
+              testID={`${testID}-pull`}
+            >
+              {list}
+            </PullToRefresh>
+          </ScrollOffsetContext.Provider>
+        ) : (
+          list
+        )}
       </ActiveVideoContext.Provider>
     </View>
   );

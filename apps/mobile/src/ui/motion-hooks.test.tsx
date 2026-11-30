@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import type { GestureResponderEvent, PointerEvent } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { scheduleOnUI } from 'react-native-worklets';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -25,6 +26,7 @@ import {
   usePulse,
   useReducedMotion,
   useRise,
+  useSettleValue,
   useSheetRise,
   useSlide,
   useSpringScale,
@@ -1126,5 +1128,108 @@ describe('the slides and the dialog', () => {
       expect(reduced.opacity).toBe(open ? 1 : 0);
       expect(reduced.transform).toBeUndefined();
     }
+  });
+});
+
+/** The answer of a worklet reaches the JS thread as a job of its own, after the code that asked. */
+async function answer(): Promise<void> {
+  await act(async () => {
+    await Promise.resolve();
+  });
+}
+
+describe('the settle value', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('settle value mounts', () => {
+    for (const reduced of [false, true]) {
+      const { result, rerender, unmount } = renderHook(() => useSettleValue(0), {
+        wrapper: under(reduced),
+      });
+      expect(result.current.value.get()).toBe(0);
+      expect(typeof result.current.settle).toBe('function');
+      // The same worklet for the life of the component: a gesture holds on to it.
+      const { settle, value } = result.current;
+      rerender();
+      expect(result.current.settle).toBe(settle);
+      expect(result.current.value).toBe(value);
+      unmount();
+    }
+    // It starts where it is told to.
+    expect(renderHook(() => useSettleValue(64)).result.current.value.get()).toBe(64);
+  });
+
+  it('settle under reduced motion is immediate', async () => {
+    vi.useFakeTimers();
+    const onDone = vi.fn();
+    const { result } = renderHook(() => useSettleValue(0), { wrapper: under(true) });
+    act(() => {
+      scheduleOnUI(result.current.settle, 64, 'snap', onDone);
+      // The call reaches the worklet on the next frame, and the answer comes back after it.
+      vi.advanceTimersByTime(ONE_FRAME_MS);
+    });
+    expect(result.current.value.get()).toBe(64);
+    await answer();
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledWith(64);
+    // Called from a worklet it is set in the same breath, with no frame between.
+    act(() => {
+      result.current.settle(0, 'snap');
+    });
+    expect(result.current.value.get()).toBe(0);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('settles on the named spring and reports once it has landed', async () => {
+    vi.useFakeTimers();
+    const onDone = vi.fn();
+    const { result } = renderHook(() => useSettleValue(96), { wrapper: under(false) });
+    act(() => {
+      result.current.settle(0, 'snap', onDone);
+      vi.advanceTimersByTime(2 * ONE_FRAME_MS);
+    });
+    // On its way: a spring, not a jump.
+    expect(result.current.value.get()).toBeLessThan(96);
+    expect(result.current.value.get()).toBeGreaterThan(0);
+    expect(onDone).not.toHaveBeenCalled();
+    run(1000);
+    await answer();
+    expect(result.current.value.get()).toBe(0);
+    expect(onDone).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledWith(0);
+  });
+
+  it('a settle that is interrupted reports nothing', async () => {
+    vi.useFakeTimers();
+    const first = vi.fn();
+    const second = vi.fn();
+    const third = vi.fn();
+    const { result } = renderHook(() => useSettleValue(96), { wrapper: under(false) });
+    act(() => {
+      result.current.settle(0, 'snap', first);
+      vi.advanceTimersByTime(2 * ONE_FRAME_MS);
+    });
+    // A later settle takes over from where the value is.
+    act(() => {
+      result.current.settle(64, 'standard', second);
+    });
+    run(2000);
+    await answer();
+    expect(result.current.value.get()).toBe(64);
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledWith(64);
+    // A gesture that writes the value stops the spring, and nothing is reported.
+    act(() => {
+      result.current.settle(0, 'snap', third);
+      vi.advanceTimersByTime(2 * ONE_FRAME_MS);
+      result.current.value.set(40);
+    });
+    run(2000);
+    await answer();
+    expect(result.current.value.get()).toBe(40);
+    expect(third).not.toHaveBeenCalled();
   });
 });

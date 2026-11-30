@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { hapticsFake } from '@/test/platform/haptics';
 
-import { playHaptic } from './haptic';
+import { isPullToRefreshSupported, playHaptic } from './haptic';
 
 // The module keeps the time of the last haptic, so each case starts a full second after the last.
 let start = Date.UTC(2026, 0, 1);
@@ -62,5 +62,19 @@ describe('playHaptic', () => {
       { method: 'selection' },
       { method: 'impact', weight: 'medium' },
     ]);
+  });
+});
+
+describe('isPullToRefreshSupported', () => {
+  it('pull is a phone gesture', () => {
+    hapticsFake.setSupported(true);
+    expect(isPullToRefreshSupported()).toBe(true);
+    // Read at each call: the same function answers for a device without the gesture.
+    hapticsFake.setSupported(false);
+    expect(isPullToRefreshSupported()).toBe(false);
+    hapticsFake.setSupported(true);
+    expect(isPullToRefreshSupported()).toBe(true);
+    // Asking plays nothing.
+    expect(hapticsFake.calls).toEqual([]);
   });
 });

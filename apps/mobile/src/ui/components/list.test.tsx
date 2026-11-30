@@ -2,10 +2,11 @@ import type * as FlashListModule from '@shopify/flash-list';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { createElement, useImperativeHandle, useLayoutEffect } from 'react';
 import type { JSX, ReactElement, Ref } from 'react';
-import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import type * as ReactNative from 'react-native';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { video } from '@/platform/video';
+import { hapticsFake } from '@/test/platform/haptics';
 import { videoFake } from '@/test/platform/video';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -29,6 +30,7 @@ import { Screen } from './screen';
 import { Text } from './text';
 
 type FlashListProps<T> = FlashListModule.FlashListProps<T>;
+type ScrollEvent = ReactNative.NativeSyntheticEvent<ReactNative.NativeScrollEvent>;
 type ViewToken<T> = FlashListModule.ViewToken<T>;
 
 /** What the list under test hands the list library, and the one method of it the list calls. */
@@ -96,6 +98,24 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
   };
 });
 
+// The props each View receives, so the cases below can read what a phone's screen reader is told:
+// the web drops those props before they reach the page.
+const views = vi.hoisted(() => {
+  const state: { props: Record<string, unknown>[] } = { props: [] };
+  return state;
+});
+
+vi.mock('react-native', async (importOriginal) => {
+  const actual = await importOriginal<typeof ReactNative>();
+  return {
+    ...actual,
+    View: (props: ReactNative.ViewProps): ReactElement => {
+      views.props.push({ ...props });
+      return createElement(actual.View, props);
+    },
+  };
+});
+
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
 // https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
@@ -126,6 +146,8 @@ const STATE_NAMES = [
   'end',
   'empty',
   'dotted',
+  'withRefresh',
+  'spanned',
 ] as const;
 
 const NARROW = [360, 740] as const;
@@ -160,6 +182,7 @@ function written(value: string): string {
 function draw(element: ReactElement, options: RenderWithProvidersOptions = {}): HTMLElement {
   cleanup();
   flash.props = [];
+  views.props = [];
   flash.scrollToOffset.mockClear();
   return renderWithProviders(element, options).container;
 }
@@ -176,6 +199,31 @@ function handed<T>(): FlashListProps<T> {
     throw new Error('the list drew no library list');
   }
   return latest as FlashListProps<T>; // recorded by the stand-in from the list under test
+}
+
+type RefreshAction = { name: string; label?: string };
+type ActionEvent = { nativeEvent: { actionName: string } };
+
+/** What the list's container tells a phone's screen reader it can do. */
+function containerActions(testID: string): {
+  actions: readonly RefreshAction[] | undefined;
+  dispatch: ((event: ActionEvent) => void) | undefined;
+} {
+  const container = views.props.findLast((props) => props['testID'] === testID);
+  if (container === undefined) {
+    throw new Error('the list drew no container');
+  }
+  return {
+    actions: container['accessibilityActions'] as readonly RefreshAction[] | undefined,
+    dispatch: container['onAccessibilityAction'] as ((event: ActionEvent) => void) | undefined,
+  };
+}
+
+/** The columns the list gives one item, as the library asks for them. */
+function spanOfItem(item: Row, index: number, columns: number): number | undefined {
+  const layout: { span?: number } = {};
+  handed<Row>().overrideItemLayout?.(layout, item, index, columns);
+  return layout.span;
 }
 
 /** A view token of the library for one item. */
@@ -196,7 +244,7 @@ function scrollTo(offset: number): void {
   const event = { nativeEvent: { contentOffset: { x: 0, y: offset } } };
   act(() => {
     // The list reads the offset alone.
-    handed().onScroll?.(event as NativeSyntheticEvent<NativeScrollEvent>);
+    handed().onScroll?.(event as ScrollEvent);
   });
 }
 
@@ -258,7 +306,7 @@ describe('List', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the eight states', () => {
+  it('the fixtures hold the ten states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(STATES.loading.loadingShape).toBe('card');
     expect('loadingShape' in STATES.loadingRows).toBe(false);
@@ -267,6 +315,13 @@ describe('List', () => {
     expect(STATES.dotted.separator).toBe('dotted');
     expect(STATES.empty.items).toHaveLength(0);
     expect(STATES.empty.status).toBe('ready');
+    // A list that scrolls and can be refreshed, and a two-column list with one item across both.
+    expect(STATES.withRefresh.items).toHaveLength(20);
+    expect(new Set(STATES.withRefresh.items.map(STATES.withRefresh.keyOf)).size).toBe(20);
+    expect(STATES.withRefresh.refreshing).toBe(false);
+    expect(typeof STATES.withRefresh.onRefresh).toBe('function');
+    expect(STATES.spanned.items).toHaveLength(6);
+    expect(STATES.spanned.columns).toBe(2);
     for (const state of STATE_NAMES) {
       expect(STATES[state].testID, state).toMatch(TEST_ID);
     }
@@ -765,7 +820,7 @@ describe('List', () => {
     expect(videoFake.calls).toEqual([]);
     // The end of the momentum settles it at once.
     act(() => {
-      handed().onMomentumScrollEnd?.({} as NativeSyntheticEvent<NativeScrollEvent>); // the list reads nothing of it
+      handed().onMomentumScrollEnd?.({} as ScrollEvent); // the list reads nothing of it
     });
     expect(playing('b')).toBe('true');
     expect(videoFake.calls).toEqual([{ op: 'preload', itemId: 'video-d' }]);
@@ -838,7 +893,7 @@ describe('List', () => {
     see([B, C], CLIPS);
     scrollTo(200);
     act(() => {
-      handed().onMomentumScrollEnd?.({} as NativeSyntheticEvent<NativeScrollEvent>); // the list reads nothing of it
+      handed().onMomentumScrollEnd?.({} as ScrollEvent); // the list reads nothing of it
       vi.advanceTimersByTime(1000);
     });
     cleanup();
@@ -916,6 +971,16 @@ describe('List', () => {
       end: [],
       empty: [],
       dotted: [],
+      // The pull round the list, where a pull is a gesture of the device, and its parts.
+      withRefresh: [
+        'gallery.list-with-refresh-pull',
+        'gallery.list-with-refresh-pull-band',
+        'gallery.list-with-refresh-pull-indicator',
+        'gallery.list-with-refresh-pull-square',
+        'gallery.list-with-refresh-pull-check',
+        'gallery.list-with-refresh-pull-content',
+      ],
+      spanned: [],
     };
     for (const state of STATE_NAMES) {
       const root = drawState(state);
@@ -954,5 +1019,129 @@ describe('List', () => {
       .map((skeleton) => skeleton.style.opacity);
     expect(new Set(opacities).size).toBe(1);
     expect(Number(opacities[0])).toBeLessThan(1);
+  });
+
+  it('pull mounts on phones only', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const onRefresh = vi.fn();
+    const rows = STATES.ready;
+    // Where a pull is a gesture of the device, the list stands inside the pull.
+    hapticsFake.setSupported(true);
+    const pulled = draw(<List<Row> {...rows} testID="probe.list" onRefresh={onRefresh} />);
+    const pull = screen.getByTestId('probe.list-pull');
+    expect(screen.getByTestId('probe.list').contains(pull)).toBe(true);
+    expect(pull.querySelector('[data-stand-in="list"]')).not.toBeNull();
+    // Its scroll view is the list's own, with the platform's overscroll off.
+    expect(typeof handed<Row>().renderScrollComponent).toBe('function');
+    // At rest nothing of it shows, and nothing has been refreshed.
+    expect(screen.getByTestId('probe.list-pull-band').getAttribute('aria-hidden')).toBe('true');
+    expect(screen.getByTestId('probe.list-pull-content').style.transform).toBe('translateY(0px)');
+    expect(onRefresh).not.toHaveBeenCalled();
+    const cells = pulled.querySelectorAll('[data-cell]').length;
+    expect(cells).toBe(rows.items.length);
+
+    // Elsewhere the list renders as it does without a refresh.
+    hapticsFake.setSupported(false);
+    const flat = draw(<List<Row> {...rows} testID="probe.list" onRefresh={onRefresh} />);
+    expect(screen.queryByTestId('probe.list-pull')).toBeNull();
+    expect(handed<Row>().renderScrollComponent).toBeUndefined();
+    const withRefresh = flat.innerHTML;
+    expect(draw(<List<Row> {...rows} testID="probe.list" />).innerHTML).toBe(withRefresh);
+
+    // And without a refresh there is no pull anywhere.
+    hapticsFake.setSupported(true);
+    draw(<List<Row> {...rows} testID="probe.list" />);
+    expect(screen.queryByTestId('probe.list-pull')).toBeNull();
+    expect(handed<Row>().renderScrollComponent).toBeUndefined();
+    // A list that draws no items has nothing to pull.
+    draw(<List<Row> {...STATES.loading} testID="probe.list" onRefresh={onRefresh} />);
+    expect(screen.queryByTestId('probe.list-pull')).toBeNull();
+    draw(<List<Row> {...STATES.empty} testID="probe.list" onRefresh={onRefresh} />);
+    expect(screen.queryByTestId('probe.list-pull')).toBeNull();
+  });
+
+  it('the pull is given the caller’s refreshing, false when absent', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    vi.useFakeTimers();
+    const watch = (): number[] => {
+      const seen: number[] = [];
+      for (let elapsed = 0; elapsed < 1200; elapsed += 100) {
+        act(() => {
+          vi.advanceTimersByTime(100);
+        });
+        const drawn = screen.getByTestId('probe.list-pull-square').style.opacity;
+        seen.push(drawn === '' ? 1 : Number(drawn));
+      }
+      return seen;
+    };
+    // A refresh that did not come from a pull draws nothing, running or not.
+    draw(<List<Row> {...STATES.ready} testID="probe.list" onRefresh={() => undefined} />);
+    expect(new Set(watch())).toEqual(new Set([1]));
+    draw(
+      <List<Row>
+        {...STATES.ready}
+        testID="probe.list"
+        onRefresh={() => undefined}
+        refreshing={true}
+      />,
+    );
+    expect(new Set(watch())).toEqual(new Set([1]));
+    expect(screen.getByTestId('probe.list-pull-content').style.transform).toBe('translateY(0px)');
+  });
+
+  it('refresh is an accessibility action', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const onRefresh = vi.fn();
+    // On every device, with the pull or without it, and in every state of the list.
+    for (const supported of [true, false]) {
+      for (const state of ['ready', 'loading', 'empty'] as const) {
+        hapticsFake.setSupported(supported);
+        onRefresh.mockClear();
+        draw(<List<Row> {...STATES[state]} testID="probe.list" onRefresh={onRefresh} />);
+        const { actions, dispatch } = containerActions('probe.list');
+        const name = `${state} ${String(supported)}`;
+        expect(actions, name).toEqual([{ name: 'refresh', label: 'Refresh' }]);
+        // Another action is not the list's.
+        dispatch?.({ nativeEvent: { actionName: 'activate' } });
+        expect(onRefresh, name).not.toHaveBeenCalled();
+        dispatch?.({ nativeEvent: { actionName: 'refresh' } });
+        expect(onRefresh, name).toHaveBeenCalledTimes(1);
+      }
+    }
+    // Without a refresh the container offers nothing.
+    draw(<List<Row> {...STATES.ready} testID="probe.list" />);
+    const none = containerActions('probe.list');
+    expect(none.actions).toBeUndefined();
+    expect(none.dispatch).toBeUndefined();
+  });
+
+  it('span', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    drawState('spanned');
+    expect(handed<Row>().numColumns).toBe(2);
+    // The third item lies across both columns, and every other item takes one.
+    expect(STATES.spanned.items.map((item, index) => spanOfItem(item, index, 2))).toEqual([
+      1, 1, 2, 1, 1, 1,
+    ]);
+    // Never more columns than the list has.
+    const first = STATES.ready.items[0];
+    if (first === undefined) {
+      throw new Error('the fixtures hold no row');
+    }
+    for (const [columns, expected] of [
+      [1, 1],
+      [2, 2],
+      [3, 3],
+    ] as const) {
+      draw(<List<Row> {...STATES.ready} testID="probe.list" columns={columns} spanOf={() => 3} />);
+      expect(spanOfItem(first, 0, columns), String(columns)).toBe(expected);
+    }
+    // Without spanOf the list asks the library for nothing.
+    drawState('ready');
+    expect(handed<Row>().overrideItemLayout).toBeUndefined();
   });
 });

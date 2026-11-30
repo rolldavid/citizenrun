@@ -21,6 +21,10 @@ export * from './screen';
 // C-List's file also exports the pure parts of its rules for its own test; `@/ui` takes these.
 export { List, useIsActiveVideo } from './list';
 export type { ListProps } from './list';
+// C-PullToRefresh's file also exports its gesture for C-List's scroll view; `@/ui` takes the
+// component alone.
+export { PullToRefresh } from './pull-to-refresh';
+export type { PullToRefreshProps } from './pull-to-refresh';
 export * from './system-screen';
 export * from './sheet';
 // C-Dialog's file also exports the frame it shares with C-Sheet; `@/ui` takes the dialog alone.
