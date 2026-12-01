@@ -9,8 +9,10 @@ import { registerDocumentRoutes } from '../web/documents/routes.ts';
 import { robotsHandler } from '../web/robots.ts';
 import { staticFiles } from '../web/static.ts';
 import { registerAuthRoutes } from './auth/index.ts';
+import { registerCalendarRoutes } from './calendar/index.ts';
 import { registerDevRoutes } from './dev/index.ts';
 import { registerExploreRoutes } from './explore/index.ts';
+import { registerFormRoutes } from './forms/index.ts';
 import { registerGeoRoutes } from './geo/index.ts';
 import { registerHealthRoutes } from './health/index.ts';
 import { registerMapFileRoutes } from './map/files.ts';
@@ -20,6 +22,7 @@ import { registerMetaRoutes } from './meta/index.ts';
 import { registerOfficeRoutes } from './offices/index.ts';
 import { registerPeopleRoutes } from './people/index.ts';
 import { registerReferenceRoutes } from './reference/index.ts';
+import { registerRunRoutes } from './run/index.ts';
 import { registerSafetyRoutes } from './safety/index.ts';
 import { registerSearchRoutes } from './search/index.ts';
 import { registerTileAndMapFallback } from './tiles/fallback.ts';
@@ -53,6 +56,9 @@ export function registerRoutes(
   registerOfficeRoutes(v1, deps, ctx);
   registerMapRoutes(v1, deps, ctx);
   registerPeopleRoutes(v1, deps, ctx);
+  registerRunRoutes(v1, deps, ctx);
+  registerFormRoutes(v1, deps, ctx);
+  registerCalendarRoutes(v1, deps, ctx);
   registerMetaRoutes(v1, deps, ctx);
   registerSafetyRoutes(v1, deps, ctx);
   if (options.devMailbox) {

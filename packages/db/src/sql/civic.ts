@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { BuildAliasTable } from 'drizzle-orm/pg-core';
 import {
@@ -18,9 +18,11 @@ import type {
   PayPeriod,
 } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
-import type { elections, offices } from '../schema/civic.ts';
+import { forms, offices } from '../schema/civic.ts';
+import type { elections, FormRow } from '../schema/civic.ts';
 import type { districts, jurisdictions } from '../schema/geo.ts';
 import type { people } from '../schema/people.ts';
+import { declarations } from '../schema/social.ts';
 import { opportunitySql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
 
 // The query helpers of A4: a list of civic rows leaves retired rows out. Each is built from the
@@ -1001,4 +1003,41 @@ export async function officeListRankedPage(
     'objects',
   );
   return toOfficeListRows(rows, key);
+}
+
+// ---------------------------------------------------------------------------------------------------
+// L-forms-match
+
+/** The most forms that apply to one declaration (E-FORM-01). */
+export const FORMS_PER_DECLARATION_MAX = 50;
+
+/**
+ * The forms that apply to a declaration, in E-FORM-01's order; at most 50. The declaration's
+ * ballot line is read from its row, so a caller that changed the line in a transaction passes it.
+ */
+export async function formsForDeclaration(db: Db | Tx, declarationId: string): Promise<FormRow[]> {
+  // index: forms_lookup, forms_jurisdiction
+  const rows = await db
+    .select({ f: forms })
+    .from(declarations)
+    .innerJoin(offices, eq(offices.id, declarations.officeId))
+    .innerJoin(
+      forms,
+      and(
+        eq(forms.state, offices.state),
+        or(isNull(forms.officeTypeId), eq(forms.officeTypeId, offices.officeTypeId)),
+        or(isNull(forms.jurisdictionId), eq(forms.jurisdictionId, offices.jurisdictionId)),
+        or(isNull(forms.ballotLine), eq(forms.ballotLine, declarations.ballotLine)),
+      ),
+    )
+    .where(eq(declarations.id, declarationId))
+    .orderBy(
+      sql`case ${forms.kind} when 'declaration' then 1 when 'petition' then 2 when 'finance_registration' then 3 else 4 end`,
+      sql`(${forms.jurisdictionId} is null)`,
+      sql`(${forms.officeTypeId} is null)`,
+      asc(forms.title),
+      asc(forms.id),
+    )
+    .limit(FORMS_PER_DECLARATION_MAX);
+  return rows.map((row) => row.f);
 }

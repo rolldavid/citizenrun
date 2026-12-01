@@ -325,6 +325,9 @@ importers:
       '@citizenrun/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@citizenrun/rules':
+        specifier: workspace:*
+        version: link:../../packages/rules
       '@citizenrun/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -340,6 +343,9 @@ importers:
       hono:
         specifier: 4.13.19
         version: 4.13.19
+      ical-generator:
+        specifier: ~11.1.4
+        version: 11.1.4(@types/node@24.19.2)(dayjs@1.11.23)(luxon@3.7.2)
       jose:
         specifier: 'catalog:'
         version: 6.2.18

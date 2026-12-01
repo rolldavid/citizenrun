@@ -31,6 +31,8 @@ export {
   activeOffices,
   activePeople,
   countSetCandidates,
+  FORMS_PER_DECLARATION_MAX,
+  formsForDeclaration,
   officeListRankedPage,
   officeListSetPage,
   officeSummaryRows,
