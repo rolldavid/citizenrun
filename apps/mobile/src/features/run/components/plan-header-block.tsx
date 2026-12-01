@@ -1,0 +1,126 @@
+import type { JSX } from 'react';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
+
+import { DeadlineBlock } from '@/ui/components/deadline-block';
+import { FactTile, FactTiles } from '@/ui/components/fact-tile';
+import { Icon } from '@/ui/components/icon';
+import { Link } from '@/ui/components/link';
+import { Notice } from '@/ui/components/notice';
+import { SectionHeader } from '@/ui/components/section-header';
+import { Text } from '@/ui/components/text';
+import { presentDeadlineBlock } from '@/ui/present';
+import { space } from '@/ui/tokens';
+
+import { planDeadline, presentTrackFacts } from './present-run-plan';
+import type { BlockProps } from './run-plan-parts';
+
+type PlanHeaderBlockProps = BlockProps & {
+  /** Opens the sources of the closing date. */
+  onOpenDeadlineSources: () => void;
+};
+
+const NOTICES: ViewStyle = { gap: space.x3, marginBottom: space.x6 };
+const TITLE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
+const TITLE_WORDS: ViewStyle = { flexShrink: 1, minWidth: 0 };
+const PLACE: ViewStyle = { marginTop: space.x1 };
+const DEADLINE: ViewStyle = { marginTop: space.x4 };
+const INCUMBENT: ViewStyle = { marginTop: space.x6 };
+
+/**
+ * Blocks 1 and 2: what stands in the way of the plan, said first; then the office and its deadline
+ * with its date, its confidence, its source and the caution; then the dates of a holder's own track.
+ */
+export function PlanHeaderBlock({
+  data,
+  t,
+  ctx,
+  onOpenDeadlineSources,
+}: PlanHeaderBlockProps): JSX.Element {
+  const { declaration, plan } = data;
+  const ended = declaration.endedAt !== null || data.errorCode === 'declaration_ended';
+  const deadline = planDeadline(data);
+  const notices: { key: string; kind: 'info' | 'warning'; text: string }[] = [];
+  if (ended) {
+    notices.push({ key: 'ended', kind: 'info', text: t('run:notice.ended') });
+  }
+  if (plan.phase === 'closed') {
+    notices.push({ key: 'closed', kind: 'warning', text: t('run:notice.deadlinePassed') });
+  }
+  if (plan.election === null) {
+    notices.push({ key: 'no-election', kind: 'info', text: t('run:notice.noElection') });
+  }
+  if (declaration.hiddenAt !== null) {
+    notices.push({ key: 'hidden', kind: 'info', text: t('run:notice.hidden') });
+  }
+
+  return (
+    <View>
+      {notices.length === 0 ? null : (
+        <View style={NOTICES}>
+          {notices.map((notice) => (
+            <Notice
+              key={notice.key}
+              kind={notice.kind}
+              text={notice.text}
+              testID={`run.notice-${notice.key}`}
+            />
+          ))}
+        </View>
+      )}
+      <Link
+        href={data.officeHref}
+        variant="bare"
+        label={declaration.office.title}
+        testID="run.office-link"
+      >
+        <View style={TITLE}>
+          <View style={TITLE_WORDS}>
+            <Text role="title">{declaration.office.title}</Text>
+          </View>
+          <Icon name="chevronRight" size="medium" tone="secondary" />
+        </View>
+      </Link>
+      <View style={PLACE}>
+        <Text role="caption" tone="secondary">
+          {declaration.office.jurisdiction.name}
+        </Text>
+      </View>
+      {deadline === null ? null : (
+        <View style={DEADLINE}>
+          <DeadlineBlock
+            {...presentDeadlineBlock(
+              {
+                ...deadline,
+                onOpenSource: onOpenDeadlineSources,
+                itemKey: `run:${declaration.id}:deadline`,
+                // The day count changes with the clock: the id says so, and a journey's shot masks it.
+                testID: 'run.deadline-live',
+                sourceTestID: 'run.deadline-source',
+              },
+              t,
+              ctx,
+            )}
+          />
+        </View>
+      )}
+      {plan.incumbentTrack === null ? null : (
+        <View style={INCUMBENT}>
+          <SectionHeader label={t('run:track.incumbent')} level={3} />
+          <FactTiles>
+            {presentTrackFacts(plan.incumbentTrack, t, ctx).map((fact) => (
+              <FactTile
+                key={fact.key}
+                label={fact.label}
+                value={fact.value}
+                valueRole="heading"
+                line={null}
+                testID={`run.incumbent-${fact.key}`}
+              />
+            ))}
+          </FactTiles>
+        </View>
+      )}
+    </View>
+  );
+}

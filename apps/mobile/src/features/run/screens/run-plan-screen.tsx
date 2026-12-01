@@ -1,39 +1,192 @@
 import { assertNever } from '@citizenrun/shared';
-import type { JSX } from 'react';
-import { useTranslation } from 'react-i18next';
+import type { JSX, ReactNode } from 'react';
+import { View } from 'react-native';
+import type { ViewStyle } from 'react-native';
 
+import { CalendarBlock } from '@/features/run/components/calendar-block';
+import { NotRunning } from '@/features/run/components/not-running';
+import { errorSentence } from '@/features/run/components/present-run-plan';
+import { calendarIsAside, RunPlanContent } from '@/features/run/components/run-plan-content';
+import { useRunPresent } from '@/features/run/components/run-plan-parts';
 import type { RunPlanViewModel } from '@/features/run/view-models/run-plan.types';
 import { useRunPlanViewModel } from '@/features/run/view-models/use-run-plan-view-model';
+import { dismissTo, goBack } from '@/lib/navigation';
 import { head } from '@/platform/head';
-import { Screen } from '@/ui/components/screen';
+import { EmptyState } from '@/ui/components/empty-state';
+import { Screen, ScreenVisit } from '@/ui/components/screen';
+import type { ScreenProps } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { size, space } from '@/ui/tokens';
 
-// SCR-office-slug-run
-export function RunPlanScreenView({ vm }: { vm: RunPlanViewModel }): JSX.Element {
-  const { t } = useTranslation(['run', 'common']);
+// SCR-office-slug-run: the run plan of one office. A sheet on a phone, a page on wider screens.
+
+type FrameProps = {
+  /** Where the close control and the back button lead. */
+  onClose: () => void;
+  offline?: boolean;
+  aside?: ReactNode;
+  children: ReactNode;
+};
+
+/** The rows the plan waits as, under the deadline's place. */
+const WAITING_ROWS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const;
+/** Where a plan with no office to go back to leads. */
+const HOME = '/';
+
+// A full-screen state stands under the bar, as on the office page.
+const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
+const RING: ViewStyle = { marginBottom: space.x6 };
+
+/**
+ * The frame of every state: the screen at the page's width under a bar that names the plan. On a
+ * phone the route is a sheet and the bar holds a close control; wider, a back button.
+ */
+function Frame({ onClose, offline = false, aside, children }: FrameProps): JSX.Element {
+  const { t } = useRunPresent();
+  const { breakpoint } = useBreakpoint();
+  const appBar: NonNullable<ScreenProps['appBar']> =
+    breakpoint === 'compact'
+      ? {
+          variant: 'screen',
+          title: t('run:title'),
+          onBack: null,
+          action: {
+            icon: 'close',
+            label: t('common:ui.sheet.close'),
+            onPress: onClose,
+            testID: 'run.close',
+          },
+        }
+      : {
+          variant: 'screen',
+          title: t('run:title'),
+          onBack: onClose,
+          backLabel: t('common:ui.nav.back'),
+        };
+  return (
+    <Screen
+      width="page"
+      appBar={appBar}
+      offline={offline}
+      {...(aside === undefined ? {} : { aside })}
+      testID="run.sheet"
+    >
+      {children}
+    </Screen>
+  );
+}
+
+function leave(): void {
+  goBack(HOME);
+}
+
+function RunPlanStates({ vm }: { vm: RunPlanViewModel }): JSX.Element {
+  const { t, ctx } = useRunPresent();
+  const { breakpoint } = useBreakpoint();
+  const inSheet = breakpoint === 'compact';
+  // No drawing inside a sheet: the sentence is enough there.
+  const art = inSheet ? 'none' : 'chair';
   switch (vm.status) {
     case 'loading':
-    case 'error':
-    case 'offline':
-    case 'ready':
       return (
-        <Screen
-          width="page"
-          testID="run.sheet"
-          appBar={{ variant: 'screen', title: t('run:title'), onBack: null }}
-        >
-          <Skeleton shape="row" />
-          <Skeleton shape="row" />
-          <Skeleton shape="row" />
-        </Screen>
+        <Frame onClose={leave}>
+          <View testID="run.loading">
+            <View style={RING}>
+              <Skeleton shape="block" width={size.deadlineRingMin} height={size.deadlineRingMin} />
+            </View>
+            {WAITING_ROWS.map((row) => (
+              <Skeleton key={row} shape="row" />
+            ))}
+          </View>
+        </Frame>
       );
+    case 'error':
+      return (
+        <Frame onClose={leave}>
+          <View style={STATE}>
+            {vm.code === 'not_found' ? (
+              <EmptyState
+                kind="empty"
+                art={art}
+                title={t('office:notFound.title')}
+                action={{
+                  label: t('profile:empty.explore'),
+                  href: '/explore',
+                  testID: 'run.not-found-explore',
+                }}
+                testID="run.not-found"
+              />
+            ) : (
+              <EmptyState
+                kind="error"
+                art={art}
+                title={t('common:states.errorTitle')}
+                body={errorSentence(vm.code, t)}
+                action={{ label: t('common:ui.retry'), onPress: vm.onRetry, testID: 'run.retry' }}
+                testID="run.error"
+              />
+            )}
+          </View>
+        </Frame>
+      );
+    case 'offline':
+      return (
+        <Frame onClose={leave}>
+          <View style={STATE}>
+            <EmptyState
+              kind="error"
+              art={art}
+              title={t('common:states.offlineTitle')}
+              body={t('common:states.offlineBody')}
+              action={{ label: t('common:ui.retry'), onPress: vm.onRetry, testID: 'run.retry' }}
+              testID="run.offline"
+            />
+          </View>
+        </Frame>
+      );
+    case 'ready': {
+      const { data } = vm;
+      const close = (): void => {
+        dismissTo(data.officeHref);
+      };
+      if (data.kind === 'notRunning') {
+        return (
+          <Frame onClose={close} offline={vm.stale}>
+            <View style={STATE}>
+              <NotRunning data={data} t={t} />
+            </View>
+          </Frame>
+        );
+      }
+      // At the widest size the calendar stands beside the steps, alone in the right column.
+      const beside = calendarIsAside(breakpoint) && data.calendar.events.length > 0;
+      return (
+        <Frame
+          onClose={close}
+          offline={vm.stale}
+          {...(beside ? { aside: <CalendarBlock data={data} t={t} ctx={ctx} /> } : {})}
+        >
+          <RunPlanContent data={data} stale={vm.stale} inSheet={inSheet} breakpoint={breakpoint} />
+        </Frame>
+      );
+    }
     default:
       return assertNever(vm);
   }
 }
 
+/** The run plan in every state of its view-model, all of them one visit. */
+export function RunPlanScreenView({ vm }: { vm: RunPlanViewModel }): JSX.Element {
+  return (
+    <ScreenVisit>
+      <RunPlanStates vm={vm} />
+    </ScreenVisit>
+  );
+}
+
 export function RunPlanScreen({ slug }: { slug: string }): JSX.Element {
-  const { t } = useTranslation(['run', 'common']);
+  const { t } = useRunPresent();
   const vm = useRunPlanViewModel(slug);
   return (
     <>

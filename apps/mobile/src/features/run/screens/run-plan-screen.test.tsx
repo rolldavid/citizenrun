@@ -1,0 +1,1117 @@
+import { createI18n } from '@citizenrun/shared';
+import type { FilingTrack, TFunction } from '@citizenrun/shared';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import type { JSX } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import * as fixtures from '@/features/run/view-models/run-plan.fixtures';
+import type {
+  RunCalendarTexts,
+  RunPlanFill,
+  RunPlanReady,
+  RunPlanViewModel,
+} from '@/features/run/view-models/run-plan.types';
+import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { NowOverrideContext } from '@/lib/now';
+import { renderWithProviders, setViewport } from '@/test/render';
+import type { RenderWithProvidersOptions } from '@/test/render';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
+import type * as ToastModule from '@/ui/components/toast';
+import { motion } from '@/ui/motion';
+
+import { RunPlanScreenView } from './run-plan-screen';
+
+// The close control and the back button navigate through the router.
+vi.mock('expo-router', async () => {
+  const { routerModule } = await import('@/test/router-mock');
+  const { TestLink, useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  return {
+    ...routerModule,
+    Link: TestLink,
+    useIsFocused: useTestIsFocused,
+    useNavigation: useTestNavigation,
+  };
+});
+
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
+// that build, and it loads the phone's React Native; the module build is the one that runs on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+// A drawing of the app loads no asset, so a call fails the test.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+
+// What the screen asks the toast to say.
+const toasts = vi.hoisted(() => ({
+  shown: [] as { kind: string; text: string; testID?: string }[],
+}));
+
+vi.mock('@/ui/components/toast', async (importOriginal) => {
+  const actual = await importOriginal<typeof ToastModule>();
+  return {
+    ...actual,
+    showToast: (input: { kind: string; text: string; testID?: string }): void => {
+      toasts.shown.push(input);
+    },
+  };
+});
+
+type PlanData = Extract<RunPlanReady, { kind: 'plan' }>;
+
+const FIXTURES: Readonly<Record<string, RunPlanViewModel>> = fixtures;
+// The fixtures' dates are counted from the day this file loads.
+const NOW = new Date();
+const COMPACT = [390, 844] as const;
+const MEDIUM = [820, 1180] as const;
+const EXPANDED = [1440, 900] as const;
+const OFFICE = '/office/fixture-county-treasurer';
+const CAUTION = 'Confirm with your election office.';
+const DECLARATION_FORM = '01890000-0000-7000-8000-000000000611';
+const LINK_ONLY_FORM = '01890000-0000-7000-8000-000000000613';
+/** A value no fixture holds, to follow where typed text goes. */
+const MARKER = 'Typed Marker 7421';
+// The typed t accepts catalog keys of one namespace; the sentences read here are in several.
+const english = createI18n().getFixedT('en') as unknown as TFunction;
+
+/** Renders the screen from one view-model, in place of whatever was drawn before. */
+function draw(vm: RunPlanViewModel, options: RenderWithProvidersOptions = {}): HTMLElement {
+  cleanup();
+  return renderWithProviders(
+    <NowOverrideContext.Provider value={NOW}>
+      <RunPlanScreenView vm={vm} />
+    </NowOverrideContext.Provider>,
+    options,
+  ).baseElement;
+}
+
+function planOf(vm: RunPlanViewModel): PlanData {
+  if (vm.status !== 'ready' || vm.data.kind !== 'plan') {
+    throw new Error('the fixture is not a plan');
+  }
+  return vm.data;
+}
+
+/** A plan fixture with parts of its data replaced. */
+function planWith(vm: RunPlanViewModel, over: Partial<PlanData>): RunPlanViewModel {
+  if (vm.status !== 'ready') {
+    throw new Error('the fixture is not a ready state');
+  }
+  return { ...vm, data: { ...planOf(vm), ...over } };
+}
+
+/** A fixture with a form sheet, its fill replaced in part. */
+function fillWith(vm: RunPlanViewModel, over: Partial<RunPlanFill>): RunPlanViewModel {
+  const { fill } = planOf(vm);
+  if (fill === null) {
+    throw new Error('the fixture has no form sheet');
+  }
+  return planWith(vm, { fill: { ...fill, ...over } });
+}
+
+/** What a screen reader calls an element: its label, or the words in it. */
+function nameOf(element: Element): string {
+  return (element.getAttribute('aria-label') ?? element.textContent).trim();
+}
+
+function isDisabled(element: Element): boolean {
+  return element.getAttribute('aria-disabled') === 'true' || element.hasAttribute('disabled');
+}
+
+/** True when `first` stands before `second` in the document. */
+function precedes(first: Element, second: Element): boolean {
+  return (
+    (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) ===
+    Node.DOCUMENT_POSITION_FOLLOWING
+  );
+}
+
+const CONTROLS = [
+  'button',
+  'link',
+  'textbox',
+  'checkbox',
+  'radio',
+  'switch',
+  'spinbutton',
+] as const;
+
+/** Every control on the page, by its role. */
+function controls(): HTMLElement[] {
+  return CONTROLS.flatMap((role) => screen.queryAllByRole(role, { hidden: true }));
+}
+
+beforeEach(() => {
+  markNavigationReady();
+  toasts.shown = [];
+  setViewport(...COMPACT);
+});
+
+afterEach(() => {
+  cleanup();
+  resetRouterMock();
+  resetNavigationState();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+describe('RunPlanScreenView', () => {
+  it('renders every state', { timeout: 30_000 }, () => {
+    expect(Object.keys(FIXTURES).length).toBeGreaterThan(25);
+    for (const [name, vm] of Object.entries(FIXTURES)) {
+      draw(vm);
+      expect(screen.getByTestId('run.sheet'), name).toBeTruthy();
+      // The bar names the plan: the page's one level 1 heading.
+      expect(screen.getByRole('heading', { level: 1, name: 'Your run plan' }), name).toBeTruthy();
+      for (const control of controls()) {
+        expect(nameOf(control), name).not.toBe('');
+        expect(control.getAttribute('data-testid') ?? '', `${name}: ${nameOf(control)}`).not.toBe(
+          '',
+        );
+      }
+    }
+  });
+
+  it('renders every state on a wide screen and in the dark', { timeout: 30_000 }, () => {
+    setViewport(...EXPANDED);
+    for (const [name, vm] of Object.entries(FIXTURES)) {
+      draw(vm, { theme: 'dark', textScale: 1.3 });
+      expect(screen.getByTestId('run.sheet'), name).toBeTruthy();
+      for (const control of controls()) {
+        expect(nameOf(control), name).not.toBe('');
+      }
+    }
+  });
+
+  it('compact is a sheet with a close control', () => {
+    draw(fixtures.runPlanOpen);
+    const close = screen.getByTestId('run.close');
+    expect(nameOf(close)).toBe('Close');
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+    fireEvent.click(close);
+    expect(routerCalls.at(-1)).toEqual({ op: 'dismissTo', path: OFFICE });
+  });
+
+  it('wider screens have back', () => {
+    setViewport(...MEDIUM);
+    draw(fixtures.runPlanOpen);
+    expect(screen.queryByTestId('run.close')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(routerCalls.at(-1)).toEqual({ op: 'dismissTo', path: OFFICE });
+  });
+
+  it('the calendar beside the checklist', () => {
+    setViewport(...EXPANDED);
+    draw(fixtures.runPlanOpen);
+    const column = screen.getByTestId('run.sheet-scroll');
+    expect(screen.getAllByTestId('run.calendar')).toHaveLength(1);
+    // The right column stands beside the scroll area, so the calendar stays while the plan scrolls.
+    expect(column.contains(screen.getByTestId('run.calendar'))).toBe(false);
+    expect(screen.getAllByRole('heading', { level: 2, name: 'Calendar' })).toHaveLength(1);
+    // The steps are in the column it stands beside.
+    expect(column.contains(screen.getByTestId('run.step-file-paperwork'))).toBe(true);
+
+    setViewport(...COMPACT);
+    draw(fixtures.runPlanOpen);
+    const calendar = screen.getByTestId('run.calendar');
+    expect(screen.getByTestId('run.sheet-scroll').contains(calendar)).toBe(true);
+    expect(precedes(screen.getByTestId(`run.form-${DECLARATION_FORM}`), calendar)).toBe(true);
+    expect(precedes(calendar, screen.getByTestId('run.petition'))).toBe(true);
+  });
+
+  it("the plan's blocks in order", () => {
+    draw(fixtures.runPlanOpen);
+    const column = screen.getByTestId('run.sheet-scroll');
+    const heads = within(column)
+      .getAllByRole('heading', { level: 2 })
+      .map((head) => head.textContent);
+    expect(heads).toEqual([
+      'Check you can run',
+      'Steps',
+      'Paperwork',
+      'Calendar',
+      'Petition',
+      'Votes to win',
+      'Cost to run',
+      'Training',
+      'Going public',
+    ]);
+    // The caution closes the page.
+    const cautions = within(column).getAllByText(CAUTION);
+    const last = cautions.at(-1);
+    expect(last).toBeDefined();
+    for (const control of within(column).queryAllByRole('button')) {
+      expect(last !== undefined && precedes(control, last), nameOf(control)).toBe(true);
+    }
+    expect(column.textContent.trim().endsWith(CAUTION)).toBe(true);
+    // The office names the plan and leads back to its page.
+    const office = screen.getByTestId('run.office-link');
+    expect(nameOf(office)).toBe('Fixture County Treasurer');
+    expect(office.getAttribute('href')).toBe(OFFICE);
+    expect(within(column).getByText('Wren County')).toBeTruthy();
+  });
+
+  it('the ballot line', () => {
+    const onChooseBallotLine = vi.fn();
+    draw(planWith(fixtures.runPlanPartisan, { onChooseBallotLine }));
+    for (const value of ['party-democratic', 'party-republican', 'independent', 'write-in']) {
+      expect(screen.getByTestId(`run.ballot-line-${value}`).getAttribute('role')).toBe('radio');
+    }
+    expect(nameOf(screen.getByTestId('run.ballot-line-party-democratic'))).toContain(
+      'Democratic primary',
+    );
+    fireEvent.click(screen.getByTestId('run.ballot-line-independent'));
+    expect(onChooseBallotLine).toHaveBeenCalledTimes(1);
+    expect(onChooseBallotLine).toHaveBeenCalledWith('independent');
+    const group = screen.getByTestId('run.ballot-line');
+    const note = screen.getByText('Only you can see this choice.');
+    expect(precedes(group, note)).toBe(true);
+    expect(screen.getByRole('heading', { level: 2, name: 'Ballot line' })).toBeTruthy();
+
+    // An office with one line asks nothing.
+    draw(fixtures.runPlanOpen);
+    expect(screen.queryByTestId('run.ballot-line')).toBeNull();
+    expect(screen.queryByRole('radiogroup')).toBeNull();
+  });
+
+  it('a line with no election says so', () => {
+    draw(fixtures.runPlanLineUnavailable);
+    expect(
+      within(screen.getByTestId('run.ballot-line')).getAllByText(english('run:line.unavailable'))
+        .length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('steps and their sheets', () => {
+    const onToggleStep = vi.fn();
+    const onOpenSource = vi.fn();
+    draw(planWith(fixtures.runPlanSoon, { onToggleStep, onOpenSource }));
+    const dated = planOf(fixtures.runPlanSoon).plan.steps.filter((step) => step.deadline !== null);
+    const deadlines = screen.getAllByTestId('run.step-deadline');
+    expect(deadlines).toHaveLength(dated.length);
+    for (const deadline of deadlines) {
+      // The count never stands without its date.
+      expect(deadline.textContent).toContain('5 days to file');
+      expect(deadline.textContent).toContain('due ');
+    }
+    expect(screen.getByTestId('run.steps-progress').textContent).toBe('1 of 6 done');
+
+    expect(screen.queryByTestId('run.step-sheet')).toBeNull();
+    fireEvent.click(screen.getByTestId('run.step-file-paperwork'));
+    const sheet = screen.getByTestId('run.step-sheet');
+    expect(within(sheet).getByRole('heading', { name: 'File your paperwork' })).toBeTruthy();
+    expect(within(sheet).getByText(english('run:steps.filePaperwork.body'))).toBeTruthy();
+    const source = within(sheet).getByTestId('run.step-source');
+    expect(nameOf(source)).toContain('example.test');
+    expect(nameOf(source)).toMatch(/High confidence|Medium confidence|Low confidence/u);
+    expect(sheet.textContent.trim().endsWith(CAUTION)).toBe(true);
+    // The link opens outside the app; no sources sheet is laid over this sheet.
+    fireEvent.click(source);
+    expect(onOpenSource).toHaveBeenCalledWith('https://example.test/elections');
+    expect(screen.queryByTestId('run.sources-sheet')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('run.step-file-paperwork-toggle'));
+    expect(onToggleStep).toHaveBeenCalledWith('file_paperwork', true);
+    fireEvent.click(screen.getByTestId('run.step-check-eligibility-toggle'));
+    expect(onToggleStep).toHaveBeenLastCalledWith('check_eligibility', false);
+  });
+
+  it("a step's forms open the form sheet after the step sheet closes", () => {
+    const onOpenForm = vi.fn();
+    draw(planWith(fixtures.runPlanOpen, { onOpenForm }));
+    fireEvent.click(screen.getByTestId('run.step-prepare-declaration'));
+    const sheet = screen.getByTestId('run.step-sheet');
+    expect(within(sheet).getByRole('heading', { name: 'Forms for this step' })).toBeTruthy();
+    fireEvent.click(within(sheet).getByTestId(`run.step-form-${DECLARATION_FORM}-fill`));
+    expect(onOpenForm).toHaveBeenCalledWith(DECLARATION_FORM);
+    // A step with no date ends with no caution of its own.
+    draw(fixtures.runPlanOpen);
+    fireEvent.click(screen.getByTestId('run.step-confirm-on-ballot'));
+    expect(screen.getByTestId('run.step-sheet').textContent).not.toContain(CAUTION);
+  });
+
+  it('a dated step with no proof says its source is not known', () => {
+    const data = planOf(fixtures.runPlanOpen);
+    const steps = data.plan.steps.map((step) =>
+      step.id === 'file_paperwork' && step.deadlineSource !== null
+        ? { ...step, deadlineSource: { ...step.deadlineSource, meta: null } }
+        : step,
+    );
+    draw(planWith(fixtures.runPlanOpen, { plan: { ...data.plan, steps } }));
+    fireEvent.click(screen.getByTestId('run.step-file-paperwork'));
+    const sheet = screen.getByTestId('run.step-sheet');
+    expect(within(sheet).getByText('Source not known yet.')).toBeTruthy();
+    expect(within(sheet).queryByTestId('run.step-source')).toBeNull();
+    expect(sheet.textContent.trim().endsWith(CAUTION)).toBe(true);
+  });
+
+  it('eligibility stays on the device', () => {
+    const spies = {
+      onToggleStep: vi.fn(),
+      onOpenForm: vi.fn(),
+      onRetryForms: vi.fn(),
+      onChooseBallotLine: vi.fn(),
+      onSetPublic: vi.fn(),
+      onSetNameInAlerts: vi.fn(),
+      onSetPetition: vi.fn(),
+      onSetFiled: vi.fn(),
+      onWithdraw: vi.fn(),
+      onOpenSource: vi.fn(),
+    };
+    draw(planWith(fixtures.runPlanOpen, spies));
+    const row = screen.getByTestId('run.eligibility-0');
+    expect(nameOf(row)).toContain('Minimum age: 18');
+    expect(nameOf(row)).toContain('Not answered yet');
+    // A rule with no quote and no link says so.
+    expect(nameOf(screen.getByTestId('run.eligibility-2'))).toContain(
+      english('run:eligibility.noSource'),
+    );
+    fireEvent.click(row);
+    const sheet = screen.getByTestId('run.eligibility-sheet');
+    expect(within(sheet).getByText('Minimum age: 18')).toBeTruthy();
+    expect(within(sheet).getByTestId('run.eligibility-source')).toBeTruthy();
+    fireEvent.click(within(sheet).getByTestId('run.eligibility-answer-meets'));
+    expect(nameOf(screen.getByTestId('run.eligibility-0'))).toContain('You said you meet this');
+    expect(nameOf(screen.getByTestId('run.eligibility-1'))).toContain('Not answered yet');
+    for (const spy of Object.values(spies)) {
+      expect(spy).not.toHaveBeenCalled();
+    }
+    // No row gives a verdict.
+    expect(screen.getByTestId('run.sheet').textContent.toLowerCase()).not.toContain('eligible');
+  });
+
+  it('rules nobody knows, and the notice for public employees', () => {
+    draw(fixtures.runPlanAllUnknown);
+    expect(screen.getByText(english('run:eligibility.unknown'))).toBeTruthy();
+    expect(screen.queryByTestId('run.eligibility-0')).toBeNull();
+    draw(fixtures.runPlanPartisan);
+    expect(
+      within(screen.getByTestId('run.eligibility-hatch')).getByText(
+        english('run:eligibility.hatch'),
+      ),
+    ).toBeTruthy();
+  });
+
+  it('forms states', () => {
+    draw(fixtures.runPlanNoForms);
+    expect(screen.getByText(english('run:forms.none'))).toBeTruthy();
+
+    draw(fixtures.runPlanFormsLoading);
+    expect(screen.getByTestId('run.forms-loading').children).toHaveLength(3);
+
+    const onRetryForms = vi.fn();
+    draw(planWith(fixtures.runPlanFormsError, { onRetryForms }));
+    expect(screen.getByText(english('run:forms.loadFailed'))).toBeTruthy();
+    fireEvent.click(screen.getByTestId('run.forms-retry'));
+    expect(onRetryForms).toHaveBeenCalledTimes(1);
+  });
+
+  it('fill and open', () => {
+    const onOpenForm = vi.fn();
+    const onOpenOfficial = vi.fn();
+    const data = planOf(fixtures.runPlanOpen);
+    const forms =
+      typeof data.forms === 'string'
+        ? data.forms
+        : data.forms.map((entry) =>
+            entry.form.id === LINK_ONLY_FORM ? { ...entry, onOpenOfficial } : entry,
+          );
+    draw(planWith(fixtures.runPlanOpen, { onOpenForm, forms }));
+    const row = screen.getByTestId(`run.form-${DECLARATION_FORM}`);
+    expect(within(row).getByText('Fixture Declaration of Candidacy')).toBeTruthy();
+    expect(row.textContent).toContain('Official form, checked');
+    const fill = screen.getByTestId(`run.form-${DECLARATION_FORM}-fill`);
+    expect(nameOf(fill)).toBe('Fill in this form');
+    fireEvent.click(fill);
+    expect(onOpenForm).toHaveBeenCalledTimes(1);
+    expect(onOpenForm).toHaveBeenCalledWith(DECLARATION_FORM);
+    expect(screen.queryByTestId(`run.form-${LINK_ONLY_FORM}-fill`)).toBeNull();
+    fireEvent.click(screen.getByTestId(`run.form-${LINK_ONLY_FORM}-open`));
+    expect(onOpenOfficial).toHaveBeenCalledTimes(1);
+    // The petition says how many sheets to print, on a line of its own.
+    expect(
+      within(screen.getByTestId('run.form-01890000-0000-7000-8000-000000000612')).getByText(
+        'Print 11 sheets',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('the form sheet keeps typing to itself', () => {
+    const onFill = vi.fn();
+    const others = {
+      onToggleStep: vi.fn(),
+      onOpenForm: vi.fn(),
+      onRetryForms: vi.fn(),
+      onChooseBallotLine: vi.fn(),
+      onSetPublic: vi.fn(),
+      onSetNameInAlerts: vi.fn(),
+      onSetPetition: vi.fn(),
+      onSetFiled: vi.fn(),
+      onWithdraw: vi.fn(),
+      onOpenSource: vi.fn(),
+    };
+    const fillOthers = { onOutput: vi.fn(), onForget: vi.fn(), onClose: vi.fn() };
+    const log = vi.spyOn(console, 'log');
+    draw(fillWith(planWith(fixtures.runPlanFill, others), { onFill, ...fillOthers }));
+    const sheet = screen.getByTestId('run.fill-sheet');
+    expect(
+      within(sheet).getByRole('heading', { name: 'Fixture Declaration of Candidacy' }),
+    ).toBeTruthy();
+    expect(sheet.textContent).toContain('What you type here stays on this device.');
+    // The plan fills what it knows; the name is the person's to type.
+    const office = within(sheet).getByTestId<HTMLInputElement>('run.fill-field-office');
+    expect(office.value).toBe('Fixture County Treasurer');
+    expect(
+      within(sheet).getByTestId<HTMLInputElement>('run.fill-field-election-date').value,
+    ).not.toBe('');
+    const name = within(sheet).getByTestId<HTMLInputElement>('run.fill-field-name');
+    expect(name.value).toBe('');
+    expect(name.maxLength).toBe(40);
+    fireEvent.change(name, { target: { value: `  ${MARKER} ` } });
+    fireEvent.click(within(sheet).getByTestId('run.fill-submit'));
+
+    expect(onFill).toHaveBeenCalledTimes(1);
+    const [values, remember, packet] = onFill.mock.calls[0] as [
+      Record<string, string | null>,
+      boolean,
+      string,
+    ];
+    expect(values).toMatchObject({
+      name: MARKER,
+      address: null,
+      office: 'Fixture County Treasurer',
+      party: null,
+    });
+    expect(Object.keys(values).sort()).toEqual(
+      ['address', 'district', 'election_date', 'name', 'office', 'party'].sort(),
+    );
+    expect(remember).toBe(false);
+    expect(packet).toMatch(
+      /^Prepared from official forms on .+\. Confirm with your election office/u,
+    );
+    // Nothing else was handed the typed text.
+    for (const spy of [...Object.values(others), ...Object.values(fillOthers), log]) {
+      expect(JSON.stringify(spy.mock.calls)).not.toContain(MARKER);
+    }
+    expect(JSON.stringify(toasts.shown)).not.toContain(MARKER);
+    expect(JSON.stringify(routerCalls)).not.toContain(MARKER);
+  });
+
+  it('the form sheet drops what was typed when it closes', () => {
+    const onClose = vi.fn();
+    draw(fillWith(fixtures.runPlanFill, { onClose }));
+    fireEvent.change(screen.getByTestId('run.fill-field-name'), { target: { value: MARKER } });
+    fireEvent.click(screen.getByTestId('run.fill-sheet-grabber'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    // The view-model closes the sheet, and opens it again for the same form.
+    const root = draw(fixtures.runPlanOpen);
+    expect(root.innerHTML).not.toContain(MARKER);
+    draw(fixtures.runPlanFill);
+    expect(screen.getByTestId<HTMLInputElement>('run.fill-field-name').value).toBe('');
+  });
+
+  it('a wide window starts in the first field, and a phone leaves the keyboard down', () => {
+    // The sheet opens over a plan that is already drawn, as a press on a form's row opens it.
+    const opened = (): void => {
+      const plan = (vm: RunPlanViewModel): JSX.Element => (
+        <NowOverrideContext.Provider value={NOW}>
+          <RunPlanScreenView vm={vm} />
+        </NowOverrideContext.Provider>
+      );
+      const view = renderWithProviders(plan(fixtures.runPlanOpen));
+      view.rerender(plan(fixtures.runPlanFill));
+    };
+    setViewport(...EXPANDED);
+    opened();
+    expect(document.activeElement).toBe(screen.getByTestId('run.fill-field-name'));
+    cleanup();
+    setViewport(...COMPACT);
+    opened();
+    expect(document.activeElement).not.toBe(screen.getByTestId('run.fill-field-name'));
+  });
+
+  it('remembered details fill the name and the address, and can be forgotten', () => {
+    const onFill = vi.fn();
+    const onForget = vi.fn();
+    const remembered = {
+      name: 'Dana Fixture',
+      address: '1 Fixture Lane',
+      office: null,
+      district: null,
+      election_date: null,
+      party: null,
+    };
+    draw(fillWith(fixtures.runPlanFill, { remembered, onFill, onForget }));
+    expect(screen.getByTestId<HTMLInputElement>('run.fill-field-name').value).toBe('Dana Fixture');
+    expect(screen.getByTestId<HTMLInputElement>('run.fill-field-address').value).toBe(
+      '1 Fixture Lane',
+    );
+    expect(screen.getByTestId('run.fill-remember').getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(screen.getByTestId('run.fill-submit'));
+    expect(onFill.mock.calls[0]?.[1]).toBe(true);
+    fireEvent.click(screen.getByTestId('run.fill-forget'));
+    expect(onForget).toHaveBeenCalledTimes(1);
+
+    // With nothing remembered the box starts clear and there is nothing to forget.
+    draw(fixtures.runPlanFill);
+    expect(screen.getByTestId('run.fill-remember').getAttribute('aria-checked')).toBe('false');
+    expect(screen.queryByTestId('run.fill-forget')).toBeNull();
+    expect(screen.getByText(english('common:device.pdf.rememberNote'))).toBeTruthy();
+
+    // Where the device cannot remember, nothing offers to.
+    draw(fillWith(fixtures.runPlanFill, { rememberSupported: false }));
+    expect(screen.queryByTestId('run.fill-remember')).toBeNull();
+  });
+
+  it('outputs are called inside the press', () => {
+    const onOutput = vi.fn();
+    draw(fillWith(fixtures.runPlanFillFilled, { onOutput }));
+    expect(nameOf(screen.getByTestId('run.fill-preview'))).toBe('Open');
+    expect(nameOf(screen.getByTestId('run.fill-share'))).toBe('Share or save');
+    expect(nameOf(screen.getByTestId('run.fill-print'))).toBe('Print');
+    expect(screen.queryByTestId('run.fill-download')).toBeNull();
+    expect(screen.getByTestId('run.fill-packet').textContent).toMatch(
+      /^Prepared from official forms on /u,
+    );
+    fireEvent.click(screen.getByTestId('run.fill-preview'));
+    // Called before the press returns: nothing is awaited or set first.
+    expect(onOutput).toHaveBeenCalledTimes(1);
+    expect(onOutput).toHaveBeenCalledWith('preview');
+
+    // The web's one output.
+    draw(
+      fillWith(fixtures.runPlanFillFilled, {
+        onOutput,
+        outputs: { preview: false, share: false, print: false, download: true },
+      }),
+    );
+    fireEvent.click(screen.getByTestId('run.fill-download'));
+    expect(onOutput).toHaveBeenLastCalledWith('download');
+    expect(screen.queryByTestId('run.fill-preview')).toBeNull();
+  });
+
+  it('fill failures', { timeout: 15_000 }, () => {
+    draw(fixtures.runPlanFillTooLong);
+    const sheet = screen.getByTestId('run.fill-sheet');
+    expect(
+      within(sheet).getByText('Full name is too long for this form. Use at most 40 characters.'),
+    ).toBeTruthy();
+    expect(within(sheet).queryByTestId('run.fill-failure')).toBeNull();
+    expect(isDisabled(screen.getByTestId('run.fill-submit'))).toBe(false);
+
+    const onOpenSource = vi.fn();
+    draw(planWith(fixtures.runPlanFillChanged, { onOpenSource }));
+    const failure = screen.getByTestId('run.fill-failure');
+    expect(failure.textContent).toContain(english('common:device.pdf.formChanged'));
+    // A changed form is not filled: the official page is the way on.
+    expect(isDisabled(screen.getByTestId('run.fill-submit'))).toBe(true);
+    fireEvent.click(screen.getByTestId('run.fill-official'));
+    expect(onOpenSource).toHaveBeenCalledWith(
+      planOf(fixtures.runPlanFillChanged).fill?.form.sourceUrl,
+    );
+
+    const cases = [
+      ['download_failed', 'common:device.pdf.downloadFailed', true],
+      ['fill_failed', 'common:device.pdf.fillFailed', true],
+      ['output_failed', 'common:device.pdf.outputFailed', false],
+      ['remember_failed', 'common:device.pdf.rememberFailed', false],
+    ] as const;
+    for (const [failureCode, key, official] of cases) {
+      draw(fillWith(fixtures.runPlanFill, { status: 'failed', failure: failureCode }));
+      expect(screen.getByTestId('run.fill-failure').textContent, failureCode).toContain(
+        english(key),
+      );
+      expect(screen.queryByTestId('run.fill-official') !== null, failureCode).toBe(official);
+      expect(isDisabled(screen.getByTestId('run.fill-submit')), failureCode).toBe(false);
+    }
+
+    // While the form is made the button waits.
+    draw(fillWith(fixtures.runPlanFill, { status: 'filling' }));
+    expect(isDisabled(screen.getByTestId('run.fill-submit'))).toBe(true);
+  });
+
+  it('going public asks first', () => {
+    const onSetPublic = vi.fn();
+    draw(planWith(fixtures.runPlanOpen, { onSetPublic }));
+    const toggle = screen.getByTestId('run.public-toggle');
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(toggle);
+    expect(onSetPublic).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Make this run public?' })).toBeTruthy();
+    expect(screen.getByText(english('run:public.confirmBody'))).toBeTruthy();
+    fireEvent.click(screen.getByTestId('run.public-cancel'));
+    expect(onSetPublic).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('run.public-toggle'));
+    fireEvent.click(screen.getByTestId('run.public-confirm'));
+    expect(onSetPublic).toHaveBeenCalledTimes(1);
+    expect(onSetPublic).toHaveBeenCalledWith(true);
+
+    // Turning it off asks nothing.
+    onSetPublic.mockClear();
+    draw(planWith(fixtures.runPlanPublic, { onSetPublic }));
+    expect(screen.getByTestId('run.public-toggle').getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(screen.getByTestId('run.public-toggle'));
+    expect(onSetPublic).toHaveBeenCalledWith(false);
+    expect(screen.queryByTestId('run.public-confirm')).toBeNull();
+  });
+
+  it('a refused public run', () => {
+    draw(fixtures.runPlanPublicRefused);
+    expect(screen.getByTestId('run.public-error').textContent).toContain(
+      english('errors:public_limit'),
+    );
+    draw(fixtures.runPlanOpen);
+    expect(screen.queryByTestId('run.public-error')).toBeNull();
+  });
+
+  it('a change that failed for another reason is said once', () => {
+    draw(planWith(fixtures.runPlanOpen, { errorCode: 'rate_limited' }));
+    expect(toasts.shown).toEqual([
+      { kind: 'error', text: english('errors:rate_limited'), testID: 'run.error-toast' },
+    ]);
+    // A refusal with a place of its own is said there, and the ended run by its notice.
+    toasts.shown = [];
+    draw(fixtures.runPlanPublicRefused);
+    draw(fixtures.runPlanEnded);
+    draw(fixtures.runPlanOpen);
+    expect(toasts.shown).toEqual([]);
+  });
+
+  it('stop running asks first', () => {
+    const onWithdraw = vi.fn();
+    draw(planWith(fixtures.runPlanOpen, { onWithdraw }));
+    fireEvent.click(screen.getByTestId('run.withdraw'));
+    expect(onWithdraw).not.toHaveBeenCalled();
+    const dialog = screen.getByRole('alertdialog', { name: 'Stop running for this office?' });
+    // The way out comes first; the destructive action is last.
+    const actions = within(dialog).getAllByRole('button');
+    expect(actions.at(-1)).toBe(screen.getByTestId('run.withdraw-confirm'));
+    expect(precedes(screen.getByTestId('run.withdraw-cancel'), actions.at(-1) as Element)).toBe(
+      true,
+    );
+    fireEvent.click(screen.getByTestId('run.withdraw-confirm'));
+    expect(onWithdraw).toHaveBeenCalledTimes(1);
+  });
+
+  it('I have filed, and naming the office in alerts', () => {
+    const onSetFiled = vi.fn();
+    const onSetNameInAlerts = vi.fn();
+    draw(planWith(fixtures.runPlanOpen, { onSetFiled, onSetNameInAlerts }));
+    const filed = screen.getByTestId('run.filed');
+    expect(nameOf(filed)).toBe('I filed for this office');
+    fireEvent.click(filed);
+    expect(onSetFiled).toHaveBeenCalledWith(true);
+    fireEvent.click(screen.getByTestId('run.alerts-name-office'));
+    expect(onSetNameInAlerts).toHaveBeenCalledTimes(1);
+  });
+
+  it('alerts', () => {
+    const onEnable = vi.fn();
+    const onOpenSettings = vi.fn();
+    const offer = planOf(fixtures.runPlanPushOffer);
+    draw(planWith(fixtures.runPlanPushOffer, { push: { ...offer.push, onEnable } }));
+    expect(screen.getByText('Get deadline alerts on your phone.')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('run.push-enable'));
+    expect(onEnable).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('run.push-settings')).toBeNull();
+
+    const blocked = planOf(fixtures.runPlanPushBlocked);
+    draw(planWith(fixtures.runPlanPushBlocked, { push: { ...blocked.push, onOpenSettings } }));
+    fireEvent.click(screen.getByTestId('run.push-settings'));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('run.push-enable')).toBeNull();
+
+    draw(fixtures.runPlanWeb);
+    expect(screen.getByTestId('run.alerts-email').getAttribute('href')).toBe(
+      '/settings/notifications',
+    );
+    expect(screen.queryByTestId('run.push-enable')).toBeNull();
+    expect(screen.queryByTestId('run.push-settings')).toBeNull();
+
+    draw(fixtures.runPlanOpen);
+    expect(screen.queryByTestId('run.push-enable')).toBeNull();
+    expect(screen.queryByTestId('run.push-settings')).toBeNull();
+    expect(screen.queryByTestId('run.alerts-email')).toBeNull();
+  });
+
+  it('the calendar on phones and the web', { timeout: 15_000 }, () => {
+    const onAdd = vi.fn<(texts: RunCalendarTexts) => void>();
+    const open = planOf(fixtures.runPlanOpen);
+    draw(planWith(fixtures.runPlanOpen, { calendar: { ...open.calendar, onAdd } }));
+    fireEvent.click(screen.getByTestId('run.calendar-add'));
+    expect(onAdd).toHaveBeenCalledTimes(1);
+    const texts = onAdd.mock.calls[0]?.[0];
+    expect(Object.keys(texts?.byKind ?? {}).sort()).toEqual(
+      ['deadline', 'election', 'opens', 'petition'].sort(),
+    );
+    expect(texts?.byKind.deadline?.title).toBe(
+      'Filing deadline: Fixture County Treasurer, Wren County',
+    );
+    expect(toasts.shown).toEqual([]);
+
+    const onDownload = vi.fn();
+    const web = planOf(fixtures.runPlanWeb);
+    draw(planWith(fixtures.runPlanWeb, { calendar: { ...web.calendar, onDownload } }));
+    expect(screen.queryByTestId('run.calendar-add')).toBeNull();
+    fireEvent.click(screen.getByTestId('run.calendar-download'));
+    expect(onDownload).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('run.calendar-subscribe').getAttribute('href')).toBe(
+      '/settings/calendar',
+    );
+    expect(screen.getByText(english('common:device.calendar.subscribeNote'))).toBeTruthy();
+
+    draw(fixtures.runPlanCalendarAdded);
+    expect(screen.getByText(english('common:device.calendar.noUpdatesIos'))).toBeTruthy();
+    expect(toasts.shown).toEqual([
+      { kind: 'success', text: 'Added 4 dates to your calendar.', testID: 'run.calendar-added' },
+    ]);
+
+    const onOpenSettings = vi.fn();
+    const blocked = planOf(fixtures.runPlanCalendarBlocked);
+    draw(planWith(fixtures.runPlanCalendarBlocked, { push: { ...blocked.push, onOpenSettings } }));
+    expect(screen.getByText(english('common:device.calendar.blocked'))).toBeTruthy();
+    fireEvent.click(screen.getByTestId('run.calendar-settings'));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+
+    draw(planWith(fixtures.runPlanOpen, { calendar: { ...open.calendar, status: 'denied' } }));
+    expect(screen.getByText(english('run:calendar.denied'))).toBeTruthy();
+
+    onAdd.mockClear();
+    draw(
+      planWith(fixtures.runPlanOpen, { calendar: { ...open.calendar, status: 'failed', onAdd } }),
+    );
+    expect(screen.getByText(english('common:device.calendar.failed'))).toBeTruthy();
+    fireEvent.click(screen.getByTestId('run.calendar-retry'));
+    expect(onAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it('petition editing', () => {
+    vi.useFakeTimers();
+    const onSetPetition = vi.fn();
+    draw(planWith(fixtures.runPlanOpen, { onSetPetition }));
+    expect(screen.getByTestId('run.petition').textContent).toContain('61');
+    fireEvent.click(screen.getByTestId('run.petition-edit'));
+    const dialog = screen.getByTestId('run.petition-dialog');
+    expect(within(dialog).getByText('Signatures collected')).toBeTruthy();
+    const field = screen.getByTestId<HTMLInputElement>('run.petition-field');
+    expect(field.value).toBe('61');
+
+    fireEvent.change(field, { target: { value: 'abc' } });
+    expect(screen.getByText(english('run:petition.invalid'))).toBeTruthy();
+    fireEvent.click(screen.getByTestId('run.petition-save'));
+    expect(onSetPetition).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByTestId('run.petition-field'), { target: { value: '1000001' } });
+    fireEvent.click(screen.getByTestId('run.petition-save'));
+    expect(onSetPetition).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByTestId('run.petition-field'), { target: { value: '70' } });
+    expect(screen.queryByText(english('run:petition.invalid'))).toBeNull();
+    fireEvent.click(screen.getByTestId('run.petition-save'));
+    expect(onSetPetition).toHaveBeenCalledTimes(1);
+    expect(onSetPetition).toHaveBeenCalledWith(70);
+    // The dialog leaves once its fade is over.
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.fade);
+    });
+    expect(screen.queryByTestId('run.petition-dialog')).toBeNull();
+    // The figure waits for the server's answer.
+    expect(screen.getByTestId('run.petition').textContent).toContain('61');
+
+    fireEvent.click(screen.getByTestId('run.petition-edit'));
+    fireEvent.change(screen.getByTestId('run.petition-field'), { target: { value: '' } });
+    fireEvent.click(screen.getByTestId('run.petition-save'));
+    expect(onSetPetition).toHaveBeenLastCalledWith(null);
+
+    fireEvent.click(screen.getByTestId('run.petition-edit'));
+    fireEvent.click(screen.getByTestId('run.petition-cancel'));
+    expect(onSetPetition).toHaveBeenCalledTimes(2);
+  });
+
+  it('an office that asks for no signatures has no petition', () => {
+    const data = planOf(fixtures.runPlanOpen);
+    draw(
+      planWith(fixtures.runPlanOpen, {
+        plan: {
+          ...data.plan,
+          signatures: { ...data.plan.signatures, required: { value: 0, meta: null } },
+        },
+      }),
+    );
+    expect(screen.queryByTestId('run.petition')).toBeNull();
+    expect(screen.queryByRole('heading', { level: 2, name: 'Petition' })).toBeNull();
+  });
+
+  it('ended and offline lock writes', () => {
+    const spies = {
+      onToggleStep: vi.fn(),
+      onSetPublic: vi.fn(),
+      onSetNameInAlerts: vi.fn(),
+      onSetPetition: vi.fn(),
+      onSetFiled: vi.fn(),
+      onWithdraw: vi.fn(),
+      onChooseBallotLine: vi.fn(),
+    };
+    const pressEverything = (): void => {
+      fireEvent.click(screen.getByTestId('run.step-file-paperwork-toggle'));
+      fireEvent.click(screen.getByTestId('run.public-toggle'));
+      fireEvent.click(screen.getByTestId('run.alerts-name-office'));
+      fireEvent.click(screen.getByTestId('run.filed'));
+      fireEvent.click(screen.getByTestId('run.withdraw'));
+      fireEvent.click(screen.getByTestId('run.petition-edit'));
+    };
+
+    draw(planWith(fixtures.runPlanEnded, spies));
+    expect(screen.getByText('This run has ended.')).toBeTruthy();
+    expect(isDisabled(screen.getByTestId('run.public-toggle'))).toBe(true);
+    expect(isDisabled(screen.getByTestId('run.alerts-name-office'))).toBe(true);
+    expect(isDisabled(screen.getByTestId('run.filed'))).toBe(true);
+    expect(isDisabled(screen.getByTestId('run.withdraw'))).toBe(true);
+    expect(nameOf(screen.getByTestId('run.withdraw'))).toBe('Stop running');
+    pressEverything();
+    expect(screen.queryByTestId('run.petition-dialog')).toBeNull();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+
+    draw(planWith(fixtures.runPlanStale, spies));
+    expect(screen.getByText(english('common:ui.offline'))).toBeTruthy();
+    expect(isDisabled(screen.getByTestId('run.public-toggle'))).toBe(true);
+    expect(isDisabled(screen.getByTestId('run.withdraw'))).toBe(true);
+    expect(nameOf(screen.getByTestId('run.withdraw'))).toBe('Needs a connection');
+    expect(nameOf(screen.getByTestId('run.petition-edit'))).toBe('Needs a connection');
+    pressEverything();
+    expect(screen.queryByTestId('run.petition-dialog')).toBeNull();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    for (const spy of Object.values(spies)) {
+      expect(spy).not.toHaveBeenCalled();
+    }
+    // What is only read still opens: a step's sheet.
+    fireEvent.click(screen.getByTestId('run.step-file-paperwork'));
+    expect(screen.getByTestId('run.step-sheet')).toBeTruthy();
+  });
+
+  it('not running', () => {
+    const onRun = vi.fn();
+    const vm = fixtures.runPlanNotRunning;
+    if (vm.status !== 'ready' || vm.data.kind !== 'notRunning') {
+      throw new Error('the fixture is running');
+    }
+    draw({ ...vm, data: { ...vm.data, actions: { ...vm.data.actions, onRun } } });
+    expect(screen.getByText('You have not tapped Run for this office.')).toBeTruthy();
+    const run = screen.getByTestId('run.not-running-run');
+    expect(nameOf(run)).toBe('Run for this office');
+    fireEvent.click(run);
+    expect(onRun).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('run.not-running-office').getAttribute('href')).toBe(OFFICE);
+    // Nothing else is on the page.
+    expect(screen.queryByRole('heading', { level: 2, name: 'Steps' })).toBeNull();
+    fireEvent.click(screen.getByTestId('run.close'));
+    expect(routerCalls.at(-1)).toEqual({ op: 'dismissTo', path: OFFICE });
+  });
+
+  it('not found and errors', () => {
+    draw(fixtures.runPlanNotFound);
+    expect(
+      within(screen.getByTestId('run.not-found')).getByText(english('office:notFound.title')),
+    ).toBeTruthy();
+    expect(screen.getByTestId('run.not-found-explore').getAttribute('href')).toBe('/explore');
+
+    const onRetry = vi.fn();
+    draw({ ...fixtures.runPlanError, onRetry });
+    expect(screen.getByText(english('common:states.errorTitle'))).toBeTruthy();
+    fireEvent.click(screen.getByTestId('run.retry'));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+
+    const onRetryOffline = vi.fn();
+    draw({ ...fixtures.runPlanOffline, onRetry: onRetryOffline });
+    expect(screen.getByText(english('common:states.offlineTitle'))).toBeTruthy();
+    fireEvent.click(screen.getByTestId('run.retry'));
+    expect(onRetryOffline).toHaveBeenCalledTimes(1);
+
+    draw(fixtures.runPlanLoading);
+    expect(screen.getByTestId('run.loading').children).toHaveLength(9);
+  });
+
+  it('notices', () => {
+    draw(fixtures.runPlanDeadlinePassed);
+    expect(screen.getByText('The filing deadline has passed.')).toBeTruthy();
+
+    draw(fixtures.runPlanNoElection);
+    expect(screen.getByText('No election is scheduled for this line yet.')).toBeTruthy();
+    expect(screen.queryByTestId('run.deadline-live')).toBeNull();
+
+    draw(fixtures.runPlanHidden);
+    expect(screen.getByText('This listing was hidden by a moderator.')).toBeTruthy();
+
+    draw(fixtures.runPlanConflict);
+    const deadline = screen.getByTestId('run.deadline-live');
+    expect(within(deadline).getByText(/^Two sources give different dates/u)).toBeTruthy();
+
+    // A plan with nothing in its way says none of them.
+    draw(fixtures.runPlanOpen);
+    for (const key of ['ended', 'closed', 'no-election', 'hidden']) {
+      expect(screen.queryByTestId(`run.notice-${key}`)).toBeNull();
+    }
+  });
+
+  it('the deadline shows its date, its source and the caution', () => {
+    draw(fixtures.runPlanOpen);
+    const deadline = screen.getByTestId('run.deadline-live');
+    expect(deadline.textContent).toContain(CAUTION);
+    expect(screen.queryByTestId('run.sources-sheet')).toBeNull();
+    fireEvent.click(screen.getByTestId('run.deadline-source'));
+    const sheet = screen.getByTestId('run.sources-sheet');
+    expect(sheet.textContent).toContain('Closes');
+    expect(sheet.textContent).toContain(CAUTION);
+    // The fee has the same sheet, with the fee's own source.
+    draw(fixtures.runPlanOpen);
+    fireEvent.click(screen.getByTestId('run.fee-source'));
+    expect(screen.getByTestId('run.sources-sheet').textContent).toContain('Filing fee');
+  });
+
+  it("a holder's own dates", () => {
+    const data = planOf(fixtures.runPlanOpen);
+    const track: FilingTrack | null = data.plan.track;
+    if (track === null) {
+      throw new Error('the fixture has no track');
+    }
+    draw(
+      planWith(fixtures.runPlanOpen, {
+        plan: { ...data.plan, incumbentTrack: { ...track, feeCents: null } },
+      }),
+    );
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'For the current officeholder' }),
+    ).toBeTruthy();
+    expect(screen.getByTestId('run.incumbent-closesOn').textContent).toContain('Closes');
+    expect(screen.getByTestId('run.incumbent-feeCents').textContent).toContain('not known yet');
+    draw(fixtures.runPlanOpen);
+    expect(screen.queryByTestId('run.incumbent-closesOn')).toBeNull();
+  });
+
+  it('unknowns are words', () => {
+    draw(fixtures.runPlanAllUnknown);
+    expect(screen.getByTestId('run.deadline-live').textContent.toLowerCase()).toContain(
+      'not known yet',
+    );
+    expect(screen.getByTestId('run.cost-fee').textContent).toContain('not known yet');
+    expect(screen.getByTestId('run.petition').textContent.toLowerCase()).toContain('not known yet');
+    const win = screen.getByTestId('run.win');
+    expect(nameOf(win)).toBe('Votes to win not known yet.');
+    expect(win.textContent).toContain('not known yet');
+    // No zero stands in for a value nobody knows.
+    expect(win.textContent).not.toMatch(/\d/u);
+    expect(screen.getByTestId('run.cost-fee').textContent).not.toMatch(/\d/u);
+    expect(screen.getByTestId('run.cost-time').textContent).not.toMatch(/\b0\b/u);
+    expect(screen.queryByTestId('run.fee-source')).toBeNull();
+  });
+
+  it('votes to win and its source', () => {
+    const onOpenSource = vi.fn();
+    draw(planWith(fixtures.runPlanOpen, { onOpenSource }));
+    const source = screen.getByTestId('run.win-source');
+    expect(source.getAttribute('role')).toBe('button');
+    expect(nameOf(source)).toMatch(/^example\.test\. Checked .+\.$/u);
+    expect(nameOf(source)).not.toMatch(/confidence/iu);
+    fireEvent.click(source);
+    expect(onOpenSource).toHaveBeenCalledTimes(1);
+    expect(onOpenSource).toHaveBeenCalledWith('https://example.test/elections');
+    expect(screen.queryByTestId('run.sources-sheet')).toBeNull();
+    expect(nameOf(screen.getByTestId('run.win'))).toBe('2,100 votes to win.');
+    expect(screen.getByTestId('run.win-range').textContent).toBe('Likely between 1,800 and 2,500');
+
+    draw(fixtures.runPlanNotOpen);
+    expect(nameOf(screen.getByTestId('run.win'))).toBe('About 2,100 votes to win.');
+    expect(screen.getByTestId('run.win').textContent).toContain('about');
+    expect(screen.getByTestId('run.win-range')).toBeTruthy();
+    expect(screen.queryByTestId('run.win-source')).toBeNull();
+
+    draw(fixtures.runPlanAllUnknown);
+    expect(screen.getByTestId('run.win').textContent).toContain('not known yet');
+    expect(screen.queryByTestId('run.win-source')).toBeNull();
+  });
+
+  it('the cost to run', () => {
+    draw(fixtures.runPlanOpen);
+    expect(screen.getByTestId('run.cost-fee').textContent).toContain('$25');
+    expect(screen.getByTestId('run.cost-time').textContent).toContain('about 120 hours');
+    expect(screen.getByTestId('run.cost-estimate').textContent).toContain('about $1,500');
+    expect(screen.getByTestId('run.cost-notarization').textContent).toContain('$10');
+    expect(screen.queryByTestId('run.cost-notices')).toBeNull();
+    expect(screen.getByText('Campaign funds can pay for childcare.')).toBeTruthy();
+    expect(screen.getByText('ZZ Fixture Code 1-1')).toBeTruthy();
+  });
+
+  it('training only with links', () => {
+    const onOpenSource = vi.fn();
+    draw(planWith(fixtures.runPlanOpen, { onOpenSource }));
+    const row = screen.getByTestId('run.training-0');
+    expect(nameOf(row)).toContain('Fixture Candidate School');
+    expect(row.textContent).toContain('ZZ · Free');
+    fireEvent.click(row);
+    expect(onOpenSource).toHaveBeenCalledWith('https://example.test/training');
+
+    draw(fixtures.runPlanSoon);
+    expect(screen.queryByTestId('run.training-0')).toBeNull();
+    expect(screen.queryByRole('heading', { level: 2, name: 'Training' })).toBeNull();
+  });
+
+  it('Escape closes each sheet and dialog', { timeout: 15_000 }, () => {
+    vi.useFakeTimers();
+    const settle = (): void => {
+      act(() => {
+        vi.advanceTimersByTime(motion.duration.sheet + motion.duration.fade);
+      });
+    };
+    const pressEscape = (): void => {
+      fireEvent.keyDown(document, { key: 'Escape' });
+      fireEvent.keyUp(document, { key: 'Escape' });
+    };
+    const onWithdraw = vi.fn();
+    const onSetPublic = vi.fn();
+    for (const [width, height] of [COMPACT, MEDIUM]) {
+      setViewport(width, height);
+      draw(planWith(fixtures.runPlanOpen, { onWithdraw, onSetPublic }));
+      const layers = [
+        ['run.step-file-paperwork', 'run.step-sheet'],
+        ['run.eligibility-0', 'run.eligibility-sheet'],
+        ['run.deadline-source', 'run.sources-sheet'],
+        ['run.public-toggle', 'run.public-dialog'],
+        ['run.withdraw', 'run.withdraw-dialog'],
+        ['run.petition-edit', 'run.petition-dialog'],
+      ] as const;
+      for (const [opener, layer] of layers) {
+        fireEvent.click(screen.getByTestId(opener));
+        expect(screen.getByTestId(layer), layer).toBeTruthy();
+        pressEscape();
+        settle();
+        expect(screen.queryByTestId(layer), layer).toBeNull();
+      }
+    }
+    expect(onWithdraw).not.toHaveBeenCalled();
+    expect(onSetPublic).not.toHaveBeenCalled();
+
+    // The form sheet is the view-model's to close.
+    const onClose = vi.fn();
+    draw(fillWith(fixtures.runPlanFill, { onClose }));
+    pressEscape();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('reduced motion', { timeout: 30_000 }, () => {
+    for (const [name, vm] of Object.entries(FIXTURES)) {
+      const root = draw(vm, { reducedMotion: true });
+      expect(screen.getByTestId('run.sheet'), name).toBeTruthy();
+      for (const part of root.querySelectorAll<HTMLElement>('*')) {
+        expect(part.style.animationName, name).toBe('');
+      }
+    }
+  });
+});

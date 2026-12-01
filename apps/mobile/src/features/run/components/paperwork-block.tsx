@@ -1,0 +1,135 @@
+import type { TFunction } from '@citizenrun/shared';
+import type { JSX } from 'react';
+import { View } from 'react-native';
+
+import type { RunFormEntry } from '@/features/run/view-models/run-plan.types';
+import { Button } from '@/ui/components/button';
+import { GroupCard } from '@/ui/components/group-card';
+import { ListRow } from '@/ui/components/list-row';
+import { Notice } from '@/ui/components/notice';
+import { SectionHeader } from '@/ui/components/section-header';
+import { Skeleton } from '@/ui/components/skeleton';
+import { Text } from '@/ui/components/text';
+
+import { presentFormRow } from './present-run-plan';
+import type { PresentCtx } from './present-run-plan';
+import { ROWS } from './run-plan-parts';
+import type { BlockProps } from './run-plan-parts';
+
+type FormRowProps = {
+  entry: RunFormEntry;
+  t: TFunction;
+  ctx: PresentCtx;
+  /** 'floating': a row card on the page. 'inCard': on the surface of the sheet that holds it. */
+  form: 'floating' | 'inCard';
+  /** The row is `<idPrefix>-<form id>`, and its button that id with `-fill` or `-open`. */
+  idPrefix: string;
+  /** Opens the form sheet for a form that can be filled on the device. */
+  onFill: (formId: string) => void;
+};
+
+/**
+ * One official form: its title, when it was checked, the sheets a petition needs, and one small
+ * button. A form that can be filled here opens the form sheet; any other opens its official page.
+ */
+export function FormRow({ entry, t, ctx, form, idPrefix, onFill }: FormRowProps): JSX.Element {
+  const row = presentFormRow(entry.form, t, ctx);
+  const id = `${idPrefix}-${entry.form.id}`;
+  return (
+    <ListRow
+      form={form}
+      title={row.title}
+      subtitle={
+        <>
+          {row.lines.map((line) => (
+            <Text key={line} role="caption" tone="secondary">
+              {line}
+            </Text>
+          ))}
+        </>
+      }
+      trailing={{
+        kind: 'action',
+        node:
+          row.action === 'fill' ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              label={t('common:device.pdf.fill')}
+              onPress={() => {
+                onFill(entry.form.id);
+              }}
+              testID={`${id}-fill`}
+            />
+          ) : (
+            <Button
+              size="sm"
+              variant="secondary"
+              label={t('run:forms.open')}
+              onPress={entry.onOpenOfficial}
+              testID={`${id}-open`}
+            />
+          ),
+      }}
+      testID={id}
+    />
+  );
+}
+
+/**
+ * Block 7: the official forms of the run. While they load, three rows wait; when they cannot be
+ * read, a notice offers to try again; when the office has none, one sentence says so.
+ */
+export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
+  const { forms } = data;
+  let body: JSX.Element;
+  if (forms === 'loading') {
+    body = (
+      <View testID="run.forms-loading">
+        <Skeleton shape="row" />
+        <Skeleton shape="row" />
+        <Skeleton shape="row" />
+      </View>
+    );
+  } else if (forms === 'error') {
+    body = (
+      <Notice
+        kind="error"
+        text={t('run:forms.loadFailed')}
+        action={{
+          label: t('common:ui.retry'),
+          onPress: data.onRetryForms,
+          testID: 'run.forms-retry',
+        }}
+      />
+    );
+  } else if (forms.length === 0) {
+    body = (
+      <GroupCard>
+        <Text role="body">{t('run:forms.none')}</Text>
+      </GroupCard>
+    );
+  } else {
+    body = (
+      <View style={ROWS}>
+        {forms.map((entry) => (
+          <FormRow
+            key={entry.form.id}
+            entry={entry}
+            t={t}
+            ctx={ctx}
+            form="floating"
+            idPrefix="run.form"
+            onFill={data.onOpenForm}
+          />
+        ))}
+      </View>
+    );
+  }
+  return (
+    <View>
+      <SectionHeader label={t('run:section.forms')} />
+      {body}
+    </View>
+  );
+}
