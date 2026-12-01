@@ -1,5 +1,5 @@
-import { sessions } from '@citizenrun/db';
-import { insertUser } from '@citizenrun/db/testing';
+import { pushTickets, pushTokens, sessions } from '@citizenrun/db';
+import { insertPushTicket, insertPushToken, insertUser } from '@citizenrun/db/testing';
 import { sha256Hex } from '@citizenrun/shared/crypto';
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
@@ -67,6 +67,48 @@ describe('session lifecycle', () => {
     expect(await deleteAllSessions(testApp.deps.db, user.id)).toBe(0);
     const left = await testApp.deps.db.select({ id: sessions.id }).from(sessions);
     expect(left).toEqual([{ id: kept.sessionId }]);
+  });
+
+  it('ending every session cascades the push tokens and their tickets', async () => {
+    const testApp = await createTestApp();
+    const user = await insertUser(testApp.deps.db);
+    const phone = await create(testApp, user.id, 'ios');
+    const other = await create(testApp, user.id, 'android');
+    const token = await insertPushToken(testApp.deps.db, { sessionId: phone.sessionId });
+    const otherToken = await insertPushToken(testApp.deps.db, { sessionId: other.sessionId });
+    const ticket = await insertPushTicket(testApp.deps.db, { token: token.token });
+    // Another user's token and ticket stay.
+    const stranger = await insertUser(testApp.deps.db);
+    const strangerSession = await create(testApp, stranger.id, 'ios');
+    const strangerToken = await insertPushToken(testApp.deps.db, {
+      sessionId: strangerSession.sessionId,
+    });
+    const strangerTicket = await insertPushTicket(testApp.deps.db, { token: strangerToken.token });
+
+    // End all (L-session), the function E-AUTH-10 and the account routes share.
+    expect(await testApp.deps.db.transaction((tx) => deleteAllSessions(tx, user.id))).toBe(2);
+    const tokens = await testApp.deps.db
+      .select({ token: pushTokens.token })
+      .from(pushTokens)
+      .where(eq(pushTokens.userId, user.id));
+    expect(tokens).toEqual([]);
+    for (const gone of [token.token, otherToken.token]) {
+      expect(
+        await testApp.deps.db.select().from(pushTokens).where(eq(pushTokens.token, gone)),
+      ).toEqual([]);
+    }
+    expect(
+      await testApp.deps.db.select().from(pushTickets).where(eq(pushTickets.id, ticket.id)),
+    ).toEqual([]);
+    expect(
+      await testApp.deps.db.select().from(pushTickets).where(eq(pushTickets.id, strangerTicket.id)),
+    ).toHaveLength(1);
+    expect(
+      await testApp.deps.db
+        .select()
+        .from(pushTokens)
+        .where(eq(pushTokens.token, strangerToken.token)),
+    ).toHaveLength(1);
   });
 
   it('sessionExtension at 89 days minus a second, at 89 days and near the one-year end', () => {

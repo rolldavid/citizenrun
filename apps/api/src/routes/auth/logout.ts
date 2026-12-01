@@ -10,7 +10,10 @@ import { logout } from '../../services/auth/logout.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
-/** E-AUTH-09 `POST /v1/auth/logout`: ends this session; on the web the cookie is cleared. */
+/**
+ * E-AUTH-09 `POST /v1/auth/logout`: ends this session and deletes this device's push token; on the
+ * web the cookie is cleared.
+ */
 export const logoutRoute = defineRoute({
   method: 'post',
   path: '/auth/logout',
@@ -43,11 +46,17 @@ type LogoutInput = {
   out: { json: LogoutBody };
 };
 
-/** The handler of E-AUTH-09. The session token is never logged. */
+/** The handler of E-AUTH-09. Neither the session token nor the push token is ever logged. */
 export function logoutHandler(deps: Deps): Handler<RouterEnv, string, LogoutInput> {
   return async (c) => {
-    // The body is `{}` (LogoutBody): validation has stripped every key, so nothing is read from it.
-    await logout(deps.db, c.get('session')?.id ?? null);
+    const body = c.req.valid('json');
+    const session = c.get('session');
+    const viewer = c.get('viewer');
+    await logout(
+      deps.db,
+      session === null || viewer === null ? null : { sessionId: session.id, userId: viewer.userId },
+      body.pushToken ?? null,
+    );
     if (c.get('client')?.value.platform === 'web') {
       clearSessionCookie(c, publicSessionOptions(deps.env.PUBLIC_URL));
     }

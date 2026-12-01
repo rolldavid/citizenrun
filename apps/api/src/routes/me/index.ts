@@ -11,12 +11,17 @@ import { getMeHandler, getMeRoute } from './get-me.ts';
 import { getMyDistrictsHandler, getMyDistrictsRoute } from './get-my-districts.ts';
 import { recordAgeSignalHandler, recordAgeSignalRoute } from './record-age-signal.ts';
 import { recordConsentHandler, recordConsentRoute } from './record-consent.ts';
+import { registerPushTokenHandler, registerPushTokenRoute } from './register-push-token.ts';
 import { requestExportHandler, requestExportRoute } from './request-export.ts';
 import { setHandleHandler, setHandleRoute } from './set-handle.ts';
 import { setIssuesHandler, setIssuesRoute } from './set-issues.ts';
 import { setLocationHandler, setLocationRoute } from './set-location.ts';
 import { skipOnboardingStepHandler, skipOnboardingStepRoute } from './skip-onboarding-step.ts';
 import { updateMeHandler, updateMeRoute } from './update-me.ts';
+import {
+  updateNotificationSettingsHandler,
+  updateNotificationSettingsRoute,
+} from './update-notification-settings.ts';
 
 /** Attaches the account routes (E-ME) to the `/v1` router. Registration reads nothing from `deps`. */
 export function registerMeRoutes(
@@ -39,4 +44,11 @@ export function registerMeRoutes(
   registerRoute(router, setLocationRoute, setLocationHandler(deps), ctx);
   registerRoute(router, clearLocationRoute, clearLocationHandler(deps), ctx);
   registerRoute(router, getMyDistrictsRoute, getMyDistrictsHandler(deps), ctx);
+  registerRoute(router, registerPushTokenRoute, registerPushTokenHandler(deps), ctx);
+  registerRoute(
+    router,
+    updateNotificationSettingsRoute,
+    updateNotificationSettingsHandler(deps),
+    ctx,
+  );
 }
