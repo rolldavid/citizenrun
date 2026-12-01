@@ -1,0 +1,55 @@
+import type { Enqueue, Tx } from '@citizenrun/db';
+import { GroupedPushTypeSchema } from '@citizenrun/shared';
+import type { GroupedPushType } from '@citizenrun/shared';
+
+/** Recipients one J-notify.event batch writes in one transaction. */
+export const NOTIFY_BATCH_SIZE = 1000;
+/** One push per user and batched type per slot of this many seconds (D-238). */
+export const PUSH_DEBOUNCE_SECONDS = 900;
+/** Receipts are read 20 minutes after sending (D-247). */
+export const PUSH_RECEIPTS_DELAY_SECONDS = 1200;
+/** The one retry of missing receipts, 60 minutes after sending (D-247). */
+export const PUSH_RECEIPTS_RETRY_DELAY_SECONDS = 2400;
+/** Ticket row ids one receipts job carries (D-401). */
+export const PUSH_RECEIPTS_MAX_IDS = 1000;
+/** A group push carries the unpushed rows of the last 24 hours. */
+export const PUSH_GROUP_WINDOW_MS = 24 * 60 * 60 * 1000;
+/** One group push summarises at most this many rows. */
+export const PUSH_GROUP_MAX_ROWS = 1000;
+/** At most one push credentials alert a UTC day (OPS-alert-push-credentials). */
+export const PUSH_CREDENTIALS_THROTTLE_SECONDS = 86_400;
+
+/** True for the types whose pushes are batched (GroupedPushTypeSchema). */
+export function isBatchedType(type: string): type is GroupedPushType {
+  return GroupedPushTypeSchema.safeParse(type).success;
+}
+
+/** The debounce key of a user's batched pushes of one type: `<user id>:<type>`. */
+export function pushDebounceKey(userId: string, type: GroupedPushType): string {
+  return `${userId}:${type}`;
+}
+
+/**
+ * Enqueues the push for one inserted row inside the caller's transaction: a debounced group push
+ * for a batched type, a single-row push otherwise.
+ */
+export async function enqueuePushFor(
+  enqueue: Enqueue,
+  tx: Tx,
+  row: { id: string; userId: string; type: string },
+): Promise<void> {
+  const { type } = row;
+  if (isBatchedType(type)) {
+    await enqueue(
+      'notify.push',
+      { kind: 'group', userId: row.userId, type, sessionIds: null },
+      { tx, debounce: { seconds: PUSH_DEBOUNCE_SECONDS, key: pushDebounceKey(row.userId, type) } },
+    );
+    return;
+  }
+  await enqueue(
+    'notify.push',
+    { kind: 'notification', notificationId: row.id, sessionIds: null },
+    { tx },
+  );
+}

@@ -1,0 +1,419 @@
+import type { Tx } from '@citizenrun/db';
+import {
+  assertNever,
+  createI18n,
+  daysUntil,
+  ignoresQuietHours,
+  newId,
+  resolveNotificationSetting,
+  uuidFloor,
+} from '@citizenrun/shared';
+import type { JobPayload } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import type { JobContext } from '../../context.ts';
+import type { NotificationsT } from '../../lib/email/render.ts';
+import type { PushMessage, PushTicket } from '../../lib/push.ts';
+import { renderPush } from '../../lib/push-text/render.ts';
+import type { PushRow } from '../../lib/push-text/render.ts';
+import { QUEUE_OPTIONS } from '../../queue-options.ts';
+import type { JobDefinition } from '../types.ts';
+import {
+  PUSH_CREDENTIALS_THROTTLE_SECONDS,
+  PUSH_GROUP_MAX_ROWS,
+  PUSH_GROUP_WINDOW_MS,
+  PUSH_RECEIPTS_DELAY_SECONDS,
+  PUSH_RECEIPTS_MAX_IDS,
+} from './batching.ts';
+import { loadPushRows } from './push-load.ts';
+import type { StoredNotification } from './push-load.ts';
+import { splitByQuietHours } from './quiet-hours.ts';
+import type { QuietTokenRow } from './quiet-hours.ts';
+
+type NotifyPushPayload = JobPayload<'notify.push'>;
+type NotificationPush = Extract<NotifyPushPayload, { kind: 'notification' }>;
+type GroupPush = Extract<NotifyPushPayload, { kind: 'group' }>;
+
+/** The notification types this milestone pushes. */
+type PushType = PushRow['type'];
+
+const PUSH_TYPES: ReadonlySet<string> = new Set<PushType>([
+  'public_declaration',
+  'deadline_reminder',
+  'deadline_changed',
+  'account_notice',
+]);
+
+function isPushType(type: string): type is PushType {
+  return PUSH_TYPES.has(type);
+}
+
+// One instance per process, made on first use: importing this file starts nothing.
+let i18n: ReturnType<typeof createI18n> | null = null;
+
+// The notifications text in the recipient's locale; a locale with no catalog falls back to English.
+function translatorFor(locale: string): NotificationsT {
+  i18n ??= createI18n({ lng: 'en' });
+  return i18n.getFixedT(locale);
+}
+
+type Recipient = { id: string; status: string; locale: string; notification_settings: unknown };
+
+async function loadRecipient(ctx: JobContext, userId: string): Promise<Recipient | null> {
+  const [user] = await ctx.db.execute<Recipient>(
+    sql`select id, status, locale, notification_settings from users where id = ${userId}::uuid`,
+    'objects',
+  );
+  return user ?? null;
+}
+
+// The recipient's devices, restricted to `sessionIds` when given; index push_tokens_user.
+async function loadTokens(
+  ctx: JobContext,
+  userId: string,
+  sessionIds: readonly string[] | null,
+): Promise<QuietTokenRow[]> {
+  const sessions =
+    sessionIds === null ? sql`` : sql` and session_id = any(${sql.param(sessionIds)}::uuid[])`;
+  const rows = await ctx.db.execute<{ token: string; session_id: string; timezone: string | null }>(
+    sql`select token, session_id, timezone from push_tokens
+        where user_id = ${userId}::uuid${sessions}
+        order by token`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    token: row.token,
+    sessionId: row.session_id,
+    timezone: row.timezone,
+  }));
+}
+
+/** What one push sends and records: the devices, the rendered rows and the deferred re-sends. */
+type Delivery = {
+  type: PushType;
+  tokens: readonly QuietTokenRow[];
+  rows: readonly PushRow[];
+  /** The rows the push carries; `pushed_at` is set on them. */
+  carried: readonly string[];
+  /** The notification id the ticket rows name: the row, or the newest row of a group. */
+  ticketNotificationId: string;
+  /** Re-sends of a `notification` push for the quiet devices, made with the tickets. */
+  deferred: ReadonlyArray<{ at: Date; payload: NotificationPush }>;
+  locale: string;
+};
+
+type TicketOutcome = { ticketRowIds: string[]; ok: number; errors: number; credentials: boolean };
+
+// Step 7 for one ticket: its row, the dead token's delete, or the error's record. The token is
+// the `to` of the message at the ticket's index, never read from the ticket.
+async function recordTicket(
+  ctx: JobContext,
+  tx: Tx,
+  ticket: PushTicket,
+  token: string,
+  notificationId: string,
+  now: Date,
+  outcome: TicketOutcome,
+): Promise<void> {
+  if (ticket.status === 'ok') {
+    outcome.ok += 1;
+    // A token deleted since the read leaves its ticket unrecorded instead of failing the batch.
+    const [row] = await tx.execute<{ id: string }>(
+      sql`insert into push_tickets (id, ticket_id, token, notification_id, sent_at)
+          select ${newId()}::uuid, ${ticket.ticketId}, ${token}, ${notificationId}::uuid,
+                 ${now.toISOString()}::timestamptz
+          where exists (select 1 from push_tokens where token = ${token})
+          on conflict (ticket_id) do nothing
+          returning id`,
+      'objects',
+    );
+    if (row !== undefined) {
+      outcome.ticketRowIds.push(row.id);
+    }
+    return;
+  }
+  outcome.errors += 1;
+  switch (ticket.code) {
+    case 'DeviceNotRegistered':
+      // At once (D-247); its tickets cascade.
+      await tx.execute(sql`delete from push_tokens where token = ${token}`);
+      return;
+    case 'InvalidCredentials':
+    case 'MismatchSenderId':
+      outcome.credentials = true;
+      return;
+    case 'MessageTooBig':
+    case 'MessageRateExceeded':
+    case 'other':
+      ctx.log.warn('push.ticket_error', { errorCode: ticket.code });
+      return;
+    default:
+      assertNever(ticket.code);
+  }
+}
+
+// Steps 5 to 9: build, send, then record the tickets, `pushed_at`, the deferred re-sends, the
+// credentials alert and the receipts jobs in one transaction after the send returned.
+async function deliver(ctx: JobContext, delivery: Delivery, now: Date): Promise<void> {
+  const { type } = delivery;
+  const t = translatorFor(delivery.locale);
+  const rendered = renderPush(delivery.rows, { t, now });
+  const messages: PushMessage[] = delivery.tokens.map((token) => ({
+    to: token.token,
+    ...rendered,
+  }));
+
+  const tickets = await ctx.push.send(messages, ctx.signal);
+
+  const outcome: TicketOutcome = { ticketRowIds: [], ok: 0, errors: 0, credentials: false };
+  await ctx.db.transaction(async (tx) => {
+    for (const [index, message] of messages.entries()) {
+      const ticket = tickets[index];
+      if (ticket !== undefined) {
+        await recordTicket(
+          ctx,
+          tx,
+          ticket,
+          message.to,
+          delivery.ticketNotificationId,
+          now,
+          outcome,
+        );
+      }
+    }
+    await tx.execute(
+      sql`update notifications set pushed_at = ${now.toISOString()}::timestamptz
+          where id = any(${sql.param(delivery.carried)}::uuid[]) and pushed_at is null`,
+    );
+    for (const deferred of delivery.deferred) {
+      await ctx.enqueue('notify.push', deferred.payload, { tx, startAfter: deferred.at });
+    }
+    if (outcome.credentials) {
+      await raiseCredentialsAlert(ctx, tx);
+    }
+    for (let start = 0; start < outcome.ticketRowIds.length; start += PUSH_RECEIPTS_MAX_IDS) {
+      await ctx.enqueue(
+        'notify.push-receipts',
+        {
+          ticketRowIds: outcome.ticketRowIds.slice(start, start + PUSH_RECEIPTS_MAX_IDS),
+          attempt: 1,
+        },
+        { tx, startAfter: PUSH_RECEIPTS_DELAY_SECONDS },
+      );
+    }
+  });
+  ctx.log.info('push.sent', {
+    type,
+    messages: messages.length,
+    ok: outcome.ok,
+    errors: outcome.errors,
+    deferred: delivery.deferred.length,
+  });
+}
+
+/** At most one push credentials alert a UTC day (J-ops.alert's throttle). */
+export async function raiseCredentialsAlert(ctx: JobContext, tx: Tx): Promise<void> {
+  await ctx.enqueue(
+    'ops.alert',
+    { kind: 'push_credentials', values: {} },
+    { tx, throttle: { seconds: PUSH_CREDENTIALS_THROTTLE_SECONDS, key: 'push_credentials' } },
+  );
+}
+
+// Step 5's check: a reminder whose deadline passed in its office's zone is not pushed.
+function deadlinePassed(rows: readonly PushRow[], now: Date): boolean {
+  return rows.some(
+    (row) =>
+      row.type === 'deadline_reminder' && daysUntil(row.closesOn, row.office.timezone, now) < 0,
+  );
+}
+
+async function pushNotification(
+  payload: NotificationPush,
+  ctx: JobContext,
+  now: Date,
+): Promise<void> {
+  const [row] = await ctx.db.execute<{
+    id: string;
+    user_id: string;
+    type: string;
+    actor_id: string | null;
+    target: unknown;
+    pushed_at: unknown;
+  }>(
+    sql`select id, user_id, type, actor_id, target, pushed_at
+        from notifications where id = ${payload.notificationId}::uuid`,
+    'objects',
+  );
+  if (row === undefined) {
+    return;
+  }
+  // Already pushed: a re-sent job for quiet devices carries its sessions and still sends.
+  if (row.pushed_at !== null && payload.sessionIds === null) {
+    return;
+  }
+  const recipient = await loadRecipient(ctx, row.user_id);
+  if (recipient?.status !== 'active') {
+    return;
+  }
+  if (row.actor_id !== null) {
+    const actor = await loadRecipient(ctx, row.actor_id);
+    if (actor?.status !== 'active') {
+      return;
+    }
+  }
+  const { type } = row;
+  // No other type is pushed in this milestone; an admin alert never is (D-801).
+  if (!isPushType(type)) {
+    return;
+  }
+  if (!resolveNotificationSetting(recipient.notification_settings, type, 'push')) {
+    return;
+  }
+  const tokens = await loadTokens(ctx, recipient.id, payload.sessionIds);
+  if (tokens.length === 0) {
+    return;
+  }
+
+  const split = ignoresQuietHours(type)
+    ? { awake: tokens, deferred: [] }
+    : splitByQuietHours(tokens, now);
+  const deferred = split.deferred.map((group) => ({
+    at: group.at,
+    payload: {
+      kind: 'notification',
+      notificationId: row.id,
+      sessionIds: group.sessionIds,
+    } satisfies NotificationPush,
+  }));
+  if (split.awake.length === 0) {
+    await ctx.db.transaction(async (tx) => {
+      for (const resend of deferred) {
+        await ctx.enqueue('notify.push', resend.payload, { tx, startAfter: resend.at });
+      }
+    });
+    return;
+  }
+
+  const stored: StoredNotification = {
+    id: row.id,
+    type,
+    actorId: row.actor_id,
+    target: row.target,
+  };
+  const rows = await loadPushRows(ctx.db, recipient.id, [stored], ctx.log);
+  if (rows.length === 0) {
+    return;
+  }
+  if (deadlinePassed(rows, now)) {
+    ctx.log.info('notify.push.skipped', { reason: 'deadline_passed' });
+    return;
+  }
+  await deliver(
+    ctx,
+    {
+      type,
+      tokens: split.awake,
+      rows,
+      carried: rows.map((pushRow) => pushRow.id),
+      ticketNotificationId: row.id,
+      deferred,
+      locale: recipient.locale,
+    },
+    now,
+  );
+}
+
+async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promise<void> {
+  const recipient = await loadRecipient(ctx, payload.userId);
+  if (recipient?.status !== 'active') {
+    return;
+  }
+  const floor = uuidFloor(new Date(now.getTime() - PUSH_GROUP_WINDOW_MS));
+  // index: notifications_user
+  const found = await ctx.db.execute<{
+    id: string;
+    type: string;
+    actor_id: string | null;
+    target: unknown;
+  }>(
+    sql`select n.id, n.type, n.actor_id, n.target
+        from notifications n left join users au on au.id = n.actor_id
+        where n.user_id = ${recipient.id}::uuid and n.id >= ${floor}::uuid and n.type = ${payload.type}
+          and n.pushed_at is null and n.read_at is null
+          and (n.actor_id is null or au.status = 'active')
+        order by n.id desc
+        limit ${PUSH_GROUP_MAX_ROWS}`,
+    'objects',
+  );
+  if (found.length === 0) {
+    return;
+  }
+  const { type } = payload;
+  if (!resolveNotificationSetting(recipient.notification_settings, type, 'push')) {
+    return;
+  }
+  const tokens = await loadTokens(ctx, recipient.id, payload.sessionIds);
+  if (tokens.length === 0) {
+    return;
+  }
+  // A group goes only to the awake devices; when every device is quiet the whole job waits for
+  // the earliest end.
+  const split = splitByQuietHours(tokens, now);
+  const earliest = split.deferred[0];
+  if (split.awake.length === 0 && earliest !== undefined) {
+    await ctx.enqueue(
+      'notify.push',
+      { kind: 'group', userId: recipient.id, type, sessionIds: payload.sessionIds },
+      { startAfter: earliest.at },
+    );
+    return;
+  }
+
+  const rows = await loadPushRows(
+    ctx.db,
+    recipient.id,
+    found.map((row) => ({ id: row.id, type: row.type, actorId: row.actor_id, target: row.target })),
+    ctx.log,
+  );
+  const newest = rows[0];
+  if (newest === undefined) {
+    return;
+  }
+  await deliver(
+    ctx,
+    {
+      type,
+      tokens: split.awake,
+      rows,
+      carried: rows.map((row) => row.id),
+      ticketNotificationId: newest.id,
+      deferred: [],
+      locale: recipient.locale,
+    },
+    now,
+  );
+}
+
+/**
+ * J-notify.push: sends one notification, or a user's batched rows of one type, to the user's
+ * devices: the push setting, quiet hours by device (a re-sent job, never a timer), the text in
+ * the user's locale, tickets stored by row so no payload holds a token, `pushed_at` once the send
+ * returned and the receipts job 20 minutes later. An outage throws before anything is written.
+ * Logs counts and codes only.
+ */
+export const notifyPush: JobDefinition<'notify.push'> = {
+  name: 'notify.push',
+  queue: QUEUE_OPTIONS['notify.push'].queue,
+  work: QUEUE_OPTIONS['notify.push'].work,
+  async handle(payload, ctx) {
+    const now = ctx.now();
+    switch (payload.kind) {
+      case 'notification':
+        return pushNotification(payload, ctx, now);
+      case 'group':
+        return pushGroup(payload, ctx, now);
+      default:
+        return assertNever(payload);
+    }
+  },
+};
