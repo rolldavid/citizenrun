@@ -52,6 +52,9 @@ describe('rate-limit policies', () => {
       'uploads.create': [
         { subject: 'user', action: 'uploads', limit: 30, window: '1m', store: 'db' },
       ],
+      'me.pushToken': [
+        { subject: 'user', action: 'push_token', limit: 30, window: '1h', store: 'db' },
+      ],
       clientErrors: [
         { subject: 'user', action: 'client_err', limit: 20, window: '1m', store: 'db' },
         { subject: 'ip', action: 'client_err', limit: 20, window: '1m', store: 'memory' },
@@ -82,16 +85,61 @@ describe('rate-limit policies', () => {
       field_report: [{ subject: 'user', action: 'freport', limit: 5, window: '1m', store: 'db' }],
       tiles: [{ subject: 'ip', action: 'tiles', limit: 2400, window: '1m', store: 'memory' }],
       map_static: [{ subject: 'ip', action: 'map', limit: 300, window: '1m', store: 'memory' }],
+      run_write: [{ subject: 'user', action: 'run', limit: 30, window: '1m', store: 'db' }],
+      run_read: [{ subject: 'user', action: 'runread', limit: 300, window: '1m', store: 'db' }],
+      calendar_feed: [
+        { subject: 'ip', action: 'calfeed', limit: 120, window: '1h', store: 'memory' },
+      ],
+      calendar_token: [{ subject: 'user', action: 'caltok', limit: 10, window: '1h', store: 'db' }],
+      notifications: [{ subject: 'user', action: 'notif', limit: 120, window: '1m', store: 'db' }],
+      'notifications.webhook': [
+        { subject: 'ip', action: 'resend_hook', limit: 600, window: '1h', store: 'db' },
+      ],
+      web_unsub: [{ subject: 'ip', action: 'web_unsub', limit: 30, window: '1m', store: 'memory' }],
+      web_unsub_post: [
+        { subject: 'ip', action: 'web_unsub_post', limit: 600, window: '1m', store: 'memory' },
+      ],
       'v1.unmatched': [
         { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },
       ],
     });
   });
 
-  it('the push token and event policies are not defined yet', () => {
-    for (const name of ['me.pushToken', 'me.events']) {
-      expect(Object.hasOwn(RATE_LIMIT_POLICIES, name), name).toBe(false);
-    }
+  it('the run, calendar, notification and unsubscribe policies hold their rows', () => {
+    const policies: Readonly<Record<string, unknown>> = RATE_LIMIT_POLICIES;
+    expect({
+      'me.pushToken': policies['me.pushToken'],
+      run_write: policies['run_write'],
+      run_read: policies['run_read'],
+      calendar_feed: policies['calendar_feed'],
+      calendar_token: policies['calendar_token'],
+      notifications: policies['notifications'],
+      'notifications.webhook': policies['notifications.webhook'],
+      web_unsub: policies['web_unsub'],
+      web_unsub_post: policies['web_unsub_post'],
+    }).toEqual({
+      'me.pushToken': [
+        { subject: 'user', action: 'push_token', limit: 30, window: '1h', store: 'db' },
+      ],
+      run_write: [{ subject: 'user', action: 'run', limit: 30, window: '1m', store: 'db' }],
+      run_read: [{ subject: 'user', action: 'runread', limit: 300, window: '1m', store: 'db' }],
+      calendar_feed: [
+        { subject: 'ip', action: 'calfeed', limit: 120, window: '1h', store: 'memory' },
+      ],
+      calendar_token: [{ subject: 'user', action: 'caltok', limit: 10, window: '1h', store: 'db' }],
+      notifications: [{ subject: 'user', action: 'notif', limit: 120, window: '1m', store: 'db' }],
+      'notifications.webhook': [
+        { subject: 'ip', action: 'resend_hook', limit: 600, window: '1h', store: 'db' },
+      ],
+      web_unsub: [{ subject: 'ip', action: 'web_unsub', limit: 30, window: '1m', store: 'memory' }],
+      web_unsub_post: [
+        { subject: 'ip', action: 'web_unsub_post', limit: 600, window: '1m', store: 'memory' },
+      ],
+    });
+  });
+
+  it('the event policy is not defined yet', () => {
+    expect(Object.hasOwn(RATE_LIMIT_POLICIES, 'me.events')).toBe(false);
   });
 
   it('no policy is unlimited', () => {

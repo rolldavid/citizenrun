@@ -51,6 +51,7 @@ export const RATE_LIMIT_POLICIES = {
     { subject: 'user', action: 'geo_suggest_day', limit: 150, window: '1d', store: 'db' },
   ],
   'uploads.create': [{ subject: 'user', action: 'uploads', limit: 30, window: '1m', store: 'db' }], // E-UPL-01
+  'me.pushToken': [{ subject: 'user', action: 'push_token', limit: 30, window: '1h', store: 'db' }], // E-ME-15
   // E-SAFE-02, D-408
   clientErrors: [
     { subject: 'user', action: 'client_err', limit: 20, window: '1m', store: 'db' },
@@ -79,6 +80,21 @@ export const RATE_LIMIT_POLICIES = {
   field_report: [{ subject: 'user', action: 'freport', limit: 5, window: '1m', store: 'db' }], // E-OFF-09; the daily limit is counted from field_reports
   tiles: [{ subject: 'ip', action: 'tiles', limit: 2400, window: '1m', store: 'memory' }], // E-TILE-01, E-TILE-02, E-TILE-07
   map_static: [{ subject: 'ip', action: 'map', limit: 300, window: '1m', store: 'memory' }], // E-TILE-06
+  // E-RUN-01, E-RUN-04, E-RUN-05; the Run-tap limit is counted from declarations
+  run_write: [{ subject: 'user', action: 'run', limit: 30, window: '1m', store: 'db' }],
+  // E-RUN-02, E-RUN-03, E-FORM-01, E-CAL-01
+  run_read: [{ subject: 'user', action: 'runread', limit: 300, window: '1m', store: 'db' }],
+  // E-CAL-02; the per-token count is checked in the service (D-481)
+  calendar_feed: [{ subject: 'ip', action: 'calfeed', limit: 120, window: '1h', store: 'memory' }],
+  calendar_token: [{ subject: 'user', action: 'caltok', limit: 10, window: '1h', store: 'db' }], // E-CAL-03 to E-CAL-05
+  notifications: [{ subject: 'user', action: 'notif', limit: 120, window: '1m', store: 'db' }], // E-NOTIF-01, E-NOTIF-02
+  'notifications.webhook': [
+    { subject: 'ip', action: 'resend_hook', limit: 600, window: '1h', store: 'db' },
+  ], // E-NOTIF-03
+  web_unsub: [{ subject: 'ip', action: 'web_unsub', limit: 30, window: '1m', store: 'memory' }], // E-WEB-12
+  web_unsub_post: [
+    { subject: 'ip', action: 'web_unsub_post', limit: 600, window: '1m', store: 'memory' },
+  ], // E-WEB-13
   // D-854: a /v1 request that no route's metadata matches
   'v1.unmatched': [
     { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },

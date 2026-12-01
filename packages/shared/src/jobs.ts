@@ -83,6 +83,112 @@ export const ReplayKindSchema = z.enum([
   'user_restored',
 ]);
 
+// The vocabularies of the notification jobs. Each is a standalone schema until its queue name joins
+// JOB_NAMES with the job's handler (D-432).
+
+// A date, an `HH:MM` time or an integer: the only values a deadline change carries.
+const Scalar = z.union([z.iso.date(), z.string().regex(/^\d{2}:\d{2}$/), z.number().int()]);
+
+/** The kinds of notice an account receives (D-432). */
+export const AccountNoticeKindSchema = z.enum([
+  'suspended',
+  'restored',
+  'content_removed',
+  'post_failed',
+  'export_ready',
+  'profile_reset',
+  'links_approved',
+  'links_rejected',
+]);
+export type AccountNoticeKind = z.infer<typeof AccountNoticeKindSchema>;
+
+/** The kinds of alert every admin receives (D-432). */
+export const AdminAlertKindSchema = z.enum([
+  'child_safety_report',
+  'intimate_image_report',
+  'intimate_image_request',
+  'threat_report',
+  'auto_hidden',
+  'report_sla',
+  'removal_due',
+  'removal_overdue',
+  'cybertip_task',
+]);
+export type AdminAlertKind = z.infer<typeof AdminAlertKindSchema>;
+
+/** The notification types whose pushes are batched per user and type (D-238). */
+export const GroupedPushTypeSchema = z.enum(['public_declaration']);
+export type GroupedPushType = z.infer<typeof GroupedPushTypeSchema>;
+
+/** One changed deadline value: dates, `HH:MM` and integers only; null for text fields and unknown values. */
+export const DeadlineChangeSchema = z
+  .object({
+    field: z.enum([
+      'election_date',
+      'opens_on',
+      'closes_on',
+      'closes_time',
+      'petition_opens',
+      'petition_due',
+      'fee_cents',
+      'signatures',
+      'where_to_file',
+      'eligibility',
+      'form_status',
+    ]),
+    old: Scalar.nullable(),
+    new: Scalar.nullable(),
+    // Set only for the field 'form_status'.
+    formId: Id.nullable(),
+  })
+  .strict();
+export type DeadlineChange = z.infer<typeof DeadlineChangeSchema>;
+export type DeadlineChangeField = DeadlineChange['field'];
+
+/** The events a `notify.event` job turns into notifications (D-432). */
+export const NotifyEventSchema = z.discriminatedUnion('event', [
+  z.object({ event: z.literal('public_declaration'), declarationId: Id }).strict(),
+  z
+    .object({
+      event: z.literal('deadline_changed'),
+      declarationId: Id,
+      officeId: Id,
+      electionId: Id.nullable(),
+      // Both null when raised by an admin correction rather than a bundle (D-432).
+      bundleId: Id.nullable(),
+      changes: z.array(DeadlineChangeSchema).min(1).max(20),
+    })
+    .strict(),
+  z
+    .object({
+      event: z.literal('account_notice'),
+      userId: Id,
+      kind: AccountNoticeKindSchema,
+      subjectType: z.enum(['user', 'post', 'comment', 'declaration', 'export', 'person']),
+      subjectId: Id,
+    })
+    .strict(),
+]);
+export type NotifyEvent = z.infer<typeof NotifyEventSchema>;
+
+const SessionIds = z.array(Id).min(1).max(10).nullable();
+
+/** What a `notify.push` job sends: one stored notification, or a batched group of one type. */
+export const NotifyPushSchema = z.discriminatedUnion('kind', [
+  z
+    .object({ kind: z.literal('notification'), notificationId: Id, sessionIds: SessionIds })
+    .strict(),
+  z
+    .object({
+      kind: z.literal('group'),
+      userId: Id,
+      type: GroupedPushTypeSchema,
+      sessionIds: SessionIds,
+    })
+    .strict(),
+]);
+export type NotifyPush = z.infer<typeof NotifyPushSchema>;
+
 // The item a `media.process.image` job re-encodes. Milestone 1 has avatars only.
 const MediaTargetSchema = z.discriminatedUnion('target', [
   z.object({ target: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),

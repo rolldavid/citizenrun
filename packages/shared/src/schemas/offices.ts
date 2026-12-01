@@ -35,6 +35,33 @@ export const ListOfficeCandidatesQuerySchema = z
 
 export type ListOfficeCandidatesQuery = z.infer<typeof ListOfficeCandidatesQuerySchema>;
 
+/** The path of `GET /v1/offices/:id/declarations` (E-OFF-10). */
+export const ListOfficeDeclarationsParamsSchema = z
+  .object({ id: z.uuid() })
+  .meta({ id: 'ListOfficeDeclarationsParams' });
+
+export type ListOfficeDeclarationsParams = z.infer<typeof ListOfficeDeclarationsParamsSchema>;
+
+/** The query of E-OFF-10. */
+export const ListOfficeDeclarationsQuerySchema = z
+  .object({
+    cursor: z.string().min(1).max(512).optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .meta({ id: 'ListOfficeDeclarationsQuery' });
+
+export type ListOfficeDeclarationsQuery = z.infer<typeof ListOfficeDeclarationsQuerySchema>;
+
+/** The query of `GET /v1/me/bookmarks` (E-OFF-11). */
+export const ListMyBookmarksQuerySchema = z
+  .object({
+    cursor: z.string().min(1).max(512).optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .meta({ id: 'ListMyBookmarksQuery' });
+
+export type ListMyBookmarksQuery = z.infer<typeof ListMyBookmarksQuerySchema>;
+
 /** A page of an office's candidacies (E-OFF-02). */
 export const CandidacyViewPageSchema = pageSchema(CandidacyViewSchema, 'CandidacyViewPage');
 

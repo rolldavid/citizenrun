@@ -8,17 +8,22 @@ import {
   ConsentKindSchema,
   ConsentStateSchema,
   DataExportStatusSchema,
+  EMAIL_CHANNEL_TYPES,
   ExportFileSchema,
   HandleCheckSchema,
   LocationResultSchema,
   LocationStateSchema,
   MeSchema,
+  NotificationSettingsSchema,
   RecordAgeSignalBodySchema,
   RecordConsentBodySchema,
+  RegisterPushTokenBodySchema,
   SetIssuesBodySchema,
   SetLocationBodySchema,
+  SettableNotificationTypeSchema,
   SkipOnboardingStepBodySchema,
   UpdateMeBodySchema,
+  UpdateNotificationSettingsBodySchema,
 } from './me.ts';
 
 const USER_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f60';
@@ -553,6 +558,124 @@ describe('component ids', () => {
     expect(named.length).toBeGreaterThan(20);
     for (const { name, schema } of named) {
       expect(schema.meta()?.id).toBe(name.slice(0, -'Schema'.length));
+    }
+  });
+});
+
+describe('notification settings', () => {
+  it('notification settings order', () => {
+    expect(SettableNotificationTypeSchema.options).toEqual([
+      'like',
+      'comment',
+      'reply',
+      'repost',
+      'follow',
+      'tag',
+      'help_offer',
+      'new_filing',
+      'public_declaration',
+      'claim_prompt',
+      'deadline_reminder',
+      'deadline_changed',
+      'claim_decision',
+      'report_outcome',
+      'account_notice',
+      'message',
+    ]);
+    expect([...EMAIL_CHANNEL_TYPES]).toEqual([
+      'deadline_reminder',
+      'deadline_changed',
+      'account_notice',
+    ]);
+  });
+
+  it('the settings list every type once', () => {
+    const items = SettableNotificationTypeSchema.options.map((type) => ({
+      type,
+      push: true,
+      email: (EMAIL_CHANNEL_TYPES as readonly string[]).includes(type) ? false : null,
+    }));
+    const settings = { items, messagePreviews: true };
+    expect(NotificationSettingsSchema.parse(settings)).toEqual(settings);
+    expect(
+      NotificationSettingsSchema.safeParse({ items: items.slice(1), messagePreviews: true })
+        .success,
+    ).toBe(false);
+    expect(NotificationSettingsSchema.safeParse({ items }).success).toBe(false);
+  });
+
+  it('settings update', () => {
+    expect(
+      fieldIssues(
+        UpdateNotificationSettingsBodySchema.safeParse({ items: [{ type: 'like', email: true }] }),
+      ),
+    ).toEqual([{ path: 'items.0.email', code: 'custom', params: { code: 'not_allowed' } }]);
+    expect(
+      fieldIssues(
+        UpdateNotificationSettingsBodySchema.safeParse({
+          items: [
+            { type: 'deadline_reminder', email: true },
+            { type: 'deadline_reminder', push: false },
+          ],
+        }),
+      ),
+    ).toEqual([{ path: 'items.1.type', code: 'custom', params: { code: 'not_allowed' } }]);
+    const seventeen = Array.from({ length: 17 }, () => ({ type: 'like', push: true }));
+    expect(UpdateNotificationSettingsBodySchema.safeParse({ items: seventeen }).success).toBe(
+      false,
+    );
+    expect(UpdateNotificationSettingsBodySchema.parse({})).toEqual({});
+    expect(UpdateNotificationSettingsBodySchema.parse({ messagePreviews: false })).toEqual({
+      messagePreviews: false,
+    });
+    const update = {
+      items: [
+        { type: 'deadline_reminder', email: true },
+        { type: 'like', push: false },
+      ],
+    };
+    expect(UpdateNotificationSettingsBodySchema.parse(update)).toEqual(update);
+    expect(
+      UpdateNotificationSettingsBodySchema.safeParse({
+        items: [{ type: 'admin_alert', push: true }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('push token body', () => {
+    for (const token of ['ExponentPushToken[abc]', 'ExpoPushToken[abc]']) {
+      expect(
+        RegisterPushTokenBodySchema.safeParse({ token, timezone: 'America/Chicago' }).success,
+        token,
+      ).toBe(true);
+    }
+    const tooLong = `ExponentPushToken[${'a'.repeat(238)}]`;
+    expect(tooLong).toHaveLength(257);
+    for (const token of ['ExponentPushToken[]', tooLong, 'abc']) {
+      expect(
+        RegisterPushTokenBodySchema.safeParse({ token, timezone: 'America/Chicago' }).success,
+        token,
+      ).toBe(false);
+    }
+    expect(
+      fieldIssues(
+        RegisterPushTokenBodySchema.safeParse({
+          token: 'ExpoPushToken[abc]',
+          timezone: 'Not/AZone',
+        }),
+      ),
+    ).toEqual([{ path: 'timezone', code: 'custom', params: { code: 'invalid_format' } }]);
+    expect(
+      RegisterPushTokenBodySchema.safeParse({
+        token: 'ExpoPushToken[abc]',
+        timezone: 'a'.repeat(65),
+      }).success,
+    ).toBe(false);
+  });
+
+  it('Me does not carry the notification keys yet', () => {
+    for (const key of ['notificationSettings', 'unreadNotifications', 'calendarFeedEnabled']) {
+      expect(Object.keys(MeSchema.shape), key).not.toContain(key);
     }
   });
 });

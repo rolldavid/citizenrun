@@ -5,6 +5,8 @@ import {
   AppleCallbackFormSchema,
   AppleHandoffBodySchema,
   EmailAddressSchema,
+  LogoutAllBodySchema,
+  LogoutBodySchema,
   SessionInfoSchema,
   SignInWithAppleBodySchema,
   SignInIntentSchema,
@@ -300,7 +302,7 @@ describe('component ids', () => {
         ? [{ name, schema: value }]
         : [],
     );
-    expect(named.length).toBe(14);
+    expect(named.length).toBe(15);
     for (const { name, schema } of named) {
       expect(schema.meta()?.id).toBe(name.slice(0, -'Schema'.length));
     }
@@ -347,5 +349,21 @@ describe('SignInIntent', () => {
       expect(schema.safeParse({ ...body, intent: 'add_email' }).success).toBe(false);
     }
     expect(SignInIntentSchema.meta()?.id).toBeUndefined();
+  });
+});
+
+describe('logout bodies', () => {
+  it('logout takes an optional push token', () => {
+    expect(LogoutBodySchema.parse({})).toEqual({});
+    const token = `ExponentPushToken[${'a'.repeat(237)}]`;
+    expect(token).toHaveLength(256);
+    expect(LogoutBodySchema.parse({ pushToken: token })).toEqual({ pushToken: token });
+    expect(LogoutBodySchema.safeParse({ pushToken: `${token}a` }).success).toBe(false);
+    expect(LogoutBodySchema.safeParse({ pushToken: '' }).success).toBe(false);
+  });
+
+  it('logout-all body is empty', () => {
+    expect(LogoutAllBodySchema.parse({})).toEqual({});
+    expect(LogoutAllBodySchema.parse({ everywhere: true })).toEqual({});
   });
 });

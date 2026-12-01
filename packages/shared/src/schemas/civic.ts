@@ -10,7 +10,14 @@ import {
 import type { MeetingTime } from '../bundle/fits-day-job.ts';
 import { LIMITS } from '../policy/limits.ts';
 import { SOURCE_URL_MAX } from '../policy/links.ts'; // L-links
-import { FieldMetaSchema, InstantSchema, MediaSchema, pageSchema } from './common.ts';
+import {
+  FieldMetaSchema,
+  InstantSchema,
+  MediaSchema,
+  pageSchema,
+  sourcedSchema,
+} from './common.ts';
+import { UserSummarySchema } from './users.ts';
 
 // The civic shapes. Response schemas send every key, with null for a value not known and [] for a list
 // known to be empty; only the keys inside a `fieldMeta` object are optional.
@@ -133,6 +140,23 @@ export const PartySelectionSchema = z
 
 export type PartySelection = z.infer<typeof PartySelectionSchema>;
 
+/** `forms.kind`: the kinds of filing form. */
+export const FormKindSchema = z
+  .enum(['declaration', 'petition', 'finance_registration', 'other'])
+  .meta({ id: 'FormKind' });
+
+export type FormKind = z.infer<typeof FormKindSchema>;
+
+/** A ballot line (L-ballot-line): a party key, `independent` or `write_in`. */
+export const BALLOT_LINE_PATTERN = /^(party:[a-z][a-z0-9_]{0,39}|independent|write_in)$/;
+
+// The wire component; the root entry already exports the bundle rows' `BallotLineSchema` of the same
+// pattern, so this one keeps a name of its own.
+const BallotLineComponent = z.string().regex(BALLOT_LINE_PATTERN).meta({ id: 'BallotLine' });
+
+/** A ballot line as the API sends it. */
+export type BallotLine = z.infer<typeof BallotLineComponent>;
+
 /** The label of an Impact value. */
 export const ImpactLabelSchema = z.enum(['high', 'medium', 'low']).meta({ id: 'ImpactLabel' });
 
@@ -254,6 +278,18 @@ export const CandidacyViewSchema = z
   .meta({ id: 'CandidacyView' });
 
 export type CandidacyView = z.infer<typeof CandidacyViewSchema>;
+
+/** What others see of a public declaration: no ballot line, election, plan or progress (D-482). */
+export const PublicDeclarationViewSchema = z
+  .object({
+    id: z.uuid(),
+    user: UserSummarySchema,
+    office: OfficeRefSchema,
+    declaredAt: InstantSchema,
+  })
+  .meta({ id: 'PublicDeclarationView' });
+
+export type PublicDeclarationView = z.infer<typeof PublicDeclarationViewSchema>;
 
 // ---------------------------------------------------------------------------------------------------
 // Offices
@@ -577,8 +613,7 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
     .nullable(),
   candidates: z.array(CandidacyViewSchema),
   candidatesCount: z.number().int().min(0),
-  // No public declaration exists yet, so the list can only be empty.
-  declaredRunners: z.array(z.unknown()).max(0),
+  declaredRunners: z.array(PublicDeclarationViewSchema),
   declaredRunnersCount: z.number().int().min(0),
   changedAt: InstantSchema,
   fieldMeta: z.object({
@@ -652,6 +687,202 @@ export type SearchResult = z.infer<typeof SearchResultSchema>;
 
 /** The keys of OfficeDetail that hold user-written or user-identifying content (D-480). */
 export const OFFICE_USER_CONTENT_KEYS = ['declaredRunners', 'declaredRunnersCount'] as const;
+
+/** A page of offices, as the viewer's bookmarks are listed (E-OFF-11). */
+export const OfficeSummaryPageSchema = pageSchema(OfficeSummarySchema, 'OfficeSummaryPage');
+
+export type OfficeSummaryPage = z.infer<typeof OfficeSummaryPageSchema>;
+
+/** A page of an office's public declarations (E-OFF-10). */
+export const PublicDeclarationViewPageSchema = pageSchema(
+  PublicDeclarationViewSchema,
+  'PublicDeclarationViewPage',
+);
+
+export type PublicDeclarationViewPage = z.infer<typeof PublicDeclarationViewPageSchema>;
+
+// ---------------------------------------------------------------------------------------------------
+// Run
+
+/** The owner's view of a declaration; never sent to anyone else, because it holds the ballot line. */
+export const DeclarationViewSchema = z
+  .object({
+    id: z.uuid(),
+    office: OfficeSummarySchema,
+    electionId: z.uuid().nullable(),
+    ballotLine: BallotLineComponent.nullable(),
+    isPublic: z.boolean(),
+    nameInAlerts: z.boolean(),
+    announcedAt: InstantSchema.nullable(),
+    hiddenAt: InstantSchema.nullable(),
+    endedAt: InstantSchema.nullable(),
+    candidacyId: z.uuid().nullable(),
+    createdAt: InstantSchema,
+    stepsDone: z.number().int().min(0),
+    petition: z.object({ collected: z.number().int().min(0), updatedAt: InstantSchema }).nullable(),
+    filed: z.boolean(),
+    publicListed: z.boolean(),
+  })
+  .meta({ id: 'DeclarationView' });
+
+export type DeclarationView = z.infer<typeof DeclarationViewSchema>;
+
+/** A page of the viewer's declarations (E-RUN-02). */
+export const DeclarationViewPageSchema = pageSchema(DeclarationViewSchema, 'DeclarationViewPage');
+
+export type DeclarationViewPage = z.infer<typeof DeclarationViewPageSchema>;
+
+/** A step id of L-run-steps; the key under `plan_state.steps`. */
+const RunStepIdSchema = z.string().regex(/^[a-z][a-z0-9_]{2,40}$/);
+
+/** One step of a run plan (L-run-steps). */
+export const RunPlanStepSchema = z
+  .object({
+    id: RunStepIdSchema,
+    order: z.number().int().min(1),
+    deadline: LocalDeadlineSchema.nullable(),
+    deadlineSource: z
+      .object({
+        field: z.enum(['opens_on', 'closes_on', 'petition_opens', 'petition_due', 'election_date']),
+        meta: FieldMetaSchema.nullable(),
+      })
+      .nullable(),
+    passed: z.boolean(),
+    done: z.boolean(),
+    doneAt: InstantSchema.nullable(),
+    formKinds: z.array(FormKindSchema),
+    note: z
+      .object({ quote: z.string(), sourceUrl: z.string(), ruleCitation: nullableText })
+      .nullable(),
+  })
+  .meta({ id: 'RunPlanStep' });
+
+export type RunPlanStep = z.infer<typeof RunPlanStepSchema>;
+
+/** The checklist with dates of a declaration, built on request (L-run-plan). */
+export const RunPlanSchema = z
+  .object({
+    declarationId: z.uuid(),
+    generatedAt: InstantSchema,
+    state: z.string(),
+    ballotLine: BallotLineComponent.nullable(),
+    ballotLineOptions: z.array(
+      z.object({
+        line: BallotLineComponent.nullable(),
+        electionId: z.uuid().nullable(),
+        available: z.boolean(),
+      }),
+    ),
+    election: ElectionViewSchema.nullable(),
+    track: FilingTrackSchema.nullable(),
+    incumbentTrack: FilingTrackSchema.nullable(),
+    phase: FilingStatusSchema,
+    eligibility: z.object({
+      checks: z
+        .array(
+          z.object({
+            kind: EligibilityKindSchema,
+            value: z.string(),
+            quote: nullableText,
+            sourceUrl: nullableText,
+            confidence: ConfidenceSchema,
+          }),
+        )
+        .nullable(),
+      hatchActNotice: z.boolean(),
+    }),
+    steps: z.array(RunPlanStepSchema),
+    whereToFile: sourcedSchema(z.string()),
+    fee: sourcedSchema(z.number().int()),
+    signatures: z.object({
+      required: sourcedSchema(z.number().int()),
+      rowsPerSheet: nullableInt,
+      sheetsToPrint: nullableInt,
+    }),
+    petition: z.object({
+      required: nullableInt,
+      collected: nullableInt,
+      updatedAt: InstantSchema.nullable(),
+      due: LocalDeadlineSchema.nullable(),
+    }),
+    costToRun: z.object({
+      filingFeeCents: nullableInt,
+      effort: OfficeDetailSchema.shape.effort,
+      notarizationCents: nullableInt,
+      requiredAdsCents: nullableInt,
+      campaignFundsChildcare: z
+        .object({ allowed: z.boolean(), citation: z.string(), quote: z.string() })
+        .nullable(),
+    }),
+    winNumber: z.object({
+      votesToWin: nullableInt,
+      votesLow: nullableInt,
+      votesHigh: nullableInt,
+      votesEstimated: z.boolean().nullable(),
+      decidedIn: z.enum(['primary', 'general']).nullable(),
+    }),
+    trainingLinks: z.array(
+      z.object({ name: z.string(), url: z.string(), scope: z.string(), cost: z.string() }),
+    ),
+    deadlineConflict: ElectionViewSchema.shape.deadlineConflict,
+    lowestConfidence: ConfidenceSchema.nullable(),
+    noticeKey: z.literal('common:confirmBeforeFiling'),
+    filed: z.boolean(),
+  })
+  .meta({ id: 'RunPlan' });
+
+export type RunPlan = z.infer<typeof RunPlanSchema>;
+
+/** A declaration with its run plan (E-RUN-01, E-RUN-03, E-RUN-04). */
+export const DeclarationDetailSchema = z
+  .object({ declaration: DeclarationViewSchema, plan: RunPlanSchema })
+  .meta({ id: 'DeclarationDetail' });
+
+export type DeclarationDetail = z.infer<typeof DeclarationDetailSchema>;
+
+/** One official form that applies to a declaration, with its field map when it can be filled (D-334). */
+export const FormViewSchema = z
+  .object({
+    id: z.uuid(),
+    kind: FormKindSchema,
+    title: z.string(),
+    status: z.enum(['fillable', 'link_only']),
+    checkByHand: z.boolean(),
+    sourceUrl: z.string(),
+    checkedAt: InstantSchema,
+    preparedOn: z.iso.date(),
+    sha256: z.string(),
+    file: z.object({ key: z.string(), url: z.string() }),
+    fieldMap: z
+      .object({
+        fields: z.array(
+          z.object({
+            pdfName: z.string(),
+            type: z.enum(['text', 'checkbox', 'radio', 'choice']),
+            source: z.enum(['name', 'address', 'office', 'district', 'election_date', 'party']),
+            optionValue: nullableText,
+            maxLength: nullableInt,
+            note: nullableText,
+          }),
+        ),
+        neverFill: z.array(z.string()),
+        flatten: z.boolean(),
+        rowsPerSheet: nullableInt,
+      })
+      .nullable(),
+    ballotLine: BallotLineComponent.nullable(),
+    jurisdictionId: z.uuid().nullable(),
+    officeTypeId: nullableText,
+    sheetsToPrint: nullableInt,
+  })
+  .meta({ id: 'FormView' });
+
+export type FormView = z.infer<typeof FormViewSchema>;
+
+/** The forms of a declaration (E-FORM-01); `nextCursor` is always null. */
+export const FormViewPageSchema = pageSchema(FormViewSchema, 'FormViewPage');
+
+export type FormViewPage = z.infer<typeof FormViewPageSchema>;
 
 // ---------------------------------------------------------------------------------------------------
 // People

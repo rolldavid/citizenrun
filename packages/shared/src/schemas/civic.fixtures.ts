@@ -1,0 +1,363 @@
+import type {
+  DeclarationView,
+  ElectionView,
+  FilingTrack,
+  FormView,
+  OfficeSummary,
+  PersonSummary,
+  PublicDeclarationView,
+  RunPlan,
+  RunPlanStep,
+} from './civic.ts';
+import type { UserSummary } from './users.ts';
+
+// Made-up civic rows and users for the shape tests: the jurisdiction is a fixture in the state ZZ and
+// the users' handles start with `test_`.
+
+const OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f60';
+const JURISDICTION_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f61';
+const DISTRICT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f62';
+const ELECTION_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f63';
+const TRACK_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f64';
+const INCUMBENT_TRACK_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f65';
+const DECLARATION_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f66';
+const USER_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f67';
+const FORM_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f68';
+const PERSON_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f69';
+
+export const FIXTURE_IDS = {
+  office: OFFICE_ID,
+  election: ELECTION_ID,
+  declaration: DECLARATION_ID,
+  user: USER_ID,
+  form: FORM_ID,
+  person: PERSON_ID,
+} as const;
+
+const SOURCE = {
+  sourceUrl: 'https://example.test/fixture-calendar',
+  quote: 'Fixture quote.',
+  confidence: 'high',
+  checkedAt: '2027-01-15T10:00:00.000Z',
+  ruleCitation: null,
+} as const;
+
+export const officeSummaryFixture: OfficeSummary = {
+  id: OFFICE_ID,
+  slug: 'fixture-county-treasurer',
+  title: 'Treasurer',
+  officeTypeId: 'county-treasurer',
+  level: 'county',
+  electorate: 'public',
+  state: 'ZZ',
+  jurisdiction: {
+    id: JURISDICTION_ID,
+    name: 'Fixture County',
+    kind: 'county',
+    state: 'ZZ',
+    website: null,
+    timezone: 'America/Chicago',
+  },
+  district: {
+    id: DISTRICT_ID,
+    tileId: 1,
+    name: 'Fixture County',
+    level: 'county',
+    geometryQuality: 'exact',
+  },
+  outline: null,
+  placeholder: false,
+  completeness: null,
+  partisan: true,
+  seats: 1,
+  bodySize: null,
+  seatsUpNext: null,
+  payAnnualCents: null,
+  payKind: null,
+  payAmountCents: null,
+  payPeriod: null,
+  hoursPerWeek: null,
+  fitsDayJob: null,
+  fullTime: null,
+  signaturesRequired: null,
+  filingFeeCents: null,
+  costToRunCents: null,
+  ease: null,
+  easeConfidence: null,
+  impact: null,
+  impactMode: 'single_issue',
+  impactIssueId: null,
+  opportunity: null,
+  votesToWin: null,
+  votesLow: null,
+  votesHigh: null,
+  votesEstimated: null,
+  nextElection: null,
+  filingDeadline: null,
+  filingStatus: 'no_election',
+  headlineIssueId: null,
+  issues: [],
+  featuredOfficeholder: null,
+  featuredHolderSince: null,
+  openSeat: null,
+  fieldMeta: {},
+  retiredAt: null,
+  viewer: { following: false, bookmarked: false, running: true, declarationId: DECLARATION_ID },
+};
+
+export const filingTrackFixture: FilingTrack = {
+  id: TRACK_ID,
+  track: 'party_primary',
+  opensOn: '2027-02-01',
+  closesOn: '2027-03-05',
+  closesTime: '12:00',
+  timezone: 'America/Chicago',
+  petitionOpens: null,
+  petitionDue: '2027-03-05',
+  feeCents: 5000,
+  signatures: 500,
+  whereToFile: 'Fixture County Clerk',
+  basis: 'scraped',
+  sourceUrl: SOURCE.sourceUrl,
+  quote: SOURCE.quote,
+  ruleCitation: null,
+  confidence: 'high',
+  checkedAt: SOURCE.checkedAt,
+  fieldMeta: { closesOn: SOURCE },
+};
+
+export const incumbentTrackFixture: FilingTrack = {
+  ...filingTrackFixture,
+  id: INCUMBENT_TRACK_ID,
+  track: 'incumbent',
+};
+
+export const electionViewFixture: ElectionView = {
+  id: ELECTION_ID,
+  officeId: OFFICE_ID,
+  electionDate: '2027-05-04',
+  electionDateMeta: null,
+  kind: 'primary',
+  party: 'democratic',
+  turnoutClass: 'primary',
+  filingOpens: '2027-02-01',
+  filingDeadline: { date: '2027-03-05', time: '12:00', timezone: 'America/Chicago' },
+  petitionDue: '2027-03-05',
+  deadlineBasis: 'scraped',
+  deadlineConflict: null,
+  filingStatus: 'open',
+  tracks: [filingTrackFixture, incumbentTrackFixture],
+  candidatesCount: 0,
+};
+
+export const userSummaryFixture: UserSummary = {
+  id: USER_ID,
+  handle: 'test_runner',
+  name: 'Test Runner',
+  avatar: null,
+  claimedPerson: null,
+  viewer: { following: false },
+};
+
+export const userSummaryWithAvatarFixture: UserSummary = {
+  ...userSummaryFixture,
+  avatar: {
+    kind: 'image',
+    key: 'avatars/fixture.jpg',
+    url: 'https://example.test/avatars/fixture.jpg',
+    width: 320,
+    height: 320,
+    blurhash: null,
+    thumb: null,
+    poster: null,
+    durationMs: null,
+  },
+  claimedPerson: { id: PERSON_ID, slug: 'fixture-person' },
+  viewer: { following: true },
+};
+
+export const personSummaryFixture: PersonSummary = {
+  id: PERSON_ID,
+  slug: 'fixture-person',
+  name: 'Fixture Person',
+  party: null,
+  photo: null,
+  photoCredit: null,
+  claimed: false,
+  rosterOnly: false,
+  retiredAt: null,
+  viewer: { following: false },
+};
+
+export const publicDeclarationViewFixture: PublicDeclarationView = {
+  id: DECLARATION_ID,
+  user: userSummaryFixture,
+  office: {
+    id: OFFICE_ID,
+    slug: 'fixture-county-treasurer',
+    title: 'Treasurer',
+    state: 'ZZ',
+    jurisdictionName: 'Fixture County',
+    retiredAt: null,
+  },
+  declaredAt: '2027-01-20T10:00:00.000Z',
+};
+
+export const declarationViewFixture: DeclarationView = {
+  id: DECLARATION_ID,
+  office: officeSummaryFixture,
+  electionId: ELECTION_ID,
+  ballotLine: 'party:democratic',
+  isPublic: true,
+  nameInAlerts: false,
+  announcedAt: '2027-01-20T10:00:00.000Z',
+  hiddenAt: null,
+  endedAt: null,
+  candidacyId: null,
+  createdAt: '2027-01-16T10:00:00.000Z',
+  stepsDone: 2,
+  petition: { collected: 120, updatedAt: '2027-01-21T10:00:00.000Z' },
+  filed: false,
+  publicListed: true,
+};
+
+/** Every nullable key of the owner's view null. */
+export const declarationViewNullsFixture: DeclarationView = {
+  ...declarationViewFixture,
+  electionId: null,
+  ballotLine: null,
+  isPublic: false,
+  announcedAt: null,
+  stepsDone: 0,
+  petition: null,
+  publicListed: false,
+};
+
+const STEP_IDS = [
+  'check_eligibility',
+  'choose_ballot_line',
+  'register_committee',
+  'gather_signatures',
+  'file_paperwork',
+  'pay_fee',
+  'confirm_ballot',
+] as const;
+
+function step(id: string, order: number): RunPlanStep {
+  return {
+    id,
+    order,
+    deadline: null,
+    deadlineSource: null,
+    passed: false,
+    done: false,
+    doneAt: null,
+    formKinds: [],
+    note: null,
+  };
+}
+
+/** A plan with seven steps, an incumbent track, no election scheduled and no training links. */
+export const runPlanFixture: RunPlan = {
+  declarationId: DECLARATION_ID,
+  generatedAt: '2027-01-21T10:00:00.000Z',
+  state: 'ZZ',
+  ballotLine: 'party:democratic',
+  ballotLineOptions: [
+    { line: 'party:democratic', electionId: ELECTION_ID, available: true },
+    { line: 'independent', electionId: null, available: false },
+  ],
+  election: null,
+  track: null,
+  incumbentTrack: incumbentTrackFixture,
+  phase: 'no_election',
+  eligibility: {
+    checks: [
+      {
+        kind: 'min_age',
+        value: '18',
+        quote: SOURCE.quote,
+        sourceUrl: SOURCE.sourceUrl,
+        confidence: 'high',
+      },
+    ],
+    hatchActNotice: true,
+  },
+  steps: STEP_IDS.map((id, index) => step(id, index + 1)).map((item, index) =>
+    index === 4
+      ? {
+          ...item,
+          deadline: { date: '2027-03-05', time: '12:00', timezone: 'America/Chicago' },
+          deadlineSource: { field: 'closes_on', meta: SOURCE },
+          formKinds: ['declaration', 'finance_registration'],
+          note: { quote: SOURCE.quote, sourceUrl: SOURCE.sourceUrl, ruleCitation: 'ZZ Code 1-2' },
+        }
+      : item,
+  ),
+  whereToFile: { value: 'Fixture County Clerk', meta: SOURCE },
+  fee: { value: 5000, meta: SOURCE },
+  signatures: { required: { value: 500, meta: SOURCE }, rowsPerSheet: 10, sheetsToPrint: 63 },
+  petition: { required: 500, collected: 120, updatedAt: '2027-01-21T10:00:00.000Z', due: null },
+  costToRun: {
+    filingFeeCents: 5000,
+    effort: null,
+    notarizationCents: null,
+    requiredAdsCents: null,
+    campaignFundsChildcare: null,
+  },
+  winNumber: {
+    votesToWin: null,
+    votesLow: null,
+    votesHigh: null,
+    votesEstimated: null,
+    decidedIn: null,
+  },
+  trainingLinks: [],
+  deadlineConflict: null,
+  lowestConfidence: 'high',
+  noticeKey: 'common:confirmBeforeFiling',
+  filed: false,
+};
+
+export const fillableFormFixture: FormView = {
+  id: FORM_ID,
+  kind: 'declaration',
+  title: 'Fixture Form 1',
+  status: 'fillable',
+  checkByHand: false,
+  sourceUrl: 'https://example.test/fixture-form.pdf',
+  checkedAt: '2027-01-15T10:00:00.000Z',
+  preparedOn: '2027-01-15',
+  sha256: 'a'.repeat(64),
+  file: { key: `civic/forms/${'a'.repeat(64)}.pdf`, url: 'https://example.test/fixture-signed' },
+  fieldMap: {
+    fields: [
+      {
+        pdfName: 'FixtureName',
+        type: 'text',
+        source: 'name',
+        optionValue: null,
+        maxLength: null,
+        note: null,
+      },
+    ],
+    neverFill: ['FixtureSignature'],
+    flatten: true,
+    rowsPerSheet: null,
+  },
+  ballotLine: null,
+  jurisdictionId: JURISDICTION_ID,
+  officeTypeId: 'county-treasurer',
+  sheetsToPrint: null,
+};
+
+export const linkOnlyFormFixture: FormView = {
+  ...fillableFormFixture,
+  kind: 'petition',
+  status: 'link_only',
+  fieldMap: null,
+  ballotLine: 'independent',
+  jurisdictionId: null,
+  officeTypeId: null,
+  sheetsToPrint: 63,
+};

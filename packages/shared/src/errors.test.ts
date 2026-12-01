@@ -76,6 +76,17 @@ const CIVIC_CODE_STATUSES: Record<string, number> = {
   link_invalid: 422,
 };
 
+// The codes the run and notification routes answer with, and their statuses.
+const RUN_CODE_STATUSES: Record<string, number> = {
+  email_required: 422,
+  push_not_supported: 422,
+  office_not_runnable: 422,
+  public_limit: 422,
+  declaration_hidden: 403,
+  declaration_ended: 422,
+  ballot_line_invalid: 422,
+};
+
 describe('error registry', () => {
   it('every error code maps to one status', () => {
     const entries = Object.entries(ERROR_CODES);
@@ -89,15 +100,41 @@ describe('error registry', () => {
     expect(ERROR_CODES.internal).toEqual({ status: 500, message: 'Internal error.' });
   });
 
-  it('holds exactly the starting, account, bundle and civic codes', () => {
+  it('holds exactly the starting, account, bundle, civic and run codes', () => {
     expect(Object.keys(ERROR_CODES).sort()).toEqual(
       [
         ...STARTING_CODES,
         ...Object.keys(ACCOUNT_CODE_STATUSES),
         ...Object.keys(BUNDLE_CODE_STATUSES),
         ...Object.keys(CIVIC_CODE_STATUSES),
+        ...Object.keys(RUN_CODE_STATUSES),
       ].sort(),
     );
+  });
+
+  it('the run and notification codes have their statuses', () => {
+    const registered = Object.fromEntries(
+      Object.keys(RUN_CODE_STATUSES).map((code) => [
+        code,
+        Object.hasOwn(ERROR_CODES, code)
+          ? ERROR_CODES[code as ErrorCode].status // narrowed by the hasOwn check above
+          : null,
+      ]),
+    );
+    expect(registered).toEqual(RUN_CODE_STATUSES);
+    expect(Object.keys(RUN_CODE_STATUSES)).toHaveLength(7);
+  });
+
+  it('the run and notification codes have their catalog text', () => {
+    expect(errors.email_required).toBe('Add an email address to your account first.');
+    expect(errors.push_not_supported).toBe('Push alerts work in the phone app.');
+    expect(errors.office_not_runnable).toBe("You can't start a run for this office.");
+    expect(errors.public_limit).toBe('You can have 3 public runs at once.');
+    expect(errors.declaration_hidden).toBe(
+      "This run was taken off the office page, so it can't be made public.",
+    );
+    expect(errors.declaration_ended).toBe('This run has ended.');
+    expect(errors.ballot_line_invalid).toBe("That ballot line isn't open for this office.");
   });
 
   it('the civic codes have their statuses', () => {
@@ -171,8 +208,6 @@ describe('error registry', () => {
       'link_not_allowed_yet',
       'posting_paused',
       'id_conflict',
-      'email_required',
-      'office_not_runnable',
       'person_retired',
       'claim_email_domain_mismatch',
       'source_not_official',

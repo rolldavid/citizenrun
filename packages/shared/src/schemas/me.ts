@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ISSUES_MAX, ISSUES_MIN, STARRED_MAX } from '../constants/accounts.ts';
+import { isValidTimeZone } from '../time/zone.ts';
 import { DistrictRefSchema } from './civic.ts';
 import { InstantSchema, MediaSchema } from './common.ts';
 
@@ -426,6 +427,124 @@ export const RecordAgeSignalBodySchema = z
   .meta({ id: 'RecordAgeSignalBody' });
 
 export type RecordAgeSignalBody = z.infer<typeof RecordAgeSignalBodySchema>;
+
+/** The notification types a user can switch, in the order the settings list them; `message` is a push only. */
+export const SettableNotificationTypeSchema = z
+  .enum([
+    'like',
+    'comment',
+    'reply',
+    'repost',
+    'follow',
+    'tag',
+    'help_offer',
+    'new_filing',
+    'public_declaration',
+    'claim_prompt',
+    'deadline_reminder',
+    'deadline_changed',
+    'claim_decision',
+    'report_outcome',
+    'account_notice',
+    'message',
+  ])
+  .meta({ id: 'SettableNotificationType' });
+
+export type SettableNotificationType = z.infer<typeof SettableNotificationTypeSchema>;
+
+/** The three types with an email channel; every other type has push only. */
+export const EMAIL_CHANNEL_TYPES = [
+  'deadline_reminder',
+  'deadline_changed',
+  'account_notice',
+] as const satisfies readonly SettableNotificationType[];
+
+/** One type's switches; `email` is null for a type with no email channel. */
+export const NotificationChannelSettingSchema = z
+  .object({
+    type: SettableNotificationTypeSchema,
+    push: z.boolean(),
+    email: z.boolean().nullable(),
+  })
+  .meta({ id: 'NotificationChannelSetting' });
+
+export type NotificationChannelSetting = z.infer<typeof NotificationChannelSettingSchema>;
+
+/** Every switchable type once, in the settings order, and whether pushes show message text. */
+export const NotificationSettingsSchema = z
+  .object({
+    items: z.array(NotificationChannelSettingSchema).length(16),
+    messagePreviews: z.boolean(),
+  })
+  .meta({ id: 'NotificationSettings' });
+
+export type NotificationSettings = z.infer<typeof NotificationSettingsSchema>;
+
+/** The body of `POST /v1/me/push-tokens` (E-ME-15): an Expo push token and the device's zone (D-173). */
+export const RegisterPushTokenBodySchema = z
+  .object({
+    token: z
+      .string()
+      .max(256)
+      .regex(/^Expo(nent)?PushToken\[[^\]]{1,200}\]$/),
+    timezone: z
+      .string()
+      .max(64)
+      .refine(isValidTimeZone, {
+        params: { code: 'invalid_format' },
+        message: 'The zone is not a known time zone.',
+      }),
+  })
+  .meta({ id: 'RegisterPushTokenBody' });
+
+export type RegisterPushTokenBody = z.infer<typeof RegisterPushTokenBodySchema>;
+
+const EMAIL_CHANNEL_TYPE_SET: ReadonlySet<SettableNotificationType> = new Set(EMAIL_CHANNEL_TYPES);
+
+/**
+ * The body of `PATCH /v1/me/notification-settings` (E-ME-16): an omitted item or key leaves that
+ * setting unchanged. `email` is allowed only for the three types with an email channel, and each type
+ * appears at most once.
+ */
+export const UpdateNotificationSettingsBodySchema = z
+  .object({
+    items: z
+      .array(
+        z.object({
+          type: SettableNotificationTypeSchema,
+          push: z.boolean().optional(),
+          email: z.boolean().optional(),
+        }),
+      )
+      .max(16)
+      .optional(),
+    messagePreviews: z.boolean().optional(),
+  })
+  .superRefine((body, ctx) => {
+    const seen = new Set<SettableNotificationType>();
+    (body.items ?? []).forEach((item, index) => {
+      if (item.email !== undefined && !EMAIL_CHANNEL_TYPE_SET.has(item.type)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['items', index, 'email'],
+          params: { code: 'not_allowed' },
+          message: 'This type has no email channel.',
+        });
+      }
+      if (seen.has(item.type)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['items', index, 'type'],
+          params: { code: 'not_allowed' },
+          message: 'A type appears twice.',
+        });
+      }
+      seen.add(item.type);
+    });
+  })
+  .meta({ id: 'UpdateNotificationSettingsBody' });
+
+export type UpdateNotificationSettingsBody = z.infer<typeof UpdateNotificationSettingsBodySchema>;
 
 /** The body of `POST /v1/me/export` (E-ME-04): empty. */
 export const RequestExportBodySchema = z.object({}).meta({ id: 'RequestExportBody' });

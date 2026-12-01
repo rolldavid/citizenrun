@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { marker } from './testing/marker.ts';
-import { JOB_NAMES, JOB_PAYLOADS } from './jobs.ts';
+import {
+  AccountNoticeKindSchema,
+  AdminAlertKindSchema,
+  DeadlineChangeSchema,
+  GroupedPushTypeSchema,
+  JOB_NAMES,
+  JOB_PAYLOADS,
+  NotifyEventSchema,
+  NotifyPushSchema,
+} from './jobs.ts';
 import type { JobName, JobPayload } from './jobs.ts';
 
 // Payloads hold ids only (INV-37): every leaf of a payload schema is a uuid, an ISO date, an
@@ -351,6 +360,173 @@ describe('the job list', () => {
     ] as const) {
       expect(JOB_PAYLOADS[name].safeParse({ a: 1 }).success, name).toBe(false);
       expect(JOB_PAYLOADS[name].safeParse({}).success, name).toBe(true);
+    }
+  });
+});
+
+describe('the notification vocabularies', () => {
+  it('notify schemas hold ids only', () => {
+    const schemas = {
+      NotifyEvent: NotifyEventSchema,
+      NotifyPush: NotifyPushSchema,
+      DeadlineChange: DeadlineChangeSchema,
+    };
+    for (const [name, schema] of Object.entries(schemas)) {
+      const found = walkSchema(name, schema);
+      expect(found.violations, name).toEqual([]);
+      expect(found.leaves.length, name).toBeGreaterThan(0);
+    }
+    // The deadline values are a date, an HH:MM time or an integer, each found by the walk.
+    const values = walkSchema('change', DeadlineChangeSchema).leaves.map((leaf) => leaf.path);
+    expect(values).toContain('change.old|0');
+    expect(values).toContain('change.old|1');
+  });
+
+  it('notify vocabularies', () => {
+    expect(AccountNoticeKindSchema.options).toEqual([
+      'suspended',
+      'restored',
+      'content_removed',
+      'post_failed',
+      'export_ready',
+      'profile_reset',
+      'links_approved',
+      'links_rejected',
+    ]);
+    expect(AdminAlertKindSchema.options).toEqual([
+      'child_safety_report',
+      'intimate_image_report',
+      'intimate_image_request',
+      'threat_report',
+      'auto_hidden',
+      'report_sla',
+      'removal_due',
+      'removal_overdue',
+      'cybertip_task',
+    ]);
+    expect(GroupedPushTypeSchema.options).toEqual(['public_declaration']);
+    expect(DeadlineChangeSchema.shape.field.options).toHaveLength(11);
+  });
+
+  it('a deadline_changed event holds 1 to 20 changes', () => {
+    const change = { field: 'closes_on', old: '2027-03-05', new: '2027-03-12', formId: null };
+    const event = {
+      event: 'deadline_changed',
+      declarationId: SAMPLE_ID,
+      officeId: SAMPLE_ID,
+      electionId: null,
+      bundleId: null,
+      changes: [change],
+    };
+    expect(NotifyEventSchema.parse(event)).toEqual(event);
+    expect(
+      NotifyEventSchema.safeParse({ ...event, changes: Array.from({ length: 20 }, () => change) })
+        .success,
+    ).toBe(true);
+    expect(
+      NotifyEventSchema.safeParse({ ...event, changes: Array.from({ length: 21 }, () => change) })
+        .success,
+    ).toBe(false);
+    expect(NotifyEventSchema.safeParse({ ...event, changes: [] }).success).toBe(false);
+  });
+
+  it('a deadline change carries dates, times and integers only', () => {
+    for (const value of ['2027-03-05', '12:00', 5000, null]) {
+      expect(
+        DeadlineChangeSchema.safeParse({ field: 'fee_cents', old: value, new: value, formId: null })
+          .success,
+        String(value),
+      ).toBe(true);
+    }
+    for (const value of ['Fixture County Clerk', '2027-02-30', '12:00:00', 1.5]) {
+      expect(
+        DeadlineChangeSchema.safeParse({ field: 'fee_cents', old: value, new: null, formId: null })
+          .success,
+        String(value),
+      ).toBe(false);
+    }
+    expect(
+      DeadlineChangeSchema.safeParse({ field: 'party', old: null, new: null, formId: null })
+        .success,
+    ).toBe(false);
+    expect(
+      DeadlineChangeSchema.safeParse({
+        field: 'form_status',
+        old: null,
+        new: null,
+        formId: SAMPLE_ID,
+        note: 'x',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('events are strict and admit only the members built so far', () => {
+    expect(
+      NotifyEventSchema.safeParse({ event: 'public_declaration', declarationId: SAMPLE_ID })
+        .success,
+    ).toBe(true);
+    expect(
+      NotifyEventSchema.safeParse({
+        event: 'public_declaration',
+        declarationId: SAMPLE_ID,
+        officeId: SAMPLE_ID,
+      }).success,
+    ).toBe(false);
+    const notice = {
+      event: 'account_notice',
+      userId: SAMPLE_ID,
+      kind: 'export_ready',
+      subjectType: 'export',
+      subjectId: SAMPLE_ID,
+    };
+    expect(NotifyEventSchema.safeParse(notice).success).toBe(true);
+    expect(NotifyEventSchema.safeParse({ ...notice, kind: 'links_decided' }).success).toBe(false);
+    expect(
+      NotifyEventSchema.safeParse({ event: 'like', postId: SAMPLE_ID, actorId: SAMPLE_ID }).success,
+    ).toBe(false);
+  });
+
+  it('a push names a notification or a group of one type, for up to ten sessions', () => {
+    expect(
+      NotifyPushSchema.safeParse({
+        kind: 'notification',
+        notificationId: SAMPLE_ID,
+        sessionIds: null,
+      }).success,
+    ).toBe(true);
+    const group = {
+      kind: 'group',
+      userId: SAMPLE_ID,
+      type: 'public_declaration',
+      sessionIds: [SAMPLE_ID],
+    };
+    expect(NotifyPushSchema.safeParse(group).success).toBe(true);
+    expect(NotifyPushSchema.safeParse({ ...group, type: 'like' }).success).toBe(false);
+    expect(NotifyPushSchema.safeParse({ ...group, sessionIds: [] }).success).toBe(false);
+    expect(
+      NotifyPushSchema.safeParse({
+        ...group,
+        sessionIds: Array.from({ length: 11 }, () => SAMPLE_ID),
+      }).success,
+    ).toBe(false);
+    expect(
+      NotifyPushSchema.safeParse({
+        kind: 'message',
+        messageId: SAMPLE_ID,
+        recipientId: SAMPLE_ID,
+        sessionIds: null,
+      }).success,
+    ).toBe(false);
+  });
+
+  it('no notification queue joins the job list here', () => {
+    for (const name of [
+      'notify.event',
+      'notify.push',
+      'notify.push-receipts',
+      'notify.deadlines',
+    ]) {
+      expect((JOB_NAMES as readonly string[]).includes(name), name).toBe(false);
     }
   });
 });

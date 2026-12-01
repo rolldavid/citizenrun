@@ -12,3 +12,6 @@ export * from './offices.ts';
 export * from './explore.ts';
 export * from './people.ts';
 export * from './geo.ts';
+export * from './users.ts';
+export * from './run.ts';
+export * from './notifications.ts';

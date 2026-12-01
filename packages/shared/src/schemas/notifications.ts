@@ -1,0 +1,253 @@
+import { z } from 'zod';
+import { AccountNoticeKindSchema, DeadlineChangeSchema } from '../jobs.ts';
+import { PersonSummarySchema } from './civic.ts';
+import { InstantSchema, MediaVariantSchema } from './common.ts';
+import { UserSummarySchema } from './users.ts';
+
+// The shapes and request schemas of the `notifications` area. Response keys are always present;
+// request schemas drop unknown keys.
+
+/** `notifications.type`, in the stored order. */
+export const NotificationTypeSchema = z
+  .enum([
+    'like',
+    'comment',
+    'reply',
+    'repost',
+    'follow',
+    'tag',
+    'help_offer',
+    'new_filing',
+    'public_declaration',
+    'claim_prompt',
+    'deadline_reminder',
+    'deadline_changed',
+    'claim_decision',
+    'report_outcome',
+    'account_notice',
+    'admin_alert',
+  ])
+  .meta({ id: 'NotificationType' });
+
+export type NotificationType = z.infer<typeof NotificationTypeSchema>;
+
+/** A post an Activity row is about (D-471: the thumbnail is the first finished photo's 320-wide JPEG). */
+export const ActivityPostRefSchema = z
+  .object({
+    id: z.uuid(),
+    kind: z.enum(['post', 'repost', 'office_share']),
+    thumb: MediaVariantSchema.nullable(),
+  })
+  .meta({ id: 'ActivityPostRef' });
+
+export type ActivityPostRef = z.infer<typeof ActivityPostRefSchema>;
+
+/** A comment an Activity row is about, with its first 140 code points. */
+export const ActivityCommentRefSchema = z
+  .object({ id: z.uuid(), postId: z.uuid(), excerpt: z.string() })
+  .meta({ id: 'ActivityCommentRef' });
+
+export type ActivityCommentRef = z.infer<typeof ActivityCommentRefSchema>;
+
+/** An office an Activity row is about, with the type that names its tile's glyph. */
+export const ActivityOfficeRefSchema = z
+  .object({
+    id: z.uuid(),
+    slug: z.string(),
+    title: z.string(),
+    jurisdictionName: z.string(),
+    officeTypeId: z.string(),
+  })
+  .meta({ id: 'ActivityOfficeRef' });
+
+export type ActivityOfficeRef = z.infer<typeof ActivityOfficeRefSchema>;
+
+/** The part every Activity row has: the group's head, its read and pinned state and its actors. */
+export const NotificationCommonSchema = z.object({
+  id: z.uuid(),
+  createdAt: InstantSchema,
+  read: z.boolean(),
+  pinned: z.boolean(),
+  count: z.number().int().min(1),
+  actors: z.array(UserSummarySchema).max(3),
+  actorCount: z.number().int().min(0),
+});
+
+const DAYS_LEFT_MAX = 30;
+
+/**
+ * One row of the Activity list: a group of notifications, by type. `admin_alert` has no variant: the
+ * list never shows it (D-801).
+ */
+export const NotificationViewSchema = z
+  .discriminatedUnion('type', [
+    NotificationCommonSchema.extend({ type: z.literal('like'), post: ActivityPostRefSchema }),
+    NotificationCommonSchema.extend({
+      type: z.literal('comment'),
+      post: ActivityPostRefSchema,
+      comment: ActivityCommentRefSchema,
+    }),
+    NotificationCommonSchema.extend({
+      type: z.literal('reply'),
+      post: ActivityPostRefSchema,
+      comment: ActivityCommentRefSchema,
+      parentCommentId: z.uuid(),
+    }),
+    NotificationCommonSchema.extend({ type: z.literal('repost'), post: ActivityPostRefSchema }),
+    NotificationCommonSchema.extend({ type: z.literal('follow') }),
+    NotificationCommonSchema.extend({ type: z.literal('tag'), post: ActivityPostRefSchema }),
+    NotificationCommonSchema.extend({ type: z.literal('help_offer') }),
+    NotificationCommonSchema.extend({
+      type: z.literal('new_filing'),
+      office: ActivityOfficeRefSchema,
+      person: PersonSummarySchema,
+      candidacyId: z.uuid(),
+    }),
+    NotificationCommonSchema.extend({
+      type: z.literal('public_declaration'),
+      office: ActivityOfficeRefSchema,
+      declarationId: z.uuid(),
+    }),
+    NotificationCommonSchema.extend({
+      type: z.literal('claim_prompt'),
+      office: ActivityOfficeRefSchema,
+      person: PersonSummarySchema,
+      candidacyId: z.uuid(),
+    }),
+    NotificationCommonSchema.extend({
+      type: z.literal('deadline_reminder'),
+      office: ActivityOfficeRefSchema,
+      electionId: z.uuid(),
+      declarationId: z.uuid().nullable(),
+      days: z.number().int().min(0).max(DAYS_LEFT_MAX),
+      closesOn: z.iso.date(),
+      closesTime: z
+        .string()
+        .regex(/^\d{2}:\d{2}$/)
+        .nullable(),
+      timezone: z.string().nullable(),
+    }),
+    NotificationCommonSchema.extend({
+      type: z.literal('deadline_changed'),
+      office: ActivityOfficeRefSchema,
+      electionId: z.uuid().nullable(),
+      declarationId: z.uuid(),
+      changedFields: z.array(DeadlineChangeSchema.shape.field),
+    }),
+    NotificationCommonSchema.extend({
+      type: z.literal('claim_decision'),
+      person: PersonSummarySchema,
+      claimId: z.uuid(),
+      decision: z.enum(['approved', 'rejected', 'revoked']),
+    }),
+    NotificationCommonSchema.extend({
+      type: z.literal('report_outcome'),
+      reportId: z.uuid(),
+      outcome: z.enum(['actioned', 'dismissed']),
+    }),
+    NotificationCommonSchema.extend({
+      type: z.literal('account_notice'),
+      notice: AccountNoticeKindSchema,
+      subjectType: z.enum(['user', 'post', 'comment', 'declaration', 'export', 'person']),
+      subjectId: z.uuid(),
+    }),
+  ])
+  .meta({ id: 'NotificationView' });
+
+export type NotificationView = z.infer<typeof NotificationViewSchema>;
+
+const PINNED_MAX = 5;
+
+/** A page of Activity; `pinned` holds the unread pinned groups on the first page only (E-NOTIF-01). */
+export const NotificationsPageSchema = z
+  .object({
+    items: z.array(NotificationViewSchema),
+    nextCursor: z.string().nullable(),
+    pinned: z.array(NotificationViewSchema).max(PINNED_MAX),
+  })
+  .meta({ id: 'NotificationsPage' });
+
+export type NotificationsPage = z.infer<typeof NotificationsPageSchema>;
+
+/** The query of `GET /v1/notifications` (E-NOTIF-01). */
+export const ListNotificationsQuerySchema = z
+  .object({
+    cursor: z.string().min(1).max(512).optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .meta({ id: 'ListNotificationsQuery' });
+
+export type ListNotificationsQuery = z.infer<typeof ListNotificationsQuerySchema>;
+
+/**
+ * The body of `POST /v1/notifications/read` (E-NOTIF-02): exactly one of `upTo` and `ids`. One object
+ * with a refinement, because a union of two objects would accept both keys by dropping one.
+ */
+export const MarkNotificationsReadBodySchema = z
+  .object({
+    upTo: z.uuid().optional(),
+    ids: z.array(z.uuid()).min(1).max(50).optional(),
+  })
+  .superRefine((body, ctx) => {
+    const hasUpTo = body.upTo !== undefined;
+    const hasIds = body.ids !== undefined;
+    if (hasUpTo && hasIds) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['upTo'],
+        params: { code: 'not_allowed' },
+        message: 'Send upTo or ids, not both.',
+      });
+    } else if (!hasUpTo && !hasIds) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['upTo'],
+        params: { code: 'required' },
+        message: 'Send upTo or ids.',
+      });
+    }
+  })
+  .meta({ id: 'MarkNotificationsReadBody' });
+
+export type MarkNotificationsReadBody = z.infer<typeof MarkNotificationsReadBodySchema>;
+
+/** The answer of E-NOTIF-02: the viewer's unread count, capped at 1,000. */
+export const MarkNotificationsReadResponseSchema = z
+  .object({ unread: z.number().int().min(0).max(1000) })
+  .meta({ id: 'MarkNotificationsReadResponse' });
+
+export type MarkNotificationsReadResponse = z.infer<typeof MarkNotificationsReadResponseSchema>;
+
+/**
+ * The signature headers of `POST /v1/webhooks/resend` (E-NOTIF-03). Each is optional here: a missing
+ * one fails the signature check; one present that breaks its pattern is an invalid request.
+ */
+export const ReceiveResendWebhookHeadersSchema = z
+  .object({
+    'svix-id': z.string().min(1).max(100).optional(),
+    'svix-timestamp': z
+      .string()
+      .regex(/^\d{1,12}$/)
+      .optional(),
+    'svix-signature': z.string().min(1).max(1000).optional(),
+  })
+  .meta({ id: 'ReceiveResendWebhookHeaders' });
+
+export type ReceiveResendWebhookHeaders = z.infer<typeof ReceiveResendWebhookHeadersSchema>;
+
+/** The body of E-NOTIF-03; only the recipient addresses of `data` are kept. */
+export const ReceiveResendWebhookBodySchema = z
+  .object({
+    type: z.string().min(1).max(64),
+    data: z.object({ to: z.array(z.string().max(254)).min(1).max(50).optional() }),
+  })
+  .meta({ id: 'ReceiveResendWebhookBody' });
+
+export type ReceiveResendWebhookBody = z.infer<typeof ReceiveResendWebhookBodySchema>;
+
+/** The answer of E-NOTIF-03: empty. */
+export const ReceiveResendWebhookResponseSchema = z
+  .object({})
+  .meta({ id: 'ReceiveResendWebhookResponse' });
+
+export type ReceiveResendWebhookResponse = z.infer<typeof ReceiveResendWebhookResponseSchema>;

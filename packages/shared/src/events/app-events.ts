@@ -2,7 +2,12 @@ import { z } from 'zod';
 import { OnboardingStepSchema } from '../schemas/me.ts';
 
 /** The product events the API writes to the event log (L-app-events, D-470). */
-export const APP_EVENT_NAMES = z.enum(['account_created', 'onboarding_step', 'onboarding_done']);
+export const APP_EVENT_NAMES = z.enum([
+  'account_created',
+  'onboarding_step',
+  'onboarding_done',
+  'run_tap',
+]);
 
 export type AppEventName = z.infer<typeof APP_EVENT_NAMES>;
 
@@ -14,6 +19,8 @@ export const APP_EVENT_PROPS = {
     outcome: z.enum(['completed', 'skipped']),
   }),
   onboarding_done: z.strictObject({}),
+  // `created` is false for a repeat tap on an open declaration (D-470).
+  run_tap: z.strictObject({ created: z.boolean() }),
 } as const satisfies Record<AppEventName, z.ZodType>;
 
 export type AppEventProps<N extends AppEventName> = z.infer<(typeof APP_EVENT_PROPS)[N]>;

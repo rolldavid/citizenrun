@@ -1,21 +1,42 @@
 import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
+import { BallotLineSchema } from '../bundle/common.ts';
 import {
+  BALLOT_LINE_PATTERN,
   CandidacyViewSchema,
+  DeclarationDetailSchema,
+  DeclarationViewPageSchema,
+  DeclarationViewSchema,
   ElectionViewSchema,
   FIELD_REPORT_FIELDS,
   FieldReportInputSchema,
   FilingTrackSchema,
+  FormKindSchema,
+  FormViewPageSchema,
+  FormViewSchema,
   MeetingTimeSchema,
   OFFICE_USER_CONTENT_KEYS,
   OfficeDetailSchema,
   OfficeListPageSchema,
+  OfficeSummaryPageSchema,
   OfficeSummarySchema,
   PERSON_USER_CONTENT_KEYS,
   PersonDetailSchema,
   PersonSummarySchema,
+  PublicDeclarationViewPageSchema,
+  PublicDeclarationViewSchema,
   ResultViewSchema,
+  RunPlanSchema,
+  RunPlanStepSchema,
 } from './civic.ts';
+import {
+  declarationViewFixture,
+  declarationViewNullsFixture,
+  fillableFormFixture,
+  linkOnlyFormFixture,
+  publicDeclarationViewFixture,
+  runPlanFixture,
+} from './civic.fixtures.ts';
 
 /** The dot paths of every optional or defaulted key, walking into objects, arrays and nullables; a `fieldMeta` object's own keys are skipped. */
 function optionalKeys(schema: z.core.$ZodType, path = ''): string[] {
@@ -60,6 +81,16 @@ describe('civic shapes', () => {
       PersonDetailSchema,
       CandidacyViewSchema,
       OfficeListPageSchema,
+      DeclarationViewSchema,
+      PublicDeclarationViewSchema,
+      DeclarationDetailSchema,
+      RunPlanSchema,
+      RunPlanStepSchema,
+      FormViewSchema,
+      DeclarationViewPageSchema,
+      FormViewPageSchema,
+      PublicDeclarationViewPageSchema,
+      OfficeSummaryPageSchema,
     };
     for (const [name, schema] of Object.entries(shapes)) {
       expect(optionalKeys(schema), name).toEqual([]);
@@ -124,9 +155,10 @@ describe('civic shapes', () => {
     expect(Object.keys(FilingTrackSchema.shape.fieldMeta.shape)).toHaveLength(8);
   });
 
-  it('declared runners can only be empty before declarations exist', () => {
+  it('declared runners hold public declarations', () => {
     const runners = OfficeDetailSchema.shape.declaredRunners;
     expect(runners.safeParse([]).success).toBe(true);
+    expect(runners.safeParse([publicDeclarationViewFixture]).success).toBe(true);
     expect(runners.safeParse([{ id: 'x' }]).success).toBe(false);
     expect(PersonDetailSchema.shape.claimedBy.safeParse(null).success).toBe(true);
     expect(PersonDetailSchema.shape.claimedBy.safeParse({ id: 'x' }).success).toBe(false);
@@ -145,6 +177,17 @@ describe('civic shapes', () => {
       OfficeListPage: OfficeListPageSchema,
       FieldReportInput: FieldReportInputSchema,
       MeetingTime: MeetingTimeSchema,
+      FormKind: FormKindSchema,
+      DeclarationView: DeclarationViewSchema,
+      PublicDeclarationView: PublicDeclarationViewSchema,
+      DeclarationDetail: DeclarationDetailSchema,
+      RunPlan: RunPlanSchema,
+      RunPlanStep: RunPlanStepSchema,
+      FormView: FormViewSchema,
+      DeclarationViewPage: DeclarationViewPageSchema,
+      FormViewPage: FormViewPageSchema,
+      PublicDeclarationViewPage: PublicDeclarationViewPageSchema,
+      OfficeSummaryPage: OfficeSummaryPageSchema,
     };
     for (const [id, schema] of Object.entries(ids)) {
       expect(z.globalRegistry.get(schema)?.id).toBe(id);
@@ -219,5 +262,165 @@ describe('FieldReportInput', () => {
     for (const key of PERSON_USER_CONTENT_KEYS) {
       expect(Object.keys(PersonDetailSchema.shape)).toContain(key);
     }
+  });
+});
+
+const BALLOT_LINES_VALID = [
+  'party:democratic',
+  'independent',
+  'write_in',
+  `party:a${'b'.repeat(39)}`,
+];
+const BALLOT_LINES_INVALID = [
+  'party:',
+  'party:Democratic',
+  'party:1abc',
+  'independant',
+  `party:${'a'.repeat(41)}`,
+  '',
+];
+
+describe('run shapes', () => {
+  it('ballot lines', () => {
+    const line = DeclarationViewSchema.shape.ballotLine;
+    for (const value of BALLOT_LINES_VALID) {
+      expect(line.safeParse(value).success, value).toBe(true);
+      expect(BALLOT_LINE_PATTERN.test(value), value).toBe(true);
+    }
+    for (const value of BALLOT_LINES_INVALID) {
+      expect(line.safeParse(value).success, value).toBe(false);
+      expect(BALLOT_LINE_PATTERN.test(value), value).toBe(false);
+    }
+    expect(line.safeParse(null).success).toBe(true);
+    expect(z.globalRegistry.get(line.unwrap())?.id).toBe('BallotLine');
+  });
+
+  it("the bundle rows' ballot line schema agrees with the wire pattern", () => {
+    for (const value of [...BALLOT_LINES_VALID, ...BALLOT_LINES_INVALID]) {
+      expect(BallotLineSchema.safeParse(value).success, value).toBe(
+        BALLOT_LINE_PATTERN.test(value),
+      );
+    }
+  });
+
+  it('form kinds', () => {
+    expect(FormKindSchema.options).toEqual([
+      'declaration',
+      'petition',
+      'finance_registration',
+      'other',
+    ]);
+    expect(RunPlanStepSchema.shape.formKinds.element).toBe(FormKindSchema);
+    expect(FormViewSchema.shape.kind).toBe(FormKindSchema);
+  });
+
+  it('declaration view parses its fixtures', () => {
+    expect(DeclarationViewSchema.parse(declarationViewFixture)).toEqual(declarationViewFixture);
+    expect(DeclarationViewSchema.parse(declarationViewNullsFixture)).toEqual(
+      declarationViewNullsFixture,
+    );
+    const withoutListed = Object.fromEntries(
+      Object.entries(declarationViewFixture).filter(([key]) => key !== 'publicListed'),
+    );
+    expect(DeclarationViewSchema.safeParse(withoutListed).success).toBe(false);
+    expect(
+      DeclarationViewSchema.safeParse({
+        ...declarationViewFixture,
+        petition: { collected: -1, updatedAt: '2027-01-21T10:00:00.000Z' },
+      }).success,
+    ).toBe(false);
+  });
+
+  it('the public declaration has exactly four keys', () => {
+    expect(Object.keys(PublicDeclarationViewSchema.shape)).toEqual([
+      'id',
+      'user',
+      'office',
+      'declaredAt',
+    ]);
+    const parsed = PublicDeclarationViewSchema.parse({
+      ...publicDeclarationViewFixture,
+      ballotLine: 'party:zzmarker',
+      planState: { filed: true },
+    });
+    expect(parsed).toEqual(publicDeclarationViewFixture);
+    expect(JSON.stringify(parsed)).not.toContain('zzmarker');
+  });
+
+  it('run plan parses its fixtures', () => {
+    expect(runPlanFixture.steps).toHaveLength(7);
+    expect(RunPlanSchema.parse(runPlanFixture)).toEqual(runPlanFixture);
+    expect(
+      RunPlanSchema.safeParse({ ...runPlanFixture, noticeKey: 'common:somethingElse' }).success,
+    ).toBe(false);
+    expect(
+      RunPlanSchema.safeParse({
+        ...runPlanFixture,
+        ballotLineOptions: [{ line: 'party:', electionId: null, available: false }],
+      }).success,
+    ).toBe(false);
+    const detail = { declaration: declarationViewFixture, plan: runPlanFixture };
+    expect(DeclarationDetailSchema.parse(detail)).toEqual(detail);
+  });
+
+  it('a run plan step id is lower snake_case of 3 to 41 characters', () => {
+    const [first] = runPlanFixture.steps;
+    expect(first).toBeDefined();
+    for (const id of ['abc', `a${'b'.repeat(40)}`]) {
+      expect(RunPlanStepSchema.safeParse({ ...first, id }).success, id).toBe(true);
+    }
+    for (const id of ['ab', 'Bad', '1abc', `a${'b'.repeat(41)}`]) {
+      expect(RunPlanStepSchema.safeParse({ ...first, id }).success, id).toBe(false);
+    }
+    expect(RunPlanStepSchema.safeParse({ ...first, order: 0 }).success).toBe(false);
+  });
+
+  it('form view', () => {
+    expect(FormViewSchema.parse(fillableFormFixture)).toEqual(fillableFormFixture);
+    expect(FormViewSchema.parse(linkOnlyFormFixture)).toEqual(linkOnlyFormFixture);
+    const [field] = fillableFormFixture.fieldMap?.fields ?? [];
+    expect(field).toBeDefined();
+    const emailSource = {
+      ...fillableFormFixture,
+      fieldMap: {
+        fields: [{ ...field, source: 'email' }],
+        neverFill: [],
+        flatten: true,
+        rowsPerSheet: null,
+      },
+    };
+    expect(FormViewSchema.safeParse(emailSource).success).toBe(false);
+    expect(
+      FormViewSchema.safeParse({ ...fillableFormFixture, preparedOn: '2027-02-30' }).success,
+    ).toBe(false);
+  });
+
+  it('office detail lists public declarations', () => {
+    const runners = OfficeDetailSchema.shape.declaredRunners;
+    expect(runners.element).toBe(PublicDeclarationViewSchema);
+    expect(runners.parse([publicDeclarationViewFixture])).toEqual([publicDeclarationViewFixture]);
+    expect(OFFICE_USER_CONTENT_KEYS).toEqual(['declaredRunners', 'declaredRunnersCount']);
+  });
+
+  it('page schemas', () => {
+    const pages = {
+      DeclarationViewPage: DeclarationViewPageSchema,
+      FormViewPage: FormViewPageSchema,
+      PublicDeclarationViewPage: PublicDeclarationViewPageSchema,
+      OfficeSummaryPage: OfficeSummaryPageSchema,
+    };
+    for (const [id, schema] of Object.entries(pages)) {
+      expect(schema.parse({ items: [], nextCursor: null }), id).toEqual({
+        items: [],
+        nextCursor: null,
+      });
+      expect(z.globalRegistry.get(schema)?.id).toBe(id);
+    }
+    expect(
+      PublicDeclarationViewPageSchema.parse({
+        items: [publicDeclarationViewFixture],
+        nextCursor: 'abc',
+      }).items,
+    ).toHaveLength(1);
   });
 });

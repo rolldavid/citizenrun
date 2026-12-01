@@ -2,14 +2,26 @@ import { describe, expect, it } from 'vitest';
 import { APP_EVENT_NAMES, APP_EVENT_PROPS, NUDGE_IDS } from './app-events.ts';
 
 describe('app events', () => {
-  it('three event names', () => {
+  it('four event names', () => {
     expect(APP_EVENT_NAMES.options).toEqual([
       'account_created',
       'onboarding_step',
       'onboarding_done',
+      'run_tap',
     ]);
     expect(Object.keys(APP_EVENT_PROPS).sort()).toEqual([...APP_EVENT_NAMES.options].sort());
-    expect(APP_EVENT_NAMES.safeParse('run_tap').success).toBe(false);
+    expect(APP_EVENT_NAMES.safeParse('nudge_shown').success).toBe(false);
+  });
+
+  it('run_tap is an app event', () => {
+    expect(APP_EVENT_NAMES.safeParse('run_tap').success).toBe(true);
+    expect(APP_EVENT_PROPS.run_tap.parse({ created: true })).toEqual({ created: true });
+    expect(APP_EVENT_PROPS.run_tap.safeParse({ created: false }).success).toBe(true);
+    expect(APP_EVENT_PROPS.run_tap.safeParse({}).success).toBe(false);
+    expect(APP_EVENT_PROPS.run_tap.safeParse({ created: 'yes' }).success).toBe(false);
+    expect(
+      APP_EVENT_PROPS.run_tap.safeParse({ created: true, ballotLine: 'party:zzmarker' }).success,
+    ).toBe(false);
   });
 
   it('props are strict', () => {

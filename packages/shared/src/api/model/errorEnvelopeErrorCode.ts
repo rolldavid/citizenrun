@@ -62,4 +62,11 @@ export const ErrorEnvelopeErrorCode = {
   not_in_results: 'not_in_results',
   account_too_new: 'account_too_new',
   link_invalid: 'link_invalid',
+  email_required: 'email_required',
+  push_not_supported: 'push_not_supported',
+  office_not_runnable: 'office_not_runnable',
+  public_limit: 'public_limit',
+  declaration_hidden: 'declaration_hidden',
+  declaration_ended: 'declaration_ended',
+  ballot_line_invalid: 'ballot_line_invalid',
 } as const;

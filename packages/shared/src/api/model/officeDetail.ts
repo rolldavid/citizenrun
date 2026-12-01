@@ -38,6 +38,7 @@ import type { PartySelection } from './partySelection.ts';
 import type { PayKind } from './payKind.ts';
 import type { PayPeriod } from './payPeriod.ts';
 import type { PersonSummary } from './personSummary.ts';
+import type { PublicDeclarationView } from './publicDeclarationView.ts';
 import type { ResultView } from './resultView.ts';
 
 export interface OfficeDetail {
@@ -165,8 +166,7 @@ export interface OfficeDetail {
   candidates: CandidacyView[];
   /** @minimum 0 */
   candidatesCount: number;
-  /** @maxItems 0 */
-  declaredRunners: unknown[];
+  declaredRunners: PublicDeclarationView[];
   /** @minimum 0 */
   declaredRunnersCount: number;
   changedAt: string;
