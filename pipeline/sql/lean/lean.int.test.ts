@@ -184,8 +184,10 @@ describe('lean.sql', () => {
     ]);
   });
 
-  it("the cases' scratch databases are dropped", () => {
-    expect(used.length).toBeGreaterThanOrEqual(7);
+  it("the cases' scratch databases are dropped", async () => {
+    // Its own roll-up first, so the check holds in any order; run last, it also covers the others'.
+    await rollUp(FIXTURE_PRECINCTS, FIXTURE_BLOCKS, FIXTURE_DISTRICTS);
+    expect(used.length).toBeGreaterThanOrEqual(1);
     const result = spawnSync('psql', ['-X', '-At', '-d', SERVER], {
       encoding: 'utf8',
       input: `select count(*) from pg_database where datname in (${used.map((name) => `'${name}'`).join(', ')});\n`,
