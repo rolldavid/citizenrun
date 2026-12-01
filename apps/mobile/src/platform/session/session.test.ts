@@ -3,10 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 
 import { auth } from '@/platform/auth';
+import { pdf } from '@/platform/pdf';
 import { queryClient } from '@/platform/query-client';
 import { PlatformNotReadyError } from '@/platform/shared';
 import { storage } from '@/platform/storage';
 import { authFake } from '@/test/platform/auth';
+import { pdfFake } from '@/test/platform/pdf';
 import { queryClientFake } from '@/test/platform/query-client';
 import { storageFake } from '@/test/platform/storage';
 
@@ -578,11 +580,46 @@ describe('session tokens', () => {
     expect(fs.created).toEqual([]);
   });
 
+  it('reinstall forgets remembered details', async () => {
+    fs.files = new Set();
+    secure.values.set(TOKEN_KEY, TOKEN);
+    const phone = await load('native');
+    // what the device held when the details were forgotten
+    const seen: { tokenStored: boolean; markerCreated: number }[] = [];
+    const forgetRemembered = vi.spyOn(pdf, 'forgetRemembered').mockImplementation(() => {
+      seen.push({ tokenStored: secure.values.has(TOKEN_KEY), markerCreated: fs.created.length });
+      return Promise.resolve();
+    });
+
+    expect(await phone.session.hydrate()).toBe('absent');
+    expect(forgetRemembered).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual([{ tokenStored: false, markerCreated: 0 }]);
+    expect(fs.created).toEqual([MARKER]);
+    expect(secure.values.has(TOKEN_KEY)).toBe(false);
+
+    // a forget that fails still creates the marker
+    fs.files = new Set();
+    fs.created = [];
+    forgetRemembered.mockRestore();
+    pdfFake.scriptForgetThrows(true);
+    expect(await (await load('native')).session.hydrate()).toBe('absent');
+    expect(pdfFake.calls).toEqual([{ op: 'forgetRemembered' }]);
+    expect(fs.created).toEqual([MARKER]);
+  });
+
+  it('marker present forgets nothing', async () => {
+    secure.values.set(TOKEN_KEY, TOKEN);
+    const phone = await load('native');
+    expect(await phone.session.hydrate()).toBe('present');
+    expect(pdfFake.calls).toEqual([]);
+  });
+
   it('endLocal clears in order', async () => {
     const phone = await load('native');
     const getAuthorization = authorizationOf(phone);
     await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
     const clearUserData = vi.spyOn(storage, 'clearUserData');
+    const forgetRemembered = vi.spyOn(pdf, 'forgetRemembered');
     const clear = vi.spyOn(queryClient, 'clear');
     const clearProviderState = vi.spyOn(auth, 'clearProviderState');
     secure.failures.delete = 2;
@@ -593,17 +630,34 @@ describe('session tokens', () => {
     expect(secure.deleteItemAsync).toHaveBeenCalledTimes(2);
     expect(secure.deleteItemAsync).toHaveBeenCalledWith(TOKEN_KEY, STORE_OPTIONS);
     expect(storageFake.calls).toEqual([{ op: 'clearUserData' }]);
+    expect(pdfFake.calls).toEqual([{ op: 'forgetRemembered' }]);
     expect(queryClientFake.calls).toEqual([{ op: 'clear' }]);
     expect(authFake.calls).toEqual([{ op: 'clearProviderState' }]);
     const deleteOrder = secure.deleteItemAsync.mock.invocationCallOrder;
     expect(deleteOrder.every((order) => order < callOrder(clearUserData))).toBe(true);
-    expect(callOrder(clearUserData)).toBeLessThan(callOrder(clear));
+    expect(callOrder(clearUserData)).toBeLessThan(callOrder(forgetRemembered));
+    expect(callOrder(forgetRemembered)).toBeLessThan(callOrder(clear));
     expect(callOrder(clear)).toBeLessThan(callOrder(clearProviderState));
 
     // a delete that works the first time is not repeated
     secure.deleteItemAsync.mockClear();
     await phone.session.endLocal('unauthorized');
     expect(secure.deleteItemAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('endLocal survives a failing forget', async () => {
+    const phone = await load('native');
+    const getAuthorization = authorizationOf(phone);
+    await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
+    pdfFake.scriptForgetThrows(true);
+
+    await expect(phone.session.endLocal('logout')).resolves.toBeUndefined();
+    expect(getAuthorization()).toBeNull();
+    expect(secure.values.has(TOKEN_KEY)).toBe(false);
+    expect(storageFake.calls).toEqual([{ op: 'clearUserData' }]);
+    expect(pdfFake.calls).toEqual([{ op: 'forgetRemembered' }]);
+    expect(queryClientFake.calls).toEqual([{ op: 'clear' }]);
+    expect(authFake.calls).toEqual([{ op: 'clearProviderState' }]);
   });
 
   it('endLocal survives a failing step', async () => {

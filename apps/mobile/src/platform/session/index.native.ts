@@ -5,6 +5,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
 import { auth } from '@/platform/auth';
+import { pdf } from '@/platform/pdf';
 import { queryClient } from '@/platform/query-client';
 import { PlatformError } from '@/platform/shared';
 import { storage } from '@/platform/storage';
@@ -81,7 +82,10 @@ async function deleteStoredToken(): Promise<void> {
   await SecureStore.deleteItemAsync(TOKEN_KEY, STORE_OPTIONS);
 }
 
-/** Clears a token that survived a reinstall (the marker is gone with the old documents). */
+/**
+ * Clears a token and remembered form details that survived a reinstall (the marker is gone with the
+ * old documents).
+ */
 async function checkReinstall(): Promise<void> {
   let marker: MarkerFile;
   try {
@@ -96,6 +100,11 @@ async function checkReinstall(): Promise<void> {
     await deleteStoredToken();
   } catch {
     // dropped: a stale token is refused by the API and cleared then
+  }
+  try {
+    await pdf.forgetRemembered();
+  } catch {
+    // dropped: never rejects
   }
   try {
     marker.create();
@@ -157,6 +166,11 @@ async function endLocal(): Promise<void> {
   }
   try {
     storage.clearUserData();
+  } catch {
+    // dropped
+  }
+  try {
+    await pdf.forgetRemembered();
   } catch {
     // dropped
   }

@@ -3,10 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 
 import { auth } from '@/platform/auth';
+import { pdf } from '@/platform/pdf';
 import { queryClient } from '@/platform/query-client';
 import { PlatformNotReadyError } from '@/platform/shared';
 import { storage } from '@/platform/storage';
 import { authFake } from '@/test/platform/auth';
+import { pdfFake } from '@/test/platform/pdf';
 import { queryClientFake } from '@/test/platform/query-client';
 import { storageFake } from '@/test/platform/storage';
 
@@ -93,5 +95,20 @@ describe('session on the web', () => {
     await expect(session.endLocal('logout')).resolves.toBeUndefined();
     expect(queryClientFake.calls).toEqual([{ op: 'clear' }]);
     expect(clearProviderState).toHaveBeenCalledTimes(1);
+  });
+
+  it('the web keeps no form details to forget', async () => {
+    const clearUserData = vi.spyOn(storage, 'clearUserData');
+    const forgetRemembered = vi.spyOn(pdf, 'forgetRemembered');
+    const clear = vi.spyOn(queryClient, 'clear');
+    const clearProviderState = vi.spyOn(auth, 'clearProviderState');
+    await expect(session.endLocal('logout')).resolves.toBeUndefined();
+    expect(forgetRemembered).not.toHaveBeenCalled();
+    expect(pdfFake.calls).toEqual([]);
+    expect(storageFake.calls).toEqual([{ op: 'clearUserData' }]);
+    expect(queryClientFake.calls).toEqual([{ op: 'clear' }]);
+    expect(authFake.calls).toEqual([{ op: 'clearProviderState' }]);
+    expect(callOrder(clearUserData)).toBeLessThan(callOrder(clear));
+    expect(callOrder(clear)).toBeLessThan(callOrder(clearProviderState));
   });
 });
