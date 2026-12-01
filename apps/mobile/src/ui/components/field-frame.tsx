@@ -130,6 +130,9 @@ export function FieldFrame({
       tabIndex={-1}
       style={[style, PLAIN_CURSOR]}
       onPress={onPress}
+      // Focus given to the frame by code, as a dialog gives it to the first thing it holds, goes on
+      // to the input: the frame is never a stop of its own.
+      onFocus={onPress}
     >
       {content}
     </NativePressable>

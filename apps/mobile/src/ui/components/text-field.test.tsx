@@ -244,6 +244,20 @@ describe('TextField', () => {
     expect(frameOf(input).getAttribute('tabindex')).toBe('-1');
   });
 
+  it('focus given to the frame by code goes on to the input, so the frame is never a stop', () => {
+    // A dialog gives its opening focus to the first thing that takes it, and the frame is first.
+    for (const kind of ['text', 'multiline'] as const) {
+      const input = draw(probe({ kind }));
+      const frame = frameOf(input);
+      expect(frame.getAttribute('tabindex'), kind).toBe('-1');
+      act(() => {
+        frame.focus();
+      });
+      expect(document.activeElement, kind).toBe(input);
+      cleanup();
+    }
+  });
+
   it('what is typed goes to the caller, who holds it', () => {
     const onChangeText = vi.fn();
     const input = draw(probe({ value: '', onChangeText }));
