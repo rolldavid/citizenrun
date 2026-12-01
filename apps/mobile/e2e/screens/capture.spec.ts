@@ -44,6 +44,18 @@ function projectParts(name: string): { viewport: string; scheme: string } {
   return { viewport: match[1], scheme: match[2] };
 }
 
+/** The last octet of a TEST-NET-3 address runs from 1 to 254. */
+const ADDRESS_HOSTS = 254;
+
+/**
+ * The client address one capture sends (TC-26's `x-real-ip`, from TEST-NET-3): each capture its own,
+ * cycling, so the run's page loads are counted per simulated visitor and not as one client against
+ * the stack's per-address limits.
+ */
+function captureAddress(index: number): string {
+  return `203.0.113.${String((index % ADDRESS_HOSTS) + 1)}`;
+}
+
 function partSuffix(part: number): string {
   return `__part${String(part).padStart(2, '0')}`;
 }
@@ -149,7 +161,7 @@ async function captureDocument(
   }
 }
 
-for (const entry of selectedEntries()) {
+for (const [index, entry] of selectedEntries().entries()) {
   test(entry.id, async ({ page }, testInfo) => {
     if (entry.auth !== 'none') {
       throw new Error(
@@ -158,6 +170,7 @@ for (const entry of selectedEntries()) {
     }
     const { viewport, scheme } = projectParts(testInfo.project.name);
     const deviceScaleFactor = testInfo.project.use.deviceScaleFactor ?? 1;
+    await page.setExtraHTTPHeaders({ 'x-real-ip': captureAddress(index) });
     await page.goto(entry.path);
     await page.waitForLoadState('networkidle');
     await page.evaluate(async () => {
