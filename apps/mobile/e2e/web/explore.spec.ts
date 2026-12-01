@@ -27,6 +27,7 @@ import {
   mapCentre,
   mapLocator,
   mapPixels,
+  mapSheetAtRest,
   waitForMapReady,
 } from './helpers/map.ts';
 import { shot } from './helpers/shot.ts';
@@ -315,6 +316,9 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     const sheet = page.getByTestId(explore.mapSheet);
     await expect(sheet).toBeVisible();
     await expect(sheet.locator('a[href^="/office/"]').first()).toBeVisible();
+    if (!desktop) {
+      await mapSheetAtRest(page);
+    }
     await expectNoA11yViolations(page);
     await shot(page, 'explore-map-selected');
   });
@@ -375,6 +379,7 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
       const centre = await mapCentre(page);
       await page.touchscreen.tap(centre.x, centre.y);
       await expect(page.getByTestId(explore.mapSheet)).toBeVisible();
+      await mapSheetAtRest(page);
     }
     await expectNoA11yViolations(page);
   });

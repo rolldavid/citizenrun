@@ -36,6 +36,15 @@ export async function afterMapIdle(page: Page, action: () => Promise<void>): Pro
   });
 }
 
+/**
+ * Waits until the map's sheet on a phone has faded in: under reduced motion MO-sheet fades its
+ * content in with a CSS transition that can start after the page looks settled, and an
+ * accessibility check taken half way reads its text against a paler ground.
+ */
+export async function mapSheetAtRest(page: Page): Promise<void> {
+  await expect(page.getByTestId(`${SELECTORS.explore.mapSheet}-content`)).toHaveCSS('opacity', '1');
+}
+
 /** The centre of the map's container, in page coordinates. */
 export async function mapCentre(page: Page): Promise<{ x: number; y: number }> {
   const box = await mapLocator(page).boundingBox();
