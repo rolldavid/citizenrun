@@ -109,6 +109,8 @@ export function usedHosts(
   for (const office of rows.offices) {
     for (const item of office.eligibility ?? []) add(item.source_url);
   }
+  // A blank form is the state office's own file (B-forms).
+  for (const form of rows.forms) add(form.source_url);
   const wardPlaces = new Set(
     rows.districts
       .filter((district) => district.source_key.startsWith('ward:'))

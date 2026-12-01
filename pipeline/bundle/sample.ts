@@ -10,6 +10,7 @@ import {
   BDistrictSchema,
   BElectionSchema,
   BFilingTrackSchema,
+  BFormSchema,
   BGeometrySchema,
   BGivenNameAliasSchema,
   BPowerPhrasesSchema,
@@ -26,7 +27,7 @@ import {
   BundleManifestSchema,
   BundlePointerSchema,
 } from '@citizenrun/shared';
-import type { BGeometry, BPerson, BZipCentroid, BundleManifest } from '@citizenrun/shared';
+import type { BForm, BGeometry, BPerson, BZipCentroid, BundleManifest } from '@citizenrun/shared';
 import mapshaper from 'mapshaper';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -55,6 +56,8 @@ export type SampleOptions = {
   readonly maxBytes: number;
   readonly now: Date;
   readonly gitSha: string;
+  /** `--allow-link-only-forms`: build without a fillable form instead of failing (B-sample). */
+  readonly allowLinkOnlyForms?: boolean;
 };
 
 export type SampleResult = {
@@ -89,6 +92,8 @@ export type SampleSelection = {
   readonly zipCentroids: readonly BZipCentroid[];
   /** The kept photo paths as the sample's rows write them, `../assets/photos/<sha256>.jpg`, in byte order. */
   readonly assets: readonly string[];
+  /** The kept forms' PDF hashes, distinct, in byte order. */
+  readonly formAssets: readonly string[];
   /** The district keys kept only by the reference closure. */
   readonly referenceDistricts: ReadonlySet<string>;
   /** The jurisdiction keys kept only by the reference closure. */
@@ -116,6 +121,22 @@ export class SampleSourceInvalid extends Error {
   override readonly name = 'SampleSourceInvalid';
 }
 
+/** `sample_no_fillable_form`: no kept form is fillable and `allowLinkOnlyForms` was not given. */
+export class SampleNoFillableForm extends Error {
+  override readonly name = 'SampleNoFillableForm';
+  readonly code = 'sample_no_fillable_form';
+  /** The kept forms per sample state. */
+  readonly kept: Readonly<Record<string, number>>;
+
+  constructor(kept: Readonly<Record<string, number>>) {
+    super('sample_no_fillable_form: no kept form is fillable');
+    this.kept = kept;
+  }
+}
+
+/** The line README.md carries when the sample was built with `--allow-link-only-forms` and no fillable form. */
+export const LINK_ONLY_FORMS_LINE = 'Forms: no fillable form; built with --allow-link-only-forms.';
+
 const FILE_SCHEMAS: Readonly<Record<FullFileName, z.ZodType>> = {
   jurisdictions: BJurisdictionSchema,
   districts: BDistrictSchema,
@@ -131,6 +152,7 @@ const FILE_SCHEMAS: Readonly<Record<FullFileName, z.ZodType>> = {
   results: BResultSchema,
   power_phrases: BPowerPhrasesSchema,
   search_synonyms: BSearchSynonymSchema,
+  forms: BFormSchema,
 };
 
 // two_source_fields as the bundle writer counts it (PIPE-bundle-writer step 9): an act-on field
@@ -154,6 +176,7 @@ const OFFICE_ACT_ON = [
 ] as const;
 
 const BUCKET_PHOTO = /^\.\.\/\.\.\/assets\/photos\/([0-9a-f]{64})\.jpg$/;
+const BUCKET_FORM = /^\.\.\/\.\.\/assets\/forms\/([0-9a-f]{64})\.pdf$/;
 const LEGISLATIVE = /^tiger:(cd|sldu|sldl):/;
 const PARTY_COUNTY = /^party:[A-Z]{2}:(\d{5}):/;
 const ATTRIBUTION_FILE = 'ATTRIBUTION.md';
@@ -321,6 +344,25 @@ function rewritePhoto(person: BPerson): BPerson {
   return { ...person, photo: { ...person.photo, asset: `../assets/photos/${sha}.jpg` } };
 }
 
+function rewriteForm(form: BForm): BForm {
+  const sha = BUCKET_FORM.exec(form.asset)?.[1];
+  if (sha === undefined || sha !== form.sha256) {
+    throw new SampleSourceInvalid(`the form path of ${form.source_key} is not its bucket path`);
+  }
+  return { ...form, asset: `../assets/forms/${sha}.pdf` };
+}
+
+/** The kept forms per sample state, every sample state listed. */
+export function keptFormCounts(
+  forms: readonly BForm[],
+  states: readonly string[],
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const state of states) counts[state] = 0;
+  for (const form of forms) counts[form.state] = (counts[form.state] ?? 0) + 1;
+  return counts;
+}
+
 /**
  * B-sample's selection: the units of the named counties and their co-ops and county parties, the
  * states, the overlapping legislative districts, the offices and rows below them, and the
@@ -449,6 +491,17 @@ export function selectSample(
     ...new Set(keptPeople.flatMap((row) => (row.photo === null ? [] : [row.photo.asset]))),
   ].sort(byteOrder);
 
+  // Forms of the sample states whose jurisdiction is null or kept (B-sample "Later file kinds").
+  const sampleStates = new Set(keep.states);
+  const forms = rows.forms
+    .filter(
+      (row) =>
+        sampleStates.has(row.state) &&
+        (row.jurisdiction_key === null || keptJurisdictions.has(row.jurisdiction_key)),
+    )
+    .map(rewriteForm);
+  const formAssets = [...new Set(forms.map((row) => row.sha256))].sort(byteOrder);
+
   const selected: AssembledRows = {
     jurisdictions: rows.jurisdictions.filter((row) => keptJurisdictions.has(row.source_key)),
     districts: rows.districts.filter((row) => keptDistricts.has(row.source_key)),
@@ -467,6 +520,7 @@ export function selectSample(
     results: rows.results.filter((row) => officeKeys.has(row.office_key)),
     power_phrases: [...rows.power_phrases],
     search_synonyms: [...rows.search_synonyms],
+    forms,
   };
 
   // Geometry: the selection's districts keep their shapes; a district kept only by the closure
@@ -515,6 +569,7 @@ export function selectSample(
     geometry,
     zipCentroids,
     assets,
+    formAssets,
     referenceDistricts: new Set([...keptDistricts].filter((key) => !selectedDistricts.has(key))),
     referenceJurisdictions: new Set(
       [...keptJurisdictions].filter((key) => !selectedJurisdictions.has(key)),
@@ -685,6 +740,7 @@ async function readSource(ctx: RunContext, states: readonly string[]): Promise<L
     results: await read('results'),
     power_phrases: await read('power_phrases'),
     search_synonyms: await read('search_synonyms'),
+    forms: await read('forms'),
   };
   const geometry = new Map<string, BGeometry[]>();
   for (const state of states) {
@@ -739,7 +795,7 @@ function manifestText(manifest: BundleManifest): string {
   return `${JSON.stringify(BundleManifestSchema.parse(manifest), null, 2)}\n`;
 }
 
-function readme(opts: SampleOptions, source: SampleSource): string {
+function readme(opts: SampleOptions, source: SampleSource, linkOnlyForms: boolean): string {
   const standard =
     opts.counties.join(',') === SAMPLE_COUNTIES.join(',') &&
     opts.states.join(',') === SAMPLE_STATES.join(',');
@@ -752,6 +808,7 @@ function readme(opts: SampleOptions, source: SampleSource): string {
     `Built with pnpm pipeline sample-bundle --out packages/db/src/seed/sample-bundle on ${opts.now.toISOString().slice(0, 10)}.`,
     `Source full bundle: ${source.fullManifest.version}.`,
     `Source geometry bundle: ${source.geometryManifest.version}.`,
+    ...(linkOnlyForms ? [LINK_ONLY_FORMS_LINE] : []),
     `Counties: ${counties}.`,
     'The data is licensed CC BY 4.0; see full/ATTRIBUTION.md. Photos keep their own licences.',
     '',
@@ -770,6 +827,7 @@ async function writeSample(
   selection: SampleSelection,
   assetBytes: AssetBytes,
   replaceStates: boolean,
+  linkOnlyForms: boolean,
 ): Promise<Record<string, number>> {
   const { source } = loaded;
   const dir = opts.outDir;
@@ -777,6 +835,8 @@ async function writeSample(
   await mkdir(join(dir, 'full'), { recursive: true });
   await mkdir(join(dir, 'geometry', 'geometry'), { recursive: true });
   await mkdir(join(dir, 'assets', 'photos'), { recursive: true });
+  if (selection.formAssets.length > 0)
+    await mkdir(join(dir, 'assets', 'forms'), { recursive: true });
   const counts: Record<string, number> = {};
 
   // The files of the source's revision, so the sample declares that revision truly.
@@ -845,6 +905,20 @@ async function writeSample(
       content_type: listed?.content_type ?? 'image/jpeg',
     });
   }
+  // The kept forms' PDFs, unchanged (B-assets), listed with the photos by path.
+  for (const sha of selection.formAssets) {
+    const bytes = assetBytes.get(sha);
+    if (bytes === undefined) throw new SampleSourceInvalid(`the form ${sha} was not read`);
+    await writeFile(join(dir, 'assets', 'forms', `${sha}.pdf`), bytes);
+    assets.push({
+      path: `../assets/forms/${sha}.pdf`,
+      sha256: sha,
+      kind: 'form',
+      bytes: bytes.byteLength,
+      content_type: 'application/pdf',
+    });
+  }
+  assets.sort((a, b) => byteOrder(a.path, b.path));
 
   await writeFile(join(dir, 'full', ATTRIBUTION_FILE), loaded.fullAttribution);
   await writeFile(join(dir, 'geometry', ATTRIBUTION_FILE), loaded.geometryAttribution);
@@ -884,7 +958,7 @@ async function writeSample(
   const fullText = manifestText(fullManifest);
   await writeFile(join(dir, 'geometry', MANIFEST_FILE), geometryText);
   await writeFile(join(dir, 'full', MANIFEST_FILE), fullText);
-  await writeFile(join(dir, README_FILE), readme(opts, source));
+  await writeFile(join(dir, README_FILE), readme(opts, source, linkOnlyForms));
   return counts;
 }
 
@@ -897,6 +971,14 @@ async function readAssets(ctx: RunContext, selection: SampleSelection): Promise<
     if (bytes === null) throw new SampleSourceMissing(`the photo ${sha} is not in the bucket`);
     if (createHash('sha256').update(bytes).digest('hex') !== sha) {
       throw new SampleSourceInvalid(`the photo ${sha} does not match its hash`);
+    }
+    out.set(sha, bytes);
+  }
+  for (const sha of selection.formAssets) {
+    const bytes = await ctx.bucket.getBytes(bucketKeys.asset('forms', sha, 'pdf'));
+    if (bytes === null) throw new SampleSourceMissing(`the form ${sha} is not in the bucket`);
+    if (createHash('sha256').update(bytes).digest('hex') !== sha) {
+      throw new SampleSourceInvalid(`the form ${sha} does not match its hash`);
     }
     out.set(sha, bytes);
   }
@@ -926,14 +1008,24 @@ export async function buildSample(ctx: RunContext, opts: SampleOptions): Promise
     states: opts.states,
     overlapping,
   });
+  // The fillable-form check, after the selection and before anything is written (B-sample).
+  let linkOnlyForms = false;
+  if (FILE_FIRST_REVISION.forms <= source.fullManifest.schema_revision) {
+    const kept = keptFormCounts(selection.rows.forms, opts.states);
+    if (!selection.rows.forms.some((form) => form.status === 'fillable')) {
+      if (opts.allowLinkOnlyForms !== true) throw new SampleNoFillableForm(kept);
+      linkOnlyForms = true;
+      ctx.log.warn('sample.no_fillable_form', { keptForms: kept });
+    }
+  }
   const assetBytes = await readAssets(ctx, selection);
 
   let replaceStates = false;
-  let counts = await writeSample(opts, loaded, selection, assetBytes, replaceStates);
+  let counts = await writeSample(opts, loaded, selection, assetBytes, replaceStates, linkOnlyForms);
   let bytes = await folderBytes(opts.outDir);
   if (bytes > opts.maxBytes) {
     replaceStates = true;
-    counts = await writeSample(opts, loaded, selection, assetBytes, replaceStates);
+    counts = await writeSample(opts, loaded, selection, assetBytes, replaceStates, linkOnlyForms);
     bytes = await folderBytes(opts.outDir);
   }
   if (bytes > opts.maxBytes) {
@@ -956,6 +1048,7 @@ export async function buildSample(ctx: RunContext, opts: SampleOptions): Promise
     geometryVersion: result.geometryVersion,
     rows: counts,
     photos: result.photos,
+    formAssets: selection.formAssets.length,
     bytes,
     stateGeometryReplaced: replaceStates,
   });

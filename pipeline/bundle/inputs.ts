@@ -4,6 +4,7 @@ import {
   BDistrictSchema,
   BElectionSchema,
   BFilingTrackSchema,
+  BFormSchema,
   BGeometrySchema,
   BGivenNameAliasSchema,
   BJurisdictionSchema,
@@ -21,6 +22,7 @@ import type {
   BDistrictFallback,
   BElection,
   BFilingTrack,
+  BForm,
   BGeometry,
   BGivenNameAlias,
   BJurisdiction,
@@ -148,6 +150,8 @@ export type StateInputs = {
   readonly money?: { readonly meta: StageMeta | null; readonly facts: readonly Fact[] };
   /** Stage 11's lean facts on districts from the newest complete `s11-lean` output. */
   readonly lean?: { readonly meta: StageMeta | null; readonly facts: readonly Fact[] };
+  /** Stage 12's forms from the newest complete `s12-forms` output; none without one. */
+  readonly forms?: { readonly meta: StageMeta | null; readonly forms: readonly BForm[] };
 };
 
 /** The share extracted (PIPE-coverage-stats `ai`), from the `extraction` check of `s06-extract`. */
@@ -278,6 +282,7 @@ async function readState(
   const results = await stageReader(ctx, 's07-results', state);
   const money = await stageReader(ctx, 's07-money', state);
   const lean = await stageReader(ctx, 's11-lean', state);
+  const forms = await stageReader(ctx, 's12-forms', state);
   const districts = await base.rows('districts', BDistrictSchema);
   const stateDistrict = districts.find((row) => row.source_key.startsWith('tiger:state:'));
   const quotes = await templates.rows(S03_FILES.quotes, QuoteRowSchema);
@@ -358,6 +363,7 @@ async function readState(
     results: { meta: results.meta, results: await results.rows('results', BResultSchema) },
     money: { meta: money.meta, facts: await money.rows('facts', FactSchema) },
     lean: { meta: lean.meta, facts: await lean.rows('facts', FactSchema) },
+    forms: { meta: forms.meta, forms: await forms.rows('forms', BFormSchema) },
   };
 }
 

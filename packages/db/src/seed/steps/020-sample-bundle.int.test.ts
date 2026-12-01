@@ -59,12 +59,20 @@ describe('020-sample-bundle', () => {
       sql`select status, kind from data_bundles where version = ${manifest.version}`,
     );
     expect(row).toEqual({ status: 'loaded', kind: 'full' });
-    expect(manifest.assets.length).toBeGreaterThan(0);
-    for (const asset of manifest.assets) {
+    // From revision 2 the manifest lists form PDFs beside the photos (B-assets).
+    const photos = manifest.assets.filter((asset) => asset.kind === 'photo');
+    expect(photos.length).toBeGreaterThan(0);
+    for (const asset of photos) {
       const key = civicPhotoKey(asset.sha256);
       expect(await getTestObject('media', key), key).not.toBeNull();
     }
-    expect((await listTestKeys('media', 'civic/photos/')).length).toBe(manifest.assets.length);
+    expect((await listTestKeys('media', 'civic/photos/')).length).toBe(photos.length);
+    const forms = manifest.assets.filter((asset) => asset.kind === 'form');
+    for (const asset of forms) {
+      const key = `civic/forms/${asset.sha256}.pdf`;
+      expect(await getTestObject('media', key), key).not.toBeNull();
+    }
+    expect((await listTestKeys('media', 'civic/forms/')).length).toBe(forms.length);
   });
 
   it('a second run changes nothing', { timeout: LOAD_TIMEOUT_MS }, async () => {

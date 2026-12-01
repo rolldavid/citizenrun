@@ -4,6 +4,7 @@ import type {
   BDistrictFallback,
   BElection,
   BFilingTrack,
+  BForm,
   BGeometry,
   BGivenNameAlias,
   BJurisdiction,
@@ -22,7 +23,7 @@ import type { StageId, StageMeta } from '../lib/runner.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
 
-/** The rows of the full-bundle files of revisions 0 and 1. */
+/** The rows of the full-bundle files of revisions 0 to 2. */
 export type AssembledRows = {
   jurisdictions: BJurisdiction[];
   districts: BDistrict[];
@@ -38,6 +39,7 @@ export type AssembledRows = {
   given_name_aliases: BGivenNameAlias[];
   power_phrases: BPowerPhrases[];
   search_synonyms: BSearchSynonym[];
+  forms: BForm[];
 };
 
 /** The files a full bundle carries, in BundleFileNameSchema's order; a writer emits those of its revision (filesOfRevision). */
@@ -56,6 +58,7 @@ export const FULL_FILES = [
   'given_name_aliases',
   'power_phrases',
   'search_synonyms',
+  'forms',
 ] as const satisfies readonly (keyof AssembledRows)[];
 export type FullFileName = (typeof FULL_FILES)[number];
 
@@ -106,6 +109,7 @@ export function emptyRows(): AssembledRows {
     given_name_aliases: [],
     power_phrases: [],
     search_synonyms: [],
+    forms: [],
   };
 }
 
@@ -193,6 +197,8 @@ function assembleState(input: StateInputs): {
   );
   // Stage 7's results; the writer keeps those of offices in the bundle (PIPE-bundle-writer).
   rows.results = [...(input.results?.results ?? [])];
+  // Stage 12's forms of the state, as its newest complete output wrote them (B-forms).
+  rows.forms = [...(input.forms?.forms ?? [])];
 
   // People: stage 2's people, plus every stage 9 person a kept stage 9 holder names (statewide
   // holders and the `roster:` people of stage 6's rosters alike).

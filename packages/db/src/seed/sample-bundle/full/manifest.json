@@ -1,11 +1,11 @@
 {
   "format": "citizenrun-bundle",
   "kind": "full",
-  "version": "sample-20261130T000108Z-full",
+  "version": "sample-20261201T120754Z-full",
   "schema_version": 1,
-  "schema_revision": 1,
-  "created_at": "2026-11-30T00:50:17.431Z",
-  "git_sha": "ffe8e837f0a6fac332ac48c9abcc2f49cc77d40d",
+  "schema_revision": 2,
+  "created_at": "2026-12-01T12:32:19.172Z",
+  "git_sha": "559d94fda32137fba7dbd0552d68963344a528da",
   "geometry_version": "sample-20261128T013452Z-geometry",
   "tiger_vintage": null,
   "states": [
@@ -41,8 +41,8 @@
       "name": "offices",
       "state": null,
       "path": "offices.ndjson.gz",
-      "sha256": "92c7792454eb3feee9548b22d04650aa19e39df9121f164d64c58282d8b8f4dd",
-      "bytes": 17752,
+      "sha256": "97a4088c6975a9e995321aa2c99532ce37262031541fa8c37d32ed2a877c084c",
+      "bytes": 24249,
       "rows": 194
     },
     {
@@ -57,17 +57,17 @@
       "name": "elections",
       "state": null,
       "path": "elections.ndjson.gz",
-      "sha256": "e179809a7c9e45afcad5ed909c9be7bd545967f92cf8f370533f41505dcd7b24",
-      "bytes": 12360,
-      "rows": 838
+      "sha256": "3bcf7190e6178897c34d428389da1518c788e30461d6839f54a432b7a41750ea",
+      "bytes": 6467,
+      "rows": 391
     },
     {
       "name": "filing_tracks",
       "state": null,
       "path": "filing_tracks.ndjson.gz",
-      "sha256": "ba6ebfafa2a040c36915d07a1cf70fff848145526b3e058b670bdaf210b33a92",
-      "bytes": 12058,
-      "rows": 658
+      "sha256": "30a86b000a962c142edcd38bd4de71205f8cffc523c29540eac996b57c35af0b",
+      "bytes": 5842,
+      "rows": 251
     },
     {
       "name": "results",
@@ -124,9 +124,87 @@
       "sha256": "4b945ff262b89d3db97421ce410e269857689f6a8bf6135107c1af621a7be20e",
       "bytes": 564,
       "rows": 36
+    },
+    {
+      "name": "forms",
+      "state": null,
+      "path": "forms.ndjson.gz",
+      "sha256": "efdf11bba118b9b1d6961e7b4c2a9e98e69472ea065ba54db111dc810d987225",
+      "bytes": 3361,
+      "rows": 43
     }
   ],
   "assets": [
+    {
+      "path": "../assets/forms/234c292bdb1c520e2312a6698811456f3da9ae01ca69f0fe227b15962941617f.pdf",
+      "sha256": "234c292bdb1c520e2312a6698811456f3da9ae01ca69f0fe227b15962941617f",
+      "kind": "form",
+      "bytes": 308067,
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "../assets/forms/280317693e6b29b6cb30210722bb3c73e5ac79cae834be8c56d2248fcd728f82.pdf",
+      "sha256": "280317693e6b29b6cb30210722bb3c73e5ac79cae834be8c56d2248fcd728f82",
+      "kind": "form",
+      "bytes": 432135,
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "../assets/forms/2f3cec269f14edc166602302bbed4ecc9b5d02f2877273f17020cdb70fbfe71f.pdf",
+      "sha256": "2f3cec269f14edc166602302bbed4ecc9b5d02f2877273f17020cdb70fbfe71f",
+      "kind": "form",
+      "bytes": 209787,
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "../assets/forms/3e7f51c89c1452659ac47125fe577a2b230d81071c312bfefddfcc331cc782cf.pdf",
+      "sha256": "3e7f51c89c1452659ac47125fe577a2b230d81071c312bfefddfcc331cc782cf",
+      "kind": "form",
+      "bytes": 153043,
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "../assets/forms/6b9deca68773b7ce7f136d5ab1c01bf965e097c0bb200c4f230d799a4891ac4e.pdf",
+      "sha256": "6b9deca68773b7ce7f136d5ab1c01bf965e097c0bb200c4f230d799a4891ac4e",
+      "kind": "form",
+      "bytes": 409010,
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "../assets/forms/80b43694ed477560bc11b44f2e06bbab083b851dfb3e5d063d396890333cc64e.pdf",
+      "sha256": "80b43694ed477560bc11b44f2e06bbab083b851dfb3e5d063d396890333cc64e",
+      "kind": "form",
+      "bytes": 99613,
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "../assets/forms/b73594d9134d53e3c3169b5d8e0bf9a59bc101dcc8bea4c7028972c242aaa2f1.pdf",
+      "sha256": "b73594d9134d53e3c3169b5d8e0bf9a59bc101dcc8bea4c7028972c242aaa2f1",
+      "kind": "form",
+      "bytes": 20656,
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "../assets/forms/b7fc363fd0b82e688c6311840b2e01a6b7a594dab961fff4d28d9e32912785c0.pdf",
+      "sha256": "b7fc363fd0b82e688c6311840b2e01a6b7a594dab961fff4d28d9e32912785c0",
+      "kind": "form",
+      "bytes": 134710,
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "../assets/forms/b8724a0692b73990a10992a914f4e0beed316534511cf29d1f79d9a369ed8cb5.pdf",
+      "sha256": "b8724a0692b73990a10992a914f4e0beed316534511cf29d1f79d9a369ed8cb5",
+      "kind": "form",
+      "bytes": 126188,
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "../assets/forms/c29a485f56b23b2e6d66cbb894ec51443988d3c99313b7354b6c1e11690b77e2.pdf",
+      "sha256": "c29a485f56b23b2e6d66cbb894ec51443988d3c99313b7354b6c1e11690b77e2",
+      "kind": "form",
+      "bytes": 41978,
+      "content_type": "application/pdf"
+    },
     {
       "path": "../assets/photos/043e2726bb11f35073e6d196497494cee0bcdefa330b4ec015085d2caa880c30.jpg",
       "sha256": "043e2726bb11f35073e6d196497494cee0bcdefa330b4ec015085d2caa880c30",
@@ -316,12 +394,12 @@
     },
     "medsl-precinct-2022": {
       "edition": "2026-09-18",
-      "downloaded_on": "2026-11-29",
+      "downloaded_on": "2026-12-01",
       "source_url": "https://doi.org/10.7910/DVN/UYQIEP"
     },
     "medsl-precinct-2024": {
       "edition": "2026-05-01",
-      "downloaded_on": "2026-11-29",
+      "downloaded_on": "2026-12-01",
       "source_url": "https://doi.org/10.7910/DVN/NYTPDU"
     },
     "nicknames": {
@@ -356,22 +434,22 @@
     },
     "tiger-cd-past:2022": {
       "edition": "2022",
-      "downloaded_on": "2026-11-29",
+      "downloaded_on": "2026-12-01",
       "source_url": "https://www2.census.gov/geo/tiger/TIGER2022/CD/"
     },
     "tiger-cd-past:2024": {
       "edition": "2024",
-      "downloaded_on": "2026-11-29",
+      "downloaded_on": "2026-12-01",
       "source_url": "https://www2.census.gov/geo/tiger/TIGER2024/CD/"
     },
     "tiger-sld-past:2022": {
       "edition": "2022",
-      "downloaded_on": "2026-11-29",
+      "downloaded_on": "2026-12-01",
       "source_url": "https://www2.census.gov/geo/tiger/TIGER2022/SLDU/"
     },
     "tiger-sld-past:2024": {
       "edition": "2024",
-      "downloaded_on": "2026-11-29",
+      "downloaded_on": "2026-12-01",
       "source_url": "https://www2.census.gov/geo/tiger/TIGER2024/SLDU/"
     },
     "vest": {
@@ -724,7 +802,7 @@
     {
       "name": "results_without_office",
       "passed": true,
-      "detail": "NC=0 WA=0"
+      "detail": "AK=0 AL=0 AR=0 AZ=0 CA=0 CO=0 CT=0 DC=0 DE=0 FL=0 GA=0 HI=0 IA=0 ID=0 IL=0 IN=0 KS=0 KY=0 LA=0 MA=0 MD=0 ME=0 MI=0 MN=0 MO=0 MS=0 MT=0 NC=0 ND=0 NE=0 NH=0 NJ=0 NM=0 NV=0 NY=0 OH=0 OK=0 OR=0 PA=0 RI=0 SC=0 SD=0 TN=0 TX=0 UT=0 VA=0 VT=0 WA=0 WI=0 WV=0 WY=0"
     },
     {
       "name": "slug_unique",

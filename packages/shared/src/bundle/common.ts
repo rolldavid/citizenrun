@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { SOURCE_URL_MAX, parseSafeUrl } from '../policy/links.ts'; // L-links
 
 export const BUNDLE_SCHEMA_VERSION = 1;
-/** Raised by one for each additive change: a new file or a new field. r0 first, r1 adds results, power_phrases and search_synonyms. */
-export const BUNDLE_SCHEMA_REVISION = 1;
+/** Raised by one for each additive change: a new file or a new field. r0 first, r1 adds results, power_phrases and search_synonyms, r2 adds forms. */
+export const BUNDLE_SCHEMA_REVISION = 2;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
 export const LOADER_SCHEMA_REVISION = BUNDLE_SCHEMA_REVISION;
 

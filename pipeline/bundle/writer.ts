@@ -7,6 +7,7 @@ import {
   BDistrictSchema,
   BElectionSchema,
   BFilingTrackSchema,
+  BFormSchema,
   BGivenNameAliasSchema,
   BJurisdictionSchema,
   BOfficePowerSchema,
@@ -43,6 +44,7 @@ import { s07Money } from '../stages/s07-money.ts';
 import { s07Results } from '../stages/s07-results.ts';
 import { s09People } from '../stages/s09-people.ts';
 import { s11Lean } from '../stages/s11-lean.ts';
+import { loadReferenceIds } from '../stages/shared/reference.ts';
 import { rulesFixtureInfo } from '../stages/shared/rules-fixtures.ts';
 import { defaultTemplatesDir, listTemplateFiles } from '../templates/load.ts';
 import { FULL_FILES, assemble, combineRows } from './assemble.ts';
@@ -100,7 +102,12 @@ export type BundleRunResult =
   | { readonly status: 'unchanged' }
   | {
       readonly status: 'stopped';
-      readonly reason: 'rules_fixtures' | 'loader_missing' | 'loader_too_old' | 'checks_failed';
+      readonly reason:
+        | 'rules_fixtures'
+        | 'loader_missing'
+        | 'loader_too_old'
+        | 'checks_failed'
+        | 'form_asset_missing';
       readonly failed: readonly string[];
     };
 
@@ -124,6 +131,7 @@ const FILE_SCHEMAS: Readonly<Record<FullFileName, z.ZodType>> = {
   results: BResultSchema,
   power_phrases: BPowerPhrasesSchema,
   search_synonyms: BSearchSynonymSchema,
+  forms: BFormSchema,
 };
 
 const RESULTS_WITHOUT_OFFICE = 'results_without_office';
@@ -362,6 +370,28 @@ function twoSourceFields(rows: AssembledRows): number {
   return count;
 }
 
+type FormAsset = { readonly sha256: string; readonly bytes: number };
+
+/** The length of every distinct form PDF the rows name, from the home's `assets/forms/`; `missing` lists the hashes not stored. */
+async function formAssets(
+  ctx: RunContext,
+  forms: AssembledRows['forms'],
+): Promise<{ found: FormAsset[]; missing: string[] }> {
+  const found: FormAsset[] = [];
+  const missing: string[] = [];
+  for (const sha256 of [...new Set(forms.map((form) => form.sha256))].sort(byteOrder)) {
+    const info = await ctx.bucket.head(bucketKeys.asset('forms', sha256, 'pdf'));
+    if (info === null || info.size < 1) missing.push(sha256);
+    else found.push({ sha256, bytes: info.size });
+  }
+  return { found, missing };
+}
+
+/** The first characters of a hash: all a log line names of a form asset. */
+function hashPrefix(sha256: string): string {
+  return sha256.slice(0, 12);
+}
+
 function pointer(kind: 'full' | 'geometry', version: string): BundlePointer {
   return {
     kind,
@@ -479,9 +509,11 @@ export async function runBundle(
   for (const list of assembled.geometry.values()) {
     for (const row of list) geometryIndex.set(row.source_key, row);
   }
+  const withForms = opts.kind === 'full' && fullFiles.includes('forms');
+  const officeTypeIds = withForms ? (await loadReferenceIds(root)).officeTypeIds : null;
   const stepChecks = [
     personalDataCheck(rows),
-    integrityCheck(rows, geometryIndex),
+    integrityCheck(rows, geometryIndex, officeTypeIds),
     ...copyStage1Checks(inputs),
   ];
   const stepFailed = [...failed, ...stepChecks.filter((c) => !c.passed).map((c) => c.name)];
@@ -489,6 +521,15 @@ export async function runBundle(
   checks.push(...stepChecks);
   if (fullFiles.includes('results')) {
     checks.push(resultsWithoutOfficeCheck(withoutOffice));
+  }
+
+  // The form PDFs the forms file names, each stored once under assets/forms/ (B-assets).
+  const forms = withForms ? await formAssets(ctx, rows.forms) : { found: [], missing: [] };
+  if (forms.missing.length > 0) {
+    for (const sha256 of forms.missing) {
+      ctx.log.error('form_asset_missing', { sha256Prefix: hashPrefix(sha256) });
+    }
+    return stop('form_asset_missing', forms.missing.map(hashPrefix));
   }
 
   // 6. Slugs. A geometry bundle publishes no office, so it registers no slug.
@@ -638,13 +679,22 @@ export async function runBundle(
       tiger_vintage: null,
       states: inputs.states.map((s) => s.state).sort(byteOrder),
       files,
-      assets: assembled.assets.map((asset) => ({
-        path: `../../${asset.path}`,
-        sha256: asset.sha256,
-        kind: 'photo',
-        bytes: asset.bytes,
-        content_type: 'image/jpeg',
-      })),
+      assets: [
+        ...assembled.assets.map((asset) => ({
+          path: `../../${asset.path}`,
+          sha256: asset.sha256,
+          kind: 'photo' as const,
+          bytes: asset.bytes,
+          content_type: 'image/jpeg' as const,
+        })),
+        ...forms.found.map((asset) => ({
+          path: `../../${bucketKeys.asset('forms', asset.sha256, 'pdf')}`,
+          sha256: asset.sha256,
+          kind: 'form' as const,
+          bytes: asset.bytes,
+          content_type: 'application/pdf' as const,
+        })),
+      ].sort((a, b) => byteOrder(a.path, b.path)),
       datasets: unionDatasets(stageMetas(inputs)),
       checks,
       filing_sources: [],
@@ -694,6 +744,7 @@ export async function runBundle(
     geometryVersion: published.geometryVersion,
     fileRows,
     assets: assembled.assets.length,
+    formAssets: forms.found.length,
     dryRun: opts.dryRun,
   });
   return published;

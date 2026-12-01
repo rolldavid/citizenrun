@@ -8,6 +8,7 @@ import {
   BDistrictSchema,
   BElectionSchema,
   BFilingTrackSchema,
+  BFormSchema,
   BGeometrySchema,
   BGivenNameAliasSchema,
   BPowerPhrasesSchema,
@@ -23,7 +24,7 @@ import {
   BundleManifestSchema,
   BundlePointerSchema,
 } from '@citizenrun/shared';
-import type { BDistrict, BGeometry, BundleManifest } from '@citizenrun/shared';
+import type { BDistrict, BForm, BGeometry, BundleManifest } from '@citizenrun/shared';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { z } from 'zod';
@@ -35,12 +36,19 @@ import { geomHash, multiPolygonToWkb, toHex } from '../lib/wkb.ts';
 import { writeParsedListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import { FULL_FILES, emptyRows } from './assemble.ts';
 import type { AssembledRows, FullFileName } from './assemble.ts';
 import { integrityCheck } from './checks.ts';
 import { encodeFile } from './files.ts';
-import { SampleTooLarge, assertSampleSize, buildSample } from './sample.ts';
+import {
+  LINK_ONLY_FORMS_LINE,
+  SampleNoFillableForm,
+  SampleTooLarge,
+  assertSampleSize,
+  buildSample,
+} from './sample.ts';
 import type { MultiPolygonCoords, SampleOptions } from './sample.ts';
 import {
   district,
@@ -79,6 +87,7 @@ const SCHEMAS: Readonly<Record<FullFileName, z.ZodType>> = {
   results: BResultSchema,
   power_phrases: BPowerPhrasesSchema,
   search_synonyms: BSearchSynonymSchema,
+  forms: BFormSchema,
 };
 
 type Square = readonly [number, number, number];
@@ -228,7 +237,59 @@ function json(value: unknown): Uint8Array {
 }
 
 /** Writes the ZZ source bundles, their pointers, the photos and the parsed listing. */
-const SOURCE_REVISION = 1;
+const SOURCE_REVISION = 2;
+
+/** A blank form's bytes: a PDF header and a fixture line; only its hash and length matter here. */
+function fixturePdf(n: number): Uint8Array {
+  return new TextEncoder().encode(`%PDF-1.7\n% fixture sample form ${String(n)}\n%%EOF\n`);
+}
+
+const FIELD_MAP = {
+  fields: [
+    {
+      pdf_name: 'Fixture Name',
+      type: 'text',
+      source: 'name',
+      option_value: null,
+      max_length: null,
+      note: null,
+    },
+  ],
+  never_fill: [],
+  flatten: false,
+  rows_per_sheet: null,
+} as const;
+
+/** A source form row of `state` whose PDF is fixture `n`; link-only unless `fillable`. */
+function sourceForm(
+  state: string,
+  key: string,
+  n: number,
+  extra: { fillable?: boolean; jurisdictionKey?: string | null } = {},
+): BForm {
+  const sha256 = sha(fixturePdf(n));
+  return BFormSchema.parse({
+    source_key: key,
+    state,
+    office_type_id: null,
+    jurisdiction_key: extra.jurisdictionKey ?? null,
+    kind: 'declaration',
+    ballot_line: null,
+    title: 'Fixture Notice of Candidacy',
+    source_url: `https://example.test/${state.toLowerCase()}/forms/${String(n)}.pdf`,
+    asset: `../../assets/forms/${sha256}.pdf`,
+    sha256,
+    field_map: extra.fillable === true ? FIELD_MAP : null,
+    status: extra.fillable === true ? 'fillable' : 'link_only',
+    check_by_hand: false,
+    checked_at: '2026-11-20T00:00:00.000Z',
+  });
+}
+
+/** The source's forms unless a case gives its own: one fillable form of ZZ naming no jurisdiction. */
+const DEFAULT_FORMS: readonly BForm[] = [sourceForm('ZZ', 'ZZ|zz-notice', 1, { fillable: true })];
+/** A second sample state of the forms cases; its geometry file is empty. */
+const SECOND = 'YY';
 const SOURCE_PHRASES = ['budget', 'zoning-land-use'].map((id) => ({
   source_key: id,
   power_id: id,
@@ -263,7 +324,11 @@ function fixtureResult(slug: string): AssembledRows['results'][number] {
   };
 }
 
-async function writeSource(bucket: DataBucket, ctx: RunContext): Promise<void> {
+async function writeSource(
+  bucket: DataBucket,
+  ctx: RunContext,
+  forms: readonly BForm[] = DEFAULT_FORMS,
+): Promise<void> {
   const rows: AssembledRows = emptyRows();
   const shapes: BGeometry[] = [];
   const add = (made: { row: BDistrict; shape: BGeometry }) => {
@@ -276,6 +341,8 @@ async function writeSource(bucket: DataBucket, ctx: RunContext): Promise<void> {
     jurisdiction('census:990007', { name: 'Fixture Second County', parent_key: 'state:ZZ' }),
     jurisdiction('census:990009', { name: 'Fixture Far County', parent_key: 'state:ZZ' }),
     jurisdiction('coop:1001', { kind: 'coop', name: 'Fixture Co-op' }),
+    // A unit of no kept county and referenced by no kept row: never in the sample.
+    jurisdiction('census:990011', { name: 'Fixture Unkept County', parent_key: 'state:ZZ' }),
   );
   add(exact('tiger:state:99', 'state:ZZ', detailed([0, 0, 20], 6000), square([0, 0, 20]), 'state'));
   add(squares([0, 0, 1], 'county')('tiger:county:99001', 'census:990001'));
@@ -360,6 +427,20 @@ async function writeSource(bucket: DataBucket, ctx: RunContext): Promise<void> {
   }
   rows.power_phrases.push(...SOURCE_PHRASES);
   rows.search_synonyms.push(...SOURCE_SYNONYMS);
+  rows.forms.push(...forms);
+  for (const n of [1, 2, 3, 4, 5]) {
+    const bytes = fixturePdf(n);
+    const hash = sha(bytes);
+    if (!forms.some((form) => form.sha256 === hash)) continue;
+    await bucket.putBytes(bucketKeys.asset('forms', hash, 'pdf'), bytes, 'application/pdf');
+    assets.push({
+      path: `../../assets/forms/${hash}.pdf`,
+      sha256: hash,
+      kind: 'form',
+      bytes: bytes.byteLength,
+      content_type: 'application/pdf',
+    });
+  }
 
   const files: BundleManifest['files'] = [];
   for (const name of FULL_FILES) {
@@ -383,6 +464,12 @@ async function writeSource(bucket: DataBucket, ctx: RunContext): Promise<void> {
   await bucket.putBytes(
     bucketKeys.bundleFile(GEOMETRY_VERSION, 'geometry/ZZ.ndjson.gz'),
     geometry.bytes,
+    'application/gzip',
+  );
+  const second = encodeFile([], BGeometrySchema, 'geometry');
+  await bucket.putBytes(
+    bucketKeys.bundleFile(GEOMETRY_VERSION, `geometry/${SECOND}.ndjson.gz`),
+    second.bytes,
     'application/gzip',
   );
   const zip = encodeFile(
@@ -433,6 +520,14 @@ async function writeSource(bucket: DataBucket, ctx: RunContext): Promise<void> {
         rows: geometry.rows,
       },
       {
+        name: 'geometry',
+        state: SECOND,
+        path: `geometry/${SECOND}.ndjson.gz`,
+        sha256: second.sha256,
+        bytes: second.bytes.byteLength,
+        rows: second.rows,
+      },
+      {
         name: 'zip_centroids',
         state: null,
         path: `../${OLDER_GEOMETRY}/zip_centroids.ndjson.gz`,
@@ -452,7 +547,7 @@ async function writeSource(bucket: DataBucket, ctx: RunContext): Promise<void> {
     geometry_version: GEOMETRY_VERSION,
     tiger_vintage: null,
     files,
-    assets,
+    assets: assets.sort((a, b) => Buffer.compare(Buffer.from(a.path), Buffer.from(b.path))),
     two_source_fields: 0,
     coverage_path: `../../reports/coverage/${FULL_VERSION}.json`,
   });
@@ -506,10 +601,12 @@ async function tempDir(): Promise<string> {
   return dir;
 }
 
-async function setup(): Promise<{ bucket: DataBucket; ctx: (now?: Date) => RunContext }> {
+async function setup(
+  forms: readonly BForm[] = DEFAULT_FORMS,
+): Promise<{ bucket: DataBucket; ctx: (now?: Date) => RunContext }> {
   const { bucket } = await getTestBucket('data');
   const ctx = (now = NOW) => fixtureContext({ bucket, fetcher: NO_FETCHER, now });
-  await writeSource(bucket, ctx());
+  await writeSource(bucket, ctx(), forms);
   return { bucket, ctx };
 }
 
@@ -586,7 +683,9 @@ describe('buildSample', () => {
     await buildSample(ctx(LATER), options(b, { now: LATER }));
     const files = await filesOf(a);
     expect(await filesOf(b)).toEqual(files);
-    const data = files.filter((file) => file.endsWith('.ndjson.gz') || file.endsWith('.jpg'));
+    const data = files.filter(
+      (file) => file.endsWith('.ndjson.gz') || file.endsWith('.jpg') || file.endsWith('.pdf'),
+    );
     expect(data.length).toBeGreaterThan(FULL_FILES.length + 2);
     for (const file of data) {
       expect(
@@ -637,8 +736,9 @@ describe('buildSample', () => {
         expect((await ndjson(join(dir, kind, file.path))).length).toBe(file.rows);
       }
     }
-    expect(full.assets).toHaveLength(20);
-    for (const asset of full.assets) {
+    const photos = full.assets.filter((asset) => asset.kind === 'photo');
+    expect(photos).toHaveLength(20);
+    for (const asset of photos) {
       expect(asset.path).toBe(`../assets/photos/${asset.sha256}.jpg`);
       expect(sha(await readFile(join(dir, 'assets', 'photos', `${asset.sha256}.jpg`)))).toBe(
         asset.sha256,
@@ -807,5 +907,168 @@ describe('buildSample', () => {
     expect(full.files.map((file) => file.name)).toEqual([...FULL_FILES]);
     expect(full.files.find((file) => file.name === 'power_phrases')?.rows).toBe(2);
     expect(full.files.find((file) => file.name === 'search_synonyms')?.rows).toBe(2);
+  });
+});
+
+describe('buildSample forms', () => {
+  // ZZ and YY stand for the sample's two states (North Carolina and Washington); XX is another state.
+  const STATES = { states: ['ZZ', SECOND] } as const;
+
+  async function formsOf(dir: string): Promise<BForm[]> {
+    return (await ndjson(join(dir, 'full', 'forms.ndjson.gz'))).map((row) =>
+      BFormSchema.parse(row),
+    );
+  }
+
+  it('NC and WA forms with a kept or null jurisdiction are kept', async () => {
+    const forms = [
+      sourceForm('ZZ', 'ZZ|null-jurisdiction', 1, { fillable: true }),
+      sourceForm('ZZ', 'ZZ|kept-county', 2, { jurisdictionKey: 'census:990001' }),
+      sourceForm(SECOND, 'YY|null-jurisdiction', 3),
+    ];
+    const { ctx } = await setup(forms);
+    const dir = await tempDir();
+    await buildSample(ctx(), options(dir, STATES));
+    expect((await formsOf(dir)).map((row) => row.source_key)).toEqual([
+      'YY|null-jurisdiction',
+      'ZZ|kept-county',
+      'ZZ|null-jurisdiction',
+    ]);
+    const full = await manifest(dir, 'full');
+    expect(full.files.find((file) => file.name === 'forms')?.rows).toBe(3);
+  });
+
+  it("another state's form and an unkept jurisdiction's form are dropped", async () => {
+    const forms = [
+      sourceForm('ZZ', 'ZZ|kept', 1, { fillable: true }),
+      sourceForm('XX', 'XX|other-state', 2, { fillable: true }),
+      sourceForm('ZZ', 'ZZ|unkept-county', 3, { jurisdictionKey: 'census:990011' }),
+    ];
+    const { ctx } = await setup(forms);
+    const dir = await tempDir();
+    await buildSample(ctx(), options(dir, STATES));
+    expect((await formsOf(dir)).map((row) => row.source_key)).toEqual(['ZZ|kept']);
+    // Only the kept form's PDF is copied.
+    expect(await filesOf(dir, 'assets/forms')).toEqual([`assets/forms/${sha(fixturePdf(1))}.pdf`]);
+    const rows = await sampleRows(dir);
+    expect(rows.jurisdictions.some((row) => row.source_key === 'census:990011')).toBe(false);
+  });
+
+  it('kept form assets are copied and their paths rewritten to ../assets/forms/', async () => {
+    const forms = [
+      sourceForm('ZZ', 'ZZ|a', 1, { fillable: true }),
+      // Two rows of one PDF: one file, one asset entry.
+      sourceForm('ZZ', 'ZZ|b', 2),
+      sourceForm(SECOND, 'YY|c', 2),
+    ];
+    const { ctx } = await setup(forms);
+    const dir = await tempDir();
+    await buildSample(ctx(), options(dir, STATES));
+    for (const row of await formsOf(dir)) {
+      expect(row.asset).toBe(`../assets/forms/${row.sha256}.pdf`);
+    }
+    const full = await manifest(dir, 'full');
+    const listed = full.assets.filter((asset) => asset.kind === 'form');
+    expect(listed.map((asset) => asset.sha256).sort()).toEqual(
+      [sha(fixturePdf(1)), sha(fixturePdf(2))].sort(),
+    );
+    for (const asset of listed) {
+      expect(asset.path).toBe(`../assets/forms/${asset.sha256}.pdf`);
+      expect(asset.content_type).toBe('application/pdf');
+      const bytes = await readFile(join(dir, 'assets', 'forms', `${asset.sha256}.pdf`));
+      expect(sha(bytes)).toBe(asset.sha256);
+      expect(bytes.byteLength).toBe(asset.bytes);
+    }
+    const paths = full.assets.map((asset) => asset.path);
+    expect(paths).toEqual(
+      [...paths].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b))),
+    );
+    // The size counts the PDFs: it is the byte sum of every file written, the PDFs among them.
+    const again = await tempDir();
+    const result = await buildSample(ctx(), options(again, STATES));
+    const written = await filesOf(again);
+    expect(written.filter((file) => file.startsWith('assets/forms/'))).toHaveLength(2);
+    let total = 0;
+    for (const file of written) total += (await stat(join(again, file))).size;
+    expect(result.bytes).toBe(total);
+    await expect(
+      buildSample(ctx(), options(await tempDir(), { ...STATES, maxBytes: 1000 })),
+    ).rejects.toThrow(SampleTooLarge);
+  });
+
+  it('without a fillable form the builder fails and writes nothing', async () => {
+    const forms = [
+      sourceForm('ZZ', 'ZZ|link-only', 1),
+      sourceForm(SECOND, 'YY|link-only', 2),
+      // Fillable, but of another state: it does not count.
+      sourceForm('XX', 'XX|fillable', 3, { fillable: true }),
+    ];
+    const { ctx } = await setup(forms);
+    const dir = await tempDir();
+    await mkdir(join(dir, 'full'), { recursive: true });
+    await writeFile(join(dir, 'full', 'manifest.json'), '{"previous":true}\n');
+    await writeFile(join(dir, 'README.md'), '# Previous sample\n');
+    const before = await filesOf(dir);
+    const error: unknown = await buildSample(ctx(), options(dir, STATES)).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(SampleNoFillableForm);
+    expect((error as SampleNoFillableForm).code).toBe('sample_no_fillable_form');
+    expect((error as SampleNoFillableForm).kept).toEqual({ ZZ: 1, YY: 1 });
+    expect(await filesOf(dir)).toEqual(before);
+    expect(await readFile(join(dir, 'full', 'manifest.json'), 'utf8')).toBe('{"previous":true}\n');
+    expect(await readFile(join(dir, 'README.md'), 'utf8')).toBe('# Previous sample\n');
+  });
+
+  it('a fillable Washington form satisfies the check', async () => {
+    const forms = [
+      sourceForm('ZZ', 'ZZ|link-only', 1),
+      sourceForm(SECOND, 'YY|fillable', 2, { fillable: true }),
+    ];
+    const { ctx } = await setup(forms);
+    const dir = await tempDir();
+    await buildSample(ctx(), options(dir, STATES));
+    const kept = await formsOf(dir);
+    expect(kept.filter((row) => row.status === 'fillable').map((row) => row.state)).toEqual([
+      SECOND,
+    ]);
+    expect(await readFile(join(dir, 'README.md'), 'utf8')).not.toContain(LINK_ONLY_FORMS_LINE);
+  });
+
+  it('link-only forms build only with the option', async () => {
+    const linkOnly = [sourceForm('ZZ', 'ZZ|link-only', 1), sourceForm(SECOND, 'YY|link-only', 2)];
+    const { ctx } = await setup(linkOnly);
+    const dir = await tempDir();
+    const { lines, log } = captureLogger();
+    await buildSample({ ...ctx(), log }, options(dir, { ...STATES, allowLinkOnlyForms: true }));
+    const kept = await formsOf(dir);
+    expect(kept.map((row) => [row.source_key, row.status])).toEqual([
+      ['YY|link-only', 'link_only'],
+      ['ZZ|link-only', 'link_only'],
+    ]);
+    const warned = lines.filter((line) => line.parsed['event'] === 'sample.no_fillable_form');
+    expect(warned).toHaveLength(1);
+    expect(warned[0]?.parsed['keptForms']).toEqual({ ZZ: 1, YY: 1 });
+    const readme = (await readFile(join(dir, 'README.md'), 'utf8')).split('\n');
+    const line = readme.indexOf(LINK_ONLY_FORMS_LINE);
+    expect(line).toBeGreaterThan(readme.findIndex((l) => l.startsWith('Source geometry bundle:')));
+    expect(LINK_ONLY_FORMS_LINE).toBe(
+      'Forms: no fillable form; built with --allow-link-only-forms.',
+    );
+
+    // With a fillable form kept, the option changes nothing.
+    await resetStorage();
+    const fillable = await setup();
+    const plain = await tempDir();
+    const withOption = await tempDir();
+    const second = captureLogger();
+    await buildSample(fillable.ctx(), options(plain, STATES));
+    await buildSample(
+      { ...fillable.ctx(), log: second.log },
+      options(withOption, { ...STATES, allowLinkOnlyForms: true }),
+    );
+    expect(await readFile(join(withOption, 'README.md'), 'utf8')).not.toContain('Forms:');
+    expect(await readFile(join(withOption, 'README.md'), 'utf8')).toBe(
+      await readFile(join(plain, 'README.md'), 'utf8'),
+    );
+    expect(second.lines.some((l) => l.parsed['event'] === 'sample.no_fillable_form')).toBe(false);
   });
 });

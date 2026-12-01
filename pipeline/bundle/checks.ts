@@ -94,11 +94,13 @@ class Failures {
 /**
  * Every key resolves to a row of the bundle, every fallback runs through an exact district, every
  * district has a geometry row with its `geom_hash` and the WKB its quality calls for, and no
- * `source_key` repeats within a file.
+ * `source_key` repeats within a file. With `officeTypeIds` (the ids of data/office-types.yaml),
+ * every form's `office_type_id` is one of them.
  */
 export function integrityCheck(
   rows: AssembledRows,
   geometry: ReadonlyMap<string, BGeometry>,
+  officeTypeIds: ReadonlySet<string> | null = null,
 ): CheckResult {
   const failures = new Failures();
   const keys = (list: readonly { source_key: string }[]) => new Set(list.map((r) => r.source_key));
@@ -143,6 +145,12 @@ export function integrityCheck(
   }
   for (const row of rows.person_aliases)
     need('person_aliases.person_key', row.person_key, people, row.source_key);
+  for (const row of rows.forms) {
+    need('forms.jurisdiction_key', row.jurisdiction_key, jurisdictions, row.source_key);
+    if (officeTypeIds !== null) {
+      need('forms.office_type_id', row.office_type_id, officeTypeIds, row.source_key);
+    }
+  }
   const officeSlugs = new Set(rows.offices.map((row) => row.slug));
   for (const row of rows.results) {
     need('results.office_key', row.office_key, officeSlugs, row.source_key);

@@ -14,6 +14,7 @@ import {
   SAMPLE_COUNTIES,
   SAMPLE_MAX_BYTES,
   SAMPLE_STATES,
+  SampleNoFillableForm,
   SampleSourceMissing,
   SampleTooLarge,
   buildSample,
@@ -287,11 +288,13 @@ function bundleCommand(deps: CliDeps): Command {
   };
 }
 
-const SAMPLE_USAGE = 'sample-bundle --out <dir>';
+const ALLOW_LINK_ONLY_FORMS = 'allow-link-only-forms';
+const SAMPLE_USAGE = `sample-bundle --out <dir> [--${ALLOW_LINK_ONLY_FORMS}]`;
 
 /**
- * `sample-bundle --out <dir>`: B-sample's builder over the pipeline's home. A relative `--out` is
- * resolved against the repository root. Exit 1 when the folder is too large or the source missing.
+ * `sample-bundle --out <dir> [--allow-link-only-forms]`: B-sample's builder over the pipeline's
+ * home. A relative `--out` is resolved against the repository root. Exit 1 when the folder is too
+ * large, the source missing, or no kept form is fillable without the option.
  */
 function sampleCommand(deps: CliDeps): Command {
   return {
@@ -305,7 +308,8 @@ function sampleCommand(deps: CliDeps): Command {
         out === '' ||
         args.states !== null ||
         args.dryRun ||
-        [...args.flags.keys()].some((flag) => flag !== 'out')
+        [...args.flags.keys()].some((flag) => flag !== 'out' && flag !== ALLOW_LINK_ONLY_FORMS) ||
+        (args.flags.get(ALLOW_LINK_ONLY_FORMS) ?? SWITCH_ON) !== SWITCH_ON
       ) {
         console.error(`usage: pnpm run pipeline ${SAMPLE_USAGE}`);
         return 2;
@@ -319,6 +323,7 @@ function sampleCommand(deps: CliDeps): Command {
           maxBytes: SAMPLE_MAX_BYTES,
           now: ctx.now,
           gitSha: await deps.bundleDeps().gitSha(root),
+          ...(args.flags.has(ALLOW_LINK_ONLY_FORMS) ? { allowLinkOnlyForms: true } : {}),
         });
         ctx.log.info('sample.result', {
           status: 'built',
@@ -336,6 +341,10 @@ function sampleCommand(deps: CliDeps): Command {
         }
         if (error instanceof SampleSourceMissing) {
           ctx.log.error('sample.result', { status: 'source_missing', reason: error.message });
+          return 1;
+        }
+        if (error instanceof SampleNoFillableForm) {
+          ctx.log.error('sample.result', { status: error.code, keptForms: error.kept });
           return 1;
         }
         throw error;
@@ -1007,13 +1016,16 @@ export async function main(
   const json = due === null ? null : takeSwitch(due.argv, JSON_SWITCH);
   const weekly = json === null ? null : takeSwitch(json.argv, WEEKLY);
   const saveFixture = weekly === null ? null : takeSwitch(weekly.argv, SAVE_FIXTURE);
+  const linkOnly =
+    saveFixture === null ? null : takeSwitch(saveFixture.argv, ALLOW_LINK_ONLY_FORMS);
   if (
     help === null ||
     check === null ||
     due === null ||
     json === null ||
     weekly === null ||
-    saveFixture === null
+    saveFixture === null ||
+    linkOnly === null
   ) {
     console.error(usage(commands));
     return 2;
@@ -1024,7 +1036,7 @@ export async function main(
   }
   let args: ParsedArgs;
   try {
-    args = parseArgs(saveFixture.argv);
+    args = parseArgs(linkOnly.argv);
     if (due.on) {
       // `--due` takes no value; the crawl reads it as the flag `due` with the switch's value.
       if (args.flags.has(DUE)) {
@@ -1036,10 +1048,12 @@ export async function main(
     if (json.on) {
       args = { ...args, flags: new Map([...args.flags, [JSON_SWITCH, 'on']]) };
     }
-    // `--weekly` and `--save-fixture` take no value either; the forms commands read them as flags.
+    // `--weekly`, `--save-fixture` and `--allow-link-only-forms` take no value either; their
+    // commands read them as flags.
     for (const [on, name] of [
       [weekly.on, WEEKLY],
       [saveFixture.on, SAVE_FIXTURE],
+      [linkOnly.on, ALLOW_LINK_ONLY_FORMS],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

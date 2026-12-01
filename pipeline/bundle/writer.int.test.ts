@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import {
@@ -5,6 +6,7 @@ import {
   BDistrictSchema,
   BElectionSchema,
   BFilingTrackSchema,
+  BFormSchema,
   BGeometrySchema,
   BGivenNameAliasSchema,
   BJurisdictionSchema,
@@ -24,6 +26,7 @@ import {
 import type {
   BElection,
   BFilingTrack,
+  BForm,
   BOffice,
   BOfficeholder,
   BResult,
@@ -37,11 +40,13 @@ import type { DataBucket } from '../lib/bucket.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import type { Fact } from '../lib/facts.ts';
 import { runStage } from '../lib/runner.ts';
+import { jurisdiction } from './testing/rows.ts';
 import { loadSlugRegistry, saveSlugRegistry } from '../lib/slug.ts';
 import { OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage, testRunId } from '../testing/setup.ts';
+import { FULL_FILES } from './assemble.ts';
 import { CoverageStatsSchema } from './coverage.ts';
 import {
   ZZ_TEMPLATE_FIXTURE,
@@ -775,7 +780,7 @@ async function setupR1(): Promise<{ bucket: DataBucket; deps: BundleDeps; stages
   const { bucket } = await getTestBucket('data');
   await writeZzStageOutputs(bucket);
   await writeLoader(bucket, LOADER_R1);
-  const deps = zzBundleDeps(await zzTemplatesDir(), { writerRevision: BUNDLE_SCHEMA_REVISION });
+  const deps = zzBundleDeps(await zzTemplatesDir(), { writerRevision: 1 });
   const ctx = await context(bucket, T1);
   const offices = (await loadStageRows(ctx, 's04-expand', 'ZZ', 'offices', BOfficeSchema)) ?? [];
   const elections =
@@ -1043,5 +1048,278 @@ describe('the bundle writer at revision 1', () => {
     expect(lines.some((line) => line.includes('MIT Election Data and Science Lab'))).toBe(true);
     expect(lines.some((line) => line.includes('(2024)') && line.includes('Census'))).toBe(true);
     expect(lines.some((line) => line.includes('Federal Election Commission'))).toBe(true);
+  });
+});
+
+// Revision 2: stage 12's forms and their PDFs (PIPE-bundle-writer, B-forms, B-assets).
+
+const LOADER_R2 = { ...LOADER, schema_revision: 2 };
+const R2 = '20261126T160000Z-full';
+
+/** A blank form's bytes: a PDF header and a fixture line; only its hash and length matter here. */
+function fixturePdf(n: number): Uint8Array {
+  return new TextEncoder().encode(`%PDF-1.7\n% fixture form ${String(n)}\n%%EOF\n`);
+}
+
+function formRow(
+  state: string,
+  sourceKey: string,
+  pdf: Uint8Array,
+  extra: Partial<BForm> = {},
+): BForm {
+  const sha256 = createHash('sha256').update(pdf).digest('hex');
+  return BFormSchema.parse({
+    source_key: sourceKey,
+    state,
+    office_type_id: null,
+    jurisdiction_key: null,
+    kind: 'declaration',
+    ballot_line: null,
+    title: 'Fixture Notice of Candidacy',
+    source_url: `https://example.test/${state.toLowerCase()}/forms/notice.pdf`,
+    asset: `../../assets/forms/${sha256}.pdf`,
+    sha256,
+    field_map: null,
+    status: 'link_only',
+    check_by_hand: false,
+    checked_at: '2026-11-20T00:00:00.000Z',
+    ...extra,
+  });
+}
+
+async function writeForms(
+  bucket: DataBucket,
+  state: string,
+  rows: readonly BForm[],
+): Promise<void> {
+  const result = await runStage(
+    fixtureStage('s12-forms', state, { forms: rows }),
+    await context(bucket, T1),
+    [state],
+    { dryRun: false },
+  );
+  expect(result.exitCode).toBe(0);
+}
+
+async function storePdf(bucket: DataBucket, pdf: Uint8Array): Promise<string> {
+  const sha256 = createHash('sha256').update(pdf).digest('hex');
+  await bucket.putBytes(bucketKeys.asset('forms', sha256, 'pdf'), pdf, 'application/pdf');
+  return sha256;
+}
+
+/**
+ * The ZZ outputs, a second fixture state ZY with a stage 1 output of its state jurisdiction only,
+ * stage 12 outputs of both (two ZZ forms sharing one PDF, one ZY form), their PDFs in the home and
+ * a revision 2 loader.
+ */
+async function setupR2(): Promise<{
+  bucket: DataBucket;
+  deps: BundleDeps;
+  pdfs: { shared: string; second: string };
+  forms: BForm[];
+}> {
+  const { bucket } = await getTestBucket('data');
+  await writeZzStageOutputs(bucket);
+  await writeLoader(bucket, LOADER_R2);
+  const ctx = await context(bucket, T1);
+  const zy = await runStage(
+    fixtureStage(
+      's01-base',
+      'ZY',
+      {
+        jurisdictions: [
+          jurisdiction('state:ZY', { kind: 'state', name: 'Fixture Second State', state: 'ZY' }),
+        ],
+        districts: [],
+        district_fallbacks: [],
+        geometry: [],
+        coverage: [],
+      },
+      {
+        datasets: {
+          'census-gus': {
+            edition: '2026',
+            downloaded_on: '2026-11-26',
+            source_url: 'https://example.test/gus.zip',
+          },
+        },
+        checks: ['listing_header', 'unit_counts', 'join_rate', 'geometry_valid:ZY'].map((name) => ({
+          name,
+          passed: true,
+          detail: 'passed',
+        })),
+      },
+    ),
+    ctx,
+    ['ZY'],
+    { dryRun: false },
+  );
+  expect(zy.exitCode).toBe(0);
+  const sharedPdf = fixturePdf(1);
+  const secondPdf = fixturePdf(2);
+  const shared = await storePdf(bucket, sharedPdf);
+  const second = await storePdf(bucket, secondPdf);
+  const forms = [
+    formRow('ZZ', 'ZZ|zz-notice|county-commission', sharedPdf, {
+      office_type_id: 'county-commission',
+      jurisdiction_key: 'state:ZZ',
+    }),
+    formRow('ZZ', 'ZZ|zz-notice|sheriff', sharedPdf, { office_type_id: 'sheriff' }),
+    formRow('ZY', 'ZY|zy-declaration', secondPdf, {
+      jurisdiction_key: 'state:ZY',
+      kind: 'other',
+      title: 'Fixture Declaration',
+    }),
+  ];
+  await writeForms(
+    bucket,
+    'ZZ',
+    forms.filter((row) => row.state === 'ZZ'),
+  );
+  await writeForms(
+    bucket,
+    'ZY',
+    forms.filter((row) => row.state === 'ZY'),
+  );
+  return {
+    bucket,
+    deps: zzBundleDeps(await zzTemplatesDir(), { writerRevision: 2 }),
+    pdfs: { shared, second },
+    forms,
+  };
+}
+
+describe('the bundle writer at revision 2', () => {
+  it("the full bundle carries every state's forms", async () => {
+    const { bucket, deps, forms } = await setupR2();
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R2);
+    expect(manifest.states).toEqual(['ZY', 'ZZ']);
+    expect(manifest.files.map((file) => file.name)).toEqual([...FULL_FILES]);
+    const rows = await bundleRows(bucket, R2, 'forms', BFormSchema);
+    const keys = forms
+      .map((row) => row.source_key)
+      .sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+    expect(rows.map((row) => row.source_key)).toEqual(keys);
+    expect(new Set(rows.map((row) => row.state))).toEqual(new Set(['ZY', 'ZZ']));
+    expect(manifest.files.find((file) => file.name === 'forms')?.rows).toBe(3);
+    // Each row is written with its keys in the schema's order.
+    const text = gunzipSync(
+      (await bucket.getBytes(`bundles/${R2}/forms.ndjson.gz`)) ?? new Uint8Array(),
+    ).toString('utf8');
+    const first = JSON.parse(text.split('\n')[0] ?? '{}') as Record<string, unknown>;
+    expect(Object.keys(first)).toEqual(Object.keys(BFormSchema.shape));
+    expect(manifest.checks.every((check) => check.passed)).toBe(true);
+  });
+
+  it('form assets are listed with kind form', async () => {
+    const { bucket, deps, pdfs } = await setupR2();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    const manifest = await manifestOf(bucket, R2);
+    const forms = manifest.assets.filter((asset) => asset.kind === 'form');
+    expect(forms).toEqual(
+      [pdfs.shared, pdfs.second].sort().map((sha256) => ({
+        path: `../../assets/forms/${sha256}.pdf`,
+        sha256,
+        kind: 'form',
+        bytes: fixturePdf(sha256 === pdfs.shared ? 1 : 2).byteLength,
+        content_type: 'application/pdf',
+      })),
+    );
+    // The photos are still listed, and the list is in path order.
+    expect(manifest.assets.some((asset) => asset.kind === 'photo')).toBe(true);
+    const paths = manifest.assets.map((asset) => asset.path);
+    expect(paths).toEqual(
+      [...paths].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b))),
+    );
+  });
+
+  it('the same outputs give byte-identical forms files', async () => {
+    const { bucket, deps } = await setupR2();
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    expect((await runBundle(await context(bucket, T2), NO_RERUN, deps)).status).toBe('published');
+    const a = await bucket.getBytes(`bundles/20261126T160000Z-full/forms.ndjson.gz`);
+    const b = await bucket.getBytes(`bundles/20261126T160001Z-full/forms.ndjson.gz`);
+    expect(a).not.toBeNull();
+    expect(Buffer.from(a ?? []).equals(Buffer.from(b ?? []))).toBe(true);
+    const assets = async (version: string) =>
+      (await manifestOf(bucket, version)).assets.filter((asset) => asset.kind === 'form');
+    expect(await assets('20261126T160001Z-full')).toEqual(await assets('20261126T160000Z-full'));
+  });
+
+  it('a missing form asset stops the run and publishes nothing', async () => {
+    const { bucket, deps, pdfs } = await setupR2();
+    await bucket.delete([bucketKeys.asset('forms', pdfs.second, 'pdf')]);
+    const { lines, log } = captureLogger();
+    const result = await runBundle({ ...(await context(bucket, T1)), log }, FULL, deps);
+    expect(result).toEqual({
+      status: 'stopped',
+      reason: 'form_asset_missing',
+      failed: [pdfs.second.slice(0, 12)],
+    });
+    await expectNothingPublished(bucket);
+    const missing = lines.filter((line) => line.parsed['event'] === 'form_asset_missing');
+    expect(missing).toHaveLength(1);
+    // Only the hash prefix reaches the log.
+    expect(lines.some((line) => line.raw.includes(pdfs.second))).toBe(false);
+  });
+
+  it('a form whose jurisdiction is not in the bundle fails integrity', async () => {
+    const { bucket, deps } = await setupR2();
+    await rewriteStageOutput(await context(bucket, T1), 's12-forms', 'ZY', {
+      forms: (rows) => rows.map((row) => ({ ...row, jurisdiction_key: 'census:999999' })),
+    });
+    const { lines, log } = captureLogger();
+    expect(await runBundle({ ...(await context(bucket, T1)), log }, FULL, deps)).toMatchObject({
+      status: 'stopped',
+      reason: 'checks_failed',
+      failed: ['referential_integrity'],
+    });
+    await expectNothingPublished(bucket);
+    const stopped = lines.find((line) => line.parsed['event'] === 'bundle.stopped');
+    expect(stopped?.raw).not.toContain('census:999999');
+  });
+
+  it('a form whose office type is not in data/office-types.yaml fails integrity', async () => {
+    const { bucket, deps } = await setupR2();
+    await rewriteStageOutput(await context(bucket, T1), 's12-forms', 'ZZ', {
+      forms: (rows) => rows.map((row) => ({ ...row, office_type_id: 'fixture-no-such-type' })),
+    });
+    expect(await runBundle(await context(bucket, T1), FULL, deps)).toMatchObject({
+      status: 'stopped',
+      reason: 'checks_failed',
+      failed: ['referential_integrity'],
+    });
+    await expectNothingPublished(bucket);
+  });
+
+  it('the manifest says revision 2', async () => {
+    const { bucket, deps } = await setupR2();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    expect((await manifestOf(bucket, R2)).schema_revision).toBe(2);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(2);
+  });
+
+  it('a loader at revision 1 refuses with loader_too_old', async () => {
+    const { bucket, deps } = await setupR2();
+    await writeLoader(bucket, LOADER_R1);
+    expect(await runBundle(await context(bucket, T1), FULL, deps)).toEqual({
+      status: 'stopped',
+      reason: 'loader_too_old',
+      failed: [],
+    });
+    await expectNothingPublished(bucket);
+  });
+
+  it('a writer below revision 2 writes no forms file and lists no form asset', async () => {
+    const { bucket } = await setupR2();
+    const deps = zzBundleDeps(await zzTemplatesDir(), { writerRevision: 1 });
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R2);
+    expect(manifest.files.map((file) => file.name)).toEqual(
+      FULL_FILES.filter((name) => name !== 'forms'),
+    );
+    expect(manifest.assets.some((asset) => asset.kind === 'form')).toBe(false);
+    expect(await bucket.getBytes(`bundles/${R2}/forms.ndjson.gz`)).toBeNull();
   });
 });

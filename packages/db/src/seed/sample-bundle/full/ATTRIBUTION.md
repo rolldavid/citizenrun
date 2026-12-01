@@ -1,6 +1,6 @@
 # Data attribution
 
-CitizenRun data bundle 20261130T000108Z-full, built 2026-11-30.
+CitizenRun data bundle 20261201T120754Z-full, built 2026-12-01.
 
 The compiled data in this bundle is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode. The legal code is also in the file data/LICENSE of the source repository.
 
@@ -21,12 +21,12 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Wikimedia Foundation. Wikidata Query Service, edition 2026-11-28, downloaded 2026-11-28. Licence: CC0-1.0. Source: https://query.wikidata.org/
 - Carlton Northern. carltonnorthern/nicknames, names.csv, edition ed160b3af2d17e1af8ebd570f10a10e4dade4ff4, downloaded 2026-11-27. Licence: Apache-2.0. Source: https://raw.githubusercontent.com/carltonnorthern/nicknames/ed160b3af2d17e1af8ebd570f10a10e4dade4ff4/names.csv
 - Office of the Federal Register and U.S. Government Publishing Office. 49 CFR Part 71, Standard Time Zone Boundaries. Licence: LicenseRef-PD-USGov. Source: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xml/CFR-2025-title49-vol1-part71.xml
-- MIT Election Data + Science Lab, 2025, "Precinct-Level Returns 2022 by Individual State", https://doi.org/10.7910/DVN/UYQIEP, Harvard Dataverse, V5. Precinct-Level Returns 2022 by Individual State, edition 2026-09-18, downloaded 2026-11-29. Licence: CC0-1.0. Source: https://doi.org/10.7910/DVN/UYQIEP
-- MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1. Precinct-Level Returns 2024 by Individual State, edition 2026-05-01, downloaded 2026-11-29. Licence: CC0-1.0. Source: https://doi.org/10.7910/DVN/NYTPDU
-- U.S. Census Bureau. TIGER/Line Shapefiles 2018 to 2024, congressional districts (2022), edition 2022, downloaded 2026-11-29. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/geo/tiger/TIGER2022/CD/
-- U.S. Census Bureau. TIGER/Line Shapefiles 2018 to 2024, congressional districts (2024), edition 2024, downloaded 2026-11-29. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/geo/tiger/TIGER2024/CD/
-- U.S. Census Bureau. TIGER/Line Shapefiles 2018 to 2024, state legislative districts (2022), edition 2022, downloaded 2026-11-29. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/geo/tiger/TIGER2022/SLDU/
-- U.S. Census Bureau. TIGER/Line Shapefiles 2018 to 2024, state legislative districts (2024), edition 2024, downloaded 2026-11-29. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/geo/tiger/TIGER2024/SLDU/
+- MIT Election Data + Science Lab, 2025, "Precinct-Level Returns 2022 by Individual State", https://doi.org/10.7910/DVN/UYQIEP, Harvard Dataverse, V5. Precinct-Level Returns 2022 by Individual State, edition 2026-09-18, downloaded 2026-12-01. Licence: CC0-1.0. Source: https://doi.org/10.7910/DVN/UYQIEP
+- MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1. Precinct-Level Returns 2024 by Individual State, edition 2026-05-01, downloaded 2026-12-01. Licence: CC0-1.0. Source: https://doi.org/10.7910/DVN/NYTPDU
+- U.S. Census Bureau. TIGER/Line Shapefiles 2018 to 2024, congressional districts (2022), edition 2022, downloaded 2026-12-01. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/geo/tiger/TIGER2022/CD/
+- U.S. Census Bureau. TIGER/Line Shapefiles 2018 to 2024, congressional districts (2024), edition 2024, downloaded 2026-12-01. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/geo/tiger/TIGER2024/CD/
+- U.S. Census Bureau. TIGER/Line Shapefiles 2018 to 2024, state legislative districts (2022), edition 2022, downloaded 2026-12-01. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/geo/tiger/TIGER2022/SLDU/
+- U.S. Census Bureau. TIGER/Line Shapefiles 2018 to 2024, state legislative districts (2024), edition 2024, downloaded 2026-12-01. Licence: LicenseRef-PD-USGov. Source: https://www2.census.gov/geo/tiger/TIGER2024/SLDU/
 - Federal Election Commission. All candidates file (2024), edition 2026-11-29, downloaded 2026-11-29. Licence: LicenseRef-PD-USGov. Source: https://www.fec.gov/files/bulk-downloads/2024/weball24.zip
 - Federal Election Commission. All candidates file (2026), edition 2026-11-29, downloaded 2026-11-29. Licence: LicenseRef-PD-USGov. Source: https://www.fec.gov/files/bulk-downloads/2026/weball26.zip
 - Voting and Election Science Team, 2020, "2020 Precinct-Level Election Results", https://doi.org/10.7910/DVN/K7760H, Harvard Dataverse, V49; CC BY 4.0. 2020 Precinct-Level Election Results, edition 2026-10-03, downloaded 2026-11-29. Licence: CC-BY-4.0. Source: https://doi.org/10.7910/DVN/K7760H
@@ -40,6 +40,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Durham County. Durham County publications. Source: https://dconc.gov/
 - City of Raleigh. City of Raleigh documents. Source: https://cityofraleigh0drupal.blob.core.usgovcloudapi.net/
 - Washington State Legislature. Revised Code of Washington and the state constitution. Source: https://leg.wa.gov/
+- Washington Secretary of State. Washington Secretary of State elections pages. Source: https://www.sos.wa.gov/
 - City of Spokane. City of Spokane charter and council pages. Source: https://my.spokanecity.org/
 - City of Tacoma. City of Tacoma council pages. Source: https://tacoma.gov/
 - Thurston County. Thurston County board pages. Source: https://www.thurstoncountywa.gov/
@@ -49,6 +50,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - City of Austin. City of Austin charter and election pages. Source: https://www.austintexas.gov/
 - City of El Paso. City of El Paso charter. Source: https://www2.elpasotexas.gov/
 - Louisiana State Legislature. Louisiana Revised Statutes and Constitution. Source: https://legis.la.gov/
+- Louisiana Board of Ethics. Louisiana Board of Ethics campaign finance schedules. Source: https://ethics.la.gov/
 - City of Baton Rouge and Parish of East Baton Rouge. City of Baton Rouge and Parish of East Baton Rouge. Source: https://www.brla.gov/
 - Virginia Division of Legislative Automated Systems. Code of Virginia (legacy Legislative Information System). Source: https://legacylis.virginia.gov/
 - Senate of Virginia. Senate of Virginia publications. Source: https://apps.senate.virginia.gov/
