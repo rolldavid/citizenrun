@@ -11,10 +11,12 @@ import {
   getTestBucket,
   getTestDb,
   insertConsent,
+  insertDeclaration,
+  insertOffice,
   insertUser,
   resetStorage,
 } from '@citizenrun/db/testing';
-import { ExportFileSchema } from '@citizenrun/shared';
+import { ExportFileSchema, resolveNotificationSettings } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { mediaUrl } from '@citizenrun/shared/storage';
@@ -68,6 +70,7 @@ describe('the export file', () => {
       tagPolicy: user.tagPolicy,
       personalize: user.personalize,
       acceptsHelp: user.acceptsHelp,
+      notificationSettings: resolveNotificationSettings(user.notificationSettings),
       locationPrecision: user.locationPrecision,
       createdAt: user.createdAt.toISOString(),
       onboardedAt: user.onboardedAt?.toISOString() ?? null,
@@ -123,6 +126,7 @@ describe('the export file', () => {
     expect(file.districts).toEqual([]);
     expect(file.follows).toEqual([]);
     expect(file.bookmarks).toEqual([]);
+    expect(file.declarations).toEqual([]);
     expect(file.fieldReportsFiled).toEqual([]);
   });
 
@@ -274,5 +278,108 @@ describe('the export file', () => {
     }
     expect(file.fieldReportsFiled).toHaveLength(1);
     expect(file.follows).toHaveLength(1);
+  });
+
+  it('holds the declarations', async () => {
+    const now = new FakeClock().now();
+    const db = getTestDb();
+    const user = await insertUser(db, {}, { now });
+    const first = await insertOffice(db);
+    const second = await insertOffice(db);
+    const third = await insertOffice(db);
+    const at = (minutes: number): Date => new Date(now.getTime() - minutes * 60_000);
+    const open = await insertDeclaration(db, {
+      userId: user.id,
+      officeId: first.id,
+      public: true,
+      createdAt: at(30),
+    });
+    const ended = await insertDeclaration(db, {
+      userId: user.id,
+      officeId: second.id,
+      createdAt: at(20),
+      endedAt: at(10),
+    });
+    const planState = {
+      steps: { check_eligibility: { done: true, done_at: at(5).toISOString() } },
+    };
+    const hidden = await insertDeclaration(db, {
+      userId: user.id,
+      officeId: third.id,
+      ballotLine: 'party:fixtureparty',
+      planState,
+      createdAt: at(15),
+    });
+    // Another user's declaration is never in the file.
+    const other = await insertDeclaration(db, { officeId: first.id, public: true });
+
+    const file = await buildExportFile(db, await getTestBucket('media'), user.id, now);
+
+    const expected = [open, ended, hidden]
+      .sort((a, b) => (a.id < b.id ? -1 : 1))
+      .map((row) => ({
+        id: row.id,
+        officeId: row.officeId,
+        electionId: row.electionId,
+        isPublic: row.isPublic,
+        ballotLine: row.ballotLine,
+        planState: row.planState,
+        createdAt: row.createdAt.toISOString(),
+        endedAt: row.endedAt?.toISOString() ?? null,
+      }));
+    expect(file.declarations).toEqual(expected);
+    // Ids are made from the creation time, so id order is creation order.
+    expect(file.declarations.map((entry) => entry.id)).toEqual([open.id, ended.id, hidden.id]);
+    for (const entry of file.declarations) {
+      expect(Object.keys(entry).sort()).toEqual([
+        'ballotLine',
+        'createdAt',
+        'electionId',
+        'endedAt',
+        'id',
+        'isPublic',
+        'officeId',
+        'planState',
+      ]);
+    }
+    expect(file.declarations.find((entry) => entry.id === hidden.id)).toEqual(
+      expect.objectContaining({ isPublic: false, ballotLine: 'party:fixtureparty', planState }),
+    );
+    expect(file.declarations.find((entry) => entry.id === ended.id)?.endedAt).toBe(
+      at(10).toISOString(),
+    );
+    expect(file.declarations.find((entry) => entry.id === open.id)).toEqual(
+      expect.objectContaining({ isPublic: true, endedAt: null }),
+    );
+    expect(JSON.stringify(file)).not.toContain(other.id);
+  });
+
+  it('holds the resolved notification settings', async () => {
+    const now = new FakeClock().now();
+    const db = getTestDb();
+    const sparse = await insertUser(
+      db,
+      { notificationSettings: { like: { push: false } } },
+      { now },
+    );
+    const empty = await insertUser(db, { notificationSettings: {} }, { now });
+    const media = await getTestBucket('media');
+    const defaults = resolveNotificationSettings({});
+
+    const file = await buildExportFile(db, media, sparse.id, now);
+    const plain = await buildExportFile(db, media, empty.id, now);
+
+    const settings = file.account.notificationSettings;
+    expect(settings.items).toHaveLength(16);
+    expect(settings.items.map((item) => item.type)).toEqual(
+      defaults.items.map((item) => item.type),
+    );
+    expect(settings.items.find((item) => item.type === 'like')?.push).toBe(false);
+    for (const item of settings.items.filter((entry) => entry.type !== 'like')) {
+      expect(item, item.type).toEqual(defaults.items.find((entry) => entry.type === item.type));
+    }
+    expect(settings.messagePreviews).toBe(true);
+    expect(plain.account.notificationSettings).toEqual(defaults);
+    expect(defaults.items.every((item) => item.push)).toBe(true);
   });
 });

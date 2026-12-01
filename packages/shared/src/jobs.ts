@@ -235,6 +235,15 @@ export const JOB_PAYLOADS = {
         provider: z.enum(['email', 'apple', 'google']),
       })
       .strict(),
+    z.object({ template: z.literal('deadline_reminder'), notificationId: Id }).strict(),
+    z
+      .object({
+        template: z.literal('deadline_changed'),
+        notificationId: Id,
+        // The changed fields, for the email's sentences.
+        fields: z.array(DeadlineChangeSchema.shape.field).min(1).max(11),
+      })
+      .strict(),
   ]),
   'bundle.poll': Empty,
   'bundle.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),

@@ -62,8 +62,9 @@ async function uploadExport(
 /**
  * J-account.export: writes one queued export as an ExportFile to `exports/<user id>/<export id>.json`
  * in `media` and marks it ready for EXPORT_FILE_TTL_MS. An export of an account being deleted ends
- * `failed`; on the last attempt a retryable error marks it `failed` before it is rethrown. No link
- * to the file is ever emailed or logged; the one log line holds the size.
+ * `failed`; on the last attempt a retryable error marks it `failed` before it is rethrown. The
+ * transaction that makes it ready raises the `export_ready` notice. No link to the file is ever
+ * emailed or logged; the one log line holds the size.
  */
 export const accountExport: JobDefinition<'account.export'> = {
   name: 'account.export',
@@ -105,7 +106,7 @@ export const accountExport: JobDefinition<'account.export'> = {
         if (owner === undefined || owner.status === 'deleting') {
           return false;
         }
-        await tx
+        const marked = await tx
           .update(dataExports)
           .set({
             status: 'ready',
@@ -113,7 +114,22 @@ export const accountExport: JobDefinition<'account.export'> = {
             readyAt: now,
             expiresAt: new Date(now.getTime() + EXPORT_FILE_TTL_MS),
           })
-          .where(and(eq(dataExports.id, exportId), eq(dataExports.status, 'queued')));
+          .where(and(eq(dataExports.id, exportId), eq(dataExports.status, 'queued')))
+          .returning({ id: dataExports.id });
+        // The notice joins the transaction that made the export ready, so it is raised once.
+        if (marked.length > 0) {
+          await ctx.enqueue(
+            'notify.event',
+            {
+              event: 'account_notice',
+              userId: row.userId,
+              kind: 'export_ready',
+              subjectType: 'export',
+              subjectId: exportId,
+            },
+            { tx },
+          );
+        }
         return true;
       });
       if (!ready) {

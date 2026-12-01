@@ -1,3 +1,5 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { env } from 'node:process';
 import { BRAND, EMAIL_STYLES, createI18n } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { escapeHtml } from './escape.ts';
@@ -165,5 +167,154 @@ describe('user emails', () => {
         'Sign in with Apple was added to your account on March 5, 2027.\n',
     );
     expect(deleted(NO_CONTACTS).text.endsWith('Backups age out within 27 days.\n')).toBe(true);
+  });
+});
+
+const PUBLIC_URL = 'https://app.example.test';
+const UNSUBSCRIBE_URL = `${PUBLIC_URL}/unsubscribe?token=fixture.token`;
+
+function deadlineEmails(contacts: EmailContacts = FIXTURE_CONTACTS): {
+  reminder: ReturnType<typeof renderEmail>;
+  changed: ReturnType<typeof renderEmail>;
+} {
+  const base = { locale: 'en', contacts, publicUrl: PUBLIC_URL, unsubscribeUrl: UNSUBSCRIBE_URL };
+  return {
+    reminder: renderEmail(
+      'deadline_reminder',
+      {
+        ...base,
+        days: 14,
+        named: {
+          office: 'Fixture Office',
+          slug: 'fixture-office',
+          closesOn: '2027-04-01',
+          closesTime: '17:00',
+          timezone: 'America/New_York',
+          track: { confidence: 'high', sourceUrl: 'https://elections.example.test/filing' },
+        },
+      },
+      t,
+    ),
+    changed: renderEmail(
+      'deadline_changed',
+      {
+        ...base,
+        named: { office: 'Fixture Office', slug: 'fixture-office' },
+        fields: ['closes_on'],
+      },
+      t,
+    ),
+  };
+}
+
+describe('the deadline emails', () => {
+  it('the footer carries the address, why, unsubscribe and settings', () => {
+    const { reminder, changed } = deadlineEmails();
+    const whys = {
+      reminder:
+        "You get this email because you turned on deadline emails for offices you're running for.",
+      changed: "You get this email because you're running for this office.",
+    };
+    for (const [name, email] of [
+      ['reminder', reminder],
+      ['changed', changed],
+    ] as const) {
+      const footer = [
+        ADDRESS_LINE,
+        whys[name],
+        `Unsubscribe from these emails\n${UNSUBSCRIBE_URL}`,
+        `Manage notifications in Settings\n${PUBLIC_URL}/settings/notifications`,
+      ];
+      expect(email.text.endsWith(`\n\n${footer.join('\n\n')}\n`), name).toBe(true);
+      const footerStyle = `style="${escapeHtml(EMAIL_STYLES.footer)}"`;
+      const linkStyle = `style="${escapeHtml(EMAIL_STYLES.link)}"`;
+      expect(email.html, name).toContain(
+        `<hr style="${escapeHtml(EMAIL_STYLES.rule)}">` +
+          `<p ${footerStyle}>${escapeHtml(ADDRESS_LINE)}</p>` +
+          `<p ${footerStyle}>${escapeHtml(whys[name])}</p>` +
+          `<p ${footerStyle}><a href="${escapeHtml(UNSUBSCRIBE_URL)}" ${linkStyle}>Unsubscribe from these emails</a></p>` +
+          `<p ${footerStyle}><a href="${PUBLIC_URL}/settings/notifications" ${linkStyle}>Manage notifications in Settings</a></p>` +
+          '</div>',
+      );
+      // The footer's unsubscribe link is the header's URL.
+      expect(email.headers, name).toEqual({
+        'List-Unsubscribe': `<${UNSUBSCRIBE_URL}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      });
+    }
+  });
+
+  it('a message carries the headers only when the email has them', () => {
+    const { reminder } = deadlineEmails();
+    const message = toEmailMessage(reminder, {
+      to: 'user@example.test',
+      jobId: JOB_ID,
+      contacts: FIXTURE_CONTACTS,
+    });
+    expect(message.headers).toEqual({
+      'List-Unsubscribe': `<${UNSUBSCRIBE_URL}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    });
+    expect(message.replyTo).toBe('support@example.test');
+    expect(signin('apple').headers).toBeNull();
+    expect(deleted().headers).toBeNull();
+  });
+
+  it('uses only the email style values, with no image and no remote content', () => {
+    const allowed = new Set(Object.values(EMAIL_STYLES).map((value) => escapeHtml(value)));
+    const { reminder, changed } = deadlineEmails();
+    for (const email of [reminder, changed]) {
+      const styles = [...email.html.matchAll(/style="([^"]*)"/g)].map((match) => match[1]);
+      expect(styles.length).toBeGreaterThan(0);
+      for (const value of styles) {
+        expect(allowed.has(value ?? '')).toBe(true);
+      }
+      expect(email.html).not.toContain('<img');
+      expect(email.html).not.toContain('src=');
+      expect(email.html).not.toContain('<link');
+      expect(email.html).not.toContain('<script');
+      expect(email.html).not.toContain('url(');
+      // Links only: the button and the two footer links.
+      expect(email.html.match(/<a /g)).toHaveLength(3);
+    }
+  });
+});
+
+const GOLDEN_DIR = new URL('./__golden__/', import.meta.url);
+
+/**
+ * Compares `actual` with the golden file `name`. The file is written only by a run with
+ * UPDATE_GOLDEN=1 on the code it guards, and read by hand before it is committed.
+ */
+function expectGolden(name: string, actual: string): void {
+  const file = new URL(name, GOLDEN_DIR);
+  if (env['UPDATE_GOLDEN'] === '1') {
+    mkdirSync(GOLDEN_DIR, { recursive: true });
+    writeFileSync(file, actual);
+    return;
+  }
+  if (!existsSync(file)) {
+    throw new Error(`Golden file ${name} is missing; run the test once with UPDATE_GOLDEN=1`);
+  }
+  expect(actual, name).toBe(readFileSync(file, 'utf8'));
+}
+
+describe('the account emails', () => {
+  it('the account emails are unchanged', () => {
+    const cases: { name: string; email: ReturnType<typeof renderEmail> }[] = [];
+    for (const provider of ['email', 'apple', 'google'] as const) {
+      cases.push({
+        name: `signin-${provider}-contacts`,
+        email: signin(provider, FIXTURE_CONTACTS),
+      });
+      cases.push({ name: `signin-${provider}-no-contacts`, email: signin(provider, NO_CONTACTS) });
+    }
+    cases.push({ name: 'deleted-contacts', email: deleted(FIXTURE_CONTACTS) });
+    cases.push({ name: 'deleted-no-contacts', email: deleted(NO_CONTACTS) });
+    for (const { name, email } of cases) {
+      expectGolden(`${name}.html`, email.html);
+      expectGolden(`${name}.txt`, email.text);
+      expectGolden(`${name}.subject.txt`, email.subject);
+    }
   });
 });

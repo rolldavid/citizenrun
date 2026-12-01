@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
+import { resolveNotificationSettings } from '../notifications/settings.ts';
 import * as me from './me.ts';
 import {
   AccountDeletionViewSchema,
@@ -275,6 +276,7 @@ describe('ExportFile', () => {
       tagPolicy: 'everyone',
       personalize: true,
       acceptsHelp: true,
+      notificationSettings: resolveNotificationSettings({}),
       locationPrecision: null,
       createdAt: '2027-01-15T10:00:00.000Z',
       onboardedAt: null,
@@ -286,6 +288,7 @@ describe('ExportFile', () => {
     districts: [],
     follows: [],
     bookmarks: [],
+    declarations: [],
     fieldReportsFiled: [],
   };
 
@@ -300,9 +303,9 @@ describe('ExportFile', () => {
       'districts',
       'follows',
       'bookmarks',
+      'declarations',
       'fieldReportsFiled',
     ]);
-    expect(Object.keys(ExportFileSchema.shape.account.shape)).not.toContain('notificationSettings');
     expect(Object.keys(ExportFileSchema.shape.account.shape)).not.toContain('calendarTokenHash');
     const result = ExportFileSchema.safeParse(EMPTY_FILE);
     expect(result.success).toBe(true);
@@ -345,6 +348,43 @@ describe('ExportFile', () => {
       }).success,
     ).toBe(false);
     expect(ExportFileSchema.safeParse({ ...EMPTY_FILE, bookmarks: undefined }).success).toBe(false);
+  });
+
+  it('the export file holds declarations and resolved settings', () => {
+    expect(ExportFileSchema.shape.declarations).toBeDefined();
+    const accountKeys = Object.keys(ExportFileSchema.shape.account.shape);
+    expect(accountKeys.indexOf('notificationSettings')).toBe(
+      accountKeys.indexOf('acceptsHelp') + 1,
+    );
+    // The resolved shape parses; the stored sparse object does not.
+    expect(ExportFileSchema.safeParse(EMPTY_FILE).success).toBe(true);
+    expect(
+      ExportFileSchema.safeParse({
+        ...EMPTY_FILE,
+        account: { ...EMPTY_FILE.account, notificationSettings: {} },
+      }).success,
+    ).toBe(false);
+    const declaration = {
+      id: OFFICE_ID,
+      officeId: OFFICE_ID,
+      electionId: null,
+      isPublic: false,
+      ballotLine: null,
+      planState: { steps: {} },
+      createdAt: AT,
+      endedAt: null,
+    };
+    const file = { ...EMPTY_FILE, declarations: [declaration] };
+    expect(ExportFileSchema.parse(file)).toEqual(file);
+    expect(
+      ExportFileSchema.safeParse({
+        ...EMPTY_FILE,
+        declarations: [{ ...declaration, isPublic: 'no' }],
+      }).success,
+    ).toBe(false);
+    expect(ExportFileSchema.safeParse({ ...EMPTY_FILE, declarations: undefined }).success).toBe(
+      false,
+    );
   });
 
   it('refuses another format version', () => {

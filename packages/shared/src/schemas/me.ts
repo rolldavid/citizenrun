@@ -327,6 +327,7 @@ export const ExportFileSchema = z
       tagPolicy: z.string(),
       personalize: z.boolean(),
       acceptsHelp: z.boolean(),
+      notificationSettings: NotificationSettingsSchema,
       locationPrecision: z.string().nullable(),
       createdAt: InstantSchema,
       onboardedAt: InstantSchema.nullable(),
@@ -358,6 +359,19 @@ export const ExportFileSchema = z
     ),
     bookmarks: z.array(
       z.strictObject({ officeId: z.uuid(), slug: z.string(), createdAt: InstantSchema }),
+    ),
+    declarations: z.array(
+      z.object({
+        id: z.uuid(),
+        officeId: z.uuid(),
+        electionId: z.uuid().nullable(),
+        isPublic: z.boolean(),
+        ballotLine: z.string().nullable(),
+        // The stored plan state as it is; required, as every key of the file is.
+        planState: z.unknown().refine((value) => value !== undefined),
+        createdAt: z.iso.datetime(),
+        endedAt: z.iso.datetime().nullable(),
+      }),
     ),
     fieldReportsFiled: z.array(
       z.strictObject({

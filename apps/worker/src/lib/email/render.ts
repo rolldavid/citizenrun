@@ -1,7 +1,10 @@
 import { assertNever } from '@citizenrun/shared';
-import type { EmailMessage } from '@citizenrun/shared';
+import type { DeadlineChangeField, EmailMessage } from '@citizenrun/shared';
 import { accountDeletedParts } from './account-deleted.ts';
-import { renderLayout } from './layout.ts';
+import { deadlineChangedParts } from './deadline-changed.ts';
+import { deadlineReminderParts } from './deadline-reminder.ts';
+import { renderLayout, renderLayoutText } from './layout.ts';
+import type { FooterLine, LayoutInput } from './layout.ts';
 import type { RenderedEmail, TFunction } from './ops-alert.ts';
 import { signinMethodAddedParts } from './signin-method-added.ts';
 
@@ -11,7 +14,11 @@ export type NotificationsT = TFunction;
 /** The brand's public contacts; null while the owner has not given one. */
 export type EmailContacts = { supportEmail: string | null; postalAddress: string | null };
 
-/** What each user email template is rendered from. `date` is a YYYY-MM-DD calendar date. */
+/**
+ * What each user email template is rendered from. `date` and `closesOn` are YYYY-MM-DD calendar
+ * dates, `closesTime` an `HH:MM` local time. A deadline email's `named` is null for the generic
+ * form of a private declaration (R-113).
+ */
 export type EmailTemplateData = {
   signin_method_added: {
     provider: 'email' | 'apple' | 'google';
@@ -20,12 +27,49 @@ export type EmailTemplateData = {
     contacts: EmailContacts;
   };
   account_deleted: { locale: string; contacts: EmailContacts };
+  deadline_reminder: {
+    locale: string;
+    contacts: EmailContacts;
+    publicUrl: string;
+    unsubscribeUrl: string;
+    days: number;
+    named: {
+      office: string;
+      slug: string;
+      closesOn: string;
+      closesTime: string | null;
+      timezone: string | null;
+      track: { confidence: 'high' | 'medium' | 'low'; sourceUrl: string | null } | null;
+    } | null;
+  };
+  deadline_changed: {
+    locale: string;
+    contacts: EmailContacts;
+    publicUrl: string;
+    unsubscribeUrl: string;
+    named: { office: string; slug: string } | null;
+    fields: readonly DeadlineChangeField[];
+  };
 };
 
 export type EmailTemplate = keyof EmailTemplateData;
 
-/** A user email's text before layout: its subject, its paragraphs and the footer line, or null. */
-export type EmailParts = { subject: string; paragraphs: readonly string[]; footer: string | null };
+/**
+ * A user email's text before layout: its subject, its paragraphs and the footer line, or null. An
+ * email a user can turn off also has its button, its footer lines (in place of `footer`) and its
+ * unsubscribe headers.
+ */
+export type EmailParts = {
+  subject: string;
+  paragraphs: readonly string[];
+  footer: string | null;
+  button?: { label: string; url: string };
+  footerLines?: readonly FooterLine[];
+  headers?: Record<string, string>;
+};
+
+/** A rendered user email: an ops alert's parts and the message headers, null when it has none. */
+export type RenderedUserEmail = RenderedEmail & { headers: Record<string, string> | null };
 
 function partsOf<T extends EmailTemplate>(
   template: T,
@@ -39,6 +83,10 @@ function partsOf<T extends EmailTemplate>(
     case 'account_deleted':
       // Every template's data holds the locale and the contacts, all this one reads.
       return accountDeletedParts(data, t);
+    case 'deadline_reminder':
+      return deadlineReminderParts(data as EmailTemplateData['deadline_reminder'], t); // T is this member here
+    case 'deadline_changed':
+      return deadlineChangedParts(data as EmailTemplateData['deadline_changed'], t); // T is this member here
     default:
       return assertNever(name);
   }
@@ -46,32 +94,39 @@ function partsOf<T extends EmailTemplate>(
 
 /**
  * One user email in the recipient's language: the subject, a plain-text body (the subject, then
- * each paragraph and the footer line, separated by blank lines) and the HTML of the one layout,
- * which escapes every text once. No unsubscribe header or link (CTL-79).
+ * each paragraph, the button and the footer, separated by blank lines) and the HTML of the one
+ * layout, which escapes every text once. Only an email a user can turn off has headers: the
+ * unsubscribe link and both unsubscribe headers (CTL-79, D-420).
  */
 export function renderEmail<T extends EmailTemplate>(
   template: T,
   data: EmailTemplateData[T],
   t: NotificationsT,
-): RenderedEmail {
-  const { subject, paragraphs, footer } = partsOf(template, data, t);
-  const text = `${[subject, ...paragraphs, ...(footer === null ? [] : [footer])].join('\n\n')}\n`;
-  const html = renderLayout({
-    title: subject,
-    heading: subject,
-    paragraphs,
-    footer,
+): RenderedUserEmail {
+  const parts = partsOf(template, data, t);
+  const layout: LayoutInput = {
+    title: parts.subject,
+    heading: parts.subject,
+    paragraphs: parts.paragraphs,
+    footer: parts.footer,
     lang: data.locale,
-  });
-  return { subject, text, html };
+    ...(parts.button === undefined ? {} : { button: parts.button }),
+    ...(parts.footerLines === undefined ? {} : { footerLines: parts.footerLines }),
+  };
+  return {
+    subject: parts.subject,
+    text: renderLayoutText(layout),
+    html: renderLayout(layout),
+    headers: parts.headers ?? null,
+  };
 }
 
 /**
- * The message for `sendEmail`: the job id as the idempotency key (D-246) and the support address
- * as the reply address, left out while it is not known.
+ * The message for `sendEmail`: the job id as the idempotency key (D-246), the support address as
+ * the reply address, left out while it is not known, and the headers only when the email has them.
  */
 export function toEmailMessage(
-  rendered: RenderedEmail,
+  rendered: RenderedUserEmail,
   args: { to: string; jobId: string; contacts: EmailContacts },
 ): EmailMessage {
   const { supportEmail } = args.contacts;
@@ -82,5 +137,6 @@ export function toEmailMessage(
     html: rendered.html,
     idempotencyKey: `job:${args.jobId}`,
     ...(supportEmail === null ? {} : { replyTo: supportEmail }),
+    ...(rendered.headers === null ? {} : { headers: rendered.headers }),
   };
 }

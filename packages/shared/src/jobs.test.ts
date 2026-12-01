@@ -283,10 +283,44 @@ describe('the job list', () => {
   it('an unknown email template is refused', () => {
     expect(
       JOB_PAYLOADS['notify.email'].safeParse({
-        template: 'deadline_reminder',
+        template: 'newsletter',
         notificationId: SAMPLE_ID,
       }).success,
     ).toBe(false);
+  });
+
+  it('the deadline email payloads', () => {
+    const schema = JOB_PAYLOADS['notify.email'];
+    expect(
+      schema.safeParse({ template: 'deadline_reminder', notificationId: SAMPLE_ID }).success,
+    ).toBe(true);
+    expect(
+      schema.safeParse({
+        template: 'deadline_changed',
+        notificationId: SAMPLE_ID,
+        fields: ['closes_on'],
+      }).success,
+    ).toBe(true);
+    expect(
+      schema.safeParse({ template: 'deadline_changed', notificationId: SAMPLE_ID, fields: [] })
+        .success,
+    ).toBe(false);
+    expect(
+      schema.safeParse({
+        template: 'deadline_changed',
+        notificationId: SAMPLE_ID,
+        fields: Array.from({ length: 12 }, () => 'closes_on'),
+      }).success,
+    ).toBe(false);
+    expect(
+      schema.safeParse({
+        template: 'deadline_changed',
+        notificationId: SAMPLE_ID,
+        fields: ['closes_on'],
+        office: 'Fixture Office',
+      }).success,
+    ).toBe(false);
+    expect(schema.safeParse({ template: 'deadline_reminder' }).success).toBe(false);
   });
 
   it('extra payload keys are refused', () => {
