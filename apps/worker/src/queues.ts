@@ -15,6 +15,7 @@ import { cleanupRetention } from './jobs/cleanup/retention.ts';
 import { uploadsCleanup } from './jobs/cleanup/uploads-cleanup.ts';
 import { dbSizeCheck } from './jobs/db/size-check.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
+import { notifyDeadlines } from './jobs/notify/deadlines.ts';
 import { notifyEmail } from './jobs/notify/email.ts';
 import { opsAlertJob } from './jobs/ops/alert.ts';
 import { backupCheckJob } from './jobs/ops/backup-check.ts';
@@ -61,6 +62,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   fieldReportsExport,
   scoreOffices,
   tilesPrewarmJob,
+  notifyDeadlines,
 ];
 
 /** Every schedule, crons in UTC; nothing else calls pg-boss `schedule`. */
@@ -163,6 +165,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     queue: 'score.offices',
     cron: '10 11 * * *',
     data: { scope: 'all', reason: 'nightly' },
+    key: '',
+    missed: 'once',
+  },
+  // 8:05 am Pacific standard time; earlier zones are held to 08:00 by quiet hours.
+  {
+    id: 'S-notify.deadlines',
+    queue: 'notify.deadlines',
+    cron: '5 16 * * *',
+    data: {},
     key: '',
     missed: 'once',
   },
