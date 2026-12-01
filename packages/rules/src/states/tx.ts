@@ -29,6 +29,8 @@ import type {
   StateRules,
   TrackOut,
 } from '../types.ts';
+import { TX_RUN_PLANS } from './tx.run-plan.ts';
+import { selectRunPlan } from './run-plan-table.ts';
 
 const STATE = 'TX';
 
@@ -964,5 +966,5 @@ export const txRules: StateRules = {
   certificationDate: ({ office, contest: contestRef }) => txCertification(office, contestRef),
   // Local Gov't Code § 152.013(a): the commissioners court sets county officers' pay each year.
   countyPay: () => null,
-  runPlan: () => null,
+  runPlan: (officeTypeId, track, on) => selectRunPlan(TX_RUN_PLANS, officeTypeId, track, on),
 };

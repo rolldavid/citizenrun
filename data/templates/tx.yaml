@@ -73,8 +73,53 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+          - kind: other
+            value: 'well informed in the law of the State'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+            quote: 'there shall be elected in each county, by the qualified voters, a County Judge, who shall be well informed in the law of the State;'
+            citation: 'Tex. Const. art. 5, § 15'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -111,8 +156,43 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -149,8 +229,43 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -187,8 +302,43 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -225,8 +375,43 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -271,8 +456,48 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -317,8 +542,48 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -363,8 +628,53 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+          - kind: other
+            value: 'holds an active permanent peace officer license, or meets § 85.0011(b)(2)(B) and obtains one within the time the Occupations Code allows'
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.85.htm
+            quote: '(c) A person is not eligible to be a candidate for the office of sheriff unless the person holds an active permanent peace officer license under Chapter 1701, Occupations Code, or is a person described by Subsection (b)(2)(B)(i) or (ii) and obtains a license within the time provided by Section 1701.302(a), Occupations Code.'
+            citation: "Tex. Local Gov't Code § 85.0011(c)"
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -412,8 +722,48 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -471,8 +821,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -511,8 +891,33 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -559,8 +964,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -599,8 +1034,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -639,8 +1104,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -679,8 +1174,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -719,8 +1244,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -759,8 +1314,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -799,8 +1384,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -839,8 +1454,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -879,8 +1524,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -919,8 +1594,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -959,8 +1664,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1007,8 +1742,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1047,8 +1812,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1087,8 +1882,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1127,8 +1952,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1167,8 +2022,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1207,8 +2092,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1247,8 +2162,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1287,8 +2232,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1327,8 +2302,38 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1385,8 +2390,28 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '30'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: 'He shall be at least thirty years of age, a citizen of the United States, and shall have resided in this State at least five years immediately preceding his election.'
+        citation: 'Tex. Const. art. 4, § 4'
+      - kind: residency
+        value: 'resided in Texas at least five years immediately before the election'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: 'He shall be at least thirty years of age, a citizen of the United States, and shall have resided in this State at least five years immediately preceding his election.'
+        citation: 'Tex. Const. art. 4, § 4'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: 'He shall be at least thirty years of age, a citizen of the United States, and shall have resided in this State at least five years immediately preceding his election.'
+        citation: 'Tex. Const. art. 4, § 4'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
     district: null
     wikidata_position: null
     roster_url: null
@@ -1430,8 +2455,33 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '30'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: 'He shall be at least thirty years of age, a citizen of the United States, and shall have resided in this State at least five years immediately preceding his election.'
+        citation: 'Tex. Const. art. 4, §§ 4 and 16(a)'
+      - kind: residency
+        value: 'resided in Texas at least five years immediately before the election'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: 'He shall be at least thirty years of age, a citizen of the United States, and shall have resided in this State at least five years immediately preceding his election.'
+        citation: 'Tex. Const. art. 4, §§ 4 and 16(a)'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: 'He shall be at least thirty years of age, a citizen of the United States, and shall have resided in this State at least five years immediately preceding his election.'
+        citation: 'Tex. Const. art. 4, §§ 4 and 16(a)'
+      - kind: other
+        value: 'the same qualifications as the Governor'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: '(a) There shall also be a Lieutenant Governor, who shall be chosen at every election for Governor by the same voters, in the same manner, continue in office for the same time, and possess the same qualifications.'
+        citation: 'Tex. Const. art. 4, § 16(a)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
     district: null
     wikidata_position: null
     roster_url: null
@@ -1475,8 +2525,43 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '18'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+        citation: 'Tex. Elec. Code § 141.001(a)(2)'
+      - kind: residency
+        value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+        citation: 'Tex. Elec. Code § 141.001(a)(5)'
+      - kind: registered_voter
+        value: 'registered to vote in the territory of the office'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+        citation: 'Tex. Elec. Code § 141.001(a)(6)'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(1) be a United States citizen;'
+        citation: 'Tex. Elec. Code § 141.001(a)(1)'
+      - kind: other
+        value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+        citation: 'Tex. Elec. Code § 141.001(a)(3)'
+      - kind: other
+        value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+        citation: 'Tex. Elec. Code § 141.001(a)(4)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
     district: null
     wikidata_position: null
     roster_url: null
@@ -1520,8 +2605,43 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '18'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+        citation: 'Tex. Elec. Code § 141.001(a)(2)'
+      - kind: residency
+        value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+        citation: 'Tex. Elec. Code § 141.001(a)(5)'
+      - kind: registered_voter
+        value: 'registered to vote in the territory of the office'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+        citation: 'Tex. Elec. Code § 141.001(a)(6)'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(1) be a United States citizen;'
+        citation: 'Tex. Elec. Code § 141.001(a)(1)'
+      - kind: other
+        value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+        citation: 'Tex. Elec. Code § 141.001(a)(3)'
+      - kind: other
+        value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+        citation: 'Tex. Elec. Code § 141.001(a)(4)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
     district: null
     wikidata_position: Q8350359
     roster_url: null
@@ -1565,8 +2685,43 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '18'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+        citation: 'Tex. Elec. Code § 141.001(a)(2)'
+      - kind: residency
+        value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+        citation: 'Tex. Elec. Code § 141.001(a)(5)'
+      - kind: registered_voter
+        value: 'registered to vote in the territory of the office'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+        citation: 'Tex. Elec. Code § 141.001(a)(6)'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(1) be a United States citizen;'
+        citation: 'Tex. Elec. Code § 141.001(a)(1)'
+      - kind: other
+        value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+        citation: 'Tex. Elec. Code § 141.001(a)(3)'
+      - kind: other
+        value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+        citation: 'Tex. Elec. Code § 141.001(a)(4)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
     district: null
     wikidata_position: Q124518473
     roster_url: null
@@ -1635,8 +2790,38 @@ legislature:
     schedule: tx_state_general
     track_set: tx_partisan
     powers: []
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Senator, unless he be a citizen of the United States, and, at the time of his election a qualified voter of this State, and shall have been a resident of this State five years next preceding his election, and the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-six years.'
+        citation: 'Tex. Const. art. 3, § 6'
+      - kind: residency
+        value: 'resident of Texas five years before the election, the last year in the district'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Senator, unless he be a citizen of the United States, and, at the time of his election a qualified voter of this State, and shall have been a resident of this State five years next preceding his election, and the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-six years.'
+        citation: 'Tex. Const. art. 3, § 6'
+      - kind: registered_voter
+        value: 'qualified voter of Texas at the time of the election'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Senator, unless he be a citizen of the United States, and, at the time of his election a qualified voter of this State, and shall have been a resident of this State five years next preceding his election, and the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-six years.'
+        citation: 'Tex. Const. art. 3, § 6'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Senator, unless he be a citizen of the United States, and, at the time of his election a qualified voter of this State, and shall have been a resident of this State five years next preceding his election, and the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-six years.'
+        citation: 'Tex. Const. art. 3, § 6'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'a judge, the Secretary of State, the Attorney General, a clerk of a court of record or a holder of a lucrative office under the United States, this State or a foreign government is not eligible to the Legislature'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No judge of any Court, Secretary of State, Attorney General, Clerk of any Court of Record, or any person holding a lucrative office under the United States, or this State, or any foreign government shall during the term for which he is elected or appointed, be eligible to the Legislature.'
+        citation: 'Tex. Const. art. 3, § 19'
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
   - office_type: state-house
     title: State Representative, District {label}
     seats_per_district: null
@@ -1666,8 +2851,38 @@ legislature:
     schedule: tx_state_general
     track_set: tx_partisan
     powers: []
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '21'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Representative, unless he be a citizen of the United States, and, at the time of his election, a qualified voter of this State, and shall have been a resident of this State two years next preceding his election, the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-one years.'
+        citation: 'Tex. Const. art. 3, § 7'
+      - kind: residency
+        value: 'resident of Texas two years before the election, the last year in the district'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Representative, unless he be a citizen of the United States, and, at the time of his election, a qualified voter of this State, and shall have been a resident of this State two years next preceding his election, the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-one years.'
+        citation: 'Tex. Const. art. 3, § 7'
+      - kind: registered_voter
+        value: 'qualified voter of Texas at the time of the election'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Representative, unless he be a citizen of the United States, and, at the time of his election, a qualified voter of this State, and shall have been a resident of this State two years next preceding his election, the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-one years.'
+        citation: 'Tex. Const. art. 3, § 7'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Representative, unless he be a citizen of the United States, and, at the time of his election, a qualified voter of this State, and shall have been a resident of this State two years next preceding his election, the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-one years.'
+        citation: 'Tex. Const. art. 3, § 7'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'a judge, the Secretary of State, the Attorney General, a clerk of a court of record or a holder of a lucrative office under the United States, this State or a foreign government is not eligible to the Legislature'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No judge of any Court, Secretary of State, Attorney General, Clerk of any Court of Record, or any person holding a lucrative office under the United States, or this State, or any foreign government shall during the term for which he is elected or appointed, be eligible to the Legislature.'
+        citation: 'Tex. Const. art. 3, § 19'
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
 federal:
   us_house:
     partisan:
@@ -1740,8 +2955,23 @@ party_committee:
       pay: null
       pay_range: null
       benefits: null
-      eligibility: []
-      job_restrictions: []
+      eligibility:
+        - kind: residency
+          value: 'resides in the election precinct'
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.171.htm
+          quote: '(a) To be eligible to be a candidate for or to serve as a precinct chair, a person must reside in the election precinct in addition to satisfying the other applicable eligibility requirements.'
+          citation: 'Tex. Elec. Code § 171.023(a)'
+        - kind: registered_voter
+          value: 'qualified voter of the county'
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.161.htm
+          quote: '(2) if the office is a county or precinct chair of a political party, be a qualified voter of the county.'
+          citation: 'Tex. Elec. Code § 161.005(a)(2)'
+      job_restrictions:
+        - kind: outside_employment_ban
+          value: 'may not be a candidate for, or hold, an elective office of the federal, state or county government'
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.161.htm
+          quote: '(1) except as provided by Subsection (c), not be a candidate for nomination or election to, or be the holder of, an elective office of the federal, state, or county government; and'
+          citation: 'Tex. Elec. Code § 161.005(a)(1)'
       district: null
       wikidata_position: null
       roster_url: null
@@ -1777,8 +3007,18 @@ party_committee:
       pay: null
       pay_range: null
       benefits: null
-      eligibility: []
-      job_restrictions: []
+      eligibility:
+        - kind: registered_voter
+          value: 'qualified voter of the county'
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.161.htm
+          quote: '(2) if the office is a county or precinct chair of a political party, be a qualified voter of the county.'
+          citation: 'Tex. Elec. Code § 161.005(a)(2)'
+      job_restrictions:
+        - kind: outside_employment_ban
+          value: 'may not be a candidate for, or hold, an elective office of the federal, state or county government'
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.161.htm
+          quote: '(1) except as provided by Subsection (c), not be a candidate for nomination or election to, or be the holder of, an elective office of the federal, state, or county government; and'
+          citation: 'Tex. Elec. Code § 161.005(a)(1)'
       district: null
       wikidata_position: null
       roster_url: null

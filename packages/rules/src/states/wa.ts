@@ -27,6 +27,8 @@ import type {
   StateRules,
   TrackOut,
 } from '../types.ts';
+import { WA_RUN_PLANS } from './wa.run-plan.ts';
+import { selectRunPlan } from './run-plan-table.ts';
 
 const STATE = 'WA';
 
@@ -510,5 +512,5 @@ export const waRules: StateRules = {
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
   certificationDate: ({ office, contest }) => certificationDate(office, contest),
   countyPay: () => null,
-  runPlan: () => null,
+  runPlan: (officeTypeId, track, on) => selectRunPlan(WA_RUN_PLANS, officeTypeId, track, on),
 };

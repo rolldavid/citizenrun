@@ -44,7 +44,9 @@ describe('runPlanTemplate', () => {
     expect(spy).toHaveBeenCalledTimes(1);
     expect(spy).toHaveBeenCalledWith('county-commission', 'nonpartisan', '2027-03-01');
     // Another state's module is not asked.
-    expect(runPlanTemplate('WA', 'county-commission', 'nonpartisan', '2027-03-01')).toBeNull();
+    expect(runPlanTemplate('WA', 'county-commission', 'nonpartisan', '2027-03-01')?.state).toBe(
+      'WA',
+    );
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
