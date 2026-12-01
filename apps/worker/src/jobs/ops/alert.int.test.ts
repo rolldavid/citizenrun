@@ -29,6 +29,7 @@ const SAMPLES = {
     bundleId: '0195d2c4-0000-7000-8000-000000000002',
     version: '20270115T060000Z-full',
   },
+  push_credentials: {},
   cost_projection: { line: 'storage', value: 700_000_000_000, projected: 1050, threshold: 1000 },
 } as const satisfies Record<OpsAlertKind, Readonly<Record<string, string | number | null>>>;
 
@@ -153,6 +154,29 @@ describe('J-ops.alert', () => {
     const result = await runJob(opsAlertJob, { kind: 'job_failed', values: { 'Bad-Key': 1 } });
     expect(result.outcome).toBe('permanent');
     expect(result.mailer.sent).toEqual([]);
+  });
+
+  it('push credentials alert', async () => {
+    const result = await runJob(
+      opsAlertJob,
+      { kind: 'push_credentials', values: {} },
+      { env: { ADMIN_EMAILS: 'admin@example.test,second@example.test' } },
+    );
+    expect(result.outcome).toBe('completed');
+    expect(result.mailer.sent).toHaveLength(1);
+    const [email] = result.mailer.sent;
+    expect(email?.to).toEqual(['admin@example.test', 'second@example.test']);
+    expect(email?.subject).toBe(`[${APP_NAME} ci] Push credentials rejected`);
+    expect(email?.text).toContain(
+      "The push service rejected the app's credentials. Check the APNs key and the FCM key in EAS.",
+    );
+    for (const part of [email?.subject, email?.text, email?.html]) {
+      expect(part).not.toContain('{{');
+      expect(part).not.toContain('opsAlert');
+    }
+    expect(lines('ops.alert.sent')).toEqual([
+      expect.objectContaining({ kind: 'push_credentials' }),
+    ]);
   });
 
   it('logs no recipient, subject or value', async () => {

@@ -1,0 +1,249 @@
+import { createPool } from '@citizenrun/db';
+import {
+  captureLogs,
+  getTestDatabaseUrl,
+  getTestDb,
+  insertDeclaration,
+  insertJurisdiction,
+  insertOffice,
+  insertUser,
+} from '@citizenrun/db/testing';
+import { createLogger, newId } from '@citizenrun/shared';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { describe, expect, it } from 'vitest';
+import { loadPushRows } from './push-load.ts';
+import type { StoredNotification } from './push-load.ts';
+
+const log = createLogger({ service: 'worker', level: 'debug', sink: captureLogs().sink });
+
+async function office() {
+  const db = getTestDb();
+  const jurisdiction = await insertJurisdiction(db, {
+    name: 'Fixture County',
+    state: 'ZZ',
+    timezone: 'America/Denver',
+  });
+  return insertOffice(db, { jurisdictionId: jurisdiction.id });
+}
+
+function declarationRow(officeId: string, actorId: string): StoredNotification {
+  const id = newId();
+  return {
+    id,
+    type: 'public_declaration',
+    actorId,
+    target: { type: 'declaration', id: newId(), office_id: officeId },
+  };
+}
+
+function reminderRow(officeId: string): StoredNotification {
+  return {
+    id: newId(),
+    type: 'deadline_reminder',
+    actorId: null,
+    target: {
+      type: 'election',
+      id: newId(),
+      office_id: officeId,
+      declaration_id: null,
+      days: 14,
+      threshold: 14,
+      closes_on: '2027-03-16',
+      closes_time: null,
+    },
+  };
+}
+
+function changedRow(officeId: string, declarationId: string): StoredNotification {
+  return {
+    id: newId(),
+    type: 'deadline_changed',
+    actorId: null,
+    target: {
+      type: 'office',
+      id: officeId,
+      office_id: officeId,
+      declaration_id: declarationId,
+      bundle_id: null,
+      fields: ['fee_cents'],
+      old: [5000],
+      new: [7500],
+    },
+  };
+}
+
+describe('loadPushRows', () => {
+  it('loads facts in three statements', async () => {
+    const db = getTestDb();
+    const [first, second, third] = [await office(), await office(), await office()];
+    const recipient = await insertUser(db);
+    const a = await insertUser(db, { handle: 'fixture_a' });
+    const b = await insertUser(db, { handle: 'fixture_b' });
+    const stored = [
+      declarationRow(first.id, a.id),
+      declarationRow(second.id, b.id),
+      declarationRow(first.id, b.id),
+      changedRow(third.id, newId()),
+    ];
+
+    let statements = 0;
+    const pool = createPool(getTestDatabaseUrl(), { max: 3 });
+    try {
+      const counting = drizzle({
+        client: pool,
+        logger: {
+          logQuery: () => {
+            statements += 1;
+          },
+        },
+      });
+      const rows = await loadPushRows(counting, recipient.id, stored, log);
+      expect(statements).toBe(3);
+      expect(rows).toHaveLength(4);
+      // Newest first: the ids are time-ordered.
+      expect(rows.map((row) => row.id)).toEqual(
+        stored
+          .map((row) => row.id)
+          .sort()
+          .reverse(),
+      );
+      const facts = rows.find((row) => row.type === 'deadline_changed');
+      expect(facts).toEqual({
+        type: 'deadline_changed',
+        id: stored[3]?.id,
+        office: { id: third.id, slug: third.slug, title: third.title, timezone: 'America/Denver' },
+        generic: false,
+      });
+      const handles = rows.flatMap((row) =>
+        row.type === 'public_declaration' ? [row.actorHandle] : [],
+      );
+      expect(handles.sort()).toEqual(['fixture_a', 'fixture_b', 'fixture_b']);
+    } finally {
+      await pool.end();
+    }
+  });
+
+  it('marks a private declaration generic', async () => {
+    const db = getTestDb();
+    const target = await office();
+    const hidden = await insertUser(db);
+    await insertDeclaration(db, { userId: hidden.id, officeId: target.id, nameInAlerts: false });
+    const named = await insertUser(db);
+    await insertDeclaration(db, { userId: named.id, officeId: target.id, nameInAlerts: true });
+    const follower = await insertUser(db);
+
+    const read = async (userId: string) => {
+      const [row] = await loadPushRows(db, userId, [reminderRow(target.id)], log);
+      if (row?.type !== 'deadline_reminder') {
+        throw new Error('A reminder row was expected.');
+      }
+      return { generic: row.generic, declared: row.declared };
+    };
+    expect(await read(hidden.id)).toEqual({ generic: true, declared: true });
+    expect(await read(named.id)).toEqual({ generic: false, declared: true });
+    expect(await read(follower.id)).toEqual({ generic: false, declared: false });
+  });
+
+  it('a public declaration is never generic and an ended one is not counted', async () => {
+    const db = getTestDb();
+    const target = await office();
+    const open = await insertUser(db);
+    await insertDeclaration(db, {
+      userId: open.id,
+      officeId: target.id,
+      public: true,
+      nameInAlerts: false,
+    });
+    const ended = await insertUser(db);
+    await insertDeclaration(db, {
+      userId: ended.id,
+      officeId: target.id,
+      nameInAlerts: false,
+      endedAt: new Date('2027-01-01T00:00:00Z'),
+    });
+    for (const [userId, expected] of [
+      [open.id, { generic: false, declared: true }],
+      [ended.id, { generic: false, declared: false }],
+    ] as const) {
+      const [row] = await loadPushRows(db, userId, [reminderRow(target.id)], log);
+      expect(
+        row?.type === 'deadline_reminder' ? { generic: row.generic, declared: row.declared } : null,
+      ).toEqual(expected);
+    }
+  });
+
+  it('leaves out a row whose target fails its schema', async () => {
+    const db = getTestDb();
+    const target = await office();
+    const recipient = await insertUser(db);
+    const actor = await insertUser(db);
+    const broken: StoredNotification = {
+      id: newId(),
+      type: 'public_declaration',
+      actorId: actor.id,
+      target: { type: 'declaration', id: newId() },
+    };
+    const good = declarationRow(target.id, actor.id);
+    const rows = await loadPushRows(db, recipient.id, [broken, good], log);
+    expect(rows.map((row) => row.id)).toEqual([good.id]);
+    const lines = captureLogs().lines.filter(
+      (line) => line.parsed.event === 'notify.push.target_invalid',
+    );
+    expect(lines.map((line) => line.parsed)).toEqual([
+      expect.objectContaining({ level: 'warn', notificationId: broken.id }),
+    ]);
+  });
+
+  it('leaves out a row whose office is gone or whose actor has no handle', async () => {
+    const db = getTestDb();
+    const target = await office();
+    const recipient = await insertUser(db);
+    const nameless = await insertUser(db, { handle: null });
+    const rows = await loadPushRows(
+      db,
+      recipient.id,
+      [declarationRow(target.id, nameless.id), changedRow(newId(), newId())],
+      log,
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it('an export notice needs no query', async () => {
+    const db = getTestDb();
+    const recipient = await insertUser(db);
+    const exportId = newId();
+    const id = newId();
+    const rows = await loadPushRows(
+      db,
+      recipient.id,
+      [
+        {
+          id,
+          type: 'account_notice',
+          actorId: null,
+          target: {
+            type: 'user',
+            id: recipient.id,
+            notice: 'export_ready',
+            subject_type: 'export',
+            subject_id: exportId,
+          },
+        },
+        {
+          id: newId(),
+          type: 'account_notice',
+          actorId: null,
+          target: {
+            type: 'user',
+            id: recipient.id,
+            notice: 'suspended',
+            subject_type: 'user',
+            subject_id: recipient.id,
+          },
+        },
+      ],
+      log,
+    );
+    expect(rows).toEqual([{ type: 'account_notice', id, notice: 'export_ready' }]);
+  });
+});
