@@ -34,6 +34,80 @@
           "completesBy"
         ]
       },
+      "ActivityCommentRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "postId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "excerpt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "postId",
+          "excerpt"
+        ]
+      },
+      "ActivityOfficeRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "jurisdictionName": {
+            "type": "string"
+          },
+          "officeTypeId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "jurisdictionName",
+          "officeTypeId"
+        ]
+      },
+      "ActivityPostRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "post",
+              "repost",
+              "office_share"
+            ]
+          },
+          "thumb": {
+            "$ref": "#/components/schemas/MediaVariant"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "thumb"
+        ]
+      },
       "AgeRecord": {
         "type": [
           "object",
@@ -2117,6 +2191,10 @@
           "needsConfirmation"
         ]
       },
+      "LogoutAllBody": {
+        "type": "object",
+        "properties": {}
+      },
       "LogoutBody": {
         "type": "object",
         "properties": {
@@ -2293,6 +2371,37 @@
           "sources",
           "clusterBelowZoom",
           "legend"
+        ]
+      },
+      "MarkNotificationsReadBody": {
+        "type": "object",
+        "properties": {
+          "upTo": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          }
+        }
+      },
+      "MarkNotificationsReadResponse": {
+        "type": "object",
+        "properties": {
+          "unread": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "unread"
         ]
       },
       "Me": {
@@ -2668,6 +2777,999 @@
         "required": [
           "items",
           "messagePreviews"
+        ]
+      },
+      "NotificationView": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "like"
+                ]
+              },
+              "post": {
+                "$ref": "#/components/schemas/ActivityPostRef"
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "post"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "comment"
+                ]
+              },
+              "post": {
+                "$ref": "#/components/schemas/ActivityPostRef"
+              },
+              "comment": {
+                "$ref": "#/components/schemas/ActivityCommentRef"
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "post",
+              "comment"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "reply"
+                ]
+              },
+              "post": {
+                "$ref": "#/components/schemas/ActivityPostRef"
+              },
+              "comment": {
+                "$ref": "#/components/schemas/ActivityCommentRef"
+              },
+              "parentCommentId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "post",
+              "comment",
+              "parentCommentId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "repost"
+                ]
+              },
+              "post": {
+                "$ref": "#/components/schemas/ActivityPostRef"
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "post"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "follow"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "tag"
+                ]
+              },
+              "post": {
+                "$ref": "#/components/schemas/ActivityPostRef"
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "post"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "help_offer"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "new_filing"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "candidacyId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "person",
+              "candidacyId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "public_declaration"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "declarationId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "declarationId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "claim_prompt"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "candidacyId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "person",
+              "candidacyId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "deadline_reminder"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "electionId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "declarationId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "days": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 30
+              },
+              "closesOn": {
+                "type": "string",
+                "format": "date"
+              },
+              "closesTime": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^\\d{2}:\\d{2}$"
+              },
+              "timezone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "electionId",
+              "declarationId",
+              "days",
+              "closesOn",
+              "closesTime",
+              "timezone"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "deadline_changed"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "electionId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "declarationId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "changedFields": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "election_date",
+                    "opens_on",
+                    "closes_on",
+                    "closes_time",
+                    "petition_opens",
+                    "petition_due",
+                    "fee_cents",
+                    "signatures",
+                    "where_to_file",
+                    "eligibility",
+                    "form_status"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "electionId",
+              "declarationId",
+              "changedFields"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "claim_decision"
+                ]
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "claimId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "approved",
+                  "rejected",
+                  "revoked"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "person",
+              "claimId",
+              "decision"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "report_outcome"
+                ]
+              },
+              "reportId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "actioned",
+                  "dismissed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "reportId",
+              "outcome"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "account_notice"
+                ]
+              },
+              "notice": {
+                "type": "string",
+                "enum": [
+                  "suspended",
+                  "restored",
+                  "content_removed",
+                  "post_failed",
+                  "export_ready",
+                  "profile_reset",
+                  "links_approved",
+                  "links_rejected"
+                ]
+              },
+              "subjectType": {
+                "type": "string",
+                "enum": [
+                  "user",
+                  "post",
+                  "comment",
+                  "declaration",
+                  "export",
+                  "person"
+                ]
+              },
+              "subjectId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "notice",
+              "subjectType",
+              "subjectId"
+            ]
+          }
+        ]
+      },
+      "NotificationsPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationView"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pinned": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationView"
+            },
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "pinned"
         ]
       },
       "OfficeBookmarkState": {
@@ -5117,6 +6219,38 @@
         "type": "object",
         "properties": {}
       },
+      "ReceiveResendWebhookBody": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "to": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 254
+                },
+                "minItems": 1,
+                "maxItems": 50
+              }
+            }
+          }
+        },
+        "required": [
+          "type",
+          "data"
+        ]
+      },
+      "ReceiveResendWebhookResponse": {
+        "type": "object",
+        "properties": {}
+      },
       "RecordAgeSignalBody": {
         "type": "object",
         "properties": {
@@ -5172,6 +6306,24 @@
         },
         "required": [
           "officeId"
+        ]
+      },
+      "RegisterPushTokenBody": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^Expo(nent)?PushToken\\[[^\\]]{1,200}\\]$"
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "token",
+          "timezone"
         ]
       },
       "RequestExportBody": {
@@ -6583,6 +7735,35 @@
           }
         }
       },
+      "UpdateNotificationSettingsBody": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "$ref": "#/components/schemas/SettableNotificationType"
+                },
+                "push": {
+                  "type": "boolean"
+                },
+                "email": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "maxItems": 16
+          },
+          "messagePreviews": {
+            "type": "boolean"
+          }
+        }
+      },
       "UploadTicket": {
         "type": "object",
         "properties": {
@@ -7658,6 +8839,88 @@
           },
           "401": {
             "description": "The bearer token does not resolve.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/logout-all": {
+      "post": {
+        "operationId": "logoutAll",
+        "tags": [
+          "auth"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "auth.logout",
+          "allowWhenSuspended": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogoutAllBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Every session ended; on the web the session cookie is cleared."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10504,6 +11767,106 @@
         }
       }
     },
+    "/v1/me/notification-settings": {
+      "patch": {
+        "operationId": "updateNotificationSettings",
+        "tags": [
+          "me"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "me.write",
+          "allowWhenSuspended": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "email_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationSettingsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Every switchable type with its settings after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "An email channel needs an email address.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me/onboarding/skip": {
       "post": {
         "operationId": "skipOnboardingStep",
@@ -10583,6 +11946,281 @@
           },
           "409": {
             "description": "The step has not been reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/push-tokens": {
+      "post": {
+        "operationId": "registerPushToken",
+        "tags": [
+          "me"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "me.pushToken",
+          "allowWhenSuspended": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "push_not_supported",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterPushTokenBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The token is stored for this session."
+          },
+          "400": {
+            "description": "The token or the zone is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A web session has no push.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/notifications": {
+      "get": {
+        "operationId": "listNotifications",
+        "tags": [
+          "notifications"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "notifications"
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "unauthenticated",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the viewer's Activity, and on the first page the unread pinned rows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/notifications/read": {
+      "post": {
+        "operationId": "markNotificationsRead",
+        "tags": [
+          "notifications"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "notifications"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkNotificationsReadBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The rows are read; the viewer's unread count after the update.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkNotificationsReadResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12591,6 +14229,121 @@
           },
           "429": {
             "description": "The daily avatar limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/webhooks/resend": {
+      "post": {
+        "operationId": "receiveResendWebhook",
+        "tags": [
+          "notifications"
+        ],
+        "x-route": {
+          "auth": "none",
+          "rateLimit": "notifications.webhook",
+          "public": true,
+          "originCheck": "exempt",
+          "clientHeader": "exempt"
+        },
+        "x-errors": [
+          "invalid_request",
+          "signature_invalid",
+          "payload_too_large",
+          "rate_limited",
+          "unavailable"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": false,
+            "name": "svix-id",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,12}$"
+            },
+            "required": false,
+            "name": "svix-timestamp",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "required": false,
+            "name": "svix-signature",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiveResendWebhookBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The event was received; a type other than a bounce or a complaint changes nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiveResendWebhookResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or its signature does not verify.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is too large.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The webhook is not configured.",
             "content": {
               "application/json": {
                 "schema": {

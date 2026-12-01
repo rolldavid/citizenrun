@@ -29,14 +29,17 @@ import type {
   HandleCheck,
   LocationResult,
   Me,
+  NotificationSettings,
   RecordAgeSignalBody,
   RecordConsentBody,
+  RegisterPushTokenBody,
   RequestExportBody,
   SetHandleBody,
   SetIssuesBody,
   SetLocationBody,
   SkipOnboardingStepBody,
   UpdateMeBody,
+  UpdateNotificationSettingsBody,
 } from '../model';
 
 import { apiFetch } from '../../http/mutator.ts';
@@ -1291,6 +1294,90 @@ export const useClearLocation = <TError = ErrorType<ErrorEnvelope>, TContext = u
 ): UseMutationResult<Awaited<ReturnType<typeof clearLocation>>, TError, void, TContext> => {
   return useMutation(getClearLocationMutationOptions(options), queryClient);
 };
+export const getUpdateNotificationSettingsUrl = () => {
+  return `/v1/me/notification-settings`;
+};
+
+export const updateNotificationSettings = async (
+  updateNotificationSettingsBody: UpdateNotificationSettingsBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<NotificationSettings> => {
+  return apiFetch<NotificationSettings>(getUpdateNotificationSettingsUrl(), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateNotificationSettingsBody),
+  });
+};
+
+export const getUpdateNotificationSettingsMutationKey = () =>
+  ['updateNotificationSettings'] as const;
+
+export const getUpdateNotificationSettingsMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateNotificationSettings>>,
+    TError,
+    UpdateNotificationSettingsMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateNotificationSettings>>,
+  TError,
+  UpdateNotificationSettingsMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateNotificationSettingsMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateNotificationSettings>>,
+    UpdateNotificationSettingsMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return updateNotificationSettings(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateNotificationSettingsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateNotificationSettings>>
+>;
+export type UpdateNotificationSettingsMutationBody = UpdateNotificationSettingsBody;
+export type UpdateNotificationSettingsMutationError = ErrorType<ErrorEnvelope>;
+export type UpdateNotificationSettingsMutationVariables = { data: UpdateNotificationSettingsBody };
+
+export const useUpdateNotificationSettings = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateNotificationSettings>>,
+      TError,
+      UpdateNotificationSettingsMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateNotificationSettings>>,
+  TError,
+  UpdateNotificationSettingsMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdateNotificationSettingsMutationOptions(options), queryClient);
+};
 export const getSkipOnboardingStepUrl = () => {
   return `/v1/me/onboarding/skip`;
 };
@@ -1370,4 +1457,84 @@ export const useSkipOnboardingStep = <TError = ErrorType<ErrorEnvelope>, TContex
   TContext
 > => {
   return useMutation(getSkipOnboardingStepMutationOptions(options), queryClient);
+};
+export const getRegisterPushTokenUrl = () => {
+  return `/v1/me/push-tokens`;
+};
+
+export const registerPushToken = async (
+  registerPushTokenBody: RegisterPushTokenBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getRegisterPushTokenUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(registerPushTokenBody),
+  });
+};
+
+export const getRegisterPushTokenMutationKey = () => ['registerPushToken'] as const;
+
+export const getRegisterPushTokenMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof registerPushToken>>,
+    TError,
+    RegisterPushTokenMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof registerPushToken>>,
+  TError,
+  RegisterPushTokenMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRegisterPushTokenMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof registerPushToken>>,
+    RegisterPushTokenMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return registerPushToken(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RegisterPushTokenMutationResult = NonNullable<
+  Awaited<ReturnType<typeof registerPushToken>>
+>;
+export type RegisterPushTokenMutationBody = RegisterPushTokenBody;
+export type RegisterPushTokenMutationError = ErrorType<ErrorEnvelope>;
+export type RegisterPushTokenMutationVariables = { data: RegisterPushTokenBody };
+
+export const useRegisterPushToken = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof registerPushToken>>,
+      TError,
+      RegisterPushTokenMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof registerPushToken>>,
+  TError,
+  RegisterPushTokenMutationVariables,
+  TContext
+> => {
+  return useMutation(getRegisterPushTokenMutationOptions(options), queryClient);
 };
