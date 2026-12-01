@@ -17,6 +17,7 @@
     "@citizenrun/shared": "workspace:*",
     "blurhash": "2.0.5",
     "drizzle-orm": "catalog:",
+    "expo-server-sdk": "~8.0.0",
     "jose": "catalog:",
     "pg": "catalog:",
     "pg-boss": "catalog:",

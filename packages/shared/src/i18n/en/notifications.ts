@@ -2,6 +2,37 @@ export const notifications = {
   email: {
     footerOps: 'Operational alert for the {{appName}} {{env}} environment.',
     footerAddress: '{{appName}}, {{postalAddress}}',
+    footerUnsubscribe: 'Unsubscribe from these emails',
+    footerSettings: 'Manage notifications in Settings',
+  },
+  publicDeclaration: {
+    single: "{{actor}} says they're running for {{office}}. Not verified.",
+    grouped_one:
+      "{{actor}} and {{count}} other person say they're running for {{office}}. Not verified.",
+    grouped_other:
+      "{{actor}} and {{count}} other people say they're running for {{office}}. Not verified.",
+    pushMany_one:
+      "{{actor}} and {{count}} other person say they're running for offices you follow. Not verified.",
+    pushMany_other:
+      "{{actor}} and {{count}} other people say they're running for offices you follow. Not verified.",
+    generic: "Someone says they're running for an office you're running for. Not verified.",
+  },
+  deadlineReminder: {
+    title: 'Filing deadline',
+    body_one: 'Filing for {{office}} closes in {{count}} day.',
+    body_other: 'Filing for {{office}} closes in {{count}} days.',
+    bodyToday: 'Filing for {{office}} closes today.',
+    generic_one: "A filing deadline for an office you're running for is in {{count}} day.",
+    generic_other: "A filing deadline for an office you're running for is in {{count}} days.",
+    genericToday: "A filing deadline for an office you're running for is today.",
+  },
+  deadlineChanged: {
+    title: 'Filing details changed',
+    body: 'The filing details for {{office}} changed. Check your run plan.',
+    generic: "Filing details changed for an office you're running for. Check your run plan.",
+  },
+  accountNotice: {
+    exportReady: 'Your data export is ready. Download it from Settings within 24 hours.',
   },
   emailSigninMethod: {
     subject: 'A sign-in method was added to your {{appName}} account',
@@ -15,6 +46,45 @@ export const notifications = {
     body: 'Your account, posts, messages and other data have been deleted.',
     retained:
       'We keep only what the law or our policy requires: reports you filed with your name removed, moderation records, and material preserved under a legal hold. Backups age out within 27 days.',
+  },
+  emailDeadlineReminder: {
+    subject_one: 'Filing for {{office}} closes in {{count}} day',
+    subject_other: 'Filing for {{office}} closes in {{count}} days',
+    subjectToday: 'Filing for {{office}} closes today',
+    subjectGeneric_one: "A filing deadline for an office you're running for is in {{count}} day",
+    subjectGeneric_other: "A filing deadline for an office you're running for is in {{count}} days",
+    date: 'The filing deadline is {{date}}.',
+    time: 'Filing closes at {{time}}.',
+    timeUnknown: 'The closing time is not known yet.',
+    confidenceHigh: 'Confidence: high. Two sources agree.',
+    confidenceMedium: 'Confidence: medium. One source with the exact text.',
+    confidenceLow: 'Confidence: low. A default from the law or an estimate.',
+    source: 'Source: {{url}}',
+    genericBody: 'Open {{appName}} to see the deadline, its source and how sure we are of it.',
+    caution: 'Confirm with your election office.',
+    cta: 'Open your run plan',
+    why: "You get this email because you turned on deadline emails for offices you're running for.",
+  },
+  emailDeadlineChanged: {
+    subject: 'The filing details for {{office}} changed',
+    subjectGeneric: "Filing details changed for an office you're running for",
+    intro: 'The official filing details for {{office}} changed since we last checked.',
+    introGeneric:
+      "The official filing details for an office you're running for changed since we last checked.",
+    changedElectionDate: 'The election date changed.',
+    changedOpensOn: 'The date filing opens changed.',
+    changedClosesOn: 'The filing deadline changed.',
+    changedClosesTime: 'The filing closing time changed.',
+    changedPetitionOpens: 'The date petitions can start changed.',
+    changedPetitionDue: 'The petition due date changed.',
+    changedFeeCents: 'The filing fee changed.',
+    changedSignatures: 'The number of signatures required changed.',
+    changedWhereToFile: 'Where to file changed.',
+    changedEligibility: 'The eligibility rules changed.',
+    changedFormStatus: 'A filing form changed.',
+    caution: 'Confirm with your election office.',
+    cta: 'See what changed',
+    why: "You get this email because you're running for this office.",
   },
   opsAlert: {
     jobFailed: {
@@ -64,6 +134,10 @@ export const notifications = {
         '{{value}} geocoding requests were made yesterday (UTC), at or over the threshold of {{threshold}} requests a day.',
       bodyTileBuilds:
         '{{value}} map tiles were built yesterday (UTC), over the threshold of {{threshold}} tiles a day.',
+    },
+    pushCredentials: {
+      subject: '[{{appName}} {{env}}] Push credentials rejected',
+      body: "The push service rejected the app's credentials. Check the APNs key and the FCM key in EAS.",
     },
   },
 } as const;

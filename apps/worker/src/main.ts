@@ -11,6 +11,7 @@ import { errorClassOf } from './jobs/types.ts';
 import { createWorkerDb, createWorkerPool } from './lib/db.ts';
 import { createMailer } from './lib/mailer.ts';
 import { createOutboundFetch } from './lib/outbound-fetch.ts';
+import { createPushClient } from './lib/push.ts';
 import { installProcessErrorHandlers } from './lib/process-errors.ts';
 import { configureSharp } from './lib/sharp-setup.ts';
 import { createShutdown, installShutdown } from './lib/shutdown.ts';
@@ -39,6 +40,7 @@ async function start(env: WorkerEnv, logger: Logger): Promise<void> {
   const clock = { now: () => new Date() };
   // Every message handed to Resend or the capture mailer is counted (D-428).
   const mailer = withEmailCounters(createMailer(env, logger), db, clock, logger);
+  const push = createPushClient(env, logger);
   const keys = loadKeyRing(env.APP_SECRET, env.APP_SECRET_PREVIOUS);
   const outbound = createOutboundFetch(env);
   const abort = new AbortController();
@@ -55,6 +57,7 @@ async function start(env: WorkerEnv, logger: Logger): Promise<void> {
     enqueue: createEnqueue(boss),
     storage,
     mailer,
+    push,
     keys,
     outbound,
     clock,

@@ -32,7 +32,12 @@ describe('outboundFetch', () => {
   it('a host outside the list throws before any socket opens', async () => {
     const spy = spyFetch();
     const outbound = createOutboundFetch(testWorkerEnv(STORE_ENV), spy);
-    for (const host of ['evil.example.test', 'api.resend.com.evil.example.test', 'exp.host', '']) {
+    for (const host of [
+      'evil.example.test',
+      'api.resend.com.evil.example.test',
+      'exp.host.evil.example.test',
+      '',
+    ]) {
       await expect(outbound(host, '/emails')).rejects.toBeInstanceOf(OutboundHostNotAllowedError);
     }
     expect(spy).not.toHaveBeenCalled();
@@ -59,7 +64,7 @@ describe('outboundFetch', () => {
         forcePathStyle: env.S3_FORCE_PATH_STYLE,
       });
       expect([...hosts].sort()).toEqual(
-        ['api.resend.com', 'appleid.apple.com', host, mediaHost].sort(),
+        ['api.resend.com', 'appleid.apple.com', 'exp.host', host, mediaHost].sort(),
       );
     }
   });
@@ -87,6 +92,21 @@ describe('outboundFetch', () => {
     expect(new Headers(init?.headers).get('user-agent')).toBe('citizenrun-worker/0.0.0');
     expect(timeouts).toEqual([5_000]);
     expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('the push service host is allowed', async () => {
+    expect(OUTBOUND_HOSTS.expo).toBe('exp.host');
+    expect(allowedHosts(testWorkerEnv()).has('exp.host')).toBe(true);
+    const timeouts: number[] = [];
+    const real = AbortSignal.timeout.bind(AbortSignal);
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+      timeouts.push(ms);
+      return real(ms);
+    });
+    const spy = spyFetch();
+    await createOutboundFetch(testWorkerEnv(STORE_ENV), spy)('exp.host', '/--/api/v2/push/send');
+    expect(spy.mock.calls[0]?.[0]).toBe('https://exp.host/--/api/v2/push/send');
+    expect(timeouts).toEqual([10_000]);
   });
 
   it('the media bucket host is allowed', async () => {
