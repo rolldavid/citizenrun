@@ -1,8 +1,15 @@
+import type { FormView } from '@citizenrun/shared';
+
 /** The runner details a form's fields take (`field_map.fields[].source`, FormView.fieldMap). */
 export type FormSource = 'name' | 'address' | 'office' | 'district' | 'election_date' | 'party';
 
 /** What the runner typed or the app filled in, per source. Null leaves those fields blank. Never sent anywhere. */
 export type FormFillValues = Readonly<Record<FormSource, string | null>>;
+
+/** A fillable form as E-FORM-01 returns it; `fieldMap` is non-null because status is 'fillable'. */
+export type FillableForm = Pick<FormView, 'id' | 'title' | 'sha256' | 'file' | 'sheetsToPrint'> & {
+  fieldMap: NonNullable<FormView['fieldMap']>;
+};
 
 /** A filled document held by the module until discarded. Opaque to callers. */
 export type PdfDocumentHandle = {
@@ -28,6 +35,16 @@ export interface PdfModule {
   readonly rememberSupported: boolean;
   /** Which output actions this platform offers. */
   readonly outputs: Readonly<Record<PdfOutputAction, boolean>>;
+  /**
+   * Downloads the blank, checks its hash, and fills it with fillForm (D-334). `copies` is FormView.sheetsToPrint for a
+   * petition form and 1 otherwise, an integer of at least 1 with no upper bound; `packetNotice` is the translated
+   * forms:packetNotice line with the date.
+   */
+  fill(
+    form: FillableForm,
+    values: FormFillValues,
+    opts: { copies: number; packetNotice: string },
+  ): Promise<PdfFillOutcome>;
   /** Web: call it synchronously inside the press handler (the browser allows a new tab only during the gesture). */
   output(document: PdfDocumentHandle, action: PdfOutputAction): Promise<PdfOutputOutcome>;
   /** Forgets the document: deletes its cache file or revokes its blob URL. Safe to call twice. */
