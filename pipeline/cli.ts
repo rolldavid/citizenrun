@@ -1,6 +1,6 @@
 // The pipeline's command line: pnpm run pipeline <command> [--state <ST,ST|all>] [--dry-run]
 // [--plan-out <path>]. The only file of the package that writes to the console.
-import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAiClient } from '@citizenrun/ai';
@@ -20,6 +20,8 @@ import {
 } from './bundle/sample.ts';
 import type { SampleOptions, SampleResult } from './bundle/sample.ts';
 import { runSnapshots, snapshotsExitCode } from './crawlers/archiver.ts';
+import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './forms/collect.ts';
+import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
 import { EnvError, loadEnv } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
@@ -78,6 +80,7 @@ import { s07Money } from './stages/s07-money.ts';
 import { s07Results } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
 import { s11Lean } from './stages/s11-lean.ts';
+import { loadFormsLibrary, s12Forms } from './stages/s12-forms.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { defaultTemplatesDir } from './templates/load.ts';
 
@@ -92,7 +95,8 @@ export type StageCommandName =
   | 'people'
   | 'results'
   | 'money'
-  | 'lean';
+  | 'lean'
+  | 'forms';
 
 export type BundleOptions = Parameters<typeof runBundle>[1];
 
@@ -392,6 +396,154 @@ function crawlCommand(): Command {
   };
 }
 
+const FORMS_USAGE = 'forms [--state <ST,ST|all>] [--weekly] [--dry-run] [--plan-out <path>]';
+const WEEKLY = 'weekly';
+
+/**
+ * `forms` (PIPE-forms, stage 12): the states with a form list among `--state`; with `--weekly` only
+ * those due on today's weekday (the crawl's rotation), the others logged `forms.not_due`.
+ */
+function formsCommand(module: StageModule): Command {
+  return {
+    name: 'forms',
+    usage: FORMS_USAGE,
+    needsFetcher: (args) => !args.flags.has(PLAN_OUT),
+    async run(ctx, args) {
+      const weekly = args.flags.get(WEEKLY);
+      if (
+        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== WEEKLY) ||
+        (weekly !== undefined && weekly !== SWITCH_ON)
+      ) {
+        console.error(`usage: pnpm run pipeline ${FORMS_USAGE}`);
+        return 2;
+      }
+      const listed = await module.states(ctx);
+      const wanted = args.states;
+      const chosen =
+        wanted === null || wanted === 'all' ? listed : listed.filter((st) => wanted.includes(st));
+      if (wanted !== null && wanted !== 'all') {
+        for (const state of wanted.filter((st) => !listed.includes(st))) {
+          ctx.log.info('forms.not_listed', { state });
+        }
+      }
+      const { due, notDue } = statesForFormsRun(chosen, ctx.today, weekly !== undefined);
+      const planOut = args.flags.get(PLAN_OUT);
+      if (planOut !== undefined) {
+        writeFileSync(planOut, `${JSON.stringify({ states: due })}\n`);
+        return 0;
+      }
+      for (const state of notDue) {
+        ctx.log.info('forms.not_due', { state });
+      }
+      const { exitCode } = await runStage(module, ctx, due, { dryRun: args.dryRun });
+      return exitCode;
+    },
+  };
+}
+
+const FORMS_SEED_USAGE = 'forms seed --file <path> --source-url <url> --state <ST>';
+const FORMS_SEED_FLAGS: ReadonlySet<string> = new Set(['file', 'source-url']);
+
+/** The one state of `--state`, or null when it names none, several, all or US. */
+function oneState(args: ParsedArgs): string | null {
+  const states = args.states;
+  if (states === null || states === 'all' || states.length !== 1 || states[0] === 'US') {
+    return null;
+  }
+  return states[0] ?? null;
+}
+
+/** `forms seed`: a form the owner saved by hand (OI-local-fetches); a refused file exits 2 with its code. */
+const formsSeedCommand: Command = {
+  name: 'forms seed',
+  usage: FORMS_SEED_USAGE,
+  needsFetcher: () => false,
+  async run(ctx, args) {
+    const file = args.flags.get('file');
+    const sourceUrl = args.flags.get('source-url');
+    const state = oneState(args);
+    if (
+      [...args.flags.keys()].some((flag) => !FORMS_SEED_FLAGS.has(flag)) ||
+      file === undefined ||
+      sourceUrl === undefined ||
+      state === null ||
+      args.dryRun
+    ) {
+      console.error(`usage: pnpm run pipeline ${FORMS_SEED_USAGE}`);
+      return 2;
+    }
+    try {
+      const { sha256 } = await seedForm(
+        ctx,
+        { file: isAbsolute(file) ? file : resolve(repoRoot(), file), sourceUrl, state },
+        () => loadFormsLibrary(state),
+      );
+      console.log(`seeded ${state} form, sha256 ${sha256}`);
+      return 0;
+    } catch (error) {
+      if (error instanceof FormsSeedError) {
+        console.error(error.code);
+        return 2;
+      }
+      throw error;
+    }
+  },
+};
+
+const FORMS_FIELDS_USAGE = 'forms fields --state <ST> --id <form id> [--save-fixture]';
+const SAVE_FIXTURE = 'save-fixture';
+
+/**
+ * `forms fields`: the stored file's fields as a field-map skeleton; with `--save-fixture` the file
+ * and its sidecar become the fill test's blank under `pipeline/forms/__fixtures__/<st>/`.
+ */
+const formsFieldsCommand: Command = {
+  name: 'forms fields',
+  usage: FORMS_FIELDS_USAGE,
+  needsFetcher: () => false,
+  async run(ctx, args) {
+    const id = args.flags.get('id');
+    const save = args.flags.get(SAVE_FIXTURE);
+    const state = oneState(args);
+    if (
+      [...args.flags.keys()].some((flag) => flag !== 'id' && flag !== SAVE_FIXTURE) ||
+      id === undefined ||
+      (save !== undefined && save !== SWITCH_ON) ||
+      state === null ||
+      args.dryRun
+    ) {
+      console.error(`usage: pnpm run pipeline ${FORMS_FIELDS_USAGE}`);
+      return 2;
+    }
+    const record = (await readFormsState(ctx, state))?.forms.find((form) => form.id === id);
+    const sha256 = record?.sha256 ?? null;
+    if (record === undefined || sha256 === null || record.checked_at === null) {
+      console.error('forms_fields.no_record');
+      return 2;
+    }
+    const bytes = await ctx.bucket.getBytes(bucketKeys.asset('forms', sha256, 'pdf'));
+    if (bytes === null) {
+      console.error('forms_fields.no_file');
+      return 1;
+    }
+    process.stdout.write(fieldMapSkeleton(id, sha256, await describeFields(bytes)));
+    if (save !== undefined) {
+      const dir = join(import.meta.dirname, 'forms', '__fixtures__', state.toLowerCase());
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, `${sha256}.pdf`), bytes);
+      const meta = {
+        url: record.source_url,
+        fetchedAt: record.checked_at,
+        sha256,
+        contentType: 'application/pdf',
+      };
+      writeFileSync(join(dir, `${sha256}.meta.json`), `${JSON.stringify(meta, null, 2)}\n`);
+      ctx.log.info('forms.fixture_saved', { state, formId: id, sha256Prefix: sha256.slice(0, 12) });
+    }
+    return 0;
+  },
+};
+
 const WAVES_USAGE = 'waves [--json]';
 /** The one switch of `waves`, which takes no value. */
 const JSON_SWITCH = 'json';
@@ -468,6 +620,9 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       module: stages.lean,
     }),
     crawlCommand(),
+    formsCommand(stages.forms),
+    formsSeedCommand,
+    formsFieldsCommand,
     bundleCommand(deps),
     sampleCommand(deps),
     ...aiCommands({
@@ -734,6 +889,7 @@ export function defaultCliDeps(): CliDeps {
       results: s07Results,
       money: s07Money,
       lean: s11Lean,
+      forms: s12Forms,
     },
     templates: {
       templatesDir: defaultTemplatesDir(),
@@ -849,7 +1005,16 @@ export async function main(
   const check = help === null ? null : takeSwitch(help.argv, 'check');
   const due = check === null ? null : takeSwitch(check.argv, DUE);
   const json = due === null ? null : takeSwitch(due.argv, JSON_SWITCH);
-  if (help === null || check === null || due === null || json === null) {
+  const weekly = json === null ? null : takeSwitch(json.argv, WEEKLY);
+  const saveFixture = weekly === null ? null : takeSwitch(weekly.argv, SAVE_FIXTURE);
+  if (
+    help === null ||
+    check === null ||
+    due === null ||
+    json === null ||
+    weekly === null ||
+    saveFixture === null
+  ) {
     console.error(usage(commands));
     return 2;
   }
@@ -859,7 +1024,7 @@ export async function main(
   }
   let args: ParsedArgs;
   try {
-    args = parseArgs(json.argv);
+    args = parseArgs(saveFixture.argv);
     if (due.on) {
       // `--due` takes no value; the crawl reads it as the flag `due` with the switch's value.
       if (args.flags.has(DUE)) {
@@ -870,6 +1035,18 @@ export async function main(
     // `--json` takes no value, so it is taken out before parsing and handed on as a flag.
     if (json.on) {
       args = { ...args, flags: new Map([...args.flags, [JSON_SWITCH, 'on']]) };
+    }
+    // `--weekly` and `--save-fixture` take no value either; the forms commands read them as flags.
+    for (const [on, name] of [
+      [weekly.on, WEEKLY],
+      [saveFixture.on, SAVE_FIXTURE],
+    ] as const) {
+      if (on) {
+        if (args.flags.has(name)) {
+          throw new UsageError(`--${name} is given twice`);
+        }
+        args = { ...args, flags: new Map([...args.flags, [name, SWITCH_ON]]) };
+      }
     }
   } catch (error) {
     if (error instanceof UsageError) {

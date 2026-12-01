@@ -15,11 +15,13 @@
     "doctor": "expo-doctor"
   },
   "dependencies": {
+    "@cantoo/pdf-lib": "2.11.1",
     "@citizenrun/cards": "workspace:*",
     "@citizenrun/shared": "workspace:*",
     "@expo/ui": "~58.0.29",
     "@formatjs/intl-pluralrules": "7.1.0",
     "@maplibre/maplibre-react-native": "~11.5.1",
+    "@pdf-lib/fontkit": "1.1.1",
     "@shopify/flash-list": "2.3.2",
     "@tanstack/react-query": "catalog:",
     "expo": "~58.0.26",

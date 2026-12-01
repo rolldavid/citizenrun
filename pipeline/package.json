@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "catalog:",
+    "@cantoo/pdf-lib": "2.11.1",
     "@citizenrun/ai": "workspace:*",
     "@citizenrun/rules": "workspace:*",
     "@citizenrun/shared": "workspace:*",

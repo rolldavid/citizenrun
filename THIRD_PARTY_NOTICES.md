@@ -13,6 +13,13 @@ The font files in `packages/cards/assets/fonts/` are instanced and subset copies
 - Licence: SIL Open Font License 1.1, text in `packages/cards/assets/fonts/OFL-PlusJakartaSans.txt`
 - Files: `PlusJakartaSans-Regular.ttf`, `PlusJakartaSans-SemiBold.ttf`, `PlusJakartaSans-Bold.ttf`, `PlusJakartaSans-ExtraBold.ttf` and their `.woff2` copies
 
+### Noto Sans Regular
+
+- Author: The Noto Project Authors
+- Source: https://github.com/notofonts/latin-greek-cyrillic, release NotoSans-v2.015, the static unhinted `NotoSans-Regular.ttf`, unmodified
+- Licence: SIL Open Font License 1.1, text in `packages/shared/src/forms/OFL-NotoSans.txt`
+- Files: `packages/shared/src/forms/noto-sans.ts`, which holds the font's bytes as base64; used to fill official forms with names outside WinAnsi
+
 ## Base map
 
 The app draws its base map from vector tiles and label glyphs that it fetches at run time from OpenFreeMap (https://openfreemap.org). It does not redistribute them: no tile, glyph or OpenStreetMap data is stored in this repository, the database or the data bundles.

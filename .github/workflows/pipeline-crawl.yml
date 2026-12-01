@@ -72,3 +72,7 @@ jobs:
       - env:
           STATE: ${{ matrix.state }}
         run: pnpm run pipeline crawl --state "$STATE"
+      - name: Forms change guard
+        run: pnpm run pipeline forms --state "$STATE" --weekly
+        env:
+          STATE: ${{ matrix.state }}

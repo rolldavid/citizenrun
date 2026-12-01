@@ -10,6 +10,7 @@
     "./storage": "./src/storage/index.ts",
     "./crypto": "./src/crypto/index.ts",
     "./calendar": "./src/calendar/index.ts",
+    "./forms": "./src/forms/index.ts",
     "./testing": "./src/testing/index.ts",
     "./record": "./src/record/index.ts",
     "./funding": "./src/funding/index.ts"
@@ -22,6 +23,8 @@
   "dependencies": {
     "@aws-sdk/client-s3": "catalog:",
     "@aws-sdk/s3-request-presigner": "catalog:",
+    "@cantoo/pdf-lib": "2.11.1",
+    "@pdf-lib/fontkit": "1.1.1",
     "i18next": "catalog:",
     "ical-generator": "~11.1.4",
     "uuid": "catalog:",

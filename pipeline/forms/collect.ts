@@ -1,0 +1,413 @@
+// Collection of official forms (PIPE-forms "Collection"): the per-state form list, the state kept
+// between runs, the polite conditional fetch, the hand-seeded copies and the weekly rotation.
+import { createHash } from 'node:crypto';
+import { readFile, stat } from 'node:fs/promises';
+import {
+  BallotLineSchema,
+  Hex64Schema,
+  IsoInstantSchema,
+  RefIdSchema,
+  SafeUrlSchema,
+  StateCodeSchema,
+  text,
+} from '@citizenrun/shared';
+import { z } from 'zod';
+import { bucketKeys } from '../lib/bucket.ts';
+import type { FetchResult } from '../lib/fetch/types.ts';
+import type { RunContext } from '../lib/runner.ts';
+import { dueStates } from '../stages/s06-crawl.ts';
+import type { FormsLibrary } from '../stages/s12-forms.ts';
+import { FORM_ID } from './field-map.ts';
+import { startsWithPdfHeader } from './inspect.ts';
+
+/** The largest form the stage stores: the fetcher's page limit. */
+export const FORM_MAX_BYTES = 20_000_000;
+const PDF_TYPE = 'application/pdf';
+const HASH_PREFIX = 12;
+
+/** One entry of `data/forms/<st>.yaml` (PIPE-forms). */
+export const FormEntrySchema = z.strictObject({
+  id: z.string().max(80).regex(FORM_ID),
+  kind: z.enum(['declaration', 'petition', 'finance_registration', 'other']),
+  title: text(300),
+  office_types: z.array(RefIdSchema).min(1).max(40).nullable(),
+  jurisdiction_key: z
+    .string()
+    .regex(/^census:\d{6}$/)
+    .nullable(),
+  ballot_line: BallotLineSchema.nullable(),
+  source_url: SafeUrlSchema.refine((url) => !url.includes('#'), 'a form URL holds no #'),
+  field_map: z
+    .string()
+    .regex(/^data\/forms\/[a-z]{2}\/[a-z0-9-]+\.fieldmap\.yaml$/)
+    .nullable(),
+});
+export type FormEntry = z.infer<typeof FormEntrySchema>;
+
+/** The file: at most 200 entries with unique ids and unique URLs. */
+export const FormsFileSchema = z
+  .array(FormEntrySchema)
+  .max(200)
+  .superRefine((entries, ctx) => {
+    const ids = new Set<string>();
+    const urls = new Set<string>();
+    entries.forEach((entry, index) => {
+      if (ids.has(entry.id)) {
+        ctx.addIssue({ code: 'custom', path: [index, 'id'], message: 'duplicate form id' });
+      }
+      if (urls.has(entry.source_url)) {
+        ctx.addIssue({ code: 'custom', path: [index, 'source_url'], message: 'duplicate URL' });
+      }
+      ids.add(entry.id);
+      urls.add(entry.source_url);
+    });
+  });
+
+/**
+ * The file of one state: FormsFileSchema, every id starting with the state's code, every office
+ * type one of `data/office-types.yaml`, and each field map at `data/forms/<st>/<id>.fieldmap.yaml`.
+ */
+export function formsFileSchemaFor(
+  state: string,
+  officeTypeIds: ReadonlySet<string>,
+): z.ZodType<readonly FormEntry[]> {
+  const st = state.toLowerCase();
+  return FormsFileSchema.superRefine((entries, ctx) => {
+    entries.forEach((entry, index) => {
+      if (!entry.id.startsWith(`${st}-`)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [index, 'id'],
+          message: "the id does not start with the file's state",
+        });
+      }
+      (entry.office_types ?? []).forEach((type, at) => {
+        if (!officeTypeIds.has(type)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [index, 'office_types', at],
+            message: 'not an office type of data/office-types.yaml',
+          });
+        }
+      });
+      if (
+        entry.field_map !== null &&
+        entry.field_map !== `data/forms/${st}/${entry.id}.fieldmap.yaml`
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [index, 'field_map'],
+          message: `a field map is data/forms/${st}/<id>.fieldmap.yaml`,
+        });
+      }
+    });
+  });
+}
+
+/** The rows one entry gives: one per office type, the URL marked when there are several. */
+export function entryRows(
+  state: string,
+  entry: FormEntry,
+): readonly { officeTypeId: string | null; sourceUrl: string; sourceKey: string }[] {
+  const types = entry.office_types;
+  const rows =
+    types === null
+      ? [{ officeTypeId: null, sourceUrl: entry.source_url }]
+      : types.length === 1
+        ? [{ officeTypeId: types[0] ?? null, sourceUrl: entry.source_url }]
+        : types.map((type) => ({
+            officeTypeId: type,
+            sourceUrl: `${entry.source_url}#office-type=${type}`,
+          }));
+  return rows.map((row) => ({ ...row, sourceKey: `${state}|${row.sourceUrl}` }));
+}
+
+const FormStateRecordSchema = z.strictObject({
+  id: z.string().max(80).regex(FORM_ID),
+  source_url: SafeUrlSchema,
+  sha256: Hex64Schema.nullable(),
+  etag: z.string().max(1000).nullable(),
+  last_modified: z.string().max(200).nullable(),
+  validators: z.boolean(),
+  checked_at: IsoInstantSchema.nullable(),
+  origin: z.enum(['fetched', 'seeded']).nullable(),
+  last_result: z.enum([
+    'ok',
+    'not_modified',
+    'not_pdf',
+    'disallowed',
+    'challenge',
+    'error',
+    'seeded',
+  ]),
+  last_attempt_at: IsoInstantSchema,
+});
+export type FormStateRecord = z.infer<typeof FormStateRecordSchema>;
+
+/** `pipeline-state/forms/<ST>.json`: one record per form, kept between runs. */
+export const FormsStateSchema = z.strictObject({
+  state: StateCodeSchema,
+  updated_at: IsoInstantSchema,
+  forms: z.array(FormStateRecordSchema).max(200),
+});
+export type FormsState = z.infer<typeof FormsStateSchema>;
+
+/** The state's records; an object that fails the schema reads as absent. */
+export function readFormsState(ctx: RunContext, state: string): Promise<FormsState | null> {
+  return ctx.bucket.readIndexFile(bucketKeys.formsState(state), FormsStateSchema);
+}
+
+/** `forms/manual/<ST>/<sha256>.json`, beside the seeded PDF: no local path and no file name. */
+export const ManualSeedSchema = z.strictObject({
+  state: StateCodeSchema,
+  source_url: SafeUrlSchema,
+  sha256: Hex64Schema,
+  bytes: z.int().min(1).max(FORM_MAX_BYTES),
+  seeded_at: IsoInstantSchema,
+});
+export type ManualSeed = z.infer<typeof ManualSeedSchema>;
+
+function manualPrefix(state: string): string {
+  const key = bucketKeys.formsManual(state, '0'.repeat(64), 'json');
+  return key.slice(0, key.lastIndexOf('/') + 1);
+}
+
+/** The newest manual seed of this URL in the state, or null. */
+async function newestSeed(ctx: RunContext, state: string, url: string): Promise<ManualSeed | null> {
+  let newest: ManualSeed | null = null;
+  for await (const object of ctx.bucket.list(manualPrefix(state))) {
+    if (!object.key.endsWith('.json')) {
+      continue;
+    }
+    const seed = await ctx.bucket.readIndexFile(object.key, ManualSeedSchema);
+    if (seed?.source_url === url && (newest === null || seed.seeded_at > newest.seeded_at)) {
+      newest = seed;
+    }
+  }
+  return newest;
+}
+
+/** The first 12 hex characters of a hash: all a log line carries of it. */
+export function hashPrefix(sha256: string): string {
+  return sha256.slice(0, HASH_PREFIX);
+}
+
+/** Writes `assets/forms/<sha256>.pdf` when a HEAD finds it absent: assets are never rewritten (D-497). */
+async function storeAsset(ctx: RunContext, sha256: string, bytes: Uint8Array): Promise<void> {
+  const key = bucketKeys.asset('forms', sha256, 'pdf');
+  if ((await ctx.bucket.head(key)) === null) {
+    await ctx.bucket.putBytes(key, bytes, PDF_TYPE);
+  }
+}
+
+async function assetBytes(ctx: RunContext, sha256: string): Promise<Uint8Array | null> {
+  return ctx.bucket.getBytes(bucketKeys.asset('forms', sha256, 'pdf'));
+}
+
+export type CollectResult = {
+  /** The record to keep for the form. */
+  readonly record: FormStateRecord;
+  /** The bytes of the record's file, or null when the form has no file yet. */
+  readonly bytes: Uint8Array | null;
+  /** What this run's request came to. */
+  readonly result: FormStateRecord['last_result'];
+};
+
+type Refusal =
+  Extract<FetchResult, { kind: 'disallowed' | 'challenge' | 'error' }>['kind'] | 'not_pdf';
+
+/**
+ * A request that brought no new file: the last good record stands; with none, or when the last
+ * good one was itself a seed, the newest hand-seeded copy of the URL; with neither, no file.
+ */
+async function withoutNewFile(
+  ctx: RunContext,
+  state: string,
+  entry: FormEntry,
+  previous: FormStateRecord | null,
+  kind: Refusal,
+): Promise<CollectResult> {
+  const now = ctx.now.toISOString();
+  if (previous !== null && previous.sha256 !== null && previous.origin === 'fetched') {
+    const record = { ...previous, last_result: kind, last_attempt_at: now };
+    return { record, bytes: await assetBytes(ctx, previous.sha256), result: kind };
+  }
+  const seed = await newestSeed(ctx, state, entry.source_url);
+  if (seed !== null) {
+    const record: FormStateRecord = {
+      id: entry.id,
+      source_url: entry.source_url,
+      sha256: seed.sha256,
+      etag: null,
+      last_modified: null,
+      validators: false,
+      checked_at: seed.seeded_at,
+      origin: 'seeded',
+      last_result: 'seeded',
+      last_attempt_at: now,
+    };
+    return { record, bytes: await assetBytes(ctx, seed.sha256), result: kind };
+  }
+  const record: FormStateRecord = {
+    id: entry.id,
+    source_url: entry.source_url,
+    sha256: null,
+    etag: null,
+    last_modified: null,
+    validators: false,
+    checked_at: null,
+    origin: null,
+    last_result: kind,
+    last_attempt_at: now,
+  };
+  return { record, bytes: null, result: kind };
+}
+
+/**
+ * One form's conditional GET through the fetcher (`adapter` class): a new PDF is stored by its
+ * hash, a 304 keeps the hash, and a refusal keeps the last good record or falls back to a seed.
+ */
+export async function collectForm(
+  ctx: RunContext,
+  state: string,
+  entry: FormEntry,
+  previous: FormStateRecord | null,
+): Promise<CollectResult> {
+  const now = ctx.now.toISOString();
+  const usable = previous !== null && previous.source_url === entry.source_url ? previous : null;
+  const fetched = usable?.origin === 'fetched' && usable.sha256 !== null ? usable : null;
+  const response = await ctx.fetcher.fetch({
+    url: entry.source_url,
+    class: 'adapter',
+    ...(fetched === null
+      ? {}
+      : { conditional: { etag: fetched.etag, lastModified: fetched.last_modified } }),
+    maxBytes: FORM_MAX_BYTES,
+    state,
+  });
+  switch (response.kind) {
+    case 'ok': {
+      const bytes = await ctx.bucket.getBytes(response.cacheKey);
+      if (bytes === null || !startsWithPdfHeader(bytes)) {
+        return withoutNewFile(ctx, state, entry, usable, 'not_pdf');
+      }
+      const sha256 = createHash('sha256').update(bytes).digest('hex');
+      await storeAsset(ctx, sha256, bytes);
+      const record: FormStateRecord = {
+        id: entry.id,
+        source_url: entry.source_url,
+        sha256,
+        etag: response.etag,
+        last_modified: response.lastModified,
+        validators: response.etag !== null || response.lastModified !== null,
+        checked_at: now,
+        origin: 'fetched',
+        last_result: 'ok',
+        last_attempt_at: now,
+      };
+      return { record, bytes, result: 'ok' };
+    }
+    case 'not_modified': {
+      const sha256 = fetched?.sha256 ?? null;
+      if (fetched === null || sha256 === null) {
+        return withoutNewFile(ctx, state, entry, usable, 'error');
+      }
+      const record: FormStateRecord = {
+        ...fetched,
+        checked_at: now,
+        last_result: 'not_modified',
+        last_attempt_at: now,
+      };
+      return { record, bytes: await assetBytes(ctx, sha256), result: 'not_modified' };
+    }
+    case 'disallowed':
+    case 'challenge':
+    case 'error':
+      ctx.log.warn('forms.refused', { state, formId: entry.id, result: response.kind });
+      return withoutNewFile(ctx, state, entry, usable, response.kind);
+  }
+}
+
+/** PIPE-wf-crawl's weekly rotation (dueStates of the crawl), with no open window. */
+export function formsDueWeekly(state: string, today: string): boolean {
+  return dueStates([state], new Set(), new Date(`${today}T12:00:00Z`)).includes(state);
+}
+
+/** Every state when `weekly` is false; otherwise the states due on `today`'s weekday. */
+export function statesForFormsRun(
+  states: readonly string[],
+  today: string,
+  weekly: boolean,
+): { due: string[]; notDue: string[] } {
+  const due: string[] = [];
+  const notDue: string[] = [];
+  for (const state of states) {
+    if (!weekly || formsDueWeekly(state, today)) {
+      due.push(state);
+    } else {
+      notDue.push(state);
+    }
+  }
+  return { due, notDue };
+}
+
+export type FormsSeedCode =
+  'forms_seed.unknown_url' | 'forms_seed.not_pdf' | 'forms_seed.too_large';
+
+/** A seed the command refuses before anything is written. */
+export class FormsSeedError extends Error {
+  override readonly name = 'FormsSeedError';
+  readonly code: FormsSeedCode;
+
+  constructor(code: FormsSeedCode) {
+    super(code);
+    this.code = code;
+  }
+}
+
+/**
+ * `forms seed`: a file the owner saved by hand from a URL of the state's list. Stored at
+ * `forms/manual/<ST>/<sha256>.pdf` with its `.json`, and as the form's asset when absent.
+ */
+export async function seedForm(
+  ctx: RunContext,
+  input: { file: string; sourceUrl: string; state: string },
+  load: () => Promise<FormsLibrary>,
+): Promise<{ sha256: string }> {
+  const library = await load();
+  const entry = library.entries.find((candidate) => candidate.source_url === input.sourceUrl);
+  if (entry === undefined) {
+    throw new FormsSeedError('forms_seed.unknown_url');
+  }
+  if ((await stat(input.file)).size > FORM_MAX_BYTES) {
+    throw new FormsSeedError('forms_seed.too_large');
+  }
+  const bytes = new Uint8Array(await readFile(input.file));
+  if (bytes.byteLength > FORM_MAX_BYTES) {
+    throw new FormsSeedError('forms_seed.too_large');
+  }
+  if (!startsWithPdfHeader(bytes)) {
+    throw new FormsSeedError('forms_seed.not_pdf');
+  }
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  const seed: ManualSeed = {
+    state: input.state,
+    source_url: entry.source_url,
+    sha256,
+    bytes: bytes.byteLength,
+    seeded_at: ctx.now.toISOString(),
+  };
+  await ctx.bucket.putBytes(bucketKeys.formsManual(input.state, sha256, 'pdf'), bytes, PDF_TYPE);
+  await ctx.bucket.putJson(
+    bucketKeys.formsManual(input.state, sha256, 'json'),
+    seed,
+    ManualSeedSchema,
+  );
+  await storeAsset(ctx, sha256, bytes);
+  ctx.log.info('forms.seeded', {
+    state: input.state,
+    formId: entry.id,
+    sha256Prefix: hashPrefix(sha256),
+  });
+  return { sha256 };
+}

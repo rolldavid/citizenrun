@@ -531,6 +531,8 @@ const ONE_WRITER = { group: 'pipeline-ai', 'cancel-in-progress': false };
 const PHRASES_JOB = 'pipeline-ai-submit.yml phrases-draft';
 /** The daily submit job, which also submits the labels queue (PIPE-ai-label). */
 const SUBMIT_JOB = 'pipeline-ai-submit.yml ai-submit';
+/** The crawl matrix job, which also runs the forms change guard after the crawl (PIPE-forms). */
+const CRAWL_JOB = 'pipeline-crawl.yml crawl';
 /** The pin every workflow of the repository uses for actions/upload-artifact. */
 const UPLOAD_ARTIFACT = 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9';
 
@@ -637,7 +639,10 @@ describe('the stage 6 workflows', () => {
     expect(job(submit, 'spike-labels')['timeout-minutes']).toBe(240);
     // An hourly collect ends before the next one starts.
     expect(job(collect, 'ai-collect')['timeout-minutes']).toBe(50);
-    expect(runs(crawl, 'crawl')).toEqual(['pnpm run pipeline crawl --state "$STATE"']);
+    expect(runs(crawl, 'crawl')).toEqual([
+      'pnpm run pipeline crawl --state "$STATE"',
+      'pnpm run pipeline forms --state "$STATE" --weekly',
+    ]);
     expect(runs(submit, 'ai-submit')).toEqual([
       'pnpm run pipeline ai-submit',
       'pnpm run pipeline ai-submit --kind label',
@@ -674,8 +679,10 @@ describe('the stage 6 workflows', () => {
       expect(entry.steps[0]?.uses, label).toBe(CHECKOUT);
       expect(entry.steps[1]?.uses, label).toBe('./.github/actions/setup');
       // The phrases-draft job also uploads its draft after the command; the daily submit job
-      // submits the labels queue after the pages.
-      expect(entry.steps.length, label).toBe(label === PHRASES_JOB || label === SUBMIT_JOB ? 4 : 3);
+      // submits the labels queue after the pages; the crawl job runs the forms change guard.
+      expect(entry.steps.length, label).toBe(
+        label === PHRASES_JOB || label === SUBMIT_JOB || label === CRAWL_JOB ? 4 : 3,
+      );
       expect(entry.steps[2]?.uses, label).toBeUndefined();
       expect(entry.steps[2]?.run, label).toMatch(/^(if .*; then )?pnpm run pipeline /);
     }
