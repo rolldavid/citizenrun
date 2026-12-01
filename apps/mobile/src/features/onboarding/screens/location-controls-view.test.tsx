@@ -171,7 +171,7 @@ describe('LocationControlsView', () => {
     // Each suggestion is two lines, and a press sends its id and nothing of its text.
     const options = screen.getAllByRole('option');
     expect(options).toHaveLength(5);
-    expect(options[0]?.textContent).toBe('100 Fixture StreetFixture City, ZZ 00001');
+    expect(options[0]?.textContent).toBe('100 Fixture Street Fixture City, ZZ 00001');
     const first = options[0];
     if (first === undefined) {
       throw new Error('the list shows no row');
