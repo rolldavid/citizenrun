@@ -45,6 +45,7 @@ import {
   cameraPadding,
   decideCameraRequest,
   durationOf,
+  legendLift,
   regionAtOpen,
   regionMaxBounds,
   selectionMove,
@@ -230,7 +231,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   );
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [topRowHeight, setTopRowHeight] = useState(0);
-  const [legendHeight, setLegendHeight] = useState(0);
+  const [legend, setLegend] = useState({ width: 0, height: 0 });
   const [camera, setCamera] = useState<{ zoom: number; bounds: LngLatBounds } | null>(null);
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
   // The surface that has shown a style: camera moves wait for it, because a map that is still
@@ -279,6 +280,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
 
   const compact = breakpoint === 'compact';
   const zoomButtonsShown = map.hoverSupported && !compact;
+  // On a narrow map the legend stands above the credit, and the camera keeps clear of both.
+  const lift = size === null ? 0 : legendLift(size.width, legend.width);
+  const legendHeight = legend.height + lift;
   const padding = useMemo(
     () => cameraPadding({ insets, topRowHeight, legendHeight, zoomButtonsShown }),
     [insets, topRowHeight, legendHeight, zoomButtonsShown],
@@ -781,12 +785,15 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         </View>
       </View>
       <View
-        style={[LEGEND_CORNER, { bottom: insets.bottom + mapStyle.controlInset }]}
+        style={[LEGEND_CORNER, { bottom: insets.bottom + mapStyle.controlInset + lift }]}
         pointerEvents="box-none"
       >
         <View
           onLayout={(event) => {
-            setLegendHeight(event.nativeEvent.layout.height);
+            const { width, height } = event.nativeEvent.layout;
+            setLegend((before) =>
+              before.width === width && before.height === height ? before : { width, height },
+            );
           }}
         >
           <Legend

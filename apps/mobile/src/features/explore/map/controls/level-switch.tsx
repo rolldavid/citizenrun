@@ -4,8 +4,8 @@
 import { useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-import type { ViewInstance, ViewStyle } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import type { LayoutChangeEvent, ViewInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { Pressable } from '@/ui/components/pressable';
@@ -42,6 +42,8 @@ const TRACK: ViewStyle = {
   borderRadius: radius.control,
 };
 const SLOT: ViewStyle = { flexShrink: 1 };
+// A scroller only where the map is narrower than the four words: it keeps the track's own position.
+const SCROLLER: ViewStyle = { flexGrow: 0 };
 const CELL: ViewStyle = {
   minHeight: size.segmented,
   flexDirection: 'row',
@@ -49,7 +51,8 @@ const CELL: ViewStyle = {
   justifyContent: 'center',
 };
 // The room at a cell's side gives way on a narrow map, so the four words stay whole.
-const SIDE: ViewStyle = { width: space.x3, minWidth: space.x1, flexShrink: 1 };
+const SIDE_LEAST = space.x1;
+const SIDE: ViewStyle = { width: space.x3, minWidth: SIDE_LEAST, flexShrink: 1 };
 const WORDS: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
@@ -100,6 +103,8 @@ type CellProps = {
   filled: boolean;
   width: number | null;
   target: (cell: ViewInstance | null) => void;
+  /** The width of the words, as they are drawn whole. */
+  onWords: (width: number) => void;
   testID: string;
   onChoose: () => void;
 };
@@ -111,6 +116,7 @@ function Cell({
   filled,
   width,
   target,
+  onWords,
   testID,
   onChoose,
 }: CellProps): JSX.Element {
@@ -150,7 +156,12 @@ function Cell({
           />
         ) : null}
         <View style={SIDE} />
-        <Animated.View style={[WORDS, atRest]}>
+        <Animated.View
+          style={[WORDS, atRest]}
+          onLayout={(event: LayoutChangeEvent) => {
+            onWords(event.nativeEvent.layout.width);
+          }}
+        >
           <Text role="label" tone="primary">
             {label}
           </Text>
@@ -171,6 +182,9 @@ export function LevelSwitch({ level, onLevelChange }: LevelSwitchProps): JSX.Ele
   const { t } = useTranslation(['explore']);
   const cells = useRef<(ViewInstance | null)[]>([]);
   const [places, setPlaces] = useState<Readonly<Partial<Record<MapLevel, Place>>>>({});
+  const [words, setWords] = useState<Readonly<Partial<Record<MapLevel, number>>>>({});
+  // The room the switch is given: its own width, which is never more than the map lets it have.
+  const [room, setRoom] = useState<number | null>(null);
 
   // One literal call per level, so the catalog check reads every key.
   const labelOf = (each: MapLevel): string => {
@@ -188,40 +202,39 @@ export function LevelSwitch({ level, onLevelChange }: LevelSwitchProps): JSX.Ele
 
   const chosenPlace = places[level];
   const stop = Math.max(LEVELS.indexOf(level), 0);
+  // The least width that keeps every word whole: each cell's words and its sides at their least.
+  const wordWidths = LEVELS.flatMap((each) => {
+    const width = words[each];
+    return width === undefined ? [] : [width];
+  });
+  const least =
+    wordWidths.length === LEVELS.length
+      ? wordWidths.reduce((sum, width) => sum + width + 2 * SIDE_LEAST, 0) +
+        (LEVELS.length - 1) * space.pip +
+        2 * TRACK_INSET
+      : null;
+  // Narrower than that, the track keeps its least width and scrolls sideways under the finger.
+  const scrolls = least !== null && room !== null && room < least;
 
-  return (
+  const track = (
     <View
-      role="radiogroup"
-      aria-label={t('explore:map.levelSwitchLabel')}
-      testID={TEST_ID}
-      onKeyDown={(event) => {
-        const { key, altKey, ctrlKey, metaKey } = event.nativeEvent;
-        // A key held with Alt, Ctrl or the command key is a shortcut of the browser or the system.
-        if (altKey || ctrlKey || metaKey) return;
-        const step = stepOf(key);
-        if (step === null) return;
-        event.preventDefault();
-        const index = stop + step;
-        const next = LEVELS[index];
-        if (next === undefined) return;
-        if (next !== level) {
-          playHaptic('selection');
-          onLevelChange(next);
-        }
-        cells.current[index]?.focus();
-      }}
+      style={[
+        TRACK,
+        { backgroundColor: theme.color.surface, ...elevationStyle(theme.name, 'overlay') },
+        least === null ? null : { minWidth: least },
+        scrolls ? { maxWidth: least } : null,
+      ]}
     >
-      <View
-        style={[
-          TRACK,
-          { backgroundColor: theme.color.surface, ...elevationStyle(theme.name, 'overlay') },
-        ]}
-      >
-        {chosenPlace === undefined ? null : <Thumb place={chosenPlace} />}
-        {LEVELS.map((each, index) => (
+      {chosenPlace === undefined ? null : <Thumb place={chosenPlace} />}
+      {LEVELS.map((each, index) => {
+        const wordWidth = words[each];
+        return (
           <View
             key={each}
-            style={SLOT}
+            style={[
+              SLOT,
+              wordWidth === undefined ? null : { minWidth: wordWidth + 2 * SIDE_LEAST },
+            ]}
             onLayout={(event) => {
               const { x, y, width, height } = event.nativeEvent.layout;
               setPlaces((before) => {
@@ -245,14 +258,60 @@ export function LevelSwitch({ level, onLevelChange }: LevelSwitchProps): JSX.Ele
               target={(cell) => {
                 cells.current[index] = cell;
               }}
+              onWords={(width) => {
+                setWords((before) =>
+                  before[each] === width ? before : { ...before, [each]: width },
+                );
+              }}
               testID={`${TEST_ID}-${each}`}
               onChoose={() => {
                 if (each !== level) onLevelChange(each);
               }}
             />
           </View>
-        ))}
-      </View>
+        );
+      })}
+    </View>
+  );
+
+  return (
+    <View
+      role="radiogroup"
+      aria-label={t('explore:map.levelSwitchLabel')}
+      testID={TEST_ID}
+      onLayout={(event) => {
+        const { width } = event.nativeEvent.layout;
+        setRoom((before) => (before === width ? before : width));
+      }}
+      onKeyDown={(event) => {
+        const { key, altKey, ctrlKey, metaKey } = event.nativeEvent;
+        // A key held with Alt, Ctrl or the command key is a shortcut of the browser or the system.
+        if (altKey || ctrlKey || metaKey) return;
+        const step = stepOf(key);
+        if (step === null) return;
+        event.preventDefault();
+        const index = stop + step;
+        const next = LEVELS[index];
+        if (next === undefined) return;
+        if (next !== level) {
+          playHaptic('selection');
+          onLevelChange(next);
+        }
+        cells.current[index]?.focus();
+      }}
+    >
+      {scrolls ? (
+        <ScrollView
+          horizontal={true}
+          style={SCROLLER}
+          showsHorizontalScrollIndicator={false}
+          testID={`${TEST_ID}-scroller`}
+        >
+          {track}
+        </ScrollView>
+      ) : (
+        track
+      )}
     </View>
   );
 }
