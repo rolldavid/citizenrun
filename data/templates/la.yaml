@@ -69,8 +69,23 @@ government_types:
         pay: { rule: county_pay }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Louisiana for the two years, and domiciled in the parish for the year, before qualifying'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81588
+            quote: 'At the time he files his notice of candidacy, a candidate for sheriff, tax assessor, or clerk of court shall have resided in the state for the preceding two years and shall have been actually domiciled for the preceding year in the parish from which he seeks election.'
+            citation: 'R.S. 18:451.2'
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another elective office or full-time appointive office in state or local government, employment by the state or the same political subdivision, or any office or employment under the parish governing authority or school board'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+            quote: 'No person holding an elective office in a political subdivision of this state shall at the same time hold another elective office or full-time appointive office in the government of this state or in the government of a political subdivision thereof. No such person shall hold at the same time employment in the government of this state, or in the same political subdivision in which he holds an elective office. In addition no sheriff, assessor, or clerk of court shall hold any office or employment under a parish governing authority or school board, nor shall any member of any parish governing authority or school board hold any office or employment with any sheriff, assessor, or clerk of court.'
+            citation: 'R.S. 42:63(D)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -102,8 +117,23 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Louisiana for the two years, and domiciled in the parish for the year, before qualifying'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81588
+            quote: 'At the time he files his notice of candidacy, a candidate for sheriff, tax assessor, or clerk of court shall have resided in the state for the preceding two years and shall have been actually domiciled for the preceding year in the parish from which he seeks election.'
+            citation: 'R.S. 18:451.2'
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another elective office or full-time appointive office in state or local government, employment by the state or the same political subdivision, or any office or employment under the parish governing authority or school board'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+            quote: 'No person holding an elective office in a political subdivision of this state shall at the same time hold another elective office or full-time appointive office in the government of this state or in the government of a political subdivision thereof. No such person shall hold at the same time employment in the government of this state, or in the same political subdivision in which he holds an elective office. In addition no sheriff, assessor, or clerk of court shall hold any office or employment under a parish governing authority or school board, nor shall any member of any parish governing authority or school board hold any office or employment with any sheriff, assessor, or clerk of court.'
+            citation: 'R.S. 42:63(D)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -135,8 +165,23 @@ government_types:
         pay: { rule: county_pay }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Louisiana for the two years, and domiciled in the parish for the year, before qualifying'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81588
+            quote: 'At the time he files his notice of candidacy, a candidate for sheriff, tax assessor, or clerk of court shall have resided in the state for the preceding two years and shall have been actually domiciled for the preceding year in the parish from which he seeks election.'
+            citation: 'R.S. 18:451.2'
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another elective office or full-time appointive office in state or local government, employment by the state or the same political subdivision, or any office or employment under the parish governing authority or school board'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+            quote: 'No person holding an elective office in a political subdivision of this state shall at the same time hold another elective office or full-time appointive office in the government of this state or in the government of a political subdivision thereof. No such person shall hold at the same time employment in the government of this state, or in the same political subdivision in which he holds an elective office. In addition no sheriff, assessor, or clerk of court shall hold any office or employment under a parish governing authority or school board, nor shall any member of any parish governing authority or school board hold any office or employment with any sheriff, assessor, or clerk of court.'
+            citation: 'R.S. 42:63(D)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -168,8 +213,23 @@ government_types:
         pay: { rule: county_pay }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: other
+            value: 'a licensed physician, unless no licensed physician in the parish will accept the office'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206467
+            quote: 'He shall be a licensed physician and possess the other qualifications and perform the duties provided by law. The requirement that he be a licensed physician shall be inapplicable in any parish in which no licensed physician will accept the office.'
+            citation: 'La. Const. art. V, §29'
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another elective office or full-time appointive office in state or local government, or employment by the state or by the same political subdivision'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+            quote: 'No person holding an elective office in a political subdivision of this state shall at the same time hold another elective office or full-time appointive office in the government of this state or in the government of a political subdivision thereof. No such person shall hold at the same time employment in the government of this state, or in the same political subdivision in which he holds an elective office.'
+            citation: 'R.S. 42:63(D)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -217,8 +277,18 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another elective office or full-time appointive office in state or local government, or employment by the state or by the same political subdivision'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+            quote: 'No person holding an elective office in a political subdivision of this state shall at the same time hold another elective office or full-time appointive office in the government of this state or in the government of a political subdivision thereof. No such person shall hold at the same time employment in the government of this state, or in the same political subdivision in which he holds an elective office.'
+            citation: 'R.S. 42:63(D)'
         district: { county_union: east-baton-rouge-parish }
         wikidata_position: null
         roster_url: null
@@ -265,8 +335,18 @@ government_types:
           citation: East Baton Rouge Plan of Government, §2.05
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another elective office or full-time appointive office in state or local government, or employment by the state or by the same political subdivision'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+            quote: 'No person holding an elective office in a political subdivision of this state shall at the same time hold another elective office or full-time appointive office in the government of this state or in the government of a political subdivision thereof. No such person shall hold at the same time employment in the government of this state, or in the same political subdivision in which he holds an elective office.'
+            citation: 'R.S. 42:63(D)'
         district: { county_union: east-baton-rouge-parish }
         wikidata_position: null
         roster_url: null
@@ -299,8 +379,23 @@ government_types:
         pay: { rule: county_pay }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Louisiana for the two years, and domiciled in the parish for the year, before qualifying'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81588
+            quote: 'At the time he files his notice of candidacy, a candidate for sheriff, tax assessor, or clerk of court shall have resided in the state for the preceding two years and shall have been actually domiciled for the preceding year in the parish from which he seeks election.'
+            citation: 'R.S. 18:451.2'
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another elective office or full-time appointive office in state or local government, employment by the state or the same political subdivision, or any office or employment under the parish governing authority or school board'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+            quote: 'No person holding an elective office in a political subdivision of this state shall at the same time hold another elective office or full-time appointive office in the government of this state or in the government of a political subdivision thereof. No such person shall hold at the same time employment in the government of this state, or in the same political subdivision in which he holds an elective office. In addition no sheriff, assessor, or clerk of court shall hold any office or employment under a parish governing authority or school board, nor shall any member of any parish governing authority or school board hold any office or employment with any sheriff, assessor, or clerk of court.'
+            citation: 'R.S. 42:63(D)'
         district: { county_union: east-baton-rouge-parish }
         wikidata_position: null
         roster_url: null
@@ -333,8 +428,23 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Louisiana for the two years, and domiciled in the parish for the year, before qualifying'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81588
+            quote: 'At the time he files his notice of candidacy, a candidate for sheriff, tax assessor, or clerk of court shall have resided in the state for the preceding two years and shall have been actually domiciled for the preceding year in the parish from which he seeks election.'
+            citation: 'R.S. 18:451.2'
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another elective office or full-time appointive office in state or local government, employment by the state or the same political subdivision, or any office or employment under the parish governing authority or school board'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+            quote: 'No person holding an elective office in a political subdivision of this state shall at the same time hold another elective office or full-time appointive office in the government of this state or in the government of a political subdivision thereof. No such person shall hold at the same time employment in the government of this state, or in the same political subdivision in which he holds an elective office. In addition no sheriff, assessor, or clerk of court shall hold any office or employment under a parish governing authority or school board, nor shall any member of any parish governing authority or school board hold any office or employment with any sheriff, assessor, or clerk of court.'
+            citation: 'R.S. 42:63(D)'
         district: { county_union: east-baton-rouge-parish }
         wikidata_position: null
         roster_url: null
@@ -367,8 +477,23 @@ government_types:
         pay: { rule: county_pay }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Louisiana for the two years, and domiciled in the parish for the year, before qualifying'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81588
+            quote: 'At the time he files his notice of candidacy, a candidate for sheriff, tax assessor, or clerk of court shall have resided in the state for the preceding two years and shall have been actually domiciled for the preceding year in the parish from which he seeks election.'
+            citation: 'R.S. 18:451.2'
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another elective office or full-time appointive office in state or local government, employment by the state or the same political subdivision, or any office or employment under the parish governing authority or school board'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+            quote: 'No person holding an elective office in a political subdivision of this state shall at the same time hold another elective office or full-time appointive office in the government of this state or in the government of a political subdivision thereof. No such person shall hold at the same time employment in the government of this state, or in the same political subdivision in which he holds an elective office. In addition no sheriff, assessor, or clerk of court shall hold any office or employment under a parish governing authority or school board, nor shall any member of any parish governing authority or school board hold any office or employment with any sheriff, assessor, or clerk of court.'
+            citation: 'R.S. 42:63(D)'
         district: { county_union: east-baton-rouge-parish }
         wikidata_position: null
         roster_url: null
@@ -401,8 +526,23 @@ government_types:
         pay: { rule: county_pay }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: other
+            value: 'a licensed physician, unless no licensed physician in the parish will accept the office'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206467
+            quote: 'He shall be a licensed physician and possess the other qualifications and perform the duties provided by law. The requirement that he be a licensed physician shall be inapplicable in any parish in which no licensed physician will accept the office.'
+            citation: 'La. Const. art. V, §29'
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another elective office or full-time appointive office in state or local government, or employment by the state or by the same political subdivision'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+            quote: 'No person holding an elective office in a political subdivision of this state shall at the same time hold another elective office or full-time appointive office in the government of this state or in the government of a political subdivision thereof. No such person shall hold at the same time employment in the government of this state, or in the same political subdivision in which he holds an elective office.'
+            citation: 'R.S. 42:63(D)'
         district: { county_union: east-baton-rouge-parish }
         wikidata_position: null
         roster_url: null
@@ -435,8 +575,23 @@ government_types:
         pay: { rule: county_pay }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Louisiana for the two years, and domiciled in the parish for the year, before qualifying'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81588
+            quote: 'At the time he files his notice of candidacy, a candidate for sheriff, tax assessor, or clerk of court shall have resided in the state for the preceding two years and shall have been actually domiciled for the preceding year in the parish from which he seeks election.'
+            citation: 'R.S. 18:451.2'
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another elective office or full-time appointive office in state or local government, employment by the state or the same political subdivision, or any office or employment under the parish governing authority or school board'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+            quote: 'No person holding an elective office in a political subdivision of this state shall at the same time hold another elective office or full-time appointive office in the government of this state or in the government of a political subdivision thereof. No such person shall hold at the same time employment in the government of this state, or in the same political subdivision in which he holds an elective office. In addition no sheriff, assessor, or clerk of court shall hold any office or employment under a parish governing authority or school board, nor shall any member of any parish governing authority or school board hold any office or employment with any sheriff, assessor, or clerk of court.'
+            citation: 'R.S. 42:63(D)'
         district: { county_union: lafayette-parish }
         wikidata_position: null
         roster_url: null
@@ -468,8 +623,23 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Louisiana for the two years, and domiciled in the parish for the year, before qualifying'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81588
+            quote: 'At the time he files his notice of candidacy, a candidate for sheriff, tax assessor, or clerk of court shall have resided in the state for the preceding two years and shall have been actually domiciled for the preceding year in the parish from which he seeks election.'
+            citation: 'R.S. 18:451.2'
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another elective office or full-time appointive office in state or local government, employment by the state or the same political subdivision, or any office or employment under the parish governing authority or school board'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+            quote: 'No person holding an elective office in a political subdivision of this state shall at the same time hold another elective office or full-time appointive office in the government of this state or in the government of a political subdivision thereof. No such person shall hold at the same time employment in the government of this state, or in the same political subdivision in which he holds an elective office. In addition no sheriff, assessor, or clerk of court shall hold any office or employment under a parish governing authority or school board, nor shall any member of any parish governing authority or school board hold any office or employment with any sheriff, assessor, or clerk of court.'
+            citation: 'R.S. 42:63(D)'
         district: { county_union: lafayette-parish }
         wikidata_position: null
         roster_url: null
@@ -501,8 +671,23 @@ government_types:
         pay: { rule: county_pay }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Louisiana for the two years, and domiciled in the parish for the year, before qualifying'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81588
+            quote: 'At the time he files his notice of candidacy, a candidate for sheriff, tax assessor, or clerk of court shall have resided in the state for the preceding two years and shall have been actually domiciled for the preceding year in the parish from which he seeks election.'
+            citation: 'R.S. 18:451.2'
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another elective office or full-time appointive office in state or local government, employment by the state or the same political subdivision, or any office or employment under the parish governing authority or school board'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+            quote: 'No person holding an elective office in a political subdivision of this state shall at the same time hold another elective office or full-time appointive office in the government of this state or in the government of a political subdivision thereof. No such person shall hold at the same time employment in the government of this state, or in the same political subdivision in which he holds an elective office. In addition no sheriff, assessor, or clerk of court shall hold any office or employment under a parish governing authority or school board, nor shall any member of any parish governing authority or school board hold any office or employment with any sheriff, assessor, or clerk of court.'
+            citation: 'R.S. 42:63(D)'
         district: { county_union: lafayette-parish }
         wikidata_position: null
         roster_url: null
@@ -534,8 +719,23 @@ government_types:
         pay: { rule: county_pay }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: other
+            value: 'a licensed physician, unless no licensed physician in the parish will accept the office'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206467
+            quote: 'He shall be a licensed physician and possess the other qualifications and perform the duties provided by law. The requirement that he be a licensed physician shall be inapplicable in any parish in which no licensed physician will accept the office.'
+            citation: 'La. Const. art. V, §29'
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another elective office or full-time appointive office in state or local government, or employment by the state or by the same political subdivision'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+            quote: 'No person holding an elective office in a political subdivision of this state shall at the same time hold another elective office or full-time appointive office in the government of this state or in the government of a political subdivision thereof. No such person shall hold at the same time employment in the government of this state, or in the same political subdivision in which he holds an elective office.'
+            citation: 'R.S. 42:63(D)'
         district: { county_union: lafayette-parish }
         wikidata_position: null
         roster_url: null
@@ -579,8 +779,38 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '25'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: registered_voter
+        value: 'an elector'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: other
+        value: 'a citizen of the United States and of Louisiana for at least the five years before qualifying'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may hold no other public office while in office, except by virtue of the elected office'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'During his tenure in office, a statewide elected official shall hold no other public office except by virtue of his elected office.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
     district: null
     wikidata_position: null
     roster_url: null
@@ -612,8 +842,38 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '25'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: registered_voter
+        value: 'an elector'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: other
+        value: 'a citizen of the United States and of Louisiana for at least the five years before qualifying'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may hold no other public office while in office, except by virtue of the elected office'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'During his tenure in office, a statewide elected official shall hold no other public office except by virtue of his elected office.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
     district: null
     wikidata_position: null
     roster_url: null
@@ -645,8 +905,38 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '25'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: registered_voter
+        value: 'an elector'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: other
+        value: 'a citizen of the United States and of Louisiana for at least the five years before qualifying'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may hold no other public office while in office, except by virtue of the elected office'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'During his tenure in office, a statewide elected official shall hold no other public office except by virtue of his elected office.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
     district: null
     wikidata_position: null
     roster_url: null
@@ -678,8 +968,43 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '25'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: registered_voter
+        value: 'an elector'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: other
+        value: 'a citizen of the United States and of Louisiana for at least the five years before qualifying'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least the five years before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'In addition, the attorney general shall have been admitted to the practice of law in the state for at least the five years preceding his election.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may hold no other public office while in office, except by virtue of the elected office'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'During his tenure in office, a statewide elected official shall hold no other public office except by virtue of his elected office.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
     district: null
     wikidata_position: null
     roster_url: null
@@ -711,8 +1036,38 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '25'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: registered_voter
+        value: 'an elector'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: other
+        value: 'a citizen of the United States and of Louisiana for at least the five years before qualifying'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may hold no other public office while in office, except by virtue of the elected office'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'During his tenure in office, a statewide elected official shall hold no other public office except by virtue of his elected office.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
     district: null
     wikidata_position: Q60752476
     roster_url: null
@@ -744,8 +1099,38 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '25'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: registered_voter
+        value: 'an elector'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: other
+        value: 'a citizen of the United States and of Louisiana for at least the five years before qualifying'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'To be eligible for any statewide elective office, a person, by the date of his qualification as a candidate, shall have attained the age of twenty-five years, be an elector, and have been a citizen of the United States and of this state for at least the preceding five years.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may hold no other public office while in office, except by virtue of the elected office'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206436
+        quote: 'During his tenure in office, a statewide elected official shall hold no other public office except by virtue of his elected office.'
+        citation: 'La. Const. art. IV, §2'
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
     district: null
     wikidata_position: Q60789519
     roster_url: null
@@ -785,8 +1170,23 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: party_member
+        value: 'affiliated with the party, as shown on the voter registration when qualifying, to run in its party primary'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1341859
+        quote: 'A person who desires to become a candidate in a party primary election shall be affiliated with a major political party. A person may qualify as a candidate only in a party primary election of the party with which he is affiliated as shown on his voter registration at the time of qualifying for that office.'
+        citation: 'R.S. 18:410.4(B)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
     district: null
     wikidata_position: Q6689250
     roster_url: null
@@ -826,8 +1226,23 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: party_member
+        value: 'affiliated with the party, as shown on the voter registration when qualifying, to run in its party primary'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1341859
+        quote: 'A person who desires to become a candidate in a party primary election shall be affiliated with a major political party. A person may qualify as a candidate only in a party primary election of the party with which he is affiliated as shown on his voter registration at the time of qualifying for that office.'
+        citation: 'R.S. 18:410.4(B)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
     district: null
     wikidata_position: Q6689077
     roster_url: null
@@ -867,8 +1282,38 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: residency
+        value: 'domiciled in the supreme court district for the year before the election'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206462
+        quote: 'A judge of the supreme court, a court of appeal, district court, family court, parish court, or court having solely juvenile jurisdiction shall have been domiciled in the respective district, circuit, or parish for one year preceding election and shall have been admitted to the practice of law in the state for at least the number of years specified as follows: (1) For the supreme court or a court of appeals - ten years.'
+        citation: 'La. Const. art. V, §24(A)'
+      - kind: other
+        value: 'admitted to practice law in Louisiana for at least ten years'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206462
+        quote: 'A judge of the supreme court, a court of appeal, district court, family court, parish court, or court having solely juvenile jurisdiction shall have been domiciled in the respective district, circuit, or parish for one year preceding election and shall have been admitted to the practice of law in the state for at least the number of years specified as follows: (1) For the supreme court or a court of appeals - ten years.'
+        citation: 'La. Const. art. V, §24(A)(1)'
+      - kind: party_member
+        value: 'affiliated with the party, as shown on the voter registration when qualifying, to run in its party primary'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1341859
+        quote: 'A person who desires to become a candidate in a party primary election shall be affiliated with a major political party. A person may qualify as a candidate only in a party primary election of the party with which he is affiliated as shown on his voter registration at the time of qualifying for that office.'
+        citation: 'R.S. 18:410.4(B)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not practice law'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206462
+        quote: '(B) He shall not practice law.'
+        citation: 'La. Const. art. V, §24(B)'
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
     district: null
     wikidata_position: Q19693389
     roster_url: null
@@ -890,8 +1335,33 @@ legislature:
     schedule: la_gubernatorial
     track_set: la_qualifying
     powers: []
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '18'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206419
+        quote: 'An elector who at the time of qualification as a candidate has attained the age of eighteen years, resided in the state for the preceding two years, and been actually domiciled for the preceding year in the legislative district from which he seeks election is eligible for membership in the legislature.'
+        citation: 'La. Const. art. III, §4(A)'
+      - kind: residency
+        value: 'resident of Louisiana for the two years, and domiciled in the district for the year, before qualifying'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206419
+        quote: 'An elector who at the time of qualification as a candidate has attained the age of eighteen years, resided in the state for the preceding two years, and been actually domiciled for the preceding year in the legislative district from which he seeks election is eligible for membership in the legislature.'
+        citation: 'La. Const. art. III, §4(A)'
+      - kind: registered_voter
+        value: 'an elector'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206419
+        quote: 'An elector who at the time of qualification as a candidate has attained the age of eighteen years, resided in the state for the preceding two years, and been actually domiciled for the preceding year in the legislative district from which he seeks election is eligible for membership in the legislature.'
+        citation: 'La. Const. art. III, §4(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
   - office_type: state-house
     title: 'State Representative, District {label}'
     seats_per_district: null
@@ -908,8 +1378,33 @@ legislature:
     schedule: la_gubernatorial
     track_set: la_qualifying
     powers: []
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '18'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206419
+        quote: 'An elector who at the time of qualification as a candidate has attained the age of eighteen years, resided in the state for the preceding two years, and been actually domiciled for the preceding year in the legislative district from which he seeks election is eligible for membership in the legislature.'
+        citation: 'La. Const. art. III, §4(A)'
+      - kind: residency
+        value: 'resident of Louisiana for the two years, and domiciled in the district for the year, before qualifying'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206419
+        quote: 'An elector who at the time of qualification as a candidate has attained the age of eighteen years, resided in the state for the preceding two years, and been actually domiciled for the preceding year in the legislative district from which he seeks election is eligible for membership in the legislature.'
+        citation: 'La. Const. art. III, §4(A)'
+      - kind: registered_voter
+        value: 'an elector'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206419
+        quote: 'An elector who at the time of qualification as a candidate has attained the age of eighteen years, resided in the state for the preceding two years, and been actually domiciled for the preceding year in the legislative district from which he seeks election is eligible for membership in the legislature.'
+        citation: 'La. Const. art. III, §4(A)'
+      - kind: other
+        value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+        quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+        citation: 'La. Const. art. I, §10.1'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not at the same time hold another elective office, a full-time appointive office, or employment in state or local government'
+        source_url: https://legis.la.gov/legis/LawPrint.aspx?d=99497
+        quote: 'No person holding an elective office in the government of this state shall at the same time hold another elective office, a full-time appointive office, or employment in the government of this state or in the government of a political subdivision thereof.'
+        citation: 'R.S. 42:63(C)'
 
 federal:
   us_house:
@@ -1042,7 +1537,12 @@ special_districts:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: other
+            value: 'not under an order of imprisonment for a felony, and not convicted of a felony unless pardoned or more than five years have passed since the original sentence was completed'
+            source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1108951
+            quote: 'The following persons shall not be permitted to qualify as a candidate for elective public office or hold elective public office or appointment of honor, trust, or profit in this state: (1) A person actually under an order of imprisonment for conviction of a felony. (2) A person who has been convicted within this state of a felony and who has exhausted all legal remedies, or who has been convicted under the laws of any other state or of the United States or of any foreign government or country of a crime which, if committed in this state, would be a felony and who has exhausted all legal remedies and has not afterwards been pardoned either by the governor of this state or by the officer of the state, nation, government, or country having such authority to pardon in the place where the person was convicted and sentenced. (B) Exception. The provisions of Paragraph (A) of this Section shall not prohibit a person convicted of a felony from qualifying as a candidate for elective public office or holding such elective public office or appointment of honor, trust, or profit if more than five years have elapsed since the completion of his original sentence for the conviction.'
+            citation: 'La. Const. art. I, §10.1'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1111,5 +1611,10 @@ party_committee:
       wikidata_position: null
       roster_url: null
 
-eligibility_common: []
+eligibility_common:
+  - kind: other
+    value: 'not under an order of imprisonment for conviction of a felony'
+    source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81586
+    quote: 'No person, whether or not currently registered as a voter with the registrar of voters, shall become a candidate if he is under an order of imprisonment for conviction of a felony.'
+    citation: 'R.S. 18:451'
 notes: null

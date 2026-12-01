@@ -62,8 +62,23 @@ government_types:
           rule: county_pay
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'Unless two or more units exercise functions jointly as authorized in Sections 3 and 4, no person shall at the same time hold more than one office mentioned in this article.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -100,8 +115,23 @@ government_types:
           rule: county_pay
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'Unless two or more units exercise functions jointly as authorized in Sections 3 and 4, no person shall at the same time hold more than one office mentioned in this article.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -141,8 +171,23 @@ government_types:
           rule: county_pay
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'Unless two or more units exercise functions jointly as authorized in Sections 3 and 4, no person shall at the same time hold more than one office mentioned in this article.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -182,8 +227,23 @@ government_types:
           rule: county_pay
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'Unless two or more units exercise functions jointly as authorized in Sections 3 and 4, no person shall at the same time hold more than one office mentioned in this article.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -228,8 +288,23 @@ government_types:
           rule: county_pay
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'Unless two or more units exercise functions jointly as authorized in Sections 3 and 4, no person shall at the same time hold more than one office mentioned in this article.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -265,8 +340,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -302,8 +392,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -339,8 +444,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -376,8 +496,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -413,8 +548,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -465,8 +615,23 @@ government_types:
           rule: county_pay
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'Unless two or more units exercise functions jointly as authorized in Sections 3 and 4, no person shall at the same time hold more than one office mentioned in this article.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -506,8 +671,23 @@ government_types:
           rule: county_pay
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'Unless two or more units exercise functions jointly as authorized in Sections 3 and 4, no person shall at the same time hold more than one office mentioned in this article.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -547,8 +727,23 @@ government_types:
           rule: county_pay
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'Unless two or more units exercise functions jointly as authorized in Sections 3 and 4, no person shall at the same time hold more than one office mentioned in this article.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -588,8 +783,23 @@ government_types:
           rule: county_pay
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'Unless two or more units exercise functions jointly as authorized in Sections 3 and 4, no person shall at the same time hold more than one office mentioned in this article.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -637,8 +847,23 @@ government_types:
           rule: county_pay
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'Unless two or more units exercise functions jointly as authorized in Sections 3 and 4, no person shall at the same time hold more than one office mentioned in this article.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -686,7 +911,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -735,7 +970,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -780,7 +1025,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -821,8 +1076,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -862,8 +1132,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -903,8 +1188,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -944,8 +1244,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -985,8 +1300,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1026,8 +1356,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1067,8 +1412,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1108,8 +1468,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1149,8 +1524,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1190,8 +1580,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1231,8 +1636,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1272,8 +1692,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1313,8 +1748,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1354,8 +1804,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'during the term, not eligible for an office the governing body fills by election or appointment, with the exceptions general law permits'
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: 'No member of a governing body shall be eligible, during the term of office for which he was elected or appointed, to hold any office filled by the governing body by election or appointment, except that a member of a governing body may be named a member of such other boards, commissions, and bodies as may be permitted by general law and except that a member of a governing body may be elected or appointed to fill a vacancy in the office of mayor or board chairman if permitted by general law or special act.'
+            citation: 'Va. Const. art. VII, § 6'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1408,7 +1873,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1444,7 +1919,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1480,7 +1965,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1516,7 +2011,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1552,7 +2057,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1588,7 +2103,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1624,7 +2149,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1660,7 +2195,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1696,7 +2241,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1732,7 +2287,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1768,7 +2333,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1804,7 +2379,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1840,7 +2425,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1876,7 +2471,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1912,7 +2517,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1944,7 +2559,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1976,7 +2601,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2008,7 +2643,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2040,7 +2685,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2072,7 +2727,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2111,7 +2776,27 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
+    eligibility:
+      - kind: min_age
+        value: '30'
+        source_url: https://law.lis.virginia.gov/constitution/article5/section3/
+        quote: 'No person except a citizen of the United States shall be eligible to the office of Governor; nor shall any person be eligible to that office unless he shall have attained the age of thirty years and have been a resident of the Commonwealth and a registered voter in the Commonwealth for five years next preceding his election.'
+        citation: 'Va. Const. art. V, § 3'
+      - kind: residency
+        value: 'resident of Virginia for the five years before the election'
+        source_url: https://law.lis.virginia.gov/constitution/article5/section3/
+        quote: 'No person except a citizen of the United States shall be eligible to the office of Governor; nor shall any person be eligible to that office unless he shall have attained the age of thirty years and have been a resident of the Commonwealth and a registered voter in the Commonwealth for five years next preceding his election.'
+        citation: 'Va. Const. art. V, § 3'
+      - kind: registered_voter
+        value: 'registered voter in Virginia for the five years before the election'
+        source_url: https://law.lis.virginia.gov/constitution/article5/section3/
+        quote: 'No person except a citizen of the United States shall be eligible to the office of Governor; nor shall any person be eligible to that office unless he shall have attained the age of thirty years and have been a resident of the Commonwealth and a registered voter in the Commonwealth for five years next preceding his election.'
+        citation: 'Va. Const. art. V, § 3'
+      - kind: other
+        value: 'a citizen of the United States'
+        source_url: https://law.lis.virginia.gov/constitution/article5/section3/
+        quote: 'No person except a citizen of the United States shall be eligible to the office of Governor; nor shall any person be eligible to that office unless he shall have attained the age of thirty years and have been a resident of the Commonwealth and a registered voter in the Commonwealth for five years next preceding his election.'
+        citation: 'Va. Const. art. V, § 3'
     job_restrictions: []
     district: null
     wikidata_position: null
@@ -2148,7 +2833,32 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
+    eligibility:
+      - kind: min_age
+        value: '30'
+        source_url: https://law.lis.virginia.gov/constitution/article5/section3/
+        quote: 'No person except a citizen of the United States shall be eligible to the office of Governor; nor shall any person be eligible to that office unless he shall have attained the age of thirty years and have been a resident of the Commonwealth and a registered voter in the Commonwealth for five years next preceding his election.'
+        citation: 'Va. Const. art. V, § 3, applied by art. V, § 13'
+      - kind: residency
+        value: 'resident of Virginia for the five years before the election'
+        source_url: https://law.lis.virginia.gov/constitution/article5/section3/
+        quote: 'No person except a citizen of the United States shall be eligible to the office of Governor; nor shall any person be eligible to that office unless he shall have attained the age of thirty years and have been a resident of the Commonwealth and a registered voter in the Commonwealth for five years next preceding his election.'
+        citation: 'Va. Const. art. V, § 3, applied by art. V, § 13'
+      - kind: registered_voter
+        value: 'registered voter in Virginia for the five years before the election'
+        source_url: https://law.lis.virginia.gov/constitution/article5/section3/
+        quote: 'No person except a citizen of the United States shall be eligible to the office of Governor; nor shall any person be eligible to that office unless he shall have attained the age of thirty years and have been a resident of the Commonwealth and a registered voter in the Commonwealth for five years next preceding his election.'
+        citation: 'Va. Const. art. V, § 3, applied by art. V, § 13'
+      - kind: other
+        value: 'a citizen of the United States'
+        source_url: https://law.lis.virginia.gov/constitution/article5/section3/
+        quote: 'No person except a citizen of the United States shall be eligible to the office of Governor; nor shall any person be eligible to that office unless he shall have attained the age of thirty years and have been a resident of the Commonwealth and a registered voter in the Commonwealth for five years next preceding his election.'
+        citation: 'Va. Const. art. V, § 3, applied by art. V, § 13'
+      - kind: other
+        value: 'the same qualifications as the Governor'
+        source_url: https://law.lis.virginia.gov/constitution/article5/section13/
+        quote: 'A Lieutenant Governor shall be elected at the same time and for the same term as the Governor, and his qualifications and the manner and ascertainment of his election, in all respects, shall be the same, except that there shall be no limit on the terms of the Lieutenant Governor.'
+        citation: 'Va. Const. art. V, § 13'
     job_restrictions: []
     district: null
     wikidata_position: null
@@ -2185,7 +2895,32 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
+    eligibility:
+      - kind: min_age
+        value: '30'
+        source_url: https://law.lis.virginia.gov/constitution/article5/section15/
+        quote: 'No person shall be eligible for election or appointment to the office of Attorney General unless he is a citizen of the United States, has attained the age of thirty years, and has the qualifications required for a judge of a court of record.'
+        citation: 'Va. Const. art. V, § 15'
+      - kind: residency
+        value: 'resident of Virginia for the year before the election'
+        source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+        quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+        citation: 'Va. Const. art. II, § 5'
+      - kind: registered_voter
+        value: 'qualified to vote for the office'
+        source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+        quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+        citation: 'Va. Const. art. II, § 5'
+      - kind: other
+        value: 'a citizen of the United States'
+        source_url: https://law.lis.virginia.gov/constitution/article5/section15/
+        quote: 'No person shall be eligible for election or appointment to the office of Attorney General unless he is a citizen of the United States, has attained the age of thirty years, and has the qualifications required for a judge of a court of record.'
+        citation: 'Va. Const. art. V, § 15'
+      - kind: other
+        value: 'has the qualifications required for a judge of a court of record'
+        source_url: https://law.lis.virginia.gov/constitution/article5/section15/
+        quote: 'No person shall be eligible for election or appointment to the office of Attorney General unless he is a citizen of the United States, has attained the age of thirty years, and has the qualifications required for a judge of a court of record.'
+        citation: 'Va. Const. art. V, § 15'
     job_restrictions: []
     district: null
     wikidata_position: null
@@ -2215,8 +2950,38 @@ legislature:
     schedule: va_june_primary
     track_set: va_partisan
     powers: []
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '21'
+        source_url: https://law.lis.virginia.gov/constitution/article4/section4/
+        quote: 'Any person may be elected to the Senate who, at the time of the election, is twenty-one years of age, is a resident of the senatorial district which he is seeking to represent, and is qualified to vote for members of the General Assembly.'
+        citation: 'Va. Const. art. IV, § 4'
+      - kind: residency
+        value: 'resident of the senatorial district'
+        source_url: https://law.lis.virginia.gov/constitution/article4/section4/
+        quote: 'Any person may be elected to the Senate who, at the time of the election, is twenty-one years of age, is a resident of the senatorial district which he is seeking to represent, and is qualified to vote for members of the General Assembly.'
+        citation: 'Va. Const. art. IV, § 4'
+      - kind: residency
+        value: 'resident of Virginia for the year before the election'
+        source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+        quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+        citation: 'Va. Const. art. II, § 5'
+      - kind: registered_voter
+        value: 'qualified to vote for members of the General Assembly'
+        source_url: https://law.lis.virginia.gov/constitution/article4/section4/
+        quote: 'Any person may be elected to the Senate who, at the time of the election, is twenty-one years of age, is a resident of the senatorial district which he is seeking to represent, and is qualified to vote for members of the General Assembly.'
+        citation: 'Va. Const. art. IV, § 4'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold a salaried office of the Commonwealth, or serve as a judge, attorney for the Commonwealth, sheriff, treasurer, assessor of taxes, commissioner of the revenue, collector of taxes or court clerk, while a member'
+        source_url: https://law.lis.virginia.gov/constitution/article4/section4/
+        quote: 'No person holding a salaried office under the government of the Commonwealth, and no judge of any court, attorney for the Commonwealth, sheriff, treasurer, assessor of taxes, commissioner of the revenue, collector of taxes, or clerk of any court shall be a member of either house of the General Assembly during his continuance in office; and his qualification as a member shall vacate any such office held by him.'
+        citation: 'Va. Const. art. IV, § 4'
+      - kind: outside_employment_ban
+        value: 'may not hold an office or post of profit under the United States government or be employed by it'
+        source_url: https://law.lis.virginia.gov/constitution/article4/section4/
+        quote: 'No person holding any office or post of profit or emolument under the United States government, or who is in the employment of such government, shall be eligible to either house.'
+        citation: 'Va. Const. art. IV, § 4'
   - office_type: state-house
     title: Delegate, District {label}
     seats_per_district: null
@@ -2240,8 +3005,38 @@ legislature:
     schedule: va_june_primary
     track_set: va_partisan
     powers: []
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '21'
+        source_url: https://law.lis.virginia.gov/constitution/article4/section4/
+        quote: 'Any person may be elected to the House of Delegates who, at the time of the election, is twenty-one years of age, is a resident of the house district which he is seeking to represent, and is qualified to vote for members of the General Assembly.'
+        citation: 'Va. Const. art. IV, § 4'
+      - kind: residency
+        value: 'resident of the house district'
+        source_url: https://law.lis.virginia.gov/constitution/article4/section4/
+        quote: 'Any person may be elected to the House of Delegates who, at the time of the election, is twenty-one years of age, is a resident of the house district which he is seeking to represent, and is qualified to vote for members of the General Assembly.'
+        citation: 'Va. Const. art. IV, § 4'
+      - kind: residency
+        value: 'resident of Virginia for the year before the election'
+        source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+        quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+        citation: 'Va. Const. art. II, § 5'
+      - kind: registered_voter
+        value: 'qualified to vote for members of the General Assembly'
+        source_url: https://law.lis.virginia.gov/constitution/article4/section4/
+        quote: 'Any person may be elected to the House of Delegates who, at the time of the election, is twenty-one years of age, is a resident of the house district which he is seeking to represent, and is qualified to vote for members of the General Assembly.'
+        citation: 'Va. Const. art. IV, § 4'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold a salaried office of the Commonwealth, or serve as a judge, attorney for the Commonwealth, sheriff, treasurer, assessor of taxes, commissioner of the revenue, collector of taxes or court clerk, while a member'
+        source_url: https://law.lis.virginia.gov/constitution/article4/section4/
+        quote: 'No person holding a salaried office under the government of the Commonwealth, and no judge of any court, attorney for the Commonwealth, sheriff, treasurer, assessor of taxes, commissioner of the revenue, collector of taxes, or clerk of any court shall be a member of either house of the General Assembly during his continuance in office; and his qualification as a member shall vacate any such office held by him.'
+        citation: 'Va. Const. art. IV, § 4'
+      - kind: outside_employment_ban
+        value: 'may not hold an office or post of profit under the United States government or be employed by it'
+        source_url: https://law.lis.virginia.gov/constitution/article4/section4/
+        quote: 'No person holding any office or post of profit or emolument under the United States government, or who is in the employment of such government, shall be eligible to either house.'
+        citation: 'Va. Const. art. IV, § 4'
 
 federal:
   us_house:
@@ -2311,7 +3106,17 @@ special_districts:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2347,7 +3152,17 @@ special_districts:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2383,7 +3198,17 @@ special_districts:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2419,7 +3244,17 @@ special_districts:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: residency
+            value: 'resident of Virginia for the year before the election'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
+          - kind: registered_voter
+            value: 'qualified to vote for the office'
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: 'The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office'
+            citation: 'Va. Const. art. II, § 5'
         job_restrictions: []
         district: null
         wikidata_position: null
