@@ -1,0 +1,56 @@
+# Washington's official candidate forms (PIPE-forms, D-334): the Secretary of State's own files. The Public
+# Disclosure Commission takes the C-1 candidate registration only electronically and publishes no form file.
+- id: wa-declaration-of-candidacy
+  kind: declaration
+  title: Declaration of Candidacy
+  office_types:
+    - governor
+    - secretary-of-state
+    - attorney-general
+    - statewide-executive-other
+    - state-senate
+    - state-house
+    - county-commission
+    - county-assessor
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - sheriff
+    - district-attorney
+    - mayor
+    - city-council
+    - city-officer
+    - school-board
+    - fire-district-board
+    - water-district-board
+    - public-power-board
+    - special-district-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.wa.gov/sites/default/files/2024-03/DecCand_English_2024.pdf
+  field_map: data/forms/wa/wa-declaration-of-candidacy.fieldmap.yaml
+- id: wa-pco-declaration-of-candidacy
+  kind: declaration
+  title: Declaration of Candidacy - Precinct Committee Officers
+  office_types:
+    - party-precinct-committee
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.wa.gov/sites/default/files/2022-05/PCODeclarationofCandidacy.pdf
+  field_map: null
+- id: wa-write-in-declaration-of-candidacy
+  kind: declaration
+  title: Write-in Declaration of Candidacy
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.sos.wa.gov/sites/default/files/2026-04/2026%20Write-in_Declaration.pdf
+  field_map: null
+- id: wa-filing-fee-petition
+  kind: petition
+  title: Filing Fee Petition Template
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.wa.gov/sites/default/files/2022-05/2020%2520Filing%2520Fee%2520Petition%2520Template-%2520Public.pdf
+  field_map: null

@@ -1,0 +1,29 @@
+form_id: la-committee-statement-of-organization
+sha256: d67a63f6546cafd2670cf542b3c0acdda36cd67ae087185ff4b9f1ed301f929f
+flatten: true
+rows_per_sheet: null
+never_fill:
+  # The dates of the two signed certifications.
+  - day of
+  - month of
+  - year of
+  - day of_2
+  - month of_2
+  - year of_2
+fields:
+  - {
+      pdf_name: Name of Candidate,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Section 8, the candidate the committee is organized for.',
+    }
+  - {
+      pdf_name: Office Sought or Held,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: "Section 8, beside the candidate's name.",
+    }

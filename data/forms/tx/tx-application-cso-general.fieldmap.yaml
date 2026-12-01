@@ -1,0 +1,65 @@
+form_id: tx-application-cso-general
+sha256: e1bc21909d1753ca9173f14d1171ca8a3d6c2e47a5821ec9503362b140872730
+flatten: true
+rows_per_sheet: null
+never_fill:
+  # The school-trustee eligibility acknowledgement (English page and Spanish page).
+  - Not eligible
+  - no soy elegible
+  # The jurat of the oath (English page and Spanish page).
+  - Day
+  - Month
+  - Year
+  - Name of Candidate
+  - Printed Name of Officer Authorized to Administer Oath
+  - Title of Officer Authorized to Administer Oath
+  - este día
+  - mes-2
+  - Ano-2
+  - Nombre de candidato-2
+  - Nombre del oficial autorizado para administrar juramentos   en letra de molde
+  - Título del oficial autorizado para administrar el juramento
+  # To be completed by the filing officer (English page and Spanish page).
+  - Voter Registration Status Verified
+  - This document and
+  - filing fee or a nominating petition of
+  - 'Date Received: Month'
+  - 'Date Received: Day'
+  - 'Date Received: Year'
+  - 'Date Accepted: Month'
+  - 'Date Accepted: Day'
+  - 'Date Accepted: Year'
+  - Voter Registration Status Verified_2
+  - filing fee or a nominating petition of_2
+  - is pages received-2
+  - 'Date Received: Month 2'
+  - 'Date Received: Day 2'
+  - 'Date Received: Year 2'
+  - 'Date Accepted: Month 2'
+  - 'Date Accepted: Day 2'
+  - 'Date Accepted: Year 2'
+fields:
+  - {
+      pdf_name: OFFICE SOUGHT Include any place number or other distinguishing number if any,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: FULL NAME First Middle Last,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: PRINT NAME AS YOU WANT IT TO APPEAR ON THE BALLOT,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }

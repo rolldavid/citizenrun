@@ -1,0 +1,76 @@
+form_id: tx-application-general-primary
+sha256: f703e9598dab4d94dc794447cbcbc67e1ace049e3798e213b860b7e46533a172
+flatten: true
+rows_per_sheet: null
+never_fill:
+  # The jurat of the oath (English page and Spanish page).
+  - name of candidate_3
+  - day of
+  - Month
+  - Year
+  - Printed Name of Officer Authorized to Administer Oath
+  - Title of Officer Authorized to Administer Oath
+  - dia
+  - mes
+  - ano
+  - nombre de candidato
+  - Nombre del oficial autorizado para administrar juramentos
+  - Título del oficial autorizado para administrar el juramento
+  # To be completed by the chair or secretary (English page and Spanish page).
+  - Voter Registration Status Verified
+  - filing fee or a nominating petition of
+  - pages received
+  - Date Filed Month
+  - Date Filed  Day
+  - Date Filed  Year
+  - Date Accepted Month
+  - Date Accepted Day
+  - Date Accepted Year
+  - Date Rejected Month
+  - Date Rejected Day
+  - Date Rejected Year
+  - Voter Registration Status Verified2
+  - filing fee or a nominating petition 2
+  - pages received2
+  - Date Filed Month2
+  - Date Filed  Day2
+  - Date Filed  Year2
+  - Date Accepted Month2
+  - Date Accepted Day2
+  - Date Accepted Year2
+  - Date Rejected Month2
+  - Date Rejected Day2
+  - Date Rejected Year2
+fields:
+  - {
+      pdf_name: PARTY GENERAL PRIMARY BALLOT,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'The party named in the title line, Democratic or Republican.',
+    }
+  - {
+      pdf_name: OFFICE SOUGHT Include any place number or other distinguishing number if any,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: FULL NAME First Middle Last,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: PRINT NAME AS YOU WANT IT TO APPEAR ON THE BALLOT,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }

@@ -1,0 +1,64 @@
+# North Carolina's official candidate forms (PIPE-forms, D-334): the State Board of Elections' own files.
+- id: nc-notice-of-candidacy
+  kind: declaration
+  title: 2025-26 General Notice of Candidacy Form
+  office_types:
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - labor-commissioner
+    - insurance-commissioner
+    - state-senate
+    - state-house
+    - sheriff
+    - county-commission
+    - county-row-other
+    - soil-water-conservation-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Candidate%20Filing/2024%20General%20Notice%20of%20Candidacy%20Form%20(fillable%20PDF).pdf
+  field_map: data/forms/nc/nc-notice-of-candidacy.fieldmap.yaml
+- id: nc-municipal-notice-of-candidacy
+  kind: declaration
+  title: 2025 Municipal Notice of Candidacy Form
+  office_types:
+    - mayor
+    - city-council
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Candidate%20Filing/2023%20Municipal%20Notice%20of%20Candidacy%20Form%20(Fillable%20PDF).pdf
+  field_map: data/forms/nc/nc-municipal-notice-of-candidacy.fieldmap.yaml
+- id: nc-write-in-declaration-of-intent
+  kind: declaration
+  title: Declaration of Intent for a Write-in Candidate
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Candidate%20Filing/Petitions/NC_Declaration_Intent_Write_In_Fillable.pdf
+  field_map: data/forms/nc/nc-write-in-declaration-of-intent.fieldmap.yaml
+- id: nc-felony-disclosure
+  kind: other
+  title: Felony Disclosure Form
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Candidate%20Filing/NC_Candidate_Felony_Disclosure_Fillable.pdf
+  field_map: data/forms/nc/nc-felony-disclosure.fieldmap.yaml
+- id: nc-petition-request
+  kind: other
+  title: Petition Request Form
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Candidate%20Filing/Petitions/NC_Petition_Request_Fillable.pdf
+  field_map: data/forms/nc/nc-petition-request.fieldmap.yaml
+- id: nc-statement-of-organization
+  kind: finance_registration
+  title: Candidate Committee Statement of Organization (CRO-2100A)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://s3.amazonaws.com/dl.ncsbe.gov/Campaign_Finance/Forms/cro2100A/ecro2100A.pdf
+  field_map: data/forms/nc/nc-statement-of-organization.fieldmap.yaml

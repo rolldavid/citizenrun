@@ -1,0 +1,28 @@
+form_id: tx-petition-in-lieu-cso
+sha256: fbe224d62794a749be675827003541c33a5789c90ccadc5941e1d4fde3fd1ad0
+flatten: true
+rows_per_sheet: 10
+never_fill:
+  # The circulator's affidavit and its jurat; the ten signer rows carry no fields.
+  - compareció
+  - STATE OF TEXAS ESTADO DE TEJAS COUNTY OF CONDADO DE
+  - Month
+  - Day
+  - Year
+fields:
+  - {
+      pdf_name: Name Nombre¹,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's name in the sheet's header (the page is printed sideways).",
+    }
+  - {
+      pdf_name: Office Sought Puesto oficial solicitado²,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }

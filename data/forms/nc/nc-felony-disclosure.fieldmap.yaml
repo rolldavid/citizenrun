@@ -1,0 +1,32 @@
+form_id: nc-felony-disclosure
+sha256: 3e7f51c89c1452659ac47125fe577a2b230d81071c312bfefddfcc331cc782cf
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - Signature Field 7
+  - signed_date 3
+fields:
+  - {
+      pdf_name: Title of office sought,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: district,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: election date,
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }

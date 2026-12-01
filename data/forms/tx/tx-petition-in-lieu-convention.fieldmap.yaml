@@ -1,0 +1,60 @@
+form_id: tx-petition-in-lieu-convention
+sha256: 8bfe3d24a8983f021c0a8202c07fb13bb534f172394a41f169add3429afd7e86
+flatten: true
+rows_per_sheet: 10
+never_fill:
+  # The circulator's affidavit and its jurat; the ten signer rows carry no fields.
+  - STATE OF TEXAS ESTADO DE TEXAS COUNTY OF CONDADO DE
+  - Month
+  - Day
+  - Year
+  - name of person who circulated petition,) – (nombre de la persona que hizo circular la petición)
+fields:
+  - {
+      pdf_name: I know that the purpose of this petition is to entitle,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's name in the English statement read to each signer.",
+    }
+  - {
+      pdf_name: ¹ to have his or her name placed on the ballot for the office of,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: Party affiliation,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'The party in "as a candidate of the ___ Party" of the English statement.',
+    }
+  - {
+      pdf_name: Reconozco que el objeto de la presente petición es facultar a,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's name in the Spanish statement.",
+    }
+  - {
+      pdf_name: ¹ para que su nombre aparezca en la boleta electoral para el cargo de,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office in the Spanish statement.',
+    }
+  - {
+      pdf_name: ² como candidatoa para el partido,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'The party in the Spanish statement.',
+    }

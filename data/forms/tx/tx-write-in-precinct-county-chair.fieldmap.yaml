@@ -1,0 +1,47 @@
+form_id: tx-write-in-precinct-county-chair
+sha256: 6a2e032b9d8e2c64633f1334db5b260027d781da5864064293b151ac4e599b82
+flatten: true
+rows_per_sheet: null
+never_fill:
+  # The jurat of the oath; the field "Month" has a second widget in the date of birth.
+  - Day of
+  - Month
+  - Name of Candidate
+  - Title of Officer Administering Oath
+  # For office use.
+  - Voter Registration Status Verified
+  - Date Received
+  - Date Accepted
+fields:
+  - {
+      pdf_name: Democratic or Republican,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: OFFICE SOUGHT Include any place number or other distinguishing number if any,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: FULL NAME First Middle Last,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: PRINT NAME AS YOU WANT IT TO APPEAR ON THE LIST OF DECLARED WRITEIN CANDIDATES,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
