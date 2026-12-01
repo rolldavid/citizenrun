@@ -108,12 +108,20 @@ const TOP_ROW: ViewStyle = {
   right: mapStyle.controlInset,
   left: mapStyle.controlInset,
   flexDirection: 'row',
+  // A map narrower than both groups (the expanded map pane beside the filter panel) puts the right
+  // group under the level switch, at the right, instead of over it.
+  flexWrap: 'wrap',
   alignItems: 'flex-start',
   justifyContent: 'space-between',
   gap: space.x2,
 };
 const TOP_LEFT: ViewStyle = { flexShrink: 1, alignItems: 'flex-start', gap: space.x1 };
-const TOP_RIGHT: ViewStyle = { flexShrink: 0, alignItems: 'flex-end', gap: space.x2 };
+const TOP_RIGHT: ViewStyle = {
+  flexShrink: 0,
+  marginLeft: 'auto',
+  alignItems: 'flex-end',
+  gap: space.x2,
+};
 const LEGEND_CORNER: ViewStyle = {
   position: 'absolute',
   left: mapStyle.controlInset,
