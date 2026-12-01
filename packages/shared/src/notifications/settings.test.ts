@@ -1,0 +1,241 @@
+import { describe, expect, it } from 'vitest';
+import { EMAIL_CHANNEL_TYPES, NotificationSettingsSchema } from '../schemas/me.ts';
+import {
+  MESSAGE_PREVIEWS_DEFAULT,
+  NOTIFICATION_SETTING_DEFAULTS,
+  applyNotificationSettingsUpdate,
+  resolveNotificationSetting,
+  resolveNotificationSettings,
+} from './settings.ts';
+
+const TABLE_ORDER = [
+  'like',
+  'comment',
+  'reply',
+  'repost',
+  'follow',
+  'tag',
+  'help_offer',
+  'new_filing',
+  'public_declaration',
+  'claim_prompt',
+  'deadline_reminder',
+  'deadline_changed',
+  'claim_decision',
+  'report_outcome',
+  'account_notice',
+  'message',
+];
+
+const EMAIL_DEFAULTS: Record<string, boolean | null> = {
+  deadline_reminder: false,
+  deadline_changed: true,
+  account_notice: true,
+};
+
+function expectedDefaults(): { type: string; push: boolean; email: boolean | null }[] {
+  return TABLE_ORDER.map((type) => ({ type, push: true, email: EMAIL_DEFAULTS[type] ?? null }));
+}
+
+describe('resolveNotificationSettings', () => {
+  it('defaults', () => {
+    const resolved = resolveNotificationSettings({});
+    expect(resolved).toEqual({ items: expectedDefaults(), messagePreviews: true });
+    expect(MESSAGE_PREVIEWS_DEFAULT).toBe(true);
+    expect(NotificationSettingsSchema.parse(resolved)).toEqual(resolved);
+    for (const stored of [null, undefined, 'x', [], 3, true]) {
+      expect(resolveNotificationSettings(stored)).toEqual(resolved);
+    }
+  });
+
+  it('the defaults table gives an email default exactly to the email channel types', () => {
+    const withEmail = Object.entries(NOTIFICATION_SETTING_DEFAULTS)
+      .filter(([, value]) => value.email !== null)
+      .map(([type]) => type);
+    expect(withEmail.sort()).toEqual([...EMAIL_CHANNEL_TYPES].sort());
+    expect(Object.keys(NOTIFICATION_SETTING_DEFAULTS)).toEqual(TABLE_ORDER);
+  });
+
+  it('stored values win', () => {
+    const resolved = resolveNotificationSettings({
+      deadline_reminder: { push: true, email: true },
+      like: { push: false },
+      message_previews: false,
+    });
+    expect(resolved.messagePreviews).toBe(false);
+    expect(resolved.items).toEqual(
+      expectedDefaults().map((item) => {
+        if (item.type === 'deadline_reminder') {
+          return { ...item, email: true };
+        }
+        if (item.type === 'like') {
+          return { ...item, push: false };
+        }
+        return item;
+      }),
+    );
+  });
+
+  it('malformed and foreign entries are ignored', () => {
+    const resolved = resolveNotificationSettings({
+      like: { push: 'no', email: true },
+      admin_alert: { push: false },
+      unknown: {},
+      comment: 'off',
+      reply: null,
+      repost: [false],
+      message: { push: false, email: true },
+      message_previews: 'no',
+    });
+    expect(resolved.items.find((item) => item.type === 'like')).toEqual({
+      type: 'like',
+      push: true,
+      email: null,
+    });
+    expect(resolved.items.find((item) => item.type === 'message')).toEqual({
+      type: 'message',
+      push: false,
+      email: null,
+    });
+    expect(resolved.items.map((item) => item.type)).toEqual(TABLE_ORDER);
+    expect(resolved.items.filter((item) => item.type !== 'message')).toEqual(
+      expectedDefaults().filter((item) => item.type !== 'message'),
+    );
+    expect(resolved.messagePreviews).toBe(true);
+  });
+});
+
+describe('resolveNotificationSetting', () => {
+  it('one flag', () => {
+    expect(resolveNotificationSetting({}, 'like', 'email')).toBe(false);
+    expect(resolveNotificationSetting({}, 'deadline_changed', 'email')).toBe(true);
+    expect(resolveNotificationSetting({}, 'deadline_reminder', 'email')).toBe(false);
+    expect(resolveNotificationSetting({}, 'message', 'push')).toBe(true);
+    expect(
+      resolveNotificationSetting({ admin_alert: { push: false } }, 'admin_alert', 'push'),
+    ).toBe(true);
+    expect(
+      resolveNotificationSetting(
+        { admin_alert: { push: false, email: false } },
+        'admin_alert',
+        'email',
+      ),
+    ).toBe(true);
+  });
+
+  it('reads the stored value and ignores an email stored for a push-only type', () => {
+    const stored = {
+      like: { push: false, email: true },
+      deadline_reminder: { push: true, email: true },
+      account_notice: { push: false, email: false },
+    };
+    expect(resolveNotificationSetting(stored, 'like', 'push')).toBe(false);
+    expect(resolveNotificationSetting(stored, 'like', 'email')).toBe(false);
+    expect(resolveNotificationSetting(stored, 'deadline_reminder', 'email')).toBe(true);
+    expect(resolveNotificationSetting(stored, 'account_notice', 'push')).toBe(false);
+    expect(resolveNotificationSetting(stored, 'account_notice', 'email')).toBe(false);
+    expect(resolveNotificationSetting('garbage', 'account_notice', 'email')).toBe(true);
+  });
+
+  it('agrees with the full resolution for every type and channel', () => {
+    const stored = { tag: { push: false }, deadline_changed: { push: false, email: false } };
+    for (const item of resolveNotificationSettings(stored).items) {
+      expect(resolveNotificationSetting(stored, item.type, 'push')).toBe(item.push);
+      expect(resolveNotificationSetting(stored, item.type, 'email')).toBe(item.email === true);
+    }
+  });
+});
+
+describe('applyNotificationSettingsUpdate', () => {
+  it("E-ME-16's stored forms", () => {
+    const reminderOn = applyNotificationSettingsUpdate(
+      {},
+      { items: [{ type: 'deadline_reminder', email: true }] },
+    );
+    expect(reminderOn).toEqual({ deadline_reminder: { push: true, email: true } });
+    expect(
+      applyNotificationSettingsUpdate(reminderOn, {
+        items: [{ type: 'deadline_reminder', email: false }],
+      }),
+    ).toEqual({});
+    expect(applyNotificationSettingsUpdate({}, { messagePreviews: false })).toEqual({
+      message_previews: false,
+    });
+    expect(applyNotificationSettingsUpdate({}, { items: [{ type: 'like', push: false }] })).toEqual(
+      { like: { push: false } },
+    );
+    const stored = {
+      like: { push: false },
+      deadline_changed: { push: true, email: false },
+      message_previews: false,
+    };
+    expect(applyNotificationSettingsUpdate(stored, {})).toEqual(stored);
+  });
+
+  it('one-click unsubscribe forms', () => {
+    const unsubscribeAll = {
+      items: EMAIL_CHANNEL_TYPES.map((type) => ({ type, email: false })),
+    };
+    const once = applyNotificationSettingsUpdate({}, unsubscribeAll);
+    expect(once).toEqual({
+      deadline_changed: { push: true, email: false },
+      account_notice: { push: true, email: false },
+    });
+    expect(applyNotificationSettingsUpdate(once, unsubscribeAll)).toEqual(once);
+  });
+
+  it('keeps push and email together for an email type and drops foreign and malformed entries', () => {
+    const merged = applyNotificationSettingsUpdate(
+      {
+        admin_alert: { push: false },
+        unknown: { push: false },
+        like: { push: 'no' },
+        message: { push: true },
+      },
+      {
+        items: [
+          { type: 'account_notice', push: false },
+          { type: 'message', push: false },
+        ],
+      },
+    );
+    expect(merged).toEqual({
+      account_notice: { push: false, email: true },
+      message: { push: false },
+    });
+  });
+
+  it('turning previews back on removes the stored key', () => {
+    expect(
+      applyNotificationSettingsUpdate(
+        { message_previews: false, like: { push: false } },
+        { messagePreviews: true },
+      ),
+    ).toEqual({ like: { push: false } });
+  });
+
+  it('a stored result reads back as the update asked', () => {
+    const stored = applyNotificationSettingsUpdate(
+      {},
+      {
+        items: [
+          { type: 'follow', push: false },
+          { type: 'deadline_reminder', push: false, email: true },
+        ],
+        messagePreviews: false,
+      },
+    );
+    const resolved = resolveNotificationSettings(stored);
+    expect(resolved.messagePreviews).toBe(false);
+    expect(resolved.items.find((item) => item.type === 'follow')).toEqual({
+      type: 'follow',
+      push: false,
+      email: null,
+    });
+    expect(resolved.items.find((item) => item.type === 'deadline_reminder')).toEqual({
+      type: 'deadline_reminder',
+      push: false,
+      email: true,
+    });
+  });
+});
