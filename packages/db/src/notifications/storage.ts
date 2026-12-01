@@ -1,4 +1,4 @@
-// What each milestone 4 notification row stores in `actor_id`, `target`, `group_key` and
+// What each notification row stores in `actor_id`, `target`, `group_key` and
 // `dedupe_key` (D-432): the worker writes rows only through these builders, and the API reads
 // targets only through these schemas. Target keys are snake_case ids and small scalars, never text.
 import { AccountNoticeKindSchema, DeadlineChangeSchema } from '@citizenrun/shared';

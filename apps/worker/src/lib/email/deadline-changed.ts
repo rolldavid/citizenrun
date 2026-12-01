@@ -38,8 +38,8 @@ const FIELD_SENTENCES = {
 /**
  * The "deadline or requirement changed" email: the office, one sentence per changed field
  * in the payload's order, and the caution, with a button to the run plan. The generic form for a
- * private declaration names no office and links to the profile (R-113). It names no party or
- * ballot line (R-115). The footer carries the address, why, the unsubscribe link and the settings
+ * private declaration names no office and links to the profile. It names no party or
+ * ballot line. The footer carries the address, why, the unsubscribe link and the settings
  * link.
  */
 export function deadlineChangedParts(data: Data, t: NotificationsT): EmailParts {

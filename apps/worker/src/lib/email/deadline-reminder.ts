@@ -69,8 +69,8 @@ function namedParagraphs(named: Named, locale: string, t: NotificationsT): strin
 /**
  * The opt-in filing-deadline reminder: the office, the date, the closing time or that it
  * is not known, the confidence, the source and the caution, with a button to the run plan. The
- * generic form for a private declaration names no office, slug or date and links to the profile
- * (R-113). The footer carries the address, why, the unsubscribe link and the settings link.
+ * generic form for a private declaration names no office, slug or date and links to the profile.
+ * The footer carries the address, why, the unsubscribe link and the settings link.
  */
 export function deadlineReminderParts(data: Data, t: NotificationsT): EmailParts {
   const { named } = data;

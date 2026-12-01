@@ -17,7 +17,7 @@ export type EmailContacts = { supportEmail: string | null; postalAddress: string
 /**
  * What each user email template is rendered from. `date` and `closesOn` are YYYY-MM-DD calendar
  * dates, `closesTime` an `HH:MM` local time. A deadline email's `named` is null for the generic
- * form of a private declaration (R-113).
+ * form of a private declaration.
  */
 export type EmailTemplateData = {
   signin_method_added: {

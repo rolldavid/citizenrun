@@ -26,7 +26,7 @@ import { describe, expect, it } from 'vitest';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import { notifyEvent } from './event.ts';
 
-// J-notify.event and TEST-notify-rules' milestone 4 rows: the declaration half of `new filing or
+// J-notify.event and TEST-notify-rules' rows: the declaration half of `new filing or
 // public declaration`, `deadline changed`, and `decisions and notices` (`export_ready`).
 
 const NOW = '2027-03-02T15:00:00.000Z';

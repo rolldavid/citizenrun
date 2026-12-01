@@ -173,7 +173,7 @@ function checkDeadlineEmail(
 }
 
 // The email of the template, generic for a private declaration whose alerts do not name the
-// office (R-113).
+// office.
 function renderDeadlineEmail(
   payload: DeadlineEmail,
   facts: DeadlineEmailFacts,

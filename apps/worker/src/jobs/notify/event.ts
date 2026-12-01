@@ -68,7 +68,7 @@ type DeclarationSubject = {
 
 type Recipient = { user_id: string; notification_settings: unknown };
 
-// Step 6: the first announcement of this declaration (R-130).
+// Step 6: the first announcement of this declaration.
 async function markAnnounced(tx: Tx, declarationId: string, now: Date): Promise<void> {
   await tx.execute(
     sql`update declarations set announced_at = ${now.toISOString()}::timestamptz
@@ -245,7 +245,7 @@ async function deadlineChanged(
     drop(ctx, event, 'ended');
     return;
   }
-  // A reverted bundle cancels its notices (R-058).
+  // A reverted bundle cancels its notices.
   if (payload.bundleId !== null && subject.bundle_status !== 'loaded') {
     drop(ctx, event, 'bundle_not_loaded');
     return;
