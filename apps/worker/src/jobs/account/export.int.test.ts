@@ -1,5 +1,5 @@
 import { HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
-import { dataExports, markAccountDeleting, users } from '@citizenrun/db';
+import { dataExports, markAccountDeleting, pushTickets, users } from '@citizenrun/db';
 import {
   captureLogs,
   getTestBucket,
@@ -18,7 +18,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { testWorkerEnv } from '../../testing/env.ts';
 import { insertEveryKind } from '../../testing/every-kind.ts';
 import type { EveryKind } from '../../testing/every-kind.ts';
-import { runJob } from '../../testing/job.ts';
+import { peekQueue, runJob } from '../../testing/job.ts';
 import { accountExport } from './export.ts';
 
 // TEST-account-export: the job over the deletion test's scenario, read back from the bucket.
@@ -74,6 +74,7 @@ describe('J-account.export', () => {
       'account',
       'bookmarks',
       'consents',
+      'declarations',
       'districts',
       'fieldReportsFiled',
       'follows',
@@ -136,6 +137,76 @@ describe('J-account.export', () => {
     expect(text).not.toContain(kind.other.id);
     expect(text).not.toContain(other?.email ?? kind.other.id);
     expect(text).not.toContain(`"${other?.handle ?? kind.other.id}"`);
+    // Notifications, push tokens and push tickets are not exported.
+    const tickets = await getTestDb()
+      .select({ ticketId: pushTickets.ticketId })
+      .from(pushTickets)
+      .where(eq(pushTickets.token, kind.run.userPushToken));
+    expect(tickets).toHaveLength(1);
+    for (const value of [
+      kind.run.userPushToken,
+      ...tickets.map((ticket) => ticket.ticketId),
+      kind.run.reminderId,
+      kind.run.toUserId,
+      kind.run.userTicketId,
+    ]) {
+      expect(text.includes(value), 'a value of a table that is not exported').toBe(false);
+    }
+    // The keys of a stored notification target.
+    for (const key of ['threshold', 'closes_on', 'dedupe', 'office_id', 'declaration_id']) {
+      expect(text).not.toContain(key);
+    }
+  });
+
+  it('holds the declarations and the resolved settings', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const exportId = await queuedExport(kind.user.id);
+
+    await runJob(accountExport, { exportId }, { clock });
+
+    const text = (await objectText(exportKey(kind.user.id, exportId))) ?? '';
+    const file = ExportFileSchema.parse(JSON.parse(text));
+    expect(file.declarations.map((entry) => entry.id).sort()).toEqual(
+      [kind.run.privateDeclarationId, kind.run.publicDeclarationId].sort(),
+    );
+    expect(file.declarations.find((entry) => entry.id === kind.run.privateDeclarationId)).toEqual(
+      expect.objectContaining({ isPublic: false, ballotLine: 'independent' }),
+    );
+    expect(text).not.toContain(kind.run.otherDeclarationId);
+    expect(file.account.notificationSettings.items).toHaveLength(16);
+  });
+
+  it('raises the export notice once', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const exportId = await queuedExport(kind.user.id);
+
+    await runJob(accountExport, { exportId }, { clock });
+    const notice = {
+      event: 'account_notice',
+      userId: kind.user.id,
+      kind: 'export_ready',
+      subjectType: 'export',
+      subjectId: exportId,
+    };
+    expect((await peekQueue('notify.event')).map((job) => job.data)).toEqual([notice]);
+
+    clock.advance(HOUR_MS);
+    await runJob(accountExport, { exportId }, { clock });
+    expect((await peekQueue('notify.event')).map((job) => job.data)).toEqual([notice]);
+
+    // An export that ends failed raises none.
+    const media = await getTestBucket('media');
+    const failing = await queuedExport(kind.user.id);
+    const result = await runJob(
+      accountExport,
+      { exportId: failing },
+      { clock, media: { client: media.client, bucket: `${media.bucket}_gone` }, retryCount: 2 },
+    );
+    expect(result.outcome).toBe('failed');
+    expect((await exportRow(failing))?.status).toBe('failed');
+    expect((await peekQueue('notify.event')).map((job) => job.data)).toEqual([notice]);
   });
 
   it('marks the export ready for a day', async () => {

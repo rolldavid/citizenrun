@@ -1,6 +1,7 @@
 import {
   authIdentities,
   bookmarks,
+  declarations,
   districts,
   fieldReports,
   follows,
@@ -12,7 +13,7 @@ import {
   users,
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
-import { ExportFileSchema } from '@citizenrun/shared';
+import { ExportFileSchema, resolveNotificationSettings } from '@citizenrun/shared';
 import type { ExportFile } from '@citizenrun/shared';
 import { mediaUrl } from '@citizenrun/shared/storage';
 import { asc, eq } from 'drizzle-orm';
@@ -33,8 +34,8 @@ function isoOrNull(value: Date | null): string | null {
   return value === null ? null : value.toISOString();
 }
 
-// The account section: every exported column as stored; never the calendar token hash or
-// the notification settings, whose shape arrives later.
+// The account section: every exported column as stored, and the notification settings resolved
+// with their defaults; never the calendar token hash.
 async function accountOf(
   db: Db,
   media: Bucket,
@@ -56,6 +57,7 @@ async function accountOf(
       tagPolicy: users.tagPolicy,
       personalize: users.personalize,
       acceptsHelp: users.acceptsHelp,
+      notificationSettings: users.notificationSettings,
       locationPrecision: users.locationPrecision,
       createdAt: users.createdAt,
       onboardedAt: users.onboardedAt,
@@ -98,6 +100,7 @@ async function accountOf(
     tagPolicy: user.tagPolicy,
     personalize: user.personalize,
     acceptsHelp: user.acceptsHelp,
+    notificationSettings: resolveNotificationSettings(user.notificationSettings),
     locationPrecision: user.locationPrecision,
     createdAt: user.createdAt.toISOString(),
     onboardedAt: isoOrNull(user.onboardedAt),
@@ -173,6 +176,22 @@ export async function buildExportFile(
     .where(eq(bookmarks.userId, userId))
     .orderBy(asc(bookmarks.createdAt), asc(bookmarks.officeId));
 
+  // index: declarations_user. Every declaration, open and ended; the ballot line is the user's own.
+  const runs = await db
+    .select({
+      id: declarations.id,
+      officeId: declarations.officeId,
+      electionId: declarations.electionId,
+      isPublic: declarations.isPublic,
+      ballotLine: declarations.ballotLine,
+      planState: declarations.planState,
+      createdAt: declarations.createdAt,
+      endedAt: declarations.endedAt,
+    })
+    .from(declarations)
+    .where(eq(declarations.userId, userId))
+    .orderBy(asc(declarations.id));
+
   // index: field_reports_user
   const reports = await db
     .select({
@@ -214,6 +233,16 @@ export async function buildExportFile(
       officeId: bookmark.officeId,
       slug: bookmark.slug,
       createdAt: bookmark.createdAt.toISOString(),
+    })),
+    declarations: runs.map((run) => ({
+      id: run.id,
+      officeId: run.officeId,
+      electionId: run.electionId,
+      isPublic: run.isPublic,
+      ballotLine: run.ballotLine,
+      planState: run.planState,
+      createdAt: run.createdAt.toISOString(),
+      endedAt: isoOrNull(run.endedAt),
     })),
     fieldReportsFiled: reports.map((report) => ({
       officeId: report.officeId,
