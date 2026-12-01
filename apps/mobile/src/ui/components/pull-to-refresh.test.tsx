@@ -413,6 +413,9 @@ describe('PullToRefresh', () => {
 
   it('the haptic plays once when the threshold is crossed, and not on the way back', async () => {
     vi.useFakeTimers();
+    // The shortest gap between haptics is kept across cases; a case that ran before this one
+    // played its haptic at most seconds away on its own fake clock, so an hour on, none is near.
+    vi.setSystemTime(Date.now() + 60 * 60 * 1000);
     renderWithProviders(
       live({ onRefresh: () => undefined, refreshing: false, scrollOffset: makeMutable(0) }),
     );
