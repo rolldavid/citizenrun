@@ -424,8 +424,26 @@ async function pressAndSettle(
   throw new ViewError(`the view at ${label} did not settle within 30 s`);
 }
 
+/** Opens Explore, waits for the map and installs the write counter; the map's first read. */
+async function openExplore(page: PwPage, url: string): Promise<MapRead> {
+  await page.goto(url, { timeout: READY_TIMEOUT_MS });
+  try {
+    await page.waitForSelector(READY_SELECTOR, { timeout: READY_TIMEOUT_MS, state: 'attached' });
+  } catch {
+    throw new ViewError('the Explore map was not ready within 90 s');
+  }
+  const first = await readMap(page);
+  if (first.styleErrors !== '0') {
+    throw new ViewError('the map reports style errors');
+  }
+  if ((await page.evaluate(INSTALL_COUNTER)) !== true) {
+    throw new ViewError('the map container is not on the page');
+  }
+  return first;
+}
+
 const METHOD =
-  'Chromium at 1440 by 900 with reduced motion, signed in as an allow-listed measurement account; at each of the ten capitols, given as the browser geolocation: Near me (zoom 11), the zoom-out button down to 3, Near me again (not measured), the zoom-in button up to 16; each view read from the map container data-map-features once it has been written, the map is idle and no request is in flight';
+  'Chromium at 1440 by 900 with reduced motion, signed in as an allow-listed measurement account; at each of the ten capitols, given as the browser geolocation, on Explore opened again: Near me (zoom 11), the zoom-out button down to 3, Near me again (not measured), the zoom-in button up to 16; each view read from the map container data-map-features once it has been written, the map is idle and no request is in flight';
 
 /** 0 pass, 1 over the limit (record written), 2 arguments or browser, 3 sign-in, 4 a view failed. */
 export async function main(argv: readonly string[], deps: MapFeaturesDeps): Promise<number> {
@@ -481,27 +499,19 @@ export async function main(argv: readonly string[], deps: MapFeaturesDeps): Prom
     let minZoom: number;
     let mapSize: string;
     try {
-      await page.goto(`${args.baseUrl}/explore`, { timeout: READY_TIMEOUT_MS });
-      try {
-        await page.waitForSelector(READY_SELECTOR, {
-          timeout: READY_TIMEOUT_MS,
-          state: 'attached',
-        });
-      } catch {
-        throw new ViewError('the Explore map was not ready within 90 s');
-      }
-      const first = await readMap(page);
-      if (first.styleErrors !== '0') {
-        throw new ViewError('the map reports style errors');
-      }
-      minZoom = effectiveMinZoom({ width: first.width, height: first.height }, REGIONS.lower48.max);
-      mapSize = `${String(first.width)}x${String(first.height)}`;
-      if ((await page.evaluate(INSTALL_COUNTER)) !== true) {
-        throw new ViewError('the map container is not on the page');
-      }
       samples = [];
+      minZoom = CAMERA.minZoom;
+      mapSize = '';
       for (const point of PERF_POINTS.slice(0, 10)) {
         await context.setGeolocation({ latitude: point.lat, longitude: point.lng });
+        // A new document for each capitol: the browser answers Near me from the document's last
+        // fix while it is younger than the location module's maximum age.
+        const first = await openExplore(page, `${args.baseUrl}/explore`);
+        minZoom = effectiveMinZoom(
+          { width: first.width, height: first.height },
+          REGIONS.lower48.max,
+        );
+        mapSize = `${String(first.width)}x${String(first.height)}`;
         const counts: number[] = [];
         for (const step of viewPlan()) {
           const label = `${point.state} zoom ${String(step.zoom)}`;

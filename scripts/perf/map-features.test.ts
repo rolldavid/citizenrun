@@ -203,17 +203,26 @@ function fakeBrowser(options: FakeOptions = {}) {
   let zoom = 3;
   let features = 0;
   let state = '';
+  let gotos = 0;
+  // A browser answers getCurrentPosition from the document's last fix while it is younger than
+  // maximumAge, as Chromium does: a new document asks the position again.
+  let documentFix: { latitude: number; longitude: number } | null = null;
   const size = options.mapSize ?? { width: 880, height: 840 };
   const minZoom = effectiveMinZoom(size, LOWER48_MAX);
 
   const page: PwPage = {
-    goto: () => Promise.resolve(null),
+    goto: () => {
+      gotos += 1;
+      documentFix = null;
+      installed = false;
+      return Promise.resolve(null);
+    },
     waitForSelector: () => Promise.resolve(null),
     click: (selector) => {
       presses.push(selector);
-      const near = geolocations.at(-1);
-      state = PERF_POINTS.find((p) => p.lat === near?.latitude)?.state ?? 'ZZ';
       if (selector.includes('near-me')) {
+        documentFix ??= geolocations.at(-1) ?? null;
+        state = PERF_POINTS.find((p) => p.lat === documentFix?.latitude)?.state ?? 'ZZ';
         zoom = 11;
       } else if (selector.includes('zoom-out')) {
         zoom -= 1;
@@ -293,6 +302,7 @@ function fakeBrowser(options: FakeOptions = {}) {
     requests,
     clockMs: () => clockMs,
     closed: () => closed,
+    gotos: () => gotos,
   };
 }
 
@@ -404,6 +414,21 @@ describe('main', () => {
     for (const point of PERF_POINTS) {
       expect(text).not.toContain(String(point.lat));
     }
+  });
+
+  it('each capitol opens Explore again, so Near me reads that capitol and not the last fix', async () => {
+    const fake = fakeBrowser();
+    const h = harness(fake);
+    expect(await main(ARGS, h.deps)).toBe(0);
+    const record = JSON.parse(h.written.get('/p/m03-BUD-map-features.json') ?? '{}') as {
+      samples: FeatureSample[];
+    };
+    expect(fake.gotos()).toBe(10);
+    for (const point of PERF_POINTS.slice(0, 10)) {
+      const at11 = record.samples.find((s) => s.viewport === point.state && s.requestedZoom === 11);
+      expect(at11?.features).toBe(countFor(point.state, 11));
+    }
+    expect(h.printed[1]?.split(' ').slice(1)).not.toEqual(h.printed[0]?.split(' ').slice(1));
   });
 
   it('a view that never settles fails', async () => {
