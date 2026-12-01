@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { clientErrors } from '@citizenrun/db';
 import { insertUser } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
@@ -127,5 +128,47 @@ describe('request-forgery check', () => {
       origin: FOREIGN_ORIGIN,
     });
     expect(response.status).toBe(200);
+  });
+});
+
+describe('exempt routes', () => {
+  it('each exempt route rejects a bad signature or state', async () => {
+    // The Resend webhook is exempt by its metadata; its own check is the Svix signature.
+    const secret = `whsec_${randomBytes(32).toString('base64')}`;
+    const testApp = await createTestApp({ env: { RESEND_WEBHOOK_SECRET: secret } });
+    const auth = await cookieAuth(testApp);
+    const timestamp = Math.floor(testApp.deps.clock.now().getTime() / 1000);
+    const event = { type: 'email.delivered', data: { to: ['someone@example.test'] } };
+    const good = testApp.fakes.mailer.signWebhook(event, secret, { timestamp });
+    const bad = testApp.fakes.mailer.signWebhook(
+      event,
+      `whsec_${randomBytes(32).toString('base64')}`,
+      {
+        timestamp,
+      },
+    );
+    const name =
+      new URL(testApp.deps.env.PUBLIC_URL).protocol === 'https:'
+        ? '__Host-os_session'
+        : 'os_session';
+    const deliver = (signed: typeof good) =>
+      testApp.app.request(new URL('/v1/webhooks/resend', testApp.deps.env.PUBLIC_URL).toString(), {
+        method: 'POST',
+        headers: {
+          ...signed.headers,
+          'Content-Type': 'application/json',
+          Cookie: `${name}=${auth.token}`,
+          Origin: FOREIGN_ORIGIN,
+          'X-OS-Client': 'web/1.4.0',
+          'x-real-ip': freshIp(),
+        },
+        body: signed.body,
+      });
+    const refused = await deliver(bad);
+    expect(refused.status).toBe(400);
+    expect(await refused.json()).toMatchObject({ error: { code: 'signature_invalid' } });
+    const accepted = await deliver(good);
+    expect(accepted.status).toBe(200);
+    expect(await accepted.json()).toEqual({});
   });
 });
