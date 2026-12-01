@@ -47,3 +47,11 @@ export {
   SettingsLocationScreen,
   SettingsLocationScreenView,
 } from './screens/settings-location-screen';
+export {
+  SettingsNotificationsScreen,
+  SettingsNotificationsScreenView,
+} from './screens/settings-notifications-screen';
+export {
+  SettingsCalendarScreen,
+  SettingsCalendarScreenView,
+} from './screens/settings-calendar-screen';
