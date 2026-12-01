@@ -255,7 +255,7 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
     expect(sent, 'no address is sent with the position').not.toHaveProperty('address');
     expect(new URL(answer.url()).search, 'the position travels only in the body').toBe('');
 
-    // The reveal shows the counts of the answer it renders (T:875).
+    // The reveal shows the counts of the answer it renders.
     const summary = page.getByTestId(onboarding.revealSummary);
     await expect(summary).toBeVisible();
     await expect(summary).toContainText(formatNumber(result.exactDistrictCount, LOCALE));

@@ -25,7 +25,7 @@ export function scoreWaitAction(
   return pending.every((job) => job.startAfter.getTime() > now.getTime()) ? 'redrive' : 'wait';
 }
 
-// From milestone 3 the seeded stack also waits for the tile pre-warm that every scoring run queues,
+// The seeded stack also waits for the tile pre-warm that every scoring run queues,
 // and for one current tile version, since every tile answers 404 until the pre-warm switches one.
 
 /** Every queue the seeded stack's wait reads. */

@@ -12,7 +12,7 @@ import type { MapSelection, OfficeMapProps } from '../map/office-map.types';
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
 import type { ExploreCell, ExploreFilters, ExploreMapSheet } from './explore.types';
 
-/** Run is not built yet: its slot stays hidden (R-094). */
+/** Run is not built yet: its slot stays hidden. */
 const MILESTONE_HAS_RUN = false;
 
 const FILTER_KEYS = Object.keys(DEFAULT_EXPLORE_FILTERS) as readonly (keyof ExploreFilters)[];
