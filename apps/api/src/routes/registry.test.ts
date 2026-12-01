@@ -18,6 +18,7 @@ const CLIENT_HEADER_EXEMPT_OPERATIONS: readonly string[] = [
   'getDeclarationCalendar',
   'getOpenApiDocument',
   'receiveAppleNotification',
+  'receiveResendWebhook',
 ];
 const AUTH_LEVELS: readonly string[] = ['none', 'optional', 'user', 'onboarded', 'admin'];
 // INV-40: names that would put a sensitive value in a URL.
@@ -30,6 +31,8 @@ const SENSITIVE_PARAMETERS: readonly string[] = [
   'address',
   'code',
   'token',
+  'pushToken',
+  'timezone',
 ];
 // The route whose `q` is typed address text, which may not travel in its URL, and the one route
 // allowed a `token` parameter (INV-40).

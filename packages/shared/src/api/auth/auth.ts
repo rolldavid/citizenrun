@@ -16,6 +16,7 @@ import type {
   CreateAuthNonceBody,
   EmailStartResult,
   ErrorEnvelope,
+  LogoutAllBody,
   LogoutBody,
   NonceResult,
   ReceiveAppleNotificationResponse,
@@ -716,6 +717,84 @@ export const useLogout = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>
   TContext
 > => {
   return useMutation(getLogoutMutationOptions(options), queryClient);
+};
+export const getLogoutAllUrl = () => {
+  return `/v1/auth/logout-all`;
+};
+
+export const logoutAll = async (
+  logoutAllBody: LogoutAllBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getLogoutAllUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(logoutAllBody),
+  });
+};
+
+export const getLogoutAllMutationKey = () => ['logoutAll'] as const;
+
+export const getLogoutAllMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof logoutAll>>,
+    TError,
+    LogoutAllMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof logoutAll>>,
+  TError,
+  LogoutAllMutationVariables,
+  TContext
+> => {
+  const mutationKey = getLogoutAllMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof logoutAll>>,
+    LogoutAllMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return logoutAll(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LogoutAllMutationResult = NonNullable<Awaited<ReturnType<typeof logoutAll>>>;
+export type LogoutAllMutationBody = LogoutAllBody;
+export type LogoutAllMutationError = ErrorType<ErrorEnvelope>;
+export type LogoutAllMutationVariables = { data: LogoutAllBody };
+
+export const useLogoutAll = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof logoutAll>>,
+      TError,
+      LogoutAllMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof logoutAll>>,
+  TError,
+  LogoutAllMutationVariables,
+  TContext
+> => {
+  return useMutation(getLogoutAllMutationOptions(options), queryClient);
 };
 export const getCreateAuthNonceUrl = () => {
   return `/v1/auth/nonce`;

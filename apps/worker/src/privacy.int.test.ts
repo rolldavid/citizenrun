@@ -1,6 +1,14 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
-import { dataExports, fieldReports, markAccountDeleting, users } from '@citizenrun/db';
+import {
+  dataExports,
+  deadlineChangedRow,
+  fieldReports,
+  markAccountDeleting,
+  notifications,
+  users,
+} from '@citizenrun/db';
+import type { Db } from '@citizenrun/db';
 import { insertLoadingBundle } from '@citizenrun/db/bundle';
 import {
   captureLogs,
@@ -11,9 +19,12 @@ import {
   getTestObject,
   insertDataBundle,
   insertDataExport,
+  insertDeclaration,
   insertElection,
   insertFieldReport,
   insertFilingTrack,
+  insertJurisdiction,
+  insertNotification,
   insertOffice,
   insertUpload,
   insertUser,
@@ -23,11 +34,12 @@ import {
   zzGeometry,
 } from '@citizenrun/db/testing';
 import { JOB_NAMES, newId } from '@citizenrun/shared';
+import type * as Shared from '@citizenrun/shared';
 import type { JobName } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { accountDelete } from './jobs/account/delete.ts';
 import { accountExport } from './jobs/account/export.ts';
 import { exportKey, fieldReportsExport } from './jobs/bundle/field-reports-export.ts';
@@ -39,6 +51,7 @@ import { uploadsCleanup } from './jobs/cleanup/uploads-cleanup.ts';
 import { createDbSizeCheckJob } from './jobs/db/size-check.ts';
 import { avatarUpload, setAvatarColumns } from './lib/media/testing/avatar-upload.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
+import { notifyDeadlines } from './jobs/notify/deadlines.ts';
 import { notifyEmail } from './jobs/notify/email.ts';
 import { opsAlertJob } from './jobs/ops/alert.ts';
 import { opsDeadJob } from './jobs/ops/dead.ts';
@@ -58,6 +71,27 @@ import { peekQueue, runJob, runQueued } from './testing/job.ts';
 
 // TEST-privacy-logscan's worker suite: every queue runs over values carrying the marker on its
 // success, retry and permanent-failure paths, or is listed with the reason it cannot carry one.
+
+// The brand's contacts: null, as brand.json holds them until the owner gives them, or the fixture
+// postal address a case sets, without which no email a user can turn off is sent (D-246).
+const brand = vi.hoisted(() => ({ postalAddress: null as string | null }));
+vi.mock('@citizenrun/shared', async (importOriginal) => {
+  const real = await importOriginal<typeof Shared>();
+  return {
+    ...real,
+    BRAND: {
+      ...real.BRAND,
+      get contacts() {
+        return { ...real.BRAND.contacts, postalAddress: brand.postalAddress };
+      },
+    },
+  };
+});
+const FIXTURE_POSTAL_ADDRESS = 'Fixture Address, Fixture City, ZZ 00000';
+
+beforeEach(() => {
+  brand.postalAddress = null;
+});
 
 type QueuePrivacy =
   | { covered: true; run: () => Promise<void>; noPermanentPath?: string }
@@ -669,6 +703,115 @@ async function dbSizeCheckPaths(): Promise<void> {
   expect(await alertJobData()).not.toContain(marker());
 }
 
+// A 14-day reminder: 2027-04-01 is 14 days after 2027-03-18 in New York.
+const DEADLINE_RUN_AT = '2027-03-18T16:05:00.000Z';
+const DEADLINE_CLOSES_ON = '2027-04-01';
+const REMINDER_EMAIL_ON = { deadline_reminder: { push: true, email: true } };
+
+class FixtureDatabaseError extends Error {
+  override readonly name = 'FixtureDatabaseError';
+}
+
+/** The test database, except that every transaction fails with an error holding the marker. */
+function failingTransactionsDb(): Db {
+  const db = getTestDb();
+  return new Proxy(db, {
+    get(target, property, receiver) {
+      if (property === 'transaction') {
+        return () => Promise.reject(new FixtureDatabaseError(`fixture failure ${marker()}`));
+      }
+      return Reflect.get(target, property, receiver) as unknown;
+    },
+  });
+}
+
+type DeadlineWorld = { officeId: string; electionId: string };
+
+/**
+ * An office of a fixture county in state ZZ (New York's zone) whose next election's track closes
+ * on DEADLINE_CLOSES_ON: nonpartisan by default, or the primary of `party`.
+ */
+async function deadlineWorld(party: string | null = null): Promise<DeadlineWorld> {
+  const db = getTestDb();
+  await db.execute(sql`insert into state_rules (state) values ('ZZ') on conflict do nothing`);
+  const jurisdiction = await insertJurisdiction(db, {
+    name: 'Fixture County',
+    state: 'ZZ',
+    timezone: 'America/New_York',
+  });
+  const office = await insertOffice(db, {
+    jurisdictionId: jurisdiction.id,
+    partisan: party !== null,
+  });
+  const election = await insertElection(db, {
+    officeId: office.id,
+    kind: party === null ? 'general' : 'primary',
+    party,
+    electionDate: '2027-11-02',
+  });
+  await insertFilingTrack(db, {
+    electionId: election.id,
+    track: party === null ? 'nonpartisan' : 'party_primary',
+    closesOn: DEADLINE_CLOSES_ON,
+    closesTime: '17:00',
+    confidence: 'high',
+    sourceUrl: 'https://elections.example.test/fixture-county/filing',
+  });
+  await db.execute(
+    sql`update offices o
+        set next_election_id = e.id, next_filing_deadline = e.filing_deadline
+        from elections e
+        where o.id = ${office.id}::uuid and e.id = ${election.id}::uuid`,
+  );
+  return { officeId: office.id, electionId: election.id };
+}
+
+async function notificationTargets(): Promise<string> {
+  const rows = await getTestDb().select({ target: notifications.target }).from(notifications);
+  return JSON.stringify(rows.map((row) => row.target));
+}
+
+async function notifyDeadlinesPaths(): Promise<void> {
+  const clock = new FakeClock(DEADLINE_RUN_AT);
+  const world = await deadlineWorld();
+  // The declarer's address carries the marker; a step of the plan holds it too.
+  const user = await insertUser(getTestDb(), { notificationSettings: REMINDER_EMAIL_ON });
+  expect(user.email).toContain(marker());
+  await insertDeclaration(getTestDb(), {
+    userId: user.id,
+    officeId: world.officeId,
+    planState: { steps: { [marker().toLowerCase()]: { done: true, done_at: DEADLINE_RUN_AT } } },
+  });
+
+  // Retry: the batch's transaction fails, so nothing is written or queued.
+  const retried = await runJob(notifyDeadlines, {}, { clock, db: failingTransactionsDb() });
+  expect(retried.outcome).toBe('failed');
+  expect(await notificationTargets()).toBe('[]');
+
+  // Success: one reminder row, and a push and an email job that hold its id only.
+  const done = await runJob(notifyDeadlines, {}, { clock });
+  expect(done.outcome).toBe('completed');
+  const rows = await getTestDb()
+    .select({ id: notifications.id, type: notifications.type })
+    .from(notifications)
+    .where(eq(notifications.userId, user.id));
+  expect(rows.map((row) => row.type)).toEqual(['deadline_reminder']);
+  const id = rows[0]?.id;
+  expect((await peekQueue('notify.push')).map((job) => job.data)).toEqual([
+    { kind: 'notification', notificationId: id, sessionIds: null },
+  ]);
+  expect((await peekQueue('notify.email')).map((job) => job.data)).toEqual([
+    { template: 'deadline_reminder', notificationId: id },
+  ]);
+  // Permanent path: none (the row's reason).
+
+  await expectNoMarkerOutsideRows();
+  expect(await notificationTargets()).not.toContain(marker().toLowerCase());
+  expect(anyLineHolds(user.email ?? marker())).toBe(false);
+  expect(anyLineHolds(user.id)).toBe(false);
+  expect(anyLineHolds('FixtureDatabaseError')).toBe(true);
+}
+
 const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
   'ops.dead': { covered: true, run: deadLetterPaths },
   'ops.alert': { covered: true, run: opsAlertPaths },
@@ -726,7 +869,11 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
   'notify.event': { covered: false, reason: 'no handler is registered yet' },
   'notify.push': { covered: false, reason: 'no handler is registered yet' },
   'notify.push-receipts': { covered: false, reason: 'no handler is registered yet' },
-  'notify.deadlines': { covered: false, reason: 'no handler is registered yet' },
+  'notify.deadlines': {
+    covered: true,
+    run: notifyDeadlinesPaths,
+    noPermanentPath: 'a scheduled scan has no subject that can vanish',
+  },
 };
 
 async function runCovered(name: JobName): Promise<void> {
@@ -814,5 +961,71 @@ describe('worker privacy', () => {
 
   it('the tile pre-warm never logs a tile key', async () => {
     await runCovered('tiles.prewarm');
+  });
+
+  it('the deadline reminders never log a declarer or a plan', async () => {
+    await runCovered('notify.deadlines');
+  });
+
+  it('ballot line and plan state are private', async () => {
+    brand.postalAddress = FIXTURE_POSTAL_ADDRESS;
+    const lowered = marker().toLowerCase();
+    const clock = new FakeClock(DEADLINE_RUN_AT);
+    // A private declaration on the primary of the marked party, its name kept out of alerts.
+    const world = await deadlineWorld(lowered);
+    const user = await insertUser(getTestDb(), { notificationSettings: REMINDER_EMAIL_ON });
+    const declaration = await insertDeclaration(getTestDb(), {
+      userId: user.id,
+      officeId: world.officeId,
+      ballotLine: `party:${lowered}`,
+      planState: { steps: { [lowered]: { done: true, done_at: DEADLINE_RUN_AT } } },
+      nameInAlerts: false,
+    });
+
+    // The daily scan writes the reminder and queues its push and its email by id.
+    expect((await runJob(notifyDeadlines, {}, { clock })).outcome).toBe('completed');
+    const [row] = await getTestDb()
+      .select({ id: notifications.id })
+      .from(notifications)
+      .where(eq(notifications.userId, user.id));
+    const notificationId = row?.id ?? '';
+    const reminderPayload = { template: 'deadline_reminder', notificationId } as const;
+    expect((await peekQueue('notify.email')).map((job) => job.data)).toEqual([reminderPayload]);
+    expect((await peekQueue('notify.push')).map((job) => job.data)).toEqual([
+      { kind: 'notification', notificationId, sessionIds: null },
+    ]);
+    const mailer = new CaptureMailer();
+    const reminder = await runJob(notifyEmail, reminderPayload, { clock, mailer });
+    expect(reminder.outcome).toBe('completed');
+
+    // A changed deadline for the same declaration, and its email.
+    const changed = await insertNotification(getTestDb(), {
+      userId: user.id,
+      ...deadlineChangedRow({
+        targetType: 'election',
+        targetId: world.electionId,
+        officeId: world.officeId,
+        declarationId: declaration.id,
+        bundleId: newId(),
+        changes: [{ field: 'closes_on', old: '2027-03-30', new: DEADLINE_CLOSES_ON, formId: null }],
+        utcDate: '2027-03-18',
+      }),
+    });
+    const changedEmail = await runJob(
+      notifyEmail,
+      { template: 'deadline_changed', notificationId: changed.id, fields: ['closes_on'] },
+      { clock, mailer },
+    );
+    expect(changedEmail.outcome).toBe('completed');
+    expect(mailer.sent).toHaveLength(2);
+
+    // The line and the plan reached the declaration only: no log line, job payload, notification
+    // target or email holds the lower-cased marker.
+    expect(anyLineHolds(lowered)).toBe(false);
+    expect(await allJobData()).not.toContain(lowered);
+    expect(await notificationTargets()).not.toContain(lowered);
+    for (const email of mailer.sent) {
+      expect(JSON.stringify({ ...email, to: [] })).not.toContain(lowered);
+    }
   });
 });

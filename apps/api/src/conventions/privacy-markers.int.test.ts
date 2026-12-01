@@ -1,13 +1,24 @@
-import { bookmarks, declarations, issues, offices, userDistricts, users } from '@citizenrun/db';
+import {
+  bookmarks,
+  declarations,
+  issues,
+  notifications,
+  offices,
+  pushTokens,
+  userDistricts,
+  users,
+} from '@citizenrun/db';
 import {
   insertBookmark,
   insertConsents,
   insertDataExport,
   insertDeclaration,
   insertDistrict,
+  insertNotification,
   insertOffice,
   insertOfficeholder,
   insertPerson,
+  insertPushToken,
   insertUser,
   registerScanValue,
   setUserDistricts,
@@ -15,7 +26,7 @@ import {
 } from '@citizenrun/db/testing';
 import { randomToken } from '@citizenrun/shared/crypto';
 import { marker } from '@citizenrun/shared/testing';
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { buildOpenApiDocument } from '../openapi.ts';
 import { calendarTokenHash } from '../services/calendar/calendar-token.ts';
@@ -70,15 +81,19 @@ function explicitParameters(target: Target): Readonly<Record<string, readonly Ca
     // A name search that reaches the factory's county and its offices.
     search: [{ query: { q: 'fixture county' } }],
     listExplore: [{ query: {} }],
+    // B's own Activity, beside A's notifications about A's private declaration.
+    listNotifications: [{ query: {} }],
   };
 }
 
 /** A call with each of A's declaration ids. */
 function declarationCalls(target: Target): CallParameters[] {
-  return [target.privateDeclarationId, target.publicDeclarationId].map((id) => ({
-    path: { id },
-    query: {},
-  }));
+  return [target.privateDeclarationId, target.linedDeclarationId, target.publicDeclarationId].map(
+    (id) => ({
+      path: { id },
+      query: {},
+    }),
+  );
 }
 
 /** The document's path with each `{name}` replaced by its explicit value. */
@@ -168,6 +183,7 @@ type Target = {
   officeSlug: string;
   personSlug: string;
   privateDeclarationId: string;
+  linedDeclarationId: string;
   publicDeclarationId: string;
   publicOfficeId: string;
   publicOfficeSlug: string;
@@ -246,6 +262,16 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
     planState,
     nameInAlerts: true,
   });
+  // A second private declaration, on an office of its own, with the marker in its ballot line and
+  // its name kept out of alerts.
+  const linedOffice = await insertOffice(db);
+  const linedDeclaration = await insertDeclaration(db, {
+    userId: user.id,
+    officeId: linedOffice.id,
+    ballotLine: `party:${value.toLowerCase()}`,
+    planState,
+    nameInAlerts: false,
+  });
   const publicOffice = await insertOffice(db);
   const publicDeclaration = await insertDeclaration(db, {
     userId: user.id,
@@ -262,6 +288,31 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
     .update(users)
     .set({ calendarTokenHash: calendarTokenHash(feedToken) })
     .where(eq(users.id, user.id));
+  // A's notification settings: a key named by the marker, which no route writes, beside a real
+  // setting.
+  await db.execute(
+    sql`update users set notification_settings = jsonb_build_object(
+          ${value}::text, jsonb_build_object('push', true),
+          'deadline_reminder', jsonb_build_object('push', true, 'email', true))
+        where id = ${user.id}::uuid`,
+  );
+  // A's phone: an Expo push token carrying the marker.
+  await insertPushToken(db, { userId: user.id, token: `ExponentPushToken[${value}]` });
+  // A's own reminder about the office A runs for privately, which names the private declaration.
+  await insertNotification(db, {
+    userId: user.id,
+    type: 'deadline_reminder',
+    target: {
+      type: 'election',
+      id: Object.values(shape.elections)[0] ?? office.id,
+      office_id: office.id,
+      declaration_id: privateDeclaration.id,
+      days: 14,
+      threshold: 14,
+      closes_on: '2027-04-01',
+      closes_time: null,
+    },
+  });
   return {
     userId: user.id,
     picks,
@@ -270,6 +321,7 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
     officeSlug: office.slug,
     personSlug: holder.slug,
     privateDeclarationId: privateDeclaration.id,
+    linedDeclarationId: linedDeclaration.id,
     publicDeclarationId: publicDeclaration.id,
     publicOfficeId: publicOffice.id,
     publicOfficeSlug: publicOffice.slug,
@@ -311,6 +363,7 @@ function forbiddenTexts(target: Target): string[] {
     JSON.stringify(target.picks),
     ...target.picks.map((pick) => JSON.stringify(pick)),
     target.privateDeclarationId,
+    target.linedDeclarationId,
     target.feedToken,
     calendarTokenHash(target.feedToken),
   ].map((text) => text.toLowerCase());
@@ -363,13 +416,28 @@ describe('the private columns', () => {
       .select({ ballotLine: declarations.ballotLine, planState: declarations.planState })
       .from(declarations)
       .where(eq(declarations.userId, target.userId));
-    expect(declared).toHaveLength(2);
+    expect(declared).toHaveLength(3);
     expect(JSON.stringify(declared)).toContain(`party:${marker().toLowerCase()}`);
     const [account] = await testApp.deps.db
       .select({ hash: users.calendarTokenHash })
       .from(users)
       .where(eq(users.id, target.userId));
     expect(account?.hash).toBe(calendarTokenHash(target.feedToken));
+    const [settings] = await testApp.deps.db
+      .select({ stored: users.notificationSettings })
+      .from(users)
+      .where(eq(users.id, target.userId));
+    expect(Object.keys(settings?.stored ?? {})).toContain(marker());
+    const tokens = await testApp.deps.db
+      .select({ token: pushTokens.token })
+      .from(pushTokens)
+      .where(eq(pushTokens.userId, target.userId));
+    expect(tokens.map((row) => row.token)).toEqual([`ExponentPushToken[${marker()}]`]);
+    const reminders = await testApp.deps.db
+      .select({ target: notifications.target })
+      .from(notifications)
+      .where(eq(notifications.userId, target.userId));
+    expect(JSON.stringify(reminders)).toContain(target.privateDeclarationId);
 
     const explicit = explicitParameters(target);
     const operations = getOperations();
@@ -458,6 +526,7 @@ describe('the private columns', () => {
       'getCalendarToken',
       'listOfficeDeclarations',
       'listMyBookmarks',
+      'listNotifications',
     ]) {
       expect(called).toContain(operationId);
     }

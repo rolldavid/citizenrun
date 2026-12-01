@@ -648,6 +648,7 @@ describe('the queue registry', () => {
         ['S-field-reports.export', '30 5 * * *', 'once'],
         ['S-score.issues.weekly', '30 12 * * 0', 'once'],
         ['S-score.offices.nightly', '10 11 * * *', 'once'],
+        ['S-notify.deadlines', '5 16 * * *', 'once'],
       ]);
     } finally {
       for (const entry of SCHEDULE_REGISTRY) {
@@ -915,6 +916,7 @@ describe('the account job queues and schedules', () => {
         'db.connections-check',
         'db.size-check',
         'field-reports.export',
+        'notify.deadlines',
         'ops.heartbeat',
         'score.issues',
         'score.offices',
@@ -1448,6 +1450,106 @@ describe('the tile pre-warm queue', () => {
       expect(
         (await boss.getSchedules()).filter((schedule) => schedule.name === 'tiles.prewarm'),
       ).toEqual([]);
+    } finally {
+      for (const entry of SCHEDULE_REGISTRY) {
+        await boss.unschedule(entry.queue, entry.key);
+      }
+    }
+  });
+});
+
+describe('the notification queues and schedule', () => {
+  const NOTIFICATION_QUEUES = [
+    'notify.event',
+    'notify.push',
+    'notify.push-receipts',
+    'notify.deadlines',
+  ] as const satisfies readonly JobName[];
+
+  it('the notification queues are created with their options', async () => {
+    const registry = QUEUE_REGISTRY.filter((definition) =>
+      (NOTIFICATION_QUEUES as readonly string[]).includes(definition.name),
+    );
+    // One registry entry each, in JOB_NAMES order.
+    expect(registry.map((definition) => definition.name)).toEqual([...NOTIFICATION_QUEUES]);
+
+    const boss = await startBoss();
+    for (const name of NOTIFICATION_QUEUES) {
+      await boss.deleteQueue(name);
+    }
+    const workOptions = new Map<string, unknown>();
+    const record = (name: string, options: unknown): Promise<string> => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    };
+    vi.spyOn(boss, 'work').mockImplementation(record);
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    for (const name of NOTIFICATION_QUEUES) {
+      const queue = await boss.getQueue(name);
+      const options = QUEUE_OPTIONS[name];
+      expect({
+        name,
+        policy: queue?.policy,
+        retryLimit: queue?.retryLimit,
+        retryBackoff: queue?.retryBackoff,
+        retryDelay: queue?.retryDelay,
+        retryDelayMax: queue?.retryDelayMax,
+        expireInSeconds: queue?.expireInSeconds,
+        heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+        deleteAfterSeconds: queue?.deleteAfterSeconds,
+        deadLetter: queue?.deadLetter,
+      }).toEqual({
+        name,
+        policy: options.queue.policy,
+        retryLimit: options.queue.retryLimit,
+        retryBackoff: options.queue.retryBackoff,
+        retryDelay: options.queue.retryDelay,
+        retryDelayMax: options.queue.retryDelayMax,
+        expireInSeconds: options.queue.expireInSeconds,
+        heartbeatSeconds: options.queue.heartbeatSeconds,
+        deleteAfterSeconds: options.queue.deleteAfterSeconds,
+        deadLetter: 'ops.dead',
+      });
+      expect(workOptions.get(name)).toEqual({
+        batchSize: 1,
+        includeMetadata: true,
+        localConcurrency: options.work.localConcurrency,
+        pollingIntervalSeconds: options.work.pollingIntervalSeconds,
+      });
+    }
+  });
+
+  it('the daily reminder schedule is registered', async () => {
+    const boss = await startBoss();
+    try {
+      await registerSchedules(boss, testLogger());
+      const found = (await boss.getSchedules())
+        .filter((schedule) => (NOTIFICATION_QUEUES as readonly string[]).includes(schedule.name))
+        .map((schedule) => ({
+          name: schedule.name,
+          cron: schedule.cron,
+          data: schedule.data,
+          key: schedule.key,
+          timezone: schedule.timezone,
+          missed: schedule.options?.missed,
+          singletonKey: schedule.options?.singletonKey,
+        }));
+      // The reminders are the one scheduled notification queue; the others are sent by producers.
+      expect(found).toEqual([
+        {
+          name: 'notify.deadlines',
+          cron: '5 16 * * *',
+          data: {},
+          key: '',
+          timezone: 'UTC',
+          missed: 'once',
+          singletonKey: undefined,
+        },
+      ]);
+      expect(SCHEDULE_REGISTRY.find((entry) => entry.queue === 'notify.deadlines')?.id).toBe(
+        'S-notify.deadlines',
+      );
     } finally {
       for (const entry of SCHEDULE_REGISTRY) {
         await boss.unschedule(entry.queue, entry.key);
