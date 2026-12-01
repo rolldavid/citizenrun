@@ -800,6 +800,7 @@ export const map: MapModule = {
   Marker,
   hoverSupported: true,
   keyboardSupported: true,
+  ownAttribution: false,
   // Never rejects: a failed load is the surface's to report.
   preload: () =>
     loadGl().then(

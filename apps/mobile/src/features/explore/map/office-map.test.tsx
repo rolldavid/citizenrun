@@ -223,6 +223,39 @@ describe('OfficeMap', () => {
     expect(lastProps().attributionCompact).toBe(false);
   });
 
+  it("keeps the library's credit, and draws none of its own, where the library's can take the tokens", () => {
+    draw();
+    expect(mapFake.lastSurfaceProps()?.attributionButton).toBe(true);
+    expect(screen.queryByTestId('explore.map-attribution')).toBeNull();
+  });
+
+  it("draws its own credit button where the library's cannot take the tokens, and opens the credits", () => {
+    mapFake.setSupport({ hover: false, keyboard: false, ownAttribution: true });
+    draw();
+    expect(mapFake.lastSurfaceProps()?.attributionButton).toBe(false);
+    const button = screen.getByTestId('explore.map-attribution');
+    expect(button.getAttribute('aria-label')).toBe('Map data');
+    expect(screen.queryByTestId('explore.map-credit-openfreemap')).toBeNull();
+
+    fireEvent.click(button);
+    const credits = ['openfreemap', 'openmaptiles', 'openstreetmap'].map((id) =>
+      screen.getByTestId(`explore.map-credit-${id}`),
+    );
+    expect(credits.map((credit) => credit.textContent)).toEqual([
+      'OpenFreeMap',
+      '© OpenMapTiles',
+      '© OpenStreetMap contributors',
+    ]);
+    expect(credits.map((credit) => credit.getAttribute('href'))).toEqual([
+      'https://openfreemap.org/',
+      'https://openmaptiles.org/',
+      'https://www.openstreetmap.org/copyright',
+    ]);
+    const sheet = screen.getByTestId('explore.map-attribution-sheet');
+    expect(sheet.textContent).toContain('Map data');
+    expect(credits.every((credit) => sheet.contains(credit))).toBe(true);
+  });
+
   it('the theme reloads the style', () => {
     draw({}, { theme: 'dark' });
     expect(lastProps().styleUrl.endsWith('style-dark.json?v=t0abcdef0001')).toBe(true);

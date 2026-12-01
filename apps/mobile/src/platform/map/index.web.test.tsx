@@ -236,6 +236,7 @@ function surfaceProps(overrides: Partial<MapSurfaceProps> = {}): MapSurfaceProps
     maxZoom: 16,
     attributionPosition: 'bottom-right',
     attributionCompact: false,
+    attributionButton: true,
     webStyle: { css: CSS, cssVariables: { '--cr-map-attrib-text': 'inherit' } },
     onStatus: () => undefined,
     handleRef: null,
@@ -360,6 +361,13 @@ describe('loading the library', () => {
     const map = await load();
     expect(map.hoverSupported).toBe(true);
     expect(map.keyboardSupported).toBe(true);
+  });
+
+  it('the web keeps the library control whatever the caller asks of the phone button', async () => {
+    const map = await load();
+    expect(map.ownAttribution).toBe(false);
+    const { glMap } = await mount(map, surfaceProps({ attributionButton: false }));
+    expect(glMap.calls.filter((call) => call[0] === 'addControl')).toHaveLength(1);
   });
 });
 

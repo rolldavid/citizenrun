@@ -50,6 +50,7 @@ import {
   selectionMove,
 } from './camera';
 import type { RequestDecision } from './camera';
+import { AttributionButton } from './controls/attribution-button';
 import { CentreMark } from './controls/centre-mark';
 import { HoverTooltip } from './controls/hover-tooltip';
 import { JumpControl } from './controls/jump-control';
@@ -131,6 +132,8 @@ const LEGEND_CORNER: ViewStyle = {
   right: mapStyle.controlInset,
   alignItems: 'flex-start',
 };
+// MAP-attribution: the credit keeps the corner the library's own control has on the web.
+const CREDIT_CORNER: ViewStyle = { position: 'absolute', right: mapStyle.controlInset };
 const STATUS_LINE: ViewStyle = {
   paddingVertical: space.pip,
   paddingHorizontal: space.x2,
@@ -680,6 +683,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             interactiveLayerIds={interactive}
             attributionPosition="bottom-right"
             attributionCompact={size.width < ATTRIBUTION_FULL_FROM}
+            attributionButton={!map.ownAttribution}
             webStyle={webStyle}
             renderMode="default"
             accessibilityLabel={t('explore:map.label')}
@@ -795,6 +799,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
           />
         </View>
       </View>
+      {map.ownAttribution ? (
+        <View style={[CREDIT_CORNER, { bottom: insets.bottom + mapStyle.controlInset }]}>
+          <AttributionButton />
+        </View>
+      ) : null}
       {snapshot.tooltip === null || size === null ? null : (
         <HoverTooltip
           target={snapshot.tooltip.target}

@@ -98,6 +98,9 @@ export type MapSurfaceProps = {
   attributionPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   /** Web: the attribution control starts collapsed. Phones ignore it. */
   attributionCompact: boolean;
+  /** Phones: the library draws its own attribution button. False where the caller draws the credit itself
+   *  (`ownAttribution`). The web ignores it and always draws its control. */
+  attributionButton: boolean;
   /** Web only; never called on phones. Called when the map canvas gains or loses focus. `keyboard` is true when
    *  the focus came from the keyboard: canvas.matches(':focus-visible') at the focus event. */
   onFocusChange?: (focus: { focused: boolean; keyboard: boolean }) => void;
@@ -169,6 +172,9 @@ export interface MapModule {
   readonly hoverSupported: boolean;
   /** True on the web (arrow keys pan, plus and minus zoom, Enter and Escape reported). */
   readonly keyboardSupported: boolean;
+  /** True on phones: the library's attribution button cannot take a token color, so a map that shows the
+   *  district ramp turns it off (`attributionButton`) and draws the credit itself (D-936). */
+  readonly ownAttribution: boolean;
   /** Web: loads MapLibre GL JS, its worker and its stylesheet ahead of a map opening. Phones: resolves at once. */
   preload(): Promise<void>;
 }

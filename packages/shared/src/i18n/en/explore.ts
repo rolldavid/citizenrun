@@ -141,6 +141,8 @@ export const explore = {
     offline: 'No connection. The map loads when you are back online.',
     retry: 'Try again',
     attributionShort: 'Map data',
+    creditOpenFreeMap: 'OpenFreeMap',
+    creditOpenMapTiles: '© OpenMapTiles',
     youTag: 'You',
     thousandSuffix: 'K',
     tooltipDistrict_one: '{{name}}, {{count}} office',
