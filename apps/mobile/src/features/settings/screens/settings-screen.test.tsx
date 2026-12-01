@@ -36,6 +36,7 @@ const ROWS = [
   'settings.row-location',
   'settings.row-account',
   'settings.row-notifications',
+  'settings.row-calendar',
   'settings.row-privacy',
   'settings.row-appearance',
   'settings.row-export',
@@ -116,14 +117,18 @@ describe('SettingsScreenView', () => {
     expect(root.textContent).toContain('Version 1.0.0');
   });
 
-  it('notifications is not pressable', () => {
-    draw(fixtures.settingsDefault);
-    const row = screen.getByTestId('settings.row-notifications');
-    expect(row.textContent).toBe('Notifications Soon');
-    expect(row.getAttribute('role')).toBeNull();
-    expect(row.tagName).not.toBe('A');
-    expect(row.querySelector('a, button, [role="button"], [role="link"]')).toBeNull();
-    expect(row.closest('a, button, [role="button"], [role="link"]')).toBeNull();
+  it('the alerts rows open their screens', () => {
+    const root = draw(fixtures.settingsDefault);
+    const notifications = screen.getByTestId('settings.row-notifications');
+    expect(screen.getByRole('link', { name: 'Notifications' })).toBe(notifications);
+    expect(notifications.getAttribute('href')).toBe('/settings/notifications');
+    expect(notifications.textContent).toBe('Notifications');
+    expect(root.textContent).not.toContain('Soon');
+
+    const calendar = screen.getByTestId('settings.row-calendar');
+    expect(screen.getByRole('link', { name: 'Calendar feed' })).toBe(calendar);
+    expect(calendar.textContent).toBe('Calendar feed');
+    expect(calendar.getAttribute('href')).toBe('/settings/calendar');
   });
 
   it('legal rows open the URLs', () => {

@@ -24,7 +24,6 @@ export const settings = {
     support: 'Contact support',
     calendar: 'Calendar feed',
   },
-  soon: 'Soon',
   logout: 'Log out',
   version: 'Version {{version}}',
   profile: {
