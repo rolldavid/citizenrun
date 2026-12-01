@@ -306,6 +306,8 @@ describe('PullToRefresh', () => {
       expect(band + size.pullMax, state).toBe(distance);
       expect(band + place + size.pullIndicator / 2, state).toBe(distance / 2);
       expect(opacityOf(part(testID, 'check')), state).toBe(1);
+      // With nothing pulled the band is not drawn, whether or not the list clips it.
+      expect(opacityOf(part(testID, 'band')), state).toBe(distance === 0 ? 0 : 1);
     }
   });
 
@@ -386,6 +388,7 @@ describe('PullToRefresh', () => {
     // At rest nothing shows.
     expect(pulled()).toBe(0);
     expect(drawn(part(LIVE, 'band'), 'translateY')).toBe(-size.pullMax);
+    expect(opacityOf(part(LIVE, 'band'))).toBe(0);
   });
 
   it('the content follows the finger at half speed up to the farthest pull', () => {
