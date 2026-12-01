@@ -4,6 +4,9 @@ import {
   dataExports,
   fieldReports,
   emailCodes,
+  notifications,
+  pushTickets,
+  pushTokens,
   rateLimits,
   reservedHandles,
   searchLog,
@@ -25,6 +28,9 @@ import {
   insertDataBundle,
   insertDataExport,
   insertFieldReport,
+  insertNotification,
+  insertPushTicket,
+  insertPushToken,
   insertRateCounter,
   insertSearchLogRow,
   insertTileVersion,
@@ -59,6 +65,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   H3: 'H3 email codes after a day',
   H4: 'H4 unconsumed uploads after a day, with their objects',
   H5: 'H5 export files after a day',
+  H6: 'H6 push tickets are kept 48 hours',
   H9: 'H9 unfinished sign-ups are deleted',
   N1: 'N1 expired sessions and sessions past a year',
   N2: 'N2 released handles after their hold',
@@ -74,6 +81,8 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N13: 'N13 deletes search log rows older than 90 days',
   N14: 'N14 deletes retired tile versions 30 days after retirement',
   N15: 'N15 deletes tile prefixes that are not served',
+  N16: 'N16 push tokens unseen for 180 days are deleted',
+  N17: 'N17 notifications are kept 180 days',
 };
 
 type Classification =
@@ -134,6 +143,11 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   state_rules: 'permanent',
   worker_heartbeats: { none: 'one row, updated in place' },
   spatial_ref_sys: { none: 'PostGIS reference table' },
+  push_tickets: { rules: ['H6'] },
+  push_tokens: { rules: ['N16'] },
+  notifications: { rules: ['N17'] },
+  declarations: 'until_account_deleted',
+  forms: { none: 'deleted by a bundle load when the bundle no longer has the form' },
 };
 
 let sequence = 0;
@@ -1007,6 +1021,71 @@ describe('J-cleanup.retention', () => {
     expect(ruleRows()['N15']).toBe(3);
   });
 
+  it(RULE_CASES.H6, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const gone = await insertPushTicket(getTestDb(), {
+      id: idAt(shift(now, -48 * HOUR_MS - MINUTE_MS)),
+    });
+    const kept = await insertPushTicket(getTestDb(), {
+      id: idAt(shift(now, -48 * HOUR_MS + MINUTE_MS)),
+    });
+    await runScope('hourly', clock);
+    const left = await getTestDb().select({ id: pushTickets.id }).from(pushTickets);
+    expect(left.map((row) => row.id)).toEqual([kept.id]);
+    expect(left.map((row) => row.id)).not.toContain(gone.id);
+    expect(ruleRows()['H6']).toBe(1);
+  });
+
+  it(RULE_CASES.N16, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const gone = await insertPushToken(getTestDb(), {
+      lastSeenAt: shift(now, -180 * DAY_MS - MINUTE_MS),
+    });
+    const goneTicket = await insertPushTicket(getTestDb(), { token: gone.token }, { now });
+    const kept = await insertPushToken(getTestDb(), {
+      lastSeenAt: shift(now, -180 * DAY_MS + HOUR_MS),
+    });
+    const keptTicket = await insertPushTicket(getTestDb(), { token: kept.token }, { now });
+    await runScope('nightly', clock);
+    const tokens = await getTestDb().select({ token: pushTokens.token }).from(pushTokens);
+    expect(tokens.map((row) => row.token)).toEqual([kept.token]);
+    const tickets = await getTestDb().select({ id: pushTickets.id }).from(pushTickets);
+    expect(tickets.map((row) => row.id)).toEqual([keptTicket.id]);
+    expect(tickets.map((row) => row.id)).not.toContain(goneTicket.id);
+    expect(ruleRows()['N16']).toBe(1);
+  });
+
+  it(RULE_CASES.N17, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const user = await insertUser(getTestDb());
+    const target = { type: 'office', id: newId() };
+    const kept = await insertNotification(getTestDb(), {
+      userId: user.id,
+      type: 'new_filing',
+      target,
+      createdAt: shift(now, -180 * DAY_MS + HOUR_MS),
+    });
+    const gone = await insertNotification(getTestDb(), {
+      userId: user.id,
+      type: 'new_filing',
+      target,
+      createdAt: shift(now, -180 * DAY_MS - MINUTE_MS),
+    });
+    const ticket = await insertPushTicket(getTestDb(), { notificationId: gone.id }, { now });
+    await runScope('nightly', clock);
+    const left = await getTestDb().select({ id: notifications.id }).from(notifications);
+    expect(left.map((row) => row.id)).toEqual([kept.id]);
+    const [named] = await getTestDb()
+      .select({ notificationId: pushTickets.notificationId })
+      .from(pushTickets)
+      .where(eq(pushTickets.id, ticket.id));
+    expect(named).toEqual({ notificationId: null });
+    expect(ruleRows()['N17']).toBe(1);
+  });
+
   it('is idempotent', async () => {
     const clock = new FakeClock();
     const now = clock.now();
@@ -1079,6 +1158,19 @@ describe('J-cleanup.retention', () => {
     await putTile(staleTiles.version);
     const currentTiles = await insertTileVersion(getTestDb(), { status: 'current' });
     await putTile(currentTiles.version);
+    await insertPushTicket(getTestDb(), { id: idAt(shift(now, -3 * DAY_MS)) });
+    await insertPushTicket(getTestDb(), { id: idAt(now) });
+    await insertPushToken(getTestDb(), { lastSeenAt: shift(now, -181 * DAY_MS) });
+    await insertPushToken(getTestDb(), { lastSeenAt: now });
+    const notified = await insertUser(getTestDb());
+    for (const createdAt of [shift(now, -181 * DAY_MS), now]) {
+      await insertNotification(getTestDb(), {
+        userId: notified.id,
+        type: 'new_filing',
+        target: { type: 'office', id: newId() },
+        createdAt,
+      });
+    }
 
     const tables = Object.keys(RETENTION_CLASSIFICATION).filter(
       (table) => table !== 'spatial_ref_sys',
@@ -1116,7 +1208,7 @@ describe('J-cleanup.retention', () => {
   it('runs only the rules of its scope', async () => {
     const clock = new FakeClock();
     await runScope('hourly', clock);
-    expect(Object.keys(ruleRows())).toEqual(['H1', 'H2', 'H3', 'H4', 'H5', 'H9']);
+    expect(Object.keys(ruleRows())).toEqual(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H9']);
     captureLogs().clear();
     await runScope('nightly', clock);
     expect(Object.keys(ruleRows())).toEqual([
@@ -1134,6 +1226,8 @@ describe('J-cleanup.retention', () => {
       'N13',
       'N14',
       'N15',
+      'N16',
+      'N17',
     ]);
   });
 

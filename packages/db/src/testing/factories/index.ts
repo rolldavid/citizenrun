@@ -14,13 +14,22 @@ export {
   insertConsent,
   insertConsents,
   insertDataExport,
+  insertPushToken,
+  insertSessionRow,
   insertUser,
   makeConsent,
   makeDataExport,
+  makePushToken,
   makeUser,
   setUserIssues,
 } from './accounts.ts';
-export type { ConsentKindKey, ConsentOverrides, IssuePick, UserOverrides } from './accounts.ts';
+export type {
+  ConsentKindKey,
+  ConsentOverrides,
+  IssuePick,
+  SessionRowInput,
+  UserOverrides,
+} from './accounts.ts';
 export { insertUpload, makeUpload } from './social.ts';
 export { insertAppEvent, makeAppEvent } from './app-events.ts';
 export type { AppEventOverrides } from './app-events.ts';
@@ -43,8 +52,10 @@ export type {
   ZipCentroidOverrides,
 } from './geo.ts';
 export {
+  FIXTURE_FIELD_MAP,
   insertElection,
   insertFilingTrack,
+  insertForm,
   insertOffice,
   insertOfficePower,
   insertOfficeScoreSnapshot,
@@ -52,6 +63,7 @@ export {
   insertSearchSynonym,
   makeElection,
   makeFilingTrack,
+  makeForm,
   makeOffice,
   makeOfficePower,
   makeOfficeScoreSnapshot,
@@ -92,11 +104,21 @@ export type { SearchLogRowOverrides } from './feed.ts';
 export {
   insertAdminAction,
   insertBookmark,
+  insertDeclaration,
   insertFieldReport,
   insertFollow,
   makeAdminAction,
   makeBookmark,
+  makeDeclaration,
   makeFieldReport,
   makeFollow,
   setUserDistricts,
 } from './user-civic.ts';
+export type { DeclarationOverrides } from './user-civic.ts';
+export {
+  insertNotification,
+  insertPushTicket,
+  makeNotification,
+  makePushTicket,
+} from './notifications.ts';
+export type { NotificationOverrides } from './notifications.ts';

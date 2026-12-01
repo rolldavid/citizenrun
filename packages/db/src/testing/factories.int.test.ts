@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import {
   ISSUE_IDS,
   LEGAL_VERSIONS,
@@ -10,8 +11,9 @@ import { marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { lookupDistrictsAtPoint } from '../sql/point-lookup.ts';
-import { candidacyFilings, userDistricts, users } from '../schema/index.ts';
+import { candidacyFilings, pushTokens, sessions, userDistricts, users } from '../schema/index.ts';
 import {
+  FIXTURE_FIELD_MAP,
   FIXTURE_POINT,
   fixtureSquareWkt,
   getTestDb,
@@ -20,14 +22,19 @@ import {
   insertConsents,
   insertDataBundle,
   insertDataExport,
+  insertDeclaration,
   insertDistrict,
   insertElection,
   insertFieldReport,
   insertFilingTrack,
   insertFollow,
+  insertForm,
+  insertNotification,
   insertOffice,
   insertOfficeScoreSnapshot,
   insertPerson,
+  insertPushTicket,
+  insertPushToken,
   insertSearchLogRow,
   insertSearchSynonym,
   insertTileVersion,
@@ -566,5 +573,130 @@ describe('the search, snapshot and tile version factories', () => {
       made.push(await insertTileVersion(getTestDb()));
     }
     expect(new Set(made.map((row) => row.version)).size).toBe(made.length);
+  });
+});
+
+describe('the run and notification factories', () => {
+  async function count(table: string): Promise<number> {
+    const rows = await getTestDb().execute<{ n: number }>(
+      sql`select count(*)::int as n from ${sql.identifier(table)}`,
+      'objects',
+    );
+    return rows[0]?.n ?? 0;
+  }
+
+  it('insertDeclaration writes a private declaration with its parents', async () => {
+    const declaration = await insertDeclaration(getTestDb(), {}, { now: NOW });
+    expect(declaration).toMatchObject({
+      isPublic: false,
+      ballotLine: null,
+      planState: {},
+      nameInAlerts: false,
+      electionId: null,
+      candidacyId: null,
+      announcedAt: null,
+      hiddenAt: null,
+      endedAt: null,
+    });
+    expect(declaration.createdAt.getTime()).toBe(NOW.getTime());
+    expect(await count('declarations')).toBe(1);
+    expect(await count('users')).toBe(1);
+    expect(await count('offices')).toBe(1);
+    const [user] = await getTestDb()
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.id, declaration.userId));
+    expect(user?.id).toBe(declaration.userId);
+  });
+
+  it('insertDeclaration with public true sets announced_at', async () => {
+    const createdAt = new Date(NOW.getTime() - DAY_MS);
+    const declaration = await insertDeclaration(getTestDb(), { public: true, createdAt });
+    expect(declaration.isPublic).toBe(true);
+    expect(declaration.announcedAt?.getTime()).toBe(createdAt.getTime());
+    expect(declaration.createdAt.getTime()).toBe(createdAt.getTime());
+  });
+
+  it('insertForm writes a link-only fixture form keyed by civicId', async () => {
+    const form = await insertForm(getTestDb(), {}, { now: NOW });
+    expect(form.sourceKey).toBe('fixture:forms:1');
+    expect(form.id).toBe(civicId('forms', 'fixture:forms:1'));
+    expect(form).toMatchObject({
+      state: 'ZZ',
+      kind: 'declaration',
+      title: 'Fixture Form 1',
+      status: 'link_only',
+      sourceUrl: 'https://example.test/fixture-form.pdf',
+      fieldMap: null,
+      checkByHand: false,
+      officeTypeId: null,
+      jurisdictionId: null,
+      ballotLine: null,
+    });
+    expect(form.sha256).toBe(createHash('sha256').update('fixture-form-1').digest('hex'));
+    expect(form.objectKey).toBe(`civic/forms/${form.sha256}.pdf`);
+    expect(form.checkedAt.getTime()).toBe(NOW.getTime());
+
+    const fillable = await insertForm(getTestDb(), { status: 'fillable' });
+    expect(fillable.status).toBe('fillable');
+    expect(fillable.fieldMap).toEqual(FIXTURE_FIELD_MAP);
+  });
+
+  it('insertNotification pins changed deadlines and claim prompts', async () => {
+    const user = await insertUser(getTestDb());
+    const pinned: Record<string, boolean> = {};
+    for (const type of ['deadline_changed', 'claim_prompt', 'deadline_reminder']) {
+      const row = await insertNotification(getTestDb(), {
+        userId: user.id,
+        type,
+        target: { type: 'election', id: civicId('elections', 'fixture:elections:1') },
+      });
+      pinned[type] = row.pinned;
+      expect(row).toMatchObject({
+        actorId: null,
+        groupKey: null,
+        dedupeKey: null,
+        readAt: null,
+        pushedAt: null,
+      });
+    }
+    expect(pinned).toEqual({
+      deadline_changed: true,
+      claim_prompt: true,
+      deadline_reminder: false,
+    });
+  });
+
+  it('insertPushToken carries the marker and a session', async () => {
+    const token = await insertPushToken(getTestDb(), {}, { now: NOW });
+    expect(token.token).toMatch(/^ExponentPushToken\[PRIVMARK[0-9a-f]{12}\d+\]$/);
+    expect(token.token).toContain(marker());
+    expect(token).toMatchObject({ platform: 'ios', timezone: 'America/Chicago' });
+    expect(token.lastSeenAt.getTime()).toBe(NOW.getTime());
+    const [session] = await getTestDb()
+      .select({ userId: sessions.userId })
+      .from(sessions)
+      .where(eq(sessions.id, token.sessionId));
+    expect(session?.userId).toBe(token.userId);
+  });
+
+  it('insertPushTicket creates its token on demand', async () => {
+    const ticket = await insertPushTicket(getTestDb(), {}, { now: NOW });
+    expect(ticket.ticketId).toMatch(/^fixture-ticket-\d+$/);
+    expect(ticket.notificationId).toBeNull();
+    expect(ticket.sentAt.getTime()).toBe(NOW.getTime());
+    const tokens = await getTestDb().select({ token: pushTokens.token }).from(pushTokens);
+    expect(tokens).toEqual([{ token: ticket.token }]);
+  });
+
+  it('the factory sequence restarts after resetDb', async () => {
+    const body = async (): Promise<string[]> => {
+      const ticket = await insertPushTicket(getTestDb());
+      const form = await insertForm(getTestDb());
+      return [ticket.ticketId, form.sourceKey];
+    };
+    const firstRun = await body();
+    await resetDb();
+    expect(await body()).toEqual(firstRun);
   });
 });

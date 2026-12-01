@@ -5,10 +5,14 @@ import {
   authIdentities,
   bookmarks,
   createEnqueue,
+  declarations,
   emailCodes,
   fieldReports,
   follows,
   markAccountDeleting,
+  notifications,
+  pushTickets,
+  pushTokens,
   rateLimits,
   reservedHandles,
   unmatchedFilings,
@@ -72,6 +76,10 @@ const COVERED: readonly string[] = [
   'field_reports',
   'admin_actions',
   'unmatched_filings',
+  'declarations',
+  'notifications',
+  'push_tokens',
+  'push_tickets',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -110,6 +118,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   office_score_snapshots: 'civic scores kept to calibrate the scores',
   tile_versions: 'map tile versions with no user id',
   tile_mask_unions: 'covered-area shapes stored per tile version, with no user id',
+  forms: 'official candidate forms from public sources',
 };
 
 function testKeys(): KeyRing {
@@ -185,6 +194,11 @@ async function rowsHolding(table: string, column: string, userId: string): Promi
   return rows[0]?.count ?? 0;
 }
 
+// The push tickets sent to a token; the table has no foreign key to users.
+async function ticketsOf(token: string): Promise<number> {
+  return (await getTestDb().select().from(pushTickets).where(eq(pushTickets.token, token))).length;
+}
+
 beforeEach(async () => {
   await resetStorage();
 });
@@ -208,6 +222,11 @@ describe('J-account.delete', () => {
     expect(user?.status).toBe('deleting');
     expect(await rowsHolding('sessions', 'user_id', kind.user.id)).toBe(0);
     expect(await rowsHolding('sessions', 'user_id', kind.other.id)).toBe(1);
+    // A push token ends with its session, and its tickets with it.
+    expect(await rowsHolding('push_tokens', 'user_id', kind.user.id)).toBe(0);
+    expect(await ticketsOf(kind.run.userPushToken)).toBe(0);
+    expect(await rowsHolding('push_tokens', 'user_id', kind.other.id)).toBe(1);
+    expect(await ticketsOf(kind.run.otherPushToken)).toBe(1);
     const queued = await peekQueue('account.delete');
     expect(queued).toHaveLength(1);
     expect(queued[0]?.data).toEqual({ userId: kind.user.id, skipDeferral: false });
@@ -246,6 +265,34 @@ describe('J-account.delete', () => {
       .where(eq(emailCodes.email, kind.user.email));
     expect(codes).toHaveLength(0);
     expect(await userCount(kind.user.id)).toBe(0);
+    // A push ticket names a token, not a user: none of the user's is left.
+    expect(await ticketsOf(kind.run.userPushToken)).toBe(0);
+    expect(
+      await getTestDb()
+        .select()
+        .from(pushTokens)
+        .where(eq(pushTokens.token, kind.run.userPushToken)),
+    ).toHaveLength(0);
+    // The notification the user caused for the other user went with the user.
+    expect(
+      await getTestDb()
+        .select()
+        .from(notifications)
+        .where(eq(notifications.id, kind.run.toOtherId)),
+    ).toHaveLength(0);
+    // The other user's run, token and ticket remain.
+    const [theirRun] = await getTestDb()
+      .select({ userId: declarations.userId, isPublic: declarations.isPublic })
+      .from(declarations)
+      .where(eq(declarations.id, kind.run.otherDeclarationId));
+    expect(theirRun).toEqual({ userId: kind.other.id, isPublic: true });
+    expect(await rowsHolding('push_tokens', 'user_id', kind.other.id)).toBe(1);
+    expect(await ticketsOf(kind.run.otherPushToken)).toBe(1);
+    const [theirTicket] = await getTestDb()
+      .select({ notificationId: pushTickets.notificationId })
+      .from(pushTickets)
+      .where(eq(pushTickets.id, kind.run.otherTicketId));
+    expect(theirTicket).toEqual({ notificationId: null });
     // A follow's target has no foreign key: the job removes the follows of the user.
     const followsOfUser = await getTestDb()
       .select()

@@ -1,18 +1,22 @@
 import { sql } from 'drizzle-orm';
 import {
   bigint,
+  boolean,
   check,
   foreignKey,
   index,
+  jsonb,
   pgTable,
   primaryKey,
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { users } from './accounts.ts';
-import { offices } from './civic.ts';
+import { elections, offices } from './civic.ts';
+import { candidacies } from './people.ts';
 
 /**
  * Every upload key the API issued: who may attach it, to what, and whether its object still
@@ -131,6 +135,75 @@ export const bookmarks = pgTable(
 
 export type BookmarkRow = typeof bookmarks.$inferSelect;
 export type NewBookmarkRow = typeof bookmarks.$inferInsert;
+
+/**
+ * A user's "I'm running for this office", private or public, with its run-plan progress
+ * (T-declarations). One open row per user and office; a withdrawal sets `ended_at` and keeps the
+ * row. `plan_state` is validated with zod when written (A15) and never holds typed form text.
+ */
+export const declarations = pgTable(
+  'declarations',
+  {
+    id: uuid('id').primaryKey(),
+    userId: uuid('user_id').notNull(),
+    officeId: uuid('office_id').notNull(),
+    electionId: uuid('election_id'),
+    candidacyId: uuid('candidacy_id'),
+    isPublic: boolean('is_public').notNull().default(false),
+    ballotLine: text('ballot_line'),
+    planState: jsonb('plan_state').$type<Record<string, unknown>>().notNull().default({}),
+    nameInAlerts: boolean('name_in_alerts').notNull().default(false),
+    announcedAt: timestamp('announced_at', { withTimezone: true, mode: 'date' }),
+    hiddenAt: timestamp('hidden_at', { withTimezone: true, mode: 'date' }),
+    endedAt: timestamp('ended_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'declarations_user_id_fkey',
+      columns: [table.userId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'declarations_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }),
+    foreignKey({
+      name: 'declarations_election_id_fkey',
+      columns: [table.electionId],
+      foreignColumns: [elections.id],
+    }),
+    foreignKey({
+      name: 'declarations_candidacy_id_fkey',
+      columns: [table.candidacyId],
+      foreignColumns: [candidacies.id],
+    }),
+    check(
+      'declarations_ballot_line_check',
+      sql`${table.ballotLine} ~ '^(party:[a-z][a-z0-9_]{0,39}|independent|write_in)$'`,
+    ),
+    uniqueIndex('declarations_one_open')
+      .on(table.userId, table.officeId)
+      .where(sql`${table.endedAt} is null`),
+    index('declarations_user').on(table.userId, table.id.desc().nullsFirst()),
+    index('declarations_office_public')
+      .on(table.officeId)
+      .where(sql`${table.isPublic} and ${table.endedAt} is null and ${table.hiddenAt} is null`),
+    index('declarations_office')
+      .on(table.officeId)
+      .where(sql`${table.endedAt} is null`),
+    index('declarations_election')
+      .on(table.electionId)
+      .where(sql`${table.endedAt} is null`),
+    index('declarations_candidacy')
+      .on(table.candidacyId)
+      .where(sql`${table.candidacyId} is not null`),
+  ],
+);
+
+export type DeclarationRow = typeof declarations.$inferSelect;
+export type NewDeclarationRow = typeof declarations.$inferInsert;
 
 /**
  * A report of a wrong value on an office page, with an optional source link that is never

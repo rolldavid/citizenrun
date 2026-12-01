@@ -6,12 +6,14 @@ import { userDistricts } from '../../schema/accounts.ts';
 import type { UserDistrictRow } from '../../schema/accounts.ts';
 import { adminActions } from '../../schema/moderation.ts';
 import type { AdminActionRow, NewAdminActionRow } from '../../schema/moderation.ts';
-import { bookmarks, fieldReports, follows } from '../../schema/social.ts';
+import { bookmarks, declarations, fieldReports, follows } from '../../schema/social.ts';
 import type {
   BookmarkRow,
+  DeclarationRow,
   FieldReportRow,
   FollowRow,
   NewBookmarkRow,
+  NewDeclarationRow,
   NewFieldReportRow,
   NewFollowRow,
 } from '../../schema/social.ts';
@@ -179,6 +181,57 @@ export async function insertAdminAction(
     .returning();
   if (row === undefined) {
     throw new Error('The admin_actions insert returned no row.');
+  }
+  return row;
+}
+
+/** The overrides of the Declaration factory: any column, and `public` for a public declaration. */
+export type DeclarationOverrides = Partial<NewDeclarationRow> & { public?: boolean };
+
+/**
+ * A private, open declaration with no election, candidacy or ballot line, an empty plan state and
+ * alerts that do not name the office, created at the given `createdAt` or `ctx.now`. With `public`,
+ * `is_public` is true and `announced_at` is the creation time. Without a `userId` or an `officeId`
+ * the row names new ids; insertDeclaration then creates a user and an office.
+ */
+export function makeDeclaration(
+  overrides: DeclarationOverrides = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): NewDeclarationRow {
+  const { public: isPublic = false, ...columns } = overrides;
+  const createdAt = columns.createdAt ?? ctx.now;
+  return {
+    userId: newId(),
+    officeId: newId(),
+    electionId: null,
+    candidacyId: null,
+    isPublic,
+    ballotLine: null,
+    planState: {},
+    nameInAlerts: false,
+    announcedAt: isPublic ? createdAt : null,
+    hiddenAt: null,
+    endedAt: null,
+    ...columns,
+    id: userRowId(columns.id, columns.createdAt),
+    createdAt,
+  };
+}
+
+/** Writes makeDeclaration, creating its user and its office when not given; returns the row. */
+export async function insertDeclaration(
+  db: Db,
+  overrides: DeclarationOverrides = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<DeclarationRow> {
+  const userId = overrides.userId ?? (await insertUser(db, {}, ctx)).id;
+  const officeId = overrides.officeId ?? (await insertOffice(db)).id;
+  const [row] = await db
+    .insert(declarations)
+    .values(makeDeclaration({ ...overrides, userId, officeId }, ctx))
+    .returning();
+  if (row === undefined) {
+    throw new Error('The declarations insert returned no row.');
   }
   return row;
 }

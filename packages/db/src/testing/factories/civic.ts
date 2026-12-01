@@ -1,9 +1,11 @@
+import { createHash } from 'node:crypto';
 import { civicId } from '@citizenrun/shared';
 import { asc, eq } from 'drizzle-orm';
 import type { Db, Tx } from '../../client.ts';
 import {
   elections,
   filingTracks,
+  forms,
   officeIssues,
   officePowers,
   officeScoreSnapshots,
@@ -14,8 +16,10 @@ import {
 import type {
   ElectionRow,
   FilingTrackRow,
+  FormRow,
   NewElectionRow,
   NewFilingTrackRow,
+  NewFormRow,
   NewOfficePowerRow,
   NewOfficeRow,
   NewOfficeScoreSnapshotRow,
@@ -458,4 +462,72 @@ export async function insertOfficeScoreSnapshot(
     }
     return row;
   });
+}
+
+/** The field map a `fillable` fixture form stores when the test gives none (the keys of 02 4.2). */
+export const FIXTURE_FIELD_MAP: Record<string, unknown> = {
+  fields: [
+    {
+      pdf_name: 'FixtureName',
+      type: 'text',
+      source: 'name',
+      option_value: null,
+      max_length: null,
+      note: null,
+    },
+  ],
+  never_fill: [],
+  flatten: true,
+  rows_per_sheet: null,
+};
+
+/**
+ * A `link_only` declaration form of state `ZZ` titled `Fixture Form <seq>`, keyed
+ * `fixture:forms:<seq>`, its hash the SHA-256 of `fixture-form-<seq>` and its object key
+ * `civic/forms/<sha256>.pdf`, checked at `ctx.now`; office type, jurisdiction, ballot line and
+ * field map null. A `fillable` form with no `fieldMap` gets FIXTURE_FIELD_MAP.
+ */
+export function makeForm(
+  overrides: Partial<NewFormRow> = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): NewFormRow {
+  const seq = nextSequence();
+  const sourceKey = overrides.sourceKey ?? fixtureSourceKey('forms', seq);
+  const sha256 =
+    overrides.sha256 ??
+    createHash('sha256')
+      .update(`fixture-form-${String(seq)}`)
+      .digest('hex');
+  const status = overrides.status ?? 'link_only';
+  return {
+    state: 'ZZ',
+    officeTypeId: null,
+    jurisdictionId: null,
+    kind: 'declaration',
+    ballotLine: null,
+    title: `Fixture Form ${String(seq)}`,
+    sourceUrl: 'https://example.test/fixture-form.pdf',
+    objectKey: `civic/forms/${sha256}.pdf`,
+    fieldMap: status === 'fillable' ? FIXTURE_FIELD_MAP : null,
+    checkByHand: false,
+    checkedAt: ctx.now,
+    ...overrides,
+    id: overrides.id ?? civicId('forms', sourceKey),
+    sourceKey,
+    sha256,
+    status,
+  };
+}
+
+/** Writes makeForm(overrides) and returns the stored row. */
+export async function insertForm(
+  db: Db | Tx,
+  overrides: Partial<NewFormRow> = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<FormRow> {
+  const [row] = await db.insert(forms).values(makeForm(overrides, ctx)).returning();
+  if (row === undefined) {
+    throw new Error('The forms insert returned no row.');
+  }
+  return row;
 }

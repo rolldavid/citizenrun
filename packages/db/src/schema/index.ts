@@ -12,3 +12,4 @@ export * from './people.ts';
 export * from './bundles.ts';
 export * from './moderation.ts';
 export * from './feed.ts';
+export * from './notifications.ts';

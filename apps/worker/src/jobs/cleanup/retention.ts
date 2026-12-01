@@ -32,6 +32,8 @@ export const CHALLENGE_KEEP_MS = DAY_MS; // J-cleanup.retention H2
 export const EMAIL_CODE_KEEP_MS = DAY_MS; // J-cleanup.retention H3
 /** An upload nobody consumed loses its object after 24 hours. */
 export const UNCONSUMED_UPLOAD_KEEP_MS = 24 * HOUR_MS; // J-cleanup.retention H4
+/** A push ticket is kept 48 hours: the push service keeps a receipt for 24. */
+export const PUSH_TICKET_KEEP_MS = 48 * HOUR_MS; // J-cleanup.retention H6
 /** A sign-up with no age record and no session is deleted after 24 hours. */
 export const UNFINISHED_SIGNUP_KEEP_MS = 24 * HOUR_MS; // J-cleanup.retention H9
 /** An upload row is kept a week after it was made, once its object is gone. */
@@ -60,6 +62,10 @@ export const SEARCH_LOG_KEEP_DAYS = 90; // J-cleanup.retention N13
 export const TILE_VERSION_KEEP_DAYS = 30; // J-cleanup.retention N14
 /** A warming tile version's prefix is spared this long after its row was made. */
 export const TILE_WARMING_GRACE_SECONDS = 7200; // J-cleanup.retention N15
+/** A push token not seen for 180 days is deleted. */
+export const PUSH_TOKEN_UNSEEN_DAYS = 180; // J-cleanup.retention N16
+/** A notification is kept 180 days. */
+export const NOTIFICATION_KEEP_DAYS = 180; // J-cleanup.retention N17
 
 // The largest manifest N9 reads.
 const MANIFEST_MAX_BYTES = 10_000_000; // J-cleanup.retention N9
@@ -83,6 +89,7 @@ export type RetentionRuleId =
   | 'H3'
   | 'H4'
   | 'H5'
+  | 'H6'
   | 'H9'
   | 'N1'
   | 'N2'
@@ -97,7 +104,9 @@ export type RetentionRuleId =
   | 'N12'
   | 'N13'
   | 'N14'
-  | 'N15';
+  | 'N15'
+  | 'N16'
+  | 'N17';
 
 /** One retention rule: the tables whose rows it ages, and its run, which returns the rows it changed. */
 export type RetentionRule = {
@@ -261,6 +270,27 @@ const H5: RetentionRule = {
 
 // Marks one unfinished sign-up deleting and enqueues its deletion in the same transaction, so a
 // rollback cancels the job. True when this call marked it.
+// J-cleanup.retention H6
+const H6: RetentionRule = {
+  id: 'H6',
+  scope: 'hourly',
+  tables: ['push_tickets'],
+  run: (ctx, now) => {
+    const floor = floorBefore(now, PUSH_TICKET_KEEP_MS);
+    // index: push_tickets_pkey
+    return runBatches(
+      () =>
+        changed(
+          ctx,
+          sql`delete from push_tickets where id in (
+                select id from push_tickets where id < ${floor}
+                order by id limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+  },
+};
+
 async function finishUnfinishedSignup(ctx: JobContext, userId: string): Promise<boolean> {
   return ctx.db.transaction(async (tx) => {
     const { marked } = await markAccountDeleting(tx, userId);
@@ -791,6 +821,49 @@ const N15: RetentionRule = {
   },
 };
 
+// J-cleanup.retention N16
+const N16: RetentionRule = {
+  id: 'N16',
+  scope: 'nightly',
+  tables: ['push_tokens'],
+  run: (ctx, now) => {
+    const cutoff = before(now, PUSH_TOKEN_UNSEEN_DAYS * DAY_MS);
+    // index: push_tokens_last_seen. The tokens' tickets go by their foreign key's cascade.
+    return runBatches(
+      () =>
+        changed(
+          ctx,
+          sql`delete from push_tokens where token in (
+                select token from push_tokens where last_seen_at < ${cutoff}
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+  },
+};
+
+// J-cleanup.retention N17
+const N17: RetentionRule = {
+  id: 'N17',
+  scope: 'nightly',
+  tables: ['notifications'],
+  run: (ctx, now) => {
+    const floor = floorBefore(now, NOTIFICATION_KEEP_DAYS * DAY_MS);
+    // index: notifications_pkey. A ticket that named a deleted row keeps it with notification_id
+    // null (its foreign key's set null).
+    return runBatches(
+      () =>
+        changed(
+          ctx,
+          sql`delete from notifications where id in (
+                select id from notifications where id < ${floor}
+                order by id limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+  },
+};
+
 /** Every retention rule, in the order a run applies them. */
 export const RETENTION_RULES: readonly RetentionRule[] = [
   H1,
@@ -798,6 +871,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   H3,
   H4,
   H5,
+  H6,
   H9,
   N1,
   N2,
@@ -813,6 +887,8 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N13,
   N14,
   N15,
+  N16,
+  N17,
 ];
 
 /**

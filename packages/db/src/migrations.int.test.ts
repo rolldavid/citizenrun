@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import { ISSUE_IDS, STATE_CODES } from '@citizenrun/shared';
+import { ISSUE_IDS, STATE_CODES, newId } from '@citizenrun/shared';
 import { afterAll, describe, expect, inject, it } from 'vitest';
 import { CLIENT_ERRORS_RETENTION_DAYS } from './index.ts';
 import { runMigrations } from './migrator.ts';
@@ -14,14 +14,20 @@ import {
   getTestDb,
   insertClientError,
   insertDataBundle,
+  insertDeclaration,
   insertElection,
   insertFieldReport,
   insertFilingTrack,
+  insertForm,
   insertJurisdiction,
+  insertNotification,
+  insertOffice,
   insertOfficePower,
   insertOfficeScoreSnapshot,
   insertOfficeholder,
   insertPerson,
+  insertPushTicket,
+  insertPushToken,
   insertResult,
   insertTileVersion,
   insertUser,
@@ -91,6 +97,11 @@ const EXPECTED_OBJECTS = {
     'office_score_snapshots',
     'tile_versions',
     'tile_mask_unions',
+    'declarations',
+    'forms',
+    'notifications',
+    'push_tokens',
+    'push_tickets',
   ],
   indexes: [
     'client_errors_created',
@@ -258,6 +269,31 @@ const EXPECTED_OBJECTS = {
     'tile_versions_version_key',
     'tile_versions_one_current',
     'tile_mask_unions_pkey',
+    'declarations_pkey',
+    'declarations_one_open',
+    'declarations_user',
+    'declarations_office_public',
+    'declarations_office',
+    'declarations_election',
+    'declarations_candidacy',
+    'forms_pkey',
+    'forms_source_key_key',
+    'forms_lookup',
+    'forms_jurisdiction',
+    'forms_object_key',
+    'push_tokens_pkey',
+    'push_tokens_user',
+    'push_tokens_session',
+    'push_tokens_last_seen',
+    'notifications_pkey',
+    'notifications_user',
+    'notifications_unread',
+    'notifications_one_dedupe',
+    'notifications_actor',
+    'push_tickets_pkey',
+    'push_tickets_ticket_id_key',
+    'push_tickets_token',
+    'push_tickets_notification',
   ],
   constraints: [
     'client_errors_platform_check',
@@ -376,6 +412,16 @@ const EXPECTED_OBJECTS = {
     'tile_versions_version_check',
     'tile_versions_status_check',
     'tile_mask_unions_band_check',
+    'declarations_ballot_line_check',
+    'forms_state_check',
+    'forms_kind_check',
+    'forms_status_check',
+    'forms_ballot_line_check',
+    'forms_source_url_check',
+    'forms_sha256_check',
+    'forms_field_map_check',
+    'push_tokens_platform_check',
+    'notifications_type_check',
   ],
   // Primary keys and unique constraints, under PostgreSQL's names.
   keys: [
@@ -459,6 +505,13 @@ const EXPECTED_OBJECTS = {
     'tile_versions_pkey',
     'tile_versions_version_key',
     'tile_mask_unions_pkey',
+    'declarations_pkey',
+    'forms_pkey',
+    'forms_source_key_key',
+    'push_tokens_pkey',
+    'notifications_pkey',
+    'push_tickets_pkey',
+    'push_tickets_ticket_id_key',
   ],
   functions: [
     'os_drop_month_partitions',
@@ -524,6 +577,18 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   office_score_snapshots_election_id_fkey: 'c',
   tile_versions_bundle_id_fkey: 'n',
   tile_mask_unions_version_fkey: 'c',
+  declarations_user_id_fkey: 'c',
+  declarations_office_id_fkey: 'a',
+  declarations_election_id_fkey: 'a',
+  declarations_candidacy_id_fkey: 'a',
+  forms_office_type_id_fkey: 'a',
+  forms_jurisdiction_id_fkey: 'a',
+  push_tokens_user_id_fkey: 'c',
+  push_tokens_session_id_fkey: 'c',
+  notifications_user_id_fkey: 'c',
+  notifications_actor_id_fkey: 'c',
+  push_tickets_token_fkey: 'c',
+  push_tickets_notification_id_fkey: 'n',
 };
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -679,6 +744,22 @@ describe('the migrations', () => {
     expect(targetIndex?.indexdef).toContain(
       "((target ->> 'type'::text)), ((target ->> 'id'::text))",
     );
+    const partialUniques = await rows<{ name: string; indexdef: string }>(
+      sql`select indexname as name, indexdef from pg_indexes
+          where schemaname = 'public'
+            and indexname in ('declarations_one_open', 'notifications_one_dedupe')
+          order by indexname`,
+    );
+    expect(partialUniques.map((index) => [index.name, index.indexdef])).toEqual([
+      [
+        'declarations_one_open',
+        'CREATE UNIQUE INDEX declarations_one_open ON public.declarations USING btree (user_id, office_id) WHERE (ended_at IS NULL)',
+      ],
+      [
+        'notifications_one_dedupe',
+        'CREATE UNIQUE INDEX notifications_one_dedupe ON public.notifications USING btree (user_id, dedupe_key) WHERE (dedupe_key IS NOT NULL)',
+      ],
+    ]);
     expect(
       await namesOf(sql`select proname as name from pg_proc p
         join pg_namespace n on n.oid = p.pronamespace
@@ -1144,5 +1225,241 @@ describe('the migrations', () => {
     } finally {
       await client.end();
     }
+  });
+});
+
+// The run and notification tables: the behaviour their constraints and indexes promise.
+describe('the run and notification tables', () => {
+  async function failureOf(attempt: Promise<unknown>): Promise<unknown> {
+    return attempt.then(
+      () => null,
+      (caught: unknown) => caught,
+    );
+  }
+
+  it('one open declaration per user and office', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const office = await insertOffice(db);
+    // The statement E-RUN-01 runs.
+    const run = (id: string): Promise<{ id: string }[]> =>
+      rows<{ id: string }>(
+        sql`insert into declarations (id, user_id, office_id, election_id, ballot_line)
+            values (${id}::uuid, ${user.id}::uuid, ${office.id}::uuid, null, null)
+            on conflict (user_id, office_id) where ended_at is null do nothing
+            returning id::text as id`,
+      );
+    const first = newId();
+    expect(await run(first)).toEqual([{ id: first }]);
+    expect(await run(newId())).toEqual([]);
+    await db.execute(sql`update declarations set ended_at = now() where id = ${first}::uuid`);
+    const third = newId();
+    expect(await run(third)).toEqual([{ id: third }]);
+
+    const another = await insertOffice(db);
+    const plain = (): Promise<unknown> =>
+      db.execute(
+        sql`insert into declarations (id, user_id, office_id)
+            values (${newId()}::uuid, ${user.id}::uuid, ${another.id}::uuid)`,
+      );
+    await plain();
+    expect(databaseError(await failureOf(plain()))).toMatchObject({
+      code: UNIQUE_VIOLATION,
+      constraint: 'declarations_one_open',
+    });
+  });
+
+  it('ballot lines are checked on both tables', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const office = await insertOffice(db);
+    const endedAt = new Date();
+    const accepted = ['party:democratic', 'party:a', 'independent', 'write_in', null];
+    for (const ballotLine of accepted) {
+      // Each row is ended, so one office takes them all.
+      const declaration = await insertDeclaration(db, {
+        userId: user.id,
+        officeId: office.id,
+        ballotLine,
+        endedAt,
+      });
+      expect(declaration.ballotLine).toBe(ballotLine);
+      expect((await insertForm(db, { ballotLine })).ballotLine).toBe(ballotLine);
+    }
+    const refused = [
+      'party:',
+      'party:Democratic',
+      'party:1abc',
+      'party:democratic party',
+      'independant',
+      'Independent',
+      `party:${'a'.repeat(41)}`,
+    ];
+    for (const ballotLine of refused) {
+      expect(
+        databaseError(
+          await failureOf(
+            insertDeclaration(db, { userId: user.id, officeId: office.id, ballotLine }),
+          ),
+        ),
+        ballotLine,
+      ).toMatchObject({ code: CHECK_VIOLATION, constraint: 'declarations_ballot_line_check' });
+      expect(
+        databaseError(await failureOf(insertForm(db, { ballotLine }))),
+        ballotLine,
+      ).toMatchObject({ code: CHECK_VIOLATION, constraint: 'forms_ballot_line_check' });
+    }
+  });
+
+  it('a fillable form needs a field map', async () => {
+    const db = getTestDb();
+    expect(
+      databaseError(await failureOf(insertForm(db, { status: 'fillable', fieldMap: null }))),
+    ).toMatchObject({ code: CHECK_VIOLATION, constraint: 'forms_field_map_check' });
+    const linkOnly = await insertForm(db, { status: 'link_only', fieldMap: null });
+    expect(linkOnly.fieldMap).toBeNull();
+    expect(
+      databaseError(
+        await failureOf(insertForm(db, { sourceUrl: 'http://example.test/fixture-form.pdf' })),
+      ),
+    ).toMatchObject({ code: CHECK_VIOLATION, constraint: 'forms_source_url_check' });
+    expect(
+      databaseError(await failureOf(insertForm(db, { sha256: 'a'.repeat(63) }))),
+    ).toMatchObject({ code: CHECK_VIOLATION, constraint: 'forms_sha256_check' });
+  });
+
+  it('notification types are closed', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const types = [
+      'like',
+      'comment',
+      'reply',
+      'repost',
+      'follow',
+      'tag',
+      'help_offer',
+      'new_filing',
+      'public_declaration',
+      'claim_prompt',
+      'deadline_reminder',
+      'deadline_changed',
+      'claim_decision',
+      'report_outcome',
+      'account_notice',
+      'admin_alert',
+    ];
+    for (const type of types) {
+      const row = await insertNotification(db, {
+        userId: user.id,
+        type,
+        target: { type: 'office', id: newId() },
+      });
+      expect(row.type).toBe(type);
+    }
+    for (const type of ['message', 'Like']) {
+      expect(
+        databaseError(
+          await failureOf(
+            insertNotification(db, {
+              userId: user.id,
+              type,
+              target: { type: 'office', id: newId() },
+            }),
+          ),
+        ),
+        type,
+      ).toMatchObject({ code: CHECK_VIOLATION, constraint: 'notifications_type_check' });
+    }
+  });
+
+  it('dedupe keys are unique per user', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const second = await insertUser(db);
+    const election = await insertElection(db);
+    const dedupeKey = `deadline:${election.id}:filing:14`;
+    const remind = (userId: string): Promise<unknown> =>
+      db.execute(
+        sql`insert into notifications (id, user_id, type, target, dedupe_key)
+            values (${newId()}::uuid, ${userId}::uuid, 'deadline_reminder',
+                    ${JSON.stringify({ type: 'election', id: election.id })}::jsonb, ${dedupeKey})
+            on conflict (user_id, dedupe_key) where dedupe_key is not null do nothing`,
+      );
+    await remind(user.id);
+    await remind(user.id);
+    await remind(second.id);
+    const keyed = await rows<{ user_id: string; n: number }>(
+      sql`select user_id::text as user_id, count(*)::int as n from notifications
+          where dedupe_key = ${dedupeKey} group by user_id`,
+    );
+    expect(Object.fromEntries(keyed.map((row) => [row.user_id, row.n]))).toEqual({
+      [user.id]: 1,
+      [second.id]: 1,
+    });
+    for (let index = 0; index < 2; index += 1) {
+      await insertNotification(db, {
+        userId: user.id,
+        type: 'follow',
+        target: { type: 'user', id: second.id },
+        actorId: second.id,
+      });
+    }
+    const [unkeyed] = await rows<{ n: number }>(
+      sql`select count(*)::int as n from notifications
+          where user_id = ${user.id}::uuid and dedupe_key is null`,
+    );
+    expect(unkeyed?.n).toBe(2);
+  });
+
+  it('push tokens end with their session and take their tickets', async () => {
+    const db = getTestDb();
+    const token = await insertPushToken(db);
+    const ticket = await insertPushTicket(db, { token: token.token });
+    await db.execute(sql`delete from sessions where id = ${token.sessionId}::uuid`);
+    const [left] = await rows<{ tokens: number; tickets: number }>(
+      sql`select (select count(*)::int from push_tokens where token = ${token.token}) as tokens,
+                 (select count(*)::int from push_tickets where id = ${ticket.id}::uuid) as tickets`,
+    );
+    expect(left).toEqual({ tokens: 0, tickets: 0 });
+
+    const kept = await insertPushToken(db);
+    const notification = await insertNotification(db, {
+      userId: kept.userId,
+      type: 'deadline_reminder',
+      target: { type: 'election', id: newId() },
+    });
+    const named = await insertPushTicket(db, {
+      token: kept.token,
+      notificationId: notification.id,
+    });
+    await db.execute(sql`delete from notifications where id = ${notification.id}::uuid`);
+    const [after] = await rows<{ notification_id: string | null }>(
+      sql`select notification_id::text as notification_id from push_tickets
+          where id = ${named.id}::uuid`,
+    );
+    expect(after).toEqual({ notification_id: null });
+
+    expect(databaseError(await failureOf(insertPushToken(db, { platform: 'web' })))).toMatchObject({
+      code: CHECK_VIOLATION,
+      constraint: 'push_tokens_platform_check',
+    });
+  });
+
+  it('plan state defaults to an empty object', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const office = await insertOffice(db);
+    const id = newId();
+    await db.execute(
+      sql`insert into declarations (id, user_id, office_id)
+          values (${id}::uuid, ${user.id}::uuid, ${office.id}::uuid)`,
+    );
+    const [row] = await rows<{
+      plan_state: unknown;
+      is_public: boolean;
+      name_in_alerts: boolean;
+    }>(sql`select plan_state, is_public, name_in_alerts from declarations where id = ${id}::uuid`);
+    expect(row).toEqual({ plan_state: {}, is_public: false, name_in_alerts: false });
   });
 });
