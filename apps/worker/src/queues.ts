@@ -17,6 +17,9 @@ import { dbSizeCheck } from './jobs/db/size-check.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
 import { notifyDeadlines } from './jobs/notify/deadlines.ts';
 import { notifyEmail } from './jobs/notify/email.ts';
+import { notifyEvent } from './jobs/notify/event.ts';
+import { notifyPushReceipts } from './jobs/notify/push-receipts.ts';
+import { notifyPush } from './jobs/notify/push.ts';
 import { opsAlertJob } from './jobs/ops/alert.ts';
 import { backupCheckJob } from './jobs/ops/backup-check.ts';
 import { connectionsCheckJob } from './jobs/ops/connections-check.ts';
@@ -62,6 +65,9 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   fieldReportsExport,
   scoreOffices,
   tilesPrewarmJob,
+  notifyEvent,
+  notifyPush,
+  notifyPushReceipts,
   notifyDeadlines,
 ];
 

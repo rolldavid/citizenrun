@@ -23,9 +23,11 @@ import {
   insertElection,
   insertFieldReport,
   insertFilingTrack,
+  insertFollow,
   insertJurisdiction,
   insertNotification,
   insertOffice,
+  insertPushToken,
   insertUpload,
   insertUser,
   listTestKeys,
@@ -53,6 +55,9 @@ import { avatarUpload, setAvatarColumns } from './lib/media/testing/avatar-uploa
 import { mediaProcessImage } from './jobs/media/process-image.ts';
 import { notifyDeadlines } from './jobs/notify/deadlines.ts';
 import { notifyEmail } from './jobs/notify/email.ts';
+import { notifyEvent } from './jobs/notify/event.ts';
+import { notifyPushReceipts } from './jobs/notify/push-receipts.ts';
+import { notifyPush } from './jobs/notify/push.ts';
 import { opsAlertJob } from './jobs/ops/alert.ts';
 import { opsDeadJob } from './jobs/ops/dead.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
@@ -67,6 +72,7 @@ import { insertEveryKind } from './testing/every-kind.ts';
 import type { EveryKind } from './testing/every-kind.ts';
 import { CaptureMailer } from './testing/fakes/mailer.ts';
 import { createFakeOutbound } from './testing/fakes/outbound.ts';
+import { FakePush } from './testing/fakes/push.ts';
 import { peekQueue, runJob, runQueued } from './testing/job.ts';
 
 // TEST-privacy-logscan's worker suite: every queue runs over values carrying the marker on its
@@ -812,6 +818,168 @@ async function notifyDeadlinesPaths(): Promise<void> {
   expect(anyLineHolds('FixtureDatabaseError')).toBe(true);
 }
 
+async function notificationTypes(userId: string): Promise<string[]> {
+  const rows = await getTestDb()
+    .select({ type: notifications.type })
+    .from(notifications)
+    .where(eq(notifications.userId, userId));
+  return rows.map((row) => row.type);
+}
+
+async function notifyEventPaths(): Promise<void> {
+  const db = getTestDb();
+  const clock = new FakeClock(DEADLINE_RUN_AT);
+  const world = await deadlineWorld();
+  // The follower's address and push token carry the marker, and so does the declarer's plan.
+  const follower = await insertUser(db);
+  expect(follower.email).toContain(marker());
+  await insertFollow(db, {
+    followerId: follower.id,
+    targetType: 'office',
+    targetId: world.officeId,
+  });
+  const token = await insertPushToken(db, { userId: follower.id });
+  const declaration = await insertDeclaration(db, {
+    officeId: world.officeId,
+    public: true,
+    announcedAt: null,
+    planState: { steps: { [marker().toLowerCase()]: { done: true, done_at: DEADLINE_RUN_AT } } },
+  });
+  const payload = { event: 'public_declaration', declarationId: declaration.id } as const;
+
+  // Retry: the batch's transaction fails, so nothing is written or queued.
+  const retried = await runJob(notifyEvent, payload, { clock, db: failingTransactionsDb() });
+  expect(retried.outcome).toBe('failed');
+  expect(await notificationTargets()).toBe('[]');
+  expect(await peekQueue('notify.push')).toEqual([]);
+
+  // Success: the follower's row, and a debounced group push that holds the user's id only.
+  const done = await runJob(notifyEvent, payload, { clock });
+  expect(done.outcome).toBe('completed');
+  expect(await notificationTypes(follower.id)).toEqual(['public_declaration']);
+  expect((await peekQueue('notify.push')).map((job) => job.data)).toEqual([
+    { kind: 'group', userId: follower.id, type: 'public_declaration', sessionIds: null },
+  ]);
+
+  // Permanent: a declaration that is gone is dropped without a row and without a retry.
+  const gone = await runJob(
+    notifyEvent,
+    { event: 'public_declaration', declarationId: newId() },
+    { clock },
+  );
+  expect(gone.outcome).toBe('completed');
+  expect(await notificationTypes(follower.id)).toEqual(['public_declaration']);
+
+  await expectNoMarkerOutsideRows();
+  expect(await notificationTargets()).not.toContain(marker().toLowerCase());
+  expect(anyLineHolds(follower.email ?? marker())).toBe(false);
+  expect(anyLineHolds(token.token)).toBe(false);
+  expect(anyLineHolds('FixtureDatabaseError')).toBe(true);
+}
+
+/** A changed deadline for a declaration of a user with a marked address and push token. */
+async function changedDeadlineScene(): Promise<{ notificationId: string; token: string }> {
+  const db = getTestDb();
+  const world = await deadlineWorld();
+  const user = await insertUser(db);
+  expect(user.email).toContain(marker());
+  const token = await insertPushToken(db, { userId: user.id, timezone: 'America/Chicago' });
+  expect(token.token).toContain(marker());
+  const declaration = await insertDeclaration(db, { userId: user.id, officeId: world.officeId });
+  const changed = await insertNotification(db, {
+    userId: user.id,
+    ...deadlineChangedRow({
+      targetType: 'election',
+      targetId: world.electionId,
+      officeId: world.officeId,
+      declarationId: declaration.id,
+      bundleId: newId(),
+      changes: [{ field: 'closes_on', old: '2027-03-30', new: DEADLINE_CLOSES_ON, formId: null }],
+      utcDate: '2027-03-18',
+    }),
+  });
+  return { notificationId: changed.id, token: token.token };
+}
+
+async function ticketRowCount(): Promise<number> {
+  const rows = await getTestDb().execute<{ n: number }>(
+    sql`select count(*)::int as n from push_tickets`,
+    'objects',
+  );
+  return rows[0]?.n ?? 0;
+}
+
+async function notifyPushPaths(): Promise<void> {
+  // 11:05 in Chicago: the device is awake.
+  const clock = new FakeClock(DEADLINE_RUN_AT);
+  const { notificationId, token } = await changedDeadlineScene();
+  const payload = { kind: 'notification', notificationId, sessionIds: null } as const;
+  const push = new FakePush();
+
+  // Retry: the push service is down, so nothing is sent or recorded.
+  push.failNext();
+  const retried = await runJob(notifyPush, payload, { clock, push });
+  expect(retried.outcome).toBe('failed');
+  expect(push.messages).toEqual([]);
+  expect(await ticketRowCount()).toBe(0);
+
+  // Success: one message to the marked token; the ticket is stored by row and the receipts job
+  // holds that row's id only.
+  const done = await runJob(notifyPush, payload, { clock, push });
+  expect(done.outcome).toBe('completed');
+  expect(push.messages.map((message) => message.to)).toEqual([token]);
+  expect(await ticketRowCount()).toBe(1);
+  expect(await peekQueue('notify.push-receipts')).toHaveLength(1);
+
+  // Permanent: a notification that is gone sends nothing and is not retried.
+  const gone = await runJob(
+    notifyPush,
+    { kind: 'notification', notificationId: newId(), sessionIds: null },
+    { clock, push },
+  );
+  expect(gone.outcome).toBe('completed');
+  expect(push.messages).toHaveLength(1);
+
+  await expectNoMarkerOutsideRows();
+  expect(anyLineHolds(token)).toBe(false);
+  expect(anyLineHolds(notificationId)).toBe(false);
+}
+
+async function notifyPushReceiptsPaths(): Promise<void> {
+  const clock = new FakeClock(DEADLINE_RUN_AT);
+  const { notificationId, token } = await changedDeadlineScene();
+  const sent = await runJob(
+    notifyPush,
+    { kind: 'notification', notificationId, sessionIds: null },
+    { clock },
+  );
+  expect(sent.outcome).toBe('completed');
+  const [job] = await peekQueue('notify.push-receipts');
+  const data = job?.data as Shared.JobPayload<'notify.push-receipts'>;
+  expect(data.attempt).toBe(1);
+  const push = new FakePush();
+
+  // Retry: the push service is down, so the ticket row stays.
+  push.failNext();
+  const retried = await runJob(notifyPushReceipts, data, { clock, push });
+  expect(retried.outcome).toBe('failed');
+  expect(await ticketRowCount()).toBe(1);
+
+  // Success: the receipt is read and the ticket row deleted.
+  const done = await runJob(notifyPushReceipts, data, { clock, push });
+  expect(done.outcome).toBe('completed');
+  expect(await ticketRowCount()).toBe(0);
+
+  // Permanent: rows already handled are skipped without a call or a retry.
+  const queries = push.receiptQueries.length;
+  const again = await runJob(notifyPushReceipts, data, { clock, push });
+  expect(again.outcome).toBe('completed');
+  expect(push.receiptQueries).toHaveLength(queries);
+
+  await expectNoMarkerOutsideRows();
+  expect(anyLineHolds(token)).toBe(false);
+}
+
 const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
   'ops.dead': { covered: true, run: deadLetterPaths },
   'ops.alert': { covered: true, run: opsAlertPaths },
@@ -866,9 +1034,9 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: tilesPrewarmPaths,
     noPermanentPath: 'every failure of the pre-warm is retried; it has no permanent failure',
   },
-  'notify.event': { covered: false, reason: 'no handler is registered yet' },
-  'notify.push': { covered: false, reason: 'no handler is registered yet' },
-  'notify.push-receipts': { covered: false, reason: 'no handler is registered yet' },
+  'notify.event': { covered: true, run: notifyEventPaths },
+  'notify.push': { covered: true, run: notifyPushPaths },
+  'notify.push-receipts': { covered: true, run: notifyPushReceiptsPaths },
   'notify.deadlines': {
     covered: true,
     run: notifyDeadlinesPaths,
@@ -963,6 +1131,18 @@ describe('worker privacy', () => {
     await runCovered('tiles.prewarm');
   });
 
+  it('notification events never log a follower or a declarer', async () => {
+    await runCovered('notify.event');
+  });
+
+  it('pushes never log a token or a notification', async () => {
+    await runCovered('notify.push');
+  });
+
+  it('push receipts never log a token', async () => {
+    await runCovered('notify.push-receipts');
+  });
+
   it('the deadline reminders never log a declarer or a plan', async () => {
     await runCovered('notify.deadlines');
   });
@@ -974,6 +1154,7 @@ describe('worker privacy', () => {
     // A private declaration on the primary of the marked party, its name kept out of alerts.
     const world = await deadlineWorld(lowered);
     const user = await insertUser(getTestDb(), { notificationSettings: REMINDER_EMAIL_ON });
+    await insertPushToken(getTestDb(), { userId: user.id, timezone: 'America/Chicago' });
     const declaration = await insertDeclaration(getTestDb(), {
       userId: user.id,
       officeId: world.officeId,
@@ -995,8 +1176,15 @@ describe('worker privacy', () => {
       { kind: 'notification', notificationId, sessionIds: null },
     ]);
     const mailer = new CaptureMailer();
+    const push = new FakePush();
     const reminder = await runJob(notifyEmail, reminderPayload, { clock, mailer });
     expect(reminder.outcome).toBe('completed');
+    const reminderPush = await runJob(
+      notifyPush,
+      { kind: 'notification', notificationId, sessionIds: null },
+      { clock, push },
+    );
+    expect(reminderPush.outcome).toBe('completed');
 
     // A changed deadline for the same declaration, and its email.
     const changed = await insertNotification(getTestDb(), {
@@ -1018,14 +1206,24 @@ describe('worker privacy', () => {
     );
     expect(changedEmail.outcome).toBe('completed');
     expect(mailer.sent).toHaveLength(2);
+    const changedPush = await runJob(
+      notifyPush,
+      { kind: 'notification', notificationId: changed.id, sessionIds: null },
+      { clock, push },
+    );
+    expect(changedPush.outcome).toBe('completed');
+    expect(push.messages).toHaveLength(2);
 
     // The line and the plan reached the declaration only: no log line, job payload, notification
-    // target or email holds the lower-cased marker.
+    // target, push message or email holds the lower-cased marker.
     expect(anyLineHolds(lowered)).toBe(false);
     expect(await allJobData()).not.toContain(lowered);
     expect(await notificationTargets()).not.toContain(lowered);
     for (const email of mailer.sent) {
       expect(JSON.stringify({ ...email, to: [] })).not.toContain(lowered);
+    }
+    for (const message of push.messages) {
+      expect(JSON.stringify({ ...message, to: '' })).not.toContain(lowered);
     }
   });
 });
