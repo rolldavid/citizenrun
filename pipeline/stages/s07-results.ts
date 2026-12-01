@@ -70,10 +70,11 @@ export const MEDSL_YEARS_CHECK = 'medsl_years';
 export type S07ResultsDeps = { readonly withScratchDb: typeof withScratchDb };
 
 export const UnmappedRowSchema = z.strictObject({
-  source_key: z.string().min(1).max(1200),
+  source_key: z.string().min(1).max(4500),
   year: z.int().min(1900).max(2100),
   dataverse: text(40),
-  office: text(400),
+  // A ballot question's text is its office string; MEDSL writes some at over 500 characters.
+  office: text(4000),
   district: z.string().max(400),
   reason: z.enum([
     'office_string',
@@ -98,8 +99,6 @@ const READ_DATAVERSES: ReadonlySet<string> = new Set(MEDSL_READ_DATAVERSES);
 const PAST_LAYERS: readonly PastLayer[] = ['cd', 'sldu', 'sldl'];
 const CURRENT_KEY = /^tiger:(cd|sldu|sldl):/;
 const STATE_KEY = /^tiger:state:(\d{2})$/;
-const MODE_TOTAL = 1;
-const MODE_OTHER = 2;
 
 /** A state with no complete stage 1 output to find its FIPS code and current districts in. */
 export class ResultsInputMissing extends Error {
@@ -122,7 +121,6 @@ type YearRead = {
   counts: Map<string, number>;
   dates: Map<string, DateOffices>;
   rows: number;
-  modeOverlap: boolean;
 };
 
 function byteOrder(a: string, b: string): number {
@@ -219,6 +217,66 @@ function mapContext(input: {
   };
 }
 
+/** A precinct's row of one candidate in one contest, whatever its mode; null without both. */
+function modeKey(item: MedslRow): string | null {
+  if (item.mode === null || item.precinctKey === null) {
+    return null;
+  }
+  return [
+    item.precinctKey,
+    item.dataverse,
+    item.office,
+    item.district,
+    item.candidate,
+    item.stage,
+    String(item.special),
+    item.date,
+  ].join('|');
+}
+
+type ModeScan = {
+  /** The keys that have a TOTAL row beside rows of another mode. */
+  totals: ReadonlySet<string>;
+  /** How many of them hold a TOTAL that differs from the sum of their other rows. */
+  differs: number;
+};
+
+/**
+ * First pass over a year's file. Some files write a precinct's votes once per mode and again as a
+ * TOTAL row; summing over modes would count those votes twice, so where a TOTAL row exists it is
+ * the one counted.
+ */
+async function scanModes(lines: AsyncIterable<string>, state: string): Promise<ModeScan> {
+  const sums = new Map<string, { total: number | null; other: number | null }>();
+  for await (const item of readMedslRows(lines, state)) {
+    if ('skip' in item || !READ_DATAVERSES.has(item.dataverse)) {
+      continue;
+    }
+    const key = modeKey(item);
+    if (key === null) {
+      continue;
+    }
+    const seen = sums.get(key) ?? { total: null, other: null };
+    if (item.mode === 'TOTAL') {
+      seen.total = (seen.total ?? 0) + item.votes;
+    } else {
+      seen.other = (seen.other ?? 0) + item.votes;
+    }
+    sums.set(key, seen);
+  }
+  const totals = new Set<string>();
+  let differs = 0;
+  for (const [key, seen] of sums) {
+    if (seen.total !== null && seen.other !== null) {
+      totals.add(key);
+      if (seen.total !== seen.other) {
+        differs += 1;
+      }
+    }
+  }
+  return { totals, differs };
+}
+
 /** Streams one year's file into contests, unmapped groups and counts. */
 async function readYear(
   source: Extract<MedslYearSource, { status: 'ok' }>,
@@ -235,9 +293,11 @@ async function readYear(
     counts: new Map(),
     dates: new Map(),
     rows: 0,
-    modeOverlap: false,
   };
-  const modes = new Map<string, number>();
+  const modes = await scanModes(source.lines(), x.state);
+  if (modes.differs > 0) {
+    bump(read.counts, 'mode_total_differs', modes.differs);
+  }
   for await (const item of readMedslRows(source.lines(), x.state)) {
     read.rows += 1;
     if ('skip' in item) {
@@ -250,13 +310,11 @@ async function readYear(
     if (!READ_DATAVERSES.has(item.dataverse)) {
       continue;
     }
-    if (item.mode !== null && item.precinctKey !== null && !read.modeOverlap) {
-      const key = `${item.precinctKey}|${item.dataverse}|${item.office}|${item.district}|${item.candidate}`;
-      const bits = (modes.get(key) ?? 0) | (item.mode === 'TOTAL' ? MODE_TOTAL : MODE_OTHER);
-      modes.set(key, bits);
-      if (bits === (MODE_TOTAL | MODE_OTHER)) {
-        read.modeOverlap = true;
-        modes.clear();
+    if (item.mode !== 'TOTAL' && modes.totals.size > 0) {
+      const key = modeKey(item);
+      if (key !== null && modes.totals.has(key)) {
+        bump(read.counts, 'rows_skipped:mode_breakdown');
+        continue;
       }
     }
     const kind = medslKind(item.stage, item.special);
@@ -473,30 +531,20 @@ async function runState(
       try {
         const read = await readYear(source, { state, map, levels, parties });
         bump(counts, `rows_read:${String(year)}`, read.rows);
-        if (read.modeOverlap) {
-          checks.push({
-            name: `medsl_mode_overlap:${String(year)}`,
-            passed: false,
-            detail: 'a precinct and candidate have a TOTAL row and a row of another mode',
-          });
-          detail = 'mode_overlap';
-          passed = false;
-        } else {
-          yearsRead.push(year);
-          contests.push(...read.contests.values());
-          for (const [name, value] of read.counts) {
-            bump(counts, name, value);
+        yearsRead.push(year);
+        contests.push(...read.contests.values());
+        for (const [name, value] of read.counts) {
+          bump(counts, name, value);
+        }
+        for (const row of read.unmapped.values()) {
+          addUnmapped(unmapped, row, row.reason, row.rows);
+        }
+        for (const [date, seen] of read.dates) {
+          const into = dates.get(date) ?? emptyDateOffices();
+          for (const field of Object.keys(seen) as (keyof DateOffices)[]) {
+            into[field] = into[field] || seen[field];
           }
-          for (const row of read.unmapped.values()) {
-            addUnmapped(unmapped, row, row.reason, row.rows);
-          }
-          for (const [date, seen] of read.dates) {
-            const into = dates.get(date) ?? emptyDateOffices();
-            for (const field of Object.keys(seen) as (keyof DateOffices)[]) {
-              into[field] = into[field] || seen[field];
-            }
-            dates.set(date, into);
-          }
+          dates.set(date, into);
         }
       } catch (error) {
         if (error instanceof MedslHeaderError) {
