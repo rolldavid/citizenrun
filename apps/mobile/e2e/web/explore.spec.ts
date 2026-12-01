@@ -263,7 +263,7 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
   if (desktop) {
     await test.step('hovering a row highlights its district', async () => {
       const sheet = page.getByTestId(explore.mapSheet);
-      // 07b 8.2 draws the hover casing under the selection's, so the highlight of a row of the
+      // MAP-hover draws the hover casing under the selection's, so the highlight of a row of the
       // selected district draws nothing new. A row of another district at the shown level shows
       // it; with none in the list, the first row's district is the selection itself.
       const other = sheetRows.find(

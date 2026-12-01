@@ -49,7 +49,7 @@ async function stateIsValid(browser: Browser, baseURL: string, user: SeedUser): 
 
 /**
  * The seed user's saved session, signed in once through the real email-code routes, the code read
- * from the dev mailbox (10 section 6.1 rule 2). Returns the file's path.
+ * from the dev mailbox. Returns the file's path.
  */
 export async function signedInState(
   browser: Browser,
