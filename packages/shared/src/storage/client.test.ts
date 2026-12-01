@@ -1,5 +1,11 @@
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import { createS3Client } from './client.ts';
+import {
+  STORE_CANCELED_ATTEMPTS,
+  createS3Client,
+  isStoreCanceled,
+  retryStoreCanceled,
+} from './client.ts';
 
 const CONFIG = {
   endpoint: 'http://127.0.0.1:9000',
@@ -17,5 +23,59 @@ describe('createS3Client', () => {
       expect(client.config.forcePathStyle).toBe(forcePathStyle);
       expect(await client.config.region()).toBe('us-east-1');
     }
+  });
+});
+
+const canceled = () =>
+  Object.assign(new Error('canceled'), {
+    name: 'RequestCanceled',
+    $metadata: { httpStatusCode: 499 },
+  });
+
+describe('retryStoreCanceled', () => {
+  const noSleep = async () => {};
+
+  it('sends a canceled call again until it answers', async () => {
+    let calls = 0;
+    const send = retryStoreCanceled(() => {
+      calls += 1;
+      if (calls < 3) {
+        return Promise.reject(canceled());
+      }
+      return Promise.resolve('ok');
+    }, noSleep);
+    await expect(send({ input: { Key: 'k' } })).resolves.toBe('ok');
+    expect(calls).toBe(3);
+  });
+
+  it('stops after STORE_CANCELED_ATTEMPTS tries', async () => {
+    let calls = 0;
+    const send = retryStoreCanceled(() => {
+      calls += 1;
+      return Promise.reject(canceled());
+    }, noSleep);
+    await expect(send({ input: {} })).rejects.toMatchObject({ name: 'RequestCanceled' });
+    expect(calls).toBe(STORE_CANCELED_ATTEMPTS);
+  });
+
+  it('does not retry another error, an abort or a streamed body', async () => {
+    for (const [error, input] of [
+      [Object.assign(new Error('missing'), { name: 'NoSuchKey' }), {}],
+      [Object.assign(new Error('aborted'), { name: 'AbortError' }), {}],
+      [canceled(), { Body: Readable.from(['x']) }],
+    ] as const) {
+      let calls = 0;
+      const send = retryStoreCanceled(() => {
+        calls += 1;
+        return Promise.reject(error);
+      }, noSleep);
+      await expect(send({ input })).rejects.toBe(error);
+      expect(calls).toBe(1);
+    }
+  });
+
+  it('knows a 499 without the code', () => {
+    expect(isStoreCanceled({ name: 'Unknown', $metadata: { httpStatusCode: 499 } })).toBe(true);
+    expect(isStoreCanceled({ name: 'Unknown', $metadata: { httpStatusCode: 500 } })).toBe(false);
   });
 });
