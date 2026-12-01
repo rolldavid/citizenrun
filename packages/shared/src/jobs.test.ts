@@ -117,6 +117,10 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'field-reports.export': {},
   'score.offices': { scope: 'all', reason: 'nightly' },
   'tiles.prewarm': { reason: 'score' },
+  'notify.event': { event: 'public_declaration', declarationId: SAMPLE_ID },
+  'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
+  'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
+  'notify.deadlines': {},
 };
 
 const LONG = 'a'.repeat(65);
@@ -519,14 +523,47 @@ describe('the notification vocabularies', () => {
     ).toBe(false);
   });
 
-  it('no notification queue joins the job list here', () => {
-    for (const name of [
+  it('the notification queues are job names', () => {
+    const after = JOB_NAMES.indexOf('tiles.prewarm') + 1;
+    expect(JOB_NAMES.slice(after, after + 4)).toEqual([
       'notify.event',
       'notify.push',
       'notify.push-receipts',
       'notify.deadlines',
-    ]) {
-      expect((JOB_NAMES as readonly string[]).includes(name), name).toBe(false);
+    ]);
+    expect(JOB_PAYLOADS['notify.event']).toBe(NotifyEventSchema);
+    expect(JOB_PAYLOADS['notify.push']).toBe(NotifyPushSchema);
+  });
+
+  it('the receipts payload holds row ids and an attempt', () => {
+    const schema = JOB_PAYLOADS['notify.push-receipts'];
+    for (const attempt of [1, 2]) {
+      expect(schema.safeParse({ ticketRowIds: [SAMPLE_ID], attempt }).success).toBe(true);
     }
+    expect(
+      schema.safeParse({ ticketRowIds: Array.from({ length: 1000 }, () => SAMPLE_ID), attempt: 1 })
+        .success,
+    ).toBe(true);
+    expect(schema.safeParse({ ticketRowIds: [], attempt: 1 }).success).toBe(false);
+    expect(
+      schema.safeParse({ ticketRowIds: Array.from({ length: 1001 }, () => SAMPLE_ID), attempt: 1 })
+        .success,
+    ).toBe(false);
+    expect(schema.safeParse({ ticketRowIds: [SAMPLE_ID], attempt: 3 }).success).toBe(false);
+    expect(schema.safeParse({ ticketRowIds: ['fixture-ticket-1'], attempt: 1 }).success).toBe(
+      false,
+    );
+    expect(
+      schema.safeParse({
+        ticketRowIds: [SAMPLE_ID],
+        attempt: 1,
+        token: 'ExponentPushToken[fixture]',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('the daily scan takes no data', () => {
+    expect(JOB_PAYLOADS['notify.deadlines'].safeParse({}).success).toBe(true);
+    expect(JOB_PAYLOADS['notify.deadlines'].safeParse({ x: 1 }).success).toBe(false);
   });
 });

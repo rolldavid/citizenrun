@@ -27,6 +27,10 @@ export const JOB_NAMES = [
   'field-reports.export',
   'score.offices',
   'tiles.prewarm',
+  'notify.event',
+  'notify.push',
+  'notify.push-receipts',
+  'notify.deadlines',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -58,6 +62,10 @@ export const JOB_POLICIES = {
   'field-reports.export': 'stately',
   'score.offices': 'singleton',
   'tiles.prewarm': 'stately',
+  'notify.event': 'standard',
+  'notify.push': 'standard',
+  'notify.push-receipts': 'standard',
+  'notify.deadlines': 'stately',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -241,6 +249,15 @@ export const JOB_PAYLOADS = {
     .object({ scope: z.literal('all'), reason: z.enum(['nightly', 'bundle', 'revert', 'manual']) })
     .strict(),
   'tiles.prewarm': z.object({ reason: z.enum(['score', 'manual']) }).strict(),
+  'notify.event': NotifyEventSchema,
+  'notify.push': NotifyPushSchema,
+  'notify.push-receipts': z
+    .object({
+      ticketRowIds: z.array(Id).min(1).max(1000),
+      attempt: z.union([z.literal(1), z.literal(2)]),
+    })
+    .strict(),
+  'notify.deadlines': Empty,
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;

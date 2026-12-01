@@ -350,4 +350,72 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 10, // J-tiles.prewarm
     },
   },
+  'notify.event': {
+    queue: {
+      policy: JOB_POLICIES['notify.event'], // J-notify.event
+      retryLimit: 2, // D-238
+      retryDelay: 10, // J-notify.event
+      retryBackoff: true, // D-238
+      retryDelayMax: 600, // J-notify.event
+      expireInSeconds: 600, // J-notify.event
+      heartbeatSeconds: 60, // J-notify.event
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 4, // J-notify.event
+      pollingIntervalSeconds: 1, // J-notify.event
+    },
+  },
+  'notify.push': {
+    queue: {
+      policy: JOB_POLICIES['notify.push'], // J-notify.push
+      retryLimit: 2, // D-238
+      retryDelay: 30, // J-notify.push
+      retryBackoff: true, // D-238
+      retryDelayMax: 900, // J-notify.push
+      expireInSeconds: 300, // J-notify.push
+      heartbeatSeconds: null, // J-notify.push
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 4, // J-notify.push
+      pollingIntervalSeconds: 1, // J-notify.push
+    },
+  },
+  'notify.push-receipts': {
+    queue: {
+      policy: JOB_POLICIES['notify.push-receipts'], // J-notify.push-receipts
+      retryLimit: 2, // D-238
+      retryDelay: 300, // J-notify.push-receipts
+      retryBackoff: true, // D-238
+      retryDelayMax: 1800, // J-notify.push-receipts
+      expireInSeconds: 300, // J-notify.push-receipts
+      heartbeatSeconds: null, // J-notify.push-receipts
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 2, // J-notify.push-receipts
+      pollingIntervalSeconds: 10, // J-notify.push-receipts
+    },
+  },
+  'notify.deadlines': {
+    queue: {
+      policy: JOB_POLICIES['notify.deadlines'], // J-notify.deadlines
+      retryLimit: 2, // D-238
+      retryDelay: 300, // J-notify.deadlines
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600, // J-notify.deadlines
+      expireInSeconds: 3600, // J-notify.deadlines
+      heartbeatSeconds: 60, // J-notify.deadlines
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-notify.deadlines
+      pollingIntervalSeconds: 10, // J-notify.deadlines
+    },
+  },
 };

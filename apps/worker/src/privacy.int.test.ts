@@ -723,6 +723,10 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: tilesPrewarmPaths,
     noPermanentPath: 'every failure of the pre-warm is retried; it has no permanent failure',
   },
+  'notify.event': { covered: false, reason: 'no handler is registered yet' },
+  'notify.push': { covered: false, reason: 'no handler is registered yet' },
+  'notify.push-receipts': { covered: false, reason: 'no handler is registered yet' },
+  'notify.deadlines': { covered: false, reason: 'no handler is registered yet' },
 };
 
 async function runCovered(name: JobName): Promise<void> {
