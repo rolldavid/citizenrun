@@ -99,6 +99,26 @@ function sectionOf(element: HTMLElement): HTMLElement {
   return block;
 }
 
+/** The block of the page that holds an element, or null for one outside the scroll area. */
+function sectionOfOrNull(element: HTMLElement): HTMLElement | null {
+  try {
+    return sectionOf(element);
+  } catch {
+    return null;
+  }
+}
+
+/** The words of the head that names block 15: its label, then the count beside it. */
+function runningHead(): string {
+  const heading = screen.getByRole('heading', { name: 'Who is running' });
+  let head: HTMLElement = heading;
+  // The head is the first part around the label that holds more than the label.
+  while (head.parentElement !== null && head.textContent === heading.textContent) {
+    head = head.parentElement;
+  }
+  return head.textContent;
+}
+
 /** True when `later` comes after `earlier` in the document. */
 function follows(earlier: Element, later: Element): boolean {
   return (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
@@ -149,12 +169,234 @@ describe('OfficeScreenView', () => {
     drawsEveryFixture(EXPANDED, 'dark');
   });
 
-  it('Run is drawn beside the two actions', () => {
+  it('Run is in the bar', () => {
     setViewport(...COMPACT);
-    draw(fixtures.officeReady);
-    expect(nameOf(screen.getByTestId('office.run-button'))).toBe('Run for this office');
+    const onRun = vi.fn();
+    const data = dataOf(fixtures.officeReady);
+    draw(readyWith({ actions: { ...data.actions, onRun } }));
+    // Run, Follow and Bookmark, in that order, in the bar under the page.
+    const bar = screen.getByTestId('office.actions');
+    const run = screen.getByTestId('office.run-button');
+    expect(within(bar).getAllByRole('button')).toEqual([
+      run,
+      screen.getByTestId('office.follow-button'),
+      screen.getByTestId('office.bookmark-button'),
+    ]);
+    expect(nameOf(run)).toBe('Run for this office');
+    expect(run.getAttribute('aria-disabled')).not.toBe('true');
     expect(nameOf(screen.getByTestId('office.follow-button'))).toBe('Follow');
     expect(nameOf(screen.getByTestId('office.bookmark-button'))).toBe('Bookmark');
+    // The bar is no part of the page's scroll area, and no action card stands beside the page.
+    expect(sectionOfOrNull(bar)).toBeNull();
+    expect(screen.queryByTestId('office.action-card')).toBeNull();
+    fireEvent.click(run);
+    expect(onRun).toHaveBeenCalledTimes(1);
+  });
+
+  it('Run in the action card', () => {
+    setViewport(...EXPANDED);
+    const onRun = vi.fn();
+    const data = dataOf(fixtures.officeReady);
+    draw(readyWith({ actions: { ...data.actions, onRun } }));
+    // The stacked row in the right column's card is the page's only action row: no bar stands under it.
+    const card = screen.getByTestId('office.action-card');
+    expect(screen.getAllByTestId('office.actions')).toHaveLength(1);
+    const run = within(card).getByTestId('office.run-button');
+    expect(within(within(card).getByTestId('office.actions')).getAllByRole('button')).toEqual([
+      run,
+      within(card).getByTestId('office.follow-button'),
+      within(card).getByTestId('office.bookmark-button'),
+    ]);
+    expect(nameOf(run)).toBe('Run for this office');
+    expect(run.textContent).toBe('Run for this office');
+    fireEvent.click(run);
+    expect(onRun).toHaveBeenCalledTimes(1);
+    setViewport(...COMPACT);
+  });
+
+  it('Run before filing opens', () => {
+    setViewport(...COMPACT);
+    const onRun = vi.fn();
+    const data = dataOf(fixtures.officeNotOpenYet);
+    draw({
+      status: 'ready',
+      data: { ...data, actions: { ...data.actions, onRun } },
+      refreshing: false,
+      stale: false,
+    });
+    // Run can be taken before the window opens (D-514): the accent button, never a reason.
+    const run = screen.getByTestId('office.run-button');
+    expect(run.getAttribute('aria-disabled')).not.toBe('true');
+    expect(run.textContent).toBe('Run for this office');
+    expect(nameOf(run)).toBe('Run for this office');
+    fireEvent.click(run);
+    expect(onRun).toHaveBeenCalledTimes(1);
+  });
+
+  it('Run cannot be taken', () => {
+    const reasons = [
+      ['officeClosed', 'Filing closed'],
+      ['officeNoElection', 'No election scheduled'],
+      ['officePlaceholder', 'No filing details yet'],
+      ['officeRetired', 'No longer listed'],
+    ] as const satisfies readonly (readonly [keyof typeof fixtures, string])[];
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      for (const [name, reason] of reasons) {
+        const onRun = vi.fn();
+        const fixture = FIXTURES[name];
+        if (fixture === undefined) {
+          throw new Error(`no fixture named ${name}`);
+        }
+        const data = dataOf(fixture);
+        draw({
+          status: 'ready',
+          data: { ...data, actions: { ...data.actions, onRun } },
+          refreshing: false,
+          stale: false,
+        });
+        // Never hidden: a disabled button in Run's slot whose words are the reason.
+        const run = screen.getByTestId('office.run-button');
+        const where = `${name} at ${String(viewport[0])}`;
+        expect(run.textContent, where).toBe(reason);
+        expect(run.getAttribute('aria-disabled'), where).toBe('true');
+        expect(nameOf(run), where).toBe(`${reason}. Run for this office`);
+        fireEvent.click(run);
+        expect(onRun, where).not.toHaveBeenCalled();
+        // Its neighbours keep their places beside it.
+        expect(within(screen.getByTestId('office.actions')).getAllByRole('button'), where).toEqual([
+          run,
+          screen.getByTestId('office.follow-button'),
+          screen.getByTestId('office.bookmark-button'),
+        ]);
+      }
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('a runner sees Running', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      const onRun = vi.fn();
+      const data = dataOf(fixtures.officeRunning);
+      draw({
+        status: 'ready',
+        data: { ...data, actions: { ...data.actions, onRun } },
+        refreshing: false,
+        stale: false,
+      });
+      const run = screen.getByTestId('office.run-button');
+      const where = String(viewport[0]);
+      expect(run.textContent, where).toBe('Running');
+      expect(run.getAttribute('aria-pressed'), where).toBe('true');
+      expect(nameOf(run), where).toBe('Running. Run for this office');
+      // The check of a done state, and the only icon Run ever carries.
+      expect(run.querySelectorAll('path'), where).toHaveLength(1);
+      // Its press opens the plan through the view-model.
+      fireEvent.click(run);
+      expect(onRun, where).toHaveBeenCalledTimes(1);
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('declared runners', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeDeclaredRunners);
+    const section = sectionOf(screen.getByRole('heading', { name: 'Who is running' }));
+    // Both runners are counted in the head, though neither has filed.
+    expect(runningHead()).toBe('Who is running2');
+    const declared = within(section).getByTestId('office.declared-runners');
+    const none = within(section).getByText('Nobody has filed yet.');
+    expect(declared.contains(none)).toBe(false);
+    expect(follows(none, declared)).toBe(true);
+    // The head, then the two rows: everything a person only says of themselves is inside the one view.
+    expect(within(declared).getByText("Says they're running")).toBeTruthy();
+    expect(declared.firstElementChild?.textContent).toBe("Says they're running");
+    const rows = [0, 1].map((index) =>
+      within(declared).getByTestId(`office.declared-runner-${String(index)}`),
+    );
+    expect(within(section).queryByTestId('office.declared-runner-2')).toBeNull();
+    for (const row of rows) {
+      expect(within(row).getByText('Not verified')).toBeTruthy();
+      expect(within(row).getByText("Says they're running, not verified")).toBeTruthy();
+      // An account has no page to open yet: the row is not a link and nothing in it can be pressed.
+      expect(row.getAttribute('role')).not.toBe('link');
+      expect(row.getAttribute('href')).toBeNull();
+      expect(within(row).queryAllByRole('link')).toEqual([]);
+      expect(within(row).queryAllByRole('button')).toEqual([]);
+    }
+    expect(rows[0]?.textContent).toContain('Ames Fixture');
+    expect(rows[0]?.textContent).toContain('test_ames');
+    // An account with no name is shown by its handle.
+    expect(rows[1]?.textContent).toContain('test_bell');
+    expect(within(declared).queryByTestId('office.declared-show-all')).toBeNull();
+    // Every other office of the fixtures has no such view at all.
+    draw(fixtures.officeReady);
+    expect(screen.queryByTestId('office.declared-runners')).toBeNull();
+    expect(screen.queryByText("Says they're running")).toBeNull();
+  });
+
+  it('a claimed runner links to the person', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeCandidatesAndDeclared);
+    const section = sectionOf(screen.getByRole('heading', { name: 'Who is running' }));
+    expect(runningHead()).toBe('Who is running2');
+    // Somebody filed: the sentence that says nobody did is gone.
+    expect(within(section).queryByText('Nobody has filed yet.')).toBeNull();
+    const runner = within(section).getByTestId('office.declared-runner-0');
+    expect(runner.getAttribute('role') ?? runner.tagName.toLowerCase()).toMatch(/^(link|a)$/u);
+    expect(runner.getAttribute('href')).toBe('/c/cruz-fixture');
+    expect(runner.textContent).toContain('Cruz Fixture');
+    expect(within(runner).getByText('Not verified')).toBeTruthy();
+    // The filed candidate comes first, outside the view of the declared runners, with a filing's tag.
+    const filed = within(section).getAllByRole('link')[0];
+    expect(filed).not.toBe(runner);
+    expect(filed === undefined ? false : follows(filed, runner)).toBe(true);
+    expect(filed?.textContent).toContain('Filed');
+    expect(filed?.textContent).not.toContain('Not verified');
+    expect(screen.getByTestId('office.declared-runners').contains(filed ?? null)).toBe(false);
+  });
+
+  it('show all', () => {
+    setViewport(...COMPACT);
+    const onShowAll = vi.fn();
+    const data = dataOf(fixtures.officeDeclaredRunnersMany);
+    draw({
+      status: 'ready',
+      data: { ...data, declaredRunners: { ...data.declaredRunners, onShowAll } },
+      refreshing: false,
+      stale: false,
+    });
+    const declared = screen.getByTestId('office.declared-runners');
+    expect(within(declared).getAllByText('Not verified')).toHaveLength(20);
+    expect(within(declared).getByTestId('office.declared-runner-19')).toBeTruthy();
+    expect(within(declared).queryByTestId('office.declared-runner-20')).toBeNull();
+    // The head counts everyone, not the rows drawn.
+    expect(runningHead()).toBe('Who is running23');
+    const showAll = within(declared).getByTestId('office.declared-show-all');
+    expect(showAll.textContent).toBe('Show all 23');
+    expect(follows(within(declared).getByTestId('office.declared-runner-19'), showAll)).toBe(true);
+    fireEvent.click(showAll);
+    expect(onShowAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('the tracks sheet points to Run', () => {
+    setViewport(...COMPACT);
+    const hint = 'Tap Run for a step-by-step plan with these dates.';
+    for (const [name, fixture] of [
+      ['officeReady', fixtures.officeReady],
+      ['officeClosed', fixtures.officeClosed],
+    ] as const) {
+      draw(fixture);
+      fireEvent.click(screen.getByTestId('office.steps-open'));
+      const sheet = screen.getByTestId('office.steps-sheet');
+      // One quiet line, once, after the caution: the last words of the sheet.
+      expect(sheet.textContent.split(hint), name).toHaveLength(2);
+      expect(sheet.textContent.endsWith(hint), name).toBe(true);
+      expect(follows(within(sheet).getByText(CAUTION), within(sheet).getByText(hint)), name).toBe(
+        true,
+      );
+    }
   });
 
   it('the two actions call the view-model', () => {

@@ -1,5 +1,10 @@
 import { createI18n } from '@citizenrun/shared';
-import type { CandidacyView, PersonSummary, TFunction } from '@citizenrun/shared';
+import type {
+  CandidacyView,
+  PersonSummary,
+  PublicDeclarationView,
+  TFunction,
+} from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 
@@ -246,5 +251,79 @@ describe('presentPersonRow', () => {
       url: 'https://media.example/people/fixture/carol-wynn.jpg',
     });
     expect(withPhoto.testID).toBe('probe.candidate');
+  });
+
+  it('a declared runner reads not verified', () => {
+    // An invented account that says it is running for an invented office.
+    const declared: PublicDeclarationView = {
+      id: '01890000-0000-7000-8000-000000000141',
+      user: {
+        id: '01890000-0000-7000-8000-000000000161',
+        handle: 'test_ames',
+        name: 'Ames Fixture',
+        avatar: null,
+        claimedPerson: null,
+        viewer: { following: false },
+      },
+      office: candidacy('filed', null).office,
+      declaredAt: '2026-11-13T17:00:00.000Z',
+    };
+    const row = presentPersonRow(
+      { kind: 'declaration', declaration: declared, href: null, testID: 'probe.runner' },
+      t,
+      ctx,
+    );
+    // The account's own name and handle, what it says, and the plain mark that nobody checked it.
+    expect(row).toEqual({
+      image: null,
+      name: 'Ames Fixture',
+      handle: 'test_ames',
+      line: "Says they're running, not verified",
+      tag: { label: 'Not verified', variant: 'outline' },
+      action: null,
+      href: null,
+      testID: 'probe.runner',
+    });
+
+    // The caller says where the row leads, and an avatar is drawn where the account has one.
+    const linked = presentPersonRow(
+      {
+        kind: 'declaration',
+        declaration: {
+          ...declared,
+          user: {
+            ...declared.user,
+            name: null,
+            avatar: {
+              kind: 'image',
+              key: 'avatars/fixture/test-ames.jpg',
+              url: 'https://media.example/avatars/fixture/test-ames.jpg',
+              width: 320,
+              height: 320,
+              blurhash: null,
+              thumb: null,
+              poster: null,
+              durationMs: null,
+            },
+            claimedPerson: { id: '01890000-0000-7000-8000-000000000142', slug: 'ames-fixture' },
+          },
+        },
+        href: '/c/ames-fixture',
+        testID: 'probe.runner',
+      },
+      t,
+      ctx,
+    );
+    expect(linked.href).toBe('/c/ames-fixture');
+    expect(linked.name).toBeNull();
+    expect(linked.handle).toBe('test_ames');
+    expect(linked.image).toEqual({
+      key: 'avatars/fixture/test-ames.jpg',
+      url: 'https://media.example/avatars/fixture/test-ames.jpg',
+    });
+    // Claimed or not, a declaration is never worded or marked as a filing.
+    expect(linked.tag).toEqual({ label: 'Not verified', variant: 'outline' });
+    expect(linked.line).toBe("Says they're running, not verified");
+    expect(linked.action).toBeNull();
   });
 });

@@ -30,10 +30,12 @@ const DETENTS = ['content', 'full'] as const;
 const TRACK: ViewStyle = { marginTop: space.x4 };
 const NONE: ViewStyle = { paddingVertical: space.x3 };
 const CAUTION: ViewStyle = { marginTop: space.x6 };
+const RUN_HINT: ViewStyle = { marginTop: space.x2 };
 
 /**
  * The filing steps: each way onto the ballot with its dates, what it asks and its own source.
- * It ends with the caution line. A source row opens the sources sheet in this one's place.
+ * It ends with the caution line, then one quiet line that points to Run. A source row opens the
+ * sources sheet in this one's place.
  */
 export function TracksSheet({
   open,
@@ -70,6 +72,11 @@ export function TracksSheet({
         ))}
         <View style={CAUTION}>
           <Text role="label">{steps.caution}</Text>
+        </View>
+        <View style={RUN_HINT}>
+          <Text role="caption" tone="secondary">
+            {steps.runHint}
+          </Text>
         </View>
       </ScrollView>
     </Sheet>

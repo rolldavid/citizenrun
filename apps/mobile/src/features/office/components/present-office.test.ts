@@ -445,6 +445,9 @@ describe('the board and filing', () => {
     const none = presentTracks(null, t, ctx, page);
     expect(none.tracks).toEqual([]);
     expect(none.none).toBe('The filing steps are not known yet.');
+    // The line that points to Run is there in every state.
+    expect(steps.runHint).toBe('Tap Run for a step-by-step plan with these dates.');
+    expect(none.runHint).toBe(steps.runHint);
   });
 });
 
@@ -483,15 +486,76 @@ describe('labels and sources', () => {
 
 describe('who is running, and the action card', () => {
   it('nobody has filed', () => {
-    const running = presentRunning(READY.candidates, t, ctx);
+    const running = presentRunning(READY.candidates, READY.declaredRunners, t, ctx);
     expect(running.none).toBe('Nobody has filed yet.');
     expect(running.rows).toEqual([]);
     expect(running.showAll).toBeNull();
     expect(running.count).toBe('0');
+    // Nobody says they are running either: no head stands over an empty list.
+    expect(running.declared).toBeNull();
+  });
+
+  it('declared runners are counted, and a person who only says so has not filed', () => {
+    const data = dataOf(fixtures.officeDeclaredRunners);
+    const running = presentRunning(data.candidates, data.declaredRunners, t, ctx);
+    expect(running.count).toBe('2');
+    expect(running.none).toBe('Nobody has filed yet.');
+    expect(running.rows).toEqual([]);
+    expect(running.declared?.head).toBe("Says they're running");
+    expect(running.declared?.showAll).toBeNull();
+    // Each is a plain person row marked as not verified; neither account has a page to open yet.
+    expect(running.declared?.rows).toEqual([
+      {
+        image: null,
+        name: 'Ames Fixture',
+        handle: 'test_ames',
+        line: "Says they're running, not verified",
+        tag: { label: 'Not verified', variant: 'outline' },
+        action: null,
+        href: null,
+        testID: 'office.declared-runner-0',
+      },
+      {
+        image: null,
+        name: null,
+        handle: 'test_bell',
+        line: "Says they're running, not verified",
+        tag: { label: 'Not verified', variant: 'outline' },
+        action: null,
+        href: null,
+        testID: 'office.declared-runner-1',
+      },
+    ]);
+  });
+
+  it('a runner who claimed a person links to that person, after the people who filed', () => {
+    const data = dataOf(fixtures.officeCandidatesAndDeclared);
+    const running = presentRunning(data.candidates, data.declaredRunners, t, ctx);
+    expect(running.count).toBe('2');
+    expect(running.none).toBeNull();
+    expect(running.rows).toHaveLength(1);
+    expect(running.declared?.rows.map((row) => [row.name, row.href, row.testID])).toEqual([
+      ['Cruz Fixture', '/c/cruz-fixture', 'office.declared-runner-0'],
+    ]);
+  });
+
+  it('show all the declared runners', () => {
+    const onShowAll = vi.fn();
+    const data = dataOf(fixtures.officeDeclaredRunnersMany);
+    const running = presentRunning(data.candidates, { ...data.declaredRunners, onShowAll }, t, ctx);
+    expect(running.count).toBe('23');
+    expect(running.declared?.rows).toHaveLength(20);
+    expect(running.declared?.showAll?.label).toBe('Show all 23');
+    expect(running.declared?.showAll?.testID).toBe('office.declared-show-all');
+    running.declared?.showAll?.onPress();
+    expect(onShowAll).toHaveBeenCalledTimes(1);
+    // The filed candidates keep their own control and their own count.
+    expect(running.showAll).toBeNull();
   });
 
   it('show all', () => {
-    const running = presentRunning(dataOf(fixtures.officeCandidates).candidates, t, ctx);
+    const candidates = dataOf(fixtures.officeCandidates);
+    const running = presentRunning(candidates.candidates, candidates.declaredRunners, t, ctx);
     expect(running.rows.map((row) => row.tag)).toEqual([
       { label: 'Filed', variant: 'solid' },
       { label: 'Committee registered', variant: 'outline' },

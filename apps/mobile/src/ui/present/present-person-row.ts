@@ -1,5 +1,5 @@
 import { formatDate, partyLabel } from '@citizenrun/shared';
-import type { CandidacyView, TFunction } from '@citizenrun/shared';
+import type { CandidacyView, PublicDeclarationView, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '@citizenrun/cards';
 
 import type { PersonEntry } from '@/lib/view-models/common.types';
@@ -16,7 +16,14 @@ export type PersonRowInput =
       seatLabel: string | null;
       testID: string;
     }
-  | { kind: 'candidate'; entry: PersonEntry; candidacy: CandidacyView; testID: string };
+  | { kind: 'candidate'; entry: PersonEntry; candidacy: CandidacyView; testID: string }
+  | {
+      kind: 'declaration';
+      declaration: PublicDeclarationView;
+      /** Where the row leads; null draws a row that is not a link. */
+      href: string | null;
+      testID: string;
+    };
 
 type RowTag = PersonRowProps['tag'];
 
@@ -60,15 +67,29 @@ function candidateLine(candidacy: CandidacyView, t: TFunction, ctx: CardContext)
 }
 
 /**
- * C-PersonRow's props for a holder or a candidate of an office. A holder's tag is the party word,
- * only where the office is partisan and the party is known; a candidate's is the filing status.
- * No photo draws the initials.
+ * C-PersonRow's props for a holder, a candidate or a declared runner of an office. A holder's tag
+ * is the party word, only where the office is partisan and the party is known; a candidate's is the
+ * filing status; a declared runner's says the run is not verified (PC6A-14). No photo draws the
+ * initials.
  */
 export function presentPersonRow(
   input: PersonRowInput,
   t: TFunction,
   ctx: CardContext,
 ): PersonRowProps {
+  if (input.kind === 'declaration') {
+    const { user } = input.declaration;
+    return {
+      image: user.avatar === null ? null : { key: user.avatar.key, url: user.avatar.url },
+      name: user.name,
+      handle: user.handle,
+      line: t('office:running.declared'),
+      tag: { label: t('common:notVerifiedTag'), variant: 'outline' },
+      action: null,
+      href: input.href,
+      testID: input.testID,
+    };
+  }
   const { person } = input.entry;
   const shared = {
     image: person.photo === null ? null : { key: person.photo.key, url: person.photo.url },

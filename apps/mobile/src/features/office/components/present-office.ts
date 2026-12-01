@@ -1408,7 +1408,13 @@ export function presentFiling(
 
 export type TrackProps = { key: string; name: string; rows: Fact[]; source: SourceLinkProps };
 
-export type TracksProps = { tracks: TrackProps[]; none: string | null; caution: string };
+export type TracksProps = {
+  tracks: TrackProps[];
+  none: string | null;
+  caution: string;
+  /** The line that points to Run, last in the sheet in every state. */
+  runHint: string;
+};
 
 function trackName(track: FilingTrack, election: ElectionView, t: TFunction): string {
   switch (track.track) {
@@ -1530,6 +1536,7 @@ export function presentTracks(
     tracks,
     none: tracks.length === 0 ? t('office:filing.noTracks') : null,
     caution: t('common:confirmBeforeFiling'),
+    runHint: t('office:filing.runHint'),
   };
 }
 
@@ -1546,22 +1553,69 @@ export function presentPageSources(
 }
 
 export type RunningProps = {
-  /** The number of people who filed, for the section's head. */
+  /** The number of people who filed or say they are running, for the section's head. */
   count: string;
   rows: PersonRowProps[];
   showAll: { label: string; onPress: () => void; testID: string } | null;
+  /** The sentence that says nobody has filed; null where somebody has. */
   none: string | null;
+  /** The people who say they are running, under their own head; null where nobody does. */
+  declared: {
+    head: string;
+    rows: PersonRowProps[];
+    showAll: { label: string; onPress: () => void; testID: string } | null;
+  } | null;
 };
 
+/** The rows of the people who say they are running: plain person rows, marked as not verified. */
+function presentDeclared(
+  declaredRunners: OfficeReadyData['declaredRunners'],
+  t: TFunction,
+  ctx: CardContext,
+): RunningProps['declared'] {
+  if (declaredRunners.total === 0) {
+    return null;
+  }
+  const { onShowAll } = declaredRunners;
+  return {
+    head: t('office:running.says'),
+    rows: declaredRunners.entries.map(({ declaration, entry }, index) =>
+      presentPersonRow(
+        {
+          kind: 'declaration',
+          declaration,
+          // An account's own page is not built yet: only a runner who claimed a person is a link.
+          href: declaration.user.claimedPerson === null ? null : entry.href,
+          testID: `${OFFICE_TEST_IDS.declaredRunner}-${String(index)}`,
+        },
+        t,
+        ctx,
+      ),
+    ),
+    showAll:
+      onShowAll === null
+        ? null
+        : {
+            label: t('office:running.showAll', {
+              count: formatNumber(declaredRunners.total, ctx.locale),
+            }),
+            onPress: onShowAll,
+            testID: OFFICE_TEST_IDS.declaredShowAll,
+          },
+  };
+}
+
+/** Block 15: the people who filed, then the people who say they are running. */
 export function presentRunning(
   candidates: OfficeReadyData['candidates'],
+  declaredRunners: OfficeReadyData['declaredRunners'],
   t: TFunction,
   ctx: CardContext,
 ): RunningProps {
   const count = formatNumber(candidates.total, ctx.locale);
   const { onShowAll } = candidates;
   return {
-    count,
+    count: formatNumber(candidates.total + declaredRunners.total, ctx.locale),
     rows: candidates.entries.map(({ candidacy, entry }) =>
       presentPersonRow(
         {
@@ -1582,7 +1636,9 @@ export function presentRunning(
             onPress: onShowAll,
             testID: OFFICE_TEST_IDS.runningShowAll,
           },
-    none: candidates.entries.length === 0 ? t('office:running.none') : null,
+    // Filing is what the sentence speaks of: a person who says they are running has not filed.
+    none: candidates.total === 0 ? t('office:running.none') : null,
+    declared: presentDeclared(declaredRunners, t, ctx),
   };
 }
 

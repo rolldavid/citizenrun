@@ -43,6 +43,11 @@ export const OFFICE_TEST_IDS = {
   /** Base: one id per candidacy. */
   candidate: 'office.candidate',
   runningShowAll: 'office.running-show-all',
+  /** Around the people who say they are running: their head, their rows and "Show all". */
+  declaredRunners: 'office.declared-runners',
+  /** Base: one id per declared runner, by its place in the list. */
+  declaredRunner: 'office.declared-runner',
+  declaredShowAll: 'office.declared-show-all',
   stepsOpen: 'office.steps-open',
   stepsSheet: 'office.steps-sheet',
   reportOpen: 'office.report-open',
