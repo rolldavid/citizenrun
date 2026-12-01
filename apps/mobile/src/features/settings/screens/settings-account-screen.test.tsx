@@ -1,9 +1,12 @@
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import type { RenderResult } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/settings/view-models/settings-account.fixtures';
 import type { SettingsAccountViewModel } from '@/features/settings/view-models/settings-account.types';
 import { renderWithProviders, setViewport } from '@/test/render';
+import type * as Toast from '@/ui/components/toast';
+import { motion } from '@/ui/motion';
 
 import { SettingsAccountScreenView } from './settings-account-screen';
 
@@ -25,15 +28,36 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
+// Each toast the screen asks for, in place of drawing it.
+const toasts = vi.hoisted(() => ({ show: vi.fn<typeof Toast.showToast>() }));
+
+vi.mock('@/ui/components/toast', async (importOriginal) => ({
+  ...(await importOriginal<typeof Toast>()),
+  showToast: toasts.show,
+}));
+
 const FIXTURES: Readonly<Record<string, SettingsAccountViewModel>> = fixtures;
 type Ready = Extract<SettingsAccountViewModel, { status: 'ready' }>;
 
-/** Renders the screen from one view-model, in place of whatever was drawn before. */
-function draw(vm: SettingsAccountViewModel): HTMLElement {
+const DIALOG = 'settings.logout-all-dialog';
+
+function show(vm: SettingsAccountViewModel): RenderResult {
   cleanup();
   setViewport(390, 844);
-  renderWithProviders(<SettingsAccountScreenView vm={vm} />);
+  return renderWithProviders(<SettingsAccountScreenView vm={vm} />);
+}
+
+/** Renders the screen from one view-model, in place of whatever was drawn before. */
+function draw(vm: SettingsAccountViewModel): HTMLElement {
+  show(vm);
   return screen.getByTestId('settings.account');
+}
+
+/** Lets a closed dialog leave the page. */
+function settle(): void {
+  act(() => {
+    vi.advanceTimersByTime(motion.duration.fade);
+  });
 }
 
 /** A ready fixture with some of its data replaced. */
@@ -52,9 +76,17 @@ function groupsOf(root: HTMLElement): (string | null)[] {
     .map((group) => group.textContent);
 }
 
+beforeEach(() => {
+  toasts.show.mockClear();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('SettingsAccountScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(9);
+    expect(Object.keys(FIXTURES)).toHaveLength(11);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -68,7 +100,7 @@ describe('SettingsAccountScreenView', () => {
 
   it('email and methods', () => {
     const root = draw(fixtures.accountWithEmail);
-    expect(groupsOf(root)).toEqual(['Email', 'How you sign in']);
+    expect(groupsOf(root)).toEqual(['Email', 'How you sign in', 'Sessions']);
     const email = screen.getByTestId('settings.account-email');
     expect(email.textContent).toBe('fixture@example.test');
     // The address is shown, not pressed: there is nothing to change it with yet.
@@ -146,6 +178,84 @@ describe('SettingsAccountScreenView', () => {
     draw(fixtures.accountAddEmailInUse);
     const sheet = screen.getByTestId('auth.add-email-sheet');
     expect(sheet.textContent).toContain('That email belongs to another account.');
+  });
+
+  it('log out everywhere asks first', () => {
+    vi.useFakeTimers();
+    const onLogoutAll = vi.fn<() => void>();
+    const root = draw(withData(fixtures.accountWithEmail, { onLogoutAll }));
+    expect(groupsOf(root)).toContain('Sessions');
+    expect(screen.queryByTestId(DIALOG)).toBeNull();
+
+    const button = screen.getByTestId('settings.logout-all');
+    expect(screen.getByRole('button', { name: 'Log out of every device' })).toBe(button);
+    fireEvent.click(button);
+    expect(onLogoutAll).not.toHaveBeenCalled();
+    // A question, and not an alert: its answer deletes nothing.
+    const dialog = screen.getByTestId(DIALOG);
+    expect(dialog.getAttribute('role')).toBe('dialog');
+    expect(within(dialog).getByRole('heading', { level: 2 }).textContent).toBe(
+      'Log out everywhere?',
+    );
+    expect(dialog.textContent).toContain(
+      'Every phone and browser signed in to this account is logged out, this one too.',
+    );
+    // Nothing is deleted, so the answer is not drawn as a destructive one; it stands last.
+    expect(
+      within(dialog)
+        .getAllByRole('button')
+        .map((answer) => answer.textContent),
+    ).toEqual(['Cancel', 'Log out everywhere']);
+
+    // Cancel ends nothing.
+    fireEvent.click(screen.getByTestId('settings.logout-all-cancel'));
+    settle();
+    expect(screen.queryByTestId(DIALOG)).toBeNull();
+    expect(onLogoutAll).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('settings.logout-all'));
+    fireEvent.click(screen.getByTestId('settings.logout-all-confirm'));
+    expect(onLogoutAll).toHaveBeenCalledTimes(1);
+    settle();
+    expect(screen.queryByTestId(DIALOG)).toBeNull();
+    expect(toasts.show).not.toHaveBeenCalled();
+  });
+
+  it('sending', () => {
+    const onLogoutAll = vi.fn<() => void>();
+    draw(withData(fixtures.accountLoggingOutAll, { onLogoutAll }));
+    const button = screen.getByTestId('settings.logout-all');
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    // The request is on its way: a second press asks nothing.
+    fireEvent.click(button);
+    expect(screen.queryByTestId(DIALOG)).toBeNull();
+    expect(onLogoutAll).not.toHaveBeenCalled();
+  });
+
+  it('a failure shows a toast and stays', () => {
+    const view = show(fixtures.accountLoggingOutAll);
+    expect(toasts.show).not.toHaveBeenCalled();
+    view.rerender(<SettingsAccountScreenView vm={fixtures.accountLogoutAllFailed} />);
+    view.rerender(<SettingsAccountScreenView vm={fixtures.accountLogoutAllFailed} />);
+    expect(toasts.show).toHaveBeenCalledTimes(1);
+    expect(toasts.show).toHaveBeenLastCalledWith({
+      kind: 'error',
+      text: "This isn't available right now. Try again in a few minutes.",
+    });
+    // The person is still signed in, on the same screen, and can ask again.
+    expect(screen.getByTestId('settings.account-email').textContent).toBe('fixture@example.test');
+    const button = screen.getByTestId('settings.logout-all');
+    expect(button.getAttribute('aria-busy')).not.toBe('true');
+    expect(button.getAttribute('aria-disabled')).not.toBe('true');
+  });
+
+  it('logging out everywhere needs a connection', () => {
+    draw(fixtures.accountStale);
+    const button = screen.getByTestId('settings.logout-all');
+    expect(button.textContent).toBe('Needs a connection');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(button);
+    expect(screen.queryByTestId(DIALOG)).toBeNull();
   });
 
   it('generic states', () => {
