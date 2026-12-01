@@ -75,8 +75,10 @@ export function ballotLineOptionValue(line: BallotLine | null): string {
   return kebab(line);
 }
 
+const STEP_ID = 'run.step';
+
 export function stepTestId(stepId: string): string {
-  return `run.step-${kebab(stepId)}`;
+  return `${STEP_ID}-${kebab(stepId)}`;
 }
 
 export function stepTitle(stepId: string, t: TFunction): string {

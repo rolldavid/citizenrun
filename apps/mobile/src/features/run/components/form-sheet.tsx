@@ -45,6 +45,13 @@ const OUTPUTS = [
   'print',
   'download',
 ] as const satisfies readonly OutputAction[];
+const OUTPUT_IDS = {
+  preview: 'run.fill-preview',
+  share: 'run.fill-share',
+  print: 'run.fill-print',
+  download: 'run.fill-download',
+} as const satisfies Record<OutputAction, string>;
+const FIELD_ID = 'run.fill-field';
 
 const PARTS: ViewStyle = { gap: space.x4, paddingBottom: space.x4 };
 const REMEMBER: ViewStyle = { gap: space.x1, alignItems: 'flex-start' };
@@ -263,7 +270,7 @@ export function FormSheet({ data, t, ctx }: BlockProps): JSX.Element {
                         disabled={filling}
                         // A wide window's sheet has no handle, so its first field takes focus.
                         autoFocus={index === 0 && breakpoint !== 'compact'}
-                        testID={`run.fill-field-${formSourceId(field.source)}`}
+                        testID={`${FIELD_ID}-${formSourceId(field.source)}`}
                       />
                     );
                   })}
@@ -314,7 +321,7 @@ export function FormSheet({ data, t, ctx }: BlockProps): JSX.Element {
                         onPress={() => {
                           made.onOutput(action);
                         }}
-                        testID={`run.fill-${action}`}
+                        testID={OUTPUT_IDS[action]}
                       />
                     ))}
                   </View>
