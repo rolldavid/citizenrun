@@ -130,6 +130,7 @@ export const zzRules: StateRules = {
     citation: CERTIFICATION,
   }),
   countyPay: () => null,
+  runPlan: () => null,
 };
 
 const OFFICE = {

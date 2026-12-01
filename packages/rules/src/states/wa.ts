@@ -510,4 +510,5 @@ export const waRules: StateRules = {
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
   certificationDate: ({ office, contest }) => certificationDate(office, contest),
   countyPay: () => null,
+  runPlan: () => null,
 };

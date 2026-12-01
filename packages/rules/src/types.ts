@@ -1,5 +1,5 @@
 // The interface every state rules module implements (PIPE-rules-api, PIPE-rules-fixtures).
-import type { ElectionKind } from '@citizenrun/shared';
+import type { ElectionKind, RunPlanTemplate } from '@citizenrun/shared';
 import type { HolidayCalendar } from './dates.ts';
 
 export type { ElectionKind } from '@citizenrun/shared';
@@ -110,6 +110,8 @@ export interface StateRules {
     readonly office: OfficeRef;
     readonly year: number;
   }): Computed<{ amountCents: number; period: 'year' | 'month' }> | null;
+  /** The run-plan template in force on `on` for an office type and track, or null. */
+  runPlan(officeTypeId: string, track: TrackKind | null, on: IsoDate): RunPlanTemplate | null;
 }
 
 export type RulesFixture = {

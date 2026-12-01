@@ -12,4 +12,5 @@ export const WA_EXAMPLE_RULES: StateRules = {
   filingTracks: () => [],
   certificationDate: () => null,
   countyPay: () => null,
+  runPlan: () => null,
 };

@@ -170,4 +170,7 @@ export const ZZ_RULES: StateRules = {
       ? { value: { amountCents: 4_500_000, period: 'year' }, citation: COUNTY_PAY }
       : null;
   },
+  runPlan() {
+    return null;
+  },
 };
