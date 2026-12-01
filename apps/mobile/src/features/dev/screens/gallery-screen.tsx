@@ -6,6 +6,7 @@ import type { HostInstance, TextInstance, ViewStyle } from 'react-native';
 import { ActionRow } from '@/ui/components/action-row';
 import { AddressField } from '@/ui/components/address-field';
 import { Avatar } from '@/ui/components/avatar';
+import { AvatarStack } from '@/ui/components/avatar-stack';
 import { BigNumber } from '@/ui/components/big-number';
 import { Button } from '@/ui/components/button';
 import { CalendarList } from '@/ui/components/calendar-list';
@@ -52,6 +53,7 @@ import { Meter } from '@/ui/components/meter';
 import { MeterInputs } from '@/ui/components/meter-inputs';
 import { MiniMapStill } from '@/ui/components/mini-map-still';
 import { Notice } from '@/ui/components/notice';
+import { NotificationRow } from '@/ui/components/notification-row';
 import { OfficeCard } from '@/ui/components/office-card';
 import { OfficeRow } from '@/ui/components/office-row';
 import { OfficeTile } from '@/ui/components/office-tile';
@@ -83,6 +85,7 @@ import { StickyFooter } from '@/ui/components/sticky-footer';
 import { Switch } from '@/ui/components/switch';
 import { SystemScreen } from '@/ui/components/system-screen';
 import { Table } from '@/ui/components/table';
+import { Tabs } from '@/ui/components/tabs';
 import { Tag } from '@/ui/components/tag';
 import { Text } from '@/ui/components/text';
 import { TextField } from '@/ui/components/text-field';
@@ -134,10 +137,12 @@ import type {
   TableProps,
   StickyFooterProps,
   SwitchProps,
+  TabsProps,
   TextFieldProps,
 } from '@/ui';
 import * as actionRowFixtures from '@/ui/components/action-row.fixtures';
 import * as addressFieldFixtures from '@/ui/components/address-field.fixtures';
+import * as avatarStackFixtures from '@/ui/components/avatar-stack.fixtures';
 import * as avatarFixtures from '@/ui/components/avatar.fixtures';
 import * as bigNumberFixtures from '@/ui/components/big-number.fixtures';
 import * as buttonFixtures from '@/ui/components/button.fixtures';
@@ -185,6 +190,7 @@ import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as noticeFixtures from '@/ui/components/notice.fixtures';
+import * as notificationRowFixtures from '@/ui/components/notification-row.fixtures';
 import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
 import * as officeRowFixtures from '@/ui/components/office-row.fixtures';
 import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
@@ -217,6 +223,7 @@ import * as stickyFooterFixtures from '@/ui/components/sticky-footer.fixtures';
 import * as switchFixtures from '@/ui/components/switch.fixtures';
 import * as systemScreenFixtures from '@/ui/components/system-screen.fixtures';
 import * as tableFixtures from '@/ui/components/table.fixtures';
+import * as tabsFixtures from '@/ui/components/tabs.fixtures';
 import * as tagFixtures from '@/ui/components/tag.fixtures';
 import * as textFieldFixtures from '@/ui/components/text-field.fixtures';
 import * as textFixtures from '@/ui/components/text.fixtures';
@@ -742,6 +749,12 @@ function SwitchSpecimen({ fixture }: { fixture: SwitchProps }): JSX.Element {
 function SegmentedControlSpecimen({ fixture }: { fixture: SegmentedControlProps }): JSX.Element {
   const [value, setValue] = useState(fixture.value);
   return <SegmentedControl {...fixture} value={value} onChange={setValue} />;
+}
+
+/** One state of C-Tabs, holding its active tab. */
+function TabsSpecimen({ fixture }: { fixture: TabsProps }): JSX.Element {
+  const [active, setActive] = useState(fixture.active);
+  return <Tabs {...fixture} active={active} onChange={setActive} />;
 }
 
 // The foot of a screen: a little of its ground over the footer, which is not pinned here.
@@ -1445,6 +1458,9 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     segmentedControlFixtures,
     (fixture) => <SegmentedControlSpecimen fixture={fixture} />,
   ),
+  fixtureSection<TabsProps>('C-Tabs', 'tabs', 'wide', tabsFixtures, (fixture) => (
+    <TabsSpecimen fixture={fixture} />
+  )),
   fixtureSection<ChipProps>('C-Chip', 'chip', 'narrow', chipFixtures, (fixture) => (
     <ChipSpecimen fixture={fixture} />
   )),
@@ -1574,6 +1590,14 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     (fixture) => <OfficeCardSpecimen fixture={fixture} />,
   ),
   mediaGridSection(),
+  section('C-AvatarStack', 'avatar-stack', 'narrow', AvatarStack, avatarStackFixtures),
+  section(
+    'C-NotificationRow',
+    'notification-row',
+    'wide',
+    NotificationRow,
+    notificationRowFixtures,
+  ),
   section('C-SharedItemCard', 'shared-item-card', 'wide', SharedItemCard, sharedItemCardFixtures),
   mapSheetSection(),
   fixtureSection<FilterSheetProps>(

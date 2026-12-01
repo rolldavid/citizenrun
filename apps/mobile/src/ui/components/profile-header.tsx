@@ -27,8 +27,10 @@ export type ProfileHeaderProps = {
   stats: readonly { id: string; text: string; href?: string; onPress?: () => void }[];
   /** C-FollowButton, C-Button, C-IconButton, in order. */
   actions: readonly ReactElement[];
-  /** "You blocked this account.": replaces the lines, the bio, the link and the photo credit. */
+  /** "You blocked this account.": replaces the lines, the bio, the link, the photo credit and the note. */
   notice: string | null;
+  /** One caption line under the bio, for the owner: "Your new photo is being checked." */
+  note?: string | null;
   testID: string;
 };
 
@@ -69,6 +71,7 @@ export function ProfileHeader({
   photoCredit,
   actions,
   notice,
+  note = null,
   testID,
 }: ProfileHeaderProps): JSX.Element {
   const blocked = notice !== null;
@@ -137,6 +140,11 @@ export function ProfileHeader({
                 </View>
               )}
               {bio === null ? null : <Text role="caption">{bio}</Text>}
+              {note === null ? null : (
+                <Text role="caption" tone="secondary">
+                  {note}
+                </Text>
+              )}
               {link === null ? null : (
                 <Link
                   href={link.href}

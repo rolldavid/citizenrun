@@ -7,14 +7,14 @@ export type KeyGroupKey = { key: string; preventDefault: () => void };
 
 export type KeyGroupProps = {
   onKeyDown: (event: KeyGroupKey) => void;
-  role: 'radiogroup' | 'listbox';
+  role: 'radiogroup' | 'listbox' | 'tablist';
   accessibilityLabel?: string;
   testID?: string;
   children: ReactNode;
 };
 
 /**
- * The box round the options of a group that is one Tab stop (C-RadioGroup, C-Select). A key pressed
+ * The box round the options of a group that is one Tab stop (C-RadioGroup, C-Select, C-Tabs). A key pressed
  * on the focused option inside reaches the group, which moves the choice or the focus. A shortcut
  * of the browser or the system is left to it. Phones send no key here: there the platform moves
  * focus between the options by itself.

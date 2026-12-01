@@ -12,6 +12,7 @@ import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 import { ToastHost } from '@/ui/components/toast';
 import * as actionRowFixtures from '@/ui/components/action-row.fixtures';
 import * as addressFieldFixtures from '@/ui/components/address-field.fixtures';
+import * as avatarStackFixtures from '@/ui/components/avatar-stack.fixtures';
 import * as avatarFixtures from '@/ui/components/avatar.fixtures';
 import * as bigNumberFixtures from '@/ui/components/big-number.fixtures';
 import * as buttonFixtures from '@/ui/components/button.fixtures';
@@ -62,6 +63,7 @@ import * as pillFixtures from '@/ui/components/pill.fixtures';
 import * as progressCardFixtures from '@/ui/components/progress-card.fixtures';
 import * as progressRingFixtures from '@/ui/components/progress-ring.fixtures';
 import * as noticeFixtures from '@/ui/components/notice.fixtures';
+import * as notificationRowFixtures from '@/ui/components/notification-row.fixtures';
 import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
 import * as officeRowFixtures from '@/ui/components/office-row.fixtures';
 import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
@@ -91,6 +93,7 @@ import * as stickyFooterFixtures from '@/ui/components/sticky-footer.fixtures';
 import * as switchFixtures from '@/ui/components/switch.fixtures';
 import * as systemScreenFixtures from '@/ui/components/system-screen.fixtures';
 import * as tableFixtures from '@/ui/components/table.fixtures';
+import * as tabsFixtures from '@/ui/components/tabs.fixtures';
 import * as tagFixtures from '@/ui/components/tag.fixtures';
 import * as textFieldFixtures from '@/ui/components/text-field.fixtures';
 import * as textFixtures from '@/ui/components/text.fixtures';
@@ -211,6 +214,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     slug: 'segmented-control',
     states: Object.keys(segmentedControlFixtures.STATES),
   },
+  { id: 'C-Tabs', slug: 'tabs', states: Object.keys(tabsFixtures.STATES) },
   { id: 'C-Chip', slug: 'chip', states: Object.keys(chipFixtures.STATES) },
   { id: 'C-Progress', slug: 'progress', states: Object.keys(progressFixtures.STATES) },
   { id: 'C-StickyFooter', slug: 'sticky-footer', states: Object.keys(stickyFooterFixtures.STATES) },
@@ -272,6 +276,12 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-FollowButton', slug: 'follow-button', states: Object.keys(followButtonFixtures.STATES) },
   { id: 'C-OfficeCard', slug: 'office-card', states: Object.keys(officeCardFixtures.STATES) },
   { id: 'C-MediaGrid', slug: 'media-grid', states: Object.keys(mediaGridFixtures.STATES) },
+  { id: 'C-AvatarStack', slug: 'avatar-stack', states: Object.keys(avatarStackFixtures.STATES) },
+  {
+    id: 'C-NotificationRow',
+    slug: 'notification-row',
+    states: Object.keys(notificationRowFixtures.STATES),
+  },
   {
     id: 'C-SharedItemCard',
     slug: 'shared-item-card',
@@ -485,6 +495,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-RadioGroup',
       'C-Switch',
       'C-SegmentedControl',
+      'C-Tabs',
       'C-Chip',
       'C-Progress',
       'C-StickyFooter',
@@ -520,6 +531,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-FollowButton',
       'C-OfficeCard',
       'C-MediaGrid',
+      'C-AvatarStack',
+      'C-NotificationRow',
       'C-SharedItemCard',
       'C-MapSheet',
       'C-FilterSheet',

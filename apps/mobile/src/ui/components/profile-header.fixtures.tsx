@@ -1,6 +1,7 @@
 import type { ColorToken } from '@/ui/tokens';
 
 import { AVATAR_PHOTO_FIXTURE } from './__fixtures__/avatar-photo';
+import { Button } from './button';
 import { FollowButton } from './follow-button';
 import type { InteractionPreviewState } from './pressable';
 import type { ProfileHeaderProps } from './profile-header';
@@ -20,6 +21,28 @@ const PERSON = {
   actions: [],
   notice: null,
 } as const;
+
+/** The viewer's own account: no photo yet, no counts, and the one way into editing it. */
+const OWN = {
+  ...PERSON,
+  name: 'Jo Marsh',
+  handle: 'jomarsh',
+  lines: [],
+  bio: 'Alder. Night shift, day questions.',
+} as const;
+
+/** The own profile's one action; it does nothing here. */
+function edit(testID: string): ProfileHeaderProps['actions'] {
+  return [
+    <Button
+      key="edit"
+      variant="secondary"
+      label="Edit profile"
+      onPress={() => undefined}
+      testID={testID}
+    />,
+  ];
+}
 
 export const STATES = {
   person: { ...PERSON, testID: 'gallery.profile-header-person' },
@@ -81,6 +104,47 @@ export const STATES = {
     link: { href: 'https://okafor.example/', domain: 'okafor.example' },
     notice: 'You blocked this account.',
     testID: 'gallery.profile-header-blocked',
+  },
+  ownProfile: {
+    ...OWN,
+    actions: edit('gallery.profile-header-own-profile-edit'),
+    testID: 'gallery.profile-header-own-profile',
+  },
+  ownProfileWithPhoto: {
+    ...OWN,
+    image: AVATAR_PHOTO_FIXTURE,
+    actions: edit('gallery.profile-header-own-profile-with-photo-edit'),
+    testID: 'gallery.profile-header-own-profile-with-photo',
+  },
+  // Nobody has set a name: the handle stands as the heading, and gives the initial.
+  ownProfileNoName: {
+    ...OWN,
+    name: null,
+    actions: edit('gallery.profile-header-own-profile-no-name-edit'),
+    testID: 'gallery.profile-header-own-profile-no-name',
+  },
+  ownProfileAvatarPending: {
+    ...OWN,
+    note: 'Your new photo is being checked.',
+    actions: edit('gallery.profile-header-own-profile-avatar-pending-edit'),
+    testID: 'gallery.profile-header-own-profile-avatar-pending',
+  },
+  ownProfileBioHeld: {
+    ...OWN,
+    note: 'Your bio is being reviewed. Only you can see it for now.',
+    actions: edit('gallery.profile-header-own-profile-bio-held-edit'),
+    testID: 'gallery.profile-header-own-profile-bio-held',
+  },
+  ownProfileLongText: {
+    ...OWN,
+    name: 'Fixture Josephine Marguerite Marsh-Abernathy Okoro',
+    bio: 'Alder since 2019. Night shift at the county hospital, day questions at the council. I answer every message, hold office hours on Saturdays and post how I voted.',
+    link: {
+      href: 'https://jo-marsh-for-fixture-alder-city-council-ward-three.example/',
+      domain: 'jo-marsh-for-fixture-alder-city-council-ward-three.example',
+    },
+    actions: edit('gallery.profile-header-own-profile-long-text-edit'),
+    testID: 'gallery.profile-header-own-profile-long-text',
   },
 } as const satisfies Readonly<Record<string, ProfileHeaderProps>>;
 

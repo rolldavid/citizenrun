@@ -45,6 +45,7 @@ export * from './radio';
 export * from './radio-group';
 export * from './switch';
 export * from './segmented-control';
+export * from './tabs';
 export * from './chip';
 // C-Progress's file also exports the bar it shares with C-Meter; `@/ui` takes the component alone.
 export { Progress } from './progress';
@@ -100,6 +101,11 @@ export * from './office-card';
 // C-MediaGrid's file also exports its layout rule for its own test; `@/ui` takes the grid alone.
 export { MediaGrid } from './media-grid';
 export type { MediaGridProps } from './media-grid';
+// C-AvatarStack's file also exports the ground it shares with C-NotificationRow; `@/ui` takes the
+// stack alone.
+export { AvatarStack } from './avatar-stack';
+export type { AvatarStackProps } from './avatar-stack';
+export * from './notification-row';
 export * from './shared-item-card';
 export * from './map-sheet';
 export * from './filter-sheet';

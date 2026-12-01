@@ -243,6 +243,8 @@ export const common = {
     list: { label: 'Scrolling list' },
     shortcuts: { search: 'Go to search' },
     row: { unread: 'Unread. {{label}}' },
+    tabs: { withCount: '{{label}}, {{count}}' },
+    notification: { withAge: '{{text}} {{age}}', pinned: 'Pinned. {{text}}' },
     avatar: { label: 'Photo of {{name}}' },
     badge: { overflow: '99+' },
     issueGrid: { star: 'Star {{name}}' },

@@ -90,4 +90,21 @@ describe('KeyGroup', () => {
     expect(list.getAttribute('role')).toBe('listbox');
     expect(list.hasAttribute('tabindex')).toBe(false);
   });
+
+  it('a tablist', () => {
+    const keys: string[] = [];
+    const group = draw({
+      role: 'tablist',
+      accessibilityLabel: 'Profile sections',
+      onKeyDown: (event) => {
+        keys.push(event.key);
+      },
+    });
+    expect(screen.getByRole('tablist', { name: 'Profile sections' })).toBe(group);
+    expect(group.hasAttribute('tabindex')).toBe(false);
+    // The keys of the tab in focus reach the row.
+    fireEvent.keyDown(focus(FIRST), { key: 'ArrowLeft' });
+    fireEvent.keyDown(focus(SECOND), { key: 'Home' });
+    expect(keys).toEqual(['ArrowLeft', 'Home']);
+  });
 });

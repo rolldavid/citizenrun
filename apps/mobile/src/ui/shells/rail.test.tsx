@@ -36,6 +36,9 @@ const STATE_NAMES = [
   'labeledNoActive',
   'labeledPlaceSingular',
   'labeledLongPlace',
+  'iconsActivityOnly',
+  'labeledActivityOverflow',
+  'labeledActivityActive',
 ] as const;
 
 const ITEMS = ['home', 'explore', 'post', 'activity', 'messages', 'profile'] as const;
@@ -126,7 +129,7 @@ describe('Rail', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the eight states', () => {
+  it('the fixtures hold the eleven states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(STATES.iconsHome).toMatchObject({ variant: 'icons', active: 'home', place: null });
     expect(STATES.iconsUnread.unread).toEqual({ messages: 3, activity: 12 });
@@ -147,6 +150,19 @@ describe('Rail', () => {
       name: 'Fixture Charlotte and Mecklenburg County Consolidated Area',
       districtCount: 14,
       officeCount: 38,
+    });
+    expect(STATES.iconsActivityOnly).toMatchObject({
+      variant: 'icons',
+      unread: { messages: 0, activity: 7 },
+    });
+    expect(STATES.labeledActivityOverflow).toMatchObject({
+      variant: 'labeled',
+      unread: { messages: 0, activity: 250 },
+    });
+    expect(STATES.labeledActivityActive).toMatchObject({
+      variant: 'labeled',
+      active: 'activity',
+      unread: { messages: 0, activity: 2 },
     });
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
@@ -322,6 +338,75 @@ describe('Rail', () => {
     expect(item('messages').getAttribute('aria-label')).toBe('Messages, 1 unread');
     expect(item('activity').getAttribute('aria-label')).toBe('Activity, 120 unread');
     expect(within(item('activity')).getByText('99+')).toBeDefined();
+  });
+
+  it('only Activity has a badge', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const rail = drawState('iconsActivityOnly', { theme });
+      expect(within(rail).getByRole('link', { name: 'Activity, 7 unread' }), theme).toBe(
+        item('activity'),
+      );
+      expect(item('messages').getAttribute('aria-label'), theme).toBe('Messages');
+      // One badge in the rail: the round brand one on the corner of Activity's icon.
+      const badges = [...rail.querySelectorAll<HTMLElement>('[style*="background-color"]')].filter(
+        (part) =>
+          part.style.backgroundColor === written(color[theme].brand) &&
+          part.style.borderRadius === '9999px',
+      );
+      expect(badges, theme).toHaveLength(1);
+      const [badge] = badges;
+      expect(item('activity').contains(badge ?? null), theme).toBe(true);
+      expect(badge?.textContent, theme).toBe('7');
+      expect(badge?.style.borderRadius, theme).toBe('9999px');
+      expect(badge?.style.minWidth, theme).toBe(`${String(size.badge)}px`);
+      expect(badge?.closest('[aria-hidden="true"]'), theme).not.toBeNull();
+      const corner = badge?.closest<HTMLElement>('[style*="position: absolute"]');
+      expect(corner?.style.top, theme).toBe(`${String(-space.x1)}px`);
+      expect(corner?.style.right, theme).toBe(`${String(-space.x2)}px`);
+      expect(corner?.parentElement?.querySelector('svg'), theme).not.toBeNull();
+      expect(item('messages').textContent, theme).toBe('');
+    }
+  });
+
+  it('labeled overflow', () => {
+    const rail = drawState('labeledActivityOverflow');
+    const activity = within(rail).getByRole('link', { name: 'Activity, 250 unread' });
+    expect(activity).toBe(item('activity'));
+    // The row badge stops counting; the name does not.
+    const count = within(activity).getByText('99+');
+    expect(within(activity).queryByText('250')).toBeNull();
+    const badge = count.parentElement;
+    expect(badge?.style.backgroundColor).toBe(written(color.light.brand));
+    expect(badge?.style.minHeight).toBe(`${String(size.badgeRow)}px`);
+    // It stands at the row's end, after the label, in the row's own line.
+    expect(count.closest('[style*="position: absolute"]')).toBeNull();
+    const label = within(activity).getByText('Activity');
+    expect(
+      label.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+    expect(label.parentElement?.style.flexGrow).toBe('1');
+    expect(item('messages').textContent).toBe('Messages');
+  });
+
+  it('active and unread', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const rail = drawState('labeledActivityActive', { theme });
+      const activity = item('activity');
+      expect(activity.getAttribute('aria-label'), theme).toBe('Activity, 2 unread');
+      expect(activity.getAttribute('aria-current'), theme).toBe('page');
+      // The soft blue fill across the row, the filled icon, and the badge at the row's end.
+      const [fill, ...others] = fills(rail, theme);
+      expect(others, theme).toHaveLength(0);
+      expect(activity.contains(fill ?? null), theme).toBe(true);
+      expect(iconOf(activity), theme).toEqual({
+        stroke: color[theme].brandText,
+        fill: color[theme].brandText,
+      });
+      const count = within(activity).getByText('2');
+      expect(fill?.contains(count), theme).toBe(true);
+      expect(count.parentElement?.style.backgroundColor, theme).toBe(written(color[theme].brand));
+      expect(count.style.color, theme).toBe(written(color[theme].onBrand));
+    }
   });
 
   it('shows the place in the labeled foot', () => {

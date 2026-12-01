@@ -75,6 +75,32 @@ export const STATES = {
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
+  // Unread activity and no unread message: one badge.
+  iconsActivityOnly: {
+    variant: 'icons',
+    active: 'home',
+    unread: { messages: 0, activity: 7 },
+    place: null,
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
+  // Above the largest count a badge writes out.
+  labeledActivityOverflow: {
+    variant: 'labeled',
+    active: 'home',
+    unread: { messages: 0, activity: 250 },
+    place: null,
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
+  labeledActivityActive: {
+    variant: 'labeled',
+    active: 'activity',
+    unread: { messages: 0, activity: 2 },
+    place: null,
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
 } as const satisfies Readonly<Record<string, RailProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};

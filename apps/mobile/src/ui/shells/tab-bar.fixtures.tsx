@@ -41,6 +41,25 @@ export const STATES = {
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
+  activityUnreadOne: {
+    active: 'home',
+    unreadActivity: 1,
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
+  activityActiveUnread: {
+    active: 'activity',
+    unreadActivity: 5,
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
+  // The most the server counts: the badge stops at its overflow form, the name says the count.
+  activityUnreadMax: {
+    active: 'home',
+    unreadActivity: 1000,
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
 } as const satisfies Readonly<Record<string, TabBarProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};
