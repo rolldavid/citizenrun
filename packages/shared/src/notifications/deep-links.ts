@@ -1,0 +1,101 @@
+// The app path a notification, push or email opens, and when an alert about a declaration stays
+// generic (R-113).
+import { assertNever } from '../errors.ts';
+import type { AccountNoticeKind } from '../jobs.ts';
+
+/** What a deep link is built from, per notification type; `generic` is true when the alert stays generic. */
+export type DeepLinkInput =
+  | { type: 'like' | 'comment' | 'reply' | 'tag'; postId: string }
+  | { type: 'repost'; originalId: string }
+  | { type: 'follow'; actorHandle: string }
+  | { type: 'help_offer' }
+  | { type: 'new_filing' | 'claim_prompt'; personSlug: string; generic: boolean }
+  | { type: 'public_declaration'; officeSlug: string; generic: boolean }
+  | { type: 'deadline_reminder'; officeSlug: string; declared: boolean; generic: boolean }
+  | { type: 'deadline_changed'; officeSlug: string; generic: boolean }
+  | { type: 'claim_decision'; personSlug: string }
+  | { type: 'report_outcome' }
+  | { type: 'account_notice'; notice: AccountNoticeKind; personSlug: string | null }
+  | { type: 'admin_alert' }
+  | { type: 'message'; conversationId: string };
+
+// A generic alert names no office or person, so it opens the viewer's own profile (R-113).
+const GENERIC_PATH = '/profile';
+
+function segment(value: string): string {
+  return encodeURIComponent(value);
+}
+
+function accountNoticePath(notice: AccountNoticeKind, personSlug: string | null): string {
+  switch (notice) {
+    case 'suspended':
+    case 'restored':
+    case 'export_ready':
+      return '/settings';
+    case 'content_removed':
+    case 'post_failed':
+      return '/activity';
+    case 'profile_reset':
+      return '/profile';
+    case 'links_approved':
+    case 'links_rejected':
+      if (personSlug === null) {
+        throw new RangeError('A links notice needs its person.');
+      }
+      return `/c/${segment(personSlug)}`;
+    default:
+      return assertNever(notice);
+  }
+}
+
+/** The app path a notification or push opens; RangeError for a links notice without its person. */
+export function notificationDeepLink(input: DeepLinkInput): string {
+  if ('generic' in input && input.generic) {
+    return GENERIC_PATH;
+  }
+  switch (input.type) {
+    case 'like':
+    case 'comment':
+    case 'reply':
+    case 'tag':
+      return `/p/${segment(input.postId)}`;
+    case 'repost':
+      return `/p/${segment(input.originalId)}`;
+    case 'follow':
+      return `/u/${segment(input.actorHandle)}`;
+    case 'help_offer':
+      return '/profile';
+    case 'new_filing':
+    case 'claim_prompt':
+    case 'claim_decision':
+      return `/c/${segment(input.personSlug)}`;
+    case 'public_declaration':
+      return `/office/${segment(input.officeSlug)}`;
+    case 'deadline_reminder':
+      return input.declared
+        ? `/office/${segment(input.officeSlug)}/run`
+        : `/office/${segment(input.officeSlug)}`;
+    case 'deadline_changed':
+      return `/office/${segment(input.officeSlug)}/run`;
+    case 'report_outcome':
+      return '/activity';
+    case 'account_notice':
+      return accountNoticePath(input.notice, input.personSlug);
+    case 'admin_alert':
+      return '/admin/queue';
+    case 'message':
+      return `/messages/${segment(input.conversationId)}`;
+    default:
+      return assertNever(input);
+  }
+}
+
+/** True when pushes and emails about this declaration stay generic: it is private and name_in_alerts is off; false for null. */
+export function usesGenericAlert(
+  declaration: { isPublic: boolean; nameInAlerts: boolean } | null,
+): boolean {
+  if (declaration === null) {
+    return false;
+  }
+  return !declaration.isPublic && !declaration.nameInAlerts;
+}
