@@ -291,13 +291,23 @@ describe('CodeField', () => {
     // keeps the digits instead.
     expect(input.hasAttribute('maxlength')).toBe(false);
     expect(input).toHaveProperty('readOnly', false);
-    // It lies over the whole row, unseen, and still takes every tap and paste.
+    // It lies over the whole row and still takes every tap and paste.
     expect(input.style.position).toBe('absolute');
     expect(input.style.width).toBe('100%');
     expect(input.style.height).toBe('100%');
-    expect(input.style.opacity).toBe('0');
     expect(input.style.pointerEvents).toBe('');
     expect(input.style.outlineWidth).toBe('0px');
+  });
+
+  it('the input draws nothing and keeps its full opacity, so a phone gives it touches', () => {
+    const input = draw(probe({ value: '123' }));
+    // A phone passes no touch to a view at zero opacity and leaves it out of the accessibility tree.
+    expect(input.style.opacity).toBe('');
+    const clear = /^(transparent|rgba\(0, 0, 0, 0\))$/;
+    expect(input.style.color).toMatch(clear);
+    // Nothing of the input's own is painted over the boxes: no ground and no edge.
+    expect(input.style.backgroundColor).toMatch(/^(|transparent|rgba\(0, 0, 0, 0\))$/);
+    expect(input.style.borderWidth === '' || input.style.borderWidth === '0px').toBe(true);
   });
 
   it('the box of the next digit carries the ring while the input is focused', () => {
