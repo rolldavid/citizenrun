@@ -60,7 +60,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -105,7 +115,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -150,7 +170,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -199,7 +229,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -248,7 +288,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -297,7 +347,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -346,7 +406,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -395,7 +465,22 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'qualified elector of the county'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.27&full=true
+            quote: 'No person shall be eligible to the office of prosecuting attorney in any county of this state, unless he or she is a qualified elector therein, and has been admitted as an attorney and counselor of the courts of this state.'
+            citation: 'RCW 36.27.010'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'admitted as an attorney and counselor of the courts of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.27&full=true
+            quote: 'No person shall be eligible to the office of prosecuting attorney in any county of this state, unless he or she is a qualified elector therein, and has been admitted as an attorney and counselor of the courts of this state.'
+            citation: 'RCW 36.27.010'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -444,8 +529,53 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '25'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.28&full=true
+            quote: '(b) Is at least 25 years old;'
+            citation: 'RCW 36.28.025(1)(b)'
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'high school diploma or high school equivalency certificate'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.28&full=true
+            quote: '(c) Has obtained a high school diploma or high school equivalency certificate as provided in RCW 28B.50.536;'
+            citation: 'RCW 36.28.025(1)(c)'
+          - kind: other
+            value: 'no felony conviction'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.28&full=true
+            quote: '(d) Has not been convicted under the laws of this state, another state, the United States, or the substantial equivalent under foreign law, of a felony;'
+            citation: 'RCW 36.28.025(1)(d)'
+          - kind: other
+            value: 'no gross misdemeanor conviction, unless vacated'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.28&full=true
+            quote: '(e) Has not been convicted under the laws of this state, another state, the United States, or the substantial equivalent under foreign law, of a gross misdemeanor, unless the conviction has been vacated;'
+            citation: 'RCW 36.28.025(1)(e)'
+          - kind: other
+            value: 'at least five years of regular, full-time law enforcement employment with a government law enforcement agency'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.28&full=true
+            quote: '(h) Has completed at least five years of regular, full-time law enforcement employment, involving enforcement responsibilities with a government law enforcement agency, as defined in subsection (4) of this section;'
+            citation: 'RCW 36.28.025(1)(h)'
+          - kind: other
+            value: 'a background check request to the Washington state patrol within the six months up to the filing deadline'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.28&full=true
+            quote: 'A person filing for candidacy for the office of sheriff must submit a background check request to the Washington state patrol within six months of, and up to, the deadline for filing for election, and provide with the request the attestation required by subsection (3) of this section.'
+            citation: 'RCW 36.28.025(2)(a)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not appear or practice as an attorney in any court, except in their own defense'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.28&full=true
+            quote: 'No sheriff shall appear or practice as attorney in any court, except in their own defense.'
+            citation: 'RCW 36.28.110'
         district: null
         wikidata_position: null
         roster_url: null
@@ -493,7 +623,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -545,7 +685,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -586,7 +736,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -631,7 +791,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -672,7 +842,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -713,7 +893,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -754,7 +944,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -795,7 +995,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -836,7 +1046,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -877,7 +1097,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -918,7 +1148,17 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -972,7 +1212,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1016,7 +1266,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1062,7 +1322,17 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
+    eligibility:
+      - kind: registered_voter
+        value: 'qualified elector of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person, except a citizen of the United States and a qualified elector of this state, shall be eligible to hold any state office.'
+        citation: 'Wash. Const. art. III, sec. 25'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person, except a citizen of the United States and a qualified elector of this state, shall be eligible to hold any state office.'
+        citation: 'Wash. Const. art. III, sec. 25'
     job_restrictions: []
     district: null
     wikidata_position: null
@@ -1107,7 +1377,17 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
+    eligibility:
+      - kind: registered_voter
+        value: 'qualified elector of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person, except a citizen of the United States and a qualified elector of this state, shall be eligible to hold any state office.'
+        citation: 'Wash. Const. art. III, sec. 25'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person, except a citizen of the United States and a qualified elector of this state, shall be eligible to hold any state office.'
+        citation: 'Wash. Const. art. III, sec. 25'
     job_restrictions: []
     district: null
     wikidata_position: null
@@ -1152,7 +1432,17 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
+    eligibility:
+      - kind: registered_voter
+        value: 'qualified elector of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person, except a citizen of the United States and a qualified elector of this state, shall be eligible to hold any state office.'
+        citation: 'Wash. Const. art. III, sec. 25'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person, except a citizen of the United States and a qualified elector of this state, shall be eligible to hold any state office.'
+        citation: 'Wash. Const. art. III, sec. 25'
     job_restrictions: []
     district: null
     wikidata_position: null
@@ -1197,7 +1487,22 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
+    eligibility:
+      - kind: registered_voter
+        value: 'qualified elector of Washington'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person, except a citizen of the United States and a qualified elector of this state, shall be eligible to hold any state office.'
+        citation: 'Wash. Const. art. III, sec. 25'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person, except a citizen of the United States and a qualified elector of this state, shall be eligible to hold any state office.'
+        citation: 'Wash. Const. art. III, sec. 25'
+      - kind: other
+        value: 'qualified practitioner of the Washington supreme court'
+        source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.10.010
+        quote: 'No person shall be eligible to be attorney general unless he or she is a qualified practitioner of the supreme court of this state.'
+        citation: 'RCW 43.10.010'
     job_restrictions: []
     district: null
     wikidata_position: null
@@ -1226,8 +1531,23 @@ legislature:
     schedule: wa_state_general
     track_set: wa_filing_week
     powers: []
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: registered_voter
+        value: 'qualified voter in the district'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the legislature who shall not be a citizen of the United States and a qualified voter in the district for which he is chosen.'
+        citation: 'Wash. Const. art. II, sec. 7'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the legislature who shall not be a citizen of the United States and a qualified voter in the district for which he is chosen.'
+        citation: 'Wash. Const. art. II, sec. 7'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'a member of Congress or a holder of a civil or military office under the United States or another power is not eligible to the legislature'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person, being a member of congress, or holding any civil or military office under the United States or any other power, shall be eligible to be a member of the legislature;'
+        citation: 'Wash. Const. art. II, sec. 14'
   - office_type: state-house
     title: 'State Representative, District {label}'
     seats_per_district:
@@ -1258,8 +1578,23 @@ legislature:
     schedule: wa_state_general
     track_set: wa_filing_week
     powers: []
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: registered_voter
+        value: 'qualified voter in the district'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the legislature who shall not be a citizen of the United States and a qualified voter in the district for which he is chosen.'
+        citation: 'Wash. Const. art. II, sec. 7'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person shall be eligible to the legislature who shall not be a citizen of the United States and a qualified voter in the district for which he is chosen.'
+        citation: 'Wash. Const. art. II, sec. 7'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'a member of Congress or a holder of a civil or military office under the United States or another power is not eligible to the legislature'
+        source_url: https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf
+        quote: 'No person, being a member of congress, or holding any civil or military office under the United States or any other power, shall be eligible to be a member of the legislature;'
+        citation: 'Wash. Const. art. II, sec. 14'
 federal:
   us_house:
     partisan:
@@ -1330,7 +1665,17 @@ special_districts:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1389,7 +1734,17 @@ special_districts:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1451,7 +1806,17 @@ special_districts:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1519,7 +1884,17 @@ special_districts:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1576,7 +1951,17 @@ special_districts:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1634,7 +2019,17 @@ special_districts:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1692,7 +2087,17 @@ special_districts:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: registered_voter
+            value: 'elector of the county, district, municipality or other subdivision of the office'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
+          - kind: other
+            value: 'citizen of the United States and of Washington'
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: 'That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.'
+            citation: 'RCW 42.04.020'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1784,7 +2189,22 @@ party_committee:
       pay: null
       pay_range: null
       benefits: null
-      eligibility: []
+      eligibility:
+        - kind: min_age
+          value: '18 by the date of the precinct committee officer election'
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.80.041
+          quote: '(1) Any member of a major political party who is a registered voter in the precinct and who will be at least eighteen years old by the date of the precinct committee officer election may file his or her declaration of candidacy as prescribed under RCW 29A.24.031 with the county auditor for the office of precinct committee officer of his or her party in that precinct.'
+          citation: 'RCW 29A.80.041(1)'
+        - kind: registered_voter
+          value: 'registered voter in the precinct'
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.80.041
+          quote: '(1) Any member of a major political party who is a registered voter in the precinct and who will be at least eighteen years old by the date of the precinct committee officer election may file his or her declaration of candidacy as prescribed under RCW 29A.24.031 with the county auditor for the office of precinct committee officer of his or her party in that precinct.'
+          citation: 'RCW 29A.80.041(1)'
+        - kind: party_member
+          value: 'member of the major political party'
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.80.041
+          quote: '(1) Any member of a major political party who is a registered voter in the precinct and who will be at least eighteen years old by the date of the precinct committee officer election may file his or her declaration of candidacy as prescribed under RCW 29A.24.031 with the county auditor for the office of precinct committee officer of his or her party in that precinct.'
+          citation: 'RCW 29A.80.041(1)'
       job_restrictions: []
       district: null
       wikidata_position: null
