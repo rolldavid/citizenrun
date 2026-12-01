@@ -8,6 +8,7 @@ import { shellHandler, webOnly } from '../web/catch-all.ts';
 import { registerDocumentRoutes } from '../web/documents/routes.ts';
 import { robotsHandler } from '../web/robots.ts';
 import { staticFiles } from '../web/static.ts';
+import { registerUnsubscribeRoutes } from '../web/unsubscribe.ts';
 import { registerAuthRoutes } from './auth/index.ts';
 import { registerCalendarRoutes } from './calendar/index.ts';
 import { registerDevRoutes } from './dev/index.ts';
@@ -19,6 +20,7 @@ import { registerMapFileRoutes } from './map/files.ts';
 import { registerMapRoutes } from './map/index.ts';
 import { registerMeRoutes } from './me/index.ts';
 import { registerMetaRoutes } from './meta/index.ts';
+import { registerNotificationRoutes } from './notifications/index.ts';
 import { registerOfficeRoutes } from './offices/index.ts';
 import { registerPeopleRoutes } from './people/index.ts';
 import { registerReferenceRoutes } from './reference/index.ts';
@@ -61,6 +63,7 @@ export function registerRoutes(
   registerCalendarRoutes(v1, deps, ctx);
   registerMetaRoutes(v1, deps, ctx);
   registerSafetyRoutes(v1, deps, ctx);
+  registerNotificationRoutes(v1, deps, ctx);
   if (options.devMailbox) {
     registerDevRoutes(v1, deps, ctx);
   }
@@ -74,9 +77,11 @@ export function registerRoutes(
   // D-163
   app.get('/robots.txt', limit(deps, 'web_seo'), robotsHandler(deps));
 
-  // D-163 row 8: /healthz and /readyz, then the legal pages, before the static files (D-163).
+  // D-163 row 8: /healthz and /readyz, the legal pages, then the unsubscribe page, before the
+  // static files (D-163).
   registerHealthRoutes(app, deps);
   registerDocumentRoutes(app, deps);
+  registerUnsubscribeRoutes(app, deps);
 
   // D-163
   app.use('*', staticFiles(deps));

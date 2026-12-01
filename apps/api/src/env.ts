@@ -25,14 +25,16 @@ export type ApiOwnerInputVariable = {
     | 'APPLE_BUNDLE_ID'
     | 'APPLE_SERVICES_ID'
     | 'GOOGLE_CLIENT_IDS'
-    | 'GEO_API_KEY';
+    | 'GEO_API_KEY'
+    | 'RESEND_WEBHOOK_SECRET';
   ownerInput:
     | 'OI-resend'
     | 'OI-admin-emails'
     | 'OI-store-submission'
     | 'OI-apple-identifiers'
     | 'OI-google-oauth'
-    | 'OI-geoapify';
+    | 'OI-geoapify'
+    | 'OI-resend-webhook';
 };
 
 /**
@@ -98,6 +100,8 @@ export type ApiEnv = Readonly<{
   /** Provider requests a month and a day (D-212). */
   GEO_MONTHLY_CAP: number;
   GEO_DAILY_CAP: number;
+  /** The bounce webhook's signing secret, or null: the webhook then answers 503 (D-557). A secret. */
+  RESEND_WEBHOOK_SECRET: string | null;
   /** The provider that runs: `geoapify` only when it is asked for and its key is set (OI-geoapify). */
   geoProvider: 'geoapify' | 'none';
   /** What loadEnv found for the owner inputs, for the start-up report. */
@@ -134,6 +138,7 @@ export const API_OWNER_INPUTS: readonly ApiOwnerInputVariable[] = Object.freeze(
   Object.freeze({ variable: 'APPLE_SERVICES_ID', ownerInput: 'OI-apple-identifiers' } as const),
   Object.freeze({ variable: 'GOOGLE_CLIENT_IDS', ownerInput: 'OI-google-oauth' } as const),
   Object.freeze({ variable: 'GEO_API_KEY', ownerInput: 'OI-geoapify' } as const),
+  Object.freeze({ variable: 'RESEND_WEBHOOK_SECRET', ownerInput: 'OI-resend-webhook' } as const),
 ]);
 
 // The owner inputs a deployed service cannot start without (D-557); every other one is optional.
@@ -180,6 +185,8 @@ const GOOGLE_CLIENT_ID_PATTERN = /^[A-Za-z0-9._-]{1,200}$/;
 const GOOGLE_CLIENT_IDS_MAX_LENGTH = 4096;
 // Any key the provider issues: printable, no spaces, bounded.
 const GEO_API_KEY_PATTERN = /^[\x21-\x7e]{1,256}$/;
+// The signing secret Resend shows for a webhook: `whsec_` and base64.
+const RESEND_WEBHOOK_SECRET_PATTERN = /^whsec_[A-Za-z0-9+/]{20,200}={0,2}$/;
 const GEO_CAP_MAX = 10_000_000;
 const DEFAULT_GEO_MONTHLY_CAP = 85_000; // D-212
 const DEFAULT_GEO_DAILY_CAP = 2_800; // D-212
@@ -424,6 +431,7 @@ type OwnerValues = {
   APPLE_SERVICES_ID: string | null;
   GOOGLE_CLIENT_IDS: string | null;
   GEO_API_KEY: string | null;
+  RESEND_WEBHOOK_SECRET: string | null;
   /** Whether REVIEW_SIGNIN_EMAILS holds anything, and its parsed addresses, for the start checks. */
   reviewEmailsSet: boolean;
   reviewAddresses: readonly string[];
@@ -470,6 +478,7 @@ function parseOwnerInputs(
     APPLE_SERVICES_ID: read('APPLE_SERVICES_ID', matching(APPLE_CLIENT_ID_PATTERN)),
     GOOGLE_CLIENT_IDS: read('GOOGLE_CLIENT_IDS', parseGoogleClientIds),
     GEO_API_KEY: read('GEO_API_KEY', matching(GEO_API_KEY_PATTERN)),
+    RESEND_WEBHOOK_SECRET: read('RESEND_WEBHOOK_SECRET', matching(RESEND_WEBHOOK_SECRET_PATTERN)),
   } satisfies Record<OwnerVariable, Parsed<unknown>>;
 
   const unset = new Set<OwnerVariable>();
@@ -518,6 +527,7 @@ function parseOwnerInputs(
     APPLE_SERVICES_ID: valueOf(parsed.APPLE_SERVICES_ID),
     GOOGLE_CLIENT_IDS: valueOf(parsed.GOOGLE_CLIENT_IDS),
     GEO_API_KEY: valueOf(parsed.GEO_API_KEY),
+    RESEND_WEBHOOK_SECRET: valueOf(parsed.RESEND_WEBHOOK_SECRET),
     reviewEmailsSet: reviewEmails.kind !== 'unset',
     reviewAddresses: reviewEmails.kind === 'ok' ? reviewEmails.value : Object.freeze([]),
     missing: inReportOrder(reportedMissing),
@@ -695,6 +705,7 @@ export function loadEnv(
     GOOGLE_CLIENT_IDS: owner.GOOGLE_CLIENT_IDS,
     GEO_PROVIDER: geoProvider,
     GEO_API_KEY: owner.GEO_API_KEY,
+    RESEND_WEBHOOK_SECRET: owner.RESEND_WEBHOOK_SECRET,
     // An unset key means none, whatever GEO_PROVIDER says (OI-geoapify).
     geoProvider: geoProvider === 'geoapify' && owner.GEO_API_KEY !== null ? 'geoapify' : 'none',
     ownerInputReport: Object.freeze({ missing: owner.missing, invalid: owner.invalid }),

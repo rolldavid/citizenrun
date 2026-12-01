@@ -1,4 +1,4 @@
-import { generateKeyPairSync } from 'node:crypto';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import {
   BrandValueMissingError,
   EnvError,
@@ -52,6 +52,7 @@ const OPTIONAL_OWNER_INPUTS = [
   { variable: 'APPLE_SERVICES_ID', ownerInput: 'OI-apple-identifiers' },
   { variable: 'GOOGLE_CLIENT_IDS', ownerInput: 'OI-google-oauth' },
   { variable: 'GEO_API_KEY', ownerInput: 'OI-geoapify' },
+  { variable: 'RESEND_WEBHOOK_SECRET', ownerInput: 'OI-resend-webhook' },
 ];
 // A fixture key, never a real one.
 const FIXTURE_GEO_KEY = 'fixture-geo-key';
@@ -966,5 +967,71 @@ describe('map hosts', () => {
     expect(load(infra('ci')).mapUrlsFromRequestOrigin).toBe(false);
     expect(load(deployed('staging')).mapUrlsFromRequestOrigin).toBe(false);
     expect(load(deployed('production')).mapUrlsFromRequestOrigin).toBe(false);
+  });
+});
+
+describe('bounce webhook secret', () => {
+  it('the bounce secret is optional everywhere', () => {
+    const sources: Source[] = [infra('ci'), deployed('staging'), deployed('production')];
+    for (const source of sources) {
+      const env = load(source);
+      expect(env.RESEND_WEBHOOK_SECRET, String(source.APP_ENV)).toBeNull();
+      expect(missingOwnerInputs(env), String(source.APP_ENV)).toContainEqual({
+        variable: 'RESEND_WEBHOOK_SECRET',
+        ownerInput: 'OI-resend-webhook',
+      });
+      const log = captured();
+      logMissingOwnerInputs(env, log.logger);
+      expect(
+        log.lines.filter((line) => line.variable === 'RESEND_WEBHOOK_SECRET'),
+        String(source.APP_ENV),
+      ).toEqual([
+        expect.objectContaining({
+          level: 'warn',
+          event: 'env.input_missing',
+          ownerInput: 'OI-resend-webhook',
+        }),
+      ]);
+    }
+  });
+
+  it('a malformed bounce secret is reported by name', () => {
+    const value = `whsec_${marker()} spaced`;
+    for (const appEnv of ['staging', 'production'] as const) {
+      const error = refusal(deployed(appEnv, { RESEND_WEBHOOK_SECRET: value }));
+      expect(error.variables, appEnv).toEqual(['RESEND_WEBHOOK_SECRET']);
+      expect(error.message, appEnv).toContain('RESEND_WEBHOOK_SECRET');
+      expect(String(error), appEnv).not.toContain(value);
+      expect(JSON.stringify(error), appEnv).not.toContain(value);
+    }
+    // In ci a malformed value is treated as unset and reported as invalid, never by value.
+    const env = load(infra('ci', { RESEND_WEBHOOK_SECRET: value }));
+    expect(env.RESEND_WEBHOOK_SECRET).toBeNull();
+    expect(env.ownerInputReport.invalid).toEqual([
+      { variable: 'RESEND_WEBHOOK_SECRET', ownerInput: 'OI-resend-webhook' },
+    ]);
+    const log = captured();
+    logMissingOwnerInputs(env, log.logger);
+    expect(log.raw.join('\n')).not.toContain(value);
+    // The prefix is required.
+    const unprefixed = randomBytes(32).toString('base64');
+    expect(
+      load(infra('ci', { RESEND_WEBHOOK_SECRET: unprefixed })).RESEND_WEBHOOK_SECRET,
+    ).toBeNull();
+  });
+
+  it('a well-formed bounce secret is read', () => {
+    const secret = `whsec_${randomBytes(32).toString('base64')}`;
+    for (const source of [
+      infra('local', { RESEND_WEBHOOK_SECRET: secret }),
+      deployed('staging', { RESEND_WEBHOOK_SECRET: secret }),
+    ]) {
+      const env = load(source);
+      expect(env.RESEND_WEBHOOK_SECRET).toBe(secret);
+      expect(missingOwnerInputs(env).map((row) => row.variable)).not.toContain(
+        'RESEND_WEBHOOK_SECRET',
+      );
+      expect(env.ownerInputReport.invalid).toEqual([]);
+    }
   });
 });
