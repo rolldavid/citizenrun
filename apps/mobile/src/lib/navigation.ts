@@ -200,7 +200,7 @@ const SIGNED_IN_TARGETS: Readonly<Record<NavItemId, Href>> = {
   post: '/create',
   activity: '/activity',
   messages: '/messages',
-  profile: '/settings',
+  profile: '/profile',
 };
 
 // AppShellProps.onNavigate

@@ -450,7 +450,7 @@ describe('useRootViewModel', () => {
       signedIn.result.current.onNavigate('explore');
     });
     expect(routerCalls).toEqual([
-      { op: 'push', path: '/settings' },
+      { op: 'push', path: '/profile' },
       { op: 'push', path: '/explore' },
     ]);
     signedIn.unmount();
@@ -464,7 +464,7 @@ describe('useRootViewModel', () => {
     act(() => {
       signedOut.result.current.onNavigate('profile');
     });
-    expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Fsettings' }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Fprofile' }]);
   });
 
   it("dismisses to the item's root when it is chosen again", async () => {
