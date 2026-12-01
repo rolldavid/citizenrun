@@ -34,6 +34,7 @@ type OpsAlertName =
   | 'bundleStale'
   | 'bundleRejected'
   | 'bundleHeld'
+  | 'pushCredentials'
   | 'costProjection';
 type CostLineBody =
   | 'bodyStorage'
@@ -94,6 +95,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.bundleHeld.subject', options),
         body: t('notifications:opsAlert.bundleHeld.body', options),
+      };
+    case 'push_credentials':
+      return {
+        subject: t('notifications:opsAlert.pushCredentials.subject', options),
+        body: t('notifications:opsAlert.pushCredentials.body', options),
       };
     case 'cost_projection':
       return {

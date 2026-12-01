@@ -1,6 +1,7 @@
 import { BRAND, EMAIL_STYLES, createI18n } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { BYTES_PER_GB, COST_LINES } from '../../jobs/ops/cost-lines.ts';
+import { testWorkerEnv } from '../../testing/env.ts';
 import { renderOpsAlert } from './ops-alert.ts';
 
 const { t } = createI18n();
@@ -287,5 +288,20 @@ describe('renderOpsAlert', () => {
     expect(
       renderOpsAlert({ kind: 'bundle_held', values: { bundleId, version }, env: 'ci' }, t).subject,
     ).toBe(`[${BRAND.displayName} ci] Bundle ${version} waits for approval`);
+  });
+
+  it('renders the push credentials alert', () => {
+    const rendered = renderOpsAlert(
+      { kind: 'push_credentials', values: {}, env: testWorkerEnv().envLabel },
+      t,
+    );
+    expect(rendered.subject).toBe(`[${BRAND.displayName} ci] Push credentials rejected`);
+    expect(rendered.text.split('\n')[0]).toBe(
+      "The push service rejected the app's credentials. Check the APNs key and the FCM key in EAS.",
+    );
+    for (const part of [rendered.subject, rendered.text, rendered.html]) {
+      expect(part).not.toContain('{{');
+      expect(part).not.toContain('opsAlert');
+    }
   });
 });

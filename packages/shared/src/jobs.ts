@@ -77,6 +77,7 @@ export const OpsAlertKindSchema = z.enum([
   'bundle_stale',
   'bundle_rejected',
   'bundle_held',
+  'push_credentials',
   'cost_projection',
 ]);
 export type OpsAlertKind = z.infer<typeof OpsAlertKindSchema>;

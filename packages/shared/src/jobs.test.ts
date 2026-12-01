@@ -10,6 +10,7 @@ import {
   JOB_PAYLOADS,
   NotifyEventSchema,
   NotifyPushSchema,
+  OpsAlertKindSchema,
 } from './jobs.ts';
 import type { JobName, JobPayload } from './jobs.ts';
 
@@ -203,6 +204,16 @@ describe('the job list', () => {
     const alert = JOB_PAYLOADS['ops.alert'];
     expect(alert.safeParse({ kind: 'db_logging_paused', values: {} }).success).toBe(false);
     expect(alert.safeParse({ kind: 'job_failed', values: {}, extra: 1 }).success).toBe(false);
+  });
+
+  it('the push credentials alert kind', () => {
+    const kinds = OpsAlertKindSchema.options;
+    const at = kinds.indexOf('push_credentials');
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(kinds[at + 1]).toBe('cost_projection');
+    expect(
+      JOB_PAYLOADS['ops.alert'].safeParse({ kind: 'push_credentials', values: {} }).success,
+    ).toBe(true);
   });
 
   it('a signin_method_added payload parses', () => {
