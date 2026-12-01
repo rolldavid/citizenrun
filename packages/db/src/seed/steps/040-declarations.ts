@@ -94,7 +94,10 @@ export type SeedDeclaration = {
   readonly announcedAt: Date | null;
 };
 
-/** The user's first followed office by slug that Run accepts: not retired, not a placeholder. */
+/**
+ * The user's first followed office by slug that Run accepts: not retired, not a placeholder. When
+ * no follow qualifies, the first such office of the user's districts by slug.
+ */
 async function firstOffice(tx: Tx, user: string): Promise<OfficeRow | undefined> {
   const [row] = await tx.execute<OfficeRow>(
     sql`select o.id, o.partisan, o.signatures_required, o.filing_fee_cents::text as filing_fee_cents,
@@ -108,7 +111,23 @@ async function firstOffice(tx: Tx, user: string): Promise<OfficeRow | undefined>
         limit 1`,
     'objects',
   );
-  return row;
+  if (row !== undefined) {
+    return row;
+  }
+  // Every follow is a placeholder or retired: the first such office of the user's districts.
+  const [fallback] = await tx.execute<OfficeRow>(
+    sql`select o.id, o.partisan, o.signatures_required, o.filing_fee_cents::text as filing_fee_cents,
+               j.timezone
+        from user_districts ud
+        join offices o on o.district_id = ud.district_id
+        join jurisdictions j on j.id = o.jurisdiction_id
+        where ud.user_id = ${user}::uuid
+          and o.retired_at is null and o.placeholder = false
+        order by o.slug collate "C"
+        limit 1`,
+    'objects',
+  );
+  return fallback;
 }
 
 const ELECTION_COLUMNS = sql`e.id, e.filing_deadline::text as filing_deadline,

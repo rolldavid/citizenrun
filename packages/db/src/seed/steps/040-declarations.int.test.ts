@@ -176,6 +176,29 @@ async function expectedChoice(
   return { line: null, electionId: await nextFileable(db, d), trackKind: 'nonpartisan' };
 }
 
+/** The user's first followed office by slug that is neither retired nor a placeholder. */
+async function firstFollowed(db: Db, n: number): Promise<string | null> {
+  const [row] = await rows<{ id: string }>(
+    db,
+    sql`select o.id::text as id from follows f join offices o on o.id = f.target_id
+        where f.follower_id = ${user(n)}::uuid and f.target_type = 'office'
+          and o.retired_at is null and o.placeholder = false
+        order by o.slug collate "C" limit 1`,
+  );
+  return row?.id ?? null;
+}
+
+/** The first office of the user's districts by slug that is neither retired nor a placeholder. */
+async function firstOfDistricts(db: Db, n: number): Promise<string | null> {
+  const [row] = await rows<{ id: string }>(
+    db,
+    sql`select o.id::text as id from user_districts ud join offices o on o.district_id = ud.district_id
+        where ud.user_id = ${user(n)}::uuid and o.retired_at is null and o.placeholder = false
+        order by o.slug collate "C" limit 1`,
+  );
+  return row?.id ?? null;
+}
+
 type StoredNotification = {
   id: string;
   type: string;
@@ -215,14 +238,8 @@ describe('040-declarations', () => {
     expect([...found.keys()]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     for (const d of found.values()) {
       expect(d.ended_at).toBeNull();
-      const [first] = await rows<{ id: string }>(
-        db,
-        sql`select o.id::text as id from follows f join offices o on o.id = f.target_id
-            where f.follower_id = ${user(d.n)}::uuid and f.target_type = 'office'
-              and o.retired_at is null and o.placeholder = false
-            order by o.slug collate "C" limit 1`,
-      );
-      expect(d.office_id, `seed_user_${key(d.n)}`).toBe(first?.id);
+      const first = (await firstFollowed(db, d.n)) ?? (await firstOfDistricts(db, d.n));
+      expect(d.office_id, `seed_user_${key(d.n)}`).toBe(first);
     }
     const [others] = await rows<{ n: number }>(
       db,
@@ -230,6 +247,32 @@ describe('040-declarations', () => {
     );
     expect(others?.n).toBe(10);
   });
+
+  it(
+    'a user whose follows are all placeholders declares on the first real office of their districts',
+    { timeout: SEED_TIMEOUT_MS },
+    async () => {
+      await seed();
+      const db = getTestDb();
+      const found = await declared(db);
+      let fallbacks = 0;
+      for (let n = 1; n <= 10; n += 1) {
+        if ((await firstFollowed(db, n)) !== null) continue;
+        fallbacks += 1;
+        const office = await firstOfDistricts(db, n);
+        expect(office, `seed_user_${key(n)}`).not.toBeNull();
+        expect(found.get(n)?.office_id, `seed_user_${key(n)}`).toBe(office);
+        const [real] = await rows<{ placeholder: boolean; retired: boolean }>(
+          db,
+          sql`select placeholder, retired_at is not null as retired from offices
+              where id = ${office}::uuid`,
+        );
+        expect(real).toEqual({ placeholder: false, retired: false });
+      }
+      // The case proves nothing unless the committed sample gives at least one such user.
+      expect(fallbacks).toBeGreaterThan(0);
+    },
+  );
 
   it('ballot lines by parity', { timeout: SEED_TIMEOUT_MS }, async () => {
     await seed();
