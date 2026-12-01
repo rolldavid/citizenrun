@@ -28,6 +28,7 @@ const CLIENT_HEADER_EXEMPT_OPERATIONS: readonly string[] = [
   'getDeclarationCalendar',
   'getCalendarFeed',
   'getOpenApiDocument',
+  'receiveResendWebhook',
 ];
 const HSTS = 'max-age=31536000; includeSubDomains';
 const STATIC_FILE = '/favicon.ico';

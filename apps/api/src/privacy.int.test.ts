@@ -1,6 +1,7 @@
+import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { eq, sql } from 'drizzle-orm';
-import { declarations, fieldReports, userDistricts, users } from '@citizenrun/db';
+import { declarations, fieldReports, pushTokens, userDistricts, users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   getTestDb,
@@ -10,12 +11,14 @@ import {
   insertJurisdiction,
   insertOffice,
   insertUser,
+  registerScanValue,
 } from '@citizenrun/db/testing';
 import { addDays } from '@citizenrun/rules';
 import {
   AppleCallbackFormSchema,
   AppleHandoffBodySchema,
   AppleNotificationBodySchema,
+  CalendarFeedLinkSchema,
   CheckHandleQuerySchema,
   CreateClientErrorBodySchema,
   DeclarationDetailSchema,
@@ -25,6 +28,8 @@ import {
   ListOfficesQuerySchema,
   LogoutBodySchema,
   QueryOfficesBodySchema,
+  ReceiveResendWebhookBodySchema,
+  RegisterPushTokenBodySchema,
   RunForOfficeBodySchema,
   SearchQuerySchema,
   SetHandleBodySchema,
@@ -42,10 +47,11 @@ import {
   variantForAppEnv,
 } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
-import { randomToken } from '@citizenrun/shared/crypto';
+import { randomToken, signToken } from '@citizenrun/shared/crypto';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { OPENAPI_FILE } from './scripts/gen-openapi.ts';
+import { calendarTokenHash } from './services/calendar/calendar-token.ts';
 import { createTestApp } from './testing/app.ts';
 import type { TestApp } from './testing/app.ts';
 import { signIn } from './testing/auth.ts';
@@ -97,6 +103,8 @@ type SensitiveInput = {
   isValid: (body: unknown) => boolean;
   /** The validation failures are sent signed in, because the route reads a session before its input. */
   signedIn?: true;
+  /** The app the validation failures are sent to, when the route needs a setting the default lacks. */
+  app?: () => Promise<TestApp>;
   successStatus: number;
   /** Success: the fields carry the marker where the schema admits it, or a secret the run made. */
   success: () => Promise<Sent>;
@@ -143,6 +151,15 @@ const RUN_FOR_UNKNOWN = `/v1/offices/${UNKNOWN_ID}/run`;
 const UNKNOWN_DECLARATION = `/v1/declarations/${UNKNOWN_ID}`;
 // The marked party's primary: a fixture jurisdiction's zone, and days from today to its dates.
 const PARTY_ZONE = 'America/Chicago';
+
+const PUSH_TOKENS = '/v1/me/push-tokens';
+const RESEND_WEBHOOK = '/v1/webhooks/resend';
+const CALENDAR_TOKEN = '/v1/me/calendar-token';
+const CALENDAR_FEED_PREFIX = '/v1/calendar/';
+const WEB = 'web/1.4.0';
+// A device zone no other value of a run holds, so a line that carried it would be found.
+const PUSH_ZONE = 'Pacific/Chatham';
+const UNSUBSCRIBE_SECONDS = 31_536_000;
 const PRIMARY_IN_DAYS = 120;
 const PRIMARY_FILING_CLOSES_IN_DAYS = 74;
 const PETITION_COLLECTED = 7;
@@ -559,6 +576,84 @@ async function declarationText(userId: string): Promise<string> {
 }
 
 /** Every operation with a string field in its body or query that gets the marker. */
+let pushTokenCount = 0;
+
+/** An Expo push token carrying the marker, unique in the run (the token is the table's key). */
+function markedPushToken(): string {
+  pushTokenCount += 1;
+  return `ExponentPushToken[${marker()}-${String(pushTokenCount)}]`;
+}
+
+/** The zones stored with `token`: one row once registered, none before or after its session. */
+async function pushTokenZones(token: string): Promise<(string | null)[]> {
+  const rows = await getTestDb()
+    .select({ timezone: pushTokens.timezone })
+    .from(pushTokens)
+    .where(eq(pushTokens.token, token));
+  return rows.map((row) => row.timezone);
+}
+
+/** A webhook signing secret made in the test: 32 random bytes, never a real credential. */
+function webhookSecret(): string {
+  return `whsec_${randomBytes(32).toString('base64')}`;
+}
+
+async function webhookApp(): Promise<{ testApp: TestApp; secret: string }> {
+  const secret = webhookSecret();
+  return { testApp: await createTestApp({ env: { RESEND_WEBHOOK_SECRET: secret } }), secret };
+}
+
+/** Resend's call: the body signed with `secret`, with no client header, no Origin and no session. */
+async function deliverWebhook(
+  testApp: TestApp,
+  secret: string,
+  event: unknown,
+): Promise<TestResponse> {
+  const signed = testApp.fakes.mailer.signWebhook(event, secret, {
+    timestamp: Math.floor(testApp.deps.clock.now().getTime() / 1000),
+  });
+  const response = await testApp.app.request(
+    new URL(RESEND_WEBHOOK, testApp.deps.env.PUBLIC_URL).toString(),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-real-ip': freshIp(), ...signed.headers },
+      body: signed.body,
+    },
+  );
+  return wrapResponse(response);
+}
+
+async function emailStatusOf(userId: string): Promise<string | null> {
+  const [row] = await getTestDb()
+    .select({ emailStatus: users.emailStatus })
+    .from(users)
+    .where(eq(users.id, userId));
+  return row?.emailStatus ?? null;
+}
+
+/** A request to the server-rendered unsubscribe page, outside /v1, as a browser sends it. */
+async function unsubscribePage(
+  testApp: TestApp,
+  method: 'GET' | 'POST',
+  token: string,
+): Promise<TestResponse> {
+  const url = new URL(
+    `/unsubscribe?token=${encodeURIComponent(token)}`,
+    testApp.deps.env.PUBLIC_URL,
+  );
+  const headers: Record<string, string> = { 'x-real-ip': freshIp() };
+  if (method === 'POST') {
+    headers['Content-Type'] = 'application/x-www-form-urlencoded';
+    headers['Origin'] = testApp.deps.env.PUBLIC_URL;
+  }
+  const response = await testApp.app.request(url.toString(), {
+    method,
+    headers,
+    ...(method === 'POST' ? { body: '' } : {}),
+  });
+  return wrapResponse(response);
+}
+
 const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
   createClientError: {
     path: '/v1/client-errors',
@@ -1426,6 +1521,82 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       return { testApp, response, secrets: [] };
     },
   },
+  registerPushToken: {
+    path: PUSH_TOKENS,
+    fields: ['token', 'timezone'],
+    validBody: () => ({ token: 'ExponentPushToken[fixture-token]', timezone: PUSH_ZONE }),
+    isValid: (body) => RegisterPushTokenBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 204,
+    // The marked token and the device's zone reach push_tokens, their one store.
+    success: async () => {
+      const testApp = await createTestApp();
+      const auth = await signedInUser(testApp);
+      const token = markedPushToken();
+      const response = await sendSignedIn(
+        testApp,
+        PUSH_TOKENS,
+        { token, timezone: PUSH_ZONE },
+        {},
+        auth,
+      );
+      expect(await pushTokenZones(token)).toEqual([PUSH_ZONE]);
+      return { testApp, response, secrets: [auth.token, PUSH_ZONE] };
+    },
+    // A web client has no push: refused inside, and nothing stored.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const auth = await signedInUser(testApp);
+      const token = markedPushToken();
+      const response = await sendSignedIn(
+        testApp,
+        PUSH_TOKENS,
+        { token, timezone: PUSH_ZONE },
+        { client: WEB },
+        auth,
+      );
+      await expectEnvelope(response, 'push_not_supported');
+      expect(await pushTokenZones(token)).toEqual([]);
+      return { testApp, response, secrets: [auth.token, PUSH_ZONE] };
+    },
+  },
+  receiveResendWebhook: {
+    path: RESEND_WEBHOOK,
+    transport: { client: null },
+    fields: ['data.to.0', 'type'],
+    validBody: () => ({ type: 'email.bounced', data: { to: ['fixture.bounce@example.test'] } }),
+    isValid: (body) => ReceiveResendWebhookBodySchema.safeParse(body).success,
+    // Without the secret every delivery is 503 before its body is read.
+    app: async () => (await webhookApp()).testApp,
+    successStatus: 200,
+    // A signed bounce for the marked address marks the account. The event type is logged by
+    // design (E-NOTIF-03 step 3), so on success the marker travels in the address.
+    success: async () => {
+      const { testApp, secret } = await webhookApp();
+      const user = await insertUser(testApp.deps.db);
+      const address = user.email ?? '';
+      expect(address).toContain(marker());
+      const response = await deliverWebhook(testApp, secret, {
+        type: 'email.bounced',
+        data: { to: [address] },
+      });
+      expect(await emailStatusOf(user.id)).toBe('bounced');
+      return { testApp, response, secrets: [secret, address] };
+    },
+    // Signed with another secret, the marked type and address beside it: refused, nothing changed.
+    failInside: async () => {
+      const { testApp, secret } = await webhookApp();
+      const user = await insertUser(testApp.deps.db);
+      const address = user.email ?? '';
+      const response = await deliverWebhook(testApp, webhookSecret(), {
+        type: `email.${marker()}`,
+        data: { to: [address] },
+      });
+      await expectEnvelope(response, 'signature_invalid');
+      expect(await emailStatusOf(user.id)).toBe('ok');
+      return { testApp, response, secrets: [secret, address] };
+    },
+  },
 };
 
 /** A cursor of another sort than the office list's default: refused before any statement. */
@@ -1450,6 +1621,10 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   listMyDeclarations: 'An enumerated status and an opaque cursor the server made.',
   listOfficeDeclarations: 'An opaque cursor the server made.',
   listMyBookmarks: 'An opaque cursor the server made.',
+  listNotifications: 'An opaque cursor and a number.',
+  markNotificationsRead: 'Notification ids only.',
+  updateNotificationSettings: 'Setting names from a fixed list and booleans.',
+  logoutAll: 'No body: the object it takes has no fields.',
 };
 
 function setAt(body: Record<string, unknown>, path: string, value: unknown): void {
@@ -1543,7 +1718,7 @@ async function runSuccess(input: SensitiveInput): Promise<void> {
 
 /** Validation failure: each field in turn holds an invalid marked value. */
 async function runValidationFailures(input: SensitiveInput): Promise<void> {
-  const testApp = await createTestApp();
+  const testApp = input.app === undefined ? await createTestApp() : await input.app();
   const auth = input.signedIn === true ? await signedInUser(testApp) : null;
   const candidates = [`Bad ${marker()}`, ...OVER_MAXIMUM_LENGTHS.map(markerOfLength)];
   for (const field of input.fields) {
@@ -1972,6 +2147,108 @@ describe('the API privacy suite', () => {
       expectNoMarkerIn(await response.text());
     }
     await expectNothingLeaked(testApp, []);
+  });
+
+  it('push, calendar and unsubscribe tokens and addresses are not logged', async () => {
+    const { testApp, secret } = await webhookApp();
+    const user = await insertUser(testApp.deps.db);
+    await insertConsents(testApp.deps.db, user.id);
+    const address = user.email ?? '';
+    expect(address).toContain(marker());
+    const auth = await signIn(testApp.deps.db, user, 'bearer');
+
+    // A push token registered from the phone reaches push_tokens with the device's zone.
+    const pushToken = markedPushToken();
+    const registered = await sendSignedIn(
+      testApp,
+      PUSH_TOKENS,
+      { token: pushToken, timezone: PUSH_ZONE },
+      {},
+      auth,
+    );
+    expect(registered.status).toBe(204);
+    expect(await pushTokenZones(pushToken)).toEqual([PUSH_ZONE]);
+
+    // A calendar feed token made through E-CAL-04 and read through E-CAL-02: only its hash is kept.
+    const created = await testApp.request.post(CALENDAR_TOKEN, {
+      auth,
+      client: IOS,
+      ip: freshIp(),
+    });
+    expect(created.status).toBe(201);
+    const { url } = CalendarFeedLinkSchema.parse(await created.json());
+    const feedToken = url.slice(
+      url.indexOf(CALENDAR_FEED_PREFIX) + CALENDAR_FEED_PREFIX.length,
+      -'.ics'.length,
+    );
+    registerScanValue(feedToken);
+    const fed = await testApp.request.get(`${CALENDAR_FEED_PREFIX}${feedToken}.ics`, {
+      auth: null,
+      client: null,
+      ip: freshIp(),
+    });
+    expect(fed.status).toBe(200);
+    const [account] = await getTestDb()
+      .select({ hash: users.calendarTokenHash })
+      .from(users)
+      .where(eq(users.id, user.id));
+    expect(account?.hash).toBe(calendarTokenHash(feedToken));
+
+    // An unsubscribe token read by the page and posted by its button turns that email off.
+    const unsubscribeToken = signToken(
+      testApp.deps.keyRing,
+      'unsubscribe',
+      { u: user.id, t: 'deadline_changed' },
+      UNSUBSCRIBE_SECONDS,
+      testApp.deps.clock.now(),
+    );
+    registerScanValue(unsubscribeToken);
+    expect((await unsubscribePage(testApp, 'GET', unsubscribeToken)).status).toBe(200);
+    expect((await unsubscribePage(testApp, 'POST', unsubscribeToken)).status).toBe(200);
+    const [settings] = await getTestDb()
+      .select({ stored: users.notificationSettings })
+      .from(users)
+      .where(eq(users.id, user.id));
+    expect(settings?.stored).toEqual({ deadline_changed: { push: true, email: false } });
+
+    // The push token sent at logout leaves with the session.
+    const loggedOut = await sendSignedIn(testApp, LOGOUT, { pushToken }, {}, auth);
+    expect(loggedOut.status).toBe(204);
+    expect(await pushTokenZones(pushToken)).toEqual([]);
+
+    // A bounce listing the marked address changes its status.
+    const bounced = await deliverWebhook(testApp, secret, {
+      type: 'email.bounced',
+      data: { to: [address] },
+    });
+    expect(bounced.status).toBe(200);
+    expect(await emailStatusOf(user.id)).toBe('bounced');
+
+    const secrets = [
+      pushToken,
+      PUSH_ZONE,
+      feedToken,
+      unsubscribeToken,
+      address,
+      auth.token,
+      secret,
+    ];
+    await expectNothingLeaked(testApp, secrets);
+    // No stored event holds any of them; only the account and its sign-in hold the address.
+    const events = await getTestDb().execute<{ text: string }>(
+      sql`select coalesce(string_agg(props::text, ''), '') as text from app_events`,
+      'objects',
+    );
+    for (const value of secrets) {
+      expect(events[0]?.text ?? '').not.toContain(value);
+    }
+    for (const value of [pushToken, feedToken, unsubscribeToken]) {
+      expect(await findTextInTables(getTestDb(), value)).toEqual([]);
+    }
+    expect(await findTextInTables(getTestDb(), address)).toEqual([
+      'auth_identities.email',
+      'users.email',
+    ]);
   });
 
   it('every operation that takes text is listed', async () => {

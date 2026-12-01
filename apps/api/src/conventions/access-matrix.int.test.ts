@@ -33,17 +33,21 @@ const ALLOW_WHEN_SUSPENDED = [
   'appleSignInHandoff',
   'deleteMe',
   'logout',
+  'logoutAll',
   'recordAgeSignal',
   'recordConsent',
+  'registerPushToken',
   'requestExport',
   'signInWithApple',
   'signInWithGoogle',
+  'updateNotificationSettings',
   'verifyEmailSignIn',
 ];
 // The routes that need a sign-in within 15 minutes: export, its download and deletion.
 const RECENT_SIGN_IN = ['deleteMe', 'getExportDownload', 'requestExport'];
-// The provider routes verified by signature, which skip the request-forgery check (D-169, D-242).
-const ORIGIN_EXEMPT = ['appleSignInCallback', 'receiveAppleNotification'];
+// The provider routes verified by signature, which skip the request-forgery check (D-169, D-242,
+// D-246).
+const ORIGIN_EXEMPT = ['appleSignInCallback', 'receiveAppleNotification', 'receiveResendWebhook'];
 
 // The level and policy of each civic route: operation id, x-route.auth and x-route.rateLimit.
 const CIVIC_ROUTES: ReadonlyArray<readonly [string, string, string]> = [
@@ -60,6 +64,17 @@ const CIVIC_ROUTES: ReadonlyArray<readonly [string, string, string]> = [
   ['unbookmarkOffice', 'user', 'office_toggle'],
   ['createFieldReport', 'onboarded', 'field_report'],
   ['getPerson', 'optional', 'civic_read'],
+];
+
+// The level and policy of each notification and push route: operation id, x-route.auth and
+// x-route.rateLimit (E-NOTIF-01 to E-NOTIF-03, E-ME-15, E-ME-16, E-AUTH-10).
+const NOTIFICATION_ROUTES: ReadonlyArray<readonly [string, string, string]> = [
+  ['listNotifications', 'user', 'notifications'],
+  ['markNotificationsRead', 'user', 'notifications'],
+  ['receiveResendWebhook', 'none', 'notifications.webhook'],
+  ['registerPushToken', 'user', 'me.pushToken'],
+  ['updateNotificationSettings', 'user', 'me.write'],
+  ['logoutAll', 'user', 'auth.logout'],
 ];
 
 // The per-address rule each logged-out civic read holds, as the contracts write it.
@@ -86,6 +101,14 @@ const CALENDAR_FEED_IP_RULE: RateLimitRule = {
   window: '1h',
   store: 'memory',
 };
+// Resend's webhook: 600 an hour per address, counted in the database (E-NOTIF-03).
+const RESEND_WEBHOOK_IP_RULE: RateLimitRule = {
+  subject: 'ip',
+  action: 'resend_hook',
+  limit: 600,
+  window: '1h',
+  store: 'db',
+};
 // The `when` values under which a rule counts a logged-out request.
 const LOGGED_OUT_WHEN: ReadonlyArray<RateLimitRule['when']> = [undefined, 'logged_out'];
 const EXACT_IP_RULES: Readonly<Record<string, RateLimitRule>> = {
@@ -95,6 +118,7 @@ const EXACT_IP_RULES: Readonly<Record<string, RateLimitRule>> = {
   listOfficeTypes: REF_READ_IP_RULE,
   listOfficeDeclarations: CIVIC_IP_RULE,
   getCalendarFeed: CALENDAR_FEED_IP_RULE,
+  receiveResendWebhook: RESEND_WEBHOOK_IP_RULE,
 };
 
 // Every request comes from its own address, so no case nears a per-address limit.
@@ -186,6 +210,12 @@ describe('the access matrix', () => {
     expect(unmarked).toEqual([]);
     // The development mailbox is hidden, so the comparison runs as production builds the app.
     expect(loggedOut).not.toContain('POST /v1/dev/mailbox');
+    // Resend's webhook reads no session: its credential is the signature (E-NOTIF-03).
+    expect(loggedOut).toContain('POST /v1/webhooks/resend');
+    // The unsubscribe pages are outside /v1 and so outside the document.
+    expect(
+      documentOperations().filter((operation) => operation.path.includes('unsubscribe')),
+    ).toEqual([]);
   });
 
   it('every other route refuses a logged-out request', async () => {
@@ -203,6 +233,15 @@ describe('the access matrix', () => {
     }
     expect(answered).toContain('getMe');
     expect(answered).toContain('createUpload');
+    for (const operationId of [
+      'listNotifications',
+      'markNotificationsRead',
+      'registerPushToken',
+      'updateNotificationSettings',
+      'logoutAll',
+    ]) {
+      expect(answered).toContain(operationId);
+    }
   });
 
   it('exempt routes are exactly three kinds', async () => {
@@ -249,6 +288,17 @@ describe('the access matrix', () => {
       return [operationId, route?.['auth'], route?.['rateLimit']];
     });
     expect(declared).toEqual(CIVIC_ROUTES);
+  });
+
+  it('notification routes declare their levels and policies', () => {
+    const byId = new Map(
+      documentOperations().map((operation) => [operation.operationId, operation]),
+    );
+    const declared = NOTIFICATION_ROUTES.map(([operationId]) => {
+      const route = byId.get(operationId)?.route;
+      return [operationId, route?.['auth'], route?.['rateLimit']];
+    });
+    expect(declared).toEqual(NOTIFICATION_ROUTES);
   });
 
   it('logged-out routes are limited per address', () => {
