@@ -265,16 +265,23 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
       const sheet = page.getByTestId(explore.mapSheet);
       // MAP-hover draws the hover casing under the selection's, so the highlight of a row of the
       // selected district draws nothing new. A row of another district at the shown level shows
-      // it; with none in the list, the first row's district is the selection itself.
+      // it; with none in the list, a row of the selection itself draws nothing new, and nor does a
+      // row of a special district the selection's list holds through its fallback (a special
+      // district has no outline to highlight). Either may come first, so the row is found by its
+      // district, never taken as the first.
       const other = sheetRows.find(
         (row) => row.district.level === 'county' && row.district.id !== selectedDistrict,
       );
       const before = await mapPixels(page);
       if (other === undefined) {
-        expect(sheetRows[0]?.district.id, 'the first row is of the selected district').toBe(
-          selectedDistrict,
+        const own = sheetRows.find(
+          (row) => row.district.id === selectedDistrict || row.district.level === 'special',
         );
-        await sheet.locator('a[href^="/office/"]').first().hover();
+        expect(own, 'a row is of the selected district or a special district').toBeDefined();
+        await sheet
+          .locator(`a[href="/office/${own?.slug ?? ''}"]`)
+          .first()
+          .hover();
         await expectMapSame(page, before);
       } else {
         await sheet.locator(`a[href="/office/${other.slug}"]`).first().hover();
