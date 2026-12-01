@@ -129,6 +129,8 @@ describe('the settings fixtures of the list, profile, issues, account and appear
         'accountEmailBounced',
         'accountAddEmailCode',
         'accountAddEmailInUse',
+        'accountLoggingOutAll',
+        'accountLogoutAllFailed',
         'accountLoading',
         'accountError',
         'accountOffline',
@@ -145,6 +147,15 @@ describe('the settings fixtures of the list, profile, issues, account and appear
     expect(dataOf(accountFixtures.accountAddEmailInUse).addEmail).toMatchObject({
       stage: 'email',
       email: { errorCode: 'email_in_use' },
+    });
+    expect(dataOf(accountFixtures.accountWithEmail).logoutAll).toEqual({
+      status: 'idle',
+      errorCode: null,
+    });
+    expect(dataOf(accountFixtures.accountLoggingOutAll).logoutAll.status).toBe('sending');
+    expect(dataOf(accountFixtures.accountLogoutAllFailed).logoutAll).toEqual({
+      status: 'idle',
+      errorCode: 'unavailable',
     });
   });
 

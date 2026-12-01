@@ -11,7 +11,7 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
 import { sessionFake } from '@/test/platform/session';
-import { resetRouterMock } from '@/test/router-mock';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import { useSettingsAccountViewModel } from './use-settings-account-view-model';
 
@@ -159,6 +159,51 @@ describe('useSettingsAccountViewModel', () => {
     await waitFor(() => {
       expect(dataOf(hook.result.current).me.email).toBe('fixture@example.test');
     });
+  });
+
+  it('starts with log out everywhere idle', () => {
+    const hook = mount();
+
+    expect(dataOf(hook.result.current).logoutAll).toEqual({ status: 'idle', errorCode: null });
+  });
+
+  it('logs out everywhere after the server answers', async () => {
+    stub.use([
+      { method: 'POST', path: '/v1/auth/logout-all', reply: { kind: 'empty', status: 204 } },
+    ]);
+    const hook = mount();
+
+    act(() => {
+      dataOf(hook.result.current).onLogoutAll();
+    });
+    expect(dataOf(hook.result.current).logoutAll.status).toBe('sending');
+
+    await waitFor(() => {
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+    });
+    expect(requestsTo('POST', '/v1/auth/logout-all').map((request) => request.body)).toEqual([{}]);
+    expect(sessionFake.calls.filter((call) => call.op === 'endLocal')).toEqual([
+      { op: 'endLocal', reason: 'logout_all' },
+    ]);
+  });
+
+  it('stays signed in when it fails', async () => {
+    stub.use([{ method: 'POST', path: '/v1/auth/logout-all', reply: apiError(500, 'internal') }]);
+    const hook = mount();
+
+    act(() => {
+      dataOf(hook.result.current).onLogoutAll();
+    });
+
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).logoutAll).toEqual({
+        status: 'idle',
+        errorCode: 'internal',
+      });
+    });
+    expect(sessionFake.calls.filter((call) => call.op === 'endLocal')).toEqual([]);
+    expect(routerCalls).toEqual([]);
+    expect(dataOf(hook.result.current).me).toEqual(NO_EMAIL);
   });
 
   it('closes the sheet on request', async () => {

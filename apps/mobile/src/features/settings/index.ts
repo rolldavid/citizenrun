@@ -4,6 +4,9 @@ export type { SettingsIssuesViewModel } from './view-models/settings-issues.type
 export type { SettingsAccountViewModel } from './view-models/settings-account.types';
 export type { SettingsAppearanceViewModel } from './view-models/settings-appearance.types';
 export type { SettingsLocationViewModel } from './view-models/settings-location.types';
+export type { SettingsNotificationsViewModel } from './view-models/settings-notifications.types';
+export type { SettingsCalendarViewModel } from './view-models/settings-calendar.types';
+export type { NotificationRowId } from './view-models/notification-rows';
 export * as settingsFixtures from './view-models/settings.fixtures';
 export * as settingsProfileFixtures from './view-models/settings-profile.fixtures';
 export * as settingsIssuesFixtures from './view-models/settings-issues.fixtures';
@@ -14,6 +17,8 @@ export * as settingsExportFixtures from './view-models/settings-export.fixtures'
 export * as settingsDeleteAccountFixtures from './view-models/settings-delete-account.fixtures';
 export * as settingsAboutFixtures from './view-models/settings-about.fixtures';
 export * as settingsLocationFixtures from './view-models/settings-location.fixtures';
+export * as settingsNotificationsFixtures from './view-models/settings-notifications.fixtures';
+export * as settingsCalendarFixtures from './view-models/settings-calendar.fixtures';
 export { SettingsScreen, SettingsScreenView } from './screens/settings-screen';
 export {
   SettingsProfileScreen,
