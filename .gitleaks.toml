@@ -24,6 +24,8 @@ regexes = [
   # The webhook signing secret of Svix's published verification example, which the signature
   # tests check against.
   '''^whsec_plJ3nmyCDGBKInavdOK15jsl$''',
+  # A function name of the PDF library's encryption code, which the web build's source maps list.
+  '''^getEncryptionKeyR2R3R4$''',
 ]
 paths = [
   '''(^|/)pnpm-lock\.yaml$''',
