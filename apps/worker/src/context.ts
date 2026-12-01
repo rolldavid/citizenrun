@@ -6,6 +6,8 @@ import type { DeadLetterSource } from './boss.ts';
 import type { WorkerEnv } from './env.ts';
 import { createOutboundFetch } from './lib/outbound-fetch.ts';
 import type { OutboundFetch } from './lib/outbound-fetch.ts';
+import { createPushClient } from './lib/push.ts';
+import type { PushClient } from './lib/push.ts';
 import { createWorkerBuckets } from './lib/storage.ts';
 import type { Bucket } from './lib/storage.ts';
 
@@ -33,6 +35,8 @@ export type JobContext = {
   /** `media` is the MEDIA_* bucket; `data` the DATA_* bucket the pipeline publishes bundles to. */
   storage: { backups: Bucket; media: Bucket; data: Bucket };
   mailer: Mailer;
+  /** The push client: the push service, or the capture client in local and ci (D-557). */
+  push: PushClient;
   /** The key ring of APP_SECRET and APP_SECRET_PREVIOUS, built once at boot (CTL-07). */
   keys: KeyRing;
   /** The worker's outbound fetch (INV-39), built once at boot; tests pass a fake. */
@@ -44,8 +48,8 @@ export type JobContext = {
 
 /**
  * The process-wide dependencies every job context is built from. `main.ts` and the test harness
- * give `storage.media`, `storage.data`, `keys` and `outbound`; a runtime without one of them gets
- * it built once from its `env`, as `main.ts` builds it.
+ * give `storage.media`, `storage.data`, `keys`, `outbound` and `push`; a runtime without one of
+ * them gets it built once from its `env`, as `main.ts` builds it.
  */
 export type WorkerRuntime = {
   env: WorkerEnv;
@@ -54,22 +58,35 @@ export type WorkerRuntime = {
   enqueue: Enqueue;
   storage: { backups: Bucket; media?: Bucket; data?: Bucket };
   mailer: Mailer;
+  push?: PushClient;
   keys?: KeyRing;
   outbound?: OutboundFetch;
   clock: { now(): Date };
   abort: AbortController;
 };
 
-type RuntimeExtras = { media: Bucket; data: Bucket; keys: KeyRing; outbound: OutboundFetch };
+type RuntimeExtras = {
+  media: Bucket;
+  data: Bucket;
+  keys: KeyRing;
+  outbound: OutboundFetch;
+  push: PushClient;
+};
 
 // Built at most once per runtime object, so a job never rebuilds a client or the key ring.
 const builtExtras = new WeakMap<WorkerRuntime, RuntimeExtras>();
 
 function extrasOf(runtime: WorkerRuntime): RuntimeExtras {
   const { media, data } = runtime.storage;
-  const { keys, outbound } = runtime;
-  if (media !== undefined && data !== undefined && keys !== undefined && outbound !== undefined) {
-    return { media, data, keys, outbound };
+  const { keys, outbound, push } = runtime;
+  if (
+    media !== undefined &&
+    data !== undefined &&
+    keys !== undefined &&
+    outbound !== undefined &&
+    push !== undefined
+  ) {
+    return { media, data, keys, outbound, push };
   }
   let built = builtExtras.get(runtime);
   if (built === undefined) {
@@ -82,6 +99,7 @@ function extrasOf(runtime: WorkerRuntime): RuntimeExtras {
       data: data ?? envBuckets().data,
       keys: keys ?? loadKeyRing(runtime.env.APP_SECRET, runtime.env.APP_SECRET_PREVIOUS),
       outbound: outbound ?? createOutboundFetch(runtime.env),
+      push: push ?? createPushClient(runtime.env, runtime.logger),
     };
     builtExtras.set(runtime, built);
   }
@@ -111,6 +129,7 @@ export function createJobContext(
     enqueue: runtime.enqueue,
     storage: { backups: runtime.storage.backups, media: extras.media, data: extras.data },
     mailer: runtime.mailer,
+    push: extras.push,
     keys: extras.keys,
     outbound: extras.outbound,
     env: runtime.env,

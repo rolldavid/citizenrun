@@ -3,11 +3,16 @@ import type { WorkerEnv } from '../env.ts';
 import { bucketHost } from './storage.ts';
 
 /** The fixed hosts the worker calls (INV-39); the bucket hosts come from the environment. */
-export const OUTBOUND_HOSTS = { resend: 'api.resend.com', apple: 'appleid.apple.com' } as const;
+export const OUTBOUND_HOSTS = {
+  resend: 'api.resend.com',
+  apple: 'appleid.apple.com',
+  expo: 'exp.host',
+} as const;
 /** Every outbound call settles or is abandoned within its host's time (CTL-37). */
 export const OUTBOUND_TIMEOUT_MS = {
   resend: 10_000,
   apple: 5_000, // CTL-37
+  expo: 10_000, // CTL-37
   bucket: 30_000,
 } as const;
 
@@ -49,6 +54,8 @@ function timeoutFor(host: string): number {
       return OUTBOUND_TIMEOUT_MS.resend;
     case OUTBOUND_HOSTS.apple:
       return OUTBOUND_TIMEOUT_MS.apple;
+    case OUTBOUND_HOSTS.expo:
+      return OUTBOUND_TIMEOUT_MS.expo;
     default:
       return OUTBOUND_TIMEOUT_MS.bucket;
   }

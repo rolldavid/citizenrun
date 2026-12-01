@@ -10,8 +10,9 @@ export type WorkerOwnerInputVariable = {
     | 'ADMIN_EMAILS'
     | 'APPLE_TEAM_ID'
     | 'APPLE_KEY_ID'
-    | 'APPLE_PRIVATE_KEY';
-  ownerInput: 'OI-resend' | 'OI-admin-emails' | 'OI-apple-identifiers';
+    | 'APPLE_PRIVATE_KEY'
+    | 'EXPO_ACCESS_TOKEN';
+  ownerInput: 'OI-resend' | 'OI-admin-emails' | 'OI-apple-identifiers' | 'OI-expo-push';
 };
 
 /** The worker's validated environment and the named values derived from it. */
@@ -58,6 +59,8 @@ export type WorkerEnv = Readonly<{
   APPLE_KEY_ID: string | null;
   /** The PKCS#8 PEM with its line feeds restored, or null. */
   APPLE_PRIVATE_KEY: string | null;
+  /** The push service's access token (enhanced push security, D-247), or null. */
+  EXPO_ACCESS_TOKEN: string | null;
   /** What loadEnv found for the owner inputs, for the start-up report. */
   ownerInputReport: Readonly<{
     missing: readonly WorkerOwnerInputVariable[];
@@ -65,6 +68,8 @@ export type WorkerEnv = Readonly<{
   }>;
   /** Named values derived from APP_ENV here and nowhere else. */
   captureMail: boolean;
+  /** True in local and ci while EXPO_ACCESS_TOKEN is unset: pushes are held in memory (D-557). */
+  capturePush: boolean;
   envLabel: 'local' | 'ci' | 'staging' | 'production';
 }>;
 
@@ -76,6 +81,7 @@ export const WORKER_OWNER_INPUTS: readonly WorkerOwnerInputVariable[] = Object.f
   Object.freeze({ variable: 'APPLE_TEAM_ID', ownerInput: 'OI-apple-identifiers' } as const),
   Object.freeze({ variable: 'APPLE_KEY_ID', ownerInput: 'OI-apple-identifiers' } as const),
   Object.freeze({ variable: 'APPLE_PRIVATE_KEY', ownerInput: 'OI-apple-identifiers' } as const),
+  Object.freeze({ variable: 'EXPO_ACCESS_TOKEN', ownerInput: 'OI-expo-push' } as const),
 ]);
 
 // The owner inputs a deployed worker cannot start without (D-557); the Apple ones are optional.
@@ -83,6 +89,7 @@ const REQUIRED_WHEN_DEPLOYED: ReadonlySet<string> = new Set([
   'RESEND_API_KEY',
   'EMAIL_FROM',
   'ADMIN_EMAILS',
+  'EXPO_ACCESS_TOKEN',
 ]);
 
 type OwnerVariable = WorkerOwnerInputVariable['variable'];
@@ -102,6 +109,8 @@ const EMAIL_FROM_PATTERN = /^([^<>\r\n]{1,100} <[^\s@<>]+@[^\s@<>]+>|[^\s@<>]+@[
 const COMMIT_SHA_PATTERN = /^[0-9a-f]{7,40}$/;
 const APP_SECRET_PATTERN = /^[0-9a-fA-F]{64}$/;
 const APPLE_ID_PATTERN = /^[A-Z0-9]{10}$/;
+// Printable ASCII with no space, 16 to 512 characters.
+const EXPO_ACCESS_TOKEN_PATTERN = /^[\x21-\x7E]{16,512}$/;
 const APPLE_PRIVATE_KEY_MAX_LENGTH = 8192;
 const PEM_HEADER = '-----BEGIN PRIVATE KEY-----';
 const PEM_FOOTER = '-----END PRIVATE KEY-----';
@@ -270,6 +279,10 @@ function isAppleId(value: string): boolean {
   return APPLE_ID_PATTERN.test(value);
 }
 
+function isExpoAccessToken(value: string): boolean {
+  return EXPO_ACCESS_TOKEN_PATTERN.test(value);
+}
+
 function inReportOrder(variables: ReadonlySet<OwnerVariable>): readonly WorkerOwnerInputVariable[] {
   return Object.freeze(WORKER_OWNER_INPUTS.filter((row) => variables.has(row.variable)));
 }
@@ -296,6 +309,7 @@ type OwnerValues = {
   APPLE_TEAM_ID: string | null;
   APPLE_KEY_ID: string | null;
   APPLE_PRIVATE_KEY: string | null;
+  EXPO_ACCESS_TOKEN: string | null;
   missing: readonly WorkerOwnerInputVariable[];
   invalid: readonly WorkerOwnerInputVariable[];
 };
@@ -304,10 +318,11 @@ function valueOf<T>(parsed: Parsed<T>): T | null {
   return parsed.kind === 'ok' ? parsed.value : null;
 }
 
-// The owner inputs (D-416): null when unset; RESEND_API_KEY, EMAIL_FROM and ADMIN_EMAILS required
-// in staging and production (D-557), the Apple ones optional everywhere; the key and the sender
-// together; and a malformed value treated as unset in local and ci (reported as invalid) and
-// refused in staging and production. The worker reads no other Apple variable (D-423).
+// The owner inputs (D-416): null when unset; RESEND_API_KEY, EMAIL_FROM, ADMIN_EMAILS and
+// EXPO_ACCESS_TOKEN required in staging and production (D-557), the Apple ones optional
+// everywhere; the key and the sender together; and a malformed value treated as unset in local
+// and ci (reported as invalid) and refused in staging and production. The worker reads no other
+// Apple variable (D-423).
 function parseOwnerInputs(
   appEnv: WorkerEnv['APP_ENV'],
   source: Source,
@@ -327,6 +342,7 @@ function parseOwnerInputs(
     APPLE_TEAM_ID: read('APPLE_TEAM_ID', matching(isAppleId)),
     APPLE_KEY_ID: read('APPLE_KEY_ID', matching(isAppleId)),
     APPLE_PRIVATE_KEY: read('APPLE_PRIVATE_KEY', parseApplePrivateKey),
+    EXPO_ACCESS_TOKEN: read('EXPO_ACCESS_TOKEN', matching(isExpoAccessToken)),
   } satisfies Record<OwnerVariable, Parsed<unknown>>;
 
   const unset = new Set<OwnerVariable>();
@@ -368,6 +384,7 @@ function parseOwnerInputs(
     APPLE_TEAM_ID: valueOf(parsed.APPLE_TEAM_ID),
     APPLE_KEY_ID: valueOf(parsed.APPLE_KEY_ID),
     APPLE_PRIVATE_KEY: valueOf(parsed.APPLE_PRIVATE_KEY),
+    EXPO_ACCESS_TOKEN: valueOf(parsed.EXPO_ACCESS_TOKEN),
     missing: inReportOrder(reportedMissing),
     invalid: isDeployed ? Object.freeze([]) : inReportOrder(invalid),
   };
@@ -426,8 +443,10 @@ export function loadEnv(source: Source = process.env): WorkerEnv {
     APPLE_TEAM_ID: owner.APPLE_TEAM_ID,
     APPLE_KEY_ID: owner.APPLE_KEY_ID,
     APPLE_PRIVATE_KEY: owner.APPLE_PRIVATE_KEY,
+    EXPO_ACCESS_TOKEN: owner.EXPO_ACCESS_TOKEN,
     ownerInputReport: Object.freeze({ missing: owner.missing, invalid: owner.invalid }),
     captureMail: (appEnv === 'local' || appEnv === 'ci') && owner.RESEND_API_KEY === null,
+    capturePush: (appEnv === 'local' || appEnv === 'ci') && owner.EXPO_ACCESS_TOKEN === null,
     envLabel: appEnv,
   });
 }

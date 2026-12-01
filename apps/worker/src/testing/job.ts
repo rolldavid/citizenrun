@@ -24,12 +24,14 @@ import type { WorkerEnv } from '../env.ts';
 import { JobFailedError, errorClassOf } from '../jobs/types.ts';
 import type { AnyJobDefinition, JobDefinition } from '../jobs/types.ts';
 import type { OutboundFetch } from '../lib/outbound-fetch.ts';
+import type { PushClient } from '../lib/push.ts';
 import type { Bucket } from '../lib/storage.ts';
 import { QUEUE_OPTIONS } from '../queue-options.ts';
 import { QUEUE_REGISTRY, executeJob } from '../queues.ts';
 import { testWorkerEnv } from './env.ts';
 import { CaptureMailer } from './fakes/mailer.ts';
 import { createFakeOutbound } from './fakes/outbound.ts';
+import { FakePush } from './fakes/push.ts';
 
 /**
  * Changes to the test environment, in which every owner value is null (rule 2.8). A string, or
@@ -53,6 +55,8 @@ export type RunJobOverrides = {
   keys?: KeyRing;
   /** Default: a fake with no routes, so any outside call throws UnexpectedOutboundCall. */
   outbound?: OutboundFetch;
+  /** Default: a new FakePush. */
+  push?: PushClient;
   /** The job's metadata: drives `isFinalAttempt` and the replay key. */
   job?: Partial<{ id: string; retryCount: number; createdOn: Date }>;
   retryCount?: number;
@@ -66,6 +70,8 @@ export type RunJobResult = {
   error: unknown;
   ctx: JobContext;
   mailer: CaptureMailer;
+  /** The push client the handler got. */
+  push: PushClient;
   logs: CapturedLine[];
 };
 
@@ -95,6 +101,7 @@ const touch = (): Promise<void> => Promise.resolve();
 const DERIVED_ENV_MEMBERS: ReadonlySet<string> = new Set([
   'ownerInputReport',
   'captureMail',
+  'capturePush',
   'envLabel',
 ]);
 
@@ -121,6 +128,7 @@ function buildEnv(base: Record<string, string>, overrides: RunJobEnv | undefined
 async function testRuntime(input: {
   clock: FakeClock;
   mailer: CaptureMailer;
+  push: PushClient;
   env?: RunJobEnv;
   db?: Db;
   enqueue?: Enqueue;
@@ -148,6 +156,7 @@ async function testRuntime(input: {
     enqueue: input.enqueue ?? createEnqueue(await testBoss()),
     storage: { backups, media, data },
     mailer: input.mailer,
+    push: input.push,
     keys: input.keys ?? loadKeyRing(env.APP_SECRET, env.APP_SECRET_PREVIOUS),
     outbound: input.outbound ?? createFakeOutbound().fetch,
     clock: input.clock,
@@ -158,8 +167,8 @@ async function testRuntime(input: {
 /**
  * Runs one handler in process with the test dependencies (TEST-harness-job): this worker's
  * database, a send-only boss, the test `backups`, `media` and `data` buckets, a new CaptureMailer, the
- * test key ring, an outbound fake with no routes, the log capture, the test environment, a
- * FakeClock, a no-op `touch` and `retryLimit` 2. The payload is parsed as the worker parses it; a
+ * test key ring, an outbound fake with no routes, a new FakePush, the log capture, the test
+ * environment, a FakeClock, a no-op `touch` and `retryLimit` 2. The payload is parsed as the worker parses it; a
  * payload that fails its schema never reaches `handle` and is `permanent`. Reports `completed`,
  * `permanent` or `failed` without throwing.
  */
@@ -170,9 +179,11 @@ export async function runJob<N extends JobName>(
 ): Promise<RunJobResult> {
   const clock = overrides.clock ?? new FakeClock();
   const mailer = overrides.mailer ?? new CaptureMailer();
+  const push = overrides.push ?? new FakePush();
   const runtime = await testRuntime({
     clock,
     mailer,
+    push,
     ...(overrides.env === undefined ? {} : { env: overrides.env }),
     ...(overrides.db === undefined ? {} : { db: overrides.db }),
     ...(overrides.enqueue === undefined ? {} : { enqueue: overrides.enqueue }),
@@ -200,6 +211,7 @@ export async function runJob<N extends JobName>(
     error: result.error,
     ctx,
     mailer,
+    push: ctx.push,
     logs: captureLogs().lines,
   };
 }
@@ -224,7 +236,8 @@ async function oldestReadyQueue(names: readonly JobName[]): Promise<JobName | nu
  * gives each queue, oldest first, completing or failing each job, until no ready job is left in
  * `queues` (default every registry queue) or `max` (default 50) ran. A permanent failure completes
  * its job. Throws when a ready job's queue has no handler in the registry. The contexts get
- * runJob's defaults: the test buckets and key ring and an outbound fake with no routes.
+ * runJob's defaults: the test buckets and key ring, an outbound fake with no routes and a new
+ * FakePush.
  */
 export async function runQueued(
   options: {
@@ -233,6 +246,7 @@ export async function runQueued(
     registry?: readonly AnyJobDefinition[];
     clock?: FakeClock;
     mailer?: CaptureMailer;
+    push?: PushClient;
   } = {},
 ): Promise<{ name: string; id: string; outcome: 'completed' | 'failed' }[]> {
   const registry = options.registry ?? QUEUE_REGISTRY;
@@ -246,6 +260,7 @@ export async function runQueued(
   const runtime = await testRuntime({
     clock: options.clock ?? new FakeClock(),
     mailer: options.mailer ?? new CaptureMailer(),
+    push: options.push ?? new FakePush(),
   });
   while (ran.length < max) {
     const name = await oldestReadyQueue(names);

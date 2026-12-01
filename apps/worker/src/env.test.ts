@@ -7,6 +7,7 @@ import { WORKER_OWNER_INPUTS, loadEnv, logMissingOwnerInputs, missingOwnerInputs
 const FIXTURE_KEY = 're_fixture_0000000000';
 const FIXTURE_FROM = 'Fixture <alerts@mail.example.test>';
 const FIXTURE_ADMINS = 'admin@example.test';
+const FIXTURE_EXPO_TOKEN = 'fixture-expo-token-0001';
 // The local constant of the .env.example files: never a real secret.
 const LOCAL_APP_SECRET = '0'.repeat(64);
 const APPLE_VARIABLES = ['APPLE_TEAM_ID', 'APPLE_KEY_ID', 'APPLE_PRIVATE_KEY'] as const;
@@ -28,6 +29,7 @@ const APPLE_OWNER_INPUTS = APPLE_VARIABLES.map((variable) => ({
   variable,
   ownerInput: 'OI-apple-identifiers',
 }));
+const EXPO_OWNER_INPUT = { variable: 'EXPO_ACCESS_TOKEN', ownerInput: 'OI-expo-push' };
 
 /** A PKCS#8 PEM made for the test, never a real key. */
 function fixturePem(): string {
@@ -72,6 +74,7 @@ function deployed(appEnv: 'staging' | 'production', extra: Source = {}): Source 
     RESEND_API_KEY: FIXTURE_KEY,
     EMAIL_FROM: FIXTURE_FROM,
     ADMIN_EMAILS: FIXTURE_ADMINS,
+    EXPO_ACCESS_TOKEN: FIXTURE_EXPO_TOKEN,
     ...extra,
   });
 }
@@ -124,15 +127,17 @@ describe('loadEnv', () => {
         { variable: 'EMAIL_FROM', ownerInput: 'OI-resend' },
         { variable: 'ADMIN_EMAILS', ownerInput: 'OI-admin-emails' },
         ...APPLE_OWNER_INPUTS,
+        EXPO_OWNER_INPUT,
       ]);
       const log = captured();
       logMissingOwnerInputs(env, log.logger);
-      expect(log.lines).toHaveLength(6);
+      expect(log.lines).toHaveLength(7);
       expect(log.lines.map((line) => line.variable)).toEqual([
         'RESEND_API_KEY',
         'EMAIL_FROM',
         'ADMIN_EMAILS',
         ...APPLE_VARIABLES,
+        'EXPO_ACCESS_TOKEN',
       ]);
       for (const line of log.lines) {
         expect(line.level).toBe('warn');
@@ -146,6 +151,7 @@ describe('loadEnv', () => {
         'OI-apple-identifiers',
         'OI-apple-identifiers',
         'OI-apple-identifiers',
+        'OI-expo-push',
       ]);
     }
   });
@@ -164,18 +170,25 @@ describe('loadEnv', () => {
     const missing = log.lines
       .filter((line) => line.event === 'env.input_missing')
       .map((line) => line.variable);
-    expect(missing).toEqual(['RESEND_API_KEY', 'EMAIL_FROM', 'ADMIN_EMAILS', ...APPLE_VARIABLES]);
+    expect(missing).toEqual([
+      'RESEND_API_KEY',
+      'EMAIL_FROM',
+      'ADMIN_EMAILS',
+      ...APPLE_VARIABLES,
+      'EXPO_ACCESS_TOKEN',
+    ]);
     // The worker reads neither client id (D-423), so neither is reported.
     expect(missing).not.toContain('APPLE_BUNDLE_ID');
     expect(missing).not.toContain('APPLE_SERVICES_ID');
   });
 
-  it('lists the six owner inputs in report order', () => {
+  it('lists the seven owner inputs in report order', () => {
     expect(WORKER_OWNER_INPUTS.map((row) => row.variable)).toEqual([
       'RESEND_API_KEY',
       'EMAIL_FROM',
       'ADMIN_EMAILS',
       ...APPLE_VARIABLES,
+      'EXPO_ACCESS_TOKEN',
     ]);
   });
 
@@ -323,7 +336,7 @@ describe('loadEnv', () => {
       expect(env.ADMIN_EMAILS).toEqual(['admin@example.test']);
       // The Apple variables may be unset on a deployed worker (D-557).
       expect(missingOwnerInputs(env)).toEqual(APPLE_OWNER_INPUTS);
-      for (const name of ['RESEND_API_KEY', 'EMAIL_FROM', 'ADMIN_EMAILS']) {
+      for (const name of ['RESEND_API_KEY', 'EMAIL_FROM', 'ADMIN_EMAILS', 'EXPO_ACCESS_TOKEN']) {
         expect(refusal(deployed(appEnv, { [name]: undefined })).variables).toEqual([name]);
       }
     }
@@ -436,6 +449,74 @@ describe('loadEnv', () => {
         .captureMail,
     ).toBe(false);
     expect(loadEnv(deployed('staging')).captureMail).toBe(false);
+  });
+
+  it('the push token is optional in local and ci', () => {
+    for (const appEnv of ['local', 'ci']) {
+      const env = loadEnv(infra(appEnv));
+      expect(env.EXPO_ACCESS_TOKEN).toBeNull();
+      expect(env.capturePush).toBe(true);
+      expect(missingOwnerInputs(env)).toContainEqual(EXPO_OWNER_INPUT);
+      const log = captured();
+      logMissingOwnerInputs(env, log.logger);
+      expect(log.lines).toContainEqual(
+        expect.objectContaining({
+          level: 'warn',
+          event: 'env.input_missing',
+          variable: 'EXPO_ACCESS_TOKEN',
+          ownerInput: 'OI-expo-push',
+        }),
+      );
+    }
+  });
+
+  it('a deployed worker needs the push token', () => {
+    for (const appEnv of ['staging', 'production'] as const) {
+      const error = refusal(deployed(appEnv, { EXPO_ACCESS_TOKEN: undefined }));
+      expect(error.variables).toEqual(['EXPO_ACCESS_TOKEN']);
+      expect(error.message).toContain('EXPO_ACCESS_TOKEN');
+      const env = loadEnv(deployed(appEnv));
+      expect(env.EXPO_ACCESS_TOKEN).toBe(FIXTURE_EXPO_TOKEN);
+      expect(env.capturePush).toBe(false);
+      expect(missingOwnerInputs(env)).not.toContainEqual(EXPO_OWNER_INPUT);
+    }
+  });
+
+  it('a malformed push token is reported by name', () => {
+    const value = marker();
+    const bad = `has a space ${value}`;
+    for (const appEnv of ['staging', 'production'] as const) {
+      const error = refusal(deployed(appEnv, { EXPO_ACCESS_TOKEN: bad }));
+      expect(error.variables).toEqual(['EXPO_ACCESS_TOKEN']);
+      expect(error.message).toContain('EXPO_ACCESS_TOKEN');
+      expect(String(error)).not.toContain(value);
+      expect(JSON.stringify(error)).not.toContain(value);
+      expect(String(error.stack)).not.toContain(value);
+    }
+    for (const tooShort of ['short-token', 'x'.repeat(513)]) {
+      expect(refusal(deployed('staging', { EXPO_ACCESS_TOKEN: tooShort })).variables).toEqual([
+        'EXPO_ACCESS_TOKEN',
+      ]);
+    }
+    // In local and ci a malformed token is treated as unset and reported by name only.
+    const env = loadEnv(infra('ci', { EXPO_ACCESS_TOKEN: bad }));
+    expect(env.EXPO_ACCESS_TOKEN).toBeNull();
+    expect(env.capturePush).toBe(true);
+    expect(env.ownerInputReport.invalid).toEqual([EXPO_OWNER_INPUT]);
+    const log = captured();
+    logMissingOwnerInputs(env, log.logger);
+    expect(log.lines).toContainEqual(
+      expect.objectContaining({ event: 'env.input_invalid', variable: 'EXPO_ACCESS_TOKEN' }),
+    );
+    expect(log.raw.join('\n')).not.toContain(value);
+  });
+
+  it('capture mode is off when the token is set', () => {
+    const env = loadEnv(infra('ci', { EXPO_ACCESS_TOKEN: FIXTURE_EXPO_TOKEN }));
+    expect(env.EXPO_ACCESS_TOKEN).toBe(FIXTURE_EXPO_TOKEN);
+    expect(env.capturePush).toBe(false);
+    expect(missingOwnerInputs(env)).not.toContainEqual(EXPO_OWNER_INPUT);
+    expect(loadEnv(infra('local', { EXPO_ACCESS_TOKEN: 'x'.repeat(512) })).capturePush).toBe(false);
   });
 
   it('defaults the log level and the path style, and ignores unknown and later variables', () => {
