@@ -5,7 +5,14 @@ import type { Db, Tx } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
 import type { MediaAssetWriter } from './assets.ts';
 import { ID_CHUNK, chunk } from './chunk.ts';
+import {
+  DEADLINE_NOTICES_MAX,
+  detectDeadlineChanges,
+  enqueueDeadlineNotices,
+  recordDeadlineNoticeCount,
+} from './change-events.ts';
 import { BundleAssetError, copyAssets } from './copy-assets.ts';
+import { applyForms } from './forms.ts';
 import { applyGeometry } from './geometry.ts';
 import { evaluateHolds } from './holds.ts';
 import { prepareLoad, recordRejection } from './prepare.ts';
@@ -62,6 +69,7 @@ export const LOAD_ANALYZED_TABLES = [
   'officeholders',
   'powers',
   'search_synonyms',
+  'forms',
   'zip_centroids',
 ] as const;
 
@@ -190,7 +198,22 @@ async function record(db: Db, prepared: PreparedLoad, opts: LoadOptions): Promis
         { tx, singletonKey: 'score-all' },
       );
     }
-    const stats: BundleStats = { ...prepared.stats, counts: await countChanges(tx, prepared) };
+    // The upsert transaction wrote the deadline notices' count; an attempt that found nothing
+    // new (a retry after the upsert committed) keeps it (PIPE-loader-change-events rule 3).
+    const [stored] = await tx.execute<{ n: number | null }>(
+      sql`select (stats -> 'notices' ->> 'deadline_changed')::int as n from data_bundles
+          where id = ${prepared.bundleId}::uuid`,
+      'objects',
+    );
+    const notices = prepared.stats.notices ?? { deadline_changed: 0, new_candidacies: 0 };
+    const stats: BundleStats = {
+      ...prepared.stats,
+      counts: await countChanges(tx, prepared),
+      notices: {
+        ...notices,
+        deadline_changed: Math.max(notices.deadline_changed, stored?.n ?? 0),
+      },
+    };
     await writeStats(tx, prepared.bundleId, 'loaded', stats, opts.now);
     // index: bundle_rows pkey (bundle_id prefix)
     await tx.execute(
@@ -222,9 +245,15 @@ export async function loadBundle(
   // staging fall back to nested loops that scan the staged file once per row.
   await db.execute(sql`analyze staging.bundle_rows, staging.district_geometry`);
 
+  // Before anything is written: the live rows are still the old ones (PIPE-loader-change-events).
+  const notices = await detectDeadlineChanges(db, bundleId, prepared.manifest, opts.now, opts.log);
+
   if (!opts.approved) {
     const today = localDateTimeIn(HOLD_TODAY_ZONE, opts.now).date;
     const { holds } = await evaluateHolds(db, bundleId, today);
+    if (notices.length > DEADLINE_NOTICES_MAX) {
+      holds.push('deadline_notices');
+    }
     if (holds.length > 0) {
       // Nothing is notified here: J-bundle.load sends the one bundle_held alert.
       const stats: BundleStats = { ...prepared.stats, holds };
@@ -252,6 +281,12 @@ export async function loadBundle(
   );
   await db.transaction(async (tx) => {
     await applyUpsert(tx, { bundleId, now: opts.now, files, photos });
+    if (files.has('forms')) {
+      await applyForms(tx, bundleId);
+    }
+    // After the last upsert, so the notices commit exactly when the changed rows do.
+    await enqueueDeadlineNotices(tx, opts.enqueue, bundleId, notices);
+    await recordDeadlineNoticeCount(tx, bundleId, notices.length, prepared.stats);
   });
 
   await applyGeometry(db, bundleId, prepared.geometry.states, prepared.geometry.staged, opts.log);

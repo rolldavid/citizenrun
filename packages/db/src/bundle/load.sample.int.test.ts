@@ -1,3 +1,4 @@
+import { BUNDLE_SCHEMA_REVISION } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SAMPLE_MANIFEST_PATH } from '../seed/steps/020-sample-bundle.ts';
@@ -108,11 +109,11 @@ describe('the loader on the sample bundle', () => {
     expect([...queued].sort()).toEqual(withPowers);
   });
 
-  it('the sample loads at revision 1', { timeout: LOAD_TIMEOUT_MS }, async () => {
+  it('the sample loads at the bundle revision', { timeout: LOAD_TIMEOUT_MS }, async () => {
     const db = getTestDb();
     const reader = diskReader(SAMPLE_MANIFEST_PATH);
     const manifest = await reader.readManifest('manifest.json');
-    expect(manifest.schema_revision).toBe(1);
+    expect(manifest.schema_revision).toBe(BUNDLE_SCHEMA_REVISION);
     const bundleId = await db.transaction((tx) =>
       insertLoadingBundle(tx, { version: manifest.version, kind: 'full' }),
     );

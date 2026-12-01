@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  BallotLineSchema,
   ConfidenceSchema,
   ElectionKindSchema,
   FieldMetaMapSchema,
@@ -385,3 +386,47 @@ export const BSearchSynonymSchema = z.strictObject({
     .max(20),
 });
 export type BSearchSynonym = z.infer<typeof BSearchSynonymSchema>;
+
+/** The stored field map of a fillable form (forms.field_map, D-334): which AcroForm field gets which runner value. */
+export const FieldMapSchema = z.strictObject({
+  fields: z
+    .array(
+      z.strictObject({
+        pdf_name: text(200),
+        type: z.enum(['text', 'checkbox', 'radio', 'choice']),
+        source: z.enum(['name', 'address', 'office', 'district', 'election_date', 'party']),
+        option_value: text(200).nullable(),
+        max_length: z.int().min(1).max(10_000).nullable(),
+        note: text(300).nullable(),
+      }),
+    )
+    .min(1)
+    .max(200),
+  never_fill: z.array(text(200)).max(200),
+  flatten: z.boolean(),
+  rows_per_sheet: z.int().min(1).max(200).nullable(),
+});
+/** A form's field map as the bundle and forms.field_map store it. */
+export type FieldMap = z.infer<typeof FieldMapSchema>;
+
+/** One official candidate form of the forms file (B-forms): a fillable form carries its field map. */
+export const BFormSchema = z
+  .strictObject({
+    source_key: SourceKeySchema,
+    state: StateCodeSchema,
+    office_type_id: RefIdSchema.nullable(),
+    jurisdiction_key: SourceKeySchema.nullable(),
+    kind: z.enum(['declaration', 'petition', 'finance_registration', 'other']),
+    ballot_line: BallotLineSchema.nullable(),
+    title: text(300),
+    source_url: SafeUrlSchema,
+    asset: RelPathSchema, // '../../assets/forms/<sha256>.pdf'
+    sha256: Hex64Schema,
+    field_map: FieldMapSchema.nullable(),
+    status: z.enum(['fillable', 'link_only']),
+    check_by_hand: z.boolean(),
+    checked_at: IsoInstantSchema,
+  })
+  .refine((f) => f.status === 'link_only' || f.field_map !== null);
+/** One row of the forms file. */
+export type BForm = z.infer<typeof BFormSchema>;

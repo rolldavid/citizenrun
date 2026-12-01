@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   elections,
   filingTracks,
+  forms,
   officePowers,
   offices,
   results,
@@ -29,6 +30,7 @@ const TABLES: { readonly [T in LoaderTable]: Table } = {
   results,
   powers,
   search_synonyms: searchSynonyms,
+  forms,
 };
 
 function columnNames(table: Table): string[] {
@@ -98,6 +100,14 @@ describe('the loader columns', () => {
     expect(LOADER_COLUMNS.powers.map((column) => column.name)).toEqual(['phrases']);
     expect(LOADER_COLUMNS.search_synonyms.map((column) => column.name)).toEqual(['expands_to']);
     expect(RETIRING_TABLES).not.toContain('results');
+  });
+
+  it('records every forms column but id and created_at', () => {
+    expect(KEY_COLUMNS.forms).toEqual(['id']);
+    expect(RETIRING_TABLES).not.toContain('forms');
+    const recorded = LOADER_COLUMNS.forms.map((column) => column.name);
+    expect(recorded).toHaveLength(14);
+    expect([...recorded, 'id', 'created_at'].sort()).toEqual(columnNames(forms).sort());
   });
 
   it('nothing private is recorded', () => {

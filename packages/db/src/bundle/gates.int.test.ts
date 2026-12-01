@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { LOADER_SCHEMA_REVISION } from '@citizenrun/shared';
 import { asc, eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { officePowers } from '../schema/civic.ts';
@@ -200,7 +201,9 @@ describe('the gates', () => {
         fault('revision').build(await baseInput()),
         'schema_compatible',
       );
-      expect(failedDetail(stats)).toBe('schema_revision 2 above 1');
+      expect(failedDetail(stats)).toBe(
+        `schema_revision ${String(LOADER_SCHEMA_REVISION + 1)} above ${String(LOADER_SCHEMA_REVISION)}`,
+      );
     });
 
     it('rejects a revision 0 manifest listing a results file', async () => {
@@ -246,9 +249,9 @@ describe('the gates', () => {
             files: [
               ...manifest.files,
               {
-                name: 'forms',
+                name: 'filings',
                 state: null,
-                path: 'forms.ndjson.gz',
+                path: 'filings.ndjson.gz',
                 sha256: '0'.repeat(64),
                 bytes: 0,
                 rows: 0,
@@ -263,7 +266,7 @@ describe('the gates', () => {
           );
         },
       );
-      expect(failedDetail(stats)).toBe('file forms not supported');
+      expect(failedDetail(stats)).toBe('file filings not supported');
     });
 
     it('rejects a manifest of kind filings', async () => {

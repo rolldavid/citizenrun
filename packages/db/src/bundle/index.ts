@@ -10,6 +10,22 @@ export { GATE_ORDER } from './gates.ts';
 export type { AssetRef } from './gates.ts';
 export * from './prepare.ts';
 export * from './load.ts';
+export { applyForms } from './forms.ts';
+export {
+  DEADLINE_NOTICES_MAX,
+  DEADLINE_NOTICE_DELAY_SECONDS,
+  detectDeadlineChanges,
+  enqueueDeadlineNotices,
+} from './change-events.ts';
+export type { DeclarationNotice } from './change-events.ts';
+export { diffDeclaration, selectedTrackKinds } from './change-diff.ts';
+export type {
+  DeclarationSide,
+  FormState,
+  OfficeRequirements,
+  TrackKind,
+  TrackValues,
+} from './change-diff.ts';
 export { refreshPowerSearch } from './power-search.ts';
 export {
   DISPLAY_BANDS,

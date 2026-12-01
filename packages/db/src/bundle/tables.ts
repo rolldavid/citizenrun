@@ -3,6 +3,7 @@ import {
   BDistrictSchema,
   BElectionSchema,
   BFilingTrackSchema,
+  BFormSchema,
   BGeometrySchema,
   BGivenNameAliasSchema,
   BJurisdictionSchema,
@@ -37,11 +38,15 @@ const STAGING_ORDER = [
   'officeholders',
   'power_phrases',
   'search_synonyms',
+  'forms',
 ] as const satisfies readonly BundleFileName[];
 
-/** PIPE-loader's staging order for the full-bundle files of every revision up to LOADER_SCHEMA_REVISION. */
+/** The revision whose files the loader stages: forms one revision before the writer may emit them (the writer's rule binds the writer only). */
+export const STAGED_FILES_REVISION = Math.max(LOADER_SCHEMA_REVISION, 2);
+
+/** PIPE-loader's staging order for the full-bundle files of every revision up to STAGED_FILES_REVISION. */
 export const FULL_FILES = STAGING_ORDER.filter((name) =>
-  filesOfRevision(LOADER_SCHEMA_REVISION).includes(name),
+  filesOfRevision(STAGED_FILES_REVISION).includes(name),
 );
 export type FullFile = (typeof STAGING_ORDER)[number];
 
@@ -61,6 +66,7 @@ export const ROW_SCHEMAS: { readonly [F in FullFile | 'zip_centroids' | 'geometr
   officeholders: BOfficeholderSchema,
   power_phrases: BPowerPhrasesSchema,
   search_synonyms: BSearchSynonymSchema,
+  forms: BFormSchema,
   zip_centroids: BZipCentroidSchema,
   geometry: BGeometrySchema,
 };
@@ -81,6 +87,7 @@ export const CIVIC_ID_TABLE: { readonly [F in FullFile | 'zip_centroids']: Civic
   officeholders: 'officeholders',
   power_phrases: null, // keyed by the power id
   search_synonyms: null, // keyed by the term
+  forms: 'forms',
   zip_centroids: null,
 };
 

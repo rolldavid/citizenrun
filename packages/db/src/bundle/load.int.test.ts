@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { HeadObjectCommand } from '@aws-sdk/client-s3';
-import { civicId, newId, zctaKey } from '@citizenrun/shared';
+import { LOADER_SCHEMA_REVISION, civicId, newId, zctaKey } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -1342,12 +1342,14 @@ describe('loadBundle at schema revision 1', () => {
     expect(touched).toEqual([]);
   });
 
-  it('a revision 2 manifest is rejected', async () => {
+  it("a manifest above the loader's revision is rejected", async () => {
     const db = getTestDb();
     const { result } = await loadFixture(db, gateFault('revision').build(input(0)), { now: NOW });
     expect(result.status).toBe('rejected');
     expect(failedGates(result.stats)).toEqual(['schema_compatible']);
-    expect(result.stats.gates[0]?.detail).toBe('schema_revision 2 above 1');
+    expect(result.stats.gates[0]?.detail).toBe(
+      `schema_revision ${String(LOADER_SCHEMA_REVISION + 1)} above ${String(LOADER_SCHEMA_REVISION)}`,
+    );
   });
 
   it('display bands 0 to 2 keep shared edges', async () => {

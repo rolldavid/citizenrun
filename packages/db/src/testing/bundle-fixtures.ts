@@ -661,6 +661,7 @@ export function zzBundle(
     results: [],
     power_phrases: [],
     search_synonyms: [],
+    forms: [],
   };
   if (options.cd === true) {
     rows.districts.push(
@@ -770,9 +771,10 @@ export function zzBundle(
       expands_to: [...expands_to],
     }));
   }
-  const { results, power_phrases: powerPhrases, search_synonyms: synonyms, ...r0 } = rows;
+  const { results, power_phrases: powerPhrases, search_synonyms: synonyms, forms, ...r0 } = rows;
   return {
     ...r0,
+    ...(forms.length === 0 ? {} : { forms }),
     ...(options.results === undefined ? {} : { results }),
     ...(options.powerPhrases === true ? { power_phrases: powerPhrases } : {}),
     ...(options.searchSynonyms === true ? { search_synonyms: synonyms } : {}),
@@ -825,6 +827,7 @@ const SNAPSHOT_TABLES: readonly { table: string; keys: readonly string[] }[] = [
   { table: 'results', keys: ['id'] },
   { table: 'powers', keys: ['id'] },
   { table: 'search_synonyms', keys: ['term'] },
+  { table: 'forms', keys: ['id'] },
   { table: 'bundle_changes', keys: ['id'] },
   { table: 'users', keys: ['id'] },
 ];

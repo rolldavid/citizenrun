@@ -33,7 +33,8 @@ export type LoaderTable =
   | 'officeholders'
   | 'results'
   | 'powers'
-  | 'search_synonyms';
+  | 'search_synonyms'
+  | 'forms';
 
 export type LoaderColumn = { readonly name: string; readonly type: ColumnType };
 
@@ -61,6 +62,7 @@ export const KEY_COLUMNS: { readonly [T in LoaderTable]: readonly string[] } = {
   results: ['id'],
   powers: ['id'], // text, the power id
   search_synonyms: ['term'],
+  forms: ['id'],
 };
 
 /** The type of every key column. */
@@ -247,6 +249,23 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
   // Never search, name or description: no bundle writes them (T-powers).
   powers: cols(['phrases', 'text[]']),
   search_synonyms: cols(['expands_to', 'text[]']),
+  // Every column but id and created_at (T-forms).
+  forms: cols(
+    ['source_key', 'text'],
+    ['state', 'text'],
+    ['office_type_id', 'text'],
+    ['jurisdiction_id', 'uuid'],
+    ['kind', 'text'],
+    ['ballot_line', 'text'],
+    ['title', 'text'],
+    ['source_url', 'text'],
+    ['object_key', 'text'],
+    ['sha256', 'text'],
+    ['field_map', 'jsonb'],
+    ['status', 'text'],
+    ['check_by_hand', 'bool'],
+    ['checked_at', 'timestamptz'],
+  ),
 };
 
 const NAME = /^[a-z][a-z0-9_]*$/;

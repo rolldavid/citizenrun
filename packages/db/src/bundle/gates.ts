@@ -48,7 +48,8 @@ export const SHRINK_ALL_ROWS = [
   'filing_tracks',
   'officeholders',
   'results',
-] as const; // 'forms' joins with its file (r2)
+  'forms',
+] as const; // forms are never retired: every live row counts
 
 const DETAIL_ENTRIES = 20; // PIPE-loader-gates
 const DETAIL_MAX_CHARS = 2000; // T-data_bundles
@@ -100,10 +101,13 @@ export function checkCompatibility(
     return failed(name, `kind ${manifest.kind}`);
   }
   for (const file of manifest.files) {
-    // A file of a later revision than the manifest declares is never staged.
+    // A file of a later revision than the manifest declares is never staged; a file the loader
+    // stages before its own revision (forms) is accepted at the loader's revision.
     const allowed =
       kind === 'full'
-        ? isFullFile(file.name) && FILE_FIRST_REVISION[file.name] <= manifest.schema_revision
+        ? isFullFile(file.name) &&
+          Math.min(FILE_FIRST_REVISION[file.name], LOADER_SCHEMA_REVISION) <=
+            manifest.schema_revision
         : file.name === 'geometry' || file.name === 'zip_centroids';
     if (!allowed) {
       return failed(name, `file ${file.name} not supported`);
@@ -229,6 +233,7 @@ const REFERENCES: readonly Reference[] = [
   { file: 'officeholders', field: 'person_key', target: 'people', nullable: false },
   { file: 'results', field: 'office_key', target: 'offices', nullable: false },
   { file: 'results', field: 'election_key', target: 'elections', nullable: true },
+  { file: 'forms', field: 'jurisdiction_key', target: 'jurisdictions', nullable: true },
 ];
 
 /** The live tables a reference can resolve against when its target file is absent. */
@@ -375,6 +380,19 @@ async function referenceIdsGate(
     );
     entries.push(...found.map((line) => `power_phrases:${String(line)} power_id`));
   }
+  if (files.includes('forms') && entries.length < DETAIL_ENTRIES) {
+    // index: bundle_rows_key; office_types_pkey
+    const found = await lines(
+      db,
+      sql`select r.line from staging.bundle_rows r
+          where r.bundle_id = ${bundleId}::uuid and r.file = 'forms'
+            and r.data ->> 'office_type_id' is not null
+            and not exists (select 1 from office_types t where t.id = r.data ->> 'office_type_id')
+          order by r.line
+          limit ${DETAIL_ENTRIES - entries.length}`,
+    );
+    entries.push(...found.map((line) => `forms:${String(line)} office_type_id`));
+  }
   return gate('reference_ids', entries);
 }
 
@@ -513,6 +531,28 @@ export async function assetsGate(
     const asset = row.asset === null ? undefined : listed.get(posix.normalize(row.asset));
     if (asset === undefined) {
       entries.push(`people:${String(row.line)} asset not listed`);
+      continue;
+    }
+    used.set(asset.sha256, asset);
+  }
+  // A form's asset is a listed PDF whose hash is the row's (PIPE-loader-gates `assets`).
+  // index: bundle_rows_key
+  const forms = await db.execute<{ line: number; asset: string; sha256: string }>(
+    sql`select r.line, r.data ->> 'asset' as asset, r.data ->> 'sha256' as sha256
+        from staging.bundle_rows r
+        where r.bundle_id = ${bundleId}::uuid and r.file = 'forms'
+        order by r.line`,
+    'objects',
+  );
+  const listedForms = new Map(
+    manifest.assets
+      .filter((asset) => asset.kind === 'form' && asset.content_type === 'application/pdf')
+      .map((asset) => [posix.normalize(asset.path), asset] as const),
+  );
+  for (const row of forms) {
+    const asset = listedForms.get(posix.normalize(row.asset));
+    if (asset?.sha256 !== row.sha256) {
+      entries.push(`forms:${String(row.line)} asset not listed`);
       continue;
     }
     used.set(asset.sha256, asset);

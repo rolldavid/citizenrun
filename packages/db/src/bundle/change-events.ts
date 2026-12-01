@@ -1,0 +1,544 @@
+import { JOB_PAYLOADS, filingTrackKey, localDateTimeIn } from '@citizenrun/shared';
+import type { BundleManifest, DeadlineChange, Logger } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import type { Db, Tx } from '../client.ts';
+import type { Enqueue } from '../queue/enqueue.ts';
+import { diffDeclaration, selectedTrackKinds } from './change-diff.ts';
+import type {
+  DeclarationSide,
+  FormState,
+  OfficeRequirements,
+  OverridableColumn,
+  TrackKind,
+  TrackValues,
+} from './change-diff.ts';
+
+// PIPE-loader-change-events (R-057): before anything is written, every open
+// declaration of an office the bundle carries is compared, staged against live, and each one with a
+// change becomes one delayed `deadline_changed` notice. The reads never leave this module: no id
+// list, ballot line or value is logged (INV-06, INV-36).
+
+export type DeclarationNotice = {
+  readonly declarationId: string;
+  readonly officeId: string;
+  readonly electionId: string | null;
+  readonly changes: readonly DeadlineChange[];
+};
+
+/** Declarations read per page. */
+const PAGE_ROWS = 1000;
+/** The zone of a jurisdiction with none (L-days-until). */
+const FALLBACK_ZONE = 'America/New_York';
+/** The `deadline_notices` hold: more notices than this hold the bundle (PIPE-loader-hold-revert). */
+export const DEADLINE_NOTICES_MAX = 500;
+/** R-058: load-triggered notices wait 30 minutes, so a revert can cancel them. */
+export const DEADLINE_NOTICE_DELAY_SECONDS = 1800;
+const FIRST_ID = '00000000-0000-0000-0000-000000000000';
+const OVERRIDABLE: readonly OverridableColumn[] = [
+  'filing_fee_cents',
+  'signatures_required',
+  'where_to_file',
+  'eligibility',
+];
+/** L-target-election rule 2: the order of kinds when deadlines and dates tie. */
+const KIND_ORDER: Readonly<Record<string, number>> = { primary: 0, general: 1, special: 2 };
+
+type DeclarationRow = {
+  id: string;
+  office_id: string;
+  ballot_line: string | null;
+  election_id: string | null;
+  office_key: string;
+  partisan: boolean | null;
+  state: string;
+  office_type_id: string;
+  jurisdiction_id: string;
+  jurisdiction_key: string;
+  timezone: string | null;
+  filing_fee_cents: number | null;
+  signatures_required: number | null;
+  where_to_file: string | null;
+  eligibility: unknown;
+  overrides: unknown;
+};
+
+type ElectionRow = {
+  id: string;
+  source_key: string;
+  office_id: string;
+  election_date: string;
+  kind: string;
+  party: string | null;
+  filing_deadline: string | null;
+  retired: boolean;
+};
+
+type TrackRow = TrackValues & { key: string; track: string };
+
+type FormRow = {
+  id: string;
+  state: string;
+  office_type_id: string | null;
+  jurisdiction: string | null; // live: jurisdiction_id; staged: jurisdiction_key
+  ballot_line: string | null;
+  status: FormState['status'];
+  sha256: string;
+};
+
+const compareText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+const TRACK_KINDS: readonly string[] = [
+  'party_primary',
+  'independent',
+  'nonpartisan',
+  'write_in',
+  'incumbent',
+] satisfies readonly TrackKind[];
+
+function isTrackKind(value: string): value is TrackKind {
+  return TRACK_KINDS.includes(value);
+}
+
+/** L-target-election rules 1 and 2: the next fileable election, never a runoff; null when none. */
+function nextFileable(elections: readonly ElectionRow[], today: string): ElectionRow | null {
+  const open = elections.filter(
+    (e) =>
+      !e.retired &&
+      e.kind !== 'primary_runoff' &&
+      e.kind !== 'general_runoff' &&
+      (e.filing_deadline !== null ? e.filing_deadline >= today : e.election_date > today),
+  );
+  open.sort(
+    (a, b) =>
+      compareText(a.filing_deadline ?? a.election_date, b.filing_deadline ?? b.election_date) ||
+      compareText(a.election_date, b.election_date) ||
+      (KIND_ORDER[a.kind] ?? 3) - (KIND_ORDER[b.kind] ?? 3) ||
+      compareText(a.party ?? '', b.party ?? '') ||
+      compareText(a.id, b.id),
+  );
+  return open[0] ?? null;
+}
+
+function overriddenOf(overrides: unknown): Set<OverridableColumn> {
+  const found = new Set<OverridableColumn>();
+  if (overrides !== null && typeof overrides === 'object' && !Array.isArray(overrides)) {
+    for (const column of OVERRIDABLE) {
+      if (Object.hasOwn(overrides, column)) {
+        found.add(column);
+      }
+    }
+  }
+  return found;
+}
+
+function asInt(value: unknown): number | null {
+  return typeof value === 'number' ? value : null;
+}
+
+function asText(value: unknown): string | null {
+  return typeof value === 'string' ? value : null;
+}
+
+/** T-forms: the form's state is the office's, and each other key is null or the office's or the declaration's. */
+function applies(form: FormRow, d: DeclarationRow, jurisdiction: string): boolean {
+  return (
+    form.state === d.state &&
+    (form.office_type_id === null || form.office_type_id === d.office_type_id) &&
+    (form.jurisdiction === null || form.jurisdiction === jurisdiction) &&
+    (form.ballot_line === null || form.ballot_line === d.ballot_line)
+  );
+}
+
+function formsOf(
+  forms: readonly FormRow[],
+  d: DeclarationRow,
+  jurisdiction: string,
+): Map<string, FormState> {
+  const found = new Map<string, FormState>();
+  for (const form of forms) {
+    if (applies(form, d, jurisdiction)) {
+      found.set(form.id, { status: form.status, sha256: form.sha256 });
+    }
+  }
+  return found;
+}
+
+function tracksOf(
+  rows: ReadonlyMap<string, TrackRow>,
+  electionKey: string | null,
+  kinds: readonly TrackKind[],
+): Map<TrackKind, TrackValues> {
+  const tracks = new Map<TrackKind, TrackValues>();
+  if (electionKey === null) {
+    return tracks;
+  }
+  for (const kind of kinds) {
+    const row = rows.get(filingTrackKey(electionKey, kind));
+    if (row !== undefined) {
+      tracks.set(kind, {
+        opens_on: row.opens_on,
+        closes_on: row.closes_on,
+        closes_time: row.closes_time,
+        petition_opens: row.petition_opens,
+        petition_due: row.petition_due,
+        fee_cents: row.fee_cents,
+        signatures: row.signatures,
+        where_to_file: row.where_to_file,
+      });
+    }
+  }
+  return tracks;
+}
+
+async function declarationsPage(
+  db: Db,
+  bundleId: string,
+  after: string,
+): Promise<DeclarationRow[]> {
+  // index: declarations_office; offices_pkey; jurisdictions_pkey; bundle_rows_key
+  return db.execute<DeclarationRow>(
+    sql`select d.id, d.office_id, d.ballot_line, d.election_id, o.source_key as office_key,
+               o.partisan, o.state::text as state, o.office_type_id, o.jurisdiction_id,
+               j.source_key as jurisdiction_key, j.timezone,
+               o.filing_fee_cents::float8 as filing_fee_cents, o.signatures_required,
+               o.where_to_file, o.eligibility, o.overrides
+        from declarations d
+        join offices o on o.id = d.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
+        where d.ended_at is null and d.id > ${after}::uuid
+          and exists (select 1 from staging.bundle_rows s
+                      where s.bundle_id = ${bundleId}::uuid and s.file = 'offices'
+                        and s.source_key = o.source_key)
+        order by d.id
+        limit ${PAGE_ROWS}`,
+    'objects',
+  );
+}
+
+async function liveElections(
+  db: Db,
+  officeIds: readonly string[],
+  electionIds: readonly string[],
+): Promise<ElectionRow[]> {
+  // index: elections_contest_key; elections_pkey
+  return db.execute<ElectionRow>(
+    sql`select e.id, e.source_key, e.office_id, e.election_date::text as election_date, e.kind,
+               e.party, e.filing_deadline::text as filing_deadline,
+               e.retired_at is not null as retired
+        from elections e
+        where e.office_id = any(${sql.param(officeIds)}::uuid[])
+           or e.id = any(${sql.param(electionIds)}::uuid[])`,
+    'objects',
+  );
+}
+
+async function stagedElectionDates(
+  db: Db,
+  bundleId: string,
+  keys: readonly string[],
+): Promise<Map<string, string | null>> {
+  // index: bundle_rows_key
+  const rows = await db.execute<{ source_key: string; election_date: string | null }>(
+    sql`select s.source_key, s.data ->> 'election_date' as election_date
+        from staging.bundle_rows s
+        where s.bundle_id = ${bundleId}::uuid and s.file = 'elections'
+          and s.source_key = any(${sql.param(keys)}::text[])`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.source_key, row.election_date]));
+}
+
+/** The live tracks of the compared elections, keyed as the staged rows are: <election key>|<track>. */
+async function liveTracks(
+  db: Db,
+  elections: readonly ElectionRow[],
+): Promise<Map<string, TrackRow>> {
+  if (elections.length === 0) {
+    return new Map();
+  }
+  // index: filing_tracks_track_key; elections_pkey
+  const rows = await db.execute<TrackRow & { election_key: string }>(
+    sql`select e.source_key as election_key, t.track, t.opens_on::text as opens_on,
+               t.closes_on::text as closes_on, to_char(t.closes_time, 'HH24:MI') as closes_time,
+               t.petition_opens::text as petition_opens, t.petition_due::text as petition_due,
+               t.fee_cents::float8 as fee_cents, t.signatures, t.where_to_file
+        from filing_tracks t
+        join elections e on e.id = t.election_id
+        where t.election_id = any(${sql.param(elections.map((e) => e.id))}::uuid[])`,
+    'objects',
+  );
+  const keyed = new Map<string, TrackRow>();
+  for (const { election_key: electionKey, ...row } of rows) {
+    if (isTrackKind(row.track)) {
+      const key = filingTrackKey(electionKey, row.track);
+      keyed.set(key, { ...row, key });
+    }
+  }
+  return keyed;
+}
+
+async function stagedTracks(
+  db: Db,
+  bundleId: string,
+  keys: readonly string[],
+): Promise<Map<string, TrackRow>> {
+  // index: bundle_rows_key
+  const rows = await db.execute<{ key: string; data: Record<string, unknown> }>(
+    sql`select s.source_key as key, s.data from staging.bundle_rows s
+        where s.bundle_id = ${bundleId}::uuid and s.file = 'filing_tracks'
+          and s.source_key = any(${sql.param(keys)}::text[])`,
+    'objects',
+  );
+  return new Map(
+    rows.map(({ key, data }) => [
+      key,
+      {
+        key,
+        track: asText(data.track) ?? '',
+        opens_on: asText(data.opens_on),
+        closes_on: asText(data.closes_on),
+        closes_time: asText(data.closes_time),
+        petition_opens: asText(data.petition_opens),
+        petition_due: asText(data.petition_due),
+        fee_cents: asInt(data.fee_cents),
+        signatures: asInt(data.signatures),
+        where_to_file: asText(data.where_to_file),
+      },
+    ]),
+  );
+}
+
+async function stagedOffices(
+  db: Db,
+  bundleId: string,
+  keys: readonly string[],
+): Promise<Map<string, OfficeRequirements>> {
+  // index: bundle_rows_key
+  const rows = await db.execute<{ key: string; data: Record<string, unknown> }>(
+    sql`select s.source_key as key, s.data from staging.bundle_rows s
+        where s.bundle_id = ${bundleId}::uuid and s.file = 'offices'
+          and s.source_key = any(${sql.param(keys)}::text[])`,
+    'objects',
+  );
+  return new Map(
+    rows.map(({ key, data }) => [
+      key,
+      {
+        filing_fee_cents: asInt(data.filing_fee_cents),
+        signatures_required: asInt(data.signatures_required),
+        where_to_file: asText(data.where_to_file),
+        eligibility: data.eligibility ?? null,
+      },
+    ]),
+  );
+}
+
+async function liveForms(db: Db, states: readonly string[]): Promise<FormRow[]> {
+  // index: forms_lookup
+  return db.execute<FormRow>(
+    sql`select f.id, f.state::text as state, f.office_type_id, f.jurisdiction_id::text as jurisdiction,
+               f.ballot_line, f.status, f.sha256
+        from forms f
+        where f.state = any(${sql.param(states)}::text[])`,
+    'objects',
+  );
+}
+
+async function stagedForms(db: Db, bundleId: string): Promise<FormRow[]> {
+  // index: bundle_rows_key
+  return db.execute<FormRow>(
+    sql`select s.id, s.data ->> 'state' as state, s.data ->> 'office_type_id' as office_type_id,
+               s.data ->> 'jurisdiction_key' as jurisdiction, s.data ->> 'ballot_line' as ballot_line,
+               s.data ->> 'status' as status, s.data ->> 'sha256' as sha256
+        from staging.bundle_rows s
+        where s.bundle_id = ${bundleId}::uuid and s.file = 'forms'`,
+    'objects',
+  );
+}
+
+/** PIPE-loader-change-events rule 1: staged rows against live rows, before any civic write. Full bundles only. */
+export async function detectDeadlineChanges(
+  db: Db,
+  bundleId: string,
+  manifest: BundleManifest,
+  now: Date,
+  log?: Logger,
+): Promise<DeclarationNotice[]> {
+  const files = new Set<string>(manifest.files.map((file) => file.name));
+  if (manifest.kind !== 'full' || !files.has('offices')) {
+    return [];
+  }
+  // A table whose file is absent is left untouched, so its staged side is its live side.
+  const hasElections = files.has('elections');
+  const hasTracks = files.has('filing_tracks');
+  const compareForms = files.has('forms');
+  const staged = compareForms ? await stagedForms(db, bundleId) : [];
+  const live = new Map<string, FormRow[]>(); // by state, read once per state
+  const notices: DeclarationNotice[] = [];
+  let compared = 0;
+  let after = FIRST_ID;
+  for (;;) {
+    const page = await declarationsPage(db, bundleId, after);
+    if (page.length === 0) {
+      break;
+    }
+    after = page.at(-1)?.id ?? after;
+    compared += page.length;
+
+    const elections = await liveElections(
+      db,
+      [...new Set(page.map((d) => d.office_id))],
+      [...new Set(page.flatMap((d) => (d.election_id === null ? [] : [d.election_id])))],
+    );
+    const byId = new Map(elections.map((e) => [e.id, e]));
+    const byOffice = new Map<string, ElectionRow[]>();
+    for (const e of elections) {
+      const list = byOffice.get(e.office_id) ?? [];
+      list.push(e);
+      byOffice.set(e.office_id, list);
+    }
+    const chosen = new Map<string, ElectionRow | null>();
+    for (const d of page) {
+      const today = localDateTimeIn(d.timezone ?? FALLBACK_ZONE, now).date;
+      chosen.set(
+        d.id,
+        d.election_id === null
+          ? nextFileable(byOffice.get(d.office_id) ?? [], today)
+          : (byId.get(d.election_id) ?? null),
+      );
+    }
+    const compareElections = [
+      ...new Map(
+        [...chosen.values()].flatMap((e) => (e === null ? [] : [[e.id, e] as const])),
+      ).values(),
+    ];
+    const stagedDates = hasElections
+      ? await stagedElectionDates(
+          db,
+          bundleId,
+          compareElections.map((e) => e.source_key),
+        )
+      : null;
+    const liveTrackRows = await liveTracks(db, compareElections);
+    const trackKeys = new Set<string>();
+    for (const d of page) {
+      const election = chosen.get(d.id) ?? null;
+      if (election !== null) {
+        for (const kind of selectedTrackKinds(d.ballot_line, d.partisan)) {
+          trackKeys.add(filingTrackKey(election.source_key, kind));
+        }
+      }
+    }
+    const stagedTrackRows = hasTracks
+      ? await stagedTracks(db, bundleId, [...trackKeys])
+      : liveTrackRows;
+    const offices = await stagedOffices(db, bundleId, [...new Set(page.map((d) => d.office_key))]);
+    if (compareForms) {
+      const states = [...new Set(page.map((d) => d.state))].filter((state) => !live.has(state));
+      if (states.length > 0) {
+        const rows = await liveForms(db, states);
+        for (const state of states) {
+          live.set(
+            state,
+            rows.filter((row) => row.state === state),
+          );
+        }
+      }
+    }
+
+    for (const d of page) {
+      const election = chosen.get(d.id) ?? null;
+      const kinds = selectedTrackKinds(d.ballot_line, d.partisan);
+      const key = election?.source_key ?? null;
+      const liveOffice: OfficeRequirements = {
+        filing_fee_cents: d.filing_fee_cents,
+        signatures_required: d.signatures_required,
+        where_to_file: d.where_to_file,
+        eligibility: d.eligibility,
+      };
+      const liveSide: DeclarationSide = {
+        electionDate: election?.election_date ?? null,
+        tracks: tracksOf(liveTrackRows, key, kinds),
+        office: liveOffice,
+        forms: compareForms ? formsOf(live.get(d.state) ?? [], d, d.jurisdiction_id) : new Map(),
+      };
+      // A live election the full bundle no longer has was retired by it: its date reads null.
+      const stagedSide: DeclarationSide = {
+        electionDate:
+          key === null || stagedDates === null
+            ? liveSide.electionDate
+            : (stagedDates.get(key) ?? null),
+        tracks: tracksOf(stagedTrackRows, key, kinds),
+        office: offices.get(d.office_key) ?? liveOffice,
+        forms: compareForms ? formsOf(staged, d, d.jurisdiction_key) : new Map(),
+      };
+      const changes = diffDeclaration(liveSide, stagedSide, {
+        overridden: overriddenOf(d.overrides),
+        compareForms,
+      });
+      if (changes.length > 0) {
+        notices.push({
+          declarationId: d.id,
+          officeId: d.office_id,
+          electionId: election?.id ?? null,
+          changes,
+        });
+      }
+    }
+    if (page.length < PAGE_ROWS) {
+      break;
+    }
+  }
+  log?.info('bundle.deadline_changes', {
+    bundleId,
+    declarations: compared,
+    notices: notices.length,
+  });
+  return notices;
+}
+
+/** Rule 3: one notify.event per notice, startAfter 1800, inside the transaction it is given. */
+export async function enqueueDeadlineNotices(
+  tx: Tx,
+  enqueue: Enqueue,
+  bundleId: string,
+  notices: readonly DeclarationNotice[],
+): Promise<void> {
+  for (const notice of notices) {
+    // Ids, enum values, dates, times and integers only (INV-37); a parse failure is a bug.
+    const payload = JOB_PAYLOADS['notify.event'].parse({
+      event: 'deadline_changed',
+      declarationId: notice.declarationId,
+      officeId: notice.officeId,
+      electionId: notice.electionId,
+      bundleId,
+      changes: [...notice.changes],
+    });
+    await enqueue('notify.event', payload, { tx, startAfter: DEADLINE_NOTICE_DELAY_SECONDS });
+  }
+}
+
+/**
+ * Writes the count of the notices into `stats.notices.deadline_changed` in the transaction that
+ * enqueued them, never lowering a count an earlier attempt of the same load wrote. A row with no
+ * stats yet starts from `base` (the load's stats so far), so it parses as stats while it loads.
+ */
+export async function recordDeadlineNoticeCount(
+  tx: Tx,
+  bundleId: string,
+  count: number,
+  base: unknown,
+): Promise<void> {
+  if (count === 0) {
+    return;
+  }
+  await tx.execute(
+    sql`update data_bundles d
+        set stats = jsonb_set(c.stats, '{notices}',
+          coalesce(c.stats -> 'notices', '{}'::jsonb) || jsonb_build_object('deadline_changed',
+            greatest(${count}::int, coalesce((c.stats -> 'notices' ->> 'deadline_changed')::int, 0))))
+        from (select coalesce(stats, ${JSON.stringify(base)}::jsonb) as stats from data_bundles
+              where id = ${bundleId}::uuid) c
+        where d.id = ${bundleId}::uuid`,
+  );
+}
