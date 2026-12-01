@@ -1,4 +1,12 @@
-export { FIRST_DAY_HOURS, NEW_ACCOUNT_DAYS, isFirstDay, isNewAccount } from './account-age.ts';
+export {
+  FIRST_DAY_HOURS,
+  NEW_ACCOUNT_DAYS,
+  canDeclarePublicly,
+  isFirstDay,
+  isNewAccount,
+  runTapsAllowedPerDay,
+} from './account-age.ts';
+export { DECLARATION_OWNER_ONLY_FIELDS, isListedPublicly } from './declaration-visibility.ts';
 export {
   HANDLE_CHANGE_DAYS,
   HANDLE_HOLD_DAYS,

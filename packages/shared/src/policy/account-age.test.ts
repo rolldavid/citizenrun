@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { eachZone } from '../testing/index.ts';
-import { FIRST_DAY_HOURS, NEW_ACCOUNT_DAYS, isFirstDay, isNewAccount } from './account-age.ts';
+import {
+  FIRST_DAY_HOURS,
+  NEW_ACCOUNT_DAYS,
+  canDeclarePublicly,
+  isFirstDay,
+  isNewAccount,
+  runTapsAllowedPerDay,
+} from './account-age.ts';
 
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
@@ -47,5 +54,24 @@ describe('L-account-age', () => {
       [true, true, false],
       [true, true, false],
     ]);
+  });
+
+  it('N9', async () => {
+    const now = new Date('2027-03-20T12:00:00Z');
+    const before = (ms: number): Date => new Date(now.getTime() - ms);
+    await eachZone(() => {
+      expect(runTapsAllowedPerDay(before(6 * DAY_MS + 23 * HOUR_MS + 59 * MINUTE_MS), now)).toBe(5);
+      expect(runTapsAllowedPerDay(before(7 * 24 * HOUR_MS), now)).toBeNull();
+      expect(runTapsAllowedPerDay(before(30 * DAY_MS), now)).toBeNull();
+    });
+  });
+
+  it('N11', async () => {
+    const now = new Date('2027-03-20T12:00:00Z');
+    const before = (ms: number): Date => new Date(now.getTime() - ms);
+    await eachZone(() => {
+      expect(canDeclarePublicly(before(23 * HOUR_MS + 59 * MINUTE_MS), now)).toBe(false);
+      expect(canDeclarePublicly(before(24 * HOUR_MS), now)).toBe(true);
+    });
   });
 });

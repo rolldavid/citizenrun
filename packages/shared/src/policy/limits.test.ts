@@ -6,13 +6,26 @@ describe('LIMITS', () => {
     expect(LIMITS.clientErrorBytes).toBe(4096);
   });
 
-  it('LIMITS holds the civic keys', () => {
+  it('LIMITS holds the civic and run keys', () => {
     expect(Object.keys(LIMITS).sort()).toEqual([
       'clientErrorBytes',
       'fieldReportsPerDay',
       'followsPerDay',
+      'notificationsPerActorTargetDay',
+      'publicDeclarationsAtOnce',
+      'reminderEmailsPerDay',
       'reportNoteChars',
+      'runTapsPerDayNew',
     ]);
+  });
+
+  it('run and notification limits', () => {
+    expect(LIMITS.runTapsPerDayNew).toBe(5);
+    expect(LIMITS.publicDeclarationsAtOnce).toBe(3);
+    expect(LIMITS.reminderEmailsPerDay).toBe(5);
+    expect(LIMITS.notificationsPerActorTargetDay).toBe(1);
+    expect(LIMITS).not.toHaveProperty('pushBatchMinutes');
+    expect(LIMITS).not.toHaveProperty('calendarFeedPerHour');
   });
 
   it('the follow limit has a new-account value', () => {

@@ -6,4 +6,8 @@ export const LIMITS = {
   followsPerDay: { newAccount: 100, established: 400 }, // L-limits
   fieldReportsPerDay: 10, // L-limits
   reportNoteChars: 1_000, // L-limits
+  runTapsPerDayNew: 5, // L-limits
+  publicDeclarationsAtOnce: 3, // L-limits
+  reminderEmailsPerDay: 5, // L-limits
+  notificationsPerActorTargetDay: 1, // L-limits
 } as const;
