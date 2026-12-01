@@ -1,15 +1,20 @@
 // The API budgets' measuring tool (TEST-perf-api):
 //   tsx scripts/perf/api.ts --base-url <url> --out <file> [--address] [--budgets <ids>] [--note <text>]
-// It signs in the measurement account through the review sign-in with PERF_REVIEW_CODE from the
-// environment (TC-32), takes each sample from the Server-Timing header (TC-31) and writes one record
-// per budget. A record holds durations, counts, labels and notes only. Importing this file runs nothing.
+//     [--email <address>]
+// It signs in an allow-listed measurement account through the review sign-in with PERF_REVIEW_CODE
+// from the environment (TC-32), through the shared helper of perf-account.ts, takes each sample
+// from the Server-Timing header (TC-31) and writes one record per budget. A record holds
+// durations, counts, labels and notes only; it names no account. Importing this file runs nothing.
 import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { cpus, totalmem } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { LEGAL_VERSIONS } from '@citizenrun/shared';
+import { PERF_ACCOUNT_PATTERN, PerfAccountError, signIn } from './perf-account.ts';
+import type { ApiCall } from './perf-account.ts';
 import { CAPITOLS, PERF_POINTS, PERF_STATES } from './points.ts';
+
+export { PERF_ACCOUNT_PATTERN } from './perf-account.ts';
 
 export type ApiBudgetId =
   'BUD-api-office' | 'BUD-api-explore' | 'BUD-api-lookup' | 'BUD-api-address-lookup';
@@ -27,6 +32,8 @@ export type PerfApiArgs = {
   address: boolean;
   budgets: readonly ApiBudgetId[];
   notes: readonly string[];
+  /** The allow-listed account the run signs in as; never printed or written into a record. */
+  email: string;
 };
 
 /** A bad argument; its message names the flag and never repeats a value. */
@@ -34,7 +41,13 @@ export class PerfArgsError extends Error {}
 
 const BUDGET_TOKEN = '{budget}';
 const NOTE_MAX = 200;
-const VALUE_FLAGS: ReadonlySet<string> = new Set(['--base-url', '--out', '--budgets', '--note']);
+const VALUE_FLAGS: ReadonlySet<string> = new Set([
+  '--base-url',
+  '--out',
+  '--budgets',
+  '--note',
+  '--email',
+]);
 
 function isCoordinateBudget(value: string): value is ApiBudgetId {
   return (COORDINATE_BUDGETS as readonly string[]).includes(value);
@@ -50,6 +63,7 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
   let out: string | undefined;
   let address = false;
   let budgetList: string | undefined;
+  let email: string | undefined;
   const notes: string[] = [];
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -74,6 +88,18 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
         throw new PerfArgsError(`--note is longer than ${String(NOTE_MAX)} characters`);
       }
       notes.push(value);
+      continue;
+    }
+    if (arg === '--email') {
+      if (email !== undefined) {
+        throw new PerfArgsError('--email is given twice');
+      }
+      if (!PERF_ACCOUNT_PATTERN.test(value)) {
+        throw new PerfArgsError(
+          '--email must be perf_01@example.test or one of load_01@example.test to load_50@example.test',
+        );
+      }
+      email = value;
       continue;
     }
     const seen = arg === '--base-url' ? baseUrl : arg === '--out' ? out : budgetList;
@@ -133,7 +159,14 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
     throw new PerfArgsError(`--out must hold ${BUDGET_TOKEN} when a run measures several budgets`);
   }
 
-  return { baseUrl: baseUrl.replace(/\/+$/, ''), out, address, budgets, notes };
+  return {
+    baseUrl: baseUrl.replace(/\/+$/, ''),
+    out,
+    address,
+    budgets,
+    notes,
+    email: email ?? PERF_EMAIL,
+  };
 }
 
 /** Where a budget's record is written: `--out` with `{budget}` replaced by the budget id. */
@@ -288,7 +321,7 @@ export function mineStateCheck(items: readonly { state: string }[], expected: st
 }
 
 export const PERF_CLIENT = 'ios/1.4.0';
-/** TC-32's measurement account. */
+/** TC-32's measurement account, the default of `--email`. */
 export const PERF_EMAIL = 'perf_01@example.test';
 
 /** The first 40 queries of the search fixture, in order. */
@@ -379,9 +412,6 @@ const RATE_LIMIT_HINT =
 
 /** A measurement that stopped; its message holds no value of a request. */
 class MeasureError extends Error {}
-
-/** The sign-in failed; its message holds a status and an error code only. */
-class SignInError extends Error {}
 
 type Answer = { status: number; body: unknown; timing: string | null };
 
@@ -510,42 +540,12 @@ function partOf(samples: number[]): PartStat {
   return { sampleSize: samples.length, samples, p95Ms: nearestRankP95(samples) };
 }
 
-async function signIn(client: Client, code: string): Promise<string> {
-  const start = await client.send('POST', '/v1/auth/email/start', '/v1/auth/email/start', {
-    body: { email: PERF_EMAIL },
-  });
-  if (start.status !== 200) {
-    throw new SignInError(`sign-in failed: ${String(start.status)} ${errorCodeOf(start.body)}`);
-  }
-  const pendingToken = field(start.body, 'pendingToken');
-  if (typeof pendingToken !== 'string') {
-    throw new SignInError('sign-in failed: 200 no_pending_token');
-  }
-  const signup = {
-    age: { method: 'none', sourceTier: null },
-    agreements: {
-      termsVersion: LEGAL_VERSIONS.terms,
-      contentPolicyVersion: LEGAL_VERSIONS.content_policy,
-      privacyPolicyVersion: LEGAL_VERSIONS.privacy_policy,
-    },
+/** The shared sign-in's view of the client: the auth routes are fixed paths, so the path is the route. */
+function apiCallOf(client: Client): ApiCall {
+  return async (method, path, body) => {
+    const answer = await client.send(method, path, path, body === undefined ? {} : { body });
+    return { status: answer.status, body: answer.body };
   };
-  const verify = (body: Record<string, unknown>): Promise<Answer> =>
-    client.send('POST', '/v1/auth/email/verify', '/v1/auth/email/verify', { body });
-
-  let answer = await verify({ pendingToken, code });
-  if (answer.status === 422 && errorCodeOf(answer.body) === 'signup_details_required') {
-    // The account does not exist yet: its first sign-in creates it.
-    answer = await verify({ pendingToken, code, signup });
-    const fields = field(field(answer.body, 'error'), 'fields');
-    if (answer.status === 400 && field(fields, 'signup.state') === 'required') {
-      answer = await verify({ pendingToken, code, signup: { ...signup, state: 'NC' } });
-    }
-  }
-  const token = field(answer.body, 'token');
-  if (answer.status !== 200 || typeof token !== 'string') {
-    throw new SignInError(`sign-in failed: ${String(answer.status)} ${errorCodeOf(answer.body)}`);
-  }
-  return token;
 }
 
 /** Sets the account's issues to the first five of the reference list, the first two starred (E-ME-09). */
@@ -734,9 +734,13 @@ export async function main(argv: readonly string[], deps: PerfDeps): Promise<num
   const client = new Client(args.baseUrl, deps);
 
   try {
-    client.signedIn(await signIn(client, code));
+    const token = await signIn(apiCallOf(client), args.email, code, 'ios');
+    if (token === null) {
+      throw new PerfAccountError('sign-in failed: 200 no_token');
+    }
+    client.signedIn(token);
   } catch (error) {
-    if (error instanceof SignInError || error instanceof MeasureError) {
+    if (error instanceof PerfAccountError || error instanceof MeasureError) {
       deps.print(`perf:api: ${error.message}`);
       return EXIT_SIGN_IN;
     }
