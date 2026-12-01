@@ -1,9 +1,12 @@
 import type { Tx } from '@citizenrun/db';
+import { runPlanTemplate } from '@citizenrun/rules';
+import type { RunPlanTemplate } from '@citizenrun/rules';
 import {
   ElectionKindSchema,
   TurnoutClassSchema,
   decidedIn,
   dominantParty,
+  localDateTimeIn,
   targetElection,
   toFieldMeta,
 } from '@citizenrun/shared';
@@ -52,6 +55,7 @@ const OfficeRowSchema = z.strictObject({
   population18_meta: z.unknown(),
   jurisdiction_population: Count.nullable(),
   timezone: z.string().nullable(),
+  jurisdiction_state: z.string().regex(/^[A-Z]{2}$/),
   electorate_kind: z.enum(['public', 'members', 'party']),
 });
 
@@ -211,6 +215,7 @@ async function readOffices(tx: Tx, afterId: string | null, limit: number): Promi
                d.field_meta -> 'lean' as lean_meta,
                d.field_meta -> 'population_18' as population18_meta,
                j.population as jurisdiction_population, j.timezone,
+               j.state as jurisdiction_state,
                t.electorate as electorate_kind
         from offices o
         join districts d on d.id = o.district_id
@@ -294,8 +299,8 @@ async function readHolders(
 /**
  * The next `limit` non-retired offices after `afterId` in id order, each with the input
  * scoreOffice takes: its district, jurisdiction and office type, its live elections with the
- * headline track's proof, its results and its officeholders. The run-plan costs are null until a
- * template exists (D-627).
+ * headline track's proof, its results and its officeholders, with the notarization and required ad
+ * costs of the state's run-plan template.
  */
 export async function loadScoringBatch(
   tx: Tx,
@@ -310,6 +315,15 @@ export async function loadScoringBatch(
   const elections = groupByOffice(await readElections(tx, ids));
   const results = groupByOffice(await readResults(tx, ids));
   const holders = groupByOffice(await readHolders(tx, ids));
+  // One answer per state, office type and day for this call only: the function is pure (D-330).
+  const templates = new Map<string, RunPlanTemplate | null>();
+  const templateFor = (state: string, officeTypeId: string, today: string) => {
+    const key = `${state}|${officeTypeId}|${today}`;
+    if (!templates.has(key)) {
+      templates.set(key, runPlanTemplate(state, officeTypeId, null, today));
+    }
+    return templates.get(key) ?? null;
+  };
   for (const office of offices) {
     const electionRows = elections.get(office.id) ?? [];
     const scoringElections = electionRows.map(toElection);
@@ -333,6 +347,9 @@ export async function loadScoringBatch(
       population18: population18 === null ? null : { checkedAt: population18.checkedAt },
       vacancy: proofOf(office.vacancy_meta),
     };
+    // J-score.offices: the run-plan template's costs; the track is null because scoring follows no declaration
+    const today = localDateTimeIn(office.timezone ?? 'America/New_York', args.now).date; // L-days-until; the fallback zone
+    const template = templateFor(office.jurisdiction_state, office.office_type_id, today);
     const input: OfficeScoringInput = {
       officeTypeId: office.office_type_id,
       partisan: office.partisan,
@@ -352,8 +369,8 @@ export async function loadScoringBatch(
       leanBasis: office.lean_basis,
       signaturesRequired: office.signatures_required,
       filingFeeCents: office.filing_fee_cents,
-      notarizationCents: null,
-      requiredAdsCents: null,
+      notarizationCents: template?.notarizationCents ?? null,
+      requiredAdsCents: template?.requiredAdsCents ?? null,
       elections: scoringElections,
       results: (results.get(office.id) ?? []).map(toResult),
       holders: (holders.get(office.id) ?? []).map(toHolder),
