@@ -148,6 +148,8 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     holderParties: [],
     candidates: [],
     candidatesCount: 0,
+    declaredRunners: [],
+    declaredRunnersCount: 0,
     ...overrides,
   };
 }

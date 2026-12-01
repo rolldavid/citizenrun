@@ -31,6 +31,8 @@ export {
   activeOffices,
   activePeople,
   countSetCandidates,
+  declaredRunnerCounts,
+  declaredRunnerRows,
   FORMS_PER_DECLARATION_MAX,
   formsForDeclaration,
   officeListRankedPage,
@@ -39,6 +41,7 @@ export {
   SET_PATH_MAX,
 } from './sql/civic.ts';
 export type {
+  DeclaredRunnerRow,
   OfficeElectionCandidateRow,
   OfficeListAfter,
   OfficeListFilters,

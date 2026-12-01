@@ -240,12 +240,12 @@ function toOfficeSummary(
     openSeat: openSeatOf(row),
     fieldMeta,
     retiredAt: row.retiredAt,
-    // No declaration table exists yet, so the viewer is never running.
+    // L-office-summary step 4: the viewer's open declaration, null when logged out (00 6.10).
     viewer: {
       following: row.following,
       bookmarked: row.bookmarked,
-      running: false,
-      declarationId: null,
+      running: row.viewerDeclarationId !== null,
+      declarationId: row.viewerDeclarationId,
     },
   };
 }

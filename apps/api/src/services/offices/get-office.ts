@@ -19,6 +19,11 @@ import {
 } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
+import {
+  countDeclaredRunners,
+  DECLARED_RUNNERS_ON_OFFICE_PAGE,
+  listDeclaredRunners,
+} from './declared-runners.ts';
 import { buildImpactBlock } from './impact-office.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
 import { buildOfficeDetail } from './office-detail.ts';
@@ -348,17 +353,36 @@ export async function loadOfficeDetail(
   const { summary } = entry;
   const today = localDateTimeIn(office.timezone, now).date;
   const officeId = office.id;
-  const [row, powers, issueRelevance, elections, results, holders, candidates, viewerIssues] =
-    await Promise.all([
-      readDetailRow(db, officeId),
-      readPowers(db, officeId),
-      readIssueRelevance(db, officeId),
-      readElections(db, { officeId, today, nextId: summary.nextElection?.id ?? null, now, ctx }),
-      readResults(db, officeId),
-      readOfficeholders(db, { officeId, viewerId, now, ctx }),
-      readCandidates(db, { officeId, today, viewerId, now, ctx }),
-      readViewerIssues(db, viewerId),
-    ]);
+  const [
+    row,
+    powers,
+    issueRelevance,
+    elections,
+    results,
+    holders,
+    candidates,
+    viewerIssues,
+    runners,
+    runnersCount,
+  ] = await Promise.all([
+    readDetailRow(db, officeId),
+    readPowers(db, officeId),
+    readIssueRelevance(db, officeId),
+    readElections(db, { officeId, today, nextId: summary.nextElection?.id ?? null, now, ctx }),
+    readResults(db, officeId),
+    readOfficeholders(db, { officeId, viewerId, now, ctx }),
+    readCandidates(db, { officeId, today, viewerId, now, ctx }),
+    readViewerIssues(db, viewerId),
+    listDeclaredRunners(db, {
+      officeId,
+      viewerId,
+      cursor: null,
+      limit: DECLARED_RUNNERS_ON_OFFICE_PAGE,
+      media: ctx.media,
+      now,
+    }),
+    countDeclaredRunners(db, { officeId, now }),
+  ]);
   if (row === null) {
     return null;
   }
@@ -394,6 +418,8 @@ export async function loadOfficeDetail(
       holderParties: holders.parties,
       candidates: candidates.candidates,
       candidatesCount: candidates.count,
+      declaredRunners: runners.items,
+      declaredRunnersCount: runnersCount,
     },
     (column) => {
       ctx.log.warn('civic.field_meta_invalid', { column });

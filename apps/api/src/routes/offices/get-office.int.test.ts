@@ -1,5 +1,7 @@
 import { issues, powers } from '@citizenrun/db';
 import {
+  insertCandidacy,
+  insertDeclaration,
   insertDistrict,
   insertElection,
   insertFilingTrack,
@@ -18,14 +20,20 @@ import {
   EASE_WEIGHTS,
   ERROR_CODES,
   ErrorEnvelopeSchema,
+  localDateTimeIn,
   OfficeDetailSchema,
   OfficeSummarySchema,
   scoreOffice,
 } from '@citizenrun/shared';
 import type { ErrorCode, OfficeDetail, OfficeScoringInput } from '@citizenrun/shared';
+import { marker } from '@citizenrun/shared/testing';
 import { asc, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { civicReadContextOf, loadOfficeSummaries } from '../../services/civic/loaders.ts';
+import {
+  countDeclaredRunners,
+  listDeclaredRunners,
+} from '../../services/offices/declared-runners.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -994,5 +1002,169 @@ describe('GET /v1/offices/:idOrSlug scores', () => {
       ).toBe(false);
       expect(JSON.stringify(detail)).not.toContain(a.userId);
     }
+  });
+});
+
+// E-OFF-01's Run keys: the public declared runners and their count, and the viewer's own
+// declaration in viewer.running.
+describe('GET /v1/offices/:idOrSlug declared runners', () => {
+  /** A public, open declaration of a new user, announced `minutesAgo` before the clock. */
+  async function listed(
+    officeId: string,
+    minutesAgo = 60,
+    overrides: Parameters<typeof insertDeclaration>[1] = {},
+  ) {
+    const announcedAt = new Date(testApp.deps.clock.now().getTime() - minutesAgo * MINUTE_MS);
+    return insertDeclaration(testApp.deps.db, {
+      officeId,
+      public: true,
+      announcedAt,
+      ...overrides,
+    });
+  }
+
+  it('declared runners on the office page', async () => {
+    const { db } = testApp.deps;
+    const now = testApp.deps.clock.now();
+    const office = await cityOffice();
+    const shown = await listed(office.id);
+    // 15 days before today in the office's zone.
+    const today = localDateTimeIn(ZONE, now).date;
+    const fifteenDaysPast = new Date(Date.parse(`${today}T00:00:00.000Z`) - 15 * DAY_MS)
+      .toISOString()
+      .slice(0, 10);
+    const election = await insertElection(db, {
+      officeId: office.id,
+      electionDate: day(120),
+      filingDeadline: fifteenDaysPast,
+    });
+    const person = await insertPerson(db);
+    const candidacy = await insertCandidacy(db, { electionId: election.id, personId: person.id });
+    await listed(office.id, 50, { candidacyId: candidacy.id });
+    await listed(office.id, 40, { hiddenAt: now });
+    await listed(office.id, 30, { endedAt: now });
+    await listed(office.id, 20, { electionId: election.id });
+    const { auth } = await signedIn();
+    for (const options of [{}, { auth }]) {
+      const detail = await detailOf(office.slug, options);
+      expect(detail.declaredRunners.map((runner) => runner.id)).toEqual([shown.id]);
+      expect(detail.declaredRunnersCount).toBe(1);
+      expect(detail.declaredRunners[0]).toMatchObject({
+        user: { id: shown.userId },
+        office: { id: office.id, slug: office.slug },
+        declaredAt: shown.announcedAt?.toISOString(),
+      });
+    }
+  });
+
+  it("the viewer's private declaration", async () => {
+    const office = await cityOffice();
+    const { userId, auth } = await signedIn();
+    const own = await insertDeclaration(testApp.deps.db, { userId, officeId: office.id });
+    const response = await get(office.slug, { auth });
+    expect(response.status).toBe(200);
+    const text = await response.text();
+    const detail = OfficeDetailSchema.parse(JSON.parse(text));
+    expect(detail.viewer).toMatchObject({ running: true, declarationId: own.id });
+    expect(detail.declaredRunners).toEqual([]);
+    expect(detail.declaredRunnersCount).toBe(0);
+    // The id appears once, as viewer.declarationId, and in no list.
+    expect(text.split(own.id)).toHaveLength(2);
+    const loggedOut = await get(office.slug);
+    expect(await loggedOut.text()).not.toContain(own.id);
+  });
+
+  it('twenty on the page, all in the count', async () => {
+    const office = await cityOffice();
+    const rows = [];
+    for (let index = 0; index < 25; index += 1) {
+      rows.push(await listed(office.id, 100 - index));
+    }
+    const detail = await detailOf(office.slug);
+    expect(detail.declaredRunners).toHaveLength(20);
+    expect(detail.declaredRunners.map((runner) => runner.id)).toEqual(
+      rows
+        .map((row) => row.id)
+        .reverse()
+        .slice(0, 20),
+    );
+    expect(detail.declaredRunnersCount).toBe(25);
+  });
+
+  it('no private value in the office page', async () => {
+    const { db } = testApp.deps;
+    const ids = await issueIds();
+    const office = await cityOffice();
+    const mark = marker();
+    const lower = mark.toLowerCase();
+    const declarer = await insertUser(db);
+    await setUserIssues(db, declarer.id, [
+      { issueId: at(ids, 0), starred: true },
+      { issueId: at(ids, 1), starred: false },
+      { issueId: at(ids, 2), starred: false },
+    ]);
+    await listed(office.id, 60, {
+      userId: declarer.id,
+      ballotLine: `party:${lower}`,
+      nameInAlerts: true,
+      planState: {
+        steps: { [`step_${lower}`]: { done: true, doneAt: '2026-01-01T00:00:00.000Z' } },
+      },
+    });
+    const { auth } = await signedIn();
+    for (const options of [{}, { auth }]) {
+      const response = await get(office.slug, options);
+      expect(response.status).toBe(200);
+      const text = await response.text();
+      expect(OfficeDetailSchema.parse(JSON.parse(text)).declaredRunners).toHaveLength(1);
+      for (const key of ['ballotLine', 'planState', 'nameInAlerts']) {
+        expect(text).not.toContain(`"${key}"`);
+      }
+      expect(text).not.toContain(mark);
+      expect(text).not.toContain(lower);
+      // The office has no issues, so no issue id of the declarer's picks can appear.
+      for (const issueId of ids.slice(0, 3)) {
+        expect(text).not.toContain(`"${issueId}"`);
+      }
+    }
+  });
+
+  it('four more statements at most', async () => {
+    const { db } = testApp.deps;
+    const now = testApp.deps.clock.now();
+    const none = await cityOffice();
+    const one = await cityOffice();
+    const many = await cityOffice();
+    await listed(one.id);
+    for (let index = 0; index < 25; index += 1) {
+      await listed(many.id, 100 - index);
+    }
+    const runnerReads = async (officeId: string): Promise<number> => {
+      testApp.resetStatementCount();
+      await listDeclaredRunners(db, {
+        officeId,
+        viewerId: null,
+        cursor: null,
+        limit: 20,
+        media: testApp.deps.storage.media,
+        now,
+      });
+      await countDeclaredRunners(db, { officeId, now });
+      return testApp.statementCount();
+    };
+    // With none, the runner page and the count; with runners, the OfficeRef and the user
+    // summaries join them.
+    expect(await runnerReads(none.id)).toBe(2);
+    expect(await runnerReads(one.id)).toBe(4);
+    expect(await runnerReads(many.id)).toBe(4);
+    // On the page: two more with runners than with none, the same for 1 and for 25.
+    expect((await detailOf(none.slug)).declaredRunners).toHaveLength(0);
+    const forNone = testApp.statementCount();
+    expect((await detailOf(one.slug)).declaredRunners).toHaveLength(1);
+    const forOne = testApp.statementCount();
+    expect((await detailOf(many.slug)).declaredRunners).toHaveLength(20);
+    const forMany = testApp.statementCount();
+    expect(forOne).toBe(forNone + 2);
+    expect(forMany).toBe(forOne);
   });
 });

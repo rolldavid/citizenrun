@@ -150,6 +150,8 @@ export type OfficeSummaryRow = {
   lastElectionDate: string | null;
   following: boolean;
   bookmarked: boolean;
+  /** The viewer's open declaration on the office (`declarations_one_open`); null for a null viewer. */
+  viewerDeclarationId: string | null;
   /** At most three issue chips, in chip order. */
   issues: { issueId: string; relevance: 1 | 2 | 3 }[];
   /** The office's issue with the highest relevance, ties by issues.sort (PB-06). */
@@ -250,9 +252,16 @@ export async function officeSummaryRows(
   // pickNextElection's, in the jurisdiction's zone. A runoff is never fileable.
   const stillOpen = sql`e.kind not in ('primary_runoff', 'general_runoff')
       and (e.filing_deadline >= ${today} or (e.filing_deadline is null and e.election_date > ${today}))`;
+  // L-office-summary step 4: the viewer's open declaration gives running and declarationId.
+  // index: declarations_one_open
+  const viewerDeclaration =
+    viewerId === null
+      ? sql`null::uuid`
+      : sql`(select dc.id from declarations dc
+              where dc.user_id = ${viewer} and dc.office_id = o.id and dc.ended_at is null)`;
   // index: offices_pkey, office_types_pkey, jurisdictions_pkey, districts_pkey
   // index: elections_contest_key (office prefix), filing_tracks_track_key (election prefix)
-  // index: follows_pkey, bookmarks_pkey, office_issues_pkey, user_issues_pkey
+  // index: follows_pkey, bookmarks_pkey, declarations_one_open, office_issues_pkey, user_issues_pkey
   // index: officeholders_office, people_pkey
   const rows = await db.execute<OfficeSummaryDbRow>(
     sql`with vi as (
@@ -318,6 +327,7 @@ export async function officeSummaryRows(
             where f.follower_id = ${viewer} and f.target_type = 'office' and f.target_id = o.id) as "following",
           exists (select 1 from bookmarks b
             where b.user_id = ${viewer} and b.office_id = o.id) as "bookmarked",
+          ${viewerDeclaration} as "viewerDeclarationId",
           ch.issues as "issues",
           si.issue_id as "strongestIssueId",
           hi.issue_id as "headlineIssueId",
@@ -1040,4 +1050,105 @@ export async function formsForDeclaration(db: Db | Tx, declarationId: string): P
     )
     .limit(FORMS_PER_DECLARATION_MAX);
   return rows.map((row) => row.f);
+}
+
+// ---------------------------------------------------------------------------------------------------
+// E-OFF-10: the declared-runner prefilter. Private, ended, hidden, candidacy-linked and inactive
+// rows are left out here; the exact 14-day test in the jurisdiction's zone is the caller's
+// (isListedPublicly, D-477). The declarer test is `active` only until L-visible-to exists; then it
+// becomes visibleUser($v, u).
+
+/** One declared runner as the prefilter returns it; `announcedAtKey` is the exact microsecond keyset text. */
+export type DeclaredRunnerRow = {
+  id: string;
+  userId: string;
+  announcedAt: Date;
+  /** `announced_at` in UTC as `YYYY-MM-DDTHH:MM:SS.ffffff`, the cursor's sort value. */
+  announcedAtKey: string;
+  electionId: string | null;
+  filingDeadline: string | null;
+  timezone: string | null;
+};
+
+type DeclaredRunnerDbRow = Omit<DeclaredRunnerRow, 'announcedAt'> & {
+  announcedAt: Date | string;
+};
+
+// The from and where shared by the page and the count: listed, open, unhidden, unlinked, announced,
+// by an active user, and not past the deadline plus 14 days on the earliest US date.
+function declaredRunnerScope(officeId: string, todayPagoPago: string): SQL {
+  return sql`from declarations dc
+        join users u on u.id = dc.user_id
+        join offices o on o.id = dc.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
+        left join elections e on e.id = dc.election_id
+        where dc.office_id = ${officeId}::uuid
+          and dc.is_public and dc.ended_at is null and dc.hidden_at is null and dc.candidacy_id is null
+          and dc.announced_at is not null
+          and u.status = 'active'
+          and not (e.filing_deadline is not null and e.filing_deadline + 14 < ${todayPagoPago}::date)`;
+}
+
+/** The office's declared runners after the prefilter, `announced_at` descending, `id` ascending on a tie; at most `take` rows. */
+export async function declaredRunnerRows(
+  db: Db | Tx,
+  input: {
+    officeId: string;
+    todayPagoPago: string;
+    after: { announcedAtKey: string; id: string } | null;
+    take: number;
+  },
+): Promise<DeclaredRunnerRow[]> {
+  const afterKey = input.after?.announcedAtKey ?? null;
+  const afterId = input.after?.id ?? null;
+  // index: declarations_office_public
+  const rows = await db.execute<DeclaredRunnerDbRow>(
+    sql`select dc.id,
+               dc.user_id as "userId",
+               dc.announced_at as "announcedAt",
+               to_char(dc.announced_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') as "announcedAtKey",
+               dc.election_id as "electionId",
+               e.filing_deadline::text as "filingDeadline",
+               j.timezone
+        ${declaredRunnerScope(input.officeId, input.todayPagoPago)}
+          and (${afterKey}::text is null
+               or dc.announced_at < (${afterKey}::timestamp at time zone 'UTC')
+               or (dc.announced_at = (${afterKey}::timestamp at time zone 'UTC')
+                   and dc.id > ${afterId}::uuid))
+        order by dc.announced_at desc, dc.id
+        limit ${input.take}`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    ...row,
+    announcedAt: row.announcedAt instanceof Date ? row.announcedAt : new Date(row.announcedAt),
+  }));
+}
+
+/**
+ * The prefilter's rows in one statement: `sure` counts those listed in every zone, and `edge` holds
+ * the deadline and zone of each row whose deadline plus 14 days falls on today to today plus 2 on
+ * the earliest US date, where only the jurisdiction's own date decides.
+ */
+export async function declaredRunnerCounts(
+  db: Db | Tx,
+  input: { officeId: string; todayPagoPago: string },
+): Promise<{ sure: number; edge: Array<{ filingDeadline: string; timezone: string | null }> }> {
+  const today = sql`${input.todayPagoPago}::date`;
+  // index: declarations_office_public
+  const rows = await db.execute<{
+    sure: number;
+    edge: Array<{ filingDeadline: string; timezone: string | null }>;
+  }>(
+    sql`select (count(*) filter (where e.filing_deadline is null
+                                   or e.filing_deadline + 14 > ${today} + 2))::int as sure,
+               coalesce(jsonb_agg(jsonb_build_object('filingDeadline', e.filing_deadline::text,
+                                                     'timezone', j.timezone))
+                          filter (where e.filing_deadline + 14 between ${today} and ${today} + 2),
+                        '[]'::jsonb) as edge
+        ${declaredRunnerScope(input.officeId, input.todayPagoPago)}`,
+    'objects',
+  );
+  const row = rows[0];
+  return { sure: row?.sure ?? 0, edge: row?.edge ?? [] };
 }

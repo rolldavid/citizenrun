@@ -12,6 +12,7 @@ import type {
   ElectionView,
   OfficeDetail,
   OfficeSummary,
+  PublicDeclarationView,
   ResultView,
 } from '@citizenrun/shared';
 
@@ -70,6 +71,9 @@ export type OfficeDetailInput = {
   holderParties: ReadonlyArray<string | null>;
   candidates: CandidacyView[];
   candidatesCount: number;
+  /** The first page of public declared runners (E-OFF-10's rule and order). */
+  declaredRunners: PublicDeclarationView[];
+  declaredRunnersCount: number;
 };
 
 // Code-unit order, so the split never depends on the runtime's locale.
@@ -261,8 +265,8 @@ export function buildOfficeDetail(
     candidates: input.candidates,
     candidatesCount: input.candidatesCount,
     // No declaration exists yet, so no one is a declared runner.
-    declaredRunners: [],
-    declaredRunnersCount: 0,
+    declaredRunners: input.declaredRunners,
+    declaredRunnersCount: input.declaredRunnersCount,
     changedAt: row.changedAt,
     fieldMeta,
   };
