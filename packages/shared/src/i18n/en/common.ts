@@ -62,6 +62,16 @@ export const common = {
     footerPrivacy: 'Privacy policy',
     footerTerms: 'Terms of use',
     footerContentPolicy: 'Content policy',
+    unsubscribeTitle: 'Unsubscribe from emails',
+    unsubscribeAsk: 'Do you want to stop these emails?',
+    unsubscribeTypeDeadlineReminder: 'This stops the filing deadline reminder emails.',
+    unsubscribeTypeDeadlineChanged: 'This stops the emails about changed filing details.',
+    unsubscribeTypeAccountNotice: 'This stops the emails about your account.',
+    unsubscribeTypeAll: 'This stops the deadline reminder, filing change and account emails.',
+    unsubscribeButton: 'Unsubscribe',
+    unsubscribeDone:
+      "You're unsubscribed. You can turn these emails back on in Settings in the app.",
+    unsubscribeInvalid: 'This link no longer works. You can change email settings in the app.',
   },
   states: {
     errorTitle: "This didn't load.",

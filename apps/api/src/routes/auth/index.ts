@@ -5,6 +5,7 @@ import type { ApiEnv as RouterEnv, RouteContext } from '../../router.ts';
 import { appleSignInCallbackHandler, appleSignInCallbackRoute } from './apple-sign-in-callback.ts';
 import { appleSignInHandoffHandler, appleSignInHandoffRoute } from './apple-sign-in-handoff.ts';
 import { createAuthNonceHandler, createAuthNonceRoute } from './create-auth-nonce.ts';
+import { logoutAllHandler, logoutAllRoute } from './logout-all.ts';
 import { logoutHandler, logoutRoute } from './logout.ts';
 import {
   receiveAppleNotificationHandler,
@@ -25,6 +26,7 @@ export function registerAuthRoutes(
   registerRoute(router, verifyEmailSignInRoute, verifyEmailSignInHandler(deps), ctx);
   registerRoute(router, createAuthNonceRoute, createAuthNonceHandler(deps), ctx);
   registerRoute(router, logoutRoute, logoutHandler(deps), ctx);
+  registerRoute(router, logoutAllRoute, logoutAllHandler(deps), ctx);
   registerRoute(router, signInWithAppleRoute, signInWithAppleHandler(deps), ctx);
   registerRoute(router, appleSignInCallbackRoute, appleSignInCallbackHandler(deps), ctx);
   registerRoute(router, appleSignInHandoffRoute, appleSignInHandoffHandler(deps), ctx);

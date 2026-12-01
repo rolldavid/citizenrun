@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { DOCUMENT_PAGE_CSS } from '@citizenrun/shared';
 import type { ApiEnv } from '../env.ts';
+import { UNSUBSCRIBE_PAGE_JS } from '../web/unsubscribe.ts';
 
 /** Whether the shell's policy is enforced; report-only until then (D-232). */
 export const CSP_ENFORCED: boolean = false; // D-232
@@ -13,13 +14,16 @@ export function sha256Source(text: string): string {
   return `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
 }
 
-/** Hashes of the server's own page stylesheets and scripts, computed once at start (L-csp). */
+/**
+ * Hashes of the server's own page stylesheets and scripts, computed once at start (L-csp): the
+ * document stylesheet and the unsubscribe page's script.
+ */
 export const pageHashes: {
   readonly styles: readonly string[];
   readonly scripts: readonly string[];
 } = Object.freeze({
   styles: Object.freeze([sha256Source(DOCUMENT_PAGE_CSS)]),
-  scripts: Object.freeze([]),
+  scripts: Object.freeze([sha256Source(UNSUBSCRIBE_PAGE_JS)]),
 });
 
 /** What the shell's policy is built from, computed once at start (L-csp). */

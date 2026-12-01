@@ -1,15 +1,37 @@
+import { pushTokens } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
-import { deleteSession } from './sessions.ts';
+import { and, eq } from 'drizzle-orm';
+import { deleteAllSessions, deleteSession } from './sessions.ts';
 
 /**
- * E-AUTH-09, L-session End one: with a session id, deletes that one session in one transaction;
- * with null, does nothing. The session's other rows go with it by cascade.
+ * E-AUTH-09, L-session End one: with a session, in one transaction, deletes this device's push token
+ * when one is given and it belongs to the viewer, then the session; the session's other push
+ * tokens go with it by cascade. Without a session it does nothing. The push token is never
+ * logged.
  */
-export async function logout(db: Db, sessionId: string | null): Promise<void> {
-  if (sessionId === null) {
+export async function logout(
+  db: Db,
+  session: { sessionId: string; userId: string } | null,
+  pushToken: string | null,
+): Promise<void> {
+  if (session === null) {
     return;
   }
   await db.transaction(async (tx) => {
-    await deleteSession(tx, sessionId);
+    if (pushToken !== null) {
+      // index: push_tokens_pkey
+      await tx
+        .delete(pushTokens)
+        .where(and(eq(pushTokens.token, pushToken), eq(pushTokens.userId, session.userId)));
+    }
+    await deleteSession(tx, session.sessionId);
   });
+}
+
+/**
+ * E-AUTH-10, L-session End all: deletes every session of the user in one transaction; their push
+ * tokens and those tokens' tickets cascade (CTL-18). Returns how many sessions ended.
+ */
+export function logoutAll(db: Db, userId: string): Promise<number> {
+  return db.transaction((tx) => deleteAllSessions(tx, userId));
 }

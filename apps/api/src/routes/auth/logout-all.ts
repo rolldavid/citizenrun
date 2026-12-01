@@ -1,0 +1,55 @@
+import type { Handler } from 'hono';
+import { ErrorEnvelopeSchema, LogoutAllBodySchema } from '@citizenrun/shared';
+import type { LogoutAllBody } from '@citizenrun/shared';
+import type { Deps } from '../../deps.ts';
+import { clearSessionCookie } from '../../middleware/session-cookie.ts';
+import { publicSessionOptions } from '../../middleware/session.ts';
+import { defineRoute } from '../../router.ts';
+import type { ApiEnv as RouterEnv } from '../../router.ts';
+import { logoutAll } from '../../services/auth/logout.ts';
+import { signedInOf } from '../me/get-me.ts';
+
+const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
+
+/**
+ * E-AUTH-10 `POST /v1/auth/logout-all`: ends every session of the user, and with them every push
+ * token; on the web the cookie is cleared.
+ */
+export const logoutAllRoute = defineRoute({
+  method: 'post',
+  path: '/auth/logout-all',
+  operationId: 'logoutAll',
+  tags: ['auth'],
+  request: {
+    body: {
+      required: true,
+      content: { 'application/json': { schema: LogoutAllBodySchema } },
+    },
+  },
+  responses: {
+    204: { description: 'Every session ended; on the web the session cookie is cleared.' },
+    400: { description: 'The request is not valid.', content: ERROR_RESPONSE },
+    401: { description: 'No valid session.', content: ERROR_RESPONSE },
+    403: { description: 'The request-forgery check failed.', content: ERROR_RESPONSE },
+    429: { description: 'Too many requests.', content: ERROR_RESPONSE },
+  },
+  meta: { auth: 'user', rateLimit: 'auth.logout', allowWhenSuspended: true },
+  errors: ['invalid_request', 'unauthenticated', 'origin_rejected', 'rate_limited'],
+});
+
+type LogoutAllInput = {
+  in: { json: unknown };
+  out: { json: LogoutAllBody };
+};
+
+/** The handler of E-AUTH-10. No token is ever logged. */
+export function logoutAllHandler(deps: Deps): Handler<RouterEnv, string, LogoutAllInput> {
+  return async (c) => {
+    const { userId, platform } = signedInOf(c);
+    await logoutAll(deps.db, userId);
+    if (platform === 'web') {
+      clearSessionCookie(c, publicSessionOptions(deps.env.PUBLIC_URL));
+    }
+    return c.body(null, 204);
+  };
+}

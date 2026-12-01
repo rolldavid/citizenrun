@@ -1,8 +1,9 @@
-import { sessions } from '@citizenrun/db';
-import { insertUser } from '@citizenrun/db/testing';
+import { pushTokens, sessions } from '@citizenrun/db';
+import { insertPushToken, insertUser } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, newId } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { sha256Hex } from '@citizenrun/shared/crypto';
+import { marker } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
@@ -74,6 +75,22 @@ async function sessionRow(auth: TestAuth) {
     .from(sessions)
     .where(eq(sessions.tokenHash, sha256Hex(auth.token)));
   return row ?? null;
+}
+
+async function sessionIdOf(auth: TestAuth): Promise<string> {
+  const row = await sessionRow(auth);
+  if (row === null) {
+    throw new Error('The session row is missing.');
+  }
+  return row.id;
+}
+
+async function tokenExists(token: string): Promise<boolean> {
+  const rows = await testApp.deps.db
+    .select({ token: pushTokens.token })
+    .from(pushTokens)
+    .where(eq(pushTokens.token, token));
+  return rows.length > 0;
 }
 
 async function sessionCount(): Promise<number> {
@@ -243,7 +260,7 @@ describe('POST /v1/auth/logout', () => {
   it('an unknown key is stripped', async () => {
     const user = await insertUser(testApp.deps.db);
     const auth = await signIn(testApp.deps.db, user, 'bearer');
-    const response = await logout({ auth, body: { pushToken: 'x' } });
+    const response = await logout({ auth, body: { deviceName: 'x' } });
     expect(response.status).toBe(204);
     expect(await sessionRow(auth)).toBeNull();
     expect(await sessionCount()).toBe(0);
@@ -283,6 +300,82 @@ describe('POST /v1/auth/logout', () => {
     for (const line of testApp.logs) {
       expect(line.raw).not.toContain(bearer.token);
       expect(line.raw).not.toContain(cookie.token);
+    }
+  });
+  it("the device token and the session's tokens are gone, another session's token stays", async () => {
+    const user = await insertUser(testApp.deps.db);
+    const ending = await signIn(testApp.deps.db, user, 'bearer');
+    const staying = await signIn(testApp.deps.db, user, 'bearer');
+    const device = await insertPushToken(testApp.deps.db, {
+      sessionId: await sessionIdOf(ending),
+    });
+    const sameSession = await insertPushToken(testApp.deps.db, {
+      sessionId: await sessionIdOf(ending),
+    });
+    // The device's token sits on the other session (an earlier sign-in on this phone).
+    const moved = await insertPushToken(testApp.deps.db, {
+      sessionId: await sessionIdOf(staying),
+    });
+    const kept = await insertPushToken(testApp.deps.db, {
+      sessionId: await sessionIdOf(staying),
+    });
+    expect((await logout({ auth: ending, body: { pushToken: moved.token } })).status).toBe(204);
+    expect(await tokenExists(device.token)).toBe(false);
+    expect(await tokenExists(sameSession.token)).toBe(false);
+    expect(await tokenExists(moved.token)).toBe(false);
+    expect(await tokenExists(kept.token)).toBe(true);
+    expect(await sessionRow(staying)).not.toBeNull();
+  });
+
+  it('a push token of another user is not deleted', async () => {
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'bearer');
+    const other = await insertUser(testApp.deps.db);
+    const otherAuth = await signIn(testApp.deps.db, other, 'bearer');
+    const theirs = await insertPushToken(testApp.deps.db, {
+      sessionId: await sessionIdOf(otherAuth),
+    });
+    expect((await logout({ auth, body: { pushToken: theirs.token } })).status).toBe(204);
+    expect(await sessionRow(auth)).toBeNull();
+    expect(await tokenExists(theirs.token)).toBe(true);
+  });
+
+  it('a logout with a push token and no session answers 204 and deletes nothing', async () => {
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'bearer');
+    const token = await insertPushToken(testApp.deps.db, { sessionId: await sessionIdOf(auth) });
+    const phone = await logout({ body: { pushToken: token.token } });
+    expect(phone.status).toBe(204);
+    const web = await logout({ client: 'web/1.4.0', body: { pushToken: token.token } });
+    expect(web.status).toBe(204);
+    expect(await tokenExists(token.token)).toBe(true);
+    expect(await sessionRow(auth)).not.toBeNull();
+  });
+
+  it('a push token over 256 characters answers 400', async () => {
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'bearer');
+    await expectEnvelope(
+      await logout({ auth, body: { pushToken: 'a'.repeat(257) } }),
+      'invalid_request',
+    );
+    expect(await sessionRow(auth)).not.toBeNull();
+  });
+
+  it('the push token is never logged', async () => {
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'bearer');
+    const pushToken = `ExponentPushToken[${marker()}]`;
+    await insertPushToken(testApp.deps.db, {
+      token: pushToken,
+      sessionId: await sessionIdOf(auth),
+    });
+    expect((await logout({ auth, body: { pushToken } })).status).toBe(204);
+    expect(await tokenExists(pushToken)).toBe(false);
+    expect((await logout({ body: { pushToken } })).status).toBe(204);
+    expect(testApp.logs.length).toBeGreaterThan(0);
+    for (const line of testApp.logs) {
+      expect(line.raw).not.toContain(marker());
     }
   });
 });

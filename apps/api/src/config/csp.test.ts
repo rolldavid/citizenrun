@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { DOCUMENT_PAGE_CSS } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { testApiEnv } from '../testing/env.ts';
+import { UNSUBSCRIBE_PAGE_JS } from '../web/unsubscribe.ts';
 import {
   CSP_ENFORCED,
   V1_CSP,
@@ -25,8 +26,10 @@ const FIXTURE_INPUTS: CspInputs = {
   upgradeInsecureRequests: true,
 };
 
-// The document stylesheet's hash, computed here independently of csp.ts.
+// The document stylesheet's and the unsubscribe script's hashes, computed here independently of
+// csp.ts.
 const DOCUMENT_STYLE_HASH = `'sha256-${createHash('sha256').update(DOCUMENT_PAGE_CSS, 'utf8').digest('base64')}'`;
+const UNSUBSCRIBE_SCRIPT_HASH = `'sha256-${createHash('sha256').update(UNSUBSCRIBE_PAGE_JS, 'utf8').digest('base64')}'`;
 
 function directive(policy: string, name: string): string | undefined {
   return policy.split('; ').find((part) => part === name || part.startsWith(`${name} `));
@@ -36,7 +39,7 @@ describe('content security policy', () => {
   it('the shell policy for a fixture input is exactly this string', () => {
     expect(buildShellCsp(FIXTURE_INPUTS)).toBe(
       "default-src 'self'; " +
-        "script-src 'self' https://appleid.cdn-apple.com https://accounts.google.com/gsi/client 'sha256-c2NyaXB0Zml4dHVyZQ=='; " +
+        `script-src 'self' https://appleid.cdn-apple.com https://accounts.google.com/gsi/client 'sha256-c2NyaXB0Zml4dHVyZQ==' ${UNSUBSCRIBE_SCRIPT_HASH}; ` +
         `style-src 'self' https://accounts.google.com/gsi/style 'sha256-c3R5bGVmaXh0dXJl' ${DOCUMENT_STYLE_HASH}; ` +
         "img-src 'self' data: blob: https://media-x.t3.example.test; " +
         "media-src 'self' blob: https://media-x.t3.example.test; " +
@@ -52,17 +55,31 @@ describe('content security policy', () => {
         "frame-ancestors 'none'; " +
         'upgrade-insecure-requests',
     );
-    expect(pageHashes).toEqual({ styles: [DOCUMENT_STYLE_HASH], scripts: [] });
+    expect(pageHashes).toEqual({
+      styles: [DOCUMENT_STYLE_HASH],
+      scripts: [UNSUBSCRIBE_SCRIPT_HASH],
+    });
   });
 
   it('pageHashes holds the hash of the document stylesheet', () => {
     expect(pageHashes.styles).toEqual([sha256Source(DOCUMENT_PAGE_CSS)]);
-    expect(pageHashes.scripts).toEqual([]);
     const styleSrc = directive(buildShellCsp(FIXTURE_INPUTS), 'style-src') ?? '';
     expect(styleSrc.split(' ')).toContain(DOCUMENT_STYLE_HASH);
     expect(directive(buildShellCsp(FIXTURE_INPUTS), 'script-src')).not.toContain(
       DOCUMENT_STYLE_HASH,
     );
+  });
+
+  it('the policy hashes the unsubscribe script', () => {
+    expect(pageHashes.scripts).toEqual([UNSUBSCRIBE_SCRIPT_HASH]);
+    for (const inputs of [
+      FIXTURE_INPUTS,
+      cspInputs(testApiEnv(), { scriptHashes: [], styleHashes: [] }),
+    ]) {
+      const scriptSrc = directive(buildShellCsp(inputs), 'script-src') ?? '';
+      expect(scriptSrc.split(' ')).toContain(UNSUBSCRIBE_SCRIPT_HASH);
+      expect(directive(buildShellCsp(inputs), 'style-src')).not.toContain(UNSUBSCRIBE_SCRIPT_HASH);
+    }
   });
 
   it('script-src has no unsafe-eval or unsafe-inline', () => {
