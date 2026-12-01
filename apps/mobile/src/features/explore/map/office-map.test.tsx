@@ -499,9 +499,10 @@ describe('OfficeMap', () => {
     expect(screen.queryByTestId('explore.map-notice')).toBeNull();
   });
 
-  it('asks for a closer view below the level’s first zoom', () => {
+  it('asks for a closer view below the level’s first zoom', async () => {
+    mapFake.scriptCamera({ ...CAMERA, zoom: 9 });
     draw({ level: 'local' });
-    ready();
+    await settle(ready);
     expect(screen.queryByTestId('explore.map-notice')).toBeNull();
     act(() => {
       mapFake.emitCameraIdle({ ...CAMERA, zoom: 4 });
@@ -509,6 +510,29 @@ describe('OfficeMap', () => {
     expect(screen.getByTestId('explore.map-notice').textContent).toBe('Zoom in to see offices.');
     act(() => {
       mapFake.emitCameraIdle({ ...CAMERA, zoom: 8 });
+    });
+    expect(screen.queryByTestId('explore.map-notice')).toBeNull();
+  });
+
+  it('asks for a closer view of the view it opened on, before any move', async () => {
+    // The surface reports its camera only when a move ends: the opening view is read once.
+    mapFake.scriptCamera({ ...CAMERA, zoom: 4 });
+    draw({ level: 'local' });
+    expect(screen.queryByTestId('explore.map-notice')).toBeNull();
+    await settle(ready);
+    expect(screen.getByTestId('explore.map-notice').textContent).toBe('Zoom in to see offices.');
+    act(() => {
+      mapFake.emitCameraIdle({ ...CAMERA, zoom: 8 });
+    });
+    expect(screen.queryByTestId('explore.map-notice')).toBeNull();
+  });
+
+  it('keeps the zoom of a move that ended while the opening view was being read', async () => {
+    mapFake.scriptCamera({ ...CAMERA, zoom: 4 });
+    draw({ level: 'local' });
+    await settle(() => {
+      mapFake.emitStatus({ kind: 'ready', styleErrors: 0 });
+      mapFake.emitCameraIdle({ ...CAMERA, zoom: 9 });
     });
     expect(screen.queryByTestId('explore.map-notice')).toBeNull();
   });

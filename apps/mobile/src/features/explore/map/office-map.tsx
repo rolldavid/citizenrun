@@ -116,6 +116,9 @@ const TOP_ROW: ViewStyle = {
   gap: space.x2,
 };
 const TOP_LEFT: ViewStyle = { flexShrink: 1, alignItems: 'flex-start', gap: space.x1 };
+// No wider than the row, so on a narrow map the level switch gives up the room at its cells' sides
+// instead of running past the map's edge.
+const SWITCH_BOX: ViewStyle = { maxWidth: '100%' };
 const TOP_RIGHT: ViewStyle = {
   flexShrink: 0,
   marginLeft: 'auto',
@@ -216,6 +219,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const lastSeq = useRef<number | null>(null);
   const pendingJump = useRef<{ area: MapArea; target: RegionTarget } | null>(null);
   const seen = useRef({ level, selection });
+  // How many camera moves have ended: a view read before a move ended is not put over that move's.
+  const moves = useRef(0);
 
   const [area, setArea] = useState<MapArea>(() =>
     regionAtOpen(home, coverage.areas, sessionViewport),
@@ -441,6 +446,22 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     core.hover(target, hit !== null && target !== null ? hit.point : null);
   };
 
+  /**
+   * MAP-states: the surface reports its camera only when a move ends, so the view it opened on is
+   * read once. Without it a map opened below the level's first zoom would say nothing until moved.
+   */
+  const readOpeningCamera = async (): Promise<void> => {
+    const handle = surface.current;
+    if (handle === null) return;
+    const before = moves.current;
+    try {
+      const view = await handle.getCamera();
+      if (moves.current === before) setCamera({ zoom: view.zoom, bounds: view.bounds });
+    } catch {
+      // A surface that cannot answer says so through its status.
+    }
+  };
+
   const onStatus = (next: MapStatus): void => {
     switch (next.kind) {
       case 'loading':
@@ -453,6 +474,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         // A style reload clears every feature state: the hover and the highlight are set again.
         syncFeatureStates(level, true);
         onStateChange('ready');
+        void readOpeningCamera();
         return;
       case 'error':
         if (next.code === 'map.webgl_unavailable') {
@@ -467,6 +489,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   };
 
   const onCameraIdle = (next: MapCamera): void => {
+    moves.current += 1;
     setCamera({ zoom: next.zoom, bounds: next.bounds });
     core.cameraIdle({ bounds: next.bounds, zoom: next.zoom, area }, onViewportChange);
   };
@@ -714,6 +737,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       <View style={TOP_ROW} pointerEvents="box-none">
         <View style={TOP_LEFT} pointerEvents="box-none">
           <View
+            style={SWITCH_BOX}
             onLayout={(event) => {
               setTopRowHeight(event.nativeEvent.layout.height);
             }}
