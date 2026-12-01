@@ -1381,4 +1381,5 @@ export const laRules: StateRules = {
     };
   },
   countyPay: () => null,
+  runPlan: () => null,
 };

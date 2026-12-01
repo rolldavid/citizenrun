@@ -972,4 +972,5 @@ export const vaRules: StateRules = {
   // Constitutional officers' salaries are set by the Commonwealth's schedules by population; the
   // amounts were not retrieved, so every pay reads "not known yet" (D-317).
   countyPay: () => null,
+  runPlan: () => null,
 };

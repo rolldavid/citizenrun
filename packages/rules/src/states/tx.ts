@@ -964,4 +964,5 @@ export const txRules: StateRules = {
   certificationDate: ({ office, contest: contestRef }) => txCertification(office, contestRef),
   // Local Gov't Code § 152.013(a): the commissioners court sets county officers' pay each year.
   countyPay: () => null,
+  runPlan: () => null,
 };

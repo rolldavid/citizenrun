@@ -1101,4 +1101,5 @@ export const ncRules: StateRules = {
   certificationDate: ({ office, contest: contestRef }) => ncCertification(office, contestRef),
   // G.S. 153A-92(a): the board of commissioners fixes the pay of every county officer.
   countyPay: () => null,
+  runPlan: () => null,
 };
