@@ -14,20 +14,19 @@ type Part = 'run' | 'follow' | 'bookmark';
 
 /** Two rows of the gallery that differ only in what their controls say, and the parts both draw. */
 const PAIRS: readonly { before: string; after: string; parts: readonly Part[] }[] = [
-  // Run is not drawn until it exists: Follow takes its room.
   {
-    before: 'gallery.action-row-row-hidden',
-    after: 'gallery.action-row-row-hidden-done',
-    parts: ['follow', 'bookmark'],
-  },
-  {
-    before: 'gallery.action-row-row-idle',
+    before: 'gallery.action-row-row-run-idle',
     after: 'gallery.action-row-row-running',
     parts: ['run', 'follow', 'bookmark'],
   },
   {
-    before: 'gallery.action-row-sticky',
-    after: 'gallery.action-row-sticky-done',
+    before: 'gallery.action-row-sticky-run-idle',
+    after: 'gallery.action-row-sticky-running',
+    parts: ['run', 'follow', 'bookmark'],
+  },
+  {
+    before: 'gallery.action-row-row-run-idle',
+    after: 'gallery.action-row-running-following-bookmarked',
     parts: ['run', 'follow', 'bookmark'],
   },
 ];
@@ -69,9 +68,6 @@ test('action row slots keep their place', async ({ page }) => {
       expect(Math.abs(first.width - second.width), `${name}: width`).toBeLessThanOrEqual(TOLERANCE);
     }
   }
-  // Before Run exists its slot is not drawn at all.
-  await expect(page.getByTestId('gallery.action-row-row-hidden-run')).toHaveCount(0);
-  await expect(page.getByTestId('gallery.action-row-row-hidden-done-run')).toHaveCount(0);
 });
 
 /** The box of the text that reads `text` inside one row of the gallery. */
