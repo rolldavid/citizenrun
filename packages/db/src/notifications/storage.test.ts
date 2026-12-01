@@ -1,0 +1,302 @@
+import type { DeadlineChange } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import {
+  AccountNoticeTargetSchema,
+  DeadlineChangedTargetSchema,
+  DeadlineReminderTargetSchema,
+  PublicDeclarationTargetSchema,
+  accountNoticeRow,
+  deadlineChangedRow,
+  deadlineReminderRow,
+  publicDeclarationRow,
+} from './storage.ts';
+import type { NotificationRowInput, ReminderThreshold } from './storage.ts';
+
+// Fixed fixture ids, written out so the expected values are worked by hand.
+const DECLARATION = '018f0000-0000-7000-8000-000000000001';
+const OFFICE = '018f0000-0000-7000-8000-000000000002';
+const DECLARER = '018f0000-0000-7000-8000-000000000003';
+const ELECTION = '018f0000-0000-7000-8000-000000000004';
+const BUNDLE = '018f0000-0000-7000-8000-000000000005';
+const RECIPIENT = '018f0000-0000-7000-8000-000000000006';
+const SUBJECT = '018f0000-0000-7000-8000-000000000007';
+const FORM = '018f0000-0000-7000-8000-000000000008';
+
+function reminder(overrides: Partial<Parameters<typeof deadlineReminderRow>[0]> = {}) {
+  return deadlineReminderRow({
+    electionId: ELECTION,
+    officeId: OFFICE,
+    declarationId: DECLARATION,
+    days: 13,
+    threshold: 14,
+    closesOn: '2027-03-18',
+    closesTime: null,
+    ...overrides,
+  });
+}
+
+const THREE_CHANGES: readonly DeadlineChange[] = [
+  { field: 'closes_on', old: '2027-03-18', new: '2027-03-25', formId: null },
+  { field: 'fee_cents', old: 5000, new: 7500, formId: null },
+  { field: 'where_to_file', old: null, new: null, formId: null },
+];
+
+function changed(overrides: Partial<Parameters<typeof deadlineChangedRow>[0]> = {}) {
+  return deadlineChangedRow({
+    targetType: 'election',
+    targetId: ELECTION,
+    officeId: OFFICE,
+    declarationId: DECLARATION,
+    bundleId: BUNDLE,
+    changes: THREE_CHANGES,
+    utcDate: '2027-03-05',
+    ...overrides,
+  });
+}
+
+describe('notification storage builders', () => {
+  it('a public declaration row', () => {
+    expect(
+      publicDeclarationRow({ declarationId: DECLARATION, officeId: OFFICE, declarerId: DECLARER }),
+    ).toEqual({
+      type: 'public_declaration',
+      actorId: DECLARER,
+      target: { type: 'declaration', id: DECLARATION, office_id: OFFICE },
+      groupKey: null,
+      dedupeKey: `public_declaration:${DECLARATION}`,
+      pinned: false,
+    });
+  });
+
+  it('a reminder row', () => {
+    const row = reminder();
+    expect(row).toEqual({
+      type: 'deadline_reminder',
+      actorId: null,
+      target: {
+        type: 'election',
+        id: ELECTION,
+        office_id: OFFICE,
+        declaration_id: DECLARATION,
+        days: 13,
+        threshold: 14,
+        closes_on: '2027-03-18',
+        closes_time: null,
+      },
+      groupKey: null,
+      dedupeKey: `deadline:${ELECTION}:filing:14`,
+      pinned: false,
+    });
+    // A followed office has no declaration; a sourced closing time is kept.
+    const followed = reminder({ declarationId: null, days: 0, threshold: 1, closesTime: '17:00' });
+    expect(followed.target).toMatchObject({ declaration_id: null, closes_time: '17:00', days: 0 });
+    expect(followed.dedupeKey).toBe(`deadline:${ELECTION}:filing:1`);
+  });
+
+  it('a changed-deadline row from a bundle and from a correction', () => {
+    const fromBundle = changed();
+    expect(fromBundle.dedupeKey).toBe(`deadline_changed:${DECLARATION}:${BUNDLE}`);
+    expect(fromBundle.pinned).toBe(true);
+    expect(fromBundle.actorId).toBeNull();
+    expect(fromBundle.groupKey).toBeNull();
+    expect(fromBundle.target).toMatchObject({
+      type: 'election',
+      id: ELECTION,
+      office_id: OFFICE,
+      declaration_id: DECLARATION,
+      bundle_id: BUNDLE,
+    });
+
+    const correction = changed({ bundleId: null });
+    expect(correction.dedupeKey).toBe(`deadline_changed:${DECLARATION}:2027-03-05`);
+    expect(correction.target).toMatchObject({ bundle_id: null });
+    expect(correction.pinned).toBe(true);
+
+    const officeTarget = changed({ targetType: 'office', targetId: OFFICE, bundleId: null });
+    expect(officeTarget.target).toMatchObject({ type: 'office', id: OFFICE, office_id: OFFICE });
+  });
+
+  it('parallel arrays for the changes', () => {
+    const row = changed();
+    expect(row.target).toMatchObject({
+      fields: ['closes_on', 'fee_cents', 'where_to_file'],
+      old: ['2027-03-18', 5000, null],
+      new: ['2027-03-25', 7500, null],
+    });
+    // The form's id is not stored: the field name is.
+    const form = changed({
+      changes: [{ field: 'form_status', old: null, new: null, formId: FORM }],
+    });
+    expect(form.target).toMatchObject({ fields: ['form_status'], old: [null], new: [null] });
+    expect(JSON.stringify(form.target)).not.toContain(FORM);
+
+    const unequal = { ...row.target, old: ['2027-03-18', 5000] };
+    expect(DeadlineChangedTargetSchema.safeParse(unequal).success).toBe(false);
+    const shortNew = { ...row.target, new: ['2027-03-25'] };
+    expect(DeadlineChangedTargetSchema.safeParse(shortNew).success).toBe(false);
+    expect(DeadlineChangedTargetSchema.safeParse(row.target).success).toBe(true);
+  });
+
+  it('account notices that recur carry the date', () => {
+    const exportReady = accountNoticeRow({
+      recipientId: RECIPIENT,
+      kind: 'export_ready',
+      subjectType: 'export',
+      subjectId: SUBJECT,
+      utcDate: '2027-03-05',
+    });
+    expect(exportReady).toEqual({
+      type: 'account_notice',
+      actorId: null,
+      target: {
+        type: 'user',
+        id: RECIPIENT,
+        notice: 'export_ready',
+        subject_type: 'export',
+        subject_id: SUBJECT,
+      },
+      groupKey: null,
+      dedupeKey: `account_notice:export_ready:${SUBJECT}`,
+      pinned: false,
+    });
+    for (const kind of [
+      'suspended',
+      'restored',
+      'profile_reset',
+      'links_approved',
+      'links_rejected',
+    ] as const) {
+      const row = accountNoticeRow({
+        recipientId: RECIPIENT,
+        kind,
+        subjectType: 'user',
+        subjectId: SUBJECT,
+        utcDate: '2027-03-05',
+      });
+      expect(row.dedupeKey, kind).toBe(`account_notice:${kind}:${SUBJECT}:2027-03-05`);
+    }
+    for (const kind of ['content_removed', 'post_failed'] as const) {
+      const row = accountNoticeRow({
+        recipientId: RECIPIENT,
+        kind,
+        subjectType: 'post',
+        subjectId: SUBJECT,
+        utcDate: '2027-03-05',
+      });
+      expect(row.dedupeKey, kind).toBe(`account_notice:${kind}:${SUBJECT}`);
+    }
+  });
+
+  it('targets hold no text', () => {
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+    const date = /^\d{4}-\d{2}-\d{2}$/;
+    const time = /^\d{2}:\d{2}$/;
+    const words = new Set([
+      // target types
+      'declaration',
+      'election',
+      'office',
+      'user',
+      // DeadlineChange fields
+      'election_date',
+      'opens_on',
+      'closes_on',
+      'closes_time',
+      'petition_opens',
+      'petition_due',
+      'fee_cents',
+      'signatures',
+      'where_to_file',
+      'eligibility',
+      'form_status',
+      // account notice kinds and subject types
+      'suspended',
+      'restored',
+      'content_removed',
+      'post_failed',
+      'export_ready',
+      'profile_reset',
+      'links_approved',
+      'links_rejected',
+      'post',
+      'comment',
+      'export',
+      'person',
+    ]);
+    const rows: NotificationRowInput[] = [
+      publicDeclarationRow({ declarationId: DECLARATION, officeId: OFFICE, declarerId: DECLARER }),
+      reminder({ closesTime: '09:30' }),
+      changed(),
+      changed({ targetType: 'office', targetId: OFFICE, bundleId: null }),
+      accountNoticeRow({
+        recipientId: RECIPIENT,
+        kind: 'links_approved',
+        subjectType: 'person',
+        subjectId: SUBJECT,
+        utcDate: '2027-03-05',
+      }),
+    ];
+    const strings: string[] = [];
+    for (const row of rows) {
+      JSON.parse(JSON.stringify(row.target), (_key, value: unknown) => {
+        if (typeof value === 'string') strings.push(value);
+        return value;
+      });
+    }
+    expect(strings.length).toBeGreaterThan(20);
+    for (const value of strings) {
+      const allowed = uuid.test(value) || date.test(value) || time.test(value) || words.has(value);
+      expect(allowed, value).toBe(true);
+    }
+  });
+
+  it('a bad input throws', () => {
+    expect(() => reminder({ days: 31 })).toThrow();
+    expect(() => reminder({ threshold: 2 as ReminderThreshold })).toThrow(); // a value outside the union, on purpose
+    expect(() => reminder({ closesTime: '9:00' })).toThrow();
+    expect(() => reminder({ closesOn: '2027-3-18' })).toThrow();
+    expect(() => reminder({ days: -1 })).toThrow();
+    expect(() => changed({ changes: [] })).toThrow();
+    expect(() => changed({ bundleId: null, utcDate: 'today' })).toThrow();
+    expect(() =>
+      publicDeclarationRow({ declarationId: 'not-an-id', officeId: OFFICE, declarerId: DECLARER }),
+    ).toThrow();
+    expect(() =>
+      accountNoticeRow({
+        recipientId: RECIPIENT,
+        kind: 'suspended',
+        subjectType: 'user',
+        subjectId: SUBJECT,
+        utcDate: '05/03/2027',
+      }),
+    ).toThrow();
+  });
+
+  it('the schemas refuse extra keys', () => {
+    const extra = { note: 'free text' };
+    expect(
+      PublicDeclarationTargetSchema.safeParse({
+        ...publicDeclarationRow({
+          declarationId: DECLARATION,
+          officeId: OFFICE,
+          declarerId: DECLARER,
+        }).target,
+        ...extra,
+      }).success,
+    ).toBe(false);
+    expect(DeadlineReminderTargetSchema.safeParse({ ...reminder().target, ...extra }).success).toBe(
+      false,
+    );
+    expect(DeadlineChangedTargetSchema.safeParse({ ...changed().target, ...extra }).success).toBe(
+      false,
+    );
+    const notice = accountNoticeRow({
+      recipientId: RECIPIENT,
+      kind: 'export_ready',
+      subjectType: 'export',
+      subjectId: SUBJECT,
+      utcDate: '2027-03-05',
+    });
+    expect(AccountNoticeTargetSchema.safeParse({ ...notice.target, ...extra }).success).toBe(false);
+  });
+});

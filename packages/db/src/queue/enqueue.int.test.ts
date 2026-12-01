@@ -128,4 +128,106 @@ describe('createEnqueue', () => {
     expect(await second.getQueue('cost.check')).not.toBeNull();
     expect(typeof (await createEnqueue(second)('cost.check', {}))).toBe('string');
   });
+
+  describe('inside a transaction', () => {
+    // One push per user and type in each 900-second slot (D-238).
+    const PUSH_SLOT_SECONDS = 900;
+
+    function groupPush(userId: string) {
+      return {
+        kind: 'group' as const,
+        userId,
+        type: 'public_declaration' as const,
+        sessionIds: null,
+      };
+    }
+
+    it('a debounced send rolls back with its transaction', async () => {
+      const boss = await createTestBoss();
+      const enqueue = createEnqueue(boss);
+      const userId = newId();
+      let sent: string | null = null;
+      await expect(
+        getTestDb().transaction(async (tx) => {
+          sent = await enqueue('notify.push', groupPush(userId), {
+            tx,
+            debounce: { seconds: PUSH_SLOT_SECONDS, key: `${userId}:public_declaration` },
+          });
+          throw new RollBack('roll back');
+        }),
+      ).rejects.toBeInstanceOf(RollBack);
+      expect(typeof sent).toBe('string');
+      expect(await jobsIn(boss, 'notify.push')).toBe(0);
+    });
+
+    it('a debounced send commits with its transaction', async () => {
+      const boss = await createTestBoss();
+      const enqueue = createEnqueue(boss);
+      const userId = newId();
+      const id = await getTestDb().transaction((tx) =>
+        enqueue('notify.push', groupPush(userId), {
+          tx,
+          debounce: { seconds: PUSH_SLOT_SECONDS, key: `${userId}:public_declaration` },
+        }),
+      );
+      const jobs = await boss.findJobs('notify.push');
+      expect(jobs.map((job) => job.id)).toEqual([id]);
+      expect(jobs[0]?.singletonKey).toBe(`${userId}:public_declaration`);
+      expect(jobs[0]?.data).toEqual(groupPush(userId));
+    });
+
+    it('a second debounced send in the slot moves to the next slot and a third is refused', async () => {
+      const boss = await createTestBoss();
+      const enqueue = createEnqueue(boss);
+      const userId = newId();
+      const debounce = { seconds: PUSH_SLOT_SECONDS, key: `${userId}:public_declaration` };
+      const send = () =>
+        getTestDb().transaction((tx) =>
+          enqueue('notify.push', groupPush(userId), { tx, debounce }),
+        );
+      const first = await send();
+      const second = await send();
+      const third = await send();
+      expect(typeof first).toBe('string');
+      expect(typeof second).toBe('string');
+      expect(third).toBeNull();
+
+      const jobs = await boss.findJobs('notify.push');
+      expect(jobs).toHaveLength(2);
+      const firstJob = jobs.find((job) => job.id === first);
+      const secondJob = jobs.find((job) => job.id === second);
+      expect(firstJob?.singletonKey).toBe(debounce.key);
+      expect(secondJob?.singletonKey).toBe(debounce.key);
+      // The second waits for the next slot: its start is at most a slot after its creation and
+      // lies just past a slot boundary of the clock (pg-boss adds a second or two).
+      const slotMs = PUSH_SLOT_SECONDS * 1000;
+      const start = secondJob?.startAfter.getTime() ?? 0;
+      const created = secondJob?.createdOn.getTime() ?? 0;
+      expect(start).toBeGreaterThan(created);
+      expect(start - created).toBeLessThanOrEqual(slotMs + 3000);
+      expect(start % slotMs).toBeLessThan(3000);
+      // The first starts at once.
+      expect(
+        (firstJob?.startAfter.getTime() ?? 0) - (firstJob?.createdOn.getTime() ?? 0),
+      ).toBeLessThan(1000);
+    });
+
+    it('a throttled send rolls back with its transaction', async () => {
+      const boss = await createTestBoss();
+      const enqueue = createEnqueue(boss);
+      let sent: string | null = null;
+      await expect(
+        getTestDb().transaction(async (tx) => {
+          sent = await enqueue(
+            'ops.alert',
+            { kind: 'job_failed', values: {} },
+            { tx, throttle: { seconds: 86_400, key: 'push_credentials' } },
+          );
+          throw new RollBack('roll back');
+        }),
+      ).rejects.toBeInstanceOf(RollBack);
+      expect(typeof sent).toBe('string');
+      expect(await jobsIn(boss, 'ops.alert')).toBe(0);
+    });
+  });
 });
