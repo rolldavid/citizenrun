@@ -1,0 +1,39 @@
+form_id: wa-declaration-of-candidacy
+sha256: 6b9deca68773b7ce7f136d5ab1c01bf965e097c0bb200c4f230d799a4891ac4e
+flatten: true
+rows_per_sheet: null
+# The signature and the date signed are button fields, which the filler removes, so they cannot be listed here.
+never_fill: []
+fields:
+  - {
+      pdf_name: office name,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: position number,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Position number, beside the office name.',
+    }
+  - {
+      pdf_name: exact name I would like printed on the ballot,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: party,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: 18,
+      note: 'The party preference printed on the ballot, for a partisan office; 18 characters at most.',
+    }

@@ -1,0 +1,72 @@
+form_id: tx-application-precinct-county-chair
+sha256: 5287efd30d3e577f464d594f13a1931a893b416832282cd92b278847cf673080
+flatten: true
+rows_per_sheet: null
+never_fill:
+  # The jurat of the oath (English page and Spanish page).
+  - day
+  - month
+  - year
+  - name of candidate
+  - Printed Name of Officer Authorized to Administer Oath
+  - Title of Officer Authorized to Administer Oath
+  - día
+  - mes
+  - año
+  - nombre de candidato
+  - Nombre de oficial autorizado para administrar juramentos
+  - Título del oficial autorizado para administrar el juramento
+  # To be completed by the county chair or secretary (English page and Spanish page).
+  - TO BE COMPLETED BY COUNTY CHAIR OR SECRETARY OF THE COUNTY EXECUTIVE COMMITTEE See Section 1007
+  - TO BE COMPLETED BY COUNTY CHAIR OR SECRETARY OF THE COUNTY EXECUTIVE COMMITTEE See Section 1007_2
+  - Date Filed Month
+  - Date Filed Day
+  - Date Filed Year
+  - Date Accepted Month
+  - Date Accepted Day
+  - Date Accepted Year
+  - Date Rejected Month
+  - Date Rejected Day
+  - Date Rejected Year
+  - Date Filed Month_2
+  - Date Filed Day_2
+  - Date Filed Year_2
+  - Date Accepted Month_2
+  - Date Accepted Day_2
+  - Date Accepted Year_2
+  - Date Rejected Month_2
+  - Date Rejected Day_2
+  - Date Rejected Year_2
+fields:
+  - {
+      pdf_name: Democratic or Republican,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: Precinct,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'The precinct number, for a precinct chair.',
+    }
+  - {
+      pdf_name: FULL NAME First Middle Last,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: PRINT NAME AS YOU WANT IT TO APPEAR ON THE BALLOT,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }

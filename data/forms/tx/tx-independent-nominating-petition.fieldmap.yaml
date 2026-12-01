@@ -1,0 +1,131 @@
+form_id: tx-independent-nominating-petition
+sha256: 13024214f1da482624a828fb5095583c8c76ab40cd00f562ec0f988485dc326b
+flatten: true
+rows_per_sheet: 10
+never_fill:
+  # The circulator's affidavit and its jurat.
+  - STATE OF TEXAS ESTADO DE TEXAS COUNTY OF CONDADO DE
+  - name of person who circulated petition nombre de la persona que hizo circular la petición who being duly sworn deposes and says  I called each signers attention to the above statements and read them
+  - Month
+  - Day
+  - Year
+  # The ten signer rows.
+  - 'Date Signed Fecha de FirmaRow1'
+  - 'Signature FirmaRow1'
+  - 'Printed Name Nombre en letra de moldeRow1'
+  - 'Residence Address Including City Texas Zip Dirección de Residencia Incluye Ciudad Estado Código PostalRow1'
+  - 'County CondadoRow1'
+  - 'Voter VUID Number3 Núm de VUID de VotanteRow1'
+  - 'Date of Birth3 Fecha de NacimientoRow1'
+  - 'Date Signed Fecha de FirmaRow2'
+  - 'Signature FirmaRow2'
+  - 'Printed Name Nombre en letra de moldeRow2'
+  - 'Residence Address Including City Texas Zip Dirección de Residencia Incluye Ciudad Estado Código PostalRow2'
+  - 'County CondadoRow2'
+  - 'Voter VUID Number3 Núm de VUID de VotanteRow2'
+  - 'Date of Birth3 Fecha de NacimientoRow2'
+  - 'Date Signed Fecha de FirmaRow3'
+  - 'Signature FirmaRow3'
+  - 'Printed Name Nombre en letra de moldeRow3'
+  - 'Residence Address Including City Texas Zip Dirección de Residencia Incluye Ciudad Estado Código PostalRow3'
+  - 'County CondadoRow3'
+  - 'Voter VUID Number3 Núm de VUID de VotanteRow3'
+  - 'Date of Birth3 Fecha de NacimientoRow3'
+  - 'Date Signed Fecha de FirmaRow4'
+  - 'Signature FirmaRow4'
+  - 'Printed Name Nombre en letra de moldeRow4'
+  - 'Residence Address Including City Texas Zip Dirección de Residencia Incluye Ciudad Estado Código PostalRow4'
+  - 'County CondadoRow4'
+  - 'Voter VUID Number3 Núm de VUID de VotanteRow4'
+  - 'Date of Birth3 Fecha de NacimientoRow4'
+  - 'Date Signed Fecha de FirmaRow5'
+  - 'Signature FirmaRow5'
+  - 'Printed Name Nombre en letra de moldeRow5'
+  - 'Residence Address Including City Texas Zip Dirección de Residencia Incluye Ciudad Estado Código PostalRow5'
+  - 'County CondadoRow5'
+  - 'Voter VUID Number3 Núm de VUID de VotanteRow5'
+  - 'Date of Birth3 Fecha de NacimientoRow5'
+  - 'Date Signed Fecha de FirmaRow6'
+  - 'Signature FirmaRow6'
+  - 'Printed Name Nombre en letra de moldeRow6'
+  - 'Residence Address Including City Texas Zip Dirección de Residencia Incluye Ciudad Estado Código PostalRow6'
+  - 'County CondadoRow6'
+  - 'Voter VUID Number3 Núm de VUID de VotanteRow6'
+  - 'Date of Birth3 Fecha de NacimientoRow6'
+  - 'Date Signed Fecha de FirmaRow7'
+  - 'Signature FirmaRow7'
+  - 'Printed Name Nombre en letra de moldeRow7'
+  - 'Residence Address Including City Texas Zip Dirección de Residencia Incluye Ciudad Estado Código PostalRow7'
+  - 'County CondadoRow7'
+  - 'Voter VUID Number3 Núm de VUID de VotanteRow7'
+  - 'Date of Birth3 Fecha de NacimientoRow7'
+  - 'Date Signed Fecha de FirmaRow8'
+  - 'Signature FirmaRow8'
+  - 'Printed Name Nombre en letra de moldeRow8'
+  - 'Residence Address Including City Texas Zip Dirección de Residencia Incluye Ciudad Estado Código PostalRow8'
+  - 'County CondadoRow8'
+  - 'Voter VUID Number3 Núm de VUID de VotanteRow8'
+  - 'Date of Birth3 Fecha de NacimientoRow8'
+  - 'Date Signed Fecha de FirmaRow9'
+  - 'Signature FirmaRow9'
+  - 'Printed Name Nombre en letra de moldeRow9'
+  - 'Residence Address Including City Texas Zip Dirección de Residencia Incluye Ciudad Estado Código PostalRow9'
+  - 'County CondadoRow9'
+  - 'Voter VUID Number3 Núm de VUID de VotanteRow9'
+  - 'Date of Birth3 Fecha de NacimientoRow9'
+  - 'Date Signed Fecha de FirmaRow10'
+  - 'Signature FirmaRow10'
+  - 'Printed Name Nombre en letra de moldeRow10'
+  - 'Residence Address Including City Texas Zip Dirección de Residencia Incluye Ciudad Estado Código PostalRow10'
+  - 'County CondadoRow10'
+  - 'Voter VUID Number3 Núm de VUID de VotanteRow10'
+  - 'Date of Birth3 Fecha de NacimientoRow10'
+fields:
+  - {
+      pdf_name: Name of Candidate Nombre de Candidato,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'Office Sought (Include any Place Number or Other Distinguishing Number, if any) (Oficina Solicitada)(Incluya cualquier número de lugar u otro número distintivo, si lo hay)',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: For the office of,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office (footnote 1) in the English statement read to each signer.',
+    }
+  - {
+      pdf_name: Name of candidate,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's name (footnote 2) in the English statement.",
+    }
+  - {
+      pdf_name: desempate de ningún partido político que haya nominado en cualquiera de dichas elecciones un candidato para el cargo de,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office (footnote 1) in the Spanish statement.',
+    }
+  - {
+      pdf_name: ¹ para el cual,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's name (footnote 2) in the Spanish statement.",
+    }

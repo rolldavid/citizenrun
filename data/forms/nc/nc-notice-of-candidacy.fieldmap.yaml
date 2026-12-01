@@ -1,0 +1,68 @@
+form_id: nc-notice-of-candidacy
+sha256: b7fc363fd0b82e688c6311840b2e01a6b7a594dab961fff4d28d9e32912785c0
+flatten: true
+rows_per_sheet: null
+never_fill:
+  # Section 7, the notary's block of the nickname affidavit.
+  - State of North Carolina
+  - I hereby certify that
+  - Sworn to and subscribed before me this
+  - day of
+  - undefined
+  - Name of notary
+  - My commission expires mmddyyyy
+  # Section 8, the certifying officer's or notary's block.
+  - State of North Carolina_2
+  - I hereby certify that_2
+  - Sworn to and subscribed before me this_2
+  - Name of certifying officer or notary
+  - Title of certifying officer
+  - My commission expires mmddyyyy_2
+  # Section 9, the county board of elections' certification.
+  - I have examined the voter registration records in
+  - and found that
+  - is a registered voter in this county
+  - is registered as
+  - will have been affiliated with that party for three months as of the end of the of the filing period
+  - Superior Court or District Court Judge only is a resident of superior court district
+  - indicate candidates party affiliation or unaffiliated if applicable
+  - undefined_2
+  - or district court district
+  - Title of county official
+  - Date mmddyyyy
+  # Section 10, the candidate's signature and the date signed.
+  - X
+  - Date mmddyyyy_2
+fields:
+  - {
+      pdf_name: Title of the office sought,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: District or ward if applicable,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: Election date mmddyyyy,
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: Name to appear on ballot,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }

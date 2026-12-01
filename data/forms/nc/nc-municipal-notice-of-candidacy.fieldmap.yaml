@@ -1,0 +1,60 @@
+form_id: nc-municipal-notice-of-candidacy
+sha256: 234c292bdb1c520e2312a6698811456f3da9ae01ca69f0fe227b15962941617f
+flatten: true
+rows_per_sheet: null
+never_fill:
+  # Section 7, the notary's block of the nickname affidavit; Text2 and Text3 are its day and year, Text6 the notary's signature.
+  - State of North Carolina
+  - I hereby certify that
+  - Sworn to and subscribed before me this
+  - Text2
+  - Text3
+  - Name of notary
+  - My commission expires mmddyyyy
+  - Text6
+  # Section 8, the certifying officer's or notary's block; Text4 and Text5 are its day and year, Text7 the signature.
+  - State of North Carolina_2
+  - I hereby certify that_2
+  - Sworn to and subscribed before me this_2
+  - Text4
+  - Text5
+  - Name of certifying officer or notary
+  - Title of certifying officer
+  - My commission expires mmddyyyy_2
+  - Text7
+  # Section 9, the candidate's signature and the date signed.
+  - X
+  - Date mmddyyyy
+fields:
+  - {
+      pdf_name: Title of the office sought,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: District or ward if applicable,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: Election date mmddyyyy,
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: Name to appear on ballot,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }

@@ -1,0 +1,57 @@
+form_id: tx-application-independent
+sha256: b1363975fda737a38ccab43891d7733ea754f2073fd7da4ac125e3b7559910e1
+flatten: true
+rows_per_sheet: null
+never_fill:
+  # The jurat of the oath.
+  - day
+  - month
+  - year
+  - name of candidate
+  - Printed Name of Officer Authorized to Administer Oath
+  - Title of Officer Authorized to Administer Oath
+  # To be completed by the Secretary of State or county judge.
+  - TO BE COMPLETED
+  - Number of pages received
+  - Date Filed Month
+  - Date Filed Day
+  - Date Filed Year
+  - Date Accepted Month
+  - Date Accepted Day
+  - Date Accepted Year
+  - Date Rejected Month
+  - Date Rejected Day
+  - Date Rejected Year
+fields:
+  - {
+      pdf_name: Date of election,
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: 'The election in the title line, "application for a place on the ___ general election ballot".',
+    }
+  - {
+      pdf_name: OFFICE SOUGHT Include any place number or other distinguishing number if any,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: FULL NAME First Middle Last,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: PRINT NAME AS YOU WANT IT TO APPEAR ON THE BALLOT,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }

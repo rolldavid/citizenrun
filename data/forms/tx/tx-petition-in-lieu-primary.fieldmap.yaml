@@ -1,0 +1,121 @@
+form_id: tx-petition-in-lieu-primary
+sha256: 7fe1b98f9c96a2532e6ee2dd80292876b9933e0b1e7a49a5b2a6ce6fb14d9241
+flatten: true
+rows_per_sheet: 10
+never_fill:
+  # The ten signer rows.
+  - Date Signed (Fecha de Firma) (1)
+  - Date Signed (Fecha de Firma) (2)
+  - Date Signed (Fecha de Firma) (3)
+  - Date Signed (Fecha de Firma) (4)
+  - Date Signed (Fecha de Firma) (5)
+  - Date Signed (Fecha de Firma) (6)
+  - Date Signed (Fecha de Firma) (7)
+  - Date Signed (Fecha de Firma) (8)
+  - Date Signed (Fecha de Firma) (9)
+  - Date Signed (Fecha de Firma) (10)
+  - Printed Name (Nombre en letra de molde) (1)
+  - Printed Name (Nombre en letra de molde) (2)
+  - Printed Name (Nombre en letra de molde) (3)
+  - Printed Name (Nombre en letra de molde) (4)
+  - Printed Name (Nombre en letra de molde) (5)
+  - Printed Name (Nombre en letra de molde) (6)
+  - Printed Name (Nombre en letra de molde) (7)
+  - Printed Name (Nombre en letra de molde) (8)
+  - Printed Name (Nombre en letra de molde) (9)
+  - Printed Name (Nombre en letra de molde) (10)
+  - Residence Address (Including City, Texas, Zip) (Dirección de Residencia (Incluye Ciudad, Estado, Código Postal)) (1)
+  - Residence Address (Including City, Texas, Zip) (Dirección de Residencia (Incluye Ciudad, Estado, Código Postal)) (2)
+  - Residence Address (Including City, Texas, Zip) (Dirección de Residencia (Incluye Ciudad, Estado, Código Postal)) (3)
+  - Residence Address (Including City, Texas, Zip) (Dirección de Residencia (Incluye Ciudad, Estado, Código Postal)) (4)
+  - Residence Address (Including City, Texas, Zip) (Dirección de Residencia (Incluye Ciudad, Estado, Código Postal)) (5)
+  - Residence Address (Including City, Texas, Zip) (Dirección de Residencia (Incluye Ciudad, Estado, Código Postal)) (6)
+  - Residence Address (Including City, Texas, Zip) (Dirección de Residencia (Incluye Ciudad, Estado, Código Postal)) (7)
+  - Residence Address (Including City, Texas, Zip) (Dirección de Residencia (Incluye Ciudad, Estado, Código Postal)) (8)
+  - Residence Address (Including City, Texas, Zip) (Dirección de Residencia (Incluye Ciudad, Estado, Código Postal)) (9)
+  - Residence Address (Including City, Texas, Zip) (Dirección de Residencia (Incluye Ciudad, Estado, Código Postal)) (10)
+  - County (Condado) (1)
+  - County (Condado) (2)
+  - County (Condado) (3)
+  - County (Condado) (4)
+  - County (Condado) (5)
+  - County (Condado) (6)
+  - County (Condado) (7)
+  - County (Condado) (8)
+  - County (Condado) (9)
+  - County (Condado) (10)
+  - Voter VUID Number (Núm. de VUID de Votante) (1)
+  - Voter VUID Number (Núm. de VUID de Votante) (2)
+  - Voter VUID Number (Núm. de VUID de Votante) (3)
+  - Voter VUID Number (Núm. de VUID de Votante) (4)
+  - Voter VUID Number (Núm. de VUID de Votante) (5)
+  - Voter VUID Number (Núm. de VUID de Votante) (6)
+  - Voter VUID Number (Núm. de VUID de Votante) (7)
+  - Voter VUID Number (Núm. de VUID de Votante) (8)
+  - Voter VUID Number (Núm. de VUID de Votante) (9)
+  - Voter VUID Number (Núm. de VUID de Votante) (10)
+  - Date of Birth (Fecha de Nacimiento) (1)
+  - Date of Birth (Fecha de Nacimiento) (2)
+  - Date of Birth (Fecha de Nacimiento) (3)
+  - Date of Birth (Fecha de Nacimiento) (4)
+  - Date of Birth (Fecha de Nacimiento) (5)
+  - Date of Birth (Fecha de Nacimiento) (6)
+  - Date of Birth (Fecha de Nacimiento) (7)
+  - Date of Birth (Fecha de Nacimiento) (8)
+  - Date of Birth (Fecha de Nacimiento) (9)
+  - Date of Birth (Fecha de Nacimiento) (10)
+  # The circulator's affidavit and its jurat.
+  - STATE OF TEXAS (ESTADO DE TEXAS) COUNTY OF (CONDADO DE)
+  - BEFORE ME, the undersigned, on this (Day)
+  - BEFORE ME, the undersigned, on this (Month)
+  - BEFORE ME, the undersigned, on this (Year)
+  - (name of person who circulated petition,) (nombre de la persona que hizo circular la petición,)
+fields:
+  - {
+      pdf_name: '“I know that the purpose of this petition is to entitle',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's name in the English statement read to each signer.",
+    }
+  - {
+      pdf_name: to have his or her name placed on the ballot for the office of,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: for the,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'The party in "for the ___ primary election" of the English statement.',
+    }
+  - {
+      pdf_name: Reconozco que el objeto de la presente petición es facultar a,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's name in the Spanish statement.",
+    }
+  - {
+      pdf_name: para que su nombre aparezca en la boleta electoral para el cargo de,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office in the Spanish statement.',
+    }
+  - {
+      pdf_name: en la elección primaria del Partido,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'The party in the Spanish statement.',
+    }

@@ -1,0 +1,139 @@
+# Texas's official candidate forms (PIPE-forms, D-334): the Secretary of State's fillable ("f") forms and the
+# Texas Ethics Commission's treasurer appointment. Office types are the D-080 scope of the Texas template.
+- id: tx-application-general-primary
+  kind: declaration
+  title: Application for a Place on the General Primary Ballot (2-4)
+  office_types: &state-county
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - oil-gas-land-commission
+    - state-senate
+    - state-house
+    - county-executive
+    - county-commission
+    - county-clerk
+    - county-assessor
+    - county-row-other
+    - sheriff
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-4f.pdf
+  field_map: data/forms/tx/tx-application-general-primary.fieldmap.yaml
+- id: tx-petition-in-lieu-primary
+  kind: petition
+  title: Petition in Lieu of a Filing Fee and/or Petition for Judicial Office for a Primary Election (2-7)
+  office_types: *state-county
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-7f.pdf
+  field_map: data/forms/tx/tx-petition-in-lieu-primary.fieldmap.yaml
+- id: tx-application-precinct-county-chair
+  kind: declaration
+  title: Application for a Place on the General Primary Ballot for a Precinct or County Chair (2-3)
+  office_types: &party-offices
+    - party-precinct-committee
+    - party-committee
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-3f.pdf
+  field_map: data/forms/tx/tx-application-precinct-county-chair.fieldmap.yaml
+- id: tx-write-in-precinct-county-chair
+  kind: declaration
+  title: Declaration of Write-in Candidacy for the Office of County and/or Precinct Chair (2-19)
+  office_types: *party-offices
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-19f.pdf
+  field_map: data/forms/tx/tx-write-in-precinct-county-chair.fieldmap.yaml
+- id: tx-application-nomination-by-convention
+  kind: declaration
+  title: Application for Nomination by Convention (2-13)
+  office_types: *state-county
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-13f.pdf
+  field_map: data/forms/tx/tx-application-nomination-by-convention.fieldmap.yaml
+- id: tx-petition-in-lieu-convention
+  kind: petition
+  title: Petition in Lieu of a Filing Fee for Candidates Nominated by Convention (2-16)
+  office_types: *state-county
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-16f.pdf
+  field_map: data/forms/tx/tx-petition-in-lieu-convention.fieldmap.yaml
+- id: tx-write-in-general
+  kind: declaration
+  title: Declaration of Write-in Candidacy for General Election for State and County Officers (2-23)
+  office_types: *state-county
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-23f.pdf
+  field_map: data/forms/tx/tx-write-in-general.fieldmap.yaml
+- id: tx-write-in-petition-in-lieu
+  kind: petition
+  title: Petition in Lieu of Filing Fee for Write-in Candidates in a General Election for State and County Officers (2-25)
+  office_types: *state-county
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-25f.pdf
+  field_map: data/forms/tx/tx-write-in-petition-in-lieu.fieldmap.yaml
+- id: tx-independent-declaration-of-intent
+  kind: other
+  title: Declaration of Intent to Run as an Independent Candidate for the General Election for State and County Officers (2-32)
+  office_types: *state-county
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-32f.pdf
+  field_map: data/forms/tx/tx-independent-declaration-of-intent.fieldmap.yaml
+- id: tx-application-independent
+  kind: declaration
+  title: Application for a Place on the General Election Ballot for an Independent Candidate (2-33)
+  office_types: *state-county
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-33f.pdf
+  field_map: data/forms/tx/tx-application-independent.fieldmap.yaml
+- id: tx-independent-nominating-petition
+  kind: petition
+  title: Independent Candidate's Nominating Petition for Place on the Ballot (2-35)
+  office_types: *state-county
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-35f.pdf
+  field_map: data/forms/tx/tx-independent-nominating-petition.fieldmap.yaml
+- id: tx-application-cso-general
+  kind: declaration
+  title: Application for Place on the General Election Ballot for CSOs (2-49)
+  office_types: &cso
+    - mayor
+    - city-council
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-49f.pdf
+  field_map: data/forms/tx/tx-application-cso-general.fieldmap.yaml
+- id: tx-petition-in-lieu-cso
+  kind: petition
+  title: Petition for a Place on the Ballot (Petition in Lieu of a Filing Fee) (2-51)
+  office_types: *cso
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-51f.pdf
+  field_map: data/forms/tx/tx-petition-in-lieu-cso.fieldmap.yaml
+- id: tx-write-in-cso
+  kind: declaration
+  title: Declaration of Write-in Candidacy for CSOs (2-55)
+  office_types: *cso
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-55f.pdf
+  field_map: data/forms/tx/tx-write-in-cso.fieldmap.yaml
+- id: tx-appointment-of-campaign-treasurer
+  kind: finance_registration
+  title: Appointment of a Campaign Treasurer by a Candidate (Form CTA)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.ethics.texas.gov/wp-content/uploads/2025/07/cta.pdf
+  field_map: null

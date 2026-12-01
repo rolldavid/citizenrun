@@ -1,0 +1,40 @@
+form_id: nc-statement-of-organization
+sha256: c29a485f56b23b2e6d66cbb894ec51443988d3c99313b7354b6c1e11690b77e2
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - Signed Date for Treasurer
+  - Signed Date for Candidate
+fields:
+  - {
+      pdf_name: Candidate Full Name,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: Candidate Party Affiliation,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: Candidate Office Sought,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Section 2f, Office Sought.',
+    }
+  - {
+      pdf_name: Jurisdiction,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Section 2h, Jurisdiction (District).',
+    }

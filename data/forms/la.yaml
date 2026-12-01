@@ -1,0 +1,34 @@
+# Louisiana's official candidate forms (PIPE-forms, D-334): the Secretary of State's qualifying forms and the
+# Board of Ethics' campaign-committee forms.
+- id: la-notice-of-candidacy
+  kind: declaration
+  title: Notice of Candidacy (QF-42)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.la.gov/ElectionsAndVoting/PublishedDocuments/QualifyingForm.pdf
+  field_map: null
+- id: la-nominating-petition
+  kind: petition
+  title: Nominating Petition (NP-44-OES)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.la.gov/ElectionsAndVoting/PublishedDocuments/NominatingPetitions.pdf
+  field_map: null
+- id: la-designation-of-campaign-committees
+  kind: finance_registration
+  title: Candidate Form 100, Designation of Principal/Subsidiary Campaign Committees
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://ethics.la.gov/pub/CampFinan/Forms/form100s.pdf
+  field_map: null
+- id: la-committee-statement-of-organization
+  kind: finance_registration
+  title: Committee Form 200, Statement of Organization
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://ethics.la.gov/pub/CampFinan/Forms/form200s.pdf
+  field_map: data/forms/la/la-committee-statement-of-organization.fieldmap.yaml

@@ -1,0 +1,58 @@
+form_id: tx-write-in-general
+sha256: 8e5d508b791d7a012b5c3db48965b33bc8ae4d9fa5675518a15666028bfb0b20
+flatten: true
+rows_per_sheet: null
+never_fill:
+  # The jurat of the oath.
+  - day of
+  - month
+  - year
+  - name of candidate_2
+  - Printed Name of Officer Authorized to Administer Oath
+  - Title of Officer Authorized to Administer Oath
+  # To be completed by the filing authority.
+  - filing fee or a nominating petition of
+  - pages received
+  - Voter Registration Status Verified
+  - date filed month
+  - date filed day
+  - date filed year
+  - date accepted month
+  - date accepted day
+  - Date Accepted year
+  - date rejected month
+  - date rejected day
+  - date rejected year
+fields:
+  - {
+      pdf_name: GENERAL ELECTION BALLOT,
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: 'The date of the election in the title line, "for ___ general election ballot".',
+    }
+  - {
+      pdf_name: OFFICE SOUGHT Include any place number or other distinguishing number if any,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: FULL NAME First Middle Last,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: PRINT NAME AS YOU WANT IT TO APPEAR ON THE LIST OF DECLARED WRITEIN CANDIDATES,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }

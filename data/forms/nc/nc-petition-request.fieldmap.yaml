@@ -1,0 +1,36 @@
+form_id: nc-petition-request
+sha256: 80b43694ed477560bc11b44f2e06bbab083b851dfb3e5d063d396890333cc64e
+flatten: true
+rows_per_sheet: null
+never_fill:
+  # Section 5, the petitioner's affirmation.
+  - By checking this box I confirm that I have read and understand this information
+  # The board of elections' section: signatures required and the two due dates.
+  - when based on registered voters on a future date this will be an estimate 1
+  - when based on registered voters on a future date this will be an estimate 2
+  - when based on registered voters on a future date this will be an estimate 3
+fields:
+  - {
+      pdf_name: Name of candidate or petition,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: Office,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: District,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }

@@ -1,0 +1,37 @@
+form_id: tx-independent-declaration-of-intent
+sha256: 112b28f0becf87086b49082f4ddc8baa0e74dd2264db19e0c3d4867b72bbad0b
+flatten: true
+rows_per_sheet: null
+never_fill:
+  # The jurat of the oath.
+  - State of Texas County of
+  - Sworn to and subscribed before me this the
+  - day of
+  - year sworn
+  - name of candidate
+  - Printed Name of Officer Authorized to Administer Oath
+  - Title of Officer Authorized to Administer Oath
+  # To be completed by the Secretary of State or county judge: dates received and approved.
+  - month
+  - day
+  - year
+  - month_2
+  - day_2
+  - year_2
+fields:
+  - {
+      pdf_name: OFFICE SOUGHT Include any place number or other distinguishing number if any,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: FULL NAME First Middle Last,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
