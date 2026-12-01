@@ -2513,6 +2513,188 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
     prepare: openOfficeInputs('office.meter-impact', 'office.impact-inputs'),
   },
+  // Run in the office page's action row, and the people who say they are running.
+  {
+    id: 'office-slug-office-running',
+    path: '/dev/screens/office-slug/officeRunning',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-declared-runners',
+    path: '/dev/screens/office-slug/officeDeclaredRunners',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-declared-runners-many',
+    path: '/dev/screens/office-slug/officeDeclaredRunnersMany',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-candidates-and-declared',
+    path: '/dev/screens/office-slug/officeCandidatesAndDeclared',
+    auth: 'none',
+  },
+  // The run plan, in the app's shell with no item lit; a form sheet's fixture draws it open.
+  {
+    id: 'office-slug-run-run-plan-loading',
+    path: '/dev/screens/office-slug-run/runPlanLoading',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-not-running',
+    path: '/dev/screens/office-slug-run/runPlanNotRunning',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-open',
+    path: '/dev/screens/office-slug-run/runPlanOpen',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-soon',
+    path: '/dev/screens/office-slug-run/runPlanSoon',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-not-open',
+    path: '/dev/screens/office-slug-run/runPlanNotOpen',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-no-election',
+    path: '/dev/screens/office-slug-run/runPlanNoElection',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-deadline-passed',
+    path: '/dev/screens/office-slug-run/runPlanDeadlinePassed',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-all-unknown',
+    path: '/dev/screens/office-slug-run/runPlanAllUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-conflict',
+    path: '/dev/screens/office-slug-run/runPlanConflict',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-partisan',
+    path: '/dev/screens/office-slug-run/runPlanPartisan',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-line-unavailable',
+    path: '/dev/screens/office-slug-run/runPlanLineUnavailable',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-no-forms',
+    path: '/dev/screens/office-slug-run/runPlanNoForms',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-forms-loading',
+    path: '/dev/screens/office-slug-run/runPlanFormsLoading',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-forms-error',
+    path: '/dev/screens/office-slug-run/runPlanFormsError',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-fill',
+    path: '/dev/screens/office-slug-run/runPlanFill',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-fill-filled',
+    path: '/dev/screens/office-slug-run/runPlanFillFilled',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-fill-too-long',
+    path: '/dev/screens/office-slug-run/runPlanFillTooLong',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-fill-changed',
+    path: '/dev/screens/office-slug-run/runPlanFillChanged',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-public',
+    path: '/dev/screens/office-slug-run/runPlanPublic',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-public-refused',
+    path: '/dev/screens/office-slug-run/runPlanPublicRefused',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-hidden',
+    path: '/dev/screens/office-slug-run/runPlanHidden',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-push-offer',
+    path: '/dev/screens/office-slug-run/runPlanPushOffer',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-push-blocked',
+    path: '/dev/screens/office-slug-run/runPlanPushBlocked',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-web',
+    path: '/dev/screens/office-slug-run/runPlanWeb',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-added',
+    path: '/dev/screens/office-slug-run/runPlanCalendarAdded',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-blocked',
+    path: '/dev/screens/office-slug-run/runPlanCalendarBlocked',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-saving',
+    path: '/dev/screens/office-slug-run/runPlanSaving',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-ended',
+    path: '/dev/screens/office-slug-run/runPlanEnded',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-not-found',
+    path: '/dev/screens/office-slug-run/runPlanNotFound',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-error',
+    path: '/dev/screens/office-slug-run/runPlanError',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-offline',
+    path: '/dev/screens/office-slug-run/runPlanOffline',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-stale',
+    path: '/dev/screens/office-slug-run/runPlanStale',
+    auth: 'none',
+  },
   // The officeholder page, in the app's shell with no item lit.
   { id: 'c-slug-person-loading', path: '/dev/screens/c-slug/personLoading', auth: 'none' },
   { id: 'c-slug-person-error', path: '/dev/screens/c-slug/personError', auth: 'none' },

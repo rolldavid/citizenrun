@@ -25,6 +25,7 @@ import {
   revealFixtures,
 } from '@/features/onboarding';
 import { PersonScreenView, personFixtures } from '@/features/profile';
+import { RunPlanScreenView, runPlanFixtures } from '@/features/run';
 import {
   SettingsAboutScreenView,
   SettingsAccountScreenView,
@@ -171,6 +172,12 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     { mode: 'app', active: null },
     { now: OFFICE_FIXTURE_TIME },
   ),
+  // A sheet over the office page on a phone and a pushed page wider: no navigation item lit. Its
+  // fixtures' dates are counted from the day they load, so the time is not fixed.
+  'office-slug-run': defineScreen(RunPlanScreenView, runPlanFixtures, {
+    mode: 'app',
+    active: null,
+  }),
   // A pushed page too: the officeholder page keeps no navigation item lit on a direct load.
   'c-slug': defineScreen(PersonScreenView, personFixtures, { mode: 'app', active: null }),
   welcome: defineScreen(WelcomeScreenView, welcomeFixtures, { mode: 'bare' }),

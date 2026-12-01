@@ -9,6 +9,7 @@ import { exploreFixtures } from '@/features/explore';
 import { homeFixtures } from '@/features/feed';
 import { officeFixtures } from '@/features/office';
 import { personFixtures } from '@/features/profile';
+import { runPlanFixtures } from '@/features/run';
 import {
   handleFixtures,
   issuesFixtures,
@@ -301,6 +302,7 @@ describe('the registry', () => {
       'settings-about': Object.keys(settingsAboutFixtures).sort(),
       'settings-location': Object.keys(settingsLocationFixtures).sort(),
       'office-slug': Object.keys(officeFixtures).sort(),
+      'office-slug-run': Object.keys(runPlanFixtures).sort(),
       'c-slug': Object.keys(personFixtures).sort(),
     });
     for (const entry of Object.values(SCREEN_FIXTURES)) {
