@@ -175,10 +175,17 @@ export const SignInWithGoogleBodySchema = z
 
 export type SignInWithGoogleBody = z.infer<typeof SignInWithGoogleBodySchema>;
 
-/** The body of `POST /v1/auth/logout` (E-AUTH-09): empty. */
-export const LogoutBodySchema = z.object({}).meta({ id: 'LogoutBody' });
+/** The body of `POST /v1/auth/logout` (E-AUTH-09): this device's Expo push token, when it has one. */
+export const LogoutBodySchema = z
+  .object({ pushToken: z.string().min(1).max(256).optional() })
+  .meta({ id: 'LogoutBody' });
 
 export type LogoutBody = z.infer<typeof LogoutBodySchema>;
+
+/** The body of `POST /v1/auth/logout-all` (E-AUTH-10): empty. */
+export const LogoutAllBodySchema = z.object({}).meta({ id: 'LogoutAllBody' });
+
+export type LogoutAllBody = z.infer<typeof LogoutAllBodySchema>;
 
 /** The one email rule of the sign-in routes: StartEmailSignInBody's `email` field itself (E-AUTH-01, E-AUTH-11). */
 export const EmailAddressSchema = StartEmailSignInBodySchema.shape.email;
