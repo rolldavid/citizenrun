@@ -28,6 +28,8 @@ const gl = vi.hoisted(() => {
 
   class FakeControl {
     readonly options: unknown;
+    /** The element the library's control puts on the map. */
+    readonly _container: HTMLElement = document.createElement('details');
     constructor(options: unknown) {
       this.options = options;
     }
@@ -65,6 +67,9 @@ const gl = vi.hoisted(() => {
 
     addControl(control: unknown, position: unknown): this {
       this.calls.push(['addControl', control, position]);
+      if (control instanceof FakeControl) {
+        (this.options.container as HTMLElement).append(control._container);
+      }
       return this;
     }
 
@@ -374,6 +379,85 @@ describe('loading the library', () => {
     expect(map.ownAttribution).toBe(false);
     const { glMap } = await mount(map, surfaceProps({ attributionButton: false }));
     expect(glMap.calls.filter((call) => call[0] === 'addControl')).toHaveLength(1);
+  });
+});
+
+/** The attribution control's element, the one most recently added to the map. */
+function attributionElement(glMap: FakeMap): HTMLElement {
+  const added = glMap.calls.filter((call) => call[0] === 'addControl').at(-1)?.[1];
+  if (!(added instanceof gl.module.AttributionControl)) throw new Error('no attribution control');
+  return added._container;
+}
+
+/** What the library does to its control: it turns compact and opens, or the reader presses it. */
+async function libraryClasses(element: HTMLElement, ...names: string[]): Promise<void> {
+  element.classList.add(...names);
+  // The surface hears of the change after the current task, as a page would.
+  await act(async () => {
+    await Promise.resolve();
+  });
+}
+
+describe('the credit control', () => {
+  it('a compact control starts closed when the library opens it on turning compact', async () => {
+    const map = await load();
+    const { glMap } = await mount(map, surfaceProps({ attributionCompact: true }));
+    const element = attributionElement(glMap);
+    await libraryClasses(
+      element,
+      'maplibregl-ctrl-attrib',
+      'maplibregl-compact',
+      'maplibregl-compact-show',
+    );
+    expect(element.classList.contains('maplibregl-compact')).toBe(true);
+    expect(element.classList.contains('maplibregl-compact-show')).toBe(false);
+  });
+
+  it('a press opens the closed control and it stays open', async () => {
+    const map = await load();
+    const { glMap } = await mount(map, surfaceProps({ attributionCompact: true }));
+    const element = attributionElement(glMap);
+    await libraryClasses(element, 'maplibregl-compact', 'maplibregl-compact-show');
+    await libraryClasses(element, 'maplibregl-compact-show');
+    expect(element.classList.contains('maplibregl-compact-show')).toBe(true);
+  });
+
+  it('a control already compact when it is added starts closed', async () => {
+    const map = await load();
+    const { glMap, rerender } = await mount(map, surfaceProps({ attributionCompact: false }));
+    // The replacement for a narrower map: the library opens it inside the add, the style being loaded.
+    const add = glMap.addControl.bind(glMap);
+    glMap.addControl = (control: unknown, position: unknown) => {
+      if (control instanceof gl.module.AttributionControl) {
+        control._container.classList.add('maplibregl-compact', 'maplibregl-compact-show');
+      }
+      return add(control, position);
+    };
+    rerender(surfaceProps({ attributionCompact: true }));
+    await vi.waitFor(() => {
+      expect(glMap.calls.filter((call) => call[0] === 'addControl')).toHaveLength(2);
+    });
+    expect(attributionElement(glMap).classList.contains('maplibregl-compact-show')).toBe(false);
+  });
+
+  it('a full control is left as the library draws it', async () => {
+    const map = await load();
+    const { glMap } = await mount(map, surfaceProps({ attributionCompact: false }));
+    const element = attributionElement(glMap);
+    await libraryClasses(element, 'maplibregl-compact', 'maplibregl-compact-show');
+    expect(element.classList.contains('maplibregl-compact-show')).toBe(true);
+  });
+
+  it('a replaced control is no longer watched', async () => {
+    const map = await load();
+    const { glMap, rerender } = await mount(map, surfaceProps({ attributionCompact: true }));
+    const first = attributionElement(glMap);
+    rerender(surfaceProps({ attributionCompact: false }));
+    await vi.waitFor(() => {
+      expect(glMap.calls.filter((call) => call[0] === 'removeControl')).toHaveLength(1);
+    });
+    await libraryClasses(first, 'maplibregl-compact', 'maplibregl-compact-show');
+    expect(first.classList.contains('maplibregl-compact-show')).toBe(true);
   });
 });
 
