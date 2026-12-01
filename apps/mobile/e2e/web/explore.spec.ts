@@ -21,6 +21,7 @@ import { cards } from './helpers/catalog.ts';
 import { freezeClock } from './helpers/clock.ts';
 import { readCode } from './helpers/mailbox.ts';
 import {
+  afterMapIdle,
   expectMapChanged,
   expectMapSame,
   mapCentre,
@@ -301,7 +302,7 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
   });
 
   await test.step('selecting a district opens its offices', async () => {
-    await page.getByTestId(explore.level.id('county')).click();
+    await afterMapIdle(page, () => page.getByTestId(explore.level.id('county')).click());
     await waitForMapReady(page);
     const offices = page.waitForResponse(
       answersGet(operationPath('listOffices'), { district: null }),
@@ -369,7 +370,7 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     } else {
       await page.goto('/explore?view=map');
       await waitForMapReady(page);
-      await page.getByTestId(explore.level.id('county')).click();
+      await afterMapIdle(page, () => page.getByTestId(explore.level.id('county')).click());
       await waitForMapReady(page);
       const centre = await mapCentre(page);
       await page.touchscreen.tap(centre.x, centre.y);

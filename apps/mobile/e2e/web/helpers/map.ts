@@ -21,6 +21,21 @@ export async function waitForMapReady(page: Page, timeoutMs = READY_TIMEOUT_MS):
   });
 }
 
+/**
+ * Runs `action`, then waits until the map has drawn what it caused: the container's
+ * `data-map-features` is taken off first, and the map's next `idle` sets it again (TC-38). A press
+ * on the map before then finds the features of the level that was shown before.
+ */
+export async function afterMapIdle(page: Page, action: () => Promise<void>): Promise<void> {
+  await mapLocator(page).evaluate((element) => {
+    element.removeAttribute('data-map-features');
+  });
+  await action();
+  await expect(mapLocator(page)).toHaveAttribute('data-map-features', /^\d+$/, {
+    timeout: READY_TIMEOUT_MS,
+  });
+}
+
 /** The centre of the map's container, in page coordinates. */
 export async function mapCentre(page: Page): Promise<{ x: number; y: number }> {
   const box = await mapLocator(page).boundingBox();
