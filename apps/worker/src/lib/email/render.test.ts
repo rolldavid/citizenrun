@@ -170,6 +170,116 @@ describe('user emails', () => {
   });
 });
 
+const PUBLIC_URL = 'https://app.example.test';
+const UNSUBSCRIBE_URL = `${PUBLIC_URL}/unsubscribe?token=fixture.token`;
+
+function deadlineEmails(contacts: EmailContacts = FIXTURE_CONTACTS): {
+  reminder: ReturnType<typeof renderEmail>;
+  changed: ReturnType<typeof renderEmail>;
+} {
+  const base = { locale: 'en', contacts, publicUrl: PUBLIC_URL, unsubscribeUrl: UNSUBSCRIBE_URL };
+  return {
+    reminder: renderEmail(
+      'deadline_reminder',
+      {
+        ...base,
+        days: 14,
+        named: {
+          office: 'Fixture Office',
+          slug: 'fixture-office',
+          closesOn: '2027-04-01',
+          closesTime: '17:00',
+          timezone: 'America/New_York',
+          track: { confidence: 'high', sourceUrl: 'https://elections.example.test/filing' },
+        },
+      },
+      t,
+    ),
+    changed: renderEmail(
+      'deadline_changed',
+      {
+        ...base,
+        named: { office: 'Fixture Office', slug: 'fixture-office' },
+        fields: ['closes_on'],
+      },
+      t,
+    ),
+  };
+}
+
+describe('the deadline emails', () => {
+  it('the footer carries the address, why, unsubscribe and settings', () => {
+    const { reminder, changed } = deadlineEmails();
+    const whys = {
+      reminder:
+        "You get this email because you turned on deadline emails for offices you're running for.",
+      changed: "You get this email because you're running for this office.",
+    };
+    for (const [name, email] of [
+      ['reminder', reminder],
+      ['changed', changed],
+    ] as const) {
+      const footer = [
+        ADDRESS_LINE,
+        whys[name],
+        `Unsubscribe from these emails\n${UNSUBSCRIBE_URL}`,
+        `Manage notifications in Settings\n${PUBLIC_URL}/settings/notifications`,
+      ];
+      expect(email.text.endsWith(`\n\n${footer.join('\n\n')}\n`), name).toBe(true);
+      const footerStyle = `style="${escapeHtml(EMAIL_STYLES.footer)}"`;
+      const linkStyle = `style="${escapeHtml(EMAIL_STYLES.link)}"`;
+      expect(email.html, name).toContain(
+        `<hr style="${escapeHtml(EMAIL_STYLES.rule)}">` +
+          `<p ${footerStyle}>${escapeHtml(ADDRESS_LINE)}</p>` +
+          `<p ${footerStyle}>${escapeHtml(whys[name])}</p>` +
+          `<p ${footerStyle}><a href="${escapeHtml(UNSUBSCRIBE_URL)}" ${linkStyle}>Unsubscribe from these emails</a></p>` +
+          `<p ${footerStyle}><a href="${PUBLIC_URL}/settings/notifications" ${linkStyle}>Manage notifications in Settings</a></p>` +
+          '</div>',
+      );
+      // The footer's unsubscribe link is the header's URL.
+      expect(email.headers, name).toEqual({
+        'List-Unsubscribe': `<${UNSUBSCRIBE_URL}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      });
+    }
+  });
+
+  it('a message carries the headers only when the email has them', () => {
+    const { reminder } = deadlineEmails();
+    const message = toEmailMessage(reminder, {
+      to: 'user@example.test',
+      jobId: JOB_ID,
+      contacts: FIXTURE_CONTACTS,
+    });
+    expect(message.headers).toEqual({
+      'List-Unsubscribe': `<${UNSUBSCRIBE_URL}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    });
+    expect(message.replyTo).toBe('support@example.test');
+    expect(signin('apple').headers).toBeNull();
+    expect(deleted().headers).toBeNull();
+  });
+
+  it('uses only the email style values, with no image and no remote content', () => {
+    const allowed = new Set(Object.values(EMAIL_STYLES).map((value) => escapeHtml(value)));
+    const { reminder, changed } = deadlineEmails();
+    for (const email of [reminder, changed]) {
+      const styles = [...email.html.matchAll(/style="([^"]*)"/g)].map((match) => match[1]);
+      expect(styles.length).toBeGreaterThan(0);
+      for (const value of styles) {
+        expect(allowed.has(value ?? '')).toBe(true);
+      }
+      expect(email.html).not.toContain('<img');
+      expect(email.html).not.toContain('src=');
+      expect(email.html).not.toContain('<link');
+      expect(email.html).not.toContain('<script');
+      expect(email.html).not.toContain('url(');
+      // Links only: the button and the two footer links.
+      expect(email.html.match(/<a /g)).toHaveLength(3);
+    }
+  });
+});
+
 const GOLDEN_DIR = new URL('./__golden__/', import.meta.url);
 
 /**
