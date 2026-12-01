@@ -308,5 +308,23 @@ export const common = {
       offices_one: '{{count}} office',
       offices_other: '{{count}} offices',
     },
+    checklist: {
+      markDone: 'Mark {{step}} as done',
+      stepDue: '{{step}}. {{deadline}}',
+      stepFlagged: '{{step}}. {{flag}}. {{deadline}}',
+    },
+    eligibility: {
+      row: '{{requirement}}. {{status}}',
+      rowUnknown: '{{requirement}}. Not known yet. {{status}}',
+    },
+    petition: {
+      ofNeeded_one: 'of {{needed}} signature',
+      ofNeeded_other: 'of {{needed}} signatures',
+      ofNeededAbout_one: 'of about {{needed}} signature',
+      ofNeededAbout_other: 'of about {{needed}} signatures',
+      signatures_one: 'signature',
+      signatures_other: 'signatures',
+    },
+    calendar: { day: '{{event}}, {{weekday}} {{day}}' },
   },
 } as const;

@@ -15,8 +15,10 @@ import * as addressFieldFixtures from '@/ui/components/address-field.fixtures';
 import * as avatarFixtures from '@/ui/components/avatar.fixtures';
 import * as bigNumberFixtures from '@/ui/components/big-number.fixtures';
 import * as buttonFixtures from '@/ui/components/button.fixtures';
+import * as calendarListFixtures from '@/ui/components/calendar-list.fixtures';
 import * as cardShellFixtures from '@/ui/components/card-shell.fixtures';
 import * as checkboxFixtures from '@/ui/components/checkbox.fixtures';
+import * as checklistStepFixtures from '@/ui/components/checklist-step.fixtures';
 import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
 import * as chipFixtures from '@/ui/components/chip.fixtures';
 import * as codeFieldFixtures from '@/ui/components/code-field.fixtures';
@@ -27,6 +29,7 @@ import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
 import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
 import * as dialogFixtures from '@/ui/components/dialog.fixtures';
+import * as eligibilityRowFixtures from '@/ui/components/eligibility-row.fixtures';
 import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
 import * as emptyStateFixtures from '@/ui/components/empty-state.fixtures';
 import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
@@ -63,6 +66,7 @@ import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
 import * as officeRowFixtures from '@/ui/components/office-row.fixtures';
 import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
 import * as personRowFixtures from '@/ui/components/person-row.fixtures';
+import * as petitionTrackerFixtures from '@/ui/components/petition-tracker.fixtures';
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
 import * as popoverFixtures from '@/ui/components/popover.fixtures';
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
@@ -276,6 +280,22 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-MapSheet', slug: 'map-sheet', states: Object.keys(mapSheetFixtures.STATES) },
   { id: 'C-FilterSheet', slug: 'filter-sheet', states: Object.keys(filterSheetFixtures.STATES) },
   { id: 'MiniMapStill', slug: 'mini-map-still', states: Object.keys(miniMapStillFixtures.STATES) },
+  {
+    id: 'C-ChecklistStep',
+    slug: 'checklist-step',
+    states: Object.keys(checklistStepFixtures.STATES),
+  },
+  {
+    id: 'C-EligibilityRow',
+    slug: 'eligibility-row',
+    states: Object.keys(eligibilityRowFixtures.STATES),
+  },
+  {
+    id: 'C-PetitionTracker',
+    slug: 'petition-tracker',
+    states: Object.keys(petitionTrackerFixtures.STATES),
+  },
+  { id: 'C-CalendarList', slug: 'calendar-list', states: Object.keys(calendarListFixtures.STATES) },
   { id: 'C-Pill', slug: 'pill', states: Object.keys(pillFixtures.STATES) },
   { id: 'C-Hero', slug: 'hero', states: Object.keys(heroFixtures.STATES) },
   { id: 'C-FeaturedCard', slug: 'featured-card', states: Object.keys(featuredCardFixtures.STATES) },
@@ -504,6 +524,10 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-MapSheet',
       'C-FilterSheet',
       'MiniMapStill',
+      'C-ChecklistStep',
+      'C-EligibilityRow',
+      'C-PetitionTracker',
+      'C-CalendarList',
       'C-Pill',
       'C-Hero',
       'C-FeaturedCard',

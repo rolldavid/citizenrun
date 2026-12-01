@@ -8,8 +8,10 @@ import { AddressField } from '@/ui/components/address-field';
 import { Avatar } from '@/ui/components/avatar';
 import { BigNumber } from '@/ui/components/big-number';
 import { Button } from '@/ui/components/button';
+import { CalendarList } from '@/ui/components/calendar-list';
 import { CardShell } from '@/ui/components/card-shell';
 import { Checkbox } from '@/ui/components/checkbox';
+import { ChecklistStep } from '@/ui/components/checklist-step';
 import { Chip } from '@/ui/components/chip';
 import { ChipRow } from '@/ui/components/chip-row';
 import { CodeField } from '@/ui/components/code-field';
@@ -20,6 +22,7 @@ import { DeadlineLine } from '@/ui/components/deadline-line';
 import { DeadlineRing } from '@/ui/components/deadline-ring';
 import { DealLine } from '@/ui/components/deal-line';
 import { Dialog } from '@/ui/components/dialog';
+import { EligibilityRow } from '@/ui/components/eligibility-row';
 import { EmptyChair } from '@/ui/components/empty-chair';
 import { EmptyState } from '@/ui/components/empty-state';
 import { FactRow } from '@/ui/components/fact-row';
@@ -53,6 +56,7 @@ import { OfficeCard } from '@/ui/components/office-card';
 import { OfficeRow } from '@/ui/components/office-row';
 import { OfficeTile } from '@/ui/components/office-tile';
 import { PersonRow } from '@/ui/components/person-row';
+import { PetitionTracker } from '@/ui/components/petition-tracker';
 import { PhotoCredit } from '@/ui/components/photo-credit';
 import { Pill } from '@/ui/components/pill';
 import { Popover } from '@/ui/components/popover';
@@ -137,8 +141,10 @@ import * as addressFieldFixtures from '@/ui/components/address-field.fixtures';
 import * as avatarFixtures from '@/ui/components/avatar.fixtures';
 import * as bigNumberFixtures from '@/ui/components/big-number.fixtures';
 import * as buttonFixtures from '@/ui/components/button.fixtures';
+import * as calendarListFixtures from '@/ui/components/calendar-list.fixtures';
 import * as cardShellFixtures from '@/ui/components/card-shell.fixtures';
 import * as checkboxFixtures from '@/ui/components/checkbox.fixtures';
+import * as checklistStepFixtures from '@/ui/components/checklist-step.fixtures';
 import * as chipRowFixtures from '@/ui/components/chip-row.fixtures';
 import * as chipFixtures from '@/ui/components/chip.fixtures';
 import * as codeFieldFixtures from '@/ui/components/code-field.fixtures';
@@ -149,6 +155,7 @@ import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
 import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
 import * as dialogFixtures from '@/ui/components/dialog.fixtures';
+import * as eligibilityRowFixtures from '@/ui/components/eligibility-row.fixtures';
 import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
 import * as emptyStateFixtures from '@/ui/components/empty-state.fixtures';
 import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
@@ -182,6 +189,7 @@ import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
 import * as officeRowFixtures from '@/ui/components/office-row.fixtures';
 import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
 import * as personRowFixtures from '@/ui/components/person-row.fixtures';
+import * as petitionTrackerFixtures from '@/ui/components/petition-tracker.fixtures';
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
 import * as pillFixtures from '@/ui/components/pill.fixtures';
 import * as popoverFixtures from '@/ui/components/popover.fixtures';
@@ -1576,6 +1584,16 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     (fixture, state) => <FilterSheetSpecimen state={state} fixture={fixture} />,
   ),
   section('MiniMapStill', 'mini-map-still', 'wide', MiniMapStill, miniMapStillFixtures),
+  section('C-ChecklistStep', 'checklist-step', 'wide', ChecklistStep, checklistStepFixtures),
+  section('C-EligibilityRow', 'eligibility-row', 'wide', EligibilityRow, eligibilityRowFixtures),
+  section(
+    'C-PetitionTracker',
+    'petition-tracker',
+    'wide',
+    PetitionTracker,
+    petitionTrackerFixtures,
+  ),
+  section('C-CalendarList', 'calendar-list', 'wide', CalendarList, calendarListFixtures),
   section('C-Pill', 'pill', 'narrow', Pill, pillFixtures),
   // A hero and a featured card stand on the page's ground, never inside a card.
   section('C-Hero', 'hero', 'full', Hero, heroFixtures),
