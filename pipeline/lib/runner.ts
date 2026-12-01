@@ -6,7 +6,7 @@ import { Hex64Schema, IsoInstantSchema, StateCodeSchema, newId } from '@citizenr
 import type { Logger } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { PipelineEnv } from '../env.ts';
-import { bucketKeys } from './bucket.ts';
+import { bucketKeys, storeHttpStatus } from './bucket.ts';
 import type { DataBucket } from './bucket.ts';
 import type { Fetcher } from './fetch/types.ts';
 import { NdjsonGzWriter, readNdjsonGz } from './ndjson.ts';
@@ -329,7 +329,15 @@ export async function runStage(
           StageFailedSchema,
         );
       }
-      ctx.log.error('stage.failed', { ...base, durationMs, errorClass: errorClass(error) });
+      // A store error's class alone can be `Unknown` (an answer with no error code), so the line
+      // also carries its HTTP status when it has one.
+      const storeStatus = storeHttpStatus(error);
+      ctx.log.error('stage.failed', {
+        ...base,
+        durationMs,
+        errorClass: errorClass(error),
+        ...(storeStatus === null ? {} : { storeStatus }),
+      });
       summaries.push({
         state,
         status: 'failed',

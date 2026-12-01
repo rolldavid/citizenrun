@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
+import { setTimeout as delay } from 'node:timers/promises';
 import {
   AbortMultipartUploadCommand,
   CompleteMultipartUploadCommand,
@@ -400,7 +401,8 @@ function errorName(err: unknown): string | null {
   return err instanceof Error ? err.name : null;
 }
 
-function httpStatus(err: unknown): number | null {
+/** The HTTP status of a store error, or null when the error carries none. */
+export function storeHttpStatus(err: unknown): number | null {
   if (typeof err !== 'object' || err === null || !('$metadata' in err)) {
     return null;
   }
@@ -413,7 +415,45 @@ function httpStatus(err: unknown): number | null {
 
 function isNotFound(err: unknown): boolean {
   const errName = errorName(err);
-  return errName === 'NoSuchKey' || errName === 'NotFound' || httpStatus(err) === 404;
+  return errName === 'NoSuchKey' || errName === 'NotFound' || storeHttpStatus(err) === 404;
+}
+
+/** Tries of one store call when it fails with an answer a later try may clear. */
+export const STORE_ATTEMPTS = 4;
+const STORE_RETRY_BASE_MS = 500;
+
+/**
+ * True for a store answer a later try may clear: status 499 or the code `RequestCanceled`, which
+ * Railway's store (Tigris) gives now and then and the SDK does not retry, or a server error the
+ * SDK's own retries did not clear (501 aside). A 404 or any other client error is final.
+ */
+export function isRetryableStoreError(err: unknown): boolean {
+  const status = storeHttpStatus(err);
+  return (
+    errorName(err) === 'RequestCanceled' ||
+    status === 499 ||
+    (status !== null && status >= 500 && status !== 501)
+  );
+}
+
+/**
+ * Runs one store call, again after 0.5, 1 and 2 seconds while it fails with a retryable answer.
+ * Every body the bucket sends is a buffer, so a call can be sent again as it is.
+ */
+export async function withStoreRetry<T>(
+  call: () => Promise<T>,
+  sleep: (ms: number) => Promise<unknown> = delay,
+): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await call();
+    } catch (error) {
+      if (attempt >= STORE_ATTEMPTS || !isRetryableStoreError(error)) {
+        throw error;
+      }
+      await sleep(STORE_RETRY_BASE_MS * 2 ** (attempt - 1));
+    }
+  }
 }
 
 function sha256Hex(bytes: Uint8Array): string {
@@ -550,8 +590,10 @@ async function multipartOrSingle(
 
   const uploadPart = async (part: Buffer): Promise<void> => {
     if (upload.id === null) {
-      const created = await client.send(
-        new CreateMultipartUploadCommand({ Bucket: bucket, Key: key, ContentType: contentType }),
+      const created = await withStoreRetry(() =>
+        client.send(
+          new CreateMultipartUploadCommand({ Bucket: bucket, Key: key, ContentType: contentType }),
+        ),
       );
       if (created.UploadId === undefined) {
         throw new Error('the store gave no upload id');
@@ -559,15 +601,18 @@ async function multipartOrSingle(
       upload.id = created.UploadId;
     }
     const partNumber = parts.length + 1;
-    const result = await client.send(
-      new UploadPartCommand({
-        Bucket: bucket,
-        Key: key,
-        UploadId: upload.id,
-        PartNumber: partNumber,
-        Body: part,
-        ContentLength: part.length,
-      }),
+    const uploadId = upload.id;
+    const result = await withStoreRetry(() =>
+      client.send(
+        new UploadPartCommand({
+          Bucket: bucket,
+          Key: key,
+          UploadId: uploadId,
+          PartNumber: partNumber,
+          Body: part,
+          ContentLength: part.length,
+        }),
+      ),
     );
     parts.push({ PartNumber: partNumber, ETag: result.ETag });
   };
@@ -591,24 +636,29 @@ async function multipartOrSingle(
     }
     const last = Buffer.concat(pending);
     if (upload.id === null) {
-      await client.send(
-        new PutObjectCommand({
-          Bucket: bucket,
-          Key: key,
-          Body: last,
-          ContentType: contentType,
-          ContentLength: last.length,
-        }),
+      await withStoreRetry(() =>
+        client.send(
+          new PutObjectCommand({
+            Bucket: bucket,
+            Key: key,
+            Body: last,
+            ContentType: contentType,
+            ContentLength: last.length,
+          }),
+        ),
       );
     } else {
       await uploadPart(last);
-      await client.send(
-        new CompleteMultipartUploadCommand({
-          Bucket: bucket,
-          Key: key,
-          UploadId: upload.id,
-          MultipartUpload: { Parts: parts },
-        }),
+      const uploadId = upload.id;
+      await withStoreRetry(() =>
+        client.send(
+          new CompleteMultipartUploadCommand({
+            Bucket: bucket,
+            Key: key,
+            UploadId: uploadId,
+            MultipartUpload: { Parts: parts },
+          }),
+        ),
       );
     }
   } catch (error) {
@@ -656,7 +706,9 @@ export function createDataBucket(
       dryRun: opts.dryRun,
       async getStream(key) {
         try {
-          const result = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+          const result = await withStoreRetry(() =>
+            client.send(new GetObjectCommand({ Bucket: bucket, Key: key })),
+          );
           return {
             body: toReadable(result.Body),
             contentType: result.ContentType ?? null,
@@ -675,14 +727,16 @@ export function createDataBucket(
           counter.add(key, body.byteLength);
           return { sha256, bytes: body.byteLength };
         }
-        await client.send(
-          new PutObjectCommand({
-            Bucket: bucket,
-            Key: key,
-            Body: body,
-            ContentType: contentType,
-            ContentLength: body.byteLength,
-          }),
+        await withStoreRetry(() =>
+          client.send(
+            new PutObjectCommand({
+              Bucket: bucket,
+              Key: key,
+              Body: body,
+              ContentType: contentType,
+              ContentLength: body.byteLength,
+            }),
+          ),
         );
         return { sha256, bytes: body.byteLength };
       },
@@ -696,7 +750,9 @@ export function createDataBucket(
       },
       async head(key) {
         try {
-          const result = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+          const result = await withStoreRetry(() =>
+            client.send(new HeadObjectCommand({ Bucket: bucket, Key: key })),
+          );
           return {
             key,
             size: result.ContentLength ?? 0,
@@ -713,12 +769,15 @@ export function createDataBucket(
       async *list(prefix) {
         let token: string | undefined;
         do {
-          const page = await client.send(
-            new ListObjectsV2Command({
-              Bucket: bucket,
-              Prefix: prefix,
-              ...(token === undefined ? {} : { ContinuationToken: token }),
-            }),
+          const continuation = token;
+          const page = await withStoreRetry(() =>
+            client.send(
+              new ListObjectsV2Command({
+                Bucket: bucket,
+                Prefix: prefix,
+                ...(continuation === undefined ? {} : { ContinuationToken: continuation }),
+              }),
+            ),
           );
           for (const item of page.Contents ?? []) {
             if (item.Key !== undefined) {
@@ -738,11 +797,13 @@ export function createDataBucket(
         }
         for (let start = 0; start < keys.length; start += DELETE_BATCH) {
           const batch = keys.slice(start, start + DELETE_BATCH);
-          const result = await client.send(
-            new DeleteObjectsCommand({
-              Bucket: bucket,
-              Delete: { Objects: batch.map((key) => ({ Key: key })), Quiet: true },
-            }),
+          const result = await withStoreRetry(() =>
+            client.send(
+              new DeleteObjectsCommand({
+                Bucket: bucket,
+                Delete: { Objects: batch.map((key) => ({ Key: key })), Quiet: true },
+              }),
+            ),
           );
           const refused = result.Errors?.length ?? 0;
           if (refused > 0) {
