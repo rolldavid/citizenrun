@@ -100,15 +100,24 @@ describe('the committed sample bundle', () => {
       }
     }
     const full = await manifestOf('full');
-    expect(full.assets.length).toBeLessThanOrEqual(MAX_PHOTOS);
+    const photos = full.assets.filter((asset) => asset.kind === 'photo');
+    const forms = full.assets.filter((asset) => asset.kind === 'form');
+    expect(photos.length + forms.length).toBe(full.assets.length);
+    expect(photos.length).toBeLessThanOrEqual(MAX_PHOTOS);
     for (const asset of full.assets) {
-      expect(asset.path).toBe(`../assets/photos/${asset.sha256}.jpg`);
+      expect(asset.path).toBe(
+        asset.kind === 'photo'
+          ? `../assets/photos/${asset.sha256}.jpg`
+          : `../assets/forms/${asset.sha256}.pdf`,
+      );
       const bytes = await readFile(join(ROOT, 'full', asset.path));
       expect(createHash('sha256').update(bytes).digest('hex')).toBe(asset.sha256);
       expect(bytes.byteLength).toBe(asset.bytes);
     }
     const stored = (await readdir(join(ROOT, 'assets', 'photos'))).sort();
-    expect(stored).toEqual(full.assets.map((asset) => `${asset.sha256}.jpg`).sort());
+    expect(stored).toEqual(photos.map((asset) => `${asset.sha256}.jpg`).sort());
+    const storedForms = forms.length === 0 ? [] : await readdir(join(ROOT, 'assets', 'forms'));
+    expect(storedForms.sort()).toEqual(forms.map((asset) => `${asset.sha256}.pdf`).sort());
   });
 
   it('the four counties and the wider geography are present', async () => {
