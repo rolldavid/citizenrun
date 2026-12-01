@@ -17,8 +17,10 @@ import { repoRoot } from './lib/repo-root.ts';
 import {
   createPrompt,
   fillRoleMarkers,
+  firebaseSecretReport,
   OWNER_VALUE_TARGETS,
   parseInputsFile,
+  planReleaseTagRule,
   runBootstrap,
   scramKeys,
   scramVerifier,
@@ -467,8 +469,57 @@ function defaultRules(env: Env, options: CaseOptions): { railway: FakeRule[]; gh
       },
       { args: ['secret', 'set', 'FEC_API_KEY', '--env', env], captureStdin: true },
       { args: ['variable', 'set', 'AI_LABELS_BUDGET_USD', '--env', env], captureStdin: true },
+      ...releaseTagRules(),
+      {
+        args: ['secret', 'list', '--env', env, '--json', 'name', '--jq', '.[].name'],
+        stdout: secretNameLines(options.secretList ?? '[]'),
+      },
     ],
   };
+}
+
+const STAGING_ENVIRONMENT = `repos/${BRAND.github.repository}/environments/staging`;
+const POLICY_READ = ['api', STAGING_ENVIRONMENT, '--jq', '.deployment_branch_policy'];
+const POLICY_LIST = [
+  'api',
+  '--paginate',
+  `${STAGING_ENVIRONMENT}/deployment-branch-policies`,
+  '--jq',
+  '.branch_policies[] | [.name, .type] | @tsv',
+];
+const TAG_RULE_POST = [
+  'api',
+  '--method',
+  'POST',
+  `${STAGING_ENVIRONMENT}/deployment-branch-policies`,
+  '-f',
+  'name=v*.*.*',
+  '-f',
+  'type=tag',
+];
+const CUSTOM_POLICY = { protected_branches: false, custom_branch_policies: true };
+const STAGING_RULES = [
+  { name: 'main', type: 'branch' },
+  { name: 'staging', type: 'branch' },
+  { name: 'preview-*', type: 'tag' },
+];
+
+/** The `gh api` answers of the staging Environment: custom rules without the release tag by default. */
+function releaseTagRules(
+  policy: string = JSON.stringify(CUSTOM_POLICY),
+  rules: readonly { name: string; type: string }[] = STAGING_RULES,
+): FakeRule[] {
+  return [
+    { args: POLICY_READ, stdout: `${policy}\n` },
+    { args: POLICY_LIST, stdout: rules.map((rule) => `${rule.name}\t${rule.type}\n`).join('') },
+    { args: TAG_RULE_POST },
+  ];
+}
+
+/** What `gh secret list --json name --jq '.[].name'` prints for a `--json name` listing. */
+function secretNameLines(list: string): string {
+  const items = JSON.parse(list) as { name: string }[]; // a fixture listing of this file
+  return items.map((item) => `${item.name}\n`).join('');
 }
 
 async function runCase(argv: readonly string[], options: CaseOptions = {}): Promise<CaseResult> {
@@ -2954,5 +3005,161 @@ describe('bounce webhook secret and push token values', { timeout: 30_000 }, () 
     expect(parseInputsFile(`EXPO_ACCESS_TOKEN=${expoToken}`)).toEqual({
       EXPO_ACCESS_TOKEN: expoToken,
     });
+  });
+});
+
+describe('the staging release-tag rule and the Firebase secret', { timeout: 30_000 }, () => {
+  const repo = BRAND.github.repository;
+  const withTag = [...STAGING_RULES, { name: 'v*.*.*', type: 'tag' }];
+  const ghApi = (calls: readonly FakeCall[]): string[] =>
+    calls.filter((call) => call.tool === 'gh' && call.args[0] === 'api').map(joined);
+  const read = `gh ${POLICY_READ.join(' ')}`;
+  const list = `gh ${POLICY_LIST.join(' ')}`;
+  const post = `gh ${TAG_RULE_POST.join(' ')}`;
+
+  it('adds the release-tag rule once', async () => {
+    expect(planReleaseTagRule(repo, CUSTOM_POLICY, STAGING_RULES)).toEqual({
+      calls: [{ args: TAG_RULE_POST, mutating: true }],
+      ownerCheck: null,
+    });
+    expect(planReleaseTagRule(repo, CUSTOM_POLICY, withTag)).toEqual({
+      calls: [],
+      ownerCheck: null,
+    });
+
+    const added = await runCase(['--env', 'staging', '--only', 'tokens']);
+    expect(added.code).toBe(0);
+    expect(ghApi(added.calls)).toEqual([read, list, post]);
+    expect(added.lines).toContain(
+      'tokens ok tag rule v*.*.* added to the GitHub Environment staging',
+    );
+
+    // The second run finds the rule the first one added and adds none.
+    const again = await runCase(['--env', 'staging', '--only', 'tokens'], {
+      gh: releaseTagRules(undefined, withTag),
+    });
+    expect(again.code).toBe(0);
+    expect(ghApi(again.calls)).toEqual([read, list]);
+    expect(again.lines).toContain(
+      'tokens ok tag rule v*.*.* already in the GitHub Environment staging',
+    );
+  });
+
+  it('a branch named like the tag is not the tag', async () => {
+    const lookalike = [...STAGING_RULES, { name: 'v*.*.*', type: 'branch' }];
+    expect(planReleaseTagRule(repo, CUSTOM_POLICY, lookalike).calls).toEqual([
+      { args: TAG_RULE_POST, mutating: true },
+    ]);
+
+    const result = await runCase(['--env', 'staging', '--only', 'tokens'], {
+      gh: releaseTagRules(undefined, lookalike),
+    });
+    expect(result.code).toBe(0);
+    expect(ghApi(result.calls)).toEqual([read, list, post]);
+  });
+
+  it('a non-custom Environment is an owner check', async () => {
+    const notCustom =
+      'Environment staging does not use custom deployment rules; add the tag rule v*.*.* by hand (OI-github-actions)';
+    for (const policy of [null, { protected_branches: true, custom_branch_policies: false }]) {
+      expect(planReleaseTagRule(repo, policy, [])).toEqual({ calls: [], ownerCheck: notCustom });
+    }
+    expect(planReleaseTagRule(repo, 'missing', STAGING_RULES)).toEqual({
+      calls: [],
+      ownerCheck: 'GitHub Environment staging does not exist (OI-github-actions)',
+    });
+
+    const open = await runCase(['--env', 'staging'], { gh: releaseTagRules('null') });
+    expect(open.code).toBe(0);
+    expect(ghApi(open.calls)).toEqual([read]);
+    expect(open.lines).toContain(`tokens owner-check ${notCustom}`);
+    expect(open.lines).toContain(`report owner-check ${notCustom}`);
+
+    const protectedOnly = await runCase(['--env', 'staging', '--only', 'tokens'], {
+      gh: releaseTagRules(
+        JSON.stringify({ protected_branches: true, custom_branch_policies: false }),
+      ),
+    });
+    expect(protectedOnly.code).toBe(0);
+    expect(ghApi(protectedOnly.calls)).toEqual([read]);
+    expect(protectedOnly.lines).toContain(`tokens owner-check ${notCustom}`);
+
+    const missing = await runCase(['--env', 'staging', '--only', 'tokens'], {
+      gh: [{ args: POLICY_READ, stderr: 'gh: Not Found (HTTP 404)\n', exitCode: 1 }],
+    });
+    expect(missing.code).toBe(0);
+    expect(ghApi(missing.calls)).toEqual([read]);
+    expect(missing.lines).toContain(
+      'tokens owner-check GitHub Environment staging does not exist (OI-github-actions)',
+    );
+
+    // Any other failure to read the Environment fails the step.
+    const denied = await runCase(['--env', 'staging', '--only', 'tokens'], {
+      gh: [{ args: POLICY_READ, stderr: 'gh: Forbidden (HTTP 403)\n', exitCode: 1 }],
+    });
+    expect(denied.code).toBe(1);
+    expect(denied.lines).toContain(`tokens fail gh api ${STAGING_ENVIRONMENT}: exit 1`);
+  });
+
+  it('production adds no rule here', async () => {
+    const result = await runCase(['--env', 'production', '--only', 'tokens']);
+    expect(result.code).toBe(0);
+    expect(ghApi(result.calls)).toEqual([]);
+    expect(result.calls.some((call) => call.tool === 'gh' && call.args.includes('--jq'))).toBe(
+      false,
+    );
+    expect(result.output).not.toContain('GOOGLE_SERVICES_JSON');
+    expect(result.output).not.toContain('v*.*.*');
+  });
+
+  it('dry-run prints the POST', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'tokens', '--dry-run']);
+    expect(result.code).toBe(0);
+    expect(result.lines).toContain(`dry-run ${post}`);
+    expect(result.lines).toContain('tokens skip dry-run: tag rule v*.*.* not added');
+    expect(result.calls.some((call) => call.args.includes('POST'))).toBe(false);
+    // The reads still run, so the dry run shows what a real run would do.
+    expect(ghApi(result.calls)).toEqual([read, list]);
+  });
+
+  it('the Firebase secret is reported, never set', async () => {
+    const line = 'tokens skip GOOGLE_SERVICES_JSON (OI-firebase)';
+    expect(firebaseSecretReport([])).toBe(line);
+    expect(firebaseSecretReport(['RAILWAY_TOKEN_STAGING', 'FEC_API_KEY'])).toBe(line);
+    expect(firebaseSecretReport(['RAILWAY_TOKEN_STAGING', 'GOOGLE_SERVICES_JSON'])).toBeNull();
+
+    const absent = await runCase(['--env', 'staging'], {
+      secretList: '[{"name":"RAILWAY_TOKEN_STAGING"}]',
+    });
+    expect(absent.code).toBe(0);
+    expect(absent.lines).toContain(line);
+    expect(absent.lines).toContain('report absent GOOGLE_SERVICES_JSON (OI-firebase)');
+
+    const present = await runCase(['--env', 'staging'], {
+      secretList: '[{"name":"RAILWAY_TOKEN_STAGING"},{"name":"GOOGLE_SERVICES_JSON"}]',
+    });
+    expect(present.code).toBe(0);
+    expect(present.output).not.toContain('GOOGLE_SERVICES_JSON');
+
+    const dryRun = await runCase(['--env', 'staging', '--dry-run']);
+    expect(dryRun.code).toBe(0);
+    expect(dryRun.lines).toContain(line);
+
+    const planned = [
+      ...planReleaseTagRule(repo, CUSTOM_POLICY, []).calls,
+      ...planReleaseTagRule(repo, CUSTOM_POLICY, STAGING_RULES).calls,
+    ].map((call) => `gh ${call.args.join(' ')}`);
+    for (const run of [absent, present, dryRun]) {
+      for (const command of [...run.calls.map(joined), ...planned]) {
+        expect(command).not.toContain('secret set GOOGLE_SERVICES_JSON');
+      }
+      expect(run.output).not.toContain('secret set GOOGLE_SERVICES_JSON');
+      // The names are listed; no value is ever asked for.
+      expect(
+        run.calls
+          .filter((call) => call.tool === 'gh' && call.args.includes('.[].name'))
+          .map(joined),
+      ).toEqual(['gh secret list --env staging --json name --jq .[].name']);
+    }
   });
 });

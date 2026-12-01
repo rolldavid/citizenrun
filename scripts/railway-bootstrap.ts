@@ -747,6 +747,8 @@ type Ctx = {
   readyVariableSet: boolean;
   /** Step 12 set the five `data` values in the GitHub Environment in this run. */
   dataValuesSet: boolean;
+  /** Step 12 found no `GOOGLE_SERVICES_JSON` secret in the staging GitHub Environment. */
+  firebaseSecretAbsent: boolean;
   /** Set by the first run's `environment` step: the project was created and the run ends. */
   stopRun: boolean;
   /** What to do before running again, set by a step that fails and knows the likely cause. */
@@ -2431,6 +2433,186 @@ async function setLabelsBudget(ctx: Ctx, out: StepPrinter): Promise<void> {
   );
 }
 
+/** One `gh` call a planner asks for; a mutating call is printed, not run, in a dry run. */
+export type GhCall = { args: readonly string[]; mutating: boolean };
+
+/** The release-tag rule of the `staging` Environment, from milestone 4 (OPS-gh-environments). */
+const RELEASE_TAG_RULE = { name: 'v*.*.*', type: 'tag' } as const;
+
+/**
+ * What step 12 does about the `staging` Environment's release-tag rule, given its deployment
+ * policy (`'missing'` when the Environment does not exist) and its existing rules.
+ */
+export function planReleaseTagRule(
+  repo: string,
+  policy: { protected_branches: boolean; custom_branch_policies: boolean } | null | 'missing',
+  existing: readonly { name: string; type: string }[],
+): { calls: GhCall[]; ownerCheck: string | null } {
+  if (policy === 'missing') {
+    return {
+      calls: [],
+      ownerCheck: 'GitHub Environment staging does not exist (OI-github-actions)',
+    };
+  }
+  if (policy === null || !policy.custom_branch_policies) {
+    return {
+      calls: [],
+      ownerCheck: `Environment staging does not use custom deployment rules; add the tag rule ${RELEASE_TAG_RULE.name} by hand (OI-github-actions)`,
+    };
+  }
+  if (
+    existing.some(
+      (rule) => rule.name === RELEASE_TAG_RULE.name && rule.type === RELEASE_TAG_RULE.type,
+    )
+  ) {
+    return { calls: [], ownerCheck: null };
+  }
+  return {
+    calls: [
+      {
+        args: [
+          'api',
+          '--method',
+          'POST',
+          `repos/${repo}/environments/staging/deployment-branch-policies`,
+          '-f',
+          `name=${RELEASE_TAG_RULE.name}`,
+          '-f',
+          `type=${RELEASE_TAG_RULE.type}`,
+        ],
+        mutating: true,
+      },
+    ],
+    ownerCheck: null,
+  };
+}
+
+/** The line step 12 prints while the staging Firebase secret is absent; the owner sets it (OI-firebase). */
+export function firebaseSecretReport(names: readonly string[]): string | null {
+  return names.includes('GOOGLE_SERVICES_JSON')
+    ? null
+    : 'tokens skip GOOGLE_SERVICES_JSON (OI-firebase)';
+}
+
+const BranchPolicy = z
+  .looseObject({ protected_branches: z.boolean(), custom_branch_policies: z.boolean() })
+  .nullable();
+
+// The staging Environment's release-tag rule, added once (OPS-gh-environments); staging only.
+async function addReleaseTagRule(ctx: Ctx, out: StepPrinter): Promise<void> {
+  if (ctx.args.env !== 'staging') {
+    return;
+  }
+  const repo = brandRepository();
+  if (repo === null) {
+    out.line('fail', 'brand.json: github.repository is not set');
+    return;
+  }
+  const environment = `repos/${repo}/environments/staging`;
+  const read = await cli(ctx, 'gh', ['api', environment, '--jq', '.deployment_branch_policy'], {
+    mutating: false,
+  });
+  let policy: z.infer<typeof BranchPolicy> | 'missing';
+  if (read.code !== 0) {
+    if (!/HTTP 404/.test(read.stderr)) {
+      out.line('fail', `gh api ${environment}: exit ${String(read.code)}`);
+      return;
+    }
+    policy = 'missing';
+  } else {
+    const text = read.stdout.trim();
+    let value: unknown;
+    try {
+      value = JSON.parse(text === '' ? 'null' : text);
+    } catch {
+      value = undefined;
+    }
+    const parsed = BranchPolicy.safeParse(value);
+    if (!parsed.success) {
+      out.line('fail', `gh api ${environment}: unexpected output`);
+      return;
+    }
+    policy = parsed.data;
+  }
+  const existing: { name: string; type: string }[] = [];
+  if (policy !== 'missing' && policy?.custom_branch_policies === true) {
+    const list = await cli(
+      ctx,
+      'gh',
+      [
+        'api',
+        '--paginate',
+        `${environment}/deployment-branch-policies`,
+        '--jq',
+        '.branch_policies[] | [.name, .type] | @tsv',
+      ],
+      { mutating: false },
+    );
+    if (list.code !== 0) {
+      out.line(
+        'fail',
+        `gh api ${environment}/deployment-branch-policies: exit ${String(list.code)}`,
+      );
+      return;
+    }
+    for (const line of list.stdout.split('\n')) {
+      if (line.trim() === '') {
+        continue;
+      }
+      const [name = '', type = ''] = line.split('\t');
+      existing.push({ name, type: type.trim() });
+    }
+  }
+  const plan = planReleaseTagRule(repo, policy, existing);
+  if (plan.ownerCheck !== null) {
+    out.line('owner-check', plan.ownerCheck);
+    return;
+  }
+  if (plan.calls.length === 0) {
+    out.line('ok', `tag rule ${RELEASE_TAG_RULE.name} already in the GitHub Environment staging`);
+    return;
+  }
+  for (const call of plan.calls) {
+    const result = await cli(ctx, 'gh', call.args, { mutating: call.mutating });
+    if (result.code !== 0) {
+      out.line('fail', `gh ${call.args.join(' ')}: exit ${String(result.code)}`);
+      return;
+    }
+  }
+  out.line(
+    ctx.args.dryRun ? 'skip' : 'ok',
+    ctx.args.dryRun
+      ? `dry-run: tag rule ${RELEASE_TAG_RULE.name} not added`
+      : `tag rule ${RELEASE_TAG_RULE.name} added to the GitHub Environment staging`,
+  );
+}
+
+// Whether the staging Firebase secret exists, by name only: never read, never set (OPS-gh-secrets).
+async function reportFirebaseSecret(ctx: Ctx, out: StepPrinter): Promise<void> {
+  if (ctx.args.env !== 'staging') {
+    return;
+  }
+  const result = await cli(
+    ctx,
+    'gh',
+    ['secret', 'list', '--env', 'staging', '--json', 'name', '--jq', '.[].name'],
+    { mutating: false },
+  );
+  if (result.code !== 0) {
+    out.line('fail', `gh secret list --env staging: exit ${String(result.code)}`);
+    return;
+  }
+  const names = result.stdout
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
+  const line = firebaseSecretReport(names);
+  ctx.firebaseSecretAbsent = line !== null;
+  if (line !== null) {
+    ctx.io.out(line);
+  }
+}
+
 async function stepTokens(ctx: Ctx, out: StepPrinter): Promise<void> {
   if (!(await setProjectToken(ctx, out))) {
     return;
@@ -2440,6 +2622,8 @@ async function stepTokens(ctx: Ctx, out: StepPrinter): Promise<void> {
   }
   await copyFecKey(ctx, out);
   await setLabelsBudget(ctx, out);
+  await addReleaseTagRule(ctx, out);
+  await reportFirebaseSecret(ctx, out);
 }
 
 const FAILED_STATES = new Set(['FAILED', 'CRASHED', 'REMOVED']);
@@ -2577,6 +2761,9 @@ async function stepReport(ctx: Ctx): Promise<void> {
       out(`absent ${key} (${waitingOn(ctx.args.env, key, [row.ownerInput])})`);
     }
   }
+  if (ctx.firebaseSecretAbsent) {
+    out('absent GOOGLE_SERVICES_JSON (OI-firebase)');
+  }
   out(`github data values ${ctx.dataValuesSet ? 'set' : 'not set'}`);
   out(`ready-variable ${ctx.readyVariableSet ? 'set' : 'not set'}`);
 }
@@ -2712,6 +2899,7 @@ export async function runBootstrap(argv: readonly string[], io: BootstrapIo): Pr
     limitsVerified: false,
     readyVariableSet: false,
     dataValuesSet: false,
+    firebaseSecretAbsent: false,
     stopRun: false,
     failHint: null,
     nextNote: null,
