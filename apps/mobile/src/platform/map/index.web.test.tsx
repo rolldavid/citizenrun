@@ -177,10 +177,13 @@ const gl = vi.hoisted(() => {
   return { state, module };
 });
 
-vi.mock('maplibre-gl', () => {
+/** The library as the module imports it; each call is one import. */
+function importLibrary(): typeof gl.module {
   gl.state.imports += 1;
   return gl.module;
-});
+}
+
+vi.mock('maplibre-gl', importLibrary);
 
 type FakeMap = (typeof gl.state.maps)[number];
 
@@ -251,6 +254,9 @@ function surfaceProps(overrides: Partial<MapSurfaceProps> = {}): MapSurfaceProps
 /** The real web file, with its once-per-page load forgotten. */
 async function load(): Promise<typeof WebIndex.map> {
   vi.resetModules();
+  // A reset leaves the mocked library cached: registered again, the fresh module imports it anew,
+  // so the import count does not depend on which test ran first.
+  vi.doMock('maplibre-gl', importLibrary);
   return (await vi.importActual<typeof WebIndex>('./index.web')).map;
 }
 
