@@ -33,6 +33,8 @@ import type {
   StateRules,
   TrackOut,
 } from '../types.ts';
+import { LA_RUN_PLANS } from './la.run-plan.ts';
+import { selectRunPlan } from './run-plan-table.ts';
 
 // ---------------------------------------------------------------------------------------------
 // Sources. Every quote is the exact text of the page the pipeline's fetcher retrieved.
@@ -1381,5 +1383,5 @@ export const laRules: StateRules = {
     };
   },
   countyPay: () => null,
-  runPlan: () => null,
+  runPlan: (officeTypeId, track, on) => selectRunPlan(LA_RUN_PLANS, officeTypeId, track, on),
 };
