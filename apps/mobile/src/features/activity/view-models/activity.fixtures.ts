@@ -1,0 +1,313 @@
+import { localDateTimeIn } from '@citizenrun/shared';
+import type {
+  ActivityOfficeRef,
+  NotificationView,
+  NotificationsPage,
+  UserSummary,
+} from '@citizenrun/shared';
+
+import { noop } from '@/lib/view-models/__fixtures__/common';
+
+import { buildActivity } from './activity.build';
+import type { ActivityViewModel } from './activity.types';
+
+// Invented rows for the Activity screen: offices titled Fixture in the state ZZ, users test_ames,
+// test_bell and test_cruz. Every date is relative to the day the module loads in the fixtures' zone,
+// so a capture reads "Today" and "Yesterday" and a deadline is never in the past by accident.
+
+const ZONE = 'America/New_York';
+const DAY_MS = 86_400_000;
+
+/** The local date `dayOffset` days from today in the fixtures' zone, as YYYY-MM-DD. */
+function fixtureDate(dayOffset: number): string {
+  const [year, month, day] = localDateTimeIn(ZONE, new Date()).date.split('-').map(Number);
+  const midnight = Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1);
+  return new Date(midnight + dayOffset * DAY_MS).toISOString().slice(0, 10);
+}
+
+function wallClockMs(date: string, time: string): number {
+  const [year, month, day] = date.split('-').map(Number);
+  const [hour, minute] = time.split(':').map(Number);
+  return Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1, hour ?? 0, minute ?? 0);
+}
+
+/** The ISO instant of the local time `hhmm` on the fixture day `dayOffset` in the fixtures' zone. */
+function fixtureInstant(dayOffset: number, hhmm: string): string {
+  const wall = wallClockMs(fixtureDate(dayOffset), hhmm);
+  let guess = wall;
+  // Two corrections settle the zone's offset, daylight saving included.
+  for (let round = 0; round < 2; round += 1) {
+    const local = localDateTimeIn(ZONE, new Date(guess));
+    guess += wall - wallClockMs(local.date, local.time);
+  }
+  return new Date(guess).toISOString();
+}
+
+function fixtureId(n: number): string {
+  return `01890000-0000-7000-8000-${String(1700 + n).padStart(12, '0')}`;
+}
+
+const ELECTION_ID = fixtureId(90);
+const DECLARATION_ID = fixtureId(91);
+const EXPORT_ID = fixtureId(92);
+
+function fixtureUser(n: number, handle: string, name: string): UserSummary {
+  return {
+    id: fixtureId(50 + n),
+    handle,
+    name,
+    avatar: null,
+    claimedPerson: null,
+    viewer: { following: false },
+  };
+}
+
+const AMES = fixtureUser(1, 'test_ames', 'Ames Fixture');
+const BELL = fixtureUser(2, 'test_bell', 'Bell Fixture');
+const CRUZ = fixtureUser(3, 'test_cruz', 'Cruz Fixture');
+
+const TREASURER: ActivityOfficeRef = {
+  id: fixtureId(60),
+  slug: 'fixture-county-treasurer',
+  title: 'Fixture County Treasurer',
+  jurisdictionName: 'Fixture County',
+  officeTypeId: 'county-treasurer',
+};
+
+const SCHOOL_BOARD: ActivityOfficeRef = {
+  id: fixtureId(61),
+  slug: 'fixture-school-board-member',
+  title: 'Fixture School Board Member',
+  jurisdictionName: 'Fixture School District',
+  officeTypeId: 'school-board',
+};
+
+type Common = Pick<
+  NotificationView,
+  'id' | 'createdAt' | 'read' | 'pinned' | 'count' | 'actors' | 'actorCount'
+>;
+
+function common(n: number, createdAt: string, read: boolean, actors: UserSummary[] = []): Common {
+  return {
+    id: fixtureId(n),
+    createdAt,
+    read,
+    pinned: false,
+    count: 1,
+    actors,
+    actorCount: actors.length,
+  };
+}
+
+function declared(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  actor: UserSummary,
+  office: ActivityOfficeRef,
+): NotificationView {
+  return {
+    ...common(n, createdAt, read, [actor]),
+    type: 'public_declaration',
+    office,
+    declarationId: fixtureId(100 + n),
+  };
+}
+
+function reminder(
+  n: number,
+  createdAt: string,
+  fields: {
+    office: ActivityOfficeRef;
+    declarationId: string | null;
+    days: number;
+    closesOn: string;
+    closesTime: string | null;
+    timezone: string | null;
+    read?: boolean;
+  },
+): NotificationView {
+  return {
+    ...common(n, createdAt, fields.read ?? false),
+    type: 'deadline_reminder',
+    office: fields.office,
+    electionId: ELECTION_ID,
+    declarationId: fields.declarationId,
+    days: fields.days,
+    closesOn: fields.closesOn,
+    closesTime: fields.closesTime,
+    timezone: fields.timezone,
+  };
+}
+
+const MIXED_ITEMS: NotificationView[] = [
+  declared(1, fixtureInstant(0, '10:40'), false, AMES, TREASURER),
+  declared(2, fixtureInstant(0, '09:15'), true, BELL, SCHOOL_BOARD),
+  {
+    ...common(3, fixtureInstant(0, '08:05'), true),
+    type: 'account_notice',
+    notice: 'export_ready',
+    subjectType: 'export',
+    subjectId: EXPORT_ID,
+  },
+  reminder(4, fixtureInstant(-1, '09:00'), {
+    office: TREASURER,
+    declarationId: DECLARATION_ID,
+    days: 30,
+    closesOn: fixtureDate(30),
+    closesTime: null,
+    timezone: 'America/New_York',
+    read: true,
+  }),
+  declared(5, fixtureInstant(-1, '07:30'), true, CRUZ, SCHOOL_BOARD),
+];
+
+const PINNED_ITEMS: NotificationView[] = [
+  {
+    ...common(10, fixtureInstant(0, '11:20'), false),
+    pinned: true,
+    type: 'deadline_changed',
+    office: TREASURER,
+    electionId: ELECTION_ID,
+    declarationId: DECLARATION_ID,
+    changedFields: ['closes_on'],
+  },
+  {
+    ...common(11, fixtureInstant(-1, '16:45'), false),
+    pinned: true,
+    type: 'deadline_changed',
+    office: SCHOOL_BOARD,
+    electionId: null,
+    declarationId: fixtureId(111),
+    changedFields: ['fee_cents', 'signatures'],
+  },
+];
+
+const REMINDER_ITEMS: NotificationView[] = [
+  reminder(20, fixtureInstant(0, '09:00'), {
+    office: TREASURER,
+    declarationId: DECLARATION_ID,
+    days: 12,
+    closesOn: fixtureDate(12),
+    closesTime: '17:00',
+    timezone: 'America/Chicago',
+  }),
+  reminder(21, fixtureInstant(0, '08:30'), {
+    office: SCHOOL_BOARD,
+    declarationId: null,
+    days: 3,
+    closesOn: fixtureDate(3),
+    closesTime: null,
+    timezone: 'America/New_York',
+  }),
+  reminder(22, fixtureInstant(0, '08:00'), {
+    office: SCHOOL_BOARD,
+    declarationId: fixtureId(122),
+    days: 0,
+    closesOn: fixtureDate(-2),
+    closesTime: null,
+    timezone: 'America/New_York',
+  }),
+];
+
+// A 120-character title and a 30-character handle, for the 130% text capture.
+const LONG_OFFICE: ActivityOfficeRef = {
+  ...TREASURER,
+  id: fixtureId(62),
+  slug: 'fixture-long-office',
+  title:
+    'Fixture Commissioner of the Consolidated Regional Water, Sewer, Drainage and Flood Control District, Seat 4, Fixture Cty',
+};
+const LONG_HANDLE_USER = fixtureUser(4, 'test_extremely_long_handle_abc', 'Dana Fixture');
+
+const LONG_ITEMS: NotificationView[] = [
+  declared(30, fixtureInstant(0, '10:00'), false, LONG_HANDLE_USER, LONG_OFFICE),
+  reminder(31, fixtureInstant(0, '09:00'), {
+    office: LONG_OFFICE,
+    declarationId: DECLARATION_ID,
+    days: 12,
+    closesOn: fixtureDate(12),
+    closesTime: '17:00',
+    timezone: 'America/Chicago',
+  }),
+];
+
+function page(items: NotificationView[], pinned: NotificationView[] = []): NotificationsPage {
+  return { items, nextCursor: null, pinned };
+}
+
+type Ready = Extract<ActivityViewModel, { status: 'ready' }>;
+type ReadyData = Ready['data'];
+type PushState = ReadyData['push'];
+
+const PUSH_ON: PushState = {
+  supported: true,
+  permission: 'granted',
+  onEnable: noop,
+  onOpenSettings: noop,
+};
+
+function ready(
+  pageValue: NotificationsPage,
+  overrides: {
+    push?: Partial<PushState>;
+    list?: ReadyData['list']['status'];
+    stale?: boolean;
+  } = {},
+): Ready {
+  const { pinned, days } = buildActivity({ pages: [pageValue], zone: ZONE, onOpen: noop });
+  return {
+    status: 'ready',
+    data: {
+      pinned,
+      days,
+      list: { status: overrides.list ?? 'end', onEndReached: noop, onRetryMore: noop },
+      push: { ...PUSH_ON, ...overrides.push },
+      exploreHref: '/explore',
+      zone: ZONE,
+      onRefresh: noop,
+    },
+    refreshing: false,
+    stale: overrides.stale ?? false,
+  };
+}
+
+export const activityLoading = { status: 'loading' } satisfies ActivityViewModel;
+
+export const activityError = {
+  status: 'error',
+  code: 'unavailable',
+  onRetry: noop,
+} satisfies ActivityViewModel;
+
+export const activityOffline = { status: 'offline', onRetry: noop } satisfies ActivityViewModel;
+
+export const activityMixed = ready(page(MIXED_ITEMS)) satisfies ActivityViewModel;
+
+export const activityStale = ready(page(MIXED_ITEMS), {
+  stale: true,
+}) satisfies ActivityViewModel;
+
+export const activityPinned = ready(page(MIXED_ITEMS, PINNED_ITEMS)) satisfies ActivityViewModel;
+
+export const activityReminders = ready(page(REMINDER_ITEMS)) satisfies ActivityViewModel;
+
+export const activityEmpty = ready(page([])) satisfies ActivityViewModel;
+
+export const activityPushOff = ready(page(MIXED_ITEMS), {
+  push: { permission: 'denied' },
+}) satisfies ActivityViewModel;
+
+export const activityPushBlocked = ready(page(MIXED_ITEMS), {
+  push: { permission: 'blocked' },
+}) satisfies ActivityViewModel;
+
+export const activityLoadingMore = ready(page(MIXED_ITEMS), {
+  list: 'loadingMore',
+}) satisfies ActivityViewModel;
+
+export const activityMoreFailed = ready(page(MIXED_ITEMS), {
+  list: 'moreFailed',
+}) satisfies ActivityViewModel;
+
+export const activityLongText = ready(page(LONG_ITEMS)) satisfies ActivityViewModel;

@@ -17,6 +17,7 @@ import { settings } from './en/settings.ts';
 import { calendar } from './en/calendar.ts';
 import { run } from './en/run.ts';
 import { forms } from './en/forms.ts';
+import { activity } from './en/activity.ts';
 
 export * from './format/index.ts';
 export { pluralCategory } from './format/plural-category.ts';
@@ -39,6 +40,7 @@ export const RESOURCES = {
     calendar,
     run,
     forms,
+    activity,
   },
 } as const;
 
@@ -59,6 +61,7 @@ export const NAMESPACES = [
   'calendar',
   'run',
   'forms',
+  'activity',
 ] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];
