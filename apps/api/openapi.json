@@ -2436,6 +2436,17 @@
           },
           "location": {
             "$ref": "#/components/schemas/LocationState"
+          },
+          "notificationSettings": {
+            "$ref": "#/components/schemas/NotificationSettings"
+          },
+          "unreadNotifications": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "calendarFeedEnabled": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2462,7 +2473,10 @@
           "age",
           "consents",
           "session",
-          "location"
+          "location",
+          "notificationSettings",
+          "unreadNotifications",
+          "calendarFeedEnabled"
         ]
       },
       "Media": {
@@ -2614,6 +2628,46 @@
           "nonceHash",
           "state",
           "expiresAt"
+        ]
+      },
+      "NotificationChannelSetting": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/SettableNotificationType"
+          },
+          "push": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "push",
+          "email"
+        ]
+      },
+      "NotificationSettings": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationChannelSetting"
+            }
+          },
+          "messagePreviews": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "messagePreviews"
         ]
       },
       "OfficeBookmarkState": {
@@ -6126,6 +6180,27 @@
             "maxLength": 200
           }
         }
+      },
+      "SettableNotificationType": {
+        "type": "string",
+        "enum": [
+          "like",
+          "comment",
+          "reply",
+          "repost",
+          "follow",
+          "tag",
+          "help_offer",
+          "new_filing",
+          "public_declaration",
+          "claim_prompt",
+          "deadline_reminder",
+          "deadline_changed",
+          "claim_decision",
+          "report_outcome",
+          "account_notice",
+          "message"
+        ]
       },
       "SignInWithAppleBody": {
         "type": "object",

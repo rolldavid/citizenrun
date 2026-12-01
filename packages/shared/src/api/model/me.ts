@@ -10,6 +10,7 @@ import type { MeRole } from './meRole.ts';
 import type { MeSignInMethodsItem } from './meSignInMethodsItem.ts';
 import type { MeStatus } from './meStatus.ts';
 import type { MeSuspension } from './meSuspension.ts';
+import type { NotificationSettings } from './notificationSettings.ts';
 import type { OnboardingStep } from './onboardingStep.ts';
 import type { SessionState } from './sessionState.ts';
 import type { UserIssue } from './userIssue.ts';
@@ -47,4 +48,11 @@ export interface Me {
   consents: ConsentState;
   session: SessionState;
   location: LocationState;
+  notificationSettings: NotificationSettings;
+  /**
+   * @minimum 0
+   * @maximum 1000
+   */
+  unreadNotifications: number;
+  calendarFeedEnabled: boolean;
 }
