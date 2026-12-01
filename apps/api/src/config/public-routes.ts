@@ -24,6 +24,7 @@ export const PUBLIC_ROUTES = [
   'POST /v1/auth/logout',
   'POST /v1/auth/nonce',
   'POST /v1/client-errors',
+  'POST /v1/webhooks/resend',
 ] as const;
 
 /** One entry of `PUBLIC_ROUTES`. */
