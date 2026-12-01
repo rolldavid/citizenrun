@@ -41,6 +41,8 @@ export type NotificationRowProps = {
   /** A small C-Button or a C-FollowButton: a target of its own, beside the row or under the notice. */
   action?: ReactElement | null;
   href: string | null;
+  /** Called when the row, or a pinned row's notice, is pressed, before `href` is followed. */
+  onPress?: () => void;
   testID: string;
 };
 
@@ -118,8 +120,9 @@ function Leading({ leading }: { leading: NotificationRowProps['leading'] }): JSX
  * start, one sentence of at most three lines with the names in the strong face, and its age under
  * it; unread adds a round brand dot at the end and says so in the name. With an address the row
  * is a link, and an action stands beside it as a target of its own, so a press on one never
- * reaches the other. A pinned row is an information notice with the pin icon instead, with no age
- * and no dot, and its action under it.
+ * reaches the other. A press is reported once before the address is followed, and a row with a
+ * press and no address is a button. A pinned row is an information notice with the pin icon
+ * instead, with no age and no dot, and its action under it.
  */
 export function NotificationRow({
   leading,
@@ -130,10 +133,16 @@ export function NotificationRow({
   pinned = false,
   action = null,
   href,
+  onPress,
   testID,
 }: NotificationRowProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
+  // A row with an address or a press is one target: a link where it leads somewhere, else a button.
+  const isTarget = href !== null || onPress !== undefined;
+  const role = href === null ? 'button' : 'link';
+  const follows = href === null ? {} : { href };
+  const reports = onPress === undefined ? {} : { onPress };
 
   if (pinned) {
     const said = t('ui.notification.pinned', { text: accessibleText });
@@ -141,13 +150,14 @@ export function NotificationRow({
       <Notice kind="info" icon="pin" text={accessibleText} testID={`${testID}-notice`} />
     );
     return (
-      <View style={UNDER} {...(href === null ? { testID } : {})}>
-        {href === null ? (
+      <View style={UNDER} {...(isTarget ? {} : { testID })}>
+        {!isTarget ? (
           notice
         ) : (
           <Pressable
-            role="link"
-            href={href}
+            role={role}
+            {...follows}
+            {...reports}
             label={unread ? t('ui.row.unread', { label: said }) : said}
             hover="none"
             feedback="move"
@@ -194,7 +204,7 @@ export function NotificationRow({
       </View>
     );
 
-  if (href === null) {
+  if (!isTarget) {
     return (
       <View style={UNDER}>
         <View style={[CARD, shadow, { backgroundColor: theme.color.surface }]} testID={testID}>
@@ -211,8 +221,9 @@ export function NotificationRow({
         <View style={[CARD, shadow, { backgroundColor: theme.color.surface }]}>
           <View style={LINK_PART}>
             <Pressable
-              role="link"
-              href={href}
+              role={role}
+              {...follows}
+              {...reports}
               label={name}
               hover="fill"
               feedback="fill"
@@ -232,8 +243,9 @@ export function NotificationRow({
   return (
     <View style={UNDER}>
       <Pressable
-        role="link"
-        href={href}
+        role={role}
+        {...follows}
+        {...reports}
         label={name}
         // A row card has a ground of its own, so it paints its fills itself and scales when pressed.
         hover="none"

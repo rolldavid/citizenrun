@@ -109,6 +109,8 @@ export const STATES = {
     testID: 'gallery.notification-row-with-action',
   },
   noLink: { ...READ, href: null, testID: 'gallery.notification-row-no-link' },
+  // A press is reported before the address is followed; here it does nothing.
+  withPress: { ...READ, onPress: () => undefined, testID: 'gallery.notification-row-with-press' },
   // Longer than three lines on a phone: the sentence is cut there.
   longText: {
     ...READ,
