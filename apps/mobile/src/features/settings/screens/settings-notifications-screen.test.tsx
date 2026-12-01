@@ -154,7 +154,9 @@ describe('SettingsNotificationsScreenView', () => {
   it('blocked offers the system settings', () => {
     const onOpenSettings = vi.fn<() => void>();
     const onEnablePush = vi.fn<() => void>();
-    const root = draw(withData(fixtures.notificationsPushBlocked, { onOpenSettings, onEnablePush }));
+    const root = draw(
+      withData(fixtures.notificationsPushBlocked, { onOpenSettings, onEnablePush }),
+    );
     expect(screen.getByTestId(STATUS).textContent).toBe(OFF);
     expect(root.textContent).toContain(
       'Notifications are off for this app. Turn them on in Settings.',

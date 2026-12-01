@@ -129,9 +129,7 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
               <View style={UNDER_HEAD}>
                 <Button
                   variant="secondary"
-                  label={
-                    stale ? t('common:states.offlineAction') : t('settings:account.logoutAll')
-                  }
+                  label={stale ? t('common:states.offlineAction') : t('settings:account.logoutAll')}
                   onPress={() => {
                     setAsking(true);
                   }}
