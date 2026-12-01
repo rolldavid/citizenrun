@@ -91,6 +91,7 @@ jobs:
 
   # Every Maestro flow on an API 34 emulator, against the seeded stack (D-181).
   maestro-android:
+    environment: staging
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     services:
@@ -142,6 +143,17 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: false
           script: echo "The emulator snapshot is made."
+      # The secret reaches this step only, and only as a file under the runner's temporary folder.
+      - name: Firebase file
+        shell: bash
+        env:
+          GOOGLE_SERVICES_JSON_CONTENT: '${{ secrets.GOOGLE_SERVICES_JSON }}'
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_CONTENT" ]; then
+            umask 077
+            printf '%s' "$GOOGLE_SERVICES_JSON_CONTENT" > "$RUNNER_TEMP/google-services.json"
+            echo "GOOGLE_SERVICES_JSON=$RUNNER_TEMP/google-services.json" >> "$GITHUB_ENV"
+          fi
       - name: Prebuild the e2e profile
         run: pnpm --filter @citizenrun/mobile exec expo prebuild --platform android --clean --no-install
         env:
@@ -185,8 +197,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Push registers only with the Expo project id and a Firebase file; this job passes none.
-          if [ "$(jq -r '.expo.projectId // ""' brand.json)" != "" ] && [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then
+          # Push registers only with the Expo project id and the Firebase file the build carries.
+          if [ -n "$(jq -r '.expo.projectId // empty' brand.json)" ] && [ -n "${GOOGLE_SERVICES_JSON:-}" ] && [ -f "${GOOGLE_SERVICES_JSON}" ]; then
             push=true
           else
             push=false

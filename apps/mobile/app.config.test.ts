@@ -422,6 +422,30 @@ describe('buildConfig', () => {
         ?.googleServicesFile,
     ).toBe('fixture/google-services.json');
   });
+
+  it("no EAS project without the owner's id", () => {
+    const withoutProject: BrandJson = { ...brand, expo: { owner: null, projectId: null } };
+    const sources = brand.expo.projectId === null ? [brand, withoutProject] : [withoutProject];
+    for (const source of sources) {
+      for (const variant of VARIANTS) {
+        const config = build(variant, { brand: source });
+        expect(config).not.toHaveProperty('updates');
+        expect(config.extra).not.toHaveProperty('eas');
+      }
+    }
+  });
+
+  it('the EAS project id reaches extra', () => {
+    const withProject: BrandJson = {
+      ...brand,
+      expo: { owner: null, projectId: 'fixture-project' },
+    };
+    for (const variant of VARIANTS) {
+      const config = build(variant, { brand: withProject });
+      expect(config.extra).toMatchObject({ eas: { projectId: 'fixture-project' } });
+      expect(config.updates).toEqual({ url: 'https://u.expo.dev/fixture-project' });
+    }
+  });
 });
 
 describe('the Google sign-in plugin', () => {
