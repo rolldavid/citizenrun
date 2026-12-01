@@ -244,6 +244,17 @@ describe('FilterSheet', () => {
       'Show 38 offices',
     );
     expect(screen.queryByTestId('gallery.filter-sheet-open-close')).toBeNull();
+    // Its sections are taller than a tablet's window: the frame keeps to the window, the box round
+    // the sections gives way, and the button that applies them stays outside what scrolls.
+    expect(frame.style.maxHeight).toBe('100%');
+    const apply = within(frame).getByTestId('gallery.filter-sheet-open-apply');
+    const box = [...frame.children].find((child) => child.contains(apply));
+    if (!(box instanceof HTMLElement)) throw new Error('the sections stand in no box');
+    expect(box.style.flexShrink).toBe('1');
+    expect(box.style.minHeight).toBe('0px');
+    const scroller = box.firstElementChild;
+    expect(scroller === null ? [] : headingsIn(scroller as HTMLElement)).toEqual(SECTION_LABELS);
+    expect(scroller?.contains(apply)).toBe(false);
   });
 
   it('uncounted label', () => {
