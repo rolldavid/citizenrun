@@ -3188,7 +3188,7 @@ describe('the staging release-tag rule and the Firebase secret', { timeout: 30_0
   });
 });
 
-describe('milestone 3: the pipeline key and the perf values', { timeout: 60_000 }, () => {
+describe('the pipeline key and the perf values', { timeout: 60_000 }, () => {
   const PIPELINE_KEY = 'fixture-pipeline-key';
   const PERF_CODE = '123456';
   const PERF_PAIR = { REVIEW_SIGNIN_EMAILS: 'perf_01@example.test', REVIEW_SIGNIN_CODE: PERF_CODE };
@@ -3196,7 +3196,7 @@ describe('milestone 3: the pipeline key and the perf values', { timeout: 60_000 
   const ghSets = (calls: readonly FakeCall[], name: string): FakeCall[] =>
     calls.filter((call) => call.tool === 'gh' && call.args[1] === 'set' && call.args[2] === name);
 
-  it('milestone 3 copies the pipeline key and the perf values to staging', async () => {
+  it('copies the pipeline key and the perf values to staging', async () => {
     const result = await runCase(['--env', 'staging', '--only', 'tokens'], {
       inputs: { ANTHROPIC_PIPELINE_API_KEY: PIPELINE_KEY, ...PERF_PAIR },
     });
