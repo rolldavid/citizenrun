@@ -7,5 +7,13 @@
   "maxzoom": 14,
   "bounds": [-180, -85.0511, 180, 85.0511],
   "tiles": ["http://localhost:8090/tiles/{z}/{x}/{y}.pbf"],
-  "vector_layers": []
+  "vector_layers": [
+    { "id": "boundary", "fields": {} },
+    { "id": "park", "fields": {} },
+    { "id": "place", "fields": {} },
+    { "id": "transportation", "fields": {} },
+    { "id": "water", "fields": {} },
+    { "id": "water_name", "fields": {} },
+    { "id": "waterway", "fields": {} }
+  ]
 }

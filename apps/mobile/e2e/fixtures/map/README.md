@@ -10,7 +10,9 @@ folder.
 ## What is here
 
 - `tiles.json`: a TileJSON whose tiles all answer empty (204, no body), so the base map draws land
-  only. The district, office and mask tiles still come from the API.
+  only. Its `vector_layers` name the source layers the map style draws from, with no fields, so
+  the map library finds each layer the style asks for and raises no error over the empty tiles.
+  The district, office and mask tiles still come from the API.
 - `fonts/<stack>/0-255.pbf`: the `0-255` glyph range of the three label fonts the map style names,
   `Noto Sans Regular`, `Noto Sans Bold` and `Noto Sans Italic`. The server answers any other range
   with an empty glyph set.
