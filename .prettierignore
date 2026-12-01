@@ -23,3 +23,6 @@ packages/db/src/seed/sample-bundle/
 
 # fecfile mapping file, stored unchanged (DATA-funding-fec-mapping)
 data/funding/fec-mapping/mapping.json
+
+# the spike measure list, written byte for byte by its build script
+pipeline/spike/22/measures.yaml
