@@ -5,18 +5,10 @@ import type {
   Issue,
   OfficeDetail,
   PublicDeclarationView,
-  UserSummary,
 } from '@citizenrun/shared';
 
-import type { Href, OfficeActions, PersonEntry } from '@/lib/view-models/common.types';
+import type { OfficeActions, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
-
-/** An account's row, linked to its page. */
-export type UserEntry = {
-  user: UserSummary;
-  href: Href; // '/u/<handle>', or '/c/<slug>' when user.claimedPerson is set
-  onToggleFollow: (() => void) | null; // null for the viewer's own row and when logged out
-};
 
 export type OfficeFieldReport = {
   status: 'idle' | 'sending' | 'sent' | 'error';

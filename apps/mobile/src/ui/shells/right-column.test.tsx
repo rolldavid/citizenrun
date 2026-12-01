@@ -107,10 +107,12 @@ describe('RightColumn', () => {
       expect(card.style.rowGap).toBe(`${String(space.x4)}px`);
       expect(card.children).toHaveLength(3);
 
-      // The actions, stacked: Run does not exist yet, so Follow and Bookmark on one row.
+      // The actions, stacked: Run across the card, then Follow and Bookmark on one row.
       expect(card.children[0]).toBe(actions);
-      expect(actions.children).toHaveLength(1);
-      expect(within(actions).queryByTestId(`${CARD}-run`)).toBeNull();
+      expect(actions.children).toHaveLength(2);
+      expect(within(actions).getByTestId(`${CARD}-run`).getAttribute('aria-label')).toBe(
+        'Run for this office',
+      );
       const follow = within(actions).getByTestId(`${CARD}-follow`);
       const bookmark = within(actions).getByTestId(`${CARD}-bookmark`);
       expect(follow.getAttribute('aria-label')).toBe('Follow');

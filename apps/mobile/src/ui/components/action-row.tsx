@@ -1,5 +1,5 @@
 import { assertNever } from '@citizenrun/shared';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -8,6 +8,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { elevationStyle } from '@/ui/elevation';
+import { playHaptic } from '@/ui/haptic';
 import { motion, useFade, useStamp } from '@/ui/motion';
 import type { AnimatedStyle } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -24,9 +25,7 @@ export type RunSlot =
   | { state: 'idle' }
   | { state: 'running' }
   /** The label says why: "Filing closed", "No election scheduled". */
-  | { state: 'unavailable'; label: string }
-  /** Before Run exists. */
-  | { state: 'hidden' };
+  | { state: 'unavailable'; label: string };
 
 type Part = 'run' | 'follow' | 'bookmark' | 'like' | 'comment' | 'repost' | 'share' | 'repostCount';
 
@@ -65,10 +64,30 @@ export function useDoneStamp(done: boolean): AnimatedStyle {
   return useStamp(playKey, { scale: motion.scale.done });
 }
 
+/**
+ * The style that stamps Run's content when it becomes "Running" (MO-run): from the run scale onto
+ * the stamp spring, with the success haptic, once for each change from idle to running while the
+ * row is mounted. A row that mounts running plays nothing, and a run that ends cuts back.
+ */
+function useRunStamp(state: RunSlot['state']): AnimatedStyle {
+  const [seen, setSeen] = useState(state);
+  const [playKey, setPlayKey] = useState<number | null>(null);
+  // Counted while rendering, so the stamp starts in the frame "Running" is first drawn in.
+  if (seen !== state) {
+    setSeen(state);
+    if (seen === 'idle' && state === 'running') setPlayKey((playKey ?? 0) + 1);
+  }
+  useEffect(() => {
+    // The commitment is felt once, when it lands; a mount has no key.
+    if (playKey !== null) playHaptic('success');
+  }, [playKey]);
+  return useStamp(playKey, { scale: motion.scale.run });
+}
+
 export type WidthLockProps = {
   /** What the button draws in its other state: its label, and the check of a done state. */
   twin: { label: string; done: boolean };
-  /** The size of the button it holds; default 'md'. */
+  /** The size of the button it holds; default 'md', whose side room the large button shares. */
   size?: 'md' | 'sm';
   /** The button, at the full width of the lock. */
   children: ReactNode;
@@ -114,7 +133,7 @@ export function WidthLock({ twin, size: sizeName = 'md', children }: WidthLockPr
 }
 
 type RunControlProps = {
-  run: Exclude<RunSlot, { state: 'hidden' }>;
+  run: RunSlot;
   layout: RowLayout;
   onRun: () => void;
   testID: string;
@@ -129,13 +148,13 @@ function namedWith(shown: string, name: string): string {
 }
 
 // Run's glow, left behind for a moment when the button becomes "Running": under the button, as
-// large as it, and never in the way of a press.
+// large as it at any height, and never in the way of a press.
 const RUN_GLOW: ViewStyle = {
   position: 'absolute',
   top: 0,
   right: 0,
+  bottom: 0,
   left: 0,
-  height: size.button,
   borderRadius: radius.control,
   pointerEvents: 'none',
 };
@@ -148,18 +167,21 @@ function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Elemen
   const theme = useTheme();
   const { t } = useTranslation('common');
   const isRunning = run.state === 'running';
-  const stamp = useDoneStamp(isRunning);
+  const stamp = useRunStamp(run.state);
   const glowFade = useFade(!isRunning);
   // The same answer the button gives itself, so the bar and its button change together.
   const isTight = useTight();
   // The name holds the long form whatever the button shows.
   const name = t('ui.actions.runLong');
   const short = t('ui.actions.run');
+  // The office page's bar holds the large buttons of a sticky footer.
+  const buttonSize = layout === 'sticky' ? 'lg' : 'md';
 
   if (run.state === 'unavailable') {
     return (
       <Button
         variant="run"
+        size={buttonSize}
         label={run.label}
         accessibilityLabel={namedWith(run.label, name)}
         disabled={true}
@@ -175,6 +197,7 @@ function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Elemen
   const drawn = running ? (
     <Button
       variant="primary"
+      size={buttonSize}
       label={runningLabel}
       done={true}
       accessibilityLabel={namedWith(runningLabel, name)}
@@ -186,8 +209,9 @@ function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Elemen
   ) : (
     <Button
       variant="run"
+      size={buttonSize}
       label={idleLabel}
-      {...(layout === 'sticky' ? { shortLabel: short } : {})}
+      {...(layout === 'row' ? {} : { shortLabel: short })}
       accessibilityLabel={name}
       fullWidth={true}
       onPress={onRun}
@@ -211,15 +235,15 @@ function RunControl({ run, layout, onRun, testID }: RunControlProps): JSX.Elemen
     return button;
   }
   const twin = running
-    ? { label: layout === 'sticky' && isTight ? short : idleLabel, done: false }
+    ? { label: isTight ? short : idleLabel, done: false }
     : { label: runningLabel, done: true };
   return <WidthLock twin={twin}>{button}</WidthLock>;
 }
 
-type ToggleProps = { on: boolean; onToggle: () => void; testID: string };
+type ToggleProps = { on: boolean; onToggle: () => void; layout: RowLayout; testID: string };
 
 /** Follow: a surface button, and the brand button with the check once following. */
-function FollowControl({ on, onToggle, testID }: ToggleProps): JSX.Element {
+function FollowControl({ on, onToggle, layout, testID }: ToggleProps): JSX.Element {
   const { t } = useTranslation('common');
   const stamp = useDoneStamp(on);
   const follow = t('ui.actions.follow');
@@ -228,11 +252,14 @@ function FollowControl({ on, onToggle, testID }: ToggleProps): JSX.Element {
   const turning = on
     ? { accessibilityHint: t('ui.actions.unfollowHint') }
     : { haptic: 'medium' as const };
+  // Beside the bar's large Run, Follow is as high as it.
+  const buttonSize = layout === 'sticky' ? 'lg' : 'md';
   return (
     <WidthLock twin={on ? { label: follow, done: false } : { label: following, done: true }}>
       <Animated.View style={stamp}>
         <Button
           variant={on ? 'primary' : 'secondary'}
+          size={buttonSize}
           label={on ? following : follow}
           done={on}
           selected={on}
@@ -246,13 +273,17 @@ function FollowControl({ on, onToggle, testID }: ToggleProps): JSX.Element {
   );
 }
 
-/** Bookmark: a plain icon button whose icon fills once bookmarked. Never framed. */
-function BookmarkControl({ on, onToggle, testID }: ToggleProps): JSX.Element {
+/**
+ * Bookmark: an icon button whose icon fills once bookmarked. Plain under a card and in the action
+ * card; framed in the office page's bar, and nowhere else.
+ */
+function BookmarkControl({ on, onToggle, layout, testID }: ToggleProps): JSX.Element {
   const { t } = useTranslation('common');
   const stamp = useDoneStamp(on);
   return (
     <Animated.View style={stamp}>
       <IconButton
+        variant={layout === 'sticky' ? 'framed' : 'plain'}
         icon="bookmark"
         selectedIcon="bookmarkFilled"
         selected={on}
@@ -266,8 +297,6 @@ function BookmarkControl({ on, onToggle, testID }: ToggleProps): JSX.Element {
 }
 
 const SLOT: ViewStyle = { flex: 1, minWidth: 0 };
-// Follow across the two equal slots, with the gap between them inside it.
-const SLOT_DOUBLE: ViewStyle = { flex: 2, minWidth: 0 };
 // As wide as its button's wider state, and never squeezed.
 const SLOT_NATURAL: ViewStyle = { flexShrink: 0 };
 const SLOT_FIXED: ViewStyle = { width: size.target };
@@ -341,14 +370,23 @@ function OfficeActions({
   const idOf = (part: 'run' | 'follow' | 'bookmark'): string =>
     partTestIDs?.[part] ?? `${testID}-${part}`;
 
-  const runControl =
-    run.state === 'hidden' ? null : (
-      <RunControl run={run} layout={layout} onRun={onRun} testID={idOf('run')} />
-    );
-  const follow = <FollowControl on={following} onToggle={onToggleFollow} testID={idOf('follow')} />;
+  const runControl = <RunControl run={run} layout={layout} onRun={onRun} testID={idOf('run')} />;
+  const follow = (
+    <FollowControl
+      on={following}
+      onToggle={onToggleFollow}
+      layout={layout}
+      testID={idOf('follow')}
+    />
+  );
   const bookmark = (
     <View style={SLOT_FIXED}>
-      <BookmarkControl on={bookmarked} onToggle={onToggleBookmark} testID={idOf('bookmark')} />
+      <BookmarkControl
+        on={bookmarked}
+        onToggle={onToggleBookmark}
+        layout={layout}
+        testID={idOf('bookmark')}
+      />
     </View>
   );
 
@@ -356,17 +394,17 @@ function OfficeActions({
     case 'row':
       return (
         <RowFrame testID={testID}>
-          {runControl === null ? null : <View style={SLOT}>{runControl}</View>}
-          <View style={runControl === null ? SLOT_DOUBLE : SLOT}>{follow}</View>
+          <View style={SLOT}>{runControl}</View>
+          <View style={SLOT}>{follow}</View>
           {bookmark}
         </RowFrame>
       );
     case 'sticky':
       return (
         <StickyFrame testID={testID}>
-          {runControl === null ? null : <View style={SLOT}>{runControl}</View>}
-          {/* Run takes the free width; without it Follow does. */}
-          <View style={runControl === null ? SLOT : SLOT_NATURAL}>{follow}</View>
+          {/* Run takes the free width; Follow keeps its own. */}
+          <View style={SLOT}>{runControl}</View>
+          <View style={SLOT_NATURAL}>{follow}</View>
           {bookmark}
         </StickyFrame>
       );
@@ -389,7 +427,8 @@ function OfficeActions({
  * C-ActionRow: the fixed action row of an office. Run, Follow and Bookmark stand in the same three
  * places under a card, in the office page's bar and in the desktop action card. A done state is the
  * brand button with its check inside a slot that keeps its size, so no neighbour ever moves; turning
- * on stamps once, and turning off cuts back. With Run hidden, Follow takes its place as well.
+ * on stamps once, and turning off cuts back. Run is always in its slot: where it cannot be taken it
+ * is a disabled button that says why.
  */
 export function ActionRow(props: ActionRowProps): JSX.Element {
   // A row handed another item starts again, so a done state it arrives with never stamps.

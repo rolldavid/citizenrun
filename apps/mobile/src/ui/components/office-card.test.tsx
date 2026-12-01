@@ -146,7 +146,7 @@ describe('OfficeCard', () => {
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.office-card-${kebab(state)}`);
       expect(ALL[state].actions.testID, state).toBe(`gallery.office-card-${kebab(state)}-actions`);
-      expect(ALL[state].actions.run, state).toEqual({ state: 'hidden' });
+      expect(ALL[state].actions.run, state).toEqual({ state: 'idle' });
       expect(ALL[state].href, state).toBe(OFFICE_PAGE);
     }
     expect(STATES.known).toMatchObject({
@@ -402,8 +402,10 @@ describe('OfficeCard', () => {
     draw({ ...STATES.known, actions: { ...STATES.known.actions, onToggleFollow } });
     const follow = screen.getByTestId('gallery.office-card-known-actions-follow');
     expect(screen.getByTestId('gallery.office-card-known-actions-bookmark')).toBeTruthy();
-    // Run is hidden until it exists.
-    expect(screen.queryByTestId('gallery.office-card-known-actions-run')).toBeNull();
+    // Run is in its slot beside them.
+    expect(
+      screen.getByTestId('gallery.office-card-known-actions-run').getAttribute('aria-label'),
+    ).toBe('Run for this office');
     fireEvent.click(follow);
     expect(onToggleFollow).toHaveBeenCalledTimes(1);
   });

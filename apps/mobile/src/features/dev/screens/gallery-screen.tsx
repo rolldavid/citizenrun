@@ -277,6 +277,8 @@ type GallerySection = {
   frame: (state: string) => number | null;
   /** The component drawn with one state's props. */
   render: (state: string) => ReactNode;
+  /** A specimen that holds its own state, drawn under the cells and counted in none of them. */
+  live?: { label: string; testID: string; render: () => ReactNode };
 };
 
 /** One section of the gallery. Every specimen is checked against its component's props. */
@@ -871,6 +873,100 @@ function ActionRowSpecimen({ fixture }: { fixture: ActionRowProps }): JSX.Elemen
       />
     </View>
   );
+}
+
+/** A small phone's window, the narrowest the product is drawn at. */
+const SMALL_PHONE_WINDOW = 360;
+/** The room the bar of a small phone stands in: its own height and the page above it. */
+const TIGHT_FRAME = size.listRowMin * 2;
+/** The large text the gallery's own control offers. */
+const LARGE_TEXT: TextScale = 1.3;
+const TIGHT_WINDOW: ViewStyle = { width: SMALL_PHONE_WINDOW, maxWidth: '100%' };
+const TIGHT_PAGE: ViewStyle = { flex: 1, justifyContent: 'flex-end' };
+
+/**
+ * The office page's bar as a small phone at large text draws it: in a box as wide as that phone,
+ * at that text size whatever the gallery's own, so Run has no room for its sentence and reads its
+ * short label.
+ */
+function TightBarSpecimen({ fixture }: { fixture: ActionRowProps }): JSX.Element {
+  const theme = useTheme();
+  const [following, setFollowing] = useState(fixture.following);
+  const [bookmarked, setBookmarked] = useState(fixture.bookmarked);
+  return (
+    <View style={TIGHT_WINDOW}>
+      <ThemeProvider choice={theme.name} textScale={LARGE_TEXT}>
+        <View style={TIGHT_PAGE}>
+          <ActionRow
+            {...fixture}
+            following={following}
+            bookmarked={bookmarked}
+            onToggleFollow={() => {
+              setFollowing(!following);
+            }}
+            onToggleBookmark={() => {
+              setBookmarked(!bookmarked);
+            }}
+          />
+        </View>
+      </ThemeProvider>
+    </View>
+  );
+}
+
+const LIVE_RUN = 'gallery.live-run';
+const LIVE_RESET: ViewStyle = { alignItems: 'flex-start', marginTop: space.x2 };
+
+/**
+ * "Run, then Running": the office page's bar holding its own run. A press on Run takes it, so the
+ * stamp, the fading glow and the haptic can be seen and felt; Reset gives Run back.
+ */
+function LiveRunSpecimen(): JSX.Element {
+  const [running, setRunning] = useState(false);
+  return (
+    <View>
+      <ActionRowSpecimen
+        fixture={{
+          ...actionRowFixtures.STATES.stickyRunIdle,
+          run: { state: running ? 'running' : 'idle' },
+          onRun: () => {
+            setRunning(true);
+          },
+          testID: `${LIVE_RUN}-row`,
+        }}
+      />
+      <View style={LIVE_RESET}>
+        <Button
+          variant="quiet"
+          label="Reset"
+          onPress={() => {
+            setRunning(false);
+          }}
+          testID={`${LIVE_RUN}-reset`}
+        />
+      </View>
+    </View>
+  );
+}
+
+/** C-ActionRow: each state at the width the product gives it, then the live run. */
+function actionRowSection(): GallerySection {
+  return {
+    ...fixtureSection<ActionRowProps>(
+      'C-ActionRow',
+      'action-row',
+      'full',
+      actionRowFixtures,
+      (fixture, state) =>
+        state === 'stickyTight' ? (
+          <TightBarSpecimen fixture={fixture} />
+        ) : (
+          <ActionRowSpecimen fixture={fixture} />
+        ),
+    ),
+    frame: (state) => (state === 'stickyTight' ? TIGHT_FRAME : null),
+    live: { label: 'Run, then Running', testID: LIVE_RUN, render: () => <LiveRunSpecimen /> },
+  };
 }
 
 /**
@@ -1568,13 +1664,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
       </CardSpecimen>
     ),
   ),
-  fixtureSection<ActionRowProps>(
-    'C-ActionRow',
-    'action-row',
-    'full',
-    actionRowFixtures,
-    (fixture) => <ActionRowSpecimen fixture={fixture} />,
-  ),
+  actionRowSection(),
   fixtureSection<FollowButtonProps>(
     'C-FollowButton',
     'follow-button',
@@ -1757,7 +1847,24 @@ function Cell({ entry, state }: { entry: GallerySection; state: string }): JSX.E
   );
 }
 
-/** One component: its id, the number of its states and a cell for each of them. */
+const LIVE_CELL: ViewStyle = { marginTop: space.x4 };
+
+/** A live specimen: its name over it, on the page's ground, as a cell draws a state. */
+function LiveCell({ live }: { live: NonNullable<GallerySection['live']> }): JSX.Element {
+  const theme = useTheme();
+  return (
+    <View style={LIVE_CELL} testID={live.testID}>
+      <Text role="meta" tone="secondary">
+        {live.label}
+      </Text>
+      <View style={{ marginTop: space.x2, padding: space.x3, backgroundColor: theme.color.bg }}>
+        {live.render()}
+      </View>
+    </View>
+  );
+}
+
+/** One component: its id, the number of its states, a cell for each of them and its live specimen. */
 function Section({ entry }: { entry: GallerySection }): JSX.Element {
   const count = entry.states.length;
   return (
@@ -1773,6 +1880,7 @@ function Section({ entry }: { entry: GallerySection }): JSX.Element {
           <Cell key={state} entry={entry} state={state} />
         ))}
       </View>
+      {entry.live === undefined ? null : <LiveCell live={entry.live} />}
     </View>
   );
 }

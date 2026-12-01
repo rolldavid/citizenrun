@@ -105,7 +105,7 @@ const OFFICE: OfficeSummary = {
 };
 
 const ACTIONS: OfficeActions = {
-  runState: 'hidden',
+  runState: 'idle',
   runUnavailable: null,
   following: true,
   bookmarked: false,
@@ -192,7 +192,7 @@ describe('presentOfficeCard', () => {
       itemKey: 'office:01890000-0000-7000-8000-000000000101',
       testID: 'probe.card-actions',
     });
-    expect(present().actions.run).toEqual({ state: 'hidden' });
+    expect(present().actions.run).toEqual({ state: 'idle' });
   });
 
   it('scored office phrases', () => {

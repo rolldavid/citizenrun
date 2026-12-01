@@ -346,6 +346,120 @@ describe('the flag dip', () => {
   });
 });
 
+/** A view that carries the stamp of Run, as the content of the button that becomes "Running" does. */
+function Stamped({ playKey }: { playKey: number | null }): ReactElement {
+  return (
+    <Animated.View testID="fixture.stamp" style={useStamp(playKey, { scale: motion.scale.run })} />
+  );
+}
+
+const STAMP_STEP_MS = 10;
+/** Longer than the stamp spring takes to come to rest. */
+const STAMP_SETTLED_MS = 1000;
+
+/** The view's transform and opacity at each step of `ms`, as the page holds them. */
+function watchStamp(ms: number): { transform: string; opacity: string }[] {
+  const seen: { transform: string; opacity: string }[] = [];
+  for (let elapsed = 0; elapsed < ms; elapsed += STAMP_STEP_MS) {
+    act(() => {
+      vi.advanceTimersByTime(STAMP_STEP_MS);
+    });
+    const { transform, opacity: drawn } = screen.getByTestId('fixture.stamp').style;
+    seen.push({ transform, opacity: drawn });
+  }
+  return seen;
+}
+
+/** The scale a transform holds; a transform that is anything but one scale fails the case. */
+function scaleOf(transform: string): number {
+  const found = /^scale\(([0-9.]+)\)$/.exec(transform);
+  if (found?.[1] === undefined) {
+    throw new Error(`expected one scale, got "${transform}"`);
+  }
+  return Number(found[1]);
+}
+
+describe('the stamp', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('the run stamp scales in and lands', () => {
+    vi.useFakeTimers();
+    expect(motion.scale.run).toBe(1.08);
+    const { rerender } = render(<Stamped playKey={null} />, { wrapper: under(false) });
+    // A mount plays nothing, with no key or with one.
+    expect(watchStamp(STAMP_SETTLED_MS).every((frame) => scaleOf(frame.transform) === 1)).toBe(
+      true,
+    );
+
+    rerender(<Stamped playKey={1} />);
+    const run = watchStamp(STAMP_SETTLED_MS);
+    const scales = run.map((frame) => scaleOf(frame.transform));
+    // It cuts to the run scale and comes down from there: the first frame drawn is the largest.
+    expect(scales[0]).toBeGreaterThan(motion.scale.done);
+    expect(scales[0]).toBeLessThanOrEqual(motion.scale.run);
+    expect(Math.max(...scales)).toBe(scales[0]);
+    // It lands at rest on the stamp spring, which is home within the time a rise takes and a frame.
+    expect(scales.at(-1)).toBe(1);
+    const home = scales.findIndex((scale) => Math.abs(scale - 1) < 0.005);
+    expect((home + 1) * STAMP_STEP_MS).toBeLessThanOrEqual(motion.duration.rise + FRAME_SLACK_MS);
+    // Scale alone, start to rest: nothing turns, nothing moves and nothing fades.
+    for (const frame of run) {
+      expect(frame.transform).not.toContain('rotate');
+      expect(frame.transform).not.toContain('translate');
+      expect(frame.opacity).toBe('');
+    }
+
+    // The same key again plays nothing; a new one plays again; none plays nothing.
+    rerender(<Stamped playKey={1} />);
+    expect(watchStamp(STAMP_SETTLED_MS).every((frame) => scaleOf(frame.transform) === 1)).toBe(
+      true,
+    );
+    rerender(<Stamped playKey={2} />);
+    expect(scaleOf(watchStamp(STAMP_STEP_MS)[0]?.transform ?? '')).toBeGreaterThan(
+      motion.scale.done,
+    );
+    expect(scaleOf(watchStamp(STAMP_SETTLED_MS).at(-1)?.transform ?? '')).toBe(1);
+    rerender(<Stamped playKey={null} />);
+    expect(watchStamp(STAMP_SETTLED_MS).every((frame) => scaleOf(frame.transform) === 1)).toBe(
+      true,
+    );
+  });
+
+  it('a view first drawn with a key does not stamp', () => {
+    vi.useFakeTimers();
+    render(<Stamped playKey={7} />, { wrapper: under(false) });
+    expect(watchStamp(STAMP_SETTLED_MS).every((frame) => scaleOf(frame.transform) === 1)).toBe(
+      true,
+    );
+  });
+
+  it('reduced motion fades instead', () => {
+    vi.useFakeTimers();
+    expect(motion.duration.fade).toBe(120);
+    const { rerender } = render(<Stamped playKey={null} />, { wrapper: under(true) });
+    rerender(<Stamped playKey={1} />);
+    const run = watchStamp(STAMP_SETTLED_MS);
+    // No transform at any frame: the view fades in at its final size.
+    for (const frame of run) {
+      expect(frame.transform).toBe('');
+    }
+    const fades = run.map((frame) => Number(frame.opacity));
+    // From nothing to full, only upward, over the one short fade.
+    expect(Math.min(...fades)).toBeLessThan(0.5);
+    const low = fades.indexOf(Math.min(...fades));
+    for (let index = low + 1; index < fades.length; index += 1) {
+      expect(fades[index], String(index)).toBeGreaterThanOrEqual(fades[index - 1] ?? 0);
+    }
+    expect(fades.at(-1)).toBe(1);
+    const full = fades.findLastIndex((value) => value < 1) + 1;
+    expect(Math.abs(full * STAMP_STEP_MS - motion.duration.fade)).toBeLessThanOrEqual(
+      FRAME_SLACK_MS,
+    );
+  });
+});
+
 /** Replaces the system's reduced-motion reports with ones the test sends, starting from `atMount`. */
 function fakeSystemSetting(atMount: boolean): {
   send: (next: boolean) => void;

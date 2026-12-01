@@ -43,7 +43,7 @@ function cardClosingState(of: OfficeSummary): ClosingInput['state'] {
       office: of,
       href: `/office/${of.slug}`,
       actions: {
-        runState: 'hidden',
+        runState: 'idle',
         runUnavailable: null,
         following: false,
         bookmarked: false,

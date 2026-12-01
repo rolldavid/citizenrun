@@ -9,6 +9,5 @@ export type {
   OfficeFieldReport,
   OfficeReadyData,
   OfficeViewModel,
-  UserEntry,
 } from './view-models/office.types';
 export * as officeFixtures from './view-models/office.fixtures';

@@ -6,12 +6,12 @@ import type {
   PublicDeclarationView,
 } from '@citizenrun/shared';
 
-import type { PersonEntry } from '@/lib/view-models/common.types';
+import type { PersonEntry, UserEntry } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
 
-import type { OfficeReadyData, UserEntry } from './office.types';
+import type { OfficeReadyData } from './office.types';
 
 export type OfficeBuildInput = {
   office: OfficeDetail;

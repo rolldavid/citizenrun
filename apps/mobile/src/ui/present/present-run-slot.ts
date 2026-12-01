@@ -28,8 +28,6 @@ export function presentRunSlot(
   t: TFunction,
 ): RunSlot {
   switch (actions.runState) {
-    case 'hidden':
-      return { state: 'hidden' };
     case 'idle':
       return { state: 'idle' };
     case 'running':

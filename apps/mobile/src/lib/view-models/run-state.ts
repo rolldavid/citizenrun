@@ -7,7 +7,7 @@ export type RunStateInput = Pick<OfficeSummary, 'placeholder' | 'retiredAt' | 'f
 };
 
 export type RunStateAnswer = {
-  runState: Exclude<OfficeActions['runState'], 'hidden'>;
+  runState: OfficeActions['runState'];
   runUnavailable: RunUnavailableReason | null;
 };
 

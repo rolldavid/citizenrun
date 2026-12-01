@@ -14,7 +14,7 @@ const OFFICE_PAGE = '/office/fixture-county-treasurer';
 
 /** The action row under the box, before Run exists; each state names its own, so no id repeats on a page. */
 function actions(testID: string): JSX.Element {
-  return <ActionRow {...ACTION_ROW_STATES.rowHidden} testID={testID} />;
+  return <ActionRow {...ACTION_ROW_STATES.rowRunIdle} testID={testID} />;
 }
 
 const HEADER = {

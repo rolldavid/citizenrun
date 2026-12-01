@@ -1,4 +1,4 @@
-import type { OfficeSummary, PersonSummary } from '@citizenrun/shared';
+import type { OfficeSummary, PersonSummary, UserSummary } from '@citizenrun/shared';
 
 /** An internal path that passes safeInternalPath. */
 export type Href = string;
@@ -7,7 +7,7 @@ export type Href = string;
 export type RunUnavailableReason = 'placeholder' | 'retired' | 'noElection' | 'closed';
 
 export type OfficeActions = {
-  runState: 'idle' | 'running' | 'unavailable' | 'hidden';
+  runState: 'idle' | 'running' | 'unavailable';
   runUnavailable: RunUnavailableReason | null; // set only when runState is 'unavailable'
   following: boolean;
   bookmarked: boolean;
@@ -27,6 +27,12 @@ export type PersonEntry = {
   person: PersonSummary;
   href: Href | null; // '/c/<slug>'; null when person.rosterOnly
   onToggleFollow: (() => void) | null; // null while person follows are not offered and when logged out
+};
+
+export type UserEntry = {
+  user: UserSummary;
+  href: Href; // '/u/<handle>', or '/c/<slug>' when user.claimedPerson is set
+  onToggleFollow: (() => void) | null; // null for the viewer's own row and when logged out
 };
 
 /** A paged list as a view-model hands it over; maps onto C-List's `status`. */

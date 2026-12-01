@@ -1,6 +1,8 @@
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+
+import type { OfficeActions } from '@/lib/view-models/common.types';
 
 import { presentRunSlot } from './present-run-slot';
 
@@ -8,16 +10,26 @@ import { presentRunSlot } from './present-run-slot';
 const t = createI18n().getFixedT('en') as unknown as TFunction;
 
 describe('presentRunSlot', () => {
-  it('each state', () => {
-    expect(presentRunSlot({ runState: 'hidden', runUnavailable: null }, t)).toEqual({
-      state: 'hidden',
-    });
+  it('no hidden Run', () => {
+    // Run is idle, running or unavailable with its reason, and nothing else.
+    expectTypeOf<OfficeActions['runState']>().toEqualTypeOf<'idle' | 'running' | 'unavailable'>();
+    expectTypeOf<ReturnType<typeof presentRunSlot>['state']>().toEqualTypeOf<
+      'idle' | 'running' | 'unavailable'
+    >();
+    // Idle and running carry no label, whatever reason is left beside them.
     expect(presentRunSlot({ runState: 'idle', runUnavailable: null }, t)).toEqual({
       state: 'idle',
     });
     expect(presentRunSlot({ runState: 'running', runUnavailable: null }, t)).toEqual({
       state: 'running',
     });
+    expect(presentRunSlot({ runState: 'idle', runUnavailable: 'closed' }, t)).toEqual({
+      state: 'idle',
+    });
+    expect(presentRunSlot({ runState: 'running', runUnavailable: 'closed' }, t)).toEqual({
+      state: 'running',
+    });
+    // Each reason gives its slot and its own words from the catalog.
     const labels = (
       [
         ['placeholder', 'No filing details yet'],

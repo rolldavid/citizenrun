@@ -33,7 +33,7 @@ export const STATES = {
         <ActionRow
           kind="office"
           layout="stacked"
-          run={{ state: 'hidden' }}
+          run={{ state: 'idle' }}
           following={false}
           bookmarked={false}
           onRun={() => undefined}

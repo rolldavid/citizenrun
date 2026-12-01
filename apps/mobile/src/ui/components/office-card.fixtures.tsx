@@ -9,7 +9,7 @@ const press = (): void => undefined;
 
 /** The office action row before Run exists, under the id of the card's own state. */
 function actions(testID: string): OfficeCardProps['actions'] {
-  return { ...ACTION_ROW_STATES.rowHidden, testID };
+  return { ...ACTION_ROW_STATES.rowRunIdle, testID };
 }
 
 // Under a card the source row says the confidence in words when it has no host to show.

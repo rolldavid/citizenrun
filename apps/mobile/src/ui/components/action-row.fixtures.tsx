@@ -1,6 +1,6 @@
 import type { ColorToken } from '@/ui/tokens';
 
-import type { ActionRowProps } from './action-row';
+import type { ActionRowProps, RunSlot } from './action-row';
 import type { InteractionPreviewState } from './pressable';
 
 /** What every state shares: one fixture office, neither followed nor bookmarked. */
@@ -14,57 +14,113 @@ const OFFICE = {
   itemKey: 'fixture-office',
 } as const;
 
+// Run cannot be taken: the button says why.
+const CLOSED = { state: 'unavailable', label: 'Filing closed' } as const satisfies RunSlot;
+const NO_ELECTION = {
+  state: 'unavailable',
+  label: 'No election scheduled',
+} as const satisfies RunSlot;
+const PLACEHOLDER = {
+  state: 'unavailable',
+  label: 'No filing details yet',
+} as const satisfies RunSlot;
+
 export const STATES = {
-  // Before Run exists: Follow takes the two equal slots.
-  rowHidden: { ...OFFICE, run: { state: 'hidden' }, testID: 'gallery.action-row-row-hidden' },
-  rowHiddenDone: {
-    ...OFFICE,
-    run: { state: 'hidden' },
-    following: true,
-    bookmarked: true,
-    testID: 'gallery.action-row-row-hidden-done',
-  },
-  rowIdle: { ...OFFICE, run: { state: 'idle' }, testID: 'gallery.action-row-row-idle' },
+  // Under a card and in a sheet: Run and Follow in two equal slots, then Bookmark.
+  rowRunIdle: { ...OFFICE, run: { state: 'idle' }, testID: 'gallery.action-row-row-run-idle' },
   rowRunning: { ...OFFICE, run: { state: 'running' }, testID: 'gallery.action-row-row-running' },
-  // Run cannot be taken: the button says why.
-  rowUnavailable: {
+  rowUnavailableClosed: {
     ...OFFICE,
-    run: { state: 'unavailable', label: 'Filing closed' },
-    testID: 'gallery.action-row-row-unavailable',
+    run: CLOSED,
+    testID: 'gallery.action-row-row-unavailable-closed',
+  },
+  rowUnavailableNoElection: {
+    ...OFFICE,
+    run: NO_ELECTION,
+    testID: 'gallery.action-row-row-unavailable-no-election',
+  },
+  rowUnavailablePlaceholder: {
+    ...OFFICE,
+    run: PLACEHOLDER,
+    testID: 'gallery.action-row-row-unavailable-placeholder',
   },
   // The office page's bar.
-  sticky: {
+  stickyRunIdle: {
     ...OFFICE,
     layout: 'sticky',
     run: { state: 'idle' },
-    testID: 'gallery.action-row-sticky',
+    testID: 'gallery.action-row-sticky-run-idle',
   },
-  stickyDone: {
+  stickyRunning: {
     ...OFFICE,
     layout: 'sticky',
-    run: { state: 'idle' },
-    following: true,
-    bookmarked: true,
-    testID: 'gallery.action-row-sticky-done',
+    run: { state: 'running' },
+    testID: 'gallery.action-row-sticky-running',
   },
-  stickyHidden: {
+  stickyUnavailableClosed: {
     ...OFFICE,
     layout: 'sticky',
-    run: { state: 'hidden' },
-    testID: 'gallery.action-row-sticky-hidden',
+    run: CLOSED,
+    testID: 'gallery.action-row-sticky-unavailable-closed',
+  },
+  stickyUnavailableNoElection: {
+    ...OFFICE,
+    layout: 'sticky',
+    run: NO_ELECTION,
+    testID: 'gallery.action-row-sticky-unavailable-no-election',
+  },
+  stickyUnavailablePlaceholder: {
+    ...OFFICE,
+    layout: 'sticky',
+    run: PLACEHOLDER,
+    testID: 'gallery.action-row-sticky-unavailable-placeholder',
   },
   // The desktop action card.
-  stacked: {
+  stackedRunIdle: {
     ...OFFICE,
     layout: 'stacked',
     run: { state: 'idle' },
-    testID: 'gallery.action-row-stacked',
+    testID: 'gallery.action-row-stacked-run-idle',
   },
-  stackedHidden: {
+  stackedRunning: {
     ...OFFICE,
     layout: 'stacked',
-    run: { state: 'hidden' },
-    testID: 'gallery.action-row-stacked-hidden',
+    run: { state: 'running' },
+    testID: 'gallery.action-row-stacked-running',
+  },
+  stackedUnavailableClosed: {
+    ...OFFICE,
+    layout: 'stacked',
+    run: CLOSED,
+    testID: 'gallery.action-row-stacked-unavailable-closed',
+  },
+  stackedUnavailableNoElection: {
+    ...OFFICE,
+    layout: 'stacked',
+    run: NO_ELECTION,
+    testID: 'gallery.action-row-stacked-unavailable-no-election',
+  },
+  stackedUnavailablePlaceholder: {
+    ...OFFICE,
+    layout: 'stacked',
+    run: PLACEHOLDER,
+    testID: 'gallery.action-row-stacked-unavailable-placeholder',
+  },
+  // The bar on a narrow phone at large text, where Run reads its short label. The gallery draws it
+  // in a box as wide as that phone, at that text size.
+  stickyTight: {
+    ...OFFICE,
+    layout: 'sticky',
+    run: { state: 'idle' },
+    testID: 'gallery.action-row-sticky-tight',
+  },
+  // All three done.
+  runningFollowingBookmarked: {
+    ...OFFICE,
+    run: { state: 'running' },
+    following: true,
+    bookmarked: true,
+    testID: 'gallery.action-row-running-following-bookmarked',
   },
   // The ids a screen names for the three parts, as the office page does.
   withPartTestIDs: {

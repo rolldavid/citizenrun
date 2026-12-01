@@ -3,7 +3,7 @@ import { createElement, useState } from 'react';
 import type { JSX, ReactElement } from 'react';
 import type * as ReactNative from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { hapticsFake } from '@/test/platform/haptics';
 import { renderWithProviders } from '@/test/render';
@@ -14,7 +14,7 @@ import { color, gutter, rule, size, space, z } from '@/ui/tokens';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
 import { ActionRow } from './action-row';
-import type { ActionRowProps } from './action-row';
+import type { ActionRowProps, RunSlot } from './action-row';
 import { GROUND, PREVIEW, STATES } from './action-row.fixtures';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
@@ -73,25 +73,35 @@ vi.mock('@/ui/shells/use-breakpoint', async (importOriginal) => {
 type StateName = keyof typeof STATES;
 
 const STATE_NAMES = [
-  'rowHidden',
-  'rowHiddenDone',
-  'rowIdle',
+  'rowRunIdle',
   'rowRunning',
-  'rowUnavailable',
-  'sticky',
-  'stickyDone',
-  'stickyHidden',
-  'stacked',
-  'stackedHidden',
+  'rowUnavailableClosed',
+  'rowUnavailableNoElection',
+  'rowUnavailablePlaceholder',
+  'stickyRunIdle',
+  'stickyRunning',
+  'stickyUnavailableClosed',
+  'stickyUnavailableNoElection',
+  'stickyUnavailablePlaceholder',
+  'stackedRunIdle',
+  'stackedRunning',
+  'stackedUnavailableClosed',
+  'stackedUnavailableNoElection',
+  'stackedUnavailablePlaceholder',
+  'stickyTight',
+  'runningFollowingBookmarked',
   'withPartTestIDs',
 ] as const;
 
 const ALL: Readonly<Record<StateName, ActionRowProps>> = STATES;
+/** The fixtures by a name built in a loop. */
+const FIXTURES: Readonly<Partial<Record<string, ActionRowProps>>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const RUN_LONG = 'Run for this office';
 const CHECK = 'M5 12.500 9.500 17 19 7.500';
 const BOOKMARK = 'M8.500 4h7a2 2 0 0 1 2 2v14L12 16.200 6.500 20V6a2 2 0 0 1 2-2z';
+const SUCCESS = { method: 'notify', kind: 'success' } as const;
 /** A frame, and a step shorter than one so no frame of a run is missed. */
 const STEP_MS = 10;
 /** Longer than the stamp's spring takes to settle. */
@@ -147,6 +157,15 @@ function wordsIn(text: string): string[] {
     .filter((word) => word !== '');
 }
 
+/** The box a button draws: its fill, its height and its corners. */
+function boxOf(button: HTMLElement): HTMLElement {
+  const box = button.querySelector<HTMLElement>('[style*="min-height"]');
+  if (box === null) {
+    throw new Error('the button draws no box');
+  }
+  return box;
+}
+
 /** The zero-height copy of a control's other state, found from the control. */
 function twinOf(control: HTMLElement, root: HTMLElement): HTMLElement | null {
   for (
@@ -165,21 +184,27 @@ function twinOf(control: HTMLElement, root: HTMLElement): HTMLElement | null {
   return null;
 }
 
+/** The slot of a control: the child of the row, or of the stacked layout's second row, that holds it. */
+function slotOf(control: HTMLElement, root: HTMLElement): HTMLElement {
+  let slot: HTMLElement = control;
+  while (slot.parentElement !== null && slot.parentElement !== root) {
+    // In the stacked layout the second row holds two slots; a slot is the child of its row.
+    if (slot.parentElement.style.flexDirection === 'row') {
+      break;
+    }
+    slot = slot.parentElement;
+  }
+  return slot;
+}
+
 /** What fixes the size of each slot of a row, in order: its flex, its width and its twin's box. */
 function slotShapes(props: ActionRowProps): string[] {
   const root = draw(props);
-  const controls = [ids(props).run, ids(props).follow, ids(props).bookmark]
-    .map((id) => screen.queryByTestId(id))
-    .filter((control) => control !== null);
+  const controls = [ids(props).run, ids(props).follow, ids(props).bookmark].map((id) =>
+    screen.getByTestId(id),
+  );
   return controls.map((control) => {
-    let slot: HTMLElement = control;
-    while (slot.parentElement !== null && slot.parentElement !== root) {
-      // In the stacked layout the second row holds two slots; a slot is the child of its row.
-      if (slot.parentElement.style.flexDirection === 'row' && slot.parentElement !== root) {
-        break;
-      }
-      slot = slot.parentElement;
-    }
+    const slot = slotOf(control, root);
     const twin = twinOf(control, root);
     const box = twin?.firstElementChild;
     return JSON.stringify({
@@ -198,6 +223,20 @@ function slotShapes(props: ActionRowProps): string[] {
             },
     });
   });
+}
+
+/** The layer Run leaves its glow on: hidden, under the button and as large as it. */
+function glowOf(root: HTMLElement): HTMLElement {
+  const glow = [...root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].find(
+    (layer) =>
+      layer.style.position === 'absolute' &&
+      layer.style.top === '0px' &&
+      layer.style.bottom === '0px',
+  );
+  if (glow === undefined) {
+    throw new Error('Run keeps no layer for its glow');
+  }
+  return glow;
 }
 
 /** The scale the stamp holds a control at: 1 at rest. */
@@ -227,6 +266,16 @@ function stampFade(control: HTMLElement, root: HTMLElement): number {
     }
   }
   return 1;
+}
+
+/**
+ * Every transform in a row that is not a control at rest, so a case can say nothing in it is scaled,
+ * turned or moved. A press target holds its own scale, 1 while nothing presses it.
+ */
+function movedIn(root: HTMLElement): string[] {
+  return [...root.querySelectorAll<HTMLElement>('*')]
+    .map((part) => part.style.transform)
+    .filter((transform) => transform !== '' && transform !== 'scale(1)');
 }
 
 /** What `read` gives at each step of `ms`. */
@@ -276,7 +325,8 @@ afterEach(() => {
 });
 
 describe('ActionRow', () => {
-  it('renders every state', () => {
+  // Every state in both themes at both text sizes: a hosted runner draws them about ten times slower.
+  it('renders every state', { timeout: 20_000 }, () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
     for (const theme of ['light', 'dark'] as const) {
@@ -286,26 +336,21 @@ describe('ActionRow', () => {
           const root = draw(fixture, { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
           const part = ids(fixture);
-          // Follow and Bookmark always; Run unless it is hidden. Never a fourth action.
+          // Run, Follow and Bookmark, left to right. Never a fourth action.
           const buttons = within(root).getAllByRole('button');
-          expect(buttons, name).toHaveLength(fixture.run.state === 'hidden' ? 2 : 3);
-          expect(screen.queryByTestId(part.run) !== null, name).toBe(
-            fixture.run.state !== 'hidden',
-          );
           const follow = screen.getByTestId(part.follow);
           const bookmark = screen.getByTestId(part.bookmark);
-          // Left to right: Run, Follow, Bookmark.
-          expect(buttons.at(-2), name).toBe(follow);
-          expect(buttons.at(-1), name).toBe(bookmark);
+          expect(buttons, name).toEqual([screen.getByTestId(part.run), follow, bookmark]);
           // Follow is a surface button, and the brand button with the check once following.
-          const box = follow.querySelector<HTMLElement>('[style*="min-height"]');
-          expect(box?.style.backgroundColor, name).toBe(
+          expect(boxOf(follow).style.backgroundColor, name).toBe(
             written(fixture.following ? color[theme].brand : color[theme].surface),
           );
           expect(wordsOf(follow), name).toBe(fixture.following ? 'Following' : 'Follow');
-          // Bookmark is the icon alone: never framed, filled once bookmarked.
+          // Bookmark is the icon alone, filled once bookmarked; framed in the page's bar only.
           expect(bookmark.textContent, name).toBe('');
-          expect(bookmark.querySelector('[style*="border-width"]'), name).toBeNull();
+          expect(bookmark.querySelector('[style*="border-width"]') !== null, name).toBe(
+            fixture.layout === 'sticky',
+          );
           expect(bookmark.querySelector('path')?.getAttribute('d'), name).toBe(BOOKMARK);
           expect(bookmark.querySelector('path')?.getAttribute('fill') !== 'none', name).toBe(
             fixture.bookmarked,
@@ -319,26 +364,41 @@ describe('ActionRow', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the eleven states', () => {
+  it('the fixtures hold the eighteen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].kind, state).toBe('office');
       expect(ALL[state].itemKey, state).toBe('fixture-office');
     }
-    expect(STATES.rowHidden.run).toEqual({ state: 'hidden' });
-    expect(STATES.rowHiddenDone).toMatchObject({ following: true, bookmarked: true });
-    expect(STATES.rowIdle.run).toEqual({ state: 'idle' });
-    expect(STATES.rowRunning.run).toEqual({ state: 'running' });
-    expect(STATES.rowUnavailable.run).toEqual({ state: 'unavailable', label: 'Filing closed' });
-    expect(STATES.sticky).toMatchObject({ layout: 'sticky', run: { state: 'idle' } });
-    expect(STATES.stickyDone).toMatchObject({
-      layout: 'sticky',
+    // Each layout holds Run idle, running and three reasons it cannot be taken.
+    for (const [prefix, rowLayout] of [
+      ['row', undefined],
+      ['sticky', 'sticky'],
+      ['stacked', 'stacked'],
+    ] as const) {
+      const runs = {
+        RunIdle: { state: 'idle' },
+        Running: { state: 'running' },
+        UnavailableClosed: { state: 'unavailable', label: 'Filing closed' },
+        UnavailableNoElection: { state: 'unavailable', label: 'No election scheduled' },
+        UnavailablePlaceholder: { state: 'unavailable', label: 'No filing details yet' },
+      } as const;
+      for (const [suffix, run] of Object.entries(runs)) {
+        const fixture = FIXTURES[`${prefix}${suffix}`];
+        expect(fixture?.run, `${prefix}${suffix}`).toEqual(run);
+        expect(fixture?.layout, `${prefix}${suffix}`).toBe(rowLayout);
+        expect(fixture, `${prefix}${suffix}`).toMatchObject({
+          following: false,
+          bookmarked: false,
+        });
+      }
+    }
+    expect(STATES.stickyTight).toMatchObject({ layout: 'sticky', run: { state: 'idle' } });
+    expect(STATES.runningFollowingBookmarked).toMatchObject({
+      run: { state: 'running' },
       following: true,
       bookmarked: true,
     });
-    expect(STATES.stickyHidden).toMatchObject({ layout: 'sticky', run: { state: 'hidden' } });
-    expect(STATES.stacked).toMatchObject({ layout: 'stacked', run: { state: 'idle' } });
-    expect(STATES.stackedHidden).toMatchObject({ layout: 'stacked', run: { state: 'hidden' } });
     expect(STATES.withPartTestIDs.testID).toBe('office.actions');
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
@@ -354,13 +414,14 @@ describe('ActionRow', () => {
       for (const button of within(root).getAllByRole('button')) {
         expect(button.getAttribute('aria-label') ?? '', state).not.toBe('');
       }
+      expect(screen.getByTestId(part.run).getAttribute('aria-label'), state).toContain(RUN_LONG);
       expect(screen.getByTestId(part.follow).getAttribute('aria-label'), state).toBe(
         fixture.following ? 'Following' : 'Follow',
       );
       expect(screen.getByTestId(part.bookmark).getAttribute('aria-label'), state).toBe(
         fixture.bookmarked ? 'Bookmarked' : 'Bookmark',
       );
-      // The twin under a button is never read.
+      // The twin under a button, and the layer of Run's glow, are never read.
       for (const hidden of root.querySelectorAll('[aria-hidden="true"]')) {
         expect(hidden.querySelectorAll('[role], [aria-label]'), state).toHaveLength(0);
       }
@@ -387,134 +448,149 @@ describe('ActionRow', () => {
     vi.useFakeTimers();
     vi.setSystemTime(clock);
     cleanup();
-    renderWithProviders(<Live fixture={STATES.rowHidden} />, { reducedMotion: true });
-    const root = screen.getByTestId(STATES.rowHidden.testID);
-    const part = ids(STATES.rowHidden);
+    renderWithProviders(<Live fixture={STATES.rowRunIdle} />, { reducedMotion: true });
+    const root = screen.getByTestId(STATES.rowRunIdle.testID);
+    const part = ids(STATES.rowRunIdle);
     fireEvent.click(screen.getByTestId(part.follow));
     // The done state fades in where it stands: nothing is scaled or turned.
     const fades = watch(SETTLED_MS, () => stampFade(screen.getByTestId(part.follow), root));
     expect(Math.min(...fades)).toBeLessThan(1);
     expect(fades.at(-1)).toBe(1);
-    for (const moved of root.querySelectorAll<HTMLElement>('[style*="rotate"]')) {
-      expect(moved.style.transform).toBe('');
-    }
+    expect(movedIn(root)).toEqual([]);
     expect(stampScale(screen.getByTestId(part.follow), root)).toBe(1);
     // The commitment is still felt.
     expect(hapticsFake.calls).toEqual([{ method: 'impact', weight: 'medium' }]);
   });
 
-  it('Run hidden gives Follow two slots', () => {
-    const root = draw(STATES.rowHidden);
-    const part = ids(STATES.rowHidden);
-    // No Run: Follow, then Bookmark.
-    expect(screen.queryByTestId(part.run)).toBeNull();
-    expect(root.children).toHaveLength(2);
-    const [followSlot, bookmarkSlot] = [...root.children];
-    if (!(followSlot instanceof HTMLElement) || !(bookmarkSlot instanceof HTMLElement)) {
-      throw new Error('the row draws no slots');
+  it('Run is always in its slot', () => {
+    expectTypeOf<RunSlot['state']>().toEqualTypeOf<'idle' | 'running' | 'unavailable'>();
+    for (const state of STATE_NAMES) {
+      const fixture = ALL[state];
+      const root = draw(fixture);
+      const part = ids(fixture);
+      const run = screen.getByTestId(part.run);
+      const follow = screen.getByTestId(part.follow);
+      const bookmark = screen.getByTestId(part.bookmark);
+      // Three slots, each holding its own control and nothing of another's.
+      const slots = [run, follow, bookmark].map((control) => slotOf(control, root));
+      expect(new Set(slots).size, state).toBe(3);
+      // Bookmark keeps its fixed slot, and Follow never takes the room of two.
+      expect(slots[2]?.style.width, state).toBe(`${String(size.target)}px`);
+      expect(slots[1]?.style.flexGrow, state).not.toBe('2');
+      if (fixture.layout === 'stacked') {
+        // Run across the card, then Follow filling the second row beside Bookmark.
+        expect(root.children, state).toHaveLength(2);
+        expect(root.children[0]?.contains(run), state).toBe(true);
+        expect(slots[1]?.style.flexGrow, state).toBe('1');
+      } else {
+        expect([...root.children], state).toEqual(slots);
+        // Under a card Run and Follow are equal; in the bar Run takes the free width.
+        expect(slots[0]?.style.flexGrow, state).toBe('1');
+        expect(slots[1]?.style.flexGrow, state).toBe(fixture.layout === 'sticky' ? '' : '1');
+      }
     }
-    expect(followSlot.contains(screen.getByTestId(part.follow))).toBe(true);
-    expect(followSlot.style.flexGrow).toBe('2');
-    expect(bookmarkSlot.contains(screen.getByTestId(part.bookmark))).toBe(true);
-    expect(bookmarkSlot.style.width).toBe(`${String(size.target)}px`);
-    expect(bookmarkSlot.style.flexGrow).toBe('');
     // The row: 60 points at least, 8 above and below, 8 between slots, the card's padding at its sides.
-    expect(root.style.flexDirection).toBe('row');
-    expect(root.style.minHeight).toBe(`${String(size.actionRow)}px`);
-    expect(root.style.paddingTop).toBe(`${String(space.x2)}px`);
-    expect(root.style.columnGap).toBe(`${String(space.x2)}px`);
-    expect(root.style.paddingLeft).toBe(`${String(space.cardPadding)}px`);
+    const row = draw(STATES.rowRunIdle);
+    expect(row.style.flexDirection).toBe('row');
+    expect(row.style.minHeight).toBe(`${String(size.actionRow)}px`);
+    expect(row.style.paddingTop).toBe(`${String(space.x2)}px`);
+    expect(row.style.columnGap).toBe(`${String(space.x2)}px`);
+    expect(row.style.paddingLeft).toBe(`${String(space.cardPadding)}px`);
     // The same inside a card at every width.
     layout.width = 1440;
-    expect(draw(STATES.rowHidden).style.paddingLeft).toBe(`${String(space.cardPadding)}px`);
-    layout.width = 360;
-
-    // With Run, the two are equal slots and Bookmark keeps its own.
-    const three = draw(STATES.rowIdle);
-    expect(three.children).toHaveLength(3);
-    const grows = [...three.children].map((slot) =>
-      slot instanceof HTMLElement ? slot.style.flexGrow : null,
-    );
-    expect(grows).toEqual(['1', '1', '']);
-    expect(three.children[2] instanceof HTMLElement ? three.children[2].style.width : '').toBe(
-      `${String(size.target)}px`,
-    );
+    expect(draw(STATES.rowRunIdle).style.paddingLeft).toBe(`${String(space.cardPadding)}px`);
   });
 
-  it('Run is named in full', () => {
-    // The long form alone where the button shows "Run" or the long form; where it shows another
-    // word, that word and then the long form.
-    const names = {
-      rowIdle: RUN_LONG,
-      sticky: RUN_LONG,
-      stacked: RUN_LONG,
-      rowRunning: `Running. ${RUN_LONG}`,
-      rowUnavailable: `Filing closed. ${RUN_LONG}`,
-    } as const;
-    for (const state of ['rowIdle', 'sticky', 'stacked', 'rowRunning', 'rowUnavailable'] as const) {
+  it('idle reads Run', () => {
+    // Under a card the word is short; its name is the sentence.
+    draw(STATES.rowRunIdle);
+    const row = screen.getByTestId(ids(STATES.rowRunIdle).run);
+    expect(screen.getByRole('button', { name: RUN_LONG })).toBe(row);
+    expect(wordsOf(row)).toBe('Run');
+    // In the bar and in the action card it is the sentence.
+    for (const state of ['stickyRunIdle', 'stackedRunIdle'] as const) {
       draw(STATES[state]);
       const run = screen.getByTestId(ids(STATES[state]).run);
-      expect(run.getAttribute('aria-label'), state).toBe(names[state]);
-      expect(run.getAttribute('aria-label'), state).toContain(RUN_LONG);
-      expect(screen.getByRole('button', { name: names[state] }), state).toBe(run);
-      // Never an icon on Run, but the check of its done state.
-      expect(run.querySelectorAll('path'), state).toHaveLength(state === 'rowRunning' ? 1 : 0);
+      expect(screen.getByRole('button', { name: RUN_LONG }), state).toBe(run);
+      expect(wordsOf(run), state).toBe(RUN_LONG);
     }
-    // Under a card the word is short; in the bar and the action card it is the sentence.
-    draw(STATES.rowIdle);
-    expect(wordsOf(screen.getByTestId(ids(STATES.rowIdle).run))).toBe('Run');
-    draw(STATES.sticky);
-    expect(wordsOf(screen.getByTestId(ids(STATES.sticky).run))).toBe(RUN_LONG);
-    draw(STATES.stacked);
-    expect(wordsOf(screen.getByTestId(ids(STATES.stacked).run))).toBe(RUN_LONG);
     // The bar's Run shortens where the window is tight; its name does not.
     layout.isTight = true;
-    draw(STATES.sticky);
-    const tight = screen.getByTestId(ids(STATES.sticky).run);
+    draw(STATES.stickyTight);
+    const tight = screen.getByTestId(ids(STATES.stickyTight).run);
     expect(wordsOf(tight)).toBe('Run');
     expect(tight.getAttribute('aria-label')).toBe(RUN_LONG);
     layout.isTight = false;
 
-    // Idle is the accent button; it opens the way to run and holds no state.
-    draw(STATES.rowIdle);
-    const idle = screen.getByTestId(ids(STATES.rowIdle).run);
-    expect(idle.getAttribute('aria-pressed')).toBeNull();
-    expect(idle.querySelector<HTMLElement>('[style*="min-height"]')?.style.backgroundColor).toBe(
-      written(color.light.accent),
-    );
-    // Running is the brand button with the check, and is selected.
-    draw(STATES.rowRunning);
-    const running = screen.getByTestId(ids(STATES.rowRunning).run);
-    expect(wordsOf(running)).toBe('Running');
-    expect(running.getAttribute('aria-pressed')).toBe('true');
-    expect(running.querySelector('path')?.getAttribute('d')).toBe(CHECK);
-    expect(running.querySelector<HTMLElement>('[style*="min-height"]')?.style.backgroundColor).toBe(
-      written(color.light.brand),
-    );
-    expect(nativeProps(ids(STATES.rowRunning).run)['accessibilityState']).toMatchObject({
-      selected: true,
-    });
-    // Unavailable says why on a disabled button: never dashed, never hidden.
-    const onRun = vi.fn();
-    draw({ ...STATES.rowUnavailable, onRun });
-    const closed = screen.getByTestId(ids(STATES.rowUnavailable).run);
-    expect(wordsOf(closed)).toBe('Filing closed');
-    expect(closed.getAttribute('aria-disabled')).toBe('true');
-    const closedBox = closed.querySelector<HTMLElement>('[style*="min-height"]');
-    expect(closedBox?.style.backgroundColor).toBe(written(color.light.disabledBg));
-    expect(closedBox?.style.borderStyle).not.toBe('dashed');
-    // The reason is read once, in the name, on the web and on a phone alike.
-    expect(nativeProps(ids(STATES.rowUnavailable).run)['aria-label']).toBe(
-      `Filing closed. ${RUN_LONG}`,
-    );
-    expect(nativeProps(ids(STATES.rowUnavailable).run)['accessibilityHint']).toBeUndefined();
-    fireEvent.click(closed);
-    expect(onRun).not.toHaveBeenCalled();
-    // A press on Run reaches the caller, with no haptic of the row's.
+    // Idle is the accent button on its own glow, with no icon; it holds no state.
+    for (const theme of ['light', 'dark'] as const) {
+      draw(STATES.rowRunIdle, { theme });
+      const idle = screen.getByTestId(ids(STATES.rowRunIdle).run);
+      expect(idle.getAttribute('aria-pressed'), theme).toBeNull();
+      expect(idle.querySelectorAll('path'), theme).toHaveLength(0);
+      expect(boxOf(idle).style.backgroundColor, theme).toBe(written(color[theme].accent));
+      expect(boxOf(idle).style.boxShadow, theme).toBe(drawnShadow(theme, 'run'));
+    }
+    // A press on Run reaches the caller. The haptic waits for the run to land.
     const pressed = vi.fn();
-    draw({ ...STATES.rowIdle, onRun: pressed });
-    fireEvent.click(screen.getByTestId(ids(STATES.rowIdle).run));
+    draw({ ...STATES.rowRunIdle, onRun: pressed });
+    fireEvent.click(screen.getByTestId(ids(STATES.rowRunIdle).run));
     expect(pressed).toHaveBeenCalledTimes(1);
+    expect(hapticsFake.calls).toEqual([]);
+  });
+
+  it('running reads Running', () => {
+    for (const state of ['rowRunning', 'stickyRunning', 'stackedRunning'] as const) {
+      const onRun = vi.fn();
+      draw({ ...STATES[state], onRun });
+      const part = ids(STATES[state]);
+      const running = screen.getByTestId(part.run);
+      // The brand button with the check, selected, and named by what it shows and the long form.
+      expect(wordsOf(running), state).toBe('Running');
+      expect(running.getAttribute('aria-label'), state).toBe(`Running. ${RUN_LONG}`);
+      expect(running.getAttribute('aria-pressed'), state).toBe('true');
+      expect(nativeProps(part.run)['accessibilityState'], state).toMatchObject({ selected: true });
+      expect(running.querySelector('path')?.getAttribute('d'), state).toBe(CHECK);
+      expect(running.querySelectorAll('path'), state).toHaveLength(1);
+      expect(boxOf(running).style.backgroundColor, state).toBe(written(color.light.brand));
+      // Its press opens the plan through the caller.
+      fireEvent.click(running);
+      expect(onRun, state).toHaveBeenCalledTimes(1);
+    }
+    expect(hapticsFake.calls).toEqual([]);
+  });
+
+  it('unavailable says why', () => {
+    const reasons = {
+      UnavailableClosed: 'Filing closed',
+      UnavailableNoElection: 'No election scheduled',
+      UnavailablePlaceholder: 'No filing details yet',
+    } as const;
+    for (const prefix of ['row', 'sticky', 'stacked'] as const) {
+      for (const [suffix, reason] of Object.entries(reasons)) {
+        const state = `${prefix}${suffix}`;
+        const fixture = FIXTURES[state];
+        if (fixture === undefined) {
+          throw new Error(`no fixture named ${state}`);
+        }
+        const onRun = vi.fn();
+        draw({ ...fixture, onRun });
+        const part = ids(fixture);
+        const run = screen.getByTestId(part.run);
+        // A disabled button whose words are the reason: grey, never dashed, never hidden, no glow.
+        expect(wordsOf(run), state).toBe(reason);
+        expect(run.getAttribute('aria-disabled'), state).toBe('true');
+        expect(boxOf(run).style.backgroundColor, state).toBe(written(color.light.disabledBg));
+        expect(boxOf(run).style.borderStyle, state).not.toBe('dashed');
+        expect(boxOf(run).style.boxShadow, state).toBe('');
+        expect(run.querySelectorAll('path'), state).toHaveLength(0);
+        // The reason is read once, in the name, on the web and on a phone alike.
+        expect(nativeProps(part.run)['aria-label'], state).toBe(`${reason}. ${RUN_LONG}`);
+        expect(nativeProps(part.run)['accessibilityHint'], state).toBeUndefined();
+        fireEvent.click(run);
+        expect(onRun, state).not.toHaveBeenCalled();
+      }
+    }
     expect(hapticsFake.calls).toEqual([]);
   });
 
@@ -529,7 +605,7 @@ describe('ActionRow', () => {
       for (const run of runs) {
         for (const isTight of [false, true]) {
           layout.isTight = isTight;
-          const fixture: ActionRowProps = { ...STATES.rowIdle, layout: rowLayout, run };
+          const fixture: ActionRowProps = { ...STATES.rowRunIdle, layout: rowLayout, run };
           draw(fixture);
           const button = screen.getByTestId(ids(fixture).run);
           const where = `${rowLayout} ${run.state} ${isTight ? 'tight' : 'wide'}`;
@@ -552,8 +628,8 @@ describe('ActionRow', () => {
   });
 
   it('Follow and Bookmark names and states', () => {
-    draw(STATES.rowHiddenDone);
-    const done = ids(STATES.rowHiddenDone);
+    draw(STATES.runningFollowingBookmarked);
+    const done = ids(STATES.runningFollowingBookmarked);
     const follow = screen.getByTestId(done.follow);
     expect(screen.getByRole('button', { name: 'Following' })).toBe(follow);
     expect(wordsOf(follow)).toBe('Following');
@@ -566,8 +642,8 @@ describe('ActionRow', () => {
     expect(bookmark.getAttribute('aria-pressed')).toBe('true');
     expect(nativeProps(done.bookmark)['accessibilityState']).toMatchObject({ selected: true });
 
-    draw(STATES.rowHidden);
-    const idle = ids(STATES.rowHidden);
+    draw(STATES.rowRunIdle);
+    const idle = ids(STATES.rowRunIdle);
     const unfollowed = screen.getByTestId(idle.follow);
     expect(screen.getByRole('button', { name: 'Follow' })).toBe(unfollowed);
     expect(unfollowed.getAttribute('aria-pressed')).toBe('false');
@@ -580,7 +656,7 @@ describe('ActionRow', () => {
     // A press reaches the caller; the row holds no truth of its own.
     const onToggleFollow = vi.fn();
     const onToggleBookmark = vi.fn();
-    draw({ ...STATES.rowHidden, onToggleFollow, onToggleBookmark });
+    draw({ ...STATES.rowRunIdle, onToggleFollow, onToggleBookmark });
     fireEvent.click(screen.getByTestId(idle.follow));
     fireEvent.click(screen.getByTestId(idle.bookmark));
     expect(onToggleFollow).toHaveBeenCalledTimes(1);
@@ -590,19 +666,17 @@ describe('ActionRow', () => {
 
   it('slots keep their size', () => {
     // A done state changes nothing that sizes a slot.
-    expect(slotShapes(STATES.rowHiddenDone)).toEqual(slotShapes(STATES.rowHidden));
-    expect(slotShapes(STATES.rowRunning)).toEqual(slotShapes(STATES.rowIdle));
-    expect(slotShapes(STATES.stickyDone)).toEqual(slotShapes(STATES.sticky));
-    expect(slotShapes({ ...STATES.sticky, run: { state: 'running' } })).toEqual(
-      slotShapes(STATES.sticky),
-    );
-    expect(slotShapes({ ...STATES.stacked, run: { state: 'running' } })).toEqual(
-      slotShapes(STATES.stacked),
+    expect(slotShapes(STATES.runningFollowingBookmarked)).toEqual(slotShapes(STATES.rowRunIdle));
+    expect(slotShapes(STATES.rowRunning)).toEqual(slotShapes(STATES.rowRunIdle));
+    expect(slotShapes(STATES.stickyRunning)).toEqual(slotShapes(STATES.stickyRunIdle));
+    expect(slotShapes(STATES.stackedRunning)).toEqual(slotShapes(STATES.stackedRunIdle));
+    expect(slotShapes({ ...STATES.stickyRunIdle, following: true, bookmarked: true })).toEqual(
+      slotShapes(STATES.stickyRunIdle),
     );
 
     // Under Follow stands what its other state draws: no height, never seen, never read.
-    const idleRoot = draw(STATES.rowHidden);
-    const idleFollow = screen.getByTestId(ids(STATES.rowHidden).follow);
+    const idleRoot = draw(STATES.rowRunIdle);
+    const idleFollow = screen.getByTestId(ids(STATES.rowRunIdle).follow);
     const idleTwin = twinOf(idleFollow, idleRoot);
     expect(idleTwin?.style.height).toBe('0px');
     expect(idleTwin?.style.overflow).toBe('hidden');
@@ -620,26 +694,30 @@ describe('ActionRow', () => {
     // The button fills the lock, so it is as wide as the wider of the two.
     expect(idleFollow.parentElement?.style.alignSelf).toBe('stretch');
 
-    const doneRoot = draw(STATES.rowHiddenDone);
-    const doneTwin = twinOf(screen.getByTestId(ids(STATES.rowHiddenDone).follow), doneRoot);
+    const doneRoot = draw(STATES.runningFollowingBookmarked);
+    const doneTwin = twinOf(
+      screen.getByTestId(ids(STATES.runningFollowingBookmarked).follow),
+      doneRoot,
+    );
     expect(doneTwin?.textContent).toBe('Follow');
     expect(doneTwin?.querySelectorAll('path')).toHaveLength(0);
 
     // Run is locked the same way in the bar and the action card, where it is not an equal slot.
-    for (const state of ['sticky', 'stacked'] as const) {
-      const root = draw(STATES[state]);
-      const twin = twinOf(screen.getByTestId(ids(STATES[state]).run), root);
-      expect(twin?.textContent, state).toBe('Running');
-      const running = draw({ ...STATES[state], run: { state: 'running' } });
-      expect(twinOf(screen.getByTestId(ids(STATES[state]).run), running)?.textContent, state).toBe(
+    for (const prefix of ['sticky', 'stacked'] as const) {
+      const idle = STATES[`${prefix}RunIdle`];
+      const running = STATES[`${prefix}Running`];
+      const root = draw(idle);
+      expect(twinOf(screen.getByTestId(ids(idle).run), root)?.textContent, prefix).toBe('Running');
+      const done = draw(running);
+      expect(twinOf(screen.getByTestId(ids(running).run), done)?.textContent, prefix).toBe(
         RUN_LONG,
       );
     }
     // Under a card the slots are equal whatever they hold, and Run needs no twin.
-    const row = draw(STATES.rowIdle);
-    expect(twinOf(screen.getByTestId(ids(STATES.rowIdle).run), row)).toBeNull();
+    const row = draw(STATES.rowRunIdle);
+    expect(twinOf(screen.getByTestId(ids(STATES.rowRunIdle).run), row)).toBeNull();
     // Bookmark's slot is its target: it has no words to lock.
-    expect(twinOf(screen.getByTestId(ids(STATES.rowIdle).bookmark), row)).toBeNull();
+    expect(twinOf(screen.getByTestId(ids(STATES.rowRunIdle).bookmark), row)).toBeNull();
   });
 
   it('part ids', () => {
@@ -657,24 +735,24 @@ describe('ActionRow', () => {
     expect(screen.queryByTestId('office.actions-run')).toBeNull();
 
     // Without them each part takes the row's id and its own name.
-    const derived = draw(STATES.rowIdle);
+    const derived = draw(STATES.rowRunIdle);
     for (const part of ['run', 'follow', 'bookmark'] as const) {
-      expect(within(derived).getByTestId(`gallery.action-row-row-idle-${part}`)).toBeDefined();
+      expect(within(derived).getByTestId(`gallery.action-row-row-run-idle-${part}`)).toBeDefined();
     }
     // A screen may name one part and leave the rest.
-    const mixed = draw({ ...STATES.rowIdle, partTestIDs: { follow: 'office.follow-button' } });
+    const mixed = draw({ ...STATES.rowRunIdle, partTestIDs: { follow: 'office.follow-button' } });
     expect(within(mixed).getByTestId('office.follow-button')).toBeDefined();
-    expect(within(mixed).getByTestId('gallery.action-row-row-idle-run')).toBeDefined();
-    expect(within(mixed).getByTestId('gallery.action-row-row-idle-bookmark')).toBeDefined();
+    expect(within(mixed).getByTestId('gallery.action-row-row-run-idle-run')).toBeDefined();
+    expect(within(mixed).getByTestId('gallery.action-row-row-run-idle-bookmark')).toBeDefined();
   });
 
   it('stamp and haptic only when turning on', () => {
     vi.useFakeTimers();
     vi.setSystemTime(clock);
     cleanup();
-    const part = ids(STATES.rowHidden);
-    const { rerender } = renderWithProviders(<Live fixture={STATES.rowHidden} />);
-    const root = screen.getByTestId(STATES.rowHidden.testID);
+    const part = ids(STATES.rowRunIdle);
+    const { rerender } = renderWithProviders(<Live fixture={STATES.rowRunIdle} />);
+    const root = screen.getByTestId(STATES.rowRunIdle.testID);
     const followScale = (): number => stampScale(screen.getByTestId(part.follow), root);
     const bookmarkScale = (): number => stampScale(screen.getByTestId(part.bookmark), root);
     // A mount plays nothing.
@@ -716,12 +794,19 @@ describe('ActionRow', () => {
     expect(hapticsFake.calls).toHaveLength(2);
 
     // A row that arrives done, as a list's row handed another office does, plays nothing.
-    rerender(<Live fixture={{ ...STATES.rowHiddenDone, itemKey: 'another-office' }} />);
-    const other = screen.getByTestId(STATES.rowHiddenDone.testID);
-    const arrived = watch(SETTLED_MS, () =>
-      stampScale(screen.getByTestId(ids(STATES.rowHiddenDone).follow), other),
+    rerender(
+      <Live fixture={{ ...STATES.runningFollowingBookmarked, itemKey: 'another-office' }} />,
     );
-    expect(arrived.every((value) => value === 1)).toBe(true);
+    const other = screen.getByTestId(STATES.runningFollowingBookmarked.testID);
+    const arrived = ids(STATES.runningFollowingBookmarked);
+    const scales = watch(SETTLED_MS, () =>
+      Math.max(
+        stampScale(screen.getByTestId(arrived.run), other),
+        stampScale(screen.getByTestId(arrived.follow), other),
+        stampScale(screen.getByTestId(arrived.bookmark), other),
+      ),
+    );
+    expect(scales.every((value) => value === 1)).toBe(true);
     expect(hapticsFake.calls).toHaveLength(2);
   });
 
@@ -729,59 +814,186 @@ describe('ActionRow', () => {
     vi.useFakeTimers();
     vi.setSystemTime(clock);
     cleanup();
-    const part = ids(STATES.rowHidden);
-    const { rerender } = renderWithProviders(<ActionRow {...STATES.rowHidden} />);
-    const root = screen.getByTestId(STATES.rowHidden.testID);
+    const part = ids(STATES.rowRunIdle);
+    const { rerender } = renderWithProviders(<ActionRow {...STATES.rowRunIdle} />);
+    const root = screen.getByTestId(STATES.rowRunIdle.testID);
     const followScale = (): number => stampScale(screen.getByTestId(part.follow), root);
-    rerender(<ActionRow {...STATES.rowHidden} following={true} />);
+    rerender(<ActionRow {...STATES.rowRunIdle} following={true} />);
     const landing = watch(SETTLED_MS, followScale);
     expect(Math.max(...landing)).toBeGreaterThan(1);
     expect(landing.at(-1)).toBe(1);
     // The same props again start no second run, and turning off plays nothing.
-    rerender(<ActionRow {...STATES.rowHidden} following={true} />);
+    rerender(<ActionRow {...STATES.rowRunIdle} following={true} />);
     expect(watch(SETTLED_MS, followScale).every((value) => value === 1)).toBe(true);
-    rerender(<ActionRow {...STATES.rowHidden} following={false} />);
+    rerender(<ActionRow {...STATES.rowRunIdle} following={false} />);
     expect(watch(SETTLED_MS, followScale).every((value) => value === 1)).toBe(true);
-    // The haptic belongs to the press.
+    // Follow's haptic belongs to the press.
     expect(hapticsFake.calls).toEqual([]);
   });
 
-  it('becoming Running stamps while the glow of Run fades away, and no slot changes', () => {
+  it('MO-run plays once on the change', () => {
     vi.useFakeTimers();
     vi.setSystemTime(clock);
     cleanup();
-    const part = ids(STATES.rowIdle);
-    const { rerender } = renderWithProviders(<ActionRow {...STATES.rowIdle} />);
-    const root = screen.getByTestId(STATES.rowIdle.testID);
-    // The glow left behind: a hidden layer as large as the button, under it.
-    const glow = [...root.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].find(
-      (layer) =>
-        layer.style.position === 'absolute' && layer.style.height === `${String(size.button)}px`,
-    );
-    if (glow === undefined) {
-      throw new Error('Run keeps no layer for its glow');
-    }
+    const part = ids(STATES.rowRunIdle);
+    const { rerender } = renderWithProviders(<ActionRow {...STATES.rowRunIdle} />);
+    const root = screen.getByTestId(STATES.rowRunIdle.testID);
+    const glow = glowOf(root);
+    const runScale = (): number => stampScale(screen.getByTestId(part.run), root);
     // Idle: the button stands on its own glow, and the layer draws nothing, so no shadow is stacked.
     expect(glow.style.boxShadow).toBe('');
-    const widths = (): string[] =>
-      [...root.children].map((slot) =>
-        slot instanceof HTMLElement ? `${slot.style.flexGrow}|${slot.style.width}` : '',
-      );
-    const before = widths();
-    const runScale = (): number => stampScale(screen.getByTestId(part.run), root);
-    rerender(<ActionRow {...STATES.rowIdle} run={{ state: 'running' }} />);
-    // The layer takes Run's glow as the button loses it, and fades out with it.
+    expect(watch(SETTLED_MS, runScale).every((value) => value === 1)).toBe(true);
+    expect(hapticsFake.calls).toEqual([]);
+
+    rerender(<ActionRow {...STATES.rowRunIdle} run={{ state: 'running' }} />);
+    // The success haptic, once, as "Running" is drawn.
+    expect(wordsOf(screen.getByTestId(part.run))).toBe('Running');
+    expect(hapticsFake.calls).toEqual([SUCCESS]);
+    // The layer takes Run's glow as the button loses it, and fades out with it over the fade.
     expect(glow.style.boxShadow).toBe(drawnShadow('light', 'run'));
     expect(glow.style.opacity).toBe('0');
+    // "Running" starts at the run scale, larger than any other done state, and lands at rest.
     const landing = watch(SETTLED_MS, runScale);
-    expect(Math.max(...landing)).toBeGreaterThan(1);
+    expect(landing[0]).toBeGreaterThan(motion.scale.done);
+    expect(Math.max(...landing)).toBeLessThanOrEqual(motion.scale.run);
+    expect(Math.max(...landing)).toBe(landing[0]);
     expect(landing.at(-1)).toBe(1);
-    expect(widths()).toEqual(before);
-    // Back to Run: the layer is clear again and nothing stamps.
-    rerender(<ActionRow {...STATES.rowIdle} />);
+    // A pop, not a bounce: past its size at rest by under a tenth of the pop, and nothing is turned.
+    expect(1 - Math.min(...landing)).toBeLessThan((motion.scale.run - 1) / 10);
+    expect(movedIn(root)).toEqual([]);
+    // The same props again play nothing more.
+    rerender(<ActionRow {...STATES.rowRunIdle} run={{ state: 'running' }} />);
+    expect(watch(SETTLED_MS, runScale).every((value) => value === 1)).toBe(true);
+    expect(hapticsFake.calls).toEqual([SUCCESS]);
+
+    // A run that ends cuts back: the layer is clear again, nothing stamps and nothing is felt.
+    rerender(<ActionRow {...STATES.rowRunIdle} />);
+    expect(wordsOf(screen.getByTestId(part.run))).toBe('Run');
     expect(glow.style.boxShadow).toBe('');
     expect(watch(SETTLED_MS, runScale).every((value) => value === 1)).toBe(true);
-    expect(widths()).toEqual(before);
+    expect(hapticsFake.calls).toEqual([SUCCESS]);
+
+    // Running again plays again: once for each change.
+    rerender(<ActionRow {...STATES.rowRunIdle} run={{ state: 'running' }} />);
+    expect(Math.max(...watch(SETTLED_MS, runScale))).toBeGreaterThan(motion.scale.done);
+    expect(hapticsFake.calls).toEqual([SUCCESS, SUCCESS]);
+  });
+
+  it('a row first drawn running plays nothing, and neither does a run that could not be taken', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(clock);
+    cleanup();
+    // An office page that opens on a running office, and a list's row handed one.
+    for (const state of ['rowRunning', 'stickyRunning', 'stackedRunning'] as const) {
+      const root = draw(STATES[state]);
+      const run = (): number => stampScale(screen.getByTestId(ids(STATES[state]).run), root);
+      expect(
+        watch(SETTLED_MS, run).every((value) => value === 1),
+        state,
+      ).toBe(true);
+      // Its glow is gone from the first frame.
+      expect(glowOf(root).style.opacity, state).toBe('0');
+    }
+    const { rerender } = renderWithProviders(
+      <ActionRow {...STATES.rowRunIdle} itemKey="first-office" />,
+    );
+    rerender(<ActionRow {...STATES.rowRunning} itemKey="second-office" />);
+    const other = screen.getByTestId(STATES.rowRunning.testID);
+    const arrived = (): number => stampScale(screen.getByTestId(ids(STATES.rowRunning).run), other);
+    expect(watch(SETTLED_MS, arrived).every((value) => value === 1)).toBe(true);
+    // Only taking Run plays: an office that closes and one that is then found running do not.
+    rerender(<ActionRow {...STATES.rowUnavailableClosed} itemKey="second-office" />);
+    rerender(
+      <ActionRow
+        {...STATES.rowUnavailableClosed}
+        run={{ state: 'running' }}
+        itemKey="second-office"
+      />,
+    );
+    const closed = screen.getByTestId(STATES.rowUnavailableClosed.testID);
+    const found = (): number =>
+      stampScale(screen.getByTestId(ids(STATES.rowUnavailableClosed).run), closed);
+    expect(watch(SETTLED_MS, found).every((value) => value === 1)).toBe(true);
+    expect(hapticsFake.calls).toEqual([]);
+  });
+
+  it('reduced motion', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(clock);
+    cleanup();
+    const part = ids(STATES.stickyRunIdle);
+    const { rerender } = renderWithProviders(<ActionRow {...STATES.stickyRunIdle} />, {
+      reducedMotion: true,
+    });
+    const root = screen.getByTestId(STATES.stickyRunIdle.testID);
+    rerender(<ActionRow {...STATES.stickyRunIdle} run={{ state: 'running' }} />);
+    // The commitment is still felt, once.
+    expect(hapticsFake.calls).toEqual([SUCCESS]);
+    // "Running" fades in where it stands over the one short fade: nothing is scaled, turned or moved.
+    const fades = watch(SETTLED_MS, () => stampFade(screen.getByTestId(part.run), root));
+    expect(Math.min(...fades)).toBeLessThan(1);
+    expect(fades.at(-1)).toBe(1);
+    // Over by the fade's length, give or take two frames.
+    expect((fades.findLastIndex((value) => value < 1) + 1) * STEP_MS).toBeLessThanOrEqual(
+      motion.duration.fade + 4 * STEP_MS,
+    );
+    expect(movedIn(root)).toEqual([]);
+    // The glow goes with it.
+    expect(glowOf(root).style.opacity).toBe('0');
+    expect(hapticsFake.calls).toEqual([SUCCESS]);
+  });
+
+  it('neighbours do not move', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(clock);
+    for (const prefix of ['row', 'sticky', 'stacked'] as const) {
+      cleanup();
+      const idle = STATES[`${prefix}RunIdle`];
+      const part = ids(idle);
+      const { rerender } = renderWithProviders(<ActionRow {...idle} />);
+      const root = screen.getByTestId(idle.testID);
+      // What lays a neighbour out: its slot's flex and width, and every style of its own box.
+      const boxes = (): string[] =>
+        [part.follow, part.bookmark].map((id) => {
+          const control = screen.getByTestId(id);
+          const slot = slotOf(control, root);
+          return JSON.stringify({
+            slot: [
+              slot.style.flexGrow,
+              slot.style.flexShrink,
+              slot.style.flexBasis,
+              slot.style.width,
+            ],
+            box: control.getAttribute('style'),
+            scale: stampScale(control, root),
+          });
+        });
+      const runSlot = (): string => {
+        const slot = slotOf(screen.getByTestId(part.run), root);
+        return [
+          slot.style.flexGrow,
+          slot.style.flexShrink,
+          slot.style.flexBasis,
+          slot.style.width,
+        ].join('|');
+      };
+      const before = boxes();
+      const slotBefore = runSlot();
+      rerender(<ActionRow {...idle} run={{ state: 'running' }} />);
+      // In the frame of the change, while the stamp lands, and at rest.
+      expect(boxes(), prefix).toEqual(before);
+      for (let elapsed = 0; elapsed < SETTLED_MS; elapsed += STEP_MS * 10) {
+        act(() => {
+          vi.advanceTimersByTime(STEP_MS * 10);
+        });
+        expect(boxes(), `${prefix} at ${String(elapsed)}`).toEqual(before);
+      }
+      // Run's own slot is as it was: only what is inside it changed.
+      expect(runSlot(), prefix).toBe(slotBefore);
+      rerender(<ActionRow {...idle} />);
+      expect(boxes(), prefix).toEqual(before);
+      vi.advanceTimersByTime(HAPTIC_GAP_MS);
+    }
   });
 
   it('the sticky bar fills the bottom inset', () => {
@@ -795,7 +1007,7 @@ describe('ActionRow', () => {
       );
       return screen.getByTestId(props.testID);
     };
-    const bar = within34(STATES.sticky);
+    const bar = within34(STATES.stickyRunIdle);
     expect(bar.style.paddingBottom).toBe(`${String(space.x3 + 34)}px`);
     expect(bar.style.paddingTop).toBe(`${String(space.x3)}px`);
     // The page's ground under a soft hairline, above the content it stands over.
@@ -805,13 +1017,13 @@ describe('ActionRow', () => {
     expect(bar.style.zIndex).toBe(String(z.sticky));
     expect(bar.style.paddingLeft).toBe(`${String(gutter.narrow)}px`);
     // With no inset the bar keeps its own 12.
-    expect(draw(STATES.sticky).style.paddingBottom).toBe(`${String(space.x3)}px`);
+    expect(draw(STATES.stickyRunIdle).style.paddingBottom).toBe(`${String(space.x3)}px`);
     // No other layout reads the inset.
-    expect(within34(STATES.rowIdle).style.paddingBottom).toBe(`${String(space.x2)}px`);
-    expect(within34(STATES.stacked).style.paddingBottom).toBe('');
+    expect(within34(STATES.rowRunIdle).style.paddingBottom).toBe(`${String(space.x2)}px`);
+    expect(within34(STATES.stackedRunIdle).style.paddingBottom).toBe('');
 
     // Run takes the free width, Follow its locked width, Bookmark its slot.
-    const three = draw(STATES.sticky);
+    const three = draw(STATES.stickyRunIdle);
     const shapes = [...three.children].map((slot) =>
       slot instanceof HTMLElement
         ? [slot.style.flexGrow, slot.style.flexShrink, slot.style.width]
@@ -822,19 +1034,36 @@ describe('ActionRow', () => {
       ['', '0', ''],
       ['', '', `${String(size.target)}px`],
     ]);
-    // Without Run, Follow takes the free width.
-    const two = draw(STATES.stickyHidden);
-    expect(two.children).toHaveLength(2);
-    expect(two.children[0] instanceof HTMLElement ? two.children[0].style.flexGrow : '').toBe('1');
 
     // The action card: Run across the card, then Follow and Bookmark on a second row.
-    const card = draw(STATES.stacked);
+    const card = draw(STATES.stackedRunIdle);
+    const stacked = ids(STATES.stackedRunIdle);
     expect(card.style.rowGap).toBe(`${String(space.x2)}px`);
     expect(card.children).toHaveLength(2);
-    expect(card.children[0]?.contains(screen.getByTestId(ids(STATES.stacked).run))).toBe(true);
-    expect(card.children[1]?.contains(screen.getByTestId(ids(STATES.stacked).follow))).toBe(true);
-    expect(card.children[1]?.contains(screen.getByTestId(ids(STATES.stacked).bookmark))).toBe(true);
-    // Without Run the first row is not drawn.
-    expect(draw(STATES.stackedHidden).children).toHaveLength(1);
+    expect(card.children[0]?.contains(screen.getByTestId(stacked.run))).toBe(true);
+    expect(card.children[1]?.contains(screen.getByTestId(stacked.follow))).toBe(true);
+    expect(card.children[1]?.contains(screen.getByTestId(stacked.bookmark))).toBe(true);
+  });
+
+  it('the bar holds the large buttons and a framed Bookmark, and no other layout does', () => {
+    for (const state of STATE_NAMES) {
+      const fixture = ALL[state];
+      draw(fixture);
+      const part = ids(fixture);
+      const inBar = fixture.layout === 'sticky';
+      const high = `${String(inBar ? size.buttonLarge : size.button)}px`;
+      // Run in each of its states, and Follow beside it, at one height.
+      expect(boxOf(screen.getByTestId(part.run)).style.minHeight, state).toBe(high);
+      expect(boxOf(screen.getByTestId(part.follow)).style.minHeight, state).toBe(high);
+      // Bookmark is a raised surface disc in the bar, and the bare icon everywhere else.
+      const disc = screen
+        .getByTestId(part.bookmark)
+        .querySelector<HTMLElement>('[style*="border-width"]');
+      expect(disc !== null, state).toBe(inBar);
+      if (disc !== null) {
+        expect(disc.style.backgroundColor, state).toBe(written(color.light.surface));
+        expect(disc.style.boxShadow, state).toBe(drawnShadow('light', 'raised'));
+      }
+    }
   });
 });
