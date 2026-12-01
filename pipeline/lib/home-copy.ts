@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { posix } from 'node:path';
 import { BundleManifestSchema, BundlePointerSchema } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { BucketJsonError, bucketKeyParts, bucketKeys, topLevelPrefix } from './bucket.ts';
@@ -118,6 +119,19 @@ async function sha256Of(bucket: DataBucket, key: string): Promise<string | null>
   return hash.digest('hex');
 }
 
+/**
+ * The key of a manifest's file: its path resolved against the manifest's folder, as the loader
+ * reads it (a geometry manifest may name an earlier version's file as `../<version>/...`); null
+ * when the result leaves `bundles/` and `assets/`.
+ */
+function manifestFileKey(manifestKey: string, path: string): string | null {
+  if (path.startsWith('/')) {
+    return null;
+  }
+  const key = posix.normalize(posix.join(posix.dirname(manifestKey), path));
+  return key.startsWith('bundles/') || key.startsWith('assets/') ? key : null;
+}
+
 async function verify(
   target: DataBucket,
   copied: readonly ObjectInfo[],
@@ -142,7 +156,11 @@ async function verify(
           continue;
         }
         for (const file of manifest.files) {
-          const fileKey = bucketKeys.bundleFile(version, file.path);
+          const fileKey = manifestFileKey(info.key, file.path);
+          if (fileKey === null) {
+            failed.push(info.key);
+            continue;
+          }
           if ((await sha256Of(target, fileKey)) !== file.sha256) {
             failed.push(fileKey);
           }

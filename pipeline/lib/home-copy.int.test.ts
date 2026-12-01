@@ -209,6 +209,40 @@ describe('homeCopy', () => {
     });
   });
 
+  it("checks a manifest file named in an earlier version's folder", async () => {
+    const { source, target } = await buckets();
+    const earlier = '20261115T030000Z-geometry';
+    const later = '20261116T000000Z-geometry';
+    const bytes = Buffer.from('fixture geometry bytes');
+    await source.putBytes(
+      bucketKeys.bundleFile(earlier, 'geometry/ZZ.ndjson.gz'),
+      bytes,
+      'application/gzip',
+    );
+    await source.putJson(
+      bucketKeys.bundleFile(later, 'manifest.json'),
+      {
+        ...MANIFEST,
+        kind: 'geometry',
+        version: later,
+        geometry_version: null,
+        files: [
+          {
+            name: 'geometry',
+            state: 'ZZ',
+            path: `../${earlier}/geometry/ZZ.ndjson.gz`,
+            sha256: sha256(bytes),
+            bytes: bytes.length,
+            rows: 1,
+          },
+        ],
+      },
+      BundleManifestSchema,
+    );
+    await homeCopy(source, target, { dryRun: false, log: captureLogger().log });
+    expect(await keysOf(target)).toContain(bucketKeys.bundleFile(earlier, 'geometry/ZZ.ndjson.gz'));
+  });
+
   it('a target on localhost is refused', async () => {
     const { config } = await getTestBucket('target');
     expect(() => {
