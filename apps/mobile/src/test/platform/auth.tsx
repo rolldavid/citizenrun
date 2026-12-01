@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 
@@ -30,8 +30,9 @@ function AppleSignInButton(props: AppleSignInButtonProps): ReactElement {
   useEffect(() => {
     calls.push({ op: 'mount', provider: 'apple', nonceHash, state: appleState });
   }, [nonceHash, appleState]);
-  // Registered in an effect with a cleanup, so an unmounted button is never called.
-  useEffect(() => {
+  // Registered in a layout effect with a cleanup, so a button is callable as soon as it is on the
+  // screen (a passive effect can lag the commit a test waits for) and an unmounted one never is.
+  useLayoutEffect(() => {
     state.apple = props;
     return () => {
       if (state.apple === props) {
@@ -53,7 +54,7 @@ function GoogleSignInButton(props: GoogleSignInButtonProps): ReactElement {
   useEffect(() => {
     calls.push({ op: 'mount', provider: 'google', nonceHash });
   }, [nonceHash]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     state.google = props;
     return () => {
       if (state.google === props) {
