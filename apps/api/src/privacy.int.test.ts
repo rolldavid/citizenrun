@@ -1,20 +1,31 @@
 import { readFile } from 'node:fs/promises';
 import { eq, sql } from 'drizzle-orm';
-import { fieldReports, userDistricts, users } from '@citizenrun/db';
+import { declarations, fieldReports, userDistricts, users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
-import { getTestDb, insertConsents, insertOffice, insertUser } from '@citizenrun/db/testing';
+import {
+  getTestDb,
+  insertConsents,
+  insertElection,
+  insertFilingTrack,
+  insertJurisdiction,
+  insertOffice,
+  insertUser,
+} from '@citizenrun/db/testing';
+import { addDays } from '@citizenrun/rules';
 import {
   AppleCallbackFormSchema,
   AppleHandoffBodySchema,
   AppleNotificationBodySchema,
   CheckHandleQuerySchema,
   CreateClientErrorBodySchema,
+  DeclarationDetailSchema,
   ERROR_CODES,
   FieldReportInputSchema,
   LEGAL_VERSIONS,
   ListOfficesQuerySchema,
   LogoutBodySchema,
   QueryOfficesBodySchema,
+  RunForOfficeBodySchema,
   SearchQuerySchema,
   SetHandleBodySchema,
   SetLocationBodySchema,
@@ -22,9 +33,11 @@ import {
   SignInWithGoogleBodySchema,
   StartEmailSignInBodySchema,
   SuggestPlacesBodySchema,
+  UpdateDeclarationBodySchema,
   UpdateMeBodySchema,
   VerifyEmailSignInBodySchema,
   brandVariant,
+  localDateTimeIn,
   newId,
   variantForAppEnv,
 } from '@citizenrun/shared';
@@ -124,6 +137,15 @@ const QUERY_OFFICES = '/v1/offices/query';
 const SEARCH = '/v1/search';
 // A field report's path: validation answers before the office is read, so any office id serves.
 const FIELD_REPORTS_OF_UNKNOWN = '/v1/offices/00000000-0000-7000-8000-00000000ffff/field-reports';
+// Run and declaration paths whose validation answers before the office or declaration is read.
+const UNKNOWN_ID = '00000000-0000-7000-8000-00000000ffff';
+const RUN_FOR_UNKNOWN = `/v1/offices/${UNKNOWN_ID}/run`;
+const UNKNOWN_DECLARATION = `/v1/declarations/${UNKNOWN_ID}`;
+// The marked party's primary: a fixture jurisdiction's zone, and days from today to its dates.
+const PARTY_ZONE = 'America/Chicago';
+const PRIMARY_IN_DAYS = 120;
+const PRIMARY_FILING_CLOSES_IN_DAYS = 74;
+const PETITION_COLLECTED = 7;
 // A fixture key, never a real one: Geoapify with the suggestion fake behind it.
 const FIXTURE_GEO_KEY = 'fixture-geo-key';
 const GEOAPIFY_ENV = { GEO_PROVIDER: 'geoapify', GEO_API_KEY: FIXTURE_GEO_KEY } as const;
@@ -471,6 +493,69 @@ async function locationApp(): Promise<TestApp> {
   await insertLocationFixture(testApp.deps.db, testApp.deps.clock.now());
   fakeCensusGeocoder(testApp.fakes.outbound, { [markedAddress()]: fixtureCensusMatch('99001') });
   return testApp;
+}
+
+/** The ballot line of the marked party: the line pattern admits only the lower-cased marker. */
+function markedLine(): string {
+  return `party:${marker().toLowerCase()}`;
+}
+
+function runPath(officeId: string): string {
+  return `/v1/offices/${officeId}/run`;
+}
+
+/** A partisan office whose upcoming primary's party is the lower-cased marker, so it offers `markedLine()`. */
+async function markedPartyOffice(testApp: TestApp): Promise<string> {
+  const { db, clock } = testApp.deps;
+  const now = clock.now();
+  const today = localDateTimeIn(PARTY_ZONE, now).date;
+  const jurisdiction = await insertJurisdiction(db, { timezone: PARTY_ZONE });
+  const office = await insertOffice(db, { jurisdictionId: jurisdiction.id, partisan: true });
+  const primary = await insertElection(
+    db,
+    {
+      officeId: office.id,
+      kind: 'primary',
+      party: marker().toLowerCase(),
+      electionDate: addDays(today, PRIMARY_IN_DAYS),
+    },
+    { now },
+  );
+  await insertFilingTrack(
+    db,
+    {
+      electionId: primary.id,
+      track: 'party_primary',
+      closesOn: addDays(today, PRIMARY_FILING_CLOSES_IN_DAYS),
+    },
+    { now },
+  );
+  return office.id;
+}
+
+/** Runs for the office with no ballot line; returns the declaration id and the plan's first step id. */
+async function runWithoutLine(
+  testApp: TestApp,
+  officeId: string,
+  auth: TestAuth,
+): Promise<{ declarationId: string; stepId: string }> {
+  const response = await sendSignedIn(testApp, runPath(officeId), {}, {}, auth);
+  expect(response.status).toBe(201);
+  const detail = DeclarationDetailSchema.parse(await response.json());
+  const stepId = detail.plan.steps[0]?.id;
+  if (stepId === undefined) {
+    throw new Error('The plan has no step.');
+  }
+  return { declarationId: detail.declaration.id, stepId };
+}
+
+/** The stored declarations of a user as text, the columns a refused change may not have touched. */
+async function declarationText(userId: string): Promise<string> {
+  const rows = await getTestDb()
+    .select({ ballotLine: declarations.ballotLine, planState: declarations.planState })
+    .from(declarations)
+    .where(eq(declarations.userId, userId));
+  return JSON.stringify(rows);
 }
 
 /** Every operation with a string field in its body or query that gets the marker. */
@@ -1234,6 +1319,113 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       return { testApp, response, secrets: [] };
     },
   },
+  runForOffice: {
+    path: RUN_FOR_UNKNOWN,
+    fields: ['ballotLine'],
+    validBody: () => ({ ballotLine: 'independent' }),
+    isValid: (body) => RunForOfficeBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 201,
+    // The marked line of the office's marked primary reaches the declaration, its one store.
+    success: async () => {
+      const testApp = await createTestApp();
+      const officeId = await markedPartyOffice(testApp);
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const response = await sendSignedIn(
+        testApp,
+        runPath(officeId),
+        { ballotLine: markedLine() },
+        {},
+        auth,
+      );
+      expect(response.status).toBe(201);
+      expect(await declarationText(userId)).toContain(markedLine());
+      return { testApp, response, secrets: [] };
+    },
+    // A line the office does not offer: refused inside, and nothing stored.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const office = await insertOffice(testApp.deps.db);
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const response = await sendSignedIn(
+        testApp,
+        runPath(office.id),
+        { ballotLine: markedLine() },
+        {},
+        auth,
+      );
+      await expectEnvelope(response, 'ballot_line_invalid');
+      expect(await declarationText(userId)).toBe('[]');
+      return { testApp, response, secrets: [] };
+    },
+  },
+  updateDeclaration: {
+    path: UNKNOWN_DECLARATION,
+    transport: { method: 'patch' },
+    fields: ['ballotLine', 'steps'],
+    validBody: () => ({ ballotLine: null, steps: { check_eligibility: true } }),
+    isValid: (body) => UpdateDeclarationBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 200,
+    // The marked line, a step of the plan and the petition count reach the declaration only.
+    success: async () => {
+      const testApp = await createTestApp();
+      const officeId = await markedPartyOffice(testApp);
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const { declarationId, stepId } = await runWithoutLine(testApp, officeId, auth);
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/declarations/${declarationId}`,
+        {
+          ballotLine: markedLine(),
+          steps: { [stepId]: true },
+          petitionCollected: PETITION_COLLECTED,
+        },
+        { method: 'patch' },
+        auth,
+      );
+      expect(response.status).toBe(200);
+      expect(await declarationText(userId)).toContain(markedLine());
+      return { testApp, response, secrets: [] };
+    },
+    // A line the office does not offer is 422; a marked step id outside the plan is 400 with the
+    // step named in `fields`, which only the owner is answered. Neither changes the row.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const office = await insertOffice(testApp.deps.db);
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const { declarationId } = await runWithoutLine(testApp, office.id, auth);
+      const path = `/v1/declarations/${declarationId}`;
+      const before = await declarationText(userId);
+      const line = await sendSignedIn(
+        testApp,
+        path,
+        { ballotLine: markedLine() },
+        { method: 'patch' },
+        auth,
+      );
+      await expectEnvelope(line, 'ballot_line_invalid');
+      const stepKey = marker().toLowerCase();
+      const response = await sendSignedIn(
+        testApp,
+        path,
+        { steps: { [stepKey]: true } },
+        { method: 'patch' },
+        auth,
+      );
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({
+        error: {
+          code: 'invalid_request',
+          message: ERROR_CODES.invalid_request.message,
+          fields: { [`steps.${stepKey}`]: 'invalid_value' },
+        },
+      });
+      expect(await declarationText(userId)).toBe(before);
+      expectNoMarkerIn(before);
+      return { testApp, response, secrets: [] };
+    },
+  },
 };
 
 /** A cursor of another sort than the office list's default: refused before any statement. */
@@ -1255,6 +1447,9 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   listExplore: 'An issue id, a state code, an enumerated scope and an opaque cursor.',
   recordSearchClick:
     'searchId is a server-signed token and officeId a uuid; the request log keeps the route pattern only.',
+  listMyDeclarations: 'An enumerated status and an opaque cursor the server made.',
+  listOfficeDeclarations: 'An opaque cursor the server made.',
+  listMyBookmarks: 'An opaque cursor the server made.',
 };
 
 function setAt(body: Record<string, unknown>, path: string, value: unknown): void {
@@ -1670,6 +1865,113 @@ describe('the API privacy suite', () => {
     }
     expect(await searchLogText()).toBe(normalized);
     await expectNothingLeaked(testApp, [normalized]);
+  });
+
+  it('ballot line and plan state are private', async () => {
+    const testApp = await createTestApp();
+    const officeId = await markedPartyOffice(testApp);
+    const { userId, auth } = await unmarkedUserWithId(testApp);
+
+    // The line pattern refuses the marker in upper case before anything is read.
+    const refusedRun = await sendSignedIn(
+      testApp,
+      runPath(officeId),
+      { ballotLine: `Party:${marker()}` },
+      {},
+      auth,
+    );
+    await expectEnvelope(refusedRun, 'invalid_request');
+
+    const ran = await sendSignedIn(
+      testApp,
+      runPath(officeId),
+      { ballotLine: markedLine() },
+      {},
+      auth,
+    );
+    expect(ran.status).toBe(201);
+    const { declaration, plan } = DeclarationDetailSchema.parse(await ran.json());
+    expect(declaration.ballotLine).toBe(markedLine());
+    const stepId = plan.steps[0]?.id ?? '';
+    const path = `/v1/declarations/${declaration.id}`;
+    const patched = await sendSignedIn(
+      testApp,
+      path,
+      {
+        isPublic: true,
+        ballotLine: markedLine(),
+        steps: { [stepId]: true },
+        petitionCollected: PETITION_COLLECTED,
+      },
+      { method: 'patch' },
+      auth,
+    );
+    expect(patched.status).toBe(200);
+    const refusedPatch = await sendSignedIn(
+      testApp,
+      path,
+      { ballotLine: `Party:${marker()}` },
+      { method: 'patch' },
+      auth,
+    );
+    await expectEnvelope(refusedPatch, 'invalid_request');
+    const unknownStep = await sendSignedIn(
+      testApp,
+      path,
+      { steps: { [marker().toLowerCase()]: true } },
+      { method: 'patch' },
+      auth,
+    );
+    expect(unknownStep.status).toBe(400);
+
+    // The line reached declarations.ballot_line and no other column; the party is the fixture
+    // election's own public value.
+    expect(await findTextInTables(getTestDb(), markedLine())).toEqual(['declarations.ballot_line']);
+    expect(await findTextInTables(getTestDb(), marker().toLowerCase())).toEqual([
+      'declarations.ballot_line',
+      'elections.party',
+    ]);
+    expect(await findTextInTables(getTestDb(), marker())).toEqual([]);
+    const [stored] = await getTestDb()
+      .select()
+      .from(declarations)
+      .where(eq(declarations.userId, userId));
+    expect(stored?.planState).toMatchObject({
+      steps: { [stepId]: { done: true } },
+      petition: { collected: PETITION_COLLECTED },
+    });
+    const events = await getTestDb().execute<{ text: string }>(
+      sql`select coalesce(string_agg(props::text, ''), '') as text from app_events`,
+      'objects',
+    );
+    expect(events[0]?.text ?? '').not.toBe('');
+    expectNoMarkerIn(events[0]?.text ?? '');
+
+    // Another user and a logged-out caller see the public listing, never the line or the plan.
+    const other = await unmarkedUser(testApp);
+    for (const viewer of [null, other]) {
+      const listed = await testApp.request.get(`/v1/offices/${officeId}/declarations`, {
+        auth: viewer,
+        client: IOS,
+        ip: freshIp(),
+      });
+      expect(listed.status).toBe(200);
+      const text = await listed.text();
+      expect(text).toContain(declaration.id);
+      expectNoMarkerIn(text);
+      expect(text).not.toContain('ballotLine');
+      expect(text).not.toContain('planState');
+    }
+    for (const suffix of ['', '/forms', '/calendar.ics']) {
+      const response = await testApp.request.get(`${path}${suffix}`, {
+        auth: other,
+        client: IOS,
+        ip: freshIp(),
+      });
+      expect(response.status, suffix).toBe(404);
+      expectNoMarkerIn(await response.text());
+    }
+    await expectNothingLeaked(testApp, []);
   });
 
   it('every operation that takes text is listed', async () => {

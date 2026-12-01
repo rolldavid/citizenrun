@@ -9,6 +9,7 @@ export * from './me/me.ts';
 export * from './offices/offices.ts';
 export * from './people/people.ts';
 export * from './reference/reference.ts';
+export * from './run/run.ts';
 export * from './safety/safety.ts';
 export * from './uploads/uploads.ts';
 export * from './web/web.ts';

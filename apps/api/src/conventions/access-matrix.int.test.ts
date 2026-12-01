@@ -78,6 +78,14 @@ const REF_READ_IP_RULE: RateLimitRule = {
   window: '1m',
   store: 'memory',
 };
+// The private calendar feed's per-address rule (D-481); its per-token count is the service's.
+const CALENDAR_FEED_IP_RULE: RateLimitRule = {
+  subject: 'ip',
+  action: 'calfeed',
+  limit: 120,
+  window: '1h',
+  store: 'memory',
+};
 // The `when` values under which a rule counts a logged-out request.
 const LOGGED_OUT_WHEN: ReadonlyArray<RateLimitRule['when']> = [undefined, 'logged_out'];
 const EXACT_IP_RULES: Readonly<Record<string, RateLimitRule>> = {
@@ -85,6 +93,8 @@ const EXACT_IP_RULES: Readonly<Record<string, RateLimitRule>> = {
   listOfficeCandidates: CIVIC_IP_RULE,
   getPerson: CIVIC_IP_RULE,
   listOfficeTypes: REF_READ_IP_RULE,
+  listOfficeDeclarations: CIVIC_IP_RULE,
+  getCalendarFeed: CALENDAR_FEED_IP_RULE,
 };
 
 // Every request comes from its own address, so no case nears a per-address limit.

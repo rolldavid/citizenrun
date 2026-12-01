@@ -27,10 +27,14 @@ import type {
   FieldReportCreated,
   FieldReportInput,
   GetOfficeParams,
+  ListMyBookmarksParams,
   ListOfficeCandidatesParams,
+  ListOfficeDeclarationsParams,
   OfficeBookmarkState,
   OfficeDetail,
   OfficeFollowState,
+  OfficeSummaryPage,
+  PublicDeclarationViewPage,
 } from '../model';
 
 import { apiFetch } from '../../http/mutator.ts';
@@ -85,6 +89,301 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListMyBookmarksUrl = (params?: ListMyBookmarksParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/me/bookmarks?${stringifiedParams}`
+    : `/v1/me/bookmarks`;
+};
+
+export const listMyBookmarks = async (
+  params?: ListMyBookmarksParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<OfficeSummaryPage> => {
+  return apiFetch<OfficeSummaryPage>(getListMyBookmarksUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListMyBookmarksInfiniteQueryKey = (params?: ListMyBookmarksParams) => {
+  return ['infinite', `/v1/me/bookmarks`, ...(params ? [params] : [])] as const;
+};
+
+export const getListMyBookmarksQueryKey = (params?: ListMyBookmarksParams) => {
+  return [`/v1/me/bookmarks`, ...(params ? [params] : [])] as const;
+};
+
+export const getListMyBookmarksInfiniteQueryOptions = <
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listMyBookmarks>>,
+    ListMyBookmarksParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListMyBookmarksParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listMyBookmarks>>,
+        TError,
+        TData,
+        QueryKey,
+        ListMyBookmarksParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListMyBookmarksInfiniteQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listMyBookmarks>>,
+    QueryKey,
+    ListMyBookmarksParams['cursor']
+  > = ({ signal, pageParam }) =>
+    listMyBookmarks(
+      { ...params, ...(pageParam != null ? { cursor: pageParam } : {}) },
+      { signal, ...requestOptions },
+    );
+
+  return { queryKey, queryFn, ...queryOptions } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof listMyBookmarks>>,
+    TError,
+    TData,
+    QueryKey,
+    ListMyBookmarksParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListMyBookmarksInfiniteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listMyBookmarks>>
+>;
+export type ListMyBookmarksInfiniteQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListMyBookmarksInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listMyBookmarks>>,
+    ListMyBookmarksParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: undefined | ListMyBookmarksParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listMyBookmarks>>,
+        TError,
+        TData,
+        QueryKey,
+        ListMyBookmarksParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyBookmarks>>,
+          TError,
+          Awaited<ReturnType<typeof listMyBookmarks>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListMyBookmarksInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listMyBookmarks>>,
+    ListMyBookmarksParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListMyBookmarksParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listMyBookmarks>>,
+        TError,
+        TData,
+        QueryKey,
+        ListMyBookmarksParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyBookmarks>>,
+          TError,
+          Awaited<ReturnType<typeof listMyBookmarks>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListMyBookmarksInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listMyBookmarks>>,
+    ListMyBookmarksParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListMyBookmarksParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listMyBookmarks>>,
+        TError,
+        TData,
+        QueryKey,
+        ListMyBookmarksParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListMyBookmarksInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listMyBookmarks>>,
+    ListMyBookmarksParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListMyBookmarksParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listMyBookmarks>>,
+        TError,
+        TData,
+        QueryKey,
+        ListMyBookmarksParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListMyBookmarksInfiniteQueryOptions(params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListMyBookmarksQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMyBookmarks>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListMyBookmarksParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyBookmarks>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListMyBookmarksQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyBookmarks>>> = ({ signal }) =>
+    listMyBookmarks(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listMyBookmarks>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListMyBookmarksQueryResult = NonNullable<Awaited<ReturnType<typeof listMyBookmarks>>>;
+export type ListMyBookmarksQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListMyBookmarks<
+  TData = Awaited<ReturnType<typeof listMyBookmarks>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: undefined | ListMyBookmarksParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyBookmarks>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyBookmarks>>,
+          TError,
+          Awaited<ReturnType<typeof listMyBookmarks>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListMyBookmarks<
+  TData = Awaited<ReturnType<typeof listMyBookmarks>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListMyBookmarksParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyBookmarks>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyBookmarks>>,
+          TError,
+          Awaited<ReturnType<typeof listMyBookmarks>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListMyBookmarks<
+  TData = Awaited<ReturnType<typeof listMyBookmarks>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListMyBookmarksParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyBookmarks>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListMyBookmarks<
+  TData = Awaited<ReturnType<typeof listMyBookmarks>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListMyBookmarksParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listMyBookmarks>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListMyBookmarksQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export const getGetOfficeUrl = (idOrSlug: string, params?: GetOfficeParams) => {
   const normalizedParams = new URLSearchParams();
@@ -700,6 +999,339 @@ export function useListOfficeCandidates<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getListOfficeCandidatesQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListOfficeDeclarationsUrl = (id: string, params?: ListOfficeDeclarationsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/offices/${id}/declarations?${stringifiedParams}`
+    : `/v1/offices/${id}/declarations`;
+};
+
+export const listOfficeDeclarations = async (
+  id: string,
+  params?: ListOfficeDeclarationsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PublicDeclarationViewPage> => {
+  return apiFetch<PublicDeclarationViewPage>(getListOfficeDeclarationsUrl(id, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListOfficeDeclarationsInfiniteQueryKey = (
+  id: string,
+  params?: ListOfficeDeclarationsParams,
+) => {
+  return ['infinite', `/v1/offices/${id}/declarations`, ...(params ? [params] : [])] as const;
+};
+
+export const getListOfficeDeclarationsQueryKey = (
+  id: string,
+  params?: ListOfficeDeclarationsParams,
+) => {
+  return [`/v1/offices/${id}/declarations`, ...(params ? [params] : [])] as const;
+};
+
+export const getListOfficeDeclarationsInfiniteQueryOptions = <
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficeDeclarations>>,
+    ListOfficeDeclarationsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeDeclarationsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficeDeclarations>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficeDeclarationsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListOfficeDeclarationsInfiniteQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listOfficeDeclarations>>,
+    QueryKey,
+    ListOfficeDeclarationsParams['cursor']
+  > = ({ signal, pageParam }) =>
+    listOfficeDeclarations(
+      id,
+      { ...params, ...(pageParam != null ? { cursor: pageParam } : {}) },
+      { signal, ...requestOptions },
+    );
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof listOfficeDeclarations>>,
+    TError,
+    TData,
+    QueryKey,
+    ListOfficeDeclarationsParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListOfficeDeclarationsInfiniteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listOfficeDeclarations>>
+>;
+export type ListOfficeDeclarationsInfiniteQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListOfficeDeclarationsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficeDeclarations>>,
+    ListOfficeDeclarationsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListOfficeDeclarationsParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficeDeclarations>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficeDeclarationsParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficeDeclarations>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficeDeclarations>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficeDeclarationsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficeDeclarations>>,
+    ListOfficeDeclarationsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeDeclarationsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficeDeclarations>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficeDeclarationsParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficeDeclarations>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficeDeclarations>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficeDeclarationsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficeDeclarations>>,
+    ListOfficeDeclarationsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeDeclarationsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficeDeclarations>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficeDeclarationsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficeDeclarationsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficeDeclarations>>,
+    ListOfficeDeclarationsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeDeclarationsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficeDeclarations>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficeDeclarationsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListOfficeDeclarationsInfiniteQueryOptions(id, params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListOfficeDeclarationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listOfficeDeclarations>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeDeclarationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listOfficeDeclarations>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListOfficeDeclarationsQueryKey(id, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listOfficeDeclarations>>> = ({ signal }) =>
+    listOfficeDeclarations(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listOfficeDeclarations>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListOfficeDeclarationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listOfficeDeclarations>>
+>;
+export type ListOfficeDeclarationsQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListOfficeDeclarations<
+  TData = Awaited<ReturnType<typeof listOfficeDeclarations>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListOfficeDeclarationsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listOfficeDeclarations>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficeDeclarations>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficeDeclarations>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficeDeclarations<
+  TData = Awaited<ReturnType<typeof listOfficeDeclarations>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeDeclarationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listOfficeDeclarations>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficeDeclarations>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficeDeclarations>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficeDeclarations<
+  TData = Awaited<ReturnType<typeof listOfficeDeclarations>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeDeclarationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listOfficeDeclarations>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficeDeclarations<
+  TData = Awaited<ReturnType<typeof listOfficeDeclarations>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeDeclarationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listOfficeDeclarations>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListOfficeDeclarationsQueryOptions(id, params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

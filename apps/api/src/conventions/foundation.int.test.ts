@@ -25,6 +25,8 @@ const OPENAPI_FILE = resolve(import.meta.dirname, '../../openapi.json');
 const CLIENT_HEADER_EXEMPT_OPERATIONS: readonly string[] = [
   'appleSignInCallback',
   'receiveAppleNotification',
+  'getDeclarationCalendar',
+  'getCalendarFeed',
   'getOpenApiDocument',
 ];
 const HSTS = 'max-age=31536000; includeSubDomains';

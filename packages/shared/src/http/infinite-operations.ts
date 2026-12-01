@@ -4,6 +4,9 @@
  */
 export const INFINITE_OPERATIONS: readonly string[] = [
   'listExplore',
+  'listMyBookmarks',
+  'listMyDeclarations',
   'listOfficeCandidates',
+  'listOfficeDeclarations',
   'listOffices',
 ];

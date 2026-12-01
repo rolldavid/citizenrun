@@ -141,6 +141,13 @@
           "payload"
         ]
       },
+      "BallotLine": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^(party:[a-z][a-z0-9_]{0,39}|independent|write_in)$"
+      },
       "BboxFilter": {
         "type": "object",
         "properties": {
@@ -178,6 +185,34 @@
           "health",
           "retirement",
           "other"
+        ]
+      },
+      "CalendarFeedLink": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "webcalUrl": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "url",
+          "webcalUrl"
+        ]
+      },
+      "CalendarTokenStatus": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
         ]
       },
       "CandidacyStatus": {
@@ -612,6 +647,150 @@
           "scraped",
           "both",
           null
+        ]
+      },
+      "DeclarationDetail": {
+        "type": "object",
+        "properties": {
+          "declaration": {
+            "$ref": "#/components/schemas/DeclarationView"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/RunPlan"
+          }
+        },
+        "required": [
+          "declaration",
+          "plan"
+        ]
+      },
+      "DeclarationView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "office": {
+            "$ref": "#/components/schemas/OfficeSummary"
+          },
+          "electionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "ballotLine": {
+            "$ref": "#/components/schemas/BallotLine"
+          },
+          "isPublic": {
+            "type": "boolean"
+          },
+          "nameInAlerts": {
+            "type": "boolean"
+          },
+          "announcedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "hiddenAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "candidacyId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "stepsDone": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "petition": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "collected": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "collected",
+              "updatedAt"
+            ]
+          },
+          "filed": {
+            "type": "boolean"
+          },
+          "publicListed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "office",
+          "electionId",
+          "ballotLine",
+          "isPublic",
+          "nameInAlerts",
+          "announcedAt",
+          "hiddenAt",
+          "endedAt",
+          "candidacyId",
+          "createdAt",
+          "stepsDone",
+          "petition",
+          "filed",
+          "publicListed"
+        ]
+      },
+      "DeclarationViewPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeclarationView"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       },
       "DistrictRef": {
@@ -1331,6 +1510,216 @@
           "likely",
           "no",
           null
+        ]
+      },
+      "FormKind": {
+        "type": "string",
+        "enum": [
+          "declaration",
+          "petition",
+          "finance_registration",
+          "other"
+        ]
+      },
+      "FormView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FormKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "fillable",
+              "link_only"
+            ]
+          },
+          "checkByHand": {
+            "type": "boolean"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "preparedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "file": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "url"
+            ]
+          },
+          "fieldMap": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "pdfName": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "text",
+                        "checkbox",
+                        "radio",
+                        "choice"
+                      ]
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "name",
+                        "address",
+                        "office",
+                        "district",
+                        "election_date",
+                        "party"
+                      ]
+                    },
+                    "optionValue": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "maxLength": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "note": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "pdfName",
+                    "type",
+                    "source",
+                    "optionValue",
+                    "maxLength",
+                    "note"
+                  ]
+                }
+              },
+              "neverFill": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "flatten": {
+                "type": "boolean"
+              },
+              "rowsPerSheet": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "fields",
+              "neverFill",
+              "flatten",
+              "rowsPerSheet"
+            ]
+          },
+          "ballotLine": {
+            "$ref": "#/components/schemas/BallotLine"
+          },
+          "jurisdictionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "officeTypeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sheetsToPrint": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "status",
+          "checkByHand",
+          "sourceUrl",
+          "checkedAt",
+          "preparedOn",
+          "sha256",
+          "file",
+          "fieldMap",
+          "ballotLine",
+          "jurisdictionId",
+          "officeTypeId",
+          "sheetsToPrint"
+        ]
+      },
+      "FormViewPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormView"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       },
       "GeoSuggestion": {
@@ -3969,6 +4358,28 @@
           "viewer"
         ]
       },
+      "OfficeSummaryPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfficeSummary"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "OfficeType": {
         "type": "object",
         "properties": {
@@ -4480,6 +4891,28 @@
           "declaredAt"
         ]
       },
+      "PublicDeclarationViewPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicDeclarationView"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "QueryOfficesBody": {
         "type": "object",
         "properties": {
@@ -4808,6 +5241,696 @@
           "certified",
           "sourceUrl",
           "checkedAt"
+        ]
+      },
+      "RunForOfficeBody": {
+        "type": "object",
+        "properties": {
+          "ballotLine": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(party:[a-z][a-z0-9_]{0,39}|independent|write_in)$"
+          }
+        }
+      },
+      "RunPlan": {
+        "type": "object",
+        "properties": {
+          "declarationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "type": "string"
+          },
+          "ballotLine": {
+            "$ref": "#/components/schemas/BallotLine"
+          },
+          "ballotLineOptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "$ref": "#/components/schemas/BallotLine"
+                },
+                "electionId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "available": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "line",
+                "electionId",
+                "available"
+              ]
+            }
+          },
+          "election": {
+            "$ref": "#/components/schemas/ElectionView"
+          },
+          "track": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FilingTrack"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "incumbentTrack": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FilingTrack"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "phase": {
+            "$ref": "#/components/schemas/FilingStatus"
+          },
+          "eligibility": {
+            "type": "object",
+            "properties": {
+              "checks": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "$ref": "#/components/schemas/EligibilityKind"
+                    },
+                    "value": {
+                      "type": "string"
+                    },
+                    "quote": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "sourceUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "confidence": {
+                      "type": "string",
+                      "enum": [
+                        "high",
+                        "medium",
+                        "low"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value",
+                    "quote",
+                    "sourceUrl",
+                    "confidence"
+                  ]
+                }
+              },
+              "hatchActNotice": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "checks",
+              "hatchActNotice"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunPlanStep"
+            }
+          },
+          "whereToFile": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "meta": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/FieldMeta"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "meta"
+            ]
+          },
+          "fee": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "meta": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/FieldMeta"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "meta"
+            ]
+          },
+          "signatures": {
+            "type": "object",
+            "properties": {
+              "required": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "meta": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/FieldMeta"
+                      },
+                      {
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "value",
+                  "meta"
+                ]
+              },
+              "rowsPerSheet": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "sheetsToPrint": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "required",
+              "rowsPerSheet",
+              "sheetsToPrint"
+            ]
+          },
+          "petition": {
+            "type": "object",
+            "properties": {
+              "required": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "collected": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "updatedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "due": {
+                "$ref": "#/components/schemas/LocalDeadline"
+              }
+            },
+            "required": [
+              "required",
+              "collected",
+              "updatedAt",
+              "due"
+            ]
+          },
+          "costToRun": {
+            "type": "object",
+            "properties": {
+              "filingFeeCents": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "effort": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "hours": {
+                    "type": "integer"
+                  },
+                  "costCents": {
+                    "type": "integer"
+                  },
+                  "assumptions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "value": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "unit": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "value",
+                        "unit"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "hours",
+                  "costCents",
+                  "assumptions"
+                ]
+              },
+              "notarizationCents": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "requiredAdsCents": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "campaignFundsChildcare": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "allowed": {
+                    "type": "boolean"
+                  },
+                  "citation": {
+                    "type": "string"
+                  },
+                  "quote": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "allowed",
+                  "citation",
+                  "quote"
+                ]
+              }
+            },
+            "required": [
+              "filingFeeCents",
+              "effort",
+              "notarizationCents",
+              "requiredAdsCents",
+              "campaignFundsChildcare"
+            ]
+          },
+          "winNumber": {
+            "type": "object",
+            "properties": {
+              "votesToWin": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "votesLow": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "votesHigh": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "votesEstimated": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "decidedIn": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "primary",
+                  "general",
+                  null
+                ]
+              }
+            },
+            "required": [
+              "votesToWin",
+              "votesLow",
+              "votesHigh",
+              "votesEstimated",
+              "decidedIn"
+            ]
+          },
+          "trainingLinks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "cost": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "url",
+                "scope",
+                "cost"
+              ]
+            }
+          },
+          "deadlineConflict": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "track": {
+                  "$ref": "#/components/schemas/TrackKind"
+                },
+                "field": {
+                  "type": "string"
+                },
+                "computed": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "ruleCitation": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "ruleCitation"
+                  ]
+                },
+                "scraped": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "sourceUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "quote": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "checkedAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "sourceUrl",
+                    "quote",
+                    "checkedAt"
+                  ]
+                }
+              },
+              "required": [
+                "track",
+                "field",
+                "computed",
+                "scraped"
+              ]
+            }
+          },
+          "lowestConfidence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              null
+            ]
+          },
+          "noticeKey": {
+            "type": "string",
+            "enum": [
+              "common:confirmBeforeFiling"
+            ]
+          },
+          "filed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "declarationId",
+          "generatedAt",
+          "state",
+          "ballotLine",
+          "ballotLineOptions",
+          "election",
+          "track",
+          "incumbentTrack",
+          "phase",
+          "eligibility",
+          "steps",
+          "whereToFile",
+          "fee",
+          "signatures",
+          "petition",
+          "costToRun",
+          "winNumber",
+          "trainingLinks",
+          "deadlineConflict",
+          "lowestConfidence",
+          "noticeKey",
+          "filed"
+        ]
+      },
+      "RunPlanStep": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,40}$"
+          },
+          "order": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "deadline": {
+            "$ref": "#/components/schemas/LocalDeadline"
+          },
+          "deadlineSource": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "field": {
+                "type": "string",
+                "enum": [
+                  "opens_on",
+                  "closes_on",
+                  "petition_opens",
+                  "petition_due",
+                  "election_date"
+                ]
+              },
+              "meta": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/FieldMeta"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "field",
+              "meta"
+            ]
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "doneAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "formKinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormKind"
+            }
+          },
+          "note": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "quote": {
+                "type": "string"
+              },
+              "sourceUrl": {
+                "type": "string"
+              },
+              "ruleCitation": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "quote",
+              "sourceUrl",
+              "ruleCitation"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "order",
+          "deadline",
+          "deadlineSource",
+          "passed",
+          "done",
+          "doneAt",
+          "formKinds",
+          "note"
         ]
       },
       "SearchItem": {
@@ -5309,6 +6432,41 @@
           "spring_with_presidential_primary",
           "runoff"
         ]
+      },
+      "UpdateDeclarationBody": {
+        "type": "object",
+        "properties": {
+          "isPublic": {
+            "type": "boolean"
+          },
+          "ballotLine": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(party:[a-z][a-z0-9_]{0,39}|independent|write_in)$"
+          },
+          "nameInAlerts": {
+            "type": "boolean"
+          },
+          "steps": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          },
+          "petitionCollected": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "filed": {
+            "type": "boolean"
+          }
+        }
       },
       "UpdateMeBody": {
         "type": "object",
@@ -6526,6 +7684,90 @@
         }
       }
     },
+    "/v1/calendar/{file}": {
+      "get": {
+        "operationId": "getCalendarFeed",
+        "tags": [
+          "run"
+        ],
+        "x-route": {
+          "auth": "none",
+          "rateLimit": "calendar_feed",
+          "public": true,
+          "clientHeader": "exempt"
+        },
+        "x-errors": [
+          "invalid_request",
+          "not_found",
+          "rate_limited"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}\\.ics$"
+            },
+            "required": true,
+            "name": "file",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "required": false,
+            "name": "if-none-match",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The user's open declarations as an iCalendar feed of all-day events.",
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The feed has not changed since the ETag given."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No feed has that link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/client-errors": {
       "post": {
         "operationId": "createClientError",
@@ -6650,6 +7892,507 @@
           },
           "426": {
             "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/declarations/{id}": {
+      "get": {
+        "operationId": "getDeclaration",
+        "tags": [
+          "run"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "run_read"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "not_found",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The declaration with its run plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeclarationDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The viewer has no declaration with that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateDeclaration",
+        "tags": [
+          "run"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "run_write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "declaration_hidden",
+          "not_found",
+          "declaration_ended",
+          "ballot_line_invalid",
+          "account_too_new",
+          "public_limit",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDeclarationBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The declaration as changed, with its run plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeclarationDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, a step is not in the plan, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, the account is suspended, or the declaration was hidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The viewer has no declaration with that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The declaration has ended, the ballot line is not one the office takes, the account is under a day old, or three declarations are already public.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "withdrawDeclaration",
+        "tags": [
+          "run"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "run_write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The declaration is ended."
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The viewer has no declaration with that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/declarations/{id}/calendar.ics": {
+      "get": {
+        "operationId": "getDeclarationCalendar",
+        "tags": [
+          "run"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "run_read",
+          "clientHeader": "exempt"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "not_found",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "required": false,
+            "name": "if-none-match",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The declaration as an iCalendar file of all-day events.",
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The file has not changed since the ETag given."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The viewer has no declaration with that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/declarations/{id}/forms": {
+      "get": {
+        "operationId": "listDeclarationForms",
+        "tags": [
+          "run"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "run_read"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "not_found",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every form that applies, at most 50; nextCursor is always null.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormViewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The viewer has no declaration with that id.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7436,6 +9179,360 @@
         }
       }
     },
+    "/v1/me/bookmarks": {
+      "get": {
+        "operationId": "listMyBookmarks",
+        "tags": [
+          "offices"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "civic_read"
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "unauthenticated",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the viewer's bookmarked offices, retired ones included.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfficeSummaryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/calendar-token": {
+      "get": {
+        "operationId": "getCalendarToken",
+        "tags": [
+          "run"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "calendar_token"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the feed is on.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarTokenStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCalendarToken",
+        "tags": [
+          "run"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "calendar_token"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The new feed link and its subscribe form, shown once.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarFeedLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteCalendarToken",
+        "tags": [
+          "run"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "calendar_token"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The feed is off."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me/consents": {
       "post": {
         "operationId": "recordConsent",
@@ -7515,6 +9612,112 @@
           },
           "422": {
             "description": "The version is not the current one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/declarations": {
+      "get": {
+        "operationId": "listMyDeclarations",
+        "tags": [
+          "run"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "run_read"
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "unauthenticated",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "ended",
+                "all"
+              ],
+              "default": "open"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the viewer's declarations, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeclarationViewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9255,6 +11458,120 @@
         }
       }
     },
+    "/v1/offices/{id}/declarations": {
+      "get": {
+        "operationId": "listOfficeDeclarations",
+        "tags": [
+          "offices"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "civic_read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the people who say they're running, not verified, newest announcement first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicDeclarationViewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No office has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/offices/{id}/field-reports": {
       "post": {
         "operationId": "createFieldReport",
@@ -9572,6 +11889,143 @@
           },
           "429": {
             "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/offices/{id}/run": {
+      "post": {
+        "operationId": "runForOffice",
+        "tags": [
+          "run"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "run_write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "office_retired",
+          "office_not_runnable",
+          "ballot_line_invalid",
+          "daily_limit_reached",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunForOfficeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The open declaration of the office, with its run plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeclarationDetail"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "A new private declaration, with its run plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeclarationDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No office has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The office is retired or cannot be run for, or the ballot line is not one it takes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The daily Run limit of a new account is reached, or too many requests.",
             "content": {
               "application/json": {
                 "schema": {

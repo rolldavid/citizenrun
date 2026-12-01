@@ -1,20 +1,25 @@
-import { bookmarks, issues, userDistricts } from '@citizenrun/db';
+import { bookmarks, declarations, issues, offices, userDistricts, users } from '@citizenrun/db';
 import {
   insertBookmark,
   insertConsents,
   insertDataExport,
+  insertDeclaration,
   insertDistrict,
   insertOffice,
   insertOfficeholder,
   insertPerson,
   insertUser,
+  registerScanValue,
   setUserDistricts,
   setUserIssues,
 } from '@citizenrun/db/testing';
+import { randomToken } from '@citizenrun/shared/crypto';
 import { marker } from '@citizenrun/shared/testing';
 import { asc, eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { buildOpenApiDocument } from '../openapi.ts';
+import { calendarTokenHash } from '../services/calendar/calendar-token.ts';
+import { insertBallotShape } from '../services/run/__fixtures__/ballot-shapes.fixtures.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { signIn } from '../testing/auth.ts';
@@ -25,15 +30,39 @@ import type { TestAuth } from '../testing/request.ts';
 // through every GET operation of the document, logged out and by a second user; no body holds it.
 // The operations come from the document, so a later route is covered by adding nothing.
 
-type CallParameters = { path?: Record<string, string>; query: Record<string, string> };
+/**
+ * One call of an operation. `reads` names a body that may hold some of A's values by design:
+ * `publicRunner`, a list of A's public declaration, which shows A's user id; `ownFeed`, A's own
+ * calendar feed reached with A's link, which holds A's declaration ids in its `UID` lines.
+ */
+type CallParameters = {
+  path?: Record<string, string>;
+  query: Record<string, string>;
+  reads?: 'publicRunner' | 'ownFeed';
+};
 
 /** Operations whose parameters the fixtures cannot fill, with the calls they are made with. */
 function explicitParameters(target: Target): Readonly<Record<string, readonly CallParameters[]>> {
   return {
     checkHandle: [{ query: { handle: 'fixture_b' } }],
-    // The office A saved, by its slug and by its id.
-    getOffice: [{ path: { idOrSlug: target.officeSlug }, query: {} }],
+    // The office A saved and runs for privately, and the office A runs for publicly.
+    getOffice: [
+      { path: { idOrSlug: target.officeSlug }, query: {} },
+      { path: { idOrSlug: target.publicOfficeSlug }, query: {}, reads: 'publicRunner' },
+    ],
     listOfficeCandidates: [{ path: { id: target.officeId }, query: {} }],
+    listOfficeDeclarations: [
+      { path: { id: target.officeId }, query: {} },
+      { path: { id: target.publicOfficeId }, query: {}, reads: 'publicRunner' },
+    ],
+    // A's declarations, private and public, asked for by someone who is not A.
+    getDeclaration: declarationCalls(target),
+    listDeclarationForms: declarationCalls(target),
+    getDeclarationCalendar: declarationCalls(target),
+    // A logged-out caller holding A's feed link.
+    getCalendarFeed: [{ path: { file: `${target.feedToken}.ics` }, query: {}, reads: 'ownFeed' }],
+    listMyDeclarations: [{ query: {} }, { query: { status: 'all' } }],
+    listMyBookmarks: [{ query: {} }],
     // The default list, and the nation's, which holds the office A saved.
     listOffices: [{ query: {} }, { query: { scope: 'nation' } }],
     // The holder of the office A saved.
@@ -42,6 +71,14 @@ function explicitParameters(target: Target): Readonly<Record<string, readonly Ca
     search: [{ query: { q: 'fixture county' } }],
     listExplore: [{ query: {} }],
   };
+}
+
+/** A call with each of A's declaration ids. */
+function declarationCalls(target: Target): CallParameters[] {
+  return [target.privateDeclarationId, target.publicDeclarationId].map((id) => ({
+    path: { id },
+    query: {},
+  }));
 }
 
 /** The document's path with each `{name}` replaced by its explicit value. */
@@ -55,11 +92,25 @@ const AGE_CHECKED_AT = '1999-01-02T03:04:05.678Z';
 const DISTRICTS_STALE_AT = '1999-02-03T04:05:06.789Z';
 // What a response would say if it told another viewer that A saved an office.
 const BOOKMARKED = '"bookmarked":true';
+// What a response would say if it told another viewer that A runs for an office.
+const RUNNING = '"running":true';
+// The keys of a declaration that only its owner is shown (INV-06), as a body holds them.
+const OWNER_ONLY_KEYS = ['"ballotline"', '"planstate"', '"nameinalerts"'];
+// The one GET whose body names every schema property: the document itself.
+const DOCUMENT_OPERATION = 'getOpenApiDocument';
+// A's petition count, stored in plan_state.
+const PETITION_COLLECTED = 7;
 // The 0-based `sort` positions of the two users' issue picks; A stars the last of its three.
 const A_PICK_POSITIONS = [16, 17, 18] as const;
 const A_STARRED_POSITION = 18;
 const B_PICK_POSITIONS = [0, 1, 2] as const;
 const IOS = 'ios/1.4.0';
+// The operations that read one declaration by its id.
+const DECLARATION_OPERATIONS: readonly string[] = [
+  'getDeclaration',
+  'listDeclarationForms',
+  'getDeclarationCalendar',
+];
 
 type GetOperation = {
   path: string;
@@ -116,6 +167,11 @@ type Target = {
   officeId: string;
   officeSlug: string;
   personSlug: string;
+  privateDeclarationId: string;
+  publicDeclarationId: string;
+  publicOfficeId: string;
+  publicOfficeSlug: string;
+  feedToken: string;
 };
 
 /** Target user A, with the marker in every private column of an account. */
@@ -164,11 +220,48 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
   ];
   const districtIds = districts.map((district) => district.id);
   await setUserDistricts(db, user.id, districtIds);
-  // The office is public and carries no marker; only the fact that A saved it is private.
-  const office = await insertOffice(db);
+  // The office is public and carries no marker; only the fact that A saved it is private. It has an
+  // election and filing tracks, so A's feed holds events for it.
+  const shape = await insertBallotShape(db, 'NONPARTISAN_WITH_INCUMBENT', testApp.deps.clock);
+  const [office] = await db
+    .select({ id: offices.id, slug: offices.slug })
+    .from(offices)
+    .where(eq(offices.id, shape.officeId));
+  if (office === undefined) {
+    throw new Error('The shape wrote no office.');
+  }
   await insertBookmark(db, { userId: user.id, officeId: office.id });
   const holder = await insertPerson(db);
   await insertOfficeholder(db, { personId: holder.id, officeId: office.id });
+  // A runs privately for that office and publicly for another, with the marker in the ballot line
+  // and in plan_state.
+  const doneAt = new Date().toISOString();
+  const planState = {
+    steps: { [value.toLowerCase()]: { done: true, done_at: doneAt } },
+    petition: { collected: PETITION_COLLECTED, updated_at: doneAt },
+  };
+  const privateDeclaration = await insertDeclaration(db, {
+    userId: user.id,
+    officeId: office.id,
+    planState,
+    nameInAlerts: true,
+  });
+  const publicOffice = await insertOffice(db);
+  const publicDeclaration = await insertDeclaration(db, {
+    userId: user.id,
+    officeId: publicOffice.id,
+    public: true,
+    ballotLine: `party:${value.toLowerCase()}`,
+    planState,
+    nameInAlerts: true,
+  });
+  // A's calendar feed: only the hash is stored; the token is a credential the scan looks for.
+  const feedToken = randomToken();
+  registerScanValue(feedToken);
+  await db
+    .update(users)
+    .set({ calendarTokenHash: calendarTokenHash(feedToken) })
+    .where(eq(users.id, user.id));
   return {
     userId: user.id,
     picks,
@@ -176,6 +269,11 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
     officeId: office.id,
     officeSlug: office.slug,
     personSlug: holder.slug,
+    privateDeclarationId: privateDeclaration.id,
+    publicDeclarationId: publicDeclaration.id,
+    publicOfficeId: publicOffice.id,
+    publicOfficeSlug: publicOffice.slug,
+    feedToken,
   };
 }
 
@@ -209,8 +307,26 @@ function forbiddenTexts(target: Target): string[] {
     ...target.districtIds,
     DISTRICTS_STALE_AT,
     BOOKMARKED,
+    RUNNING,
     JSON.stringify(target.picks),
     ...target.picks.map((pick) => JSON.stringify(pick)),
+    target.privateDeclarationId,
+    target.feedToken,
+    calendarTokenHash(target.feedToken),
+  ].map((text) => text.toLowerCase());
+}
+
+/** The texts A's own feed may not hold, compared lower-cased: it may hold A's declaration ids. */
+function feedForbiddenTexts(target: Target): string[] {
+  const value = marker();
+  return [
+    value,
+    encodeURIComponent(value),
+    ...base64Forms(value),
+    ...base64Forms(value.toLowerCase()),
+    'party:',
+    target.feedToken,
+    calendarTokenHash(target.feedToken),
   ].map((text) => text.toLowerCase());
 }
 
@@ -227,6 +343,7 @@ describe('the private columns', () => {
     const target = await insertTarget(testApp, issueIds);
     const viewer = await insertViewer(testApp, issueIds);
     const forbidden = forbiddenTexts(target);
+    const feedForbidden = feedForbiddenTexts(target);
 
     // The marker is where the test put it: A's own account answer holds A's email.
     const own = await signIn(testApp.deps.db, { id: target.userId }, 'bearer');
@@ -242,6 +359,17 @@ describe('the private columns', () => {
       .from(bookmarks)
       .where(eq(bookmarks.userId, target.userId));
     expect(saved).toHaveLength(1);
+    const declared = await testApp.deps.db
+      .select({ ballotLine: declarations.ballotLine, planState: declarations.planState })
+      .from(declarations)
+      .where(eq(declarations.userId, target.userId));
+    expect(declared).toHaveLength(2);
+    expect(JSON.stringify(declared)).toContain(`party:${marker().toLowerCase()}`);
+    const [account] = await testApp.deps.db
+      .select({ hash: users.calendarTokenHash })
+      .from(users)
+      .where(eq(users.id, target.userId));
+    expect(account?.hash).toBe(calendarTokenHash(target.feedToken));
 
     const explicit = explicitParameters(target);
     const operations = getOperations();
@@ -261,6 +389,30 @@ describe('the private columns', () => {
         for (const auth of [null, viewer]) {
           const response = await testApp.request.get(path, { auth, client: IOS, query });
           const body = (await response.text()).toLowerCase();
+          const label = `${operation.operationId} as ${auth === null ? 'logged out' : 'B'}`;
+          if (parameters.reads === 'ownFeed') {
+            // A's own calendar, with A's link: events, and none of the private values.
+            expect(response.status, label).toBe(200);
+            expect(body).toContain('begin:vevent');
+            for (const text of feedForbidden) {
+              expect(body, label).not.toContain(text);
+            }
+            continue;
+          }
+          if (parameters.reads === 'publicRunner') {
+            // A's public declaration is listed, without its ballot line.
+            expect(response.status, label).toBe(200);
+            expect(body).toContain(target.publicDeclarationId);
+          }
+          if (DECLARATION_OPERATIONS.includes(operation.operationId)) {
+            // A's declaration is A's alone: no session is 401, another user gets not found.
+            expect(response.status, label).toBe(auth === null ? 401 : 404);
+          }
+          if (operation.operationId !== DOCUMENT_OPERATION) {
+            for (const key of OWNER_ONLY_KEYS) {
+              expect(body, label).not.toContain(key);
+            }
+          }
           if (operation.operationId === 'getOffice') {
             // INV-06: the office A saved is not saved for anyone else.
             expect(response.status).toBe(200);
@@ -277,11 +429,12 @@ describe('the private columns', () => {
           if (operation.operationId === 'getPerson') {
             expect(response.status).toBe(200);
           }
+          // A public listing shows who runs: A's user id is public there by A's choice.
+          const shown = parameters.reads === 'publicRunner' ? target.userId.toLowerCase() : null;
           for (const text of forbidden) {
-            expect(
-              body,
-              `${operation.operationId} as ${auth === null ? 'logged out' : 'B'}`,
-            ).not.toContain(text);
+            if (text !== shown) {
+              expect(body, label).not.toContain(text);
+            }
           }
         }
       }
@@ -296,5 +449,17 @@ describe('the private columns', () => {
     expect(called).toContain('listOfficeCandidates');
     expect(called).toContain('listOffices');
     expect(called).toContain('getPerson');
+    for (const operationId of [
+      'listMyDeclarations',
+      'getDeclaration',
+      'listDeclarationForms',
+      'getDeclarationCalendar',
+      'getCalendarFeed',
+      'getCalendarToken',
+      'listOfficeDeclarations',
+      'listMyBookmarks',
+    ]) {
+      expect(called).toContain(operationId);
+    }
   });
 });

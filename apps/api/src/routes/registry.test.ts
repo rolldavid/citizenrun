@@ -13,8 +13,10 @@ import { createUnitDeps } from '../testing/unit-deps.ts';
 const REGISTRATION_EXEMPT_PATHS: readonly string[] = ['/v1/ws'];
 // The operations marked `clientHeader: 'exempt'`; each is in L-client-version's list of exempt routes.
 const CLIENT_HEADER_EXEMPT_OPERATIONS: readonly string[] = [
-  'getOpenApiDocument',
   'appleSignInCallback',
+  'getCalendarFeed',
+  'getDeclarationCalendar',
+  'getOpenApiDocument',
   'receiveAppleNotification',
 ];
 const AUTH_LEVELS: readonly string[] = ['none', 'optional', 'user', 'onboarded', 'admin'];
@@ -33,6 +35,11 @@ const SENSITIVE_PARAMETERS: readonly string[] = [
 // allowed a `token` parameter (INV-40).
 const Q_FORBIDDEN_OPERATIONS: readonly string[] = ['suggestPlaces'];
 const TOKEN_ALLOWED_OPERATIONS: readonly string[] = ['getCalendarFeed'];
+// The private calendar feed: the one operation whose path carries a credential (INV-40, D-252).
+const CALENDAR_FEED_PREFIX = '/v1/calendar/';
+const CALENDAR_FEED_PATH = '/v1/calendar/{file}';
+// Parameter names that would carry a credential or its digest in a URL.
+const CREDENTIAL_NAME = /token|secret|hash/i;
 const HTTP_METHODS = ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'];
 // Hono's method name for middleware added with `use`.
 const ANY_METHOD = 'ALL';
@@ -249,6 +256,46 @@ describe('the route registry', () => {
 
   it('no operation declares a sensitive query or path parameter', () => {
     expect(sensitiveParameters(document)).toEqual([]);
+  });
+
+  it('the calendar feed is the one token path', () => {
+    const underFeed = operations.filter((operation) =>
+      operation.path.startsWith(CALENDAR_FEED_PREFIX),
+    );
+    expect(
+      underFeed.map(
+        (operation) => `${operation.method} ${operation.path} ${operation.operationId}`,
+      ),
+    ).toEqual([`get ${CALENDAR_FEED_PATH} getCalendarFeed`]);
+    const [feed] = underFeed;
+    expect(feed === undefined ? {} : routeMetaOf(feed)).toMatchObject({
+      auth: 'none',
+      public: true,
+      clientHeader: 'exempt',
+    });
+    const credentialParameters: string[] = [];
+    for (const operation of operations) {
+      if (operation.operationId === 'getCalendarFeed') {
+        continue;
+      }
+      const parameters = operation.value['parameters'];
+      for (const parameter of Array.isArray(parameters) ? parameters : []) {
+        if (!isRecord(parameter) || (parameter['in'] !== 'query' && parameter['in'] !== 'path')) {
+          continue;
+        }
+        const name = typeof parameter['name'] === 'string' ? parameter['name'] : '';
+        if (CREDENTIAL_NAME.test(name)) {
+          credentialParameters.push(`${operation.operationId} ${name}`);
+        }
+      }
+    }
+    expect(credentialParameters).toEqual([]);
+    const createToken = operations.find(
+      (operation) => operation.operationId === 'createCalendarToken',
+    );
+    expect(createToken?.method).toBe('post');
+    expect(createToken?.path).toBe('/v1/me/calendar-token');
+    expect(createToken?.value['requestBody']).toBeUndefined();
   });
 
   it('the sensitive-parameter check finds each forbidden name', () => {
