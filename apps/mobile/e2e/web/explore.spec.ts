@@ -8,7 +8,11 @@ import {
   OfficeListPageSchema,
   SearchResultSchema,
 } from '@citizenrun/shared';
-import type { StartEmailSignInBody, VerifyEmailSignInBody } from '@citizenrun/shared';
+import type {
+  OfficeSummary,
+  StartEmailSignInBody,
+  VerifyEmailSignInBody,
+} from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 import type { Browser, Page, Response } from '@playwright/test';
 import { z } from 'zod';
@@ -196,6 +200,9 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     pageErrors.push(error.message);
   });
   await freezeClock(page);
+  /** The rows of the selected district's sheet and that district's id, kept from step 5. */
+  let sheetRows: OfficeSummary[] = [];
+  let selectedDistrict: string | null = null;
 
   await test.step('opens the grid of offices', async () => {
     const grid = page.waitForResponse(answersGet(operationPath('listExplore')));
@@ -312,7 +319,9 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     await page.mouse.click(centre.x, centre.y);
     const answer = await offices;
     expect(answer.ok(), 'GET /v1/offices of the district answers').toBe(true);
-    expect(OfficeListPageSchema.parse(await answer.json()).items.length).toBeGreaterThan(0);
+    sheetRows = OfficeListPageSchema.parse(await answer.json()).items;
+    selectedDistrict = new URL(answer.url()).searchParams.get('district');
+    expect(sheetRows.length).toBeGreaterThan(0);
     const sheet = page.getByTestId(explore.mapSheet);
     await expect(sheet).toBeVisible();
     await expect(sheet.locator('a[href^="/office/"]').first()).toBeVisible();
@@ -325,9 +334,24 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
 
   if (desktop) {
     await test.step('hovering a row highlights its district', async () => {
+      const sheet = page.getByTestId(explore.mapSheet);
+      // 07b 8.2 draws the hover casing under the selection's, so the highlight of a row of the
+      // selected district draws nothing new. A row of another district at the shown level shows
+      // it; with none in the list, the first row's district is the selection itself.
+      const other = sheetRows.find(
+        (row) => row.district.level === 'county' && row.district.id !== selectedDistrict,
+      );
       const before = await mapPixels(page);
-      await page.getByTestId(explore.mapSheet).locator('a[href^="/office/"]').first().hover();
-      await expectMapChanged(page, before);
+      if (other === undefined) {
+        expect(sheetRows[0]?.district.id, 'the first row is of the selected district').toBe(
+          selectedDistrict,
+        );
+        await sheet.locator('a[href^="/office/"]').first().hover();
+        await expectMapSame(page, before);
+      } else {
+        await sheet.locator(`a[href="/office/${other.slug}"]`).first().hover();
+        await expectMapChanged(page, before);
+      }
       await page.getByTestId(explore.resultsSentence).hover();
       await expectMapSame(page, before);
       await expectNoA11yViolations(page);
