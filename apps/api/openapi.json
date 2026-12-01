@@ -954,7 +954,14 @@
                   "area_too_large",
                   "not_in_results",
                   "account_too_new",
-                  "link_invalid"
+                  "link_invalid",
+                  "email_required",
+                  "push_not_supported",
+                  "office_not_runnable",
+                  "public_limit",
+                  "declaration_hidden",
+                  "declaration_ended",
+                  "ballot_line_invalid"
                 ]
               },
               "message": {
@@ -1723,7 +1730,13 @@
       },
       "LogoutBody": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "pushToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
       },
       "MapMeta": {
         "type": "object",
@@ -3314,8 +3327,9 @@
           },
           "declaredRunners": {
             "type": "array",
-            "items": {},
-            "maxItems": 0
+            "items": {
+              "$ref": "#/components/schemas/PublicDeclarationView"
+            }
           },
           "declaredRunnersCount": {
             "type": "integer",
@@ -4441,6 +4455,31 @@
           "viewer"
         ]
       },
+      "PublicDeclarationView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "office": {
+            "$ref": "#/components/schemas/OfficeRef"
+          },
+          "declaredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "user",
+          "office",
+          "declaredAt"
+        ]
+      },
       "QueryOfficesBody": {
         "type": "object",
         "properties": {
@@ -5375,6 +5414,65 @@
         "required": [
           "issueId",
           "starred"
+        ]
+      },
+      "UserSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatar": {
+            "$ref": "#/components/schemas/Media"
+          },
+          "claimedPerson": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "slug"
+            ]
+          },
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "following": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "following"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "handle",
+          "name",
+          "avatar",
+          "claimedPerson",
+          "viewer"
         ]
       },
       "VerifyEmailSignInBody": {

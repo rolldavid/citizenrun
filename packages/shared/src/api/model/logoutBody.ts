@@ -3,5 +3,9 @@
  */
 
 export interface LogoutBody {
-  [key: string]: unknown;
+  /**
+   * @minLength 1
+   * @maxLength 256
+   */
+  pushToken?: string;
 }
