@@ -272,7 +272,7 @@
   attribution: 'MIT Election Data + Science Lab, 2025, "Precinct-Level Returns 2022 by Individual State", https://doi.org/10.7910/DVN/UYQIEP, Harvard Dataverse, V5'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: DOI 10.7910/DVN/UYQIEP, version 5.0, released 2026-09-18, with no guestbook. Its codebook lists no non-vote marker beyond SCATTERING, which it counts as a write-in. File names vary by state (for example NC-cleaned-final3.tab, ak22_cleaned.tab, colorado_cleaned.tab).
+  notes: DOI 10.7910/DVN/UYQIEP, version 5.0, released 2026-09-18, with no guestbook. Its codebook lists no non-vote marker beyond SCATTERING, which it counts as a write-in. File names vary by state (for example NC-cleaned-final3.tab, ak22_cleaned.tab, colorado_cleaned.tab). Some state files write count lines as candidate rows. Read as non-votes are New York's ballot types (PUBLIC COUNTER, ABSENTEE / MILITARY, AFFIDAVIT, FEDERAL, SPECIAL VOTES, MANUALLY COUNTED EMERGENCY) and BLANK/VOID, Utah's CONTEST TOTALS and NOT ASSIGNED and Illinois's BLANK BALLOTS; read as write-in totals are Virginia's WRITE IN VOTES and Maine's OTHERS.
   hosts: [doi.org, dataverse.harvard.edu]
 
 - id: medsl-precinct-2024
@@ -287,7 +287,7 @@
   attribution: 'MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: DOI 10.7910/DVN/NYTPDU, version 1.0, released 2026-05-01, with no guestbook. The state files are 2024-<state>-precinct-general.csv or .tab. The lab's 2024 codebook lists the non-vote markers OVERVOTES and UNDERVOTES and the write-in total WRITE-IN; Vermont's file also writes BLANKS and TOTAL VOTES CAST as candidate rows. Some states write votes and magnitude with a zero fraction (198.0). robots.txt of dataverse.harvard.edu answered 202 with no rules.
+  notes: DOI 10.7910/DVN/NYTPDU, version 1.0, released 2026-05-01, with no guestbook. The state files are 2024-<state>-precinct-general.csv or .tab. The lab's 2024 codebook lists the non-vote markers OVERVOTES and UNDERVOTES and the write-in total WRITE-IN; Vermont's file also writes BLANKS and TOTAL VOTES CAST as candidate rows. Other state files write count lines as candidate rows. Read as non-votes are Maine's TOTAL BALLOTS CAST, New Jersey's CONTEST TOTAL, Oregon's CAST VOTES, Illinois's BLANK BALLOTS and NO CANDIDATE, Nevada's NONE OF THESE CANDIDATES and New York's UNDERVOTES-VOIDS; read as write-in totals are Massachusetts's ALL OTHERS and New York's MISC. Some states write votes and magnitude with a zero fraction (198.0). robots.txt of dataverse.harvard.edu answered 202 with no rules.
   hosts: [doi.org, dataverse.harvard.edu]
 
 - id: tiger-cd-past

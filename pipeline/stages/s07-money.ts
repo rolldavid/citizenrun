@@ -1,7 +1,7 @@
 // Stage 7, money (PIPE-results-money, D-324): the ending cash of incumbent members of Congress from
 // the FEC all-candidates files, as facts on their current officeholder rows. Cash is the summary
 // file's COH_COP, never a sum of transactions.
-import { BOfficeholderSchema } from '@citizenrun/shared';
+import { BOfficeSchema, BOfficeholderSchema } from '@citizenrun/shared';
 import type { BOfficeholder } from '@citizenrun/shared';
 import { z } from 'zod';
 import { FactSchema } from '../lib/facts.ts';
@@ -39,30 +39,77 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** True when `a` is the newer row: the later coverage end, or the later cycle on the same date. */
-function newer(a: WeballRow, b: WeballRow): boolean {
+/** The first letter of the CAND_ID of a campaign for an office type: S for the Senate, H for the House. */
+const FEC_OFFICE_LETTER: Readonly<Record<string, string>> = Object.freeze({
+  'us-senate': 'S',
+  'us-house': 'H',
+});
+
+/** Missing cash sorts below every value. */
+function cashOrder(row: WeballRow): number {
+  return row.cohCopCents ?? Number.NEGATIVE_INFINITY;
+}
+
+/**
+ * True when `a` is the better row: the later coverage end, then the later cycle on the same date,
+ * then the larger cash, then the CAND_ID in byte order, so the choice never depends on file order.
+ */
+function better(a: WeballRow, b: WeballRow): boolean {
   const aEnd = a.coverageEnd ?? '';
   const bEnd = b.coverageEnd ?? '';
-  return aEnd !== bEnd ? aEnd > bEnd : a.cycle > b.cycle;
+  if (aEnd !== bEnd) {
+    return aEnd > bEnd;
+  }
+  if (a.cycle !== b.cycle) {
+    return a.cycle > b.cycle;
+  }
+  if (cashOrder(a) !== cashOrder(b)) {
+    return cashOrder(a) > cashOrder(b);
+  }
+  return byteOrder(a.candId, b.candId) < 0;
+}
+
+/**
+ * The row of a holder's cash among their person's incumbent rows: only the campaigns for the office
+ * held when one of them is listed (a senator's old House committee is never her Senate cash, D-324),
+ * then the newest of those.
+ */
+function holderRow(
+  rows: readonly WeballRow[],
+  officeTypeId: string | undefined,
+): WeballRow | undefined {
+  const letter = officeTypeId === undefined ? undefined : FEC_OFFICE_LETTER[officeTypeId];
+  const forOffice = letter === undefined ? [] : rows.filter((row) => row.candId.startsWith(letter));
+  const pool = forOffice.length > 0 ? forOffice : rows;
+  let best: WeballRow | undefined;
+  for (const row of pool) {
+    if (best === undefined || better(row, best)) {
+      best = row;
+    }
+  }
+  return best;
 }
 
 /**
  * The cash facts of the officeholder rows: for each current holder whose person is a member of
- * Congress, three facts from the incumbent row with the newest coverage end across both cycles.
- * Counts: `incumbents` and `matched` are distinct incumbent CAND_IDs (matched to a bioguide id or
- * not, `fec_unmatched`); `coverage_end_missing` counts incumbent rows with no readable date;
- * `cash_invalid` counts members whose newest row has no readable or a negative cash value.
+ * Congress, three facts from one incumbent row across both cycles: a campaign for the office the
+ * holder holds (by `officeTypes`, the office type of each office key) when the person has one,
+ * then the newest coverage end. Counts: `incumbents` and `matched` are distinct incumbent CAND_IDs
+ * (matched to a bioguide id or not, `fec_unmatched`); `coverage_end_missing` counts incumbent rows
+ * with no readable date; `cash_invalid` counts members whose chosen row has no readable or a
+ * negative cash value.
  */
 export function cashFacts(input: {
   rows: readonly WeballRow[];
   fecToBioguide: ReadonlyMap<string, string>;
   officeholders: readonly BOfficeholder[];
+  officeTypes?: ReadonlyMap<string, string>;
   checkedAt: string;
 }): { facts: readonly Fact[]; counts: Readonly<Record<string, number>> } {
   const incumbents = new Set<string>();
   const unmatched = new Set<string>();
   let coverageEndMissing = 0;
-  const newest = new Map<string, WeballRow>();
+  const perPerson = new Map<string, WeballRow[]>();
   for (const row of input.rows) {
     if (row.ici !== 'I') {
       continue;
@@ -77,10 +124,9 @@ export function cashFacts(input: {
       coverageEndMissing += 1;
       continue;
     }
-    const known = newest.get(bioguide);
-    if (known === undefined || newer(row, known)) {
-      newest.set(bioguide, row);
-    }
+    const known = perPerson.get(bioguide) ?? [];
+    known.push(row);
+    perPerson.set(bioguide, known);
   }
 
   const facts: Fact[] = [];
@@ -91,7 +137,7 @@ export function cashFacts(input: {
     if (bioguide === undefined || holder.until !== null) {
       continue;
     }
-    const row = newest.get(bioguide);
+    const row = holderRow(perPerson.get(bioguide) ?? [], input.officeTypes?.get(holder.office_key));
     if (row === undefined || row.coverageEnd === null) {
       continue;
     }
@@ -192,11 +238,13 @@ async function runState(
   const { map, conflicts } = fecIdsToBioguide((await deps.loadLegislators(ctx)).text);
   const officeholders =
     (await loadStageRows(ctx, 's02-known', state, 'officeholders', BOfficeholderSchema)) ?? [];
+  const offices = (await loadStageRows(ctx, 's02-known', state, 'offices', BOfficeSchema)) ?? [];
   const { facts, counts } = cashFacts({
     // A state's incumbents are the rows of its office state.
     rows: weball.rows.filter((row) => row.officeState === state),
     fecToBioguide: map,
     officeholders,
+    officeTypes: new Map(offices.map((office) => [office.slug, office.office_type_id])),
     checkedAt: ctx.now.toISOString(),
   });
   const coverage = Object.entries({ ...counts, fec_ids_conflicts: conflicts })
