@@ -416,6 +416,69 @@ export const results = pgTable(
 export type ResultRow = typeof results.$inferSelect;
 export type NewResultRow = typeof results.$inferInsert;
 
+/**
+ * Official candidate forms from public sources, with their hashes and tested field maps
+ * (T-forms). A `fillable` form needs a field map; nothing a runner types into a form is stored.
+ */
+export const forms = pgTable(
+  'forms',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    state: char('state', { length: 2 }).notNull(),
+    officeTypeId: text('office_type_id'),
+    jurisdictionId: uuid('jurisdiction_id'),
+    kind: text('kind').notNull(),
+    ballotLine: text('ballot_line'),
+    title: text('title').notNull(),
+    sourceUrl: text('source_url').notNull(),
+    objectKey: text('object_key').notNull(),
+    sha256: text('sha256').notNull(),
+    fieldMap: jsonb('field_map').$type<Record<string, unknown>>(),
+    status: text('status').notNull(),
+    checkByHand: boolean('check_by_hand').notNull().default(false),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'forms_office_type_id_fkey',
+      columns: [table.officeTypeId],
+      foreignColumns: [officeTypes.id],
+    }),
+    foreignKey({
+      name: 'forms_jurisdiction_id_fkey',
+      columns: [table.jurisdictionId],
+      foreignColumns: [jurisdictions.id],
+    }),
+    unique('forms_source_key_key').on(table.sourceKey),
+    check('forms_state_check', sql`${table.state} ~ '^[A-Z]{2}$'`),
+    check(
+      'forms_kind_check',
+      sql`${table.kind} in ('declaration', 'petition', 'finance_registration', 'other')`,
+    ),
+    check('forms_status_check', sql`${table.status} in ('fillable', 'link_only')`),
+    check(
+      'forms_ballot_line_check',
+      sql`${table.ballotLine} ~ '^(party:[a-z][a-z0-9_]{0,39}|independent|write_in)$'`,
+    ),
+    check('forms_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
+    check('forms_sha256_check', sql`${table.sha256} ~ '^[0-9a-f]{64}$'`),
+    check(
+      'forms_field_map_check',
+      sql`${table.status} = 'link_only' or ${table.fieldMap} is not null`,
+    ),
+    index('forms_lookup').on(table.state, table.officeTypeId),
+    index('forms_jurisdiction')
+      .on(table.jurisdictionId)
+      .where(sql`${table.jurisdictionId} is not null`),
+    index('forms_object_key').on(table.objectKey),
+  ],
+);
+
+export type FormRow = typeof forms.$inferSelect;
+export type NewFormRow = typeof forms.$inferInsert;
+
 /** Words that widen a search query (T-search_synonyms). `term` is lower case. */
 export const searchSynonyms = pgTable('search_synonyms', {
   term: text('term').primaryKey(),

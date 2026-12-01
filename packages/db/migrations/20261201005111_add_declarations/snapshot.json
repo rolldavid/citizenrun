@@ -1,0 +1,724 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "4450f48a-ef8b-4302-8853-e8c50468d872",
+  "prevIds": [
+    "37375e63-42fe-4132-8404-b19a26a2e49b"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "declarations"
+      ],
+      "writes": [
+        "s|tbl|public.declarations",
+        "n|tbl|public.declarations",
+        "e|tbl|public.declarations",
+        "n|rel|public.declarations",
+        "n|type|public.declarations",
+        "n|rel|public.declarations_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "declarations",
+        "declarations_one_open"
+      ],
+      "writes": [
+        "s|idx|public.declarations_one_open",
+        "n|idx|public.declarations_one_open",
+        "e|idx|public.declarations_one_open",
+        "n|rel|public.declarations_one_open"
+      ],
+      "reads": [
+        "n|tbl|public.declarations",
+        "n|sch|public",
+        "n|col|public.declarations.user_id",
+        "n|col|public.declarations.office_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "declarations",
+        "declarations_user"
+      ],
+      "writes": [
+        "s|idx|public.declarations_user",
+        "n|idx|public.declarations_user",
+        "e|idx|public.declarations_user",
+        "n|rel|public.declarations_user"
+      ],
+      "reads": [
+        "n|tbl|public.declarations",
+        "n|sch|public",
+        "n|col|public.declarations.user_id",
+        "n|col|public.declarations.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "declarations",
+        "declarations_office_public"
+      ],
+      "writes": [
+        "s|idx|public.declarations_office_public",
+        "n|idx|public.declarations_office_public",
+        "e|idx|public.declarations_office_public",
+        "n|rel|public.declarations_office_public"
+      ],
+      "reads": [
+        "n|tbl|public.declarations",
+        "n|sch|public",
+        "n|col|public.declarations.office_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "declarations",
+        "declarations_office"
+      ],
+      "writes": [
+        "s|idx|public.declarations_office",
+        "n|idx|public.declarations_office",
+        "e|idx|public.declarations_office",
+        "n|rel|public.declarations_office"
+      ],
+      "reads": [
+        "n|tbl|public.declarations",
+        "n|sch|public",
+        "n|col|public.declarations.office_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "declarations",
+        "declarations_election"
+      ],
+      "writes": [
+        "s|idx|public.declarations_election",
+        "n|idx|public.declarations_election",
+        "e|idx|public.declarations_election",
+        "n|rel|public.declarations_election"
+      ],
+      "reads": [
+        "n|tbl|public.declarations",
+        "n|sch|public",
+        "n|col|public.declarations.election_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "declarations",
+        "declarations_candidacy"
+      ],
+      "writes": [
+        "s|idx|public.declarations_candidacy",
+        "n|idx|public.declarations_candidacy",
+        "e|idx|public.declarations_candidacy",
+        "n|rel|public.declarations_candidacy"
+      ],
+      "reads": [
+        "n|tbl|public.declarations",
+        "n|sch|public",
+        "n|col|public.declarations.candidacy_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "declarations"
+      ],
+      "writes": [
+        "s|fk|public.declarations.declarations_user_id_fkey",
+        "n|fk|public.declarations.declarations_user_id_fkey",
+        "e|fk|public.declarations.declarations_user_id_fkey",
+        "n|con|public.declarations.declarations_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.declarations",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.declarations.user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "declarations"
+      ],
+      "writes": [
+        "s|fk|public.declarations.declarations_office_id_fkey",
+        "n|fk|public.declarations.declarations_office_id_fkey",
+        "e|fk|public.declarations.declarations_office_id_fkey",
+        "n|con|public.declarations.declarations_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.declarations",
+        "n|sch|public",
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.declarations.office_id",
+        "n|col|public.offices.id",
+        "e|uniqueness|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "declarations"
+      ],
+      "writes": [
+        "s|fk|public.declarations.declarations_election_id_fkey",
+        "n|fk|public.declarations.declarations_election_id_fkey",
+        "e|fk|public.declarations.declarations_election_id_fkey",
+        "n|con|public.declarations.declarations_election_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.declarations",
+        "n|sch|public",
+        "n|tbl|public.elections",
+        "n|sch|public",
+        "n|col|public.declarations.election_id",
+        "n|col|public.elections.id",
+        "e|uniqueness|public.elections.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "declarations"
+      ],
+      "writes": [
+        "s|fk|public.declarations.declarations_candidacy_id_fkey",
+        "n|fk|public.declarations.declarations_candidacy_id_fkey",
+        "e|fk|public.declarations.declarations_candidacy_id_fkey",
+        "n|con|public.declarations.declarations_candidacy_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.declarations",
+        "n|sch|public",
+        "n|tbl|public.candidacies",
+        "n|sch|public",
+        "n|col|public.declarations.candidacy_id",
+        "n|col|public.candidacies.id",
+        "e|uniqueness|public.candidacies.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "declarations",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "office_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "election_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "candidacy_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "is_public",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "ballot_line",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "plan_state",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "name_in_alerts",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "announced_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "hidden_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "ended_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "declarations_one_open",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "office_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"ended_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "declarations_user",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": true,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "declarations_office_public",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "office_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"is_public\" and \"ended_at\" is null and \"hidden_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "declarations_office",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "office_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"ended_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "declarations_election",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "election_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"ended_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "declarations_candidacy",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "candidacy_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"candidacy_id\" is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "declarations_user_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "declarations_office_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "offices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "declarations_election_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "election_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "elections",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "declarations_candidacy_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "candidacy_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "candidacies",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "declarations_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "declarations",
+        "name": "declarations_ballot_line_check",
+        "value": "\"ballot_line\" ~ '^(party:[a-z][a-z0-9_]{0,39}|independent|write_in)$'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
