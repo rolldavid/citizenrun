@@ -62,6 +62,19 @@ export const ERROR_CODES = {
   not_in_results: { status: 422, message: 'The office was not shown by this search.' },
   account_too_new: { status: 422, message: 'The account is too new for this action.' },
   link_invalid: { status: 422, message: 'The link is not a safe https link.' },
+  email_required: { status: 422, message: 'An email address is required for this setting.' },
+  push_not_supported: {
+    status: 422,
+    message: 'Push notifications are not available on this platform.',
+  },
+  office_not_runnable: { status: 422, message: 'This office cannot be run for.' },
+  public_limit: { status: 422, message: 'Too many public declarations.' },
+  declaration_hidden: { status: 403, message: 'The declaration was hidden by an admin.' },
+  declaration_ended: { status: 422, message: 'The declaration has ended.' },
+  ballot_line_invalid: {
+    status: 422,
+    message: 'The ballot line is not available for this office.',
+  },
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
