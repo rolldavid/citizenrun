@@ -1,11 +1,13 @@
 # TEST-maestro-office: the office page of officeWithDeadline opened by link, its deal line and its
 # sources; Follow and Bookmark change state at once and keep it after the app is stopped and opened
-# again. Targets are found by id; text only asserts, and finds only the system's own prompt.
+# again; Run stands beside them. Targets are found by id; text only asserts, and finds only the
+# system's own prompt.
 # The asserted words are the English catalog's (common:ui.actions.following, .bookmarked, .follow),
 # written here because the job passes no catalog value.
 appId: ${APP_ID}
 tags:
   - m02
+  - m04
   - office
 ---
 - launchApp:
@@ -111,3 +113,21 @@ tags:
     visible:
       id: 'office.sources-sheet'
     timeout: 15000
+# Run stands in the action bar beside Follow and Bookmark. The page is opened again, so no sheet
+# lies over the bar.
+- stopApp
+- launchApp
+- openLink: ${APP_SCHEME}://office/${officeWithDeadline}
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'office.run-button'
+    timeout: 30000
+- assertVisible:
+    id: 'office.run-button'
+- assertVisible:
+    id: 'office.follow-button'
+- assertVisible:
+    id: 'office.bookmark-button'

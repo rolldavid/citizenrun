@@ -1,0 +1,32 @@
+# Signs a seed user in with the email code, as the office flow does: the app starts the sign-in for
+# EMAIL, and the code is read from the local stack's dev mailbox and typed. The flow that runs this
+# has launched the app; an account that exists goes straight in. Targets are found by id.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible:
+      id: 'auth.welcome-start'
+    timeout: 30000
+- tapOn:
+    id: 'auth.welcome-start'
+- tapOn:
+    id: 'auth.email-option'
+- tapOn:
+    id: 'auth.email-field'
+- inputText: ${EMAIL}
+- hideKeyboard
+- tapOn:
+    id: 'auth.email-continue'
+# The code is sent before the code step shows.
+- extendedWaitUntil:
+    visible:
+      id: 'auth.code-field'
+    timeout: 15000
+- runScript:
+    file: ../scripts/read-code.js
+    env:
+      EMAIL: ${EMAIL}
+- tapOn:
+    id: 'auth.code-field'
+# The field sends the code at the sixth digit.
+- inputText: ${output.code}

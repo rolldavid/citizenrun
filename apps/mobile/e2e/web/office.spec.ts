@@ -17,7 +17,8 @@ import { readCode } from './helpers/mailbox.ts';
 import { shot } from './helpers/shot.ts';
 
 // TEST-e2e-office: the office page of a seeded office with a known deadline, its sources, Follow and
-// Bookmark, and an office whose pay is not known, as seed user 01 in all four projects.
+// Bookmark, an office whose pay is not known, and Run in the action bar beside Follow and Bookmark,
+// as seed user 01 in all four projects.
 
 const { office } = SELECTORS;
 
@@ -279,9 +280,6 @@ test('step 1: the office page shows the deal and every act-on field', async ({
   for (const field of ACT_ON_FIELDS) {
     await unknownOrSourced(page, field);
   }
-  // Run is not drawn (00 section 13.4).
-  await expect(page.getByTestId(office.runButton)).toHaveCount(0);
-
   const viewport = page.viewportSize();
   if (viewport === null) {
     throw new Error('The project has no viewport');
@@ -399,4 +397,25 @@ test('step 4: an office whose pay is not known says so', async ({ page }) => {
   await expect(deal).toContainText(cards.deal.payUnknown);
   await expectNoA11yViolations(page);
   await shot(page, 'office-not-known');
+});
+
+test('step 5: Run stands in the action bar before Follow and Bookmark', async ({ page }) => {
+  const { officeWithDeadline } = seedFacts();
+  await page.goto(`/office/${officeWithDeadline}`);
+  await expect(page.getByTestId(office.dealLine)).toBeVisible();
+  // The sticky bar on a phone, the action card on a desktop: the one that is drawn.
+  const actions = page.locator(`[data-testid="${office.actions}"]:visible`);
+  await expect(actions).toHaveCount(1);
+  const parts = [office.runButton, office.followButton, office.bookmarkButton];
+  const order = await actions
+    .locator(parts.map((id) => `[data-testid="${id}"]`).join(', '))
+    .evaluateAll((elements) => elements.map((element) => element.getAttribute('data-testid')));
+  expect(order, 'Run, Follow and Bookmark in that order').toEqual(parts);
+  const run = actions.getByTestId(office.runButton);
+  await expect(run).toBeEnabled();
+  // The seed may have the user running for the office: Running keeps Run's name after its own.
+  const { runLong, running } = common.ui.actions;
+  const name = (await run.getAttribute('aria-label')) ?? '';
+  expect([runLong, `${running}. ${runLong}`], 'Run is named for the office').toContain(name);
+  await expectNoA11yViolations(page);
 });

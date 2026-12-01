@@ -1,0 +1,104 @@
+# TEST-maestro-run: Run on partisanOffice, the independent line and its deadline, "Add to calendar"
+# with the calendar permission allowed and the app's confirmation, then the push permission asked
+# after Run and allowed, which takes the offer away. The user is withdrawn at the end, as the web
+# journey leaves them. Targets are found by id; text finds only the system's own prompts. The flow
+# passes with PUSH_CONFIGURED true or false: what settings show for the device comes with the
+# notification settings screen.
+appId: ${APP_ID}
+tags:
+  - m04
+  - run
+---
+# Both permissions unset, so both system dialogs appear.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    permissions:
+      calendar: unset
+      notifications: unset
+- runFlow:
+    file: subflows/sign-in-seed.yaml
+    env:
+      EMAIL: seed_user_05@example.test
+- openLink: ${APP_SCHEME}://office/${partisanOffice}
+# The iOS simulator asks before it opens a link in the app.
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'office.run-button'
+    timeout: 30000
+# Run, or Running when the seed has the user running already: either opens the plan.
+- tapOn:
+    id: 'office.run-button'
+- extendedWaitUntil:
+    visible:
+      id: 'run.sheet'
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: 'run.ballot-line-independent'
+    direction: DOWN
+- tapOn:
+    id: 'run.ballot-line-independent'
+# The deadline block stands above the ballot lines.
+- scrollUntilVisible:
+    element:
+      id: 'run.deadline-live'
+    direction: UP
+- assertVisible:
+    id: 'run.deadline-live'
+- scrollUntilVisible:
+    element:
+      id: 'run.calendar-add'
+    direction: DOWN
+- tapOn:
+    id: 'run.calendar-add'
+# The system's own dialog: Android's "Allow", iOS 17's "Allow Full Access" or write-only "Allow".
+- runFlow:
+    when:
+      visible:
+        text: 'Allow( Full Access)?'
+    commands:
+      - tapOn:
+          text: 'Allow( Full Access)?'
+- extendedWaitUntil:
+    visible:
+      id: 'run.calendar-added'
+    timeout: 15000
+# The app asks for notifications after Run, from the alerts block near the top of the plan.
+- scrollUntilVisible:
+    element:
+      id: 'run.push-enable'
+    direction: UP
+- tapOn:
+    id: 'run.push-enable'
+# The system's own dialog. A text match is whole, so "Don't Allow" is never pressed.
+- runFlow:
+    when:
+      visible:
+        text: 'Allow'
+    commands:
+      - tapOn:
+          text: 'Allow'
+# Granted: the offer is gone.
+- extendedWaitUntil:
+    notVisible:
+      id: 'run.push-enable'
+    timeout: 15000
+- assertNotVisible:
+    id: 'run.push-enable'
+# Withdrawn, so the next run starts as this one did.
+- scrollUntilVisible:
+    element:
+      id: 'run.withdraw'
+    direction: DOWN
+- tapOn:
+    id: 'run.withdraw'
+- tapOn:
+    id: 'run.withdraw-confirm'
+- extendedWaitUntil:
+    visible:
+      id: 'office.run-button'
+    timeout: 15000

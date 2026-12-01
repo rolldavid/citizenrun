@@ -129,6 +129,48 @@ export const SELECTORS = {
       'office.effort-assumption',
       (key: string) => `office.effort-assumption-${key}`,
     ),
+    // The people who say they are running: the block, each row from 0 in order, and Show all.
+    declaredRunners: 'office.declared-runners',
+    declaredRunner: derived('office.declared-runner', (index: string) => {
+      return `office.declared-runner-${index}`;
+    }),
+    declaredShowAll: 'office.declared-show-all',
+  },
+  run: {
+    // The run plan: a sheet on a phone, a page wider.
+    sheet: 'run.sheet',
+    // The sheet's close control on a phone; wider, the app bar's back button leaves the plan.
+    close: 'run.close',
+    // The deadline block, whose day count changes with the clock.
+    deadline: 'run.deadline-live',
+    // Each option of the ballot-line choice by its value: `party-democratic`, `independent`,
+    // `write-in`, `nonpartisan`.
+    ballotLine: derived('run.ballot-line', (value: string) => `run.ballot-line-${value}`),
+    // Each checklist row, by its step id, which is written with `_` as `-`.
+    step: derived('run.step', (stepId: string) => `run.step-${stepId.replace(/_/g, '-')}`),
+    // A dated step's deadline, inside its row.
+    stepDeadline: 'run.step-deadline',
+    stepSheet: 'run.step-sheet',
+    stepSource: 'run.step-source',
+    // A paperwork row's button that opens the form sheet, by the form's id.
+    formFill: derived('run.form', (formId: string) => `run.form-${formId}-fill`),
+    fillSheet: 'run.fill-sheet',
+    // One field of the form sheet per source, written with `_` as `-`.
+    fillField: derived('run.fill-field', (source: string) => {
+      return `run.fill-field-${source.replace(/_/g, '-')}`;
+    }),
+    fillSubmit: 'run.fill-submit',
+    fillPreview: 'run.fill-preview',
+    fillDownload: 'run.fill-download',
+    calendarAdd: 'run.calendar-add',
+    calendarAdded: 'run.calendar-added',
+    calendarDownload: 'run.calendar-download',
+    pushEnable: 'run.push-enable',
+    publicToggle: 'run.public-toggle',
+    publicDialog: 'run.public-dialog',
+    publicConfirm: 'run.public-confirm',
+    withdraw: 'run.withdraw',
+    withdrawConfirm: 'run.withdraw-confirm',
   },
   explore: {
     screen: 'explore.screen',
@@ -273,6 +315,10 @@ export const SELECTORS = {
     locationRetry: 'settings.location-retry',
     locationRemove: 'settings.location-remove',
     locationRemoveConfirm: 'settings.location-remove-confirm',
+  },
+  shell: {
+    // A screen's back button in the app bar.
+    appBarBack: 'shell.app-bar-back',
   },
   system: {
     adultsOnly: 'system.adults-only',
