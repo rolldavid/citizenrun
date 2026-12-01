@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from '@testing-library/react';
+import { act, cleanup, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import type * as ReactNative from 'react-native';
@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, size, space } from '@/ui/tokens';
+import { color, rule, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { Button } from './button';
@@ -315,6 +315,32 @@ describe('ProfileHeader', () => {
     expect(column?.contains(within(header).getByRole('heading'))).toBe(false);
     // No credit, no line for one.
     expect(within(draw(STATES.person)).queryByText(CREDIT)).toBeNull();
+  });
+
+  it('the credit column keeps a hairline over its widest word, so no word loses its last mark', () => {
+    const header = draw(STATES.personWithPhoto);
+    // jsdom lays nothing out, so each layout handler the page keeps on an element is called directly:
+    // https://github.com/necolas/react-native-web/blob/0.21.2/packages/react-native-web/src/modules/useElementLayout/index.js
+    const layOut = (element: Element, width: number): void => {
+      const handler: unknown = Reflect.get(element, '__reactLayoutHandler');
+      if (typeof handler !== 'function') throw new Error('the element listens for no layout');
+      act(() => {
+        Reflect.apply(handler, element, [
+          { nativeEvent: { layout: { x: 0, y: 0, width, height: 0 } } },
+        ]);
+      });
+    };
+    const column = within(header).getByText(CREDIT).closest<HTMLElement>('[style*="width"]');
+    if (column === null) throw new Error('the credit stands in no column');
+    layOut(column, size.avatar.xl);
+    // "Photographer," is reported at the photo's own width, though it is a fraction wider.
+    const word = [...header.querySelectorAll('[aria-hidden="true"] *')].find(
+      (element) => element.children.length === 0 && element.textContent === 'Photographer,',
+    );
+    const run = word?.parentElement;
+    if (run === null || run === undefined) throw new Error('the word is not measured');
+    layOut(run, size.avatar.xl);
+    expect(column.style.width).toBe(`${String(size.avatar.xl + rule.hairline)}px`);
   });
 
   it('blocked replaces the rest', () => {
