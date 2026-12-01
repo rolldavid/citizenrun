@@ -496,7 +496,8 @@ describe('J-notify.push', () => {
     expect(push.messages).toHaveLength(1);
   });
 
-  it('the same job twice pushes once', async () => {
+  // The same job twice pushes once.
+  it('is idempotent', async () => {
     const { notification } = await changedScene();
     const push = new FakePush();
     await run(single(notification.id), DAY, push);

@@ -19,6 +19,7 @@ import {
   insertUser,
 } from '@citizenrun/db/testing';
 import type { DeclarationOverrides } from '@citizenrun/db/testing';
+import { newId } from '@citizenrun/shared';
 import type { DeadlineChange, JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { asc, eq, sql } from 'drizzle-orm';
@@ -536,6 +537,37 @@ describe('J-notify.event deadline_changed', () => {
     expect(await rows()).toHaveLength(1);
     expect(await peekQueue('notify.push')).toHaveLength(1);
     expect(await peekQueue('notify.email')).toHaveLength(1);
+  });
+});
+
+describe('J-notify.event retried', () => {
+  // A retry of the same job, after a run that committed, writes and sends nothing more.
+  it('is idempotent', async () => {
+    const db = getTestDb();
+    const { id: officeId } = await office();
+    const follower = await insertUser(db);
+    await insertFollow(db, { followerId: follower.id, targetType: 'office', targetId: officeId });
+    const declaration = await publicDeclaration({ officeId });
+    const payload: NotifyEvent = { event: 'public_declaration', declarationId: declaration.id };
+    const job = { id: newId(), createdOn: new Date(NOW) };
+
+    const first = await runJob(notifyEvent, payload, {
+      clock: new FakeClock(NOW),
+      job: { ...job, retryCount: 0 },
+    });
+    const written = await rows();
+    const pushes = (await peekQueue('notify.push')).map((queued) => queued.id);
+    const second = await runJob(notifyEvent, payload, {
+      clock: new FakeClock('2027-03-02T15:05:00.000Z'),
+      job: { ...job, retryCount: 1 },
+    });
+
+    expect(first.outcome).toBe('completed');
+    expect(second.outcome).toBe('completed');
+    expect(written).toHaveLength(1);
+    expect(await rows()).toEqual(written);
+    expect((await peekQueue('notify.push')).map((queued) => queued.id)).toEqual(pushes);
+    expect((await announcedAt(declaration.id))?.toISOString()).toBe(NOW);
   });
 });
 

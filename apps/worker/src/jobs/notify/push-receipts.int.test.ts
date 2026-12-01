@@ -184,7 +184,8 @@ describe('J-notify.push-receipts', () => {
     expect(await ticketIds()).toEqual([ticket.id]);
   });
 
-  it('the same job twice reads the receipts once', async () => {
+  // The same job twice reads the receipts once.
+  it('is idempotent', async () => {
     const db = getTestDb();
     const ticket = await insertPushTicket(db);
     const push = new FakePush();

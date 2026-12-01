@@ -12,6 +12,7 @@ import {
   insertUser,
 } from '@citizenrun/db/testing';
 import type { DeclarationOverrides, UserOverrides } from '@citizenrun/db/testing';
+import { newId } from '@citizenrun/shared';
 import { FakeClock, eachZone } from '@citizenrun/shared/testing';
 import { asc, eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
@@ -272,6 +273,24 @@ describe('J-notify.deadlines', () => {
     expect(await queuedFor('notify.email', ids)).toEqual([
       { template: 'deadline_reminder', notificationId: ids[0] },
     ]);
+  });
+
+  // A retry of the same job, after a run that committed, writes and queues nothing more.
+  it('is idempotent', async () => {
+    const fixture = await fixtureOffice();
+    const { userId } = await declarer(fixture);
+    const job = { id: newId(), createdOn: new Date(at(14)) };
+    const clock = new FakeClock(at(14));
+    const first = await runJob(notifyDeadlines, {}, { clock, job: { ...job, retryCount: 0 } });
+    const second = await runJob(notifyDeadlines, {}, { clock, job: { ...job, retryCount: 1 } });
+
+    expect(first.outcome).toBe('completed');
+    expect(second.outcome).toBe('completed');
+    const rows = await remindersOf(userId);
+    expect(rows).toHaveLength(1);
+    const ids = rows.map((row) => row.id);
+    expect(await queuedFor('notify.push', ids)).toHaveLength(1);
+    expect(await queuedFor('notify.email', ids)).toHaveLength(1);
   });
 
   it('late or missed runs', async () => {
