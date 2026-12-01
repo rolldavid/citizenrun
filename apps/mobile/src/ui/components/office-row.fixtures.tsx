@@ -18,6 +18,9 @@ const KNOWN = {
   href: '/office/fixture-county-treasurer',
 } as const;
 
+/** The same office as a run of the viewer's own: no tag, no action, and the run plan as where it leads. */
+const RUNNING = { ...KNOWN, href: '/office/fixture-county-treasurer/run' } as const;
+
 export const STATES = {
   known: { ...KNOWN, testID: 'gallery.office-row-known' },
   // Seven days or fewer left: the flag before the date.
@@ -62,6 +65,43 @@ export const STATES = {
     testID: 'gallery.office-row-with-action',
   },
   noDeadline: { ...KNOWN, deadline: null, testID: 'gallery.office-row-no-deadline' },
+  // A run of the viewer's own: the line says who can see it, and the row opens its run plan.
+  runningPrivate: {
+    ...RUNNING,
+    line: 'Only you can see this',
+    deadline: 'closes Sat, Dec 5',
+    testID: 'gallery.office-row-running-private',
+  },
+  // A public run with five days left: the flag before the date.
+  runningPublic: {
+    ...RUNNING,
+    line: 'Public · listed as not verified',
+    deadline: 'closes Fri, Nov 20',
+    flag: '5 days to file',
+    testID: 'gallery.office-row-running-public',
+  },
+  // Filing has closed and the office's page no longer lists the run.
+  runningPublicUnlisted: {
+    ...RUNNING,
+    line: 'Public · no longer listed',
+    deadline: 'closed Mon, Oct 26',
+    testID: 'gallery.office-row-running-public-unlisted',
+  },
+  runningFiled: {
+    ...RUNNING,
+    line: 'Filed · verified',
+    testID: 'gallery.office-row-running-filed',
+  },
+  // A title of 120 characters: two lines at most.
+  runningLongTitle: {
+    ...RUNNING,
+    illustration: 'water-district-board',
+    title:
+      'Fixture Regional Water Quality Control and Groundwater Management District Board of Directors, Seat Four, Lower Basin II',
+    line: 'Only you can see this',
+    href: '/office/fixture-water-quality-district-seat-4/run',
+    testID: 'gallery.office-row-running-long-title',
+  },
 } as const satisfies Readonly<Record<string, OfficeRowProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};
