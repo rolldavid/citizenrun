@@ -1,4 +1,11 @@
 export const notifications = {
+  channel: {
+    social: 'Likes, comments and follows',
+    messages: 'Messages',
+    civic: 'Offices and candidates',
+    deadlines: 'Filing deadlines',
+    account: 'Your account',
+  },
   email: {
     footerOps: 'Operational alert for the {{appName}} {{env}} environment.',
     footerAddress: '{{appName}}, {{postalAddress}}',
