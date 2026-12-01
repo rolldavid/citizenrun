@@ -1,0 +1,4 @@
+# Free and low-cost trainings for people running for office, listed at the end of a run plan.
+# Each entry is an object with exactly the keys name, url, scope and cost; url is an https link to the organiser's own page.
+# The run plan hides the list while it is empty. TRAINING_LINKS in packages/rules mirrors this file, and a pipeline test checks both agree.
+[]

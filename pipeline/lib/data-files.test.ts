@@ -1,6 +1,7 @@
 import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { TRAINING_LINKS } from '@citizenrun/rules';
 import { BSearchSynonymSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { stringify } from 'yaml';
@@ -13,6 +14,7 @@ import {
   SnapshotSourcesFileSchema,
   SourcesFileSchema,
   TimezonesFileSchema,
+  TrainingFileSchema,
   UnitOverrideSchema,
   WaveDateRowSchema,
   WaveDatesSchema,
@@ -34,6 +36,7 @@ import {
   loadSnapshotSources,
   loadSources,
   loadTimezones,
+  loadTraining,
   loadSearchSynonyms,
   loadUnitOverrides,
   loadWaveDates,
@@ -103,6 +106,7 @@ describe('the register files', () => {
       loadTimezones(),
       loadParties(),
       loadWaveDates(),
+      loadTraining(),
     ]);
     expect(loaded).toHaveLength(Object.keys(REGISTER_FILES).length);
     const [sources, , , , , , , nicknames, snapshots, timezones, parties] = loaded;
@@ -140,6 +144,45 @@ describe('the register files', () => {
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
     expect(sources.filter((entry) => entry.forbidden)).toHaveLength(6);
     expect(sources.some((entry) => entry.results_host)).toBe(false);
+  });
+});
+
+describe('data/training.yaml', () => {
+  const fixtureRow = {
+    name: 'Fixture Training',
+    url: 'https://example.test/training',
+    scope: 'Fixture scope',
+    cost: 'Free',
+  };
+
+  it('the training list matches the rules package', async () => {
+    const text = await readFile(join(dataDir(), 'training.yaml'), 'utf8');
+    const rows = parseYamlWith(text, 'data/training.yaml', TrainingFileSchema);
+    expect(rows).toEqual(TRAINING_LINKS);
+    expect(await loadTraining()).toEqual(TRAINING_LINKS);
+  });
+
+  it('training rows are checked', () => {
+    expect(TrainingFileSchema.safeParse([fixtureRow]).success).toBe(true);
+    for (const rows of [
+      [{ ...fixtureRow, url: 'http://example.test/x' }],
+      [{ ...fixtureRow, email: 'fixture' }],
+      [{ ...fixtureRow, name: '' }],
+      Array.from({ length: 51 }, () => fixtureRow),
+    ]) {
+      expect(TrainingFileSchema.safeParse(rows).success).toBe(false);
+    }
+    expect(TrainingFileSchema.safeParse(Array.from({ length: 50 }, () => fixtureRow)).success).toBe(
+      true,
+    );
+  });
+
+  it('a training row is refused with its YAML path', () => {
+    const problems = problemsOf(
+      '- name: Fixture Training\n  url: http://example.test/x\n  scope: Fixture scope\n  cost: Free\n',
+      TrainingFileSchema,
+    );
+    expect(problems.join('\n')).toContain('url');
   });
 });
 

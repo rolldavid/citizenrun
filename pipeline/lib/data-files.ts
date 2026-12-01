@@ -7,11 +7,13 @@ import {
   IsoDateSchema,
   PartySchema,
   RefIdSchema,
+  SOURCE_URL_MAX,
   SafeUrlSchema,
   SlugSchema,
   SourceKeySchema,
   StateCodeSchema,
   US_ZONE_NAMES,
+  parseSafeUrl,
   text,
 } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -517,6 +519,20 @@ export const WaveDatesSchema = z.array(WaveDateRowSchema).superRefine((rows, ctx
   });
 });
 
+// --- data/training.yaml: the training referrals at the end of a run plan (D-479) ---
+
+export const TrainingLinkSchema = z.strictObject({
+  name: z.string().min(1).max(120),
+  url: z
+    .string()
+    .max(SOURCE_URL_MAX)
+    .refine((u) => parseSafeUrl(u, SOURCE_URL_MAX) !== null, 'not a safe https URL'),
+  scope: z.string().min(1).max(120),
+  cost: z.string().min(1).max(60),
+});
+export const TrainingFileSchema = z.array(TrainingLinkSchema).max(50);
+export type TrainingLinkRow = z.infer<typeof TrainingLinkSchema>;
+
 // --- loaders ---
 
 /** The register files and their schemas, by file name under data/. */
@@ -545,6 +561,7 @@ export const REGISTER_FILES = Object.freeze({
   timezones: { file: 'timezones.yaml', schema: TimezonesFileSchema },
   parties: { file: 'parties.yaml', schema: PartiesFileSchema },
   waveDates: { file: 'wave-dates.yaml', schema: WaveDatesSchema },
+  training: { file: 'training.yaml', schema: TrainingFileSchema },
 });
 
 function deepFreeze<T>(value: T): T {
@@ -617,6 +634,10 @@ export function loadParties(dir: string = dataDir()): Promise<PartiesFile> {
 
 export function loadWaveDates(dir: string = dataDir()): Promise<readonly WaveDateRow[]> {
   return load(dir, REGISTER_FILES.waveDates.file, REGISTER_FILES.waveDates.schema);
+}
+
+export function loadTraining(dir: string = dataDir()): Promise<readonly TrainingLinkRow[]> {
+  return load(dir, REGISTER_FILES.training.file, REGISTER_FILES.training.schema);
 }
 
 // --- data/powers.yaml and data/issues.yaml (PIPE-data-powers, PIPE-data-issues) ---
@@ -901,6 +922,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     timezones: loadTimezones,
     parties: loadParties,
     waveDates: loadWaveDates,
+    training: loadTraining,
     powers: loadPowers,
     issues: loadIssues,
     powerPhrases: loadPowerPhrases,
