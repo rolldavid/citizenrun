@@ -60,7 +60,9 @@ type RotateKey =
   | 'BACKUP_PUBLIC_KEY'
   | 'APPLE_PRIVATE_KEY'
   | 'REVIEW_SIGNIN_CODE'
-  | 'GEO_API_KEY';
+  | 'GEO_API_KEY'
+  | 'RESEND_WEBHOOK_SECRET'
+  | 'EXPO_ACCESS_TOKEN';
 
 export type BootstrapArgs = {
   env: EnvName;
@@ -97,6 +99,8 @@ const ROTATE_KEYS: readonly RotateKey[] = [
   'APPLE_PRIVATE_KEY',
   'REVIEW_SIGNIN_CODE',
   'GEO_API_KEY',
+  'RESEND_WEBHOOK_SECRET',
+  'EXPO_ACCESS_TOKEN',
 ];
 
 function isStepName(value: string): value is StepName {
@@ -199,8 +203,8 @@ export const INPUT_KEYS = {
   FEC_API_KEY: { ownerInput: 'OI-datagov-key', setByThisVersion: true },
   ANTHROPIC_PIPELINE_API_KEY: { ownerInput: 'OI-anthropic-workspaces', setByThisVersion: false },
   ANTHROPIC_SCREENING_API_KEY: { ownerInput: 'OI-anthropic-workspaces', setByThisVersion: false },
-  RESEND_WEBHOOK_SECRET: { ownerInput: 'OI-resend-webhook', setByThisVersion: false },
-  EXPO_ACCESS_TOKEN: { ownerInput: 'OI-expo-push', setByThisVersion: false },
+  RESEND_WEBHOOK_SECRET: { ownerInput: 'OI-resend-webhook', setByThisVersion: true },
+  EXPO_ACCESS_TOKEN: { ownerInput: 'OI-expo-push', setByThisVersion: true },
   ANDROID_CERT_FINGERPRINTS: { ownerInput: 'OI-play-fingerprint', setByThisVersion: false },
   APP_STORE_URL: { ownerInput: 'OI-store-records', setByThisVersion: false },
   PLAY_STORE_URL: { ownerInput: 'OI-store-records', setByThisVersion: false },
@@ -291,8 +295,16 @@ export const InputsFileSchema = z
     FEC_API_KEY: oneLine.optional(),
     ANTHROPIC_PIPELINE_API_KEY: oneLine.optional(),
     ANTHROPIC_SCREENING_API_KEY: oneLine.optional(),
-    RESEND_WEBHOOK_SECRET: oneLine.optional(),
-    EXPO_ACCESS_TOKEN: oneLine.optional(),
+    // The signing secret Resend shows for a webhook: `whsec_` and base64, as the API reads it.
+    RESEND_WEBHOOK_SECRET: z
+      .string()
+      .regex(/^whsec_[A-Za-z0-9+/]{20,200}={0,2}$/)
+      .optional(),
+    // Printable, no space, as the worker reads it.
+    EXPO_ACCESS_TOKEN: z
+      .string()
+      .regex(/^[\x21-\x7E]{16,512}$/)
+      .optional(),
     ANDROID_CERT_FINGERPRINTS: oneLine.optional(),
     APP_STORE_URL: oneLine.optional(),
     PLAY_STORE_URL: oneLine.optional(),
@@ -604,6 +616,22 @@ export const OWNER_VALUE_TARGETS = [
     from: 'value',
     sealed: true,
     ownerInputs: ['OI-geoapify'],
+  },
+  {
+    variable: 'RESEND_WEBHOOK_SECRET',
+    services: ['api'],
+    source: 'RESEND_WEBHOOK_SECRET',
+    from: 'value',
+    sealed: true,
+    ownerInputs: ['OI-resend-webhook'],
+  },
+  {
+    variable: 'EXPO_ACCESS_TOKEN',
+    services: ['worker'],
+    source: 'EXPO_ACCESS_TOKEN',
+    from: 'value',
+    sealed: true,
+    ownerInputs: ['OI-expo-push'],
   },
 ] as const satisfies readonly OwnerValueTarget[];
 

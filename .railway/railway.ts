@@ -149,6 +149,7 @@ export default defineRailway((ctx) => {
       REVIEW_SIGNIN_EMAILS: preserve(),
       REVIEW_SIGNIN_CODE: preserve(), // sealed; present exactly when REVIEW_SIGNIN_EMAILS is
       GEO_API_KEY: preserve(), // D-057
+      RESEND_WEBHOOK_SECRET: preserve(), // sealed
     },
     deploy: {
       restartPolicyType: 'ALWAYS', // D-024
@@ -186,6 +187,7 @@ export default defineRailway((ctx) => {
       EMAIL_MONTHLY_QUOTA: '3000', // D-444
       EMAIL_DAILY_QUOTA: '100', // D-444
       ...bucketVars('DATA', data), // D-133
+      EXPO_ACCESS_TOKEN: preserve(), // sealed (D-247)
     },
     deploy: {
       restartPolicyType: 'ALWAYS',

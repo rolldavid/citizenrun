@@ -234,6 +234,7 @@ describe('.railway/railway.ts', () => {
       'REVIEW_SIGNIN_EMAILS',
       'REVIEW_SIGNIN_CODE',
       'GEO_API_KEY',
+      'RESEND_WEBHOOK_SECRET',
     ]);
   });
 
@@ -328,6 +329,7 @@ describe('.railway/railway.ts', () => {
         'EMAIL_MONTHLY_QUOTA',
         'EMAIL_DAILY_QUOTA',
         ...DATA,
+        'EXPO_ACCESS_TOKEN',
       ]);
     }
   });
@@ -372,6 +374,24 @@ describe('.railway/railway.ts', () => {
         const variables = await envOf(service, env);
         expect(variables, `${env} ${service}`).not.toHaveProperty('GEO_DAILY_CAP');
         expect(variables, `${env} ${service}`).not.toHaveProperty('GEO_MONTHLY_CAP');
+      }
+    }
+  });
+
+  it('the bounce secret and the push token are preserved', async () => {
+    const owners = { RESEND_WEBHOOK_SECRET: 'api', EXPO_ACCESS_TOKEN: 'worker' } as const;
+    for (const env of ENVIRONMENTS) {
+      const list = await nodes(env);
+      for (const [key, owner] of Object.entries(owners)) {
+        expect(serviceNode(list, owner).variables?.[key], `${env} ${owner} ${key}`).toEqual(
+          PRESERVE,
+        );
+        for (const service of SERVICES.filter((name) => name !== owner)) {
+          expect(
+            serviceNode(list, service).variables ?? {},
+            `${env} ${service}`,
+          ).not.toHaveProperty(key);
+        }
       }
     }
   });

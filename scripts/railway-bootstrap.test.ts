@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { generateKeyPairSync } from 'node:crypto';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -99,6 +99,9 @@ const REVIEW_ADDRESS = 'review-fixture@example.test';
 const REVIEW_CODE = '246810';
 const PREVIOUS_SECRET = 'cd'.repeat(32);
 const GEO_KEY = 'fixture-geo-key';
+// Made for the run, never a real credential: `whsec_` and base64 of 32 random bytes.
+const WEBHOOK_SECRET = `whsec_${randomBytes(32).toString('base64')}`;
+const EXPO_TOKEN = 'fixture-expo-token-0001';
 const DATAGOV_KEY = 'fixture-datagov-key';
 const DATA_KEY_ID = 'fixture-data-key-id';
 const DATA_SECRET = 'fixture-data-secret';
@@ -1030,14 +1033,14 @@ describe('environment', { timeout: 30_000 }, () => {
 describe('a full run', { timeout: 60_000 }, () => {
   it('a later key is accepted and skipped with its owner-input id', async () => {
     const result = await runCase(['--env', 'staging'], {
-      inputs: { RESEND_WEBHOOK_SECRET: 'fixture-webhook-secret' },
+      inputs: { ANDROID_CERT_FINGERPRINTS: 'fixture-cert-fingerprint' },
     });
     expect(result.code).toBe(0);
     expect(result.output).toContain(
-      'skip RESEND_WEBHOOK_SECRET (OI-resend-webhook): not set by this version of the bootstrap',
+      'skip ANDROID_CERT_FINGERPRINTS (OI-play-fingerprint): not set by this version of the bootstrap',
     );
-    expect(variableSets(result.calls, 'RESEND_WEBHOOK_SECRET')).toEqual([]);
-    expect(result.output).not.toContain('fixture-webhook-secret');
+    expect(variableSets(result.calls, 'ANDROID_CERT_FINGERPRINTS')).toEqual([]);
+    expect(result.output).not.toContain('fixture-cert-fingerprint');
   });
 
   it('the dry run prints no generated value and runs no mutating command', async () => {
@@ -2259,6 +2262,22 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
         sealed: true,
         ownerInputs: ['OI-geoapify'],
       },
+      {
+        variable: 'RESEND_WEBHOOK_SECRET',
+        services: ['api'],
+        source: 'RESEND_WEBHOOK_SECRET',
+        from: 'value',
+        sealed: true,
+        ownerInputs: ['OI-resend-webhook'],
+      },
+      {
+        variable: 'EXPO_ACCESS_TOKEN',
+        services: ['worker'],
+        source: 'EXPO_ACCESS_TOKEN',
+        from: 'value',
+        sealed: true,
+        ownerInputs: ['OI-expo-push'],
+      },
     ]);
   });
 
@@ -2507,6 +2526,8 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
       'worker/APP_SECRET_PREVIOUS',
       'admin/APP_SECRET_PREVIOUS',
       'api/GEO_API_KEY',
+      'api/RESEND_WEBHOOK_SECRET',
+      'worker/EXPO_ACCESS_TOKEN',
     ];
     expect(SEALED.map((row) => `${row.service}/${row.key}`)).toEqual(expected);
 
@@ -2518,6 +2539,8 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
         REVIEW_SIGNIN_CODE: REVIEW_CODE,
         APP_SECRET_PREVIOUS: PREVIOUS_SECRET,
         GEO_API_KEY: GEO_KEY,
+        RESEND_WEBHOOK_SECRET: WEBHOOK_SECRET,
+        EXPO_ACCESS_TOKEN: EXPO_TOKEN,
       },
     });
     expect(set.code).toBe(0);
@@ -2537,7 +2560,14 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
       'worker',
       'admin',
     ]);
-    for (const value of [REVIEW_ADDRESS, REVIEW_CODE, PREVIOUS_SECRET, GEO_KEY]) {
+    for (const value of [
+      REVIEW_ADDRESS,
+      REVIEW_CODE,
+      PREVIOUS_SECRET,
+      GEO_KEY,
+      WEBHOOK_SECRET,
+      EXPO_TOKEN,
+    ]) {
       expect(set.output).not.toContain(value);
       for (const call of set.calls) {
         expect(call.args.join(' ')).not.toContain(value);
@@ -2554,12 +2584,14 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
         REVIEW_SIGNIN_CODE: null,
         APP_SECRET_PREVIOUS: null,
         GEO_API_KEY: null,
+        RESEND_WEBHOOK_SECRET: null,
       },
       worker: {
         APP_SECRET: null,
         RESEND_API_KEY: null,
         APPLE_PRIVATE_KEY: null,
         APP_SECRET_PREVIOUS: null,
+        EXPO_ACCESS_TOKEN: null,
       },
       admin: { APP_SECRET: null, RESEND_API_KEY: null, APP_SECRET_PREVIOUS: null },
     };
@@ -2581,6 +2613,8 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
     expect(without.output).not.toContain('REVIEW_SIGNIN_CODE');
     expect(without.output).not.toContain('APP_SECRET_PREVIOUS');
     expect(without.output).not.toContain('GEO_API_KEY');
+    expect(without.output).not.toContain('RESEND_WEBHOOK_SECRET');
+    expect(without.output).not.toContain('EXPO_ACCESS_TOKEN');
     expect(without.lines).toContain('seal owner-check seal worker/APPLE_PRIVATE_KEY');
 
     // A confirmed seal compares what Railway still returns with the key file's text.
@@ -2818,5 +2852,107 @@ describe('data bucket and FEC key values', { timeout: 30_000 }, () => {
       result.calls.some((call) => call.tool === 'gh' && call.args[2]?.startsWith('DATA_')),
     ).toBe(false);
     expect(ghCalls(result.calls, 'secret', 'FEC_API_KEY')).toEqual([]);
+  });
+});
+
+describe('bounce webhook secret and push token values', { timeout: 30_000 }, () => {
+  const webhookSecret = WEBHOOK_SECRET;
+  const expoToken = EXPO_TOKEN;
+
+  it('the bounce secret and the push token are sealed owner values', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'owner-values'], {
+      inputs: { RESEND_WEBHOOK_SECRET: webhookSecret, EXPO_ACCESS_TOKEN: expoToken },
+    });
+    expect(result.code).toBe(0);
+    const secretSets = variableSets(result.calls, 'RESEND_WEBHOOK_SECRET');
+    expect(secretSets.map(joined)).toEqual([
+      'railway variable set RESEND_WEBHOOK_SECRET --stdin --service api --environment staging --skip-deploys',
+    ]);
+    expect(secretSets[0]?.stdin).toBe(webhookSecret);
+    const tokenSets = variableSets(result.calls, 'EXPO_ACCESS_TOKEN');
+    expect(tokenSets.map(joined)).toEqual([
+      'railway variable set EXPO_ACCESS_TOKEN --stdin --service worker --environment staging --skip-deploys',
+    ]);
+    expect(tokenSets[0]?.stdin).toBe(expoToken);
+    expect(result.lines).toContain('owner-values ok set RESEND_WEBHOOK_SECRET on api');
+    expect(result.lines).toContain('owner-values ok set EXPO_ACCESS_TOKEN on worker');
+    expect(result.lines).toContain('owner-values owner-check seal api/RESEND_WEBHOOK_SECRET');
+    expect(result.lines).toContain('owner-values owner-check seal worker/EXPO_ACCESS_TOKEN');
+    for (const value of [webhookSecret, expoToken]) {
+      expect(result.output).not.toContain(value);
+      for (const call of result.calls) {
+        expect(call.args.join(' ')).not.toContain(value);
+      }
+    }
+
+    // Step 5 lists both, each on its one service.
+    expect(SEALED.filter((row) => row.key === 'RESEND_WEBHOOK_SECRET')).toEqual([
+      { service: 'api', key: 'RESEND_WEBHOOK_SECRET' },
+    ]);
+    expect(SEALED.filter((row) => row.key === 'EXPO_ACCESS_TOKEN')).toEqual([
+      { service: 'worker', key: 'EXPO_ACCESS_TOKEN' },
+    ]);
+    const seal = await runCase(['--env', 'staging', '--only', 'seal'], {
+      lists: {
+        ...ALL_KEYS_LISTED,
+        api: { APP_SECRET: null, RESEND_WEBHOOK_SECRET: null },
+        worker: { APP_SECRET: null, EXPO_ACCESS_TOKEN: null },
+      },
+    });
+    expect(seal.code).toBe(0);
+    const listed = seal.lines.find((line) => line.startsWith('seal variables ')) ?? '';
+    expect(listed).toContain('api/RESEND_WEBHOOK_SECRET');
+    expect(listed).toContain('worker/EXPO_ACCESS_TOKEN');
+    expect(seal.lines).toContain('seal owner-check seal api/RESEND_WEBHOOK_SECRET');
+    expect(seal.lines).toContain('seal owner-check seal worker/EXPO_ACCESS_TOKEN');
+
+    // Sealed, so a set value is replaced only with --rotate.
+    const lists = { api: { RESEND_WEBHOOK_SECRET: null }, worker: { EXPO_ACCESS_TOKEN: null } };
+    const kept = await runCase(['--env', 'staging', '--only', 'owner-values'], {
+      inputs: { RESEND_WEBHOOK_SECRET: webhookSecret, EXPO_ACCESS_TOKEN: expoToken },
+      lists,
+    });
+    expect(kept.lines).toContain(
+      'owner-values skip EXPO_ACCESS_TOKEN on worker is kept; pass --rotate EXPO_ACCESS_TOKEN to replace it',
+    );
+    expect(variableSets(kept.calls, 'EXPO_ACCESS_TOKEN')).toEqual([]);
+    const rotated = await runCase(
+      ['--env', 'staging', '--only', 'owner-values', '--rotate', 'RESEND_WEBHOOK_SECRET'],
+      { inputs: { RESEND_WEBHOOK_SECRET: webhookSecret, EXPO_ACCESS_TOKEN: expoToken }, lists },
+    );
+    expect(rotated.code).toBe(0);
+    expect(variableSets(rotated.calls, 'RESEND_WEBHOOK_SECRET').map(serviceOf)).toEqual(['api']);
+    expect(variableSets(rotated.calls, 'EXPO_ACCESS_TOKEN')).toEqual([]);
+  });
+
+  it('an absent push token is skipped with its owner input', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'owner-values']);
+    expect(result.code).toBe(0);
+    expect(result.lines).toContain('owner-values skip EXPO_ACCESS_TOKEN (OI-expo-push)');
+    expect(result.lines).toContain('owner-values skip RESEND_WEBHOOK_SECRET (OI-resend-webhook)');
+    expect(variableSets(result.calls, 'EXPO_ACCESS_TOKEN')).toEqual([]);
+    expect(variableSets(result.calls, 'RESEND_WEBHOOK_SECRET')).toEqual([]);
+    const report = await runCase(['--env', 'staging', '--only', 'report']);
+    expect(report.lines).toContain('report absent EXPO_ACCESS_TOKEN (OI-expo-push)');
+    expect(report.lines).toContain('report absent RESEND_WEBHOOK_SECRET (OI-resend-webhook)');
+  });
+
+  it('the inputs file refuses a bounce secret without its prefix and a malformed push token', () => {
+    const unprefixed = randomBytes(32).toString('base64');
+    expect(() => parseInputsFile(`RESEND_WEBHOOK_SECRET=${unprefixed}`)).toThrow(
+      'RESEND_WEBHOOK_SECRET',
+    );
+    try {
+      parseInputsFile(`RESEND_WEBHOOK_SECRET=${unprefixed}`);
+    } catch (error) {
+      expect(error instanceof Error ? error.message : unprefixed).not.toContain(unprefixed);
+    }
+    expect(() => parseInputsFile('EXPO_ACCESS_TOKEN=short')).toThrow('EXPO_ACCESS_TOKEN');
+    expect(parseInputsFile(`RESEND_WEBHOOK_SECRET=${webhookSecret}`)).toEqual({
+      RESEND_WEBHOOK_SECRET: webhookSecret,
+    });
+    expect(parseInputsFile(`EXPO_ACCESS_TOKEN=${expoToken}`)).toEqual({
+      EXPO_ACCESS_TOKEN: expoToken,
+    });
   });
 });
