@@ -62,8 +62,38 @@ government_types:
         pay: { local: true }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_162/GS_162-2.html
+            quote: '(1) The person is not of the age of 21 years.'
+            citation: 'G.S. 162-2(a)(1)'
+          - kind: registered_voter
+            value: 'qualified voter of the county'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_162/GS_162-2.html
+            quote: '(3) The person is not a qualified voter in the county in which the candidate is chosen.'
+            citation: 'G.S. 162-2(a)(3)'
+          - kind: party_member
+            value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+            quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+            citation: 'G.S. 163-106.1'
+          - kind: other
+            value: 'no felony conviction in any state or the United States, even if the rights of citizenship were restored'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'No person is eligible to serve as Sheriff if that person has been convicted of a felony against this State, the United States, or another state, whether or not that person has been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VII, sec. 2'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not practice law or serve in the General Assembly while serving as sheriff'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_162/GS_162-2.html
+            quote: '(c) No person shall engage in the practice of law or serve as a member of the General Assembly while serving as sheriff.'
+            citation: 'G.S. 162-2(c)'
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -100,8 +130,33 @@ government_types:
         pay: { local: true }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: party_member
+            value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+            quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+            citation: 'G.S. 163-106.1'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -138,8 +193,33 @@ government_types:
         pay: { local: true }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: party_member
+            value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+            quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+            citation: 'G.S. 163-106.1'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -185,8 +265,33 @@ government_types:
         pay: { local: true }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: party_member
+            value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+            quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+            citation: 'G.S. 163-106.1'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -236,8 +341,28 @@ government_types:
         pay: { local: true }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -280,8 +405,28 @@ government_types:
         pay: { local: true }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -324,8 +469,28 @@ government_types:
         pay: { local: true }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -365,8 +530,28 @@ government_types:
         pay: { local: true }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'registered to vote in the municipality'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-294.2.html
+            quote: '(b) Only persons who are registered to vote in the municipality shall be permitted to file notice of candidacy for election to municipal office.'
+            citation: 'G.S. 163-294.2(b)'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -417,8 +602,28 @@ government_types:
         pay: { local: true }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'registered to vote in the municipality'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-294.2.html
+            quote: '(b) Only persons who are registered to vote in the municipality shall be permitted to file notice of candidacy for election to municipal office.'
+            citation: 'G.S. 163-294.2(b)'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -461,8 +666,28 @@ government_types:
         pay: { local: true }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'registered to vote in the municipality'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-294.2.html
+            quote: '(b) Only persons who are registered to vote in the municipality shall be permitted to file notice of candidacy for election to municipal office.'
+            citation: 'G.S. 163-294.2(b)'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -505,8 +730,28 @@ government_types:
         pay: { local: true }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'registered to vote in the municipality'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-294.2.html
+            quote: '(b) Only persons who are registered to vote in the municipality shall be permitted to file notice of candidacy for election to municipal office.'
+            citation: 'G.S. 163-294.2(b)'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -549,8 +794,28 @@ government_types:
         pay: { local: true }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'registered to vote in the municipality'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-294.2.html
+            quote: '(b) Only persons who are registered to vote in the municipality shall be permitted to file notice of candidacy for election to municipal office.'
+            citation: 'G.S. 163-294.2(b)'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -593,8 +858,28 @@ government_types:
         pay: { local: true }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'registered to vote in the municipality'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-294.2.html
+            quote: '(b) Only persons who are registered to vote in the municipality shall be permitted to file notice of candidacy for election to municipal office.'
+            citation: 'G.S. 163-294.2(b)'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -637,8 +922,28 @@ government_types:
         pay: { local: true }
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'registered to vote in the municipality'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-294.2.html
+            quote: '(b) Only persons who are registered to vote in the municipality shall be permitted to file notice of candidacy for election to municipal office.'
+            citation: 'G.S. 163-294.2(b)'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
         district: null
         wikidata_position: null
         roster_url: null
@@ -700,8 +1005,43 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '30'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'No person shall be eligible for election to the office of Governor or Lieutenant Governor unless, at the time of his election, he shall have attained the age of 30 years and shall have been a citizen of the United States for five years and a resident of this State for two years immediately preceding his election.'
+        citation: 'N.C. Const. art. III, sec. 2(2)'
+      - kind: residency
+        value: 'resident of North Carolina for two years before the election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'No person shall be eligible for election to the office of Governor or Lieutenant Governor unless, at the time of his election, he shall have attained the age of 30 years and shall have been a citizen of the United States for five years and a resident of this State for two years immediately preceding his election.'
+        citation: 'N.C. Const. art. III, sec. 2(2)'
+      - kind: other
+        value: 'citizen of the United States for five years'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'No person shall be eligible for election to the office of Governor or Lieutenant Governor unless, at the time of his election, he shall have attained the age of 30 years and shall have been a citizen of the United States for five years and a resident of this State for two years immediately preceding his election.'
+        citation: 'N.C. Const. art. III, sec. 2(2)'
+      - kind: registered_voter
+        value: 'qualified to vote in an election for the office'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+      - kind: party_member
+        value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+        quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+        citation: 'G.S. 163-106.1'
+      - kind: other
+        value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+        citation: 'N.C. Const. art. VI, sec. 9(1)'
     district: null
     wikidata_position: null
     roster_url: null
@@ -737,8 +1077,43 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '30'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'No person shall be eligible for election to the office of Governor or Lieutenant Governor unless, at the time of his election, he shall have attained the age of 30 years and shall have been a citizen of the United States for five years and a resident of this State for two years immediately preceding his election.'
+        citation: 'N.C. Const. art. III, sec. 2(2)'
+      - kind: residency
+        value: 'resident of North Carolina for two years before the election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'No person shall be eligible for election to the office of Governor or Lieutenant Governor unless, at the time of his election, he shall have attained the age of 30 years and shall have been a citizen of the United States for five years and a resident of this State for two years immediately preceding his election.'
+        citation: 'N.C. Const. art. III, sec. 2(2)'
+      - kind: other
+        value: 'citizen of the United States for five years'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'No person shall be eligible for election to the office of Governor or Lieutenant Governor unless, at the time of his election, he shall have attained the age of 30 years and shall have been a citizen of the United States for five years and a resident of this State for two years immediately preceding his election.'
+        citation: 'N.C. Const. art. III, sec. 2(2)'
+      - kind: registered_voter
+        value: 'qualified to vote in an election for the office'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+      - kind: party_member
+        value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+        quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+        citation: 'G.S. 163-106.1'
+      - kind: other
+        value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+        citation: 'N.C. Const. art. VI, sec. 9(1)'
     district: null
     wikidata_position: null
     roster_url: null
@@ -774,8 +1149,33 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '21'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+        citation: 'N.C. Const. art. VI, sec. 6'
+      - kind: registered_voter
+        value: 'qualified to vote in an election for the office'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+      - kind: party_member
+        value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+        quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+        citation: 'G.S. 163-106.1'
+      - kind: other
+        value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+        citation: 'N.C. Const. art. VI, sec. 9(1)'
     district: null
     wikidata_position: null
     roster_url: null
@@ -811,8 +1211,33 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '21'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+        citation: 'N.C. Const. art. VI, sec. 6'
+      - kind: registered_voter
+        value: 'qualified to vote in an election for the office'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+      - kind: party_member
+        value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+        quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+        citation: 'G.S. 163-106.1'
+      - kind: other
+        value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+        citation: 'N.C. Const. art. VI, sec. 9(1)'
     district: null
     wikidata_position: Q16986488
     roster_url: null
@@ -848,8 +1273,33 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '21'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+        citation: 'N.C. Const. art. VI, sec. 6'
+      - kind: registered_voter
+        value: 'qualified to vote in an election for the office'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+      - kind: party_member
+        value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+        quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+        citation: 'G.S. 163-106.1'
+      - kind: other
+        value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+        citation: 'N.C. Const. art. VI, sec. 9(1)'
     district: null
     wikidata_position: Q7054613
     roster_url: null
@@ -885,8 +1335,33 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '21'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+        citation: 'N.C. Const. art. VI, sec. 6'
+      - kind: registered_voter
+        value: 'qualified to vote in an election for the office'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+      - kind: party_member
+        value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+        quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+        citation: 'G.S. 163-106.1'
+      - kind: other
+        value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+        citation: 'N.C. Const. art. VI, sec. 9(1)'
     district: null
     wikidata_position: Q7054623
     roster_url: null
@@ -922,8 +1397,38 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '21'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+        citation: 'N.C. Const. art. VI, sec. 6'
+      - kind: registered_voter
+        value: 'qualified to vote in an election for the office'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+      - kind: party_member
+        value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+        quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+        citation: 'G.S. 163-106.1'
+      - kind: other
+        value: 'authorized to practice law in the courts of North Carolina'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Only persons duly authorized to practice law in the courts of this State shall be eligible for appointment or election as Attorney General.'
+        citation: 'N.C. Const. art. III, sec. 7(7)'
+      - kind: other
+        value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+        citation: 'N.C. Const. art. VI, sec. 9(1)'
     district: null
     wikidata_position: null
     roster_url: null
@@ -959,8 +1464,33 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '21'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+        citation: 'N.C. Const. art. VI, sec. 6'
+      - kind: registered_voter
+        value: 'qualified to vote in an election for the office'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+      - kind: party_member
+        value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+        quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+        citation: 'G.S. 163-106.1'
+      - kind: other
+        value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+        citation: 'N.C. Const. art. VI, sec. 9(1)'
     district: null
     wikidata_position: Q7054450
     roster_url: null
@@ -996,8 +1526,33 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '21'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+        citation: 'N.C. Const. art. VI, sec. 6'
+      - kind: registered_voter
+        value: 'qualified to vote in an election for the office'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+      - kind: party_member
+        value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+        quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+        citation: 'G.S. 163-106.1'
+      - kind: other
+        value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+        citation: 'N.C. Const. art. VI, sec. 9(1)'
     district: null
     wikidata_position: Q7054455
     roster_url: null
@@ -1033,8 +1588,33 @@ statewide:
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '21'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+        citation: 'N.C. Const. art. VI, sec. 6'
+      - kind: registered_voter
+        value: 'qualified to vote in an election for the office'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+      - kind: party_member
+        value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+        quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+        citation: 'G.S. 163-106.1'
+      - kind: other
+        value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+        citation: 'N.C. Const. art. VI, sec. 9(1)'
     district: null
     wikidata_position: Q7054452
     roster_url: null
@@ -1066,8 +1646,38 @@ legislature:
     schedule: nc_state_general
     track_set: nc_partisan
     powers: []
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '25'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Each Senator, at the time of his election, shall be not less than 25 years of age, shall be a qualified voter of the State, and shall have resided in the State as a citizen for two years and in the district for which he is chosen for one year immediately preceding his election.'
+        citation: 'N.C. Const. art. II, sec. 6'
+      - kind: residency
+        value: 'resident of North Carolina for two years and of the district for one year before the election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Each Senator, at the time of his election, shall be not less than 25 years of age, shall be a qualified voter of the State, and shall have resided in the State as a citizen for two years and in the district for which he is chosen for one year immediately preceding his election.'
+        citation: 'N.C. Const. art. II, sec. 6'
+      - kind: registered_voter
+        value: 'qualified voter of the State'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Each Senator, at the time of his election, shall be not less than 25 years of age, shall be a qualified voter of the State, and shall have resided in the State as a citizen for two years and in the district for which he is chosen for one year immediately preceding his election.'
+        citation: 'N.C. Const. art. II, sec. 6'
+      - kind: party_member
+        value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+        quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+        citation: 'G.S. 163-106.1'
+      - kind: other
+        value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+        citation: 'N.C. Const. art. VI, sec. 9(1)'
   - office_type: state-house
     title: 'State Representative, District {label}'
     seats_per_district: null
@@ -1094,8 +1704,38 @@ legislature:
     schedule: nc_state_general
     track_set: nc_partisan
     powers: []
-    eligibility: []
-    job_restrictions: []
+    eligibility:
+      - kind: min_age
+        value: '21'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+        citation: 'N.C. Const. art. VI, sec. 6'
+      - kind: residency
+        value: 'resident of the district for one year before the election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Each Representative, at the time of his election, shall be a qualified voter of the State, and shall have resided in the district for which he is chosen for one year immediately preceding his election.'
+        citation: 'N.C. Const. art. II, sec. 7'
+      - kind: registered_voter
+        value: 'qualified voter of the State'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Each Representative, at the time of his election, shall be a qualified voter of the State, and shall have resided in the district for which he is chosen for one year immediately preceding his election.'
+        citation: 'N.C. Const. art. II, sec. 7'
+      - kind: party_member
+        value: 'affiliated with the party for at least 90 days before filing, to run in its primary'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-106.1.html
+        quote: 'No person shall be permitted to file as a candidate in a party primary unless that person has been affiliated with that party for at least 90 days as of the date of that person filing such notice of candidacy.'
+        citation: 'G.S. 163-106.1'
+      - kind: other
+        value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+        citation: 'N.C. Const. art. VI, sec. 8'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+        source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+        quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+        citation: 'N.C. Const. art. VI, sec. 9(1)'
 
 federal:
   us_house:
@@ -1174,8 +1814,28 @@ special_districts:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Every qualified voter in North Carolina who is 21 years of age, except as in this Constitution disqualified, shall be eligible for election by the people to office.'
+            citation: 'N.C. Const. art. VI, sec. 6'
+          - kind: registered_voter
+            value: 'qualified to vote in an election for the office'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Second, with respect to any office that is filled by election by the people, any person who is not qualified to vote in an election for that office.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+          - kind: other
+            value: 'not adjudged guilty of treason, a felony, or corruption or malpractice in office, nor removed by impeachment, unless restored to the rights of citizenship'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Third, any person who has been adjudged guilty of treason or any other felony against this State or the United States, or any person who has been adjudged guilty of a felony in another state that also would be a felony if it had been committed in this State, or any person who has been adjudged guilty of corruption or malpractice in any office, or any person who has been removed by impeachment from any office, and who has not been restored to the rights of citizenship in the manner prescribed by law.'
+            citation: 'N.C. Const. art. VI, sec. 8'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold an office or place of trust or profit under the United States or another state, or a second office in this State filled by election'
+            source_url: https://www.ncleg.gov/EnactedLegislation/Constitution/NCConstitution.html
+            quote: 'Therefore, no person who holds any office or place of trust or profit under the United States or any department thereof, or under any other state or government, shall be eligible to hold any office in this State that is filled by election by the people. No person shall hold concurrently any two offices in this State that are filled by election of the people.'
+            citation: 'N.C. Const. art. VI, sec. 9(1)'
         district: null
         wikidata_position: null
         roster_url: null
