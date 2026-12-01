@@ -14,10 +14,16 @@ import {
   insertBookmark,
   insertConsents,
   insertDataExport,
+  insertDeclaration,
   insertDistrict,
+  insertElection,
   insertFieldReport,
+  insertFilingTrack,
   insertFollow,
+  insertNotification,
   insertOffice,
+  insertPushTicket,
+  insertPushToken,
   insertRateCounter,
   insertUnmatchedFiling,
   insertUpload,
@@ -34,7 +40,7 @@ import {
 } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { avatarKeys } from '@citizenrun/shared/storage';
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { putObject } from '../lib/bucket-ops.ts';
 import type { Bucket } from '../lib/storage.ts';
 
@@ -58,6 +64,33 @@ export type EveryKind = {
     adminActionId: string;
     unmatchedFilingId: string;
   };
+  /** The run and notification rows: the user's, and the other user's that must survive. */
+  run: EveryKindRun;
+};
+
+/** The ids the run and notification steps record as they run; empty until their step has run. */
+export type EveryKindRun = {
+  /** The user's private declaration, its ballot line and plan state set. */
+  privateDeclarationId: string;
+  /** The user's public declaration. */
+  publicDeclarationId: string;
+  /** The other user's public declaration. */
+  otherDeclarationId: string;
+  /** The office of the private declaration, and the office both public declarations name. */
+  privateOfficeId: string;
+  publicOfficeId: string;
+  /** The user's `deadline_reminder` row. */
+  reminderId: string;
+  /** The user's `public_declaration` row caused by the other user. */
+  toUserId: string;
+  /** The other user's `public_declaration` row caused by the user. */
+  toOtherId: string;
+  /** The user's push token, on the user's iOS session; a secret, never exported. */
+  userPushToken: string;
+  /** The other user's push token. */
+  otherPushToken: string;
+  userTicketId: string;
+  otherTicketId: string;
 };
 
 /** The ids the civic steps record as they run; empty until their step has run. */
@@ -83,6 +116,7 @@ export type EveryKindBuild = {
   forbidden: string[];
   objectKeys: { user: string[]; other: string[] };
   civic: EveryKindCivic;
+  run: EveryKindRun;
 };
 
 const MINUTE_MS = 60_000;
@@ -136,6 +170,20 @@ export async function everyKindUsers(
       fieldReportId: '',
       adminActionId: '',
       unmatchedFilingId: '',
+    },
+    run: {
+      privateDeclarationId: '',
+      publicDeclarationId: '',
+      otherDeclarationId: '',
+      privateOfficeId: '',
+      publicOfficeId: '',
+      reminderId: '',
+      toUserId: '',
+      toOtherId: '',
+      userPushToken: '',
+      otherPushToken: '',
+      userTicketId: '',
+      otherTicketId: '',
     },
   };
 }
@@ -399,6 +447,153 @@ export async function everyKindUnmatchedFilings(build: EveryKindBuild): Promise<
   build.civic.unmatchedFilingId = row.id;
 }
 
+/**
+ * `declarations`: the user's private run for one office, with the ballot line `independent` and
+ * one step done, and a public run for a second office; the other user's public run for the second
+ * office.
+ */
+export async function everyKindDeclarations(build: EveryKindBuild): Promise<void> {
+  const ctx = { now: build.now };
+  const first = await insertOffice(build.db);
+  const second = await insertOffice(build.db);
+  const own = await insertDeclaration(
+    build.db,
+    {
+      userId: build.user.id,
+      officeId: first.id,
+      ballotLine: 'independent',
+      planState: { steps: { check_eligibility: { done: true, done_at: build.now.toISOString() } } },
+      createdAt: build.now,
+    },
+    ctx,
+  );
+  const announced = await insertDeclaration(
+    build.db,
+    { userId: build.user.id, officeId: second.id, public: true, createdAt: build.now },
+    ctx,
+  );
+  const theirs = await insertDeclaration(
+    build.db,
+    { userId: build.other.id, officeId: second.id, public: true, createdAt: build.now },
+    ctx,
+  );
+  build.run.privateDeclarationId = own.id;
+  build.run.publicDeclarationId = announced.id;
+  build.run.otherDeclarationId = theirs.id;
+  build.run.privateOfficeId = first.id;
+  build.run.publicOfficeId = second.id;
+}
+
+/**
+ * `notifications`: a deadline reminder to the user about the private run's office, a public
+ * declaration of the other user shown to the user, and the user's public declaration shown to the
+ * other user. Targets hold ids and small scalars only.
+ */
+export async function everyKindNotifications(build: EveryKindBuild): Promise<void> {
+  const ctx = { now: build.now };
+  const election = await insertElection(build.db, { officeId: build.run.privateOfficeId }, ctx);
+  const track = await insertFilingTrack(build.db, { electionId: election.id }, ctx);
+  const reminder = await insertNotification(
+    build.db,
+    {
+      userId: build.user.id,
+      type: 'deadline_reminder',
+      target: {
+        type: 'election',
+        id: election.id,
+        office_id: build.run.privateOfficeId,
+        declaration_id: build.run.privateDeclarationId,
+        days: 14,
+        threshold: 14,
+        closes_on: track.closesOn,
+        closes_time: null,
+      },
+      createdAt: build.now,
+    },
+    ctx,
+  );
+  const toUser = await insertNotification(
+    build.db,
+    {
+      userId: build.user.id,
+      type: 'public_declaration',
+      actorId: build.other.id,
+      target: {
+        type: 'declaration',
+        id: build.run.otherDeclarationId,
+        office_id: build.run.publicOfficeId,
+      },
+      createdAt: build.now,
+    },
+    ctx,
+  );
+  const toOther = await insertNotification(
+    build.db,
+    {
+      userId: build.other.id,
+      type: 'public_declaration',
+      actorId: build.user.id,
+      target: {
+        type: 'declaration',
+        id: build.run.publicDeclarationId,
+        office_id: build.run.publicOfficeId,
+      },
+      createdAt: build.now,
+    },
+    ctx,
+  );
+  build.run.reminderId = reminder.id;
+  build.run.toUserId = toUser.id;
+  build.run.toOtherId = toOther.id;
+}
+
+// The iOS session of a user, which the sessions step made.
+async function iosSessionOf(build: EveryKindBuild, userId: string): Promise<string> {
+  const [session] = await build.db
+    .select({ id: sessions.id })
+    .from(sessions)
+    .where(and(eq(sessions.userId, userId), eq(sessions.platform, 'ios')));
+  if (session === undefined) {
+    throw new Error('The scenario has no iOS session for a user.');
+  }
+  return session.id;
+}
+
+/** `push_tokens`: a token on the user's iOS session and one on the other user's session. */
+export async function everyKindPushTokens(build: EveryKindBuild): Promise<void> {
+  const ctx = { now: build.now };
+  const own = await insertPushToken(
+    build.db,
+    { userId: build.user.id, sessionId: await iosSessionOf(build, build.user.id) },
+    ctx,
+  );
+  const theirs = await insertPushToken(
+    build.db,
+    { userId: build.other.id, sessionId: await iosSessionOf(build, build.other.id) },
+    ctx,
+  );
+  build.run.userPushToken = own.token;
+  build.run.otherPushToken = theirs.token;
+  build.forbidden.push(own.token, theirs.token);
+}
+
+/** `push_tickets`: a ticket for the user's reminder on the user's token; one for the other user. */
+export async function everyKindPushTickets(build: EveryKindBuild): Promise<void> {
+  const ctx = { now: build.now };
+  const own = await insertPushTicket(
+    build.db,
+    { token: build.run.userPushToken, notificationId: build.run.reminderId },
+    ctx,
+  );
+  const theirs = await insertPushTicket(
+    build.db,
+    { token: build.run.otherPushToken, notificationId: build.run.toOtherId },
+    ctx,
+  );
+  build.run.userTicketId = own.id;
+  build.run.otherTicketId = theirs.id;
+}
+
 /** The steps after `users`, in table order. */
 export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void>)[] = [
   everyKindAuthIdentities,
@@ -417,6 +612,10 @@ export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void
   everyKindFieldReports,
   everyKindAdminActions,
   everyKindUnmatchedFilings,
+  everyKindDeclarations,
+  everyKindNotifications,
+  everyKindPushTokens,
+  everyKindPushTickets,
 ];
 
 /** Gives one user a row of every kind of owned data that exists, and a second user rows of their own. One step function per table. */
@@ -437,5 +636,6 @@ export async function insertEveryKind(
     forbidden: [...build.forbidden],
     objectKeys: { user: [...build.objectKeys.user], other: [...build.objectKeys.other] },
     civic: { ...build.civic, districtIds: [...build.civic.districtIds] },
+    run: { ...build.run },
   };
 }
