@@ -46,6 +46,7 @@ import {
   decideCameraRequest,
   durationOf,
   regionAtOpen,
+  regionMaxBounds,
   selectionMove,
 } from './camera';
 import type { RequestDecision } from './camera';
@@ -642,7 +643,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
               padding,
             })}
             initialPadding={padding}
-            maxBounds={REGIONS[area].max}
+            maxBounds={regionMaxBounds(area)}
             minZoom={MIN_ZOOM}
             maxZoom={MAX_ZOOM}
             interactiveLayerIds={interactive}

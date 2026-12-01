@@ -1247,10 +1247,9 @@
       [
         "id"
       ],
-      [
-        101,
-        102
-      ],
+      101,
+      true,
+      102,
       true,
       false
     ],
@@ -1278,10 +1277,9 @@
       [
         "id"
       ],
-      [
-        101,
-        102
-      ],
+      101,
+      true,
+      102,
       true,
       false
     ],
@@ -3651,7 +3649,12 @@
       ],
       "icon-allow-overlap": true,
       "icon-ignore-placement": false,
-      "icon-padding": 8
+      "icon-padding": [
+        8,
+        8,
+        8,
+        8
+      ]
     },
     "paint": {
       "icon-color": [
@@ -4004,7 +4007,12 @@
       ],
       "icon-allow-overlap": true,
       "icon-ignore-placement": false,
-      "icon-padding": 8
+      "icon-padding": [
+        8,
+        8,
+        8,
+        8
+      ]
     },
     "paint": {
       "icon-color": [
@@ -4357,7 +4365,12 @@
       ],
       "icon-allow-overlap": true,
       "icon-ignore-placement": false,
-      "icon-padding": 8
+      "icon-padding": [
+        8,
+        8,
+        8,
+        8
+      ]
     },
     "paint": {
       "icon-color": [
@@ -4710,7 +4723,12 @@
       ],
       "icon-allow-overlap": true,
       "icon-ignore-placement": false,
-      "icon-padding": 8
+      "icon-padding": [
+        8,
+        8,
+        8,
+        8
+      ]
     },
     "paint": {
       "icon-color": [
@@ -5063,7 +5081,12 @@
       ],
       "icon-allow-overlap": true,
       "icon-ignore-placement": false,
-      "icon-padding": 8
+      "icon-padding": [
+        8,
+        8,
+        8,
+        8
+      ]
     },
     "paint": {
       "icon-color": [
@@ -5416,7 +5439,12 @@
       ],
       "icon-allow-overlap": true,
       "icon-ignore-placement": false,
-      "icon-padding": 8
+      "icon-padding": [
+        8,
+        8,
+        8,
+        8
+      ]
     },
     "paint": {
       "icon-color": [

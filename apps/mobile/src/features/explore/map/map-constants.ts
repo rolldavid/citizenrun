@@ -9,7 +9,7 @@ export const NEAR_ME_ZOOM = 11; // MAP-camera
 export const PLACE_ZOOM = 10; // PC7B-34
 export const NEIGHBOR_LIMIT = 20; // MAP-selection
 export const PULSE_WITHIN_DAYS = 14; // MAP-pulse
-export const COHORTS = 6; // MAP-pins
+export { COHORTS } from './layer-ids'; // MAP-pins
 export const MAP_SPRITE_UNIT = 24; // MAP-sprite
 export const NO_DAY = 99_999_999; // MAP-issue-metric
 export const FAR = 50_000_000; // MAP-issue-metric

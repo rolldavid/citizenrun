@@ -439,7 +439,9 @@ describe('expressions', () => {
 
   it('id sets', () => {
     expect(idSetFilter([])).toEqual(['==', ['id'], -1]);
-    expect(idSetFilter([101, 102])).toEqual(['match', ['id'], [101, 102], true, false]);
+    expect(idSetFilter([101, 102])).toEqual(['match', ['id'], 101, true, 102, true, false]);
+    expect(idSetFilter([101])).toEqual(['match', ['id'], 101, true, false]);
+    expect(idSetFilter([101, 101, 102])).toEqual(idSetFilter([101, 102]));
     expect(passes(idSetFilter([101, 102]), feature({}, 3, 101))).toBe(true);
     expect(passes(idSetFilter([101, 102]), feature({}, 3, 103))).toBe(false);
     expect(passes(idSetFilter([]), feature({}, 3, 101))).toBe(false);

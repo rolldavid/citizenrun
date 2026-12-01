@@ -1,7 +1,7 @@
 // MAP-camera, MAP-coverage-bounds: where the camera may go and how it moves. Pure: no clock, no
 // surface. Longitudes are never folded into -180 to 180, because Alaska's max box is written with a
 // west edge of -188 (D-208).
-import { coveredRegions, regionOf } from '@citizenrun/shared';
+import { ALASKA_MAX_CLAMPED, REGIONS, coveredRegions, regionOf } from '@citizenrun/shared';
 import type { MapArea } from '@citizenrun/shared';
 
 import type { LngLat, LngLatBounds, MapPadding } from '@/platform/map';
@@ -24,6 +24,14 @@ const FULL_TURN = 360;
 function eastOf(bounds: LngLatBounds): number {
   const [west, , east] = bounds;
   return west > east ? east + FULL_TURN : east;
+}
+
+/**
+ * MAP-coverage-bounds: the box the surface holds the camera in. Alaska's is cut at 180 degrees west on
+ * every platform, because MapLibre Native does not hold a box that crosses the antimeridian (PC7B-29, D-823).
+ */
+export function regionMaxBounds(area: MapArea): LngLatBounds {
+  return area === 'alaska' ? ALASKA_MAX_CLAMPED : REGIONS[area].max;
 }
 
 /** MAP-camera's padding: every camera move keeps the selected place clear of the controls. */

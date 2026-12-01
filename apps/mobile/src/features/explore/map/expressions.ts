@@ -159,11 +159,14 @@ export function countExpression(mode: MapColorMode): StyleExpression {
   return mode.kind === 'issue' ? ['get', countKey(mode.issueId)] : ['get', 'count'];
 }
 
-/** A set of feature ids; an empty set matches nothing (a `match` with no labels does not validate). */
+/**
+ * A set of feature ids; an empty set matches nothing (a `match` with no labels does not validate).
+ * One branch per id: MapLibre Android refuses a list of numbers as one label (D-823).
+ */
 export function idSetFilter(ids: readonly number[]): StyleExpression {
   const unique = [...new Set(ids)];
   if (unique.length === 0) return ['==', ['id'], NO_ID];
-  return ['match', ['id'], unique, true, false];
+  return ['match', ['id'], ...unique.flatMap((id) => [id, true]), false];
 }
 
 function cohortClause(cohort: number): StyleExpression {

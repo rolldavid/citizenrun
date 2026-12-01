@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { ALASKA_MAX_CLAMPED, REGIONS, REGION_ORDER } from '@citizenrun/shared';
+
 import type { LngLat, LngLatBounds } from '@/platform/map';
 import { motion } from '@/ui/motion';
 
@@ -10,6 +12,7 @@ import {
   decideCameraRequest,
   durationOf,
   regionAtOpen,
+  regionMaxBounds,
   selectionMove,
   unionBounds,
 } from './camera';
@@ -152,6 +155,18 @@ describe('selectionMove', () => {
     expect(
       selectionMove({ kind: 'district', point: null, featureBounds: null, pressed, view, zoom: 9 }),
     ).toEqual({ kind: 'fly', center: pressed, zoom: 9 });
+  });
+});
+
+describe('regionMaxBounds', () => {
+  it('Alaska uses the clamped box', () => {
+    expect(regionMaxBounds('alaska')).toEqual(ALASKA_MAX_CLAMPED);
+    expect(regionMaxBounds('alaska')).toEqual([-180.0, 50.5, -128.0, 72.5]);
+    // The box as written still crosses the antimeridian; only what the surface is given is cut.
+    expect(REGIONS.alaska.max[0]).toBe(-188.0);
+    for (const area of REGION_ORDER) {
+      if (area !== 'alaska') expect(regionMaxBounds(area)).toEqual(REGIONS[area].max);
+    }
   });
 });
 

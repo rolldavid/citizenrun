@@ -1,4 +1,4 @@
-import { MAP_WEB_CSS, REGIONS } from '@citizenrun/shared';
+import { ALASKA_MAX_CLAMPED, MAP_WEB_CSS, REGIONS } from '@citizenrun/shared';
 import { act, fireEvent, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import type { JSX } from 'react';
@@ -560,6 +560,16 @@ describe('OfficeMap', () => {
     expect(fit?.opts.durationMs).toBe(0);
     // The cut comes after the surface was given the new region's box.
     expect(screen.getByTestId('explore.map-jump').textContent).toBe('Hawaii');
+  });
+
+  it('gives the surface the clamped box in Alaska', () => {
+    draw({ coverage: { states: ['ZZ'], areas: ['lower48', 'alaska'] } });
+    ready();
+    fireEvent.click(screen.getByTestId('explore.map-jump'));
+    fireEvent.click(screen.getByTestId('explore.map-jump-alaska'));
+    expect(lastProps().maxBounds).toEqual(ALASKA_MAX_CLAMPED);
+    const [fit] = callsOf('fitBounds');
+    expect(fit?.bounds).toEqual(REGIONS.alaska.fit);
   });
 
   it('offers zoom buttons where the surface has a pointer and room', async () => {

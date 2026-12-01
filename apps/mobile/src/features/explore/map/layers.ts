@@ -25,22 +25,12 @@ import {
   ringFilter,
   valueExpression,
 } from './expressions';
-import type { PinSize } from './expressions';
-import { COHORTS } from './map-constants';
+import { COHORT_LIST, MAP_LEVELS, RING_SIZES } from './layer-ids';
+import type { MapLevel } from './layer-ids';
 
-export type MapLevel = 'local' | 'county' | 'state' | 'federal';
-/** Layer order, bottom to top. */
-export const MAP_LEVELS: readonly MapLevel[] = ['federal', 'state', 'local', 'county'];
-/** The order sources are handed to the surface (PC7B-49). */
-export const SOURCE_ORDER = [
-  'cr-districts-federal',
-  'cr-districts-state',
-  'cr-districts-local',
-  'cr-districts-county',
-  'cr-mask',
-  'cr-offices',
-  'cr-overlay',
-] as const;
+export { MAP_LEVELS, SOURCE_ORDER, dataLayerIds, interactiveLayerIds } from './layer-ids';
+export type { MapLevel } from './layer-ids';
+
 export type MapMetric = 'opportunity' | 'ease' | 'pay' | 'deadline';
 export const METRIC_KEY = { opportunity: 'o', ease: 'e', pay: 'p', deadline: 'd' } as const;
 
@@ -80,8 +70,6 @@ const DISTRICTS_LAYER = 'districts';
 const OFFICES_LAYER = 'offices';
 const MASK_LAYER = 'mask';
 const SLOTS = ['a', 'b'] as const;
-const RING_SIZES: readonly PinSize[] = ['small', 'medium', 'large'];
-const COHORT_LIST: readonly number[] = Array.from({ length: COHORTS }, (_, cohort) => cohort);
 const NO_TRANSITION: StyleTransition = { duration: 0, delay: 0 };
 const SHARP_LINE = { 'line-join': 'miter', 'line-cap': 'butt' } as const;
 const HOVER_OPACITY: StyleExpression = [
@@ -144,54 +132,6 @@ function layer(
 
 function districtSource(level: MapLevel): string {
   return `cr-districts-${level}`;
-}
-
-/** Ids of one level's layers in the anchor-line group, county's outer line included. */
-function levelLineIds(level: MapLevel, hover: boolean): string[] {
-  return [
-    `cr-${level}-line`,
-    `cr-${level}-nodata`,
-    ...(level === 'county' ? ['cr-outer-county'] : []),
-    ...(hover ? [`cr-${level}-hover-casing`, `cr-${level}-hover-line`] : []),
-    `cr-${level}-you-casing`,
-    `cr-${level}-you-line`,
-    `cr-${level}-sel-casing`,
-    `cr-${level}-sel-line`,
-  ];
-}
-
-/** Ids of every layer buildLayers returns, in order; with or without the hover layers. */
-export function dataLayerIds(hover: boolean): string[] {
-  return [
-    ...MAP_LEVELS.flatMap((level) => [
-      `cr-${level}-fill-a`,
-      `cr-${level}-fill-b`,
-      `cr-${level}-sel-fill`,
-    ]),
-    ...MAP_LEVELS.flatMap((level) => levelLineIds(level, hover)),
-    'cr-overlay-outline-casing',
-    'cr-overlay-outline-line',
-    'cr-mask',
-    'cr-mask-edge',
-    ...RING_SIZES.flatMap((ring) => [`cr-ring-${ring}-casing`, `cr-ring-${ring}-line`]),
-    'cr-bubbles-hit',
-    ...COHORT_LIST.flatMap((cohort) => [
-      `cr-bubbles-${String(cohort)}-disc`,
-      `cr-bubbles-${String(cohort)}-count`,
-    ]),
-    'cr-pins-hit',
-    ...COHORT_LIST.flatMap((cohort) => [
-      `cr-pins-${String(cohort)}-disc`,
-      `cr-pins-${String(cohort)}-glyph`,
-    ]),
-    'cr-sel-label',
-    'cr-you-tag',
-  ];
-}
-
-/** Ids of the layers a press or a hover is resolved on, topmost first (PM-map rule 7). */
-export function interactiveLayerIds(level: MapLevel): string[] {
-  return ['cr-pins-hit', 'cr-bubbles-hit', `cr-${level}-fill-a`, `cr-${level}-fill-b`];
 }
 
 /** The mask's two layers (MAP-mask): the flat ground outside covered land and its faint edge. */
@@ -499,7 +439,13 @@ function officeLayers(state: MapLayerState, deps: MapLayerDeps): MapLayerSpec[] 
           'icon-size': pinIconSizeExpression(vo, T.pin),
           'icon-allow-overlap': true,
           'icon-ignore-placement': false,
-          'icon-padding': D.collisionPadding,
+          // One value a side: MapLibre React Native reads this property as a list on Android.
+          'icon-padding': [
+            D.collisionPadding,
+            D.collisionPadding,
+            D.collisionPadding,
+            D.collisionPadding,
+          ],
         },
         paint: {
           'icon-color': pinIconColorExpression(vo, T),

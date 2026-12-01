@@ -493,7 +493,7 @@ describe('layers', () => {
     const casing = byId(layers, 'cr-local-you-casing');
     const line = byId(layers, 'cr-local-you-line');
     for (const spec of [casing, line]) {
-      expect(spec.filter).toEqual(['match', ['id'], [101, 102], true, false]);
+      expect(spec.filter).toEqual(['match', ['id'], 101, true, 102, true, false]);
       expect(spec.layout['line-join']).toBe('miter');
       expect(spec.layout['line-cap']).toBe('butt');
     }

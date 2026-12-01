@@ -1,7 +1,6 @@
 /// <reference lib="dom" />
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 
 import {
   EmailStartResultSchema,
@@ -14,6 +13,7 @@ import { expect, test } from '@playwright/test';
 import type { Browser, Page, Response } from '@playwright/test';
 import { z } from 'zod';
 
+import { dataLayerIds } from '../../src/features/explore/map/layer-ids.ts';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiHeaders, operationPath } from './helpers/api.ts';
@@ -45,8 +45,6 @@ const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
 /** The saved session of the seed user, shared with the other journeys; git-ignored. */
 const STATE_FILE = resolve(MOBILE_DIR, `e2e/.auth/${SEED_USER.handle}.json`);
-/** The map's shared layer module, imported by path when the step that compares the layers runs. */
-const LAYERS_MODULE = resolve(MOBILE_DIR, 'src/features/explore/map/layers.ts');
 
 /** The question of the search fixtures' first row, and the office types that row expects. */
 const ELECTRIC_RATES = 'Who sets my electric rates?';
@@ -64,10 +62,6 @@ const MAX_ESCAPES = 5;
 const SeedFactsSchema = z.object({ officeWithDeadline: z.string().min(1) });
 /** The Explore grid's page, read so that an item of any kind is seen, not dropped. */
 const ExploreKindsSchema = z.object({ items: z.array(z.object({ kind: z.string() }).loose()) });
-const LayersModuleSchema = z.object({
-  dataLayerIds: z.custom<(hover: boolean) => unknown>((value) => typeof value === 'function'),
-});
-const LayerIdsSchema = z.array(z.string());
 
 /** The issue chips of the row: every chip but the row's measuring copies, "More" and its popover. */
 const ISSUE_CHIPS = [
@@ -192,12 +186,6 @@ async function blurFocus(page: Page): Promise<void> {
   });
 }
 
-/** The map's shared layer ids with the hover layers, from the map's own layer module (D-571). */
-async function sharedLayerIds(): Promise<string[]> {
-  const layers = LayersModuleSchema.parse(await import(pathToFileURL(LAYERS_MODULE).href));
-  return LayerIdsSchema.parse(layers.dataLayerIds(true));
-}
-
 test('Explore finds offices by grid, filters, search and map', async ({ page }, testInfo) => {
   test.setTimeout(JOURNEY_TIMEOUT_MS);
   const desktop = testInfo.project.name.startsWith('desktop');
@@ -307,7 +295,7 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     expect(pageErrors, 'no page error before the map is ready').toEqual([]);
     const map = mapLocator(page);
     await expect(map).toHaveAttribute('data-map-style-errors', '0');
-    await expect(map).toHaveAttribute('data-map-layers', (await sharedLayerIds()).join(','));
+    await expect(map).toHaveAttribute('data-map-layers', dataLayerIds(true).join(','));
     await expectNoA11yViolations(page);
     await shot(page, 'explore-map');
   });
