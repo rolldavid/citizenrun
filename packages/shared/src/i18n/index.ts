@@ -14,6 +14,7 @@ import { system } from './en/system.ts';
 import { onboarding } from './en/onboarding.ts';
 import { profile } from './en/profile.ts';
 import { settings } from './en/settings.ts';
+import { calendar } from './en/calendar.ts';
 
 export * from './format/index.ts';
 
@@ -32,6 +33,7 @@ export const RESOURCES = {
     feed,
     explore,
     cards,
+    calendar,
   },
 } as const;
 
@@ -49,6 +51,7 @@ export const NAMESPACES = [
   'feed',
   'explore',
   'cards',
+  'calendar',
 ] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];

@@ -59,6 +59,7 @@ const FIXED_NAMESPACES: ReadonlySet<string> = new Set([
   'errors',
   'cards',
   'notifications',
+  'calendar',
   'native',
 ]);
 /** Option names that are not interpolated into the text. */

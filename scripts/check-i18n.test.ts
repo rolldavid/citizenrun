@@ -118,6 +118,14 @@ describe('checkCatalogs', () => {
     expect(check({ office: { title: 'Office' } }, [use('title', [], 'office')])).toEqual([]);
   });
 
+  it('accepts a calendar catalog whose keys are read', () => {
+    const problems = check({ calendar: { feedName: '{{appName}} filing dates' } }, [
+      use('feedName', ['appName'], 'calendar'),
+    ]);
+    expect(problems).toEqual([]);
+    expect(kinds(check({ calendar: { spare: 'Spare.' } }, []))).toEqual(['unused-key']);
+  });
+
   it('reports an error code with no errors key', () => {
     const problems = checkCatalogs(
       catalogsFrom({

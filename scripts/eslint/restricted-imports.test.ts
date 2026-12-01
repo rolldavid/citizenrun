@@ -157,6 +157,12 @@ const CASES: Case[] = [
     code: "import 'ical-generator';",
     fails: false,
   },
+  {
+    row: 'shared-calendar',
+    file: 'packages/shared/src/policy/x.ts',
+    code: "import ical from 'ical-generator';",
+    fails: true,
+  },
   { row: 'cards', file: 'packages/cards/src/x.ts', code: "import 'react-native';", fails: true },
   {
     row: 'cards',
@@ -439,6 +445,18 @@ const CASES: Case[] = [
     row: 'calendar',
     file: 'apps/api/src/a.ts',
     code: "import '@citizenrun/shared/calendar';",
+    fails: false,
+  },
+  {
+    row: 'calendar',
+    file: 'apps/mobile/src/features/run/x.ts',
+    code: "import { buildCalendar } from '@citizenrun/shared/calendar';",
+    fails: true,
+  },
+  {
+    row: 'calendar',
+    file: 'apps/api/src/services/calendar/x.ts',
+    code: "import { buildCalendar } from '@citizenrun/shared/calendar';",
     fails: false,
   },
   {
