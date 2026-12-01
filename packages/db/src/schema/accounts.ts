@@ -356,6 +356,44 @@ export const userDistricts = pgTable(
 export type UserDistrictRow = typeof userDistricts.$inferSelect;
 export type NewUserDistrictRow = typeof userDistricts.$inferInsert;
 
+/**
+ * Each phone's Expo push token, with the device's IANA time zone for quiet hours (T-push_tokens).
+ * A token ends with its session; tokens unseen for 180 days are deleted by the cleanup.
+ */
+export const pushTokens = pgTable(
+  'push_tokens',
+  {
+    token: text('token').primaryKey(),
+    userId: uuid('user_id').notNull(),
+    sessionId: uuid('session_id').notNull(),
+    platform: text('platform').notNull(),
+    timezone: text('timezone'),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'push_tokens_user_id_fkey',
+      columns: [table.userId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'push_tokens_session_id_fkey',
+      columns: [table.sessionId],
+      foreignColumns: [sessions.id],
+    }).onDelete('cascade'),
+    check('push_tokens_platform_check', sql`${table.platform} in ('ios', 'android')`),
+    index('push_tokens_user').on(table.userId),
+    index('push_tokens_session').on(table.sessionId),
+    index('push_tokens_last_seen').on(table.lastSeenAt),
+  ],
+);
+
+export type PushTokenRow = typeof pushTokens.$inferSelect;
+export type NewPushTokenRow = typeof pushTokens.$inferInsert;
+
 /** A user's export requests; the file is built by the worker (T-data_exports). */
 export const dataExports = pgTable(
   'data_exports',
