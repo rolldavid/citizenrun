@@ -1,11 +1,12 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import type { Deps } from '../../deps.ts';
+import { registerRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv, RouteContext } from '../../router.ts';
-
-type Attach = (router: OpenAPIHono<RouterEnv>, deps: Deps, ctx: RouteContext) => void;
-
-// The area's operations, each attached with registerRoute; none yet.
-const OPERATIONS: readonly Attach[] = [];
+import { getDeclarationHandler, getDeclarationRoute } from './get-declaration.ts';
+import { listMyDeclarationsHandler, listMyDeclarationsRoute } from './list-my-declarations.ts';
+import { runForOfficeHandler, runForOfficeRoute } from './run-for-office.ts';
+import { updateDeclarationHandler, updateDeclarationRoute } from './update-declaration.ts';
+import { withdrawDeclarationHandler, withdrawDeclarationRoute } from './withdraw-declaration.ts';
 
 /** Attaches the run routes (E-RUN) to the `/v1` router. Registration reads nothing from `deps`. */
 export function registerRunRoutes(
@@ -13,7 +14,9 @@ export function registerRunRoutes(
   deps: Deps,
   ctx: RouteContext,
 ): void {
-  for (const attach of OPERATIONS) {
-    attach(router, deps, ctx);
-  }
+  registerRoute(router, runForOfficeRoute, runForOfficeHandler(deps), ctx);
+  registerRoute(router, listMyDeclarationsRoute, listMyDeclarationsHandler(deps), ctx);
+  registerRoute(router, getDeclarationRoute, getDeclarationHandler(deps), ctx);
+  registerRoute(router, updateDeclarationRoute, updateDeclarationHandler(deps), ctx);
+  registerRoute(router, withdrawDeclarationRoute, withdrawDeclarationHandler(deps), ctx);
 }

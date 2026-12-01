@@ -1,11 +1,11 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import type { Deps } from '../../deps.ts';
+import { registerRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv, RouteContext } from '../../router.ts';
-
-type Attach = (router: OpenAPIHono<RouterEnv>, deps: Deps, ctx: RouteContext) => void;
-
-// The area's operations, each attached with registerRoute; none yet.
-const OPERATIONS: readonly Attach[] = [];
+import {
+  listDeclarationFormsHandler,
+  listDeclarationFormsRoute,
+} from './list-declaration-forms.ts';
 
 /** Attaches the form routes (E-FORM) to the `/v1` router. Registration reads nothing from `deps`. */
 export function registerFormRoutes(
@@ -13,7 +13,5 @@ export function registerFormRoutes(
   deps: Deps,
   ctx: RouteContext,
 ): void {
-  for (const attach of OPERATIONS) {
-    attach(router, deps, ctx);
-  }
+  registerRoute(router, listDeclarationFormsRoute, listDeclarationFormsHandler(deps), ctx);
 }
