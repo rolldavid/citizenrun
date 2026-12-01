@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from 'node:crypto';
 import { LEGAL_VERSIONS, newId } from '@citizenrun/shared';
 import { exportKey } from '@citizenrun/shared/storage';
 import { marker } from '@citizenrun/shared/testing';
@@ -6,6 +7,8 @@ import type { Db } from '../../client.ts';
 import {
   authIdentities,
   dataExports,
+  pushTokens,
+  sessions,
   userConsents,
   userIssues,
   users,
@@ -13,8 +16,11 @@ import {
 import type {
   DataExportRow,
   NewDataExportRow,
+  NewPushTokenRow,
   NewUserConsentRow,
   NewUserRow,
+  PushTokenRow,
+  SessionRow,
   UserConsentRow,
   UserIssueRow,
   UserRow,
@@ -217,6 +223,93 @@ export async function insertDataExport(
     .returning();
   if (row === undefined) {
     throw new Error('The data_exports insert returned no row.');
+  }
+  return row;
+}
+
+/** What insertSessionRow takes: the user, and the platform and times when not the defaults. */
+export type SessionRowInput = {
+  userId: string;
+  platform?: 'ios' | 'android' | 'web';
+  expiresAt?: Date;
+  createdAt?: Date;
+};
+
+/**
+ * Writes a `sessions` row for a parent: an `ios` session signed in at `ctx.now` (or the given
+ * `createdAt`) that expires 90 days after `ctx.now`, its hash that of 32 random bytes. The token
+ * itself is never kept or returned; a test that signs in uses the API's own session factory.
+ */
+export async function insertSessionRow(
+  db: Db,
+  input: SessionRowInput,
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<SessionRow> {
+  const createdAt = input.createdAt ?? ctx.now;
+  const [row] = await db
+    .insert(sessions)
+    .values({
+      id: newId(),
+      userId: input.userId,
+      tokenHash: createHash('sha256').update(randomBytes(32)).digest('hex'),
+      platform: input.platform ?? 'ios',
+      authenticatedAt: createdAt,
+      expiresAt: input.expiresAt ?? shiftMs(ctx.now, 90 * DAY_MS),
+      createdAt,
+    })
+    .returning();
+  if (row === undefined) {
+    throw new Error('The sessions insert returned no row.');
+  }
+  return row;
+}
+
+/**
+ * An iOS push token `ExponentPushToken[<marker><seq>]` in `America/Chicago`, last seen at
+ * `ctx.now`. Without a `userId` or a `sessionId` the row names new ids; insertPushToken then
+ * creates the user and a session of that user.
+ */
+export function makePushToken(
+  overrides: Partial<NewPushTokenRow> = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): NewPushTokenRow {
+  const seq = nextSequence();
+  return {
+    token: `ExponentPushToken[${marker()}${String(seq)}]`,
+    userId: newId(),
+    sessionId: newId(),
+    platform: 'ios',
+    timezone: 'America/Chicago',
+    lastSeenAt: ctx.now,
+    ...overrides,
+  };
+}
+
+/**
+ * Writes makePushToken. Without a `userId` it uses the given session's user, or creates a user;
+ * without a `sessionId` it creates a session of that user. Returns the stored row.
+ */
+export async function insertPushToken(
+  db: Db,
+  overrides: Partial<NewPushTokenRow> = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<PushTokenRow> {
+  let userId = overrides.userId;
+  if (userId === undefined && overrides.sessionId !== undefined) {
+    const [session] = await db
+      .select({ userId: sessions.userId })
+      .from(sessions)
+      .where(eq(sessions.id, overrides.sessionId));
+    userId = session?.userId;
+  }
+  userId ??= (await insertUser(db, {}, ctx)).id;
+  const sessionId = overrides.sessionId ?? (await insertSessionRow(db, { userId }, ctx)).id;
+  const [row] = await db
+    .insert(pushTokens)
+    .values(makePushToken({ ...overrides, userId, sessionId }, ctx))
+    .returning();
+  if (row === undefined) {
+    throw new Error('The push_tokens insert returned no row.');
   }
   return row;
 }
