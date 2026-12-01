@@ -78,7 +78,50 @@ const SEED_FACTS_FILE = 'apps/mobile/e2e/.stack/seed-facts.json';
  * returns on the seeded database, read after the seed (TC-33). The facts below are read by
  * `readSeedFacts` instead, because two of them take the first one's district.
  */
-export const SEED_FACTS: readonly { key: string; sql: string }[] = [];
+export const SEED_FACTS: readonly { key: string; sql: string }[] = [
+  {
+    // The first Durham County office, by slug, that offers a party line and an independent line
+    // (L-ballot-select rule 1): an upcoming party primary with a party_primary track and an
+    // upcoming general with an independent track; null when none.
+    key: 'partisanOffice',
+    sql: `
+      select to_json(o.slug)
+      from offices o
+      join districts d on d.id = o.district_id
+      join districts dc on dc.source_key = 'tiger:county:37063' and dc.retired_at is null
+      where d.label_point is not null and st_covers(dc.geom, d.label_point)
+        and o.retired_at is null and o.placeholder = false and o.partisan = true
+        and exists (select 1 from elections e join filing_tracks t on t.election_id = e.id
+                    where e.office_id = o.id and e.retired_at is null and e.kind = 'primary'
+                      and e.party is not null and e.election_date >= current_date
+                      and t.track = 'party_primary')
+        and exists (select 1 from elections e join filing_tracks t on t.election_id = e.id
+                    where e.office_id = o.id and e.retired_at is null and e.kind = 'general'
+                      and e.election_date >= current_date and t.track = 'independent')
+      order by o.slug limit 1`,
+  },
+  {
+    // The sample's first fillable form with a field map, North Carolina's first, and the first
+    // office by slug it applies to (L-forms-match) with an election today or later, on no ballot
+    // line or the independent line of a partisan office; null when none.
+    key: 'fillableFormOffice',
+    sql: `
+      select json_build_object('slug', o.slug, 'ballotLine', f.ballot_line, 'state', f.state,
+                               'formId', f.id)
+      from forms f
+      join offices o on o.state = f.state
+        and (f.office_type_id is null or o.office_type_id = f.office_type_id)
+        and (f.jurisdiction_id is null or o.jurisdiction_id = f.jurisdiction_id)
+      where f.status = 'fillable' and f.field_map is not null
+        and o.retired_at is null and o.placeholder = false
+        and exists (select 1 from elections e
+                    where e.office_id = o.id and e.retired_at is null
+                      and e.election_date >= current_date)
+        and (f.ballot_line is null or (f.ballot_line = 'independent' and o.partisan = true))
+      order by (f.state <> 'NC'), (f.ballot_line is not null), f.source_key, o.slug
+      limit 1`,
+  },
+];
 
 /**
  * The statements of the Durham County facts (TC-33). `$1` of the second and third is the

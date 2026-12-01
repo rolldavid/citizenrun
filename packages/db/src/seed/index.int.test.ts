@@ -6,6 +6,7 @@ import type { Db, Tx } from '../client.ts';
 import { createEnqueue } from '../queue/enqueue.ts';
 import {
   KEEP_TABLES,
+  SEED_USER_IDS,
   createTestBoss,
   getTestBucket,
   getTestDb,
@@ -33,12 +34,15 @@ const STEPS_DIR = new URL('./steps/', import.meta.url);
 const NOW = new Date('2027-03-05T22:17:42.123Z');
 // The full seed loads the sample bundle; every case that runs it may take longer than the default.
 const SEED_TIMEOUT_MS = 300_000;
-// The tables steps 010 and 030 write.
+// The tables steps 010, 030 and 040 write.
 const SEEDED_TABLES = [
   'auth_identities',
   'bookmarks',
+  'data_exports',
+  'declarations',
   'field_reports',
   'follows',
+  'notifications',
   'uploads',
   'user_consents',
   'user_districts',
@@ -55,6 +59,7 @@ const CIVIC_TABLES = [
   'districts',
   'elections',
   'filing_tracks',
+  'forms',
   'given_name_aliases',
   'jurisdictions',
   'office_powers',
@@ -139,6 +144,7 @@ describe('runSeed', () => {
       '010-users',
       '020-sample-bundle',
       '030-locations',
+      '040-declarations',
     ]);
     expect(SEED_STEPS.filter((step) => step.ownTransactions === true).map((s) => s.name)).toEqual([
       '020-sample-bundle',
@@ -203,6 +209,23 @@ describe('runSeed', () => {
       ...(await seedOptions()),
     });
     expect(await rowCounts(db)).toEqual(first);
+    // Step 040's rows: ten declarations, one copy of each seed notification, one export.
+    const [declarations] = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from declarations`,
+      'objects',
+    );
+    expect(declarations?.n).toBe(10);
+    const dedupe = await db.execute<{ key: string; n: number }>(
+      sql`select dedupe_key as key, count(*)::int as n from notifications group by 1`,
+      'objects',
+    );
+    expect(dedupe.length).toBeGreaterThan(0);
+    for (const row of dedupe) expect(row.n, row.key).toBe(1);
+    const [exports] = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from data_exports where user_id = ${SEED_USER_IDS['01']}::uuid`,
+      'objects',
+    );
+    expect(exports?.n).toBe(1);
 
     // The reference tables a migration fills keep their rows across resets: the seed leaves
     // them as it found them. The seeded and civic tables hold rows; every other table stays empty.
@@ -311,6 +334,12 @@ describe('runSeed', () => {
     );
     expect(located?.n).toBe(40);
     expect(withDistricts?.n).toBe(40);
+    const [declared] = await db.execute<{ n: number; public: number }>(
+      sql`select count(*)::int as n, count(*) filter (where is_public)::int as public
+          from declarations`,
+      'objects',
+    );
+    expect(declared).toEqual({ n: 10, public: 4 });
   });
 
   it('refuses where it must', { timeout: SEED_TIMEOUT_MS }, async () => {

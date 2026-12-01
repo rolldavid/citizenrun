@@ -17,6 +17,7 @@ import { step as sanity } from './steps/000-sanity.ts';
 import { step as users } from './steps/010-users.ts';
 import { step as sampleBundle } from './steps/020-sample-bundle.ts';
 import { step as locations } from './steps/030-locations.ts';
+import { step as declarations } from './steps/040-declarations.ts';
 
 export { SeedError } from './step.ts';
 export type { SeedMedia } from './step.ts';
@@ -67,9 +68,13 @@ const byName = (a: SeedStep, b: SeedStep): number =>
   a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
 
 /** Every step of `src/seed/steps/`, in file-name order. */
-export const SEED_STEPS: readonly SeedStep[] = [sanity, users, sampleBundle, locations].sort(
-  byName,
-);
+export const SEED_STEPS: readonly SeedStep[] = [
+  sanity,
+  users,
+  sampleBundle,
+  locations,
+  declarations,
+].sort(byName);
 
 const MINUTE_MS = 60_000;
 
