@@ -1,8 +1,11 @@
 /// <reference lib="dom" />
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from '@playwright/test';
-import type { ElementHandle, Page } from '@playwright/test';
+import type { BrowserContext, ElementHandle, Page } from '@playwright/test';
 
+import { signedInState } from '../web/helpers/session.ts';
+import type { SeedUser } from '../web/helpers/session.ts';
 import { SCREENS } from './routes.ts';
 import type { ScreenEntry } from './routes.ts';
 
@@ -42,6 +45,21 @@ function projectParts(name: string): { viewport: string; scheme: string } {
     throw new Error(`Project ${name} is not named <width>x<height>-<scheme>`);
   }
   return { viewport: match[1], scheme: match[2] };
+}
+
+/** The seed user a signed-in entry is captured as: onboarded, with a Durham location. */
+const CAPTURE_USER: SeedUser = {
+  handle: 'seed_user_01',
+  email: 'seed_user_01@example.test',
+  address: '198.51.100.101',
+};
+
+/** Puts the saved session's cookies in the capture's context. */
+async function signIn(context: BrowserContext, stateFile: string): Promise<void> {
+  const state = JSON.parse(readFileSync(stateFile, 'utf8')) as {
+    cookies: Parameters<BrowserContext['addCookies']>[0];
+  };
+  await context.addCookies(state.cookies);
 }
 
 /** The last octet of a TEST-NET-3 address runs from 1 to 254. */
@@ -162,11 +180,9 @@ async function captureDocument(
 }
 
 for (const [index, entry] of selectedEntries().entries()) {
-  test(entry.id, async ({ page }, testInfo) => {
-    if (entry.auth !== 'none') {
-      throw new Error(
-        `Entry ${entry.id} needs a signed-in session, which the capture does not support yet`,
-      );
+  test(entry.id, async ({ page, browser, baseURL }, testInfo) => {
+    if (entry.auth === 'user') {
+      await signIn(page.context(), await signedInState(browser, baseURL, CAPTURE_USER));
     }
     const { viewport, scheme } = projectParts(testInfo.project.name);
     const deviceScaleFactor = testInfo.project.use.deviceScaleFactor ?? 1;

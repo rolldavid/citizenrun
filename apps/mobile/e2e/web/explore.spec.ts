@@ -1,29 +1,19 @@
 /// <reference lib="dom" />
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
-import {
-  EmailStartResultSchema,
-  MeSchema,
-  OfficeListPageSchema,
-  SearchResultSchema,
-} from '@citizenrun/shared';
-import type {
-  OfficeSummary,
-  StartEmailSignInBody,
-  VerifyEmailSignInBody,
-} from '@citizenrun/shared';
+import { OfficeListPageSchema, SearchResultSchema } from '@citizenrun/shared';
+import type { OfficeSummary } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
-import type { Browser, Page, Response } from '@playwright/test';
+import type { Page, Response } from '@playwright/test';
 import { z } from 'zod';
 
 import { dataLayerIds } from '../../src/features/explore/map/layer-ids.ts';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
-import { apiHeaders, operationPath } from './helpers/api.ts';
+import { operationPath } from './helpers/api.ts';
 import { cards } from './helpers/catalog.ts';
 import { freezeClock } from './helpers/clock.ts';
-import { readCode } from './helpers/mailbox.ts';
 import {
   afterMapIdle,
   expectMapChanged,
@@ -34,6 +24,8 @@ import {
   mapSheetAtRest,
   waitForMapReady,
 } from './helpers/map.ts';
+import { signedInState } from './helpers/session.ts';
+import type { SeedUser } from './helpers/session.ts';
 import { shot } from './helpers/shot.ts';
 
 // TEST-e2e-explore: the grid of offices, the filters, a question in plain language, the map with
@@ -44,13 +36,14 @@ const { explore, office } = SELECTORS;
 
 const JOURNEY_TIMEOUT_MS = 180_000;
 /** The seed user every step is signed in as, and the one client address it sends (TC-26). */
-const SEED_USER = { handle: 'seed_user_01', email: 'seed_user_01@example.test' } as const;
-const SEED_USER_ADDRESS = '198.51.100.101';
+const SEED_USER: SeedUser = {
+  handle: 'seed_user_01',
+  email: 'seed_user_01@example.test',
+  address: '198.51.100.101',
+};
 const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 /** The seeded stack's facts (TC-33), written at each start of the stack. */
 const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
-/** The saved session of the seed user, shared with the other journeys; git-ignored. */
-const STATE_FILE = resolve(MOBILE_DIR, `e2e/.auth/${SEED_USER.handle}.json`);
 
 /** The question of the search fixtures' first row, and the office types that row expects. */
 const ELECTRIC_RATES = 'Who sets my electric rates?';
@@ -97,75 +90,10 @@ function answersGet(path: string, params: Readonly<Record<string, string | null>
   };
 }
 
-/** Whether the saved session still answers as the seed user: a reseeded stack ends it. */
-async function stateIsValid(browser: Browser, baseURL: string): Promise<boolean> {
-  if (!existsSync(STATE_FILE)) {
-    return false;
-  }
-  const context = await browser.newContext({
-    baseURL,
-    storageState: STATE_FILE,
-    extraHTTPHeaders: { 'x-real-ip': SEED_USER_ADDRESS },
-  });
-  try {
-    const page = await context.newPage();
-    const response = await context.request.get(operationPath('getMe'), {
-      headers: await apiHeaders(page),
-    });
-    if (response.status() !== 200) {
-      return false;
-    }
-    return MeSchema.parse(await response.json()).handle === SEED_USER.handle;
-  } finally {
-    await context.close();
-  }
-}
-
-/**
- * The seed user's saved session, signed in once through the real email-code routes, the code read
- * from the dev mailbox (10 section 6.1 rule 2). Nothing typed is printed.
- */
-async function seedUserState(browser: Browser, baseURL: string | undefined): Promise<string> {
-  if (baseURL === undefined) {
-    throw new Error('The project has no base URL');
-  }
-  if (await stateIsValid(browser, baseURL)) {
-    return STATE_FILE;
-  }
-  const context = await browser.newContext({
-    baseURL,
-    extraHTTPHeaders: { 'x-real-ip': SEED_USER_ADDRESS },
-  });
-  try {
-    const page = await context.newPage();
-    const headers = await apiHeaders(page);
-    const { request } = context;
-    const startBody: StartEmailSignInBody = { email: SEED_USER.email };
-    const started = await request.post(operationPath('startEmailSignIn'), {
-      headers,
-      data: startBody,
-    });
-    expect(started.status(), 'E-AUTH-01 starts the sign-in').toBe(200);
-    const { pendingToken } = EmailStartResultSchema.parse(await started.json());
-    const code = await readCode(request, SEED_USER.email);
-    const verifyBody: VerifyEmailSignInBody = { pendingToken, code, intent: 'sign_in' };
-    const verified = await request.post(operationPath('verifyEmailSignIn'), {
-      headers,
-      data: verifyBody,
-    });
-    expect(verified.status(), 'E-AUTH-02 signs the seed user in').toBe(200);
-    mkdirSync(dirname(STATE_FILE), { recursive: true });
-    await context.storageState({ path: STATE_FILE });
-  } finally {
-    await context.close();
-  }
-  return STATE_FILE;
-}
-
 test.use({
-  extraHTTPHeaders: { 'x-real-ip': SEED_USER_ADDRESS },
+  extraHTTPHeaders: { 'x-real-ip': SEED_USER.address },
   storageState: async ({ browser, baseURL }, use) => {
-    await use(await seedUserState(browser, baseURL));
+    await use(await signedInState(browser, baseURL, SEED_USER));
   },
 });
 
