@@ -3,10 +3,10 @@ import type { DeclarationView, Me } from '@citizenrun/shared';
 import type { Href, OfficeEntry, Paged } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
 
-// SCR-profile, milestone 4 form: profile, posts, followList, onOpenFollowers, onOpenFollowing and createHref arrive in milestone 5; supporters and claimed in milestone 8
+// SCR-profile, first form: profile, posts, followList, onOpenFollowers, onOpenFollowing, createHref, supporters and claimed arrive later
 
 export type RunningEntry = {
-  declaration: DeclarationView; // open declarations only (R-041)
+  declaration: DeclarationView; // open declarations only
   href: Href; // '/office/<slug>/run'
 };
 
@@ -14,7 +14,7 @@ export type OwnProfileTab = 'posts' | 'running' | 'bookmarks';
 
 export type OwnProfileViewModel = ViewState<{
   me: Me;
-  tabs: readonly OwnProfileTab[]; // milestone 4: ['running', 'bookmarks']
+  tabs: readonly OwnProfileTab[]; // for now ['running', 'bookmarks']
   tab: OwnProfileTab;
   running: Paged<RunningEntry>;
   bookmarks: Paged<OfficeEntry>;

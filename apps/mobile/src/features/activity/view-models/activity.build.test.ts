@@ -161,7 +161,7 @@ function page(
 const noop = (): void => undefined;
 
 describe('isShownInActivity', () => {
-  it('keeps the milestone 4 kinds', () => {
+  it('keeps the kinds Activity draws', () => {
     const shown = Object.values(VIEWS)
       .filter(isShownInActivity)
       .map((n) => n.type);

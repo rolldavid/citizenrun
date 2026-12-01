@@ -27,8 +27,8 @@ function fixtureDate(dayOffset: number): string {
 
 function wallClockMs(date: string, time: string): number {
   const [year, month, day] = date.split('-').map(Number);
-  const [hour, minute] = time.split(':').map(Number);
-  return Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1, hour ?? 0, minute ?? 0);
+  const [hour = 0, minute = 0] = time.split(':').map(Number);
+  return Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1, hour, minute);
 }
 
 /** The ISO instant of the local time `hhmm` on the fixture day `dayOffset` in the fixtures' zone. */

@@ -56,7 +56,7 @@ describe('the activity fixtures', () => {
     expect(activityFixtures.activityStale.stale).toBe(true);
   });
 
-  it('holds only the milestone 4 kinds', () => {
+  it('holds only the kinds Activity draws', () => {
     for (const fixture of READY) {
       const data = dataOf(fixture);
       const rows = [...data.pinned, ...data.days.flatMap((day) => day.rows)];

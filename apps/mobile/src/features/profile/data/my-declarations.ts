@@ -9,7 +9,7 @@ function nextCursorOf(page: { nextCursor: string | null }): string | undefined {
   return page.nextCursor ?? undefined;
 }
 
-/** E-RUN-02, page by page: the viewer's open declarations only (R-041). */
+/** E-RUN-02, page by page: the viewer's open declarations only. */
 export function useMyDeclarationPages(): UseInfiniteQueryResult<
   InfiniteData<Page<DeclarationView>, string | undefined>
 > {
