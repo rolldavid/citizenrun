@@ -25,11 +25,20 @@ import {
   zzBundle,
   zzGeometry,
 } from '@citizenrun/db/testing';
-import { EASE_WEIGHTS, EaseInputsSchema, localDateTimeIn, scoreOffice } from '@citizenrun/shared';
+import { runPlanTemplate } from '@citizenrun/rules';
+import type * as Rules from '@citizenrun/rules';
+import {
+  EASE_WEIGHTS,
+  EaseInputsSchema,
+  effort,
+  genericRunPlanTemplate,
+  localDateTimeIn,
+  scoreOffice,
+} from '@citizenrun/shared';
 import type { EaseInputRow, OfficeScores, TurnoutClass } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { withCivicLock } from '../../lib/civic-lock.ts';
 import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
 import { RetryableJobError } from '../types.ts';
@@ -38,6 +47,18 @@ import { createScoreOfficesJob, scoreOffices } from './offices.ts';
 
 // TEST-score-offices: J-score.offices on factory rows. Every date is built from the job clock's
 // local date in Chicago, so no case depends on today's date.
+
+vi.mock('@citizenrun/rules', async (importOriginal) => {
+  const actual = await importOriginal<typeof Rules>();
+  return { ...actual, runPlanTemplate: vi.fn(actual.runPlanTemplate) };
+});
+
+// Every case runs the real function, which answers null for the factories' state ZZ.
+beforeEach(async () => {
+  vi.mocked(runPlanTemplate)
+    .mockReset()
+    .mockImplementation((await vi.importActual<typeof Rules>('@citizenrun/rules')).runPlanTemplate);
+});
 
 const ZONE = 'America/Chicago';
 const DAY_MS = 86_400_000;
@@ -214,6 +235,13 @@ function e3Spec(days: Days): OfficeSpec {
   };
 }
 
+/** The E3 rows of "stores the scoring package's values", on a fresh clock. */
+async function scoredE3(): Promise<{ clock: FakeClock; officeId: string }> {
+  const clock = new FakeClock();
+  const { officeId } = await insertScoredOffice(getTestDb(), e3Spec(daysFrom(clock)));
+  return { clock, officeId };
+}
+
 type StoredScores = {
   scale: number | null;
   pivot: number | null;
@@ -372,6 +400,80 @@ describe('J-score.offices', () => {
     expect(row(stored, 'ballot_cost')).toMatchObject({
       source_url: 'https://example.test/fixture-signatures',
     });
+  });
+
+  it('cited notarization reaches effort', async () => {
+    const { clock, officeId } = await scoredE3();
+    vi.mocked(runPlanTemplate).mockReturnValue({
+      ...genericRunPlanTemplate('ZZ'),
+      notarizationCents: 1500,
+      requiredAdsCents: null,
+    });
+    expect((await runJob(scoreOffices, NIGHTLY, { clock })).outcome).toBe('completed');
+
+    const stored = await storedScores(officeId);
+    const expected = effort(4_523, 150_000, 1_500, null);
+    expect(stored.effort).toEqual(expected);
+    expect(stored.effort?.hours).toBe(1_151);
+    // 150,000 + 120 x 4,523 + 1,500, above the 20,000 floor.
+    expect(stored.effort?.dollars).toBe(694_260);
+    // The stored list equals `expected`, order included.
+    const keys = expected?.assumptions.map((a) => a.key) ?? [];
+    expect(keys[keys.indexOf('filing_fee') + 1]).toBe('notarization_cents');
+    expect(keys).not.toContain('required_ads_cents');
+    expect(stored.effort?.assumptions).toContainEqual({
+      key: 'notarization_cents',
+      value: 1_500,
+      unit: 'cents',
+    });
+    const today = localDateTimeIn(ZONE, clock.now()).date;
+    expect(vi.mocked(runPlanTemplate)).toHaveBeenCalledWith('ZZ', 'city-council', null, today);
+    for (const call of vi.mocked(runPlanTemplate).mock.calls) {
+      expect(call).toEqual(['ZZ', 'city-council', null, today]);
+    }
+  });
+
+  it('cited required ads reach effort', async () => {
+    const { clock, officeId } = await scoredE3();
+    vi.mocked(runPlanTemplate).mockReturnValue({
+      ...genericRunPlanTemplate('ZZ'),
+      notarizationCents: null,
+      requiredAdsCents: 30_000,
+    });
+    expect((await runJob(scoreOffices, NIGHTLY, { clock })).outcome).toBe('completed');
+
+    const stored = await storedScores(officeId);
+    const expected = effort(4_523, 150_000, null, 30_000);
+    expect(stored.effort).toEqual(expected);
+    // 692,760 + 30,000.
+    expect(stored.effort?.dollars).toBe(722_760);
+    const keys = expected?.assumptions.map((a) => a.key) ?? [];
+    expect(keys[keys.indexOf('filing_fee') + 1]).toBe('required_ads_cents');
+    expect(keys).not.toContain('notarization_cents');
+    expect(stored.effort?.assumptions).toContainEqual({
+      key: 'required_ads_cents',
+      value: 30_000,
+      unit: 'cents',
+    });
+  });
+
+  it('no template adds nothing', async () => {
+    const { clock, officeId } = await scoredE3();
+    vi.mocked(runPlanTemplate).mockReturnValue(null);
+    expect((await runJob(scoreOffices, NIGHTLY, { clock })).outcome).toBe('completed');
+    const first = await storedScores(officeId);
+    const expected = effort(4_523, 150_000, null, null);
+    expect(first.effort).toEqual(expected);
+    expect(first.effort?.dollars).toBe(692_760);
+    const keys = expected?.assumptions.map((a) => a.key) ?? [];
+    expect(keys).not.toContain('notarization_cents');
+    expect(keys).not.toContain('required_ads_cents');
+
+    // A template that leaves both costs null changes nothing.
+    vi.mocked(runPlanTemplate).mockReturnValue(genericRunPlanTemplate('ZZ'));
+    expect((await runJob(scoreOffices, NIGHTLY, { clock })).outcome).toBe('completed');
+    expect(doneLines().at(-1)).toMatchObject({ offices: 1, updated: 0 });
+    expect((await storedScores(officeId)).effort).toEqual(first.effort);
   });
 
   it('is idempotent', async () => {

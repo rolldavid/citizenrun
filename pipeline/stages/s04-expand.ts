@@ -25,6 +25,7 @@ import { readTemplateOutput } from '../templates/output.ts';
 import type { StateTemplate } from '../templates/schema.ts';
 import { expandCheck, expandState } from './expand/expand-state.ts';
 import type { ExpandOutput } from './expand/expand-state.ts';
+import { EligibilityTooLongError } from './expand/eligibility.ts';
 import { countyBlockSums } from './expand/population.ts';
 import type { BlockSumInput } from './expand/population.ts';
 import { referencedCountySets } from './expand/statewide.ts';
@@ -48,7 +49,11 @@ export const S04_FILES = {
   officeRefs: OFFICE_REFS_FILE,
 } as const;
 
-export const S04_BLOCKING_CHECKS = ['slug_unique', 'template_pattern'] as const;
+export const S04_BLOCKING_CHECKS = [
+  'slug_unique',
+  'template_pattern',
+  'eligibility_length',
+] as const;
 
 /** An input stage 4 needs and the bucket does not hold; names the input, never a value. */
 export class ExpandInputMissing extends Error {
@@ -249,7 +254,20 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         geometryFns: { fallbackRow, unionRow },
         blockSums,
         countyZone: (geoid) => zoneForCounty(zones, state, geoid),
+      }).catch((error: unknown) => {
+        if (error instanceof EligibilityTooLongError) {
+          return error;
+        }
+        throw error;
       });
+      if (output instanceof EligibilityTooLongError) {
+        // A merged eligibility above 30 items fails the state, naming the office (B-offices).
+        return {
+          files: [],
+          checks: [{ name: 'eligibility_length', passed: false, detail: output.message }],
+          datasets: {},
+        };
+      }
       const counts: Record<string, number> = {
         ...output.counts,
         unit_without_district: withoutDistrict,

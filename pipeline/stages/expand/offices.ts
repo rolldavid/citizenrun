@@ -15,6 +15,7 @@ import { computedEvidence } from '../shared/evidence.ts';
 import { toRulesOfficeRef } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { RelevanceDefaults } from '../shared/reference.ts';
+import { entryEligibility } from './eligibility.ts';
 import { matchUnit, patternMatches } from './match.ts';
 import type { ExpandUnit, ExpandUnitKind } from './units.ts';
 
@@ -372,6 +373,7 @@ export function entryOffices(
         pay_period: officePay.pay_period,
         benefits: entry.benefits?.value ?? null,
         ...EMPTY_COLUMNS,
+        eligibility: entryEligibility(ctx.out, entry, path, identity),
         field_meta: fieldMeta,
       },
       powers,

@@ -43,6 +43,7 @@ import { citedConfidence, citedMeta, readTemplateOutput } from '../templates/out
 import type { TemplateOutput } from '../templates/output.ts';
 import type { ChamberEntry, FederalEntry, PayEntry, StaggerGroup } from '../templates/schema.ts';
 import { fillLabel, fillTitle } from '../templates/title.ts';
+import { chamberEligibility } from './expand/eligibility.ts';
 import { contestsInWindow, nextElecting } from './shared/contests.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
@@ -711,7 +712,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
         filing_fee_cents: null,
         signatures_required: null,
         where_to_file: null,
-        eligibility: null,
+        eligibility: chamberEligibility(template, draft.typeId, draft.identity),
         field_meta: draft.fieldMeta,
       } satisfies BOffice),
     );

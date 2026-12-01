@@ -6,18 +6,29 @@ import { TRAINING_LINKS, runPlanTemplate } from './run-plan.ts';
 import type { RunPlanTemplate } from './run-plan.ts';
 import { ncRules } from './states/nc.ts';
 import { STATE_MODULES } from './states/index.ts';
+import { assertRunPlanTemplate } from './states/run-plan-table.ts';
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
 describe('runPlanTemplate', () => {
-  it('every state module answers null', () => {
+  it("every state module answers null or a template of its own state's that passes the state-template check", () => {
     const codes = [...STATE_MODULES.keys()];
     expect(codes.length).toBeGreaterThan(0);
     for (const code of codes) {
-      expect(rulesFor(code)?.runPlan('county-commission', 'nonpartisan', '2027-03-01')).toBeNull();
-      expect(runPlanTemplate(code, 'county-commission', 'party_primary', '2027-03-01')).toBeNull();
+      const answers = [
+        rulesFor(code)?.runPlan('county-commission', 'nonpartisan', '2027-03-01') ?? null,
+        runPlanTemplate(code, 'county-commission', 'party_primary', '2027-03-01'),
+      ];
+      for (const answer of answers) {
+        if (answer !== null) {
+          expect(answer.state).toBe(code);
+          expect(() => {
+            assertRunPlanTemplate(answer, code);
+          }).not.toThrow();
+        }
+      }
     }
   });
 

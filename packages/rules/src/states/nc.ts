@@ -31,6 +31,8 @@ import type {
   StateRules,
   TrackOut,
 } from '../types.ts';
+import { NC_RUN_PLANS } from './nc.run-plan.ts';
+import { selectRunPlan } from './run-plan-table.ts';
 
 const STATE = 'NC';
 
@@ -1101,5 +1103,5 @@ export const ncRules: StateRules = {
   certificationDate: ({ office, contest: contestRef }) => ncCertification(office, contestRef),
   // G.S. 153A-92(a): the board of commissioners fixes the pay of every county officer.
   countyPay: () => null,
-  runPlan: () => null,
+  runPlan: (officeTypeId, track, on) => selectRunPlan(NC_RUN_PLANS, officeTypeId, track, on),
 };
