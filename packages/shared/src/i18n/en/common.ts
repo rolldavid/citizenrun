@@ -108,6 +108,43 @@ export const common = {
       prepareFailed: "We couldn't prepare this file. Try another one.",
       failed: "The upload didn't finish.",
     },
+    push: {
+      enable: 'Turn on notifications',
+      blocked: 'Notifications are off for this app. Turn them on in Settings.',
+    },
+    calendar: {
+      add: 'Add to calendar',
+      added_one: 'Added {{count}} date to your calendar.',
+      added_other: 'Added {{count}} dates to your calendar.',
+      noUpdatesIos:
+        "If a date changes, we'll tell you. Update the event in your calendar yourself.",
+      blocked:
+        'Calendar access is off for this app. Turn it on in Settings, or download the calendar file.',
+      failed: "We couldn't add the dates. Try again, or download the calendar file.",
+      download: 'Download calendar file',
+      subscribe: 'Subscribe to your deadlines',
+      subscribeNote:
+        "Subscribed calendars refresh on your calendar app's schedule, often many hours.",
+      ownCalendarName: '{{appName}} deadlines',
+    },
+    pdf: {
+      fill: 'Fill in this form',
+      preview: 'Open',
+      share: 'Share or save',
+      print: 'Print',
+      download: 'Download',
+      remember: 'Remember my details on this device',
+      rememberNote: 'Saved only on this phone. Logging out removes them.',
+      forget: 'Forget my details',
+      stayOnDevice: 'What you type here stays on this device. It is never sent to {{appName}}.',
+      valueTooLong: '{{field}} is too long for this form. Use at most {{max}} characters.',
+      downloadFailed:
+        "We couldn't download the official form. Try again, or use the official link.",
+      formChanged: 'This form changed since we checked it. Use the official link.',
+      fillFailed: "We couldn't fill this form. Use the official link.",
+      outputFailed: "We couldn't open the form. Try again.",
+      rememberFailed: "We couldn't save your details on this device.",
+    },
   },
   geo: {
     creditGeoapify: 'Powered by Geoapify',

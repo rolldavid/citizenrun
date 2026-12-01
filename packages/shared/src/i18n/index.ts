@@ -15,6 +15,8 @@ import { onboarding } from './en/onboarding.ts';
 import { profile } from './en/profile.ts';
 import { settings } from './en/settings.ts';
 import { calendar } from './en/calendar.ts';
+import { run } from './en/run.ts';
+import { forms } from './en/forms.ts';
 
 export * from './format/index.ts';
 export { pluralCategory } from './format/plural-category.ts';
@@ -35,6 +37,8 @@ export const RESOURCES = {
     explore,
     cards,
     calendar,
+    run,
+    forms,
   },
 } as const;
 
@@ -53,6 +57,8 @@ export const NAMESPACES = [
   'explore',
   'cards',
   'calendar',
+  'run',
+  'forms',
 ] as const;
 
 export type Namespace = (typeof NAMESPACES)[number];

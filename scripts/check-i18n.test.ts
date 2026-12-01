@@ -126,6 +126,17 @@ describe('checkCatalogs', () => {
     expect(kinds(check({ calendar: { spare: 'Spare.' } }, []))).toEqual(['unused-key']);
   });
 
+  it('accepts the forms namespace', () => {
+    const problems = check({ forms: { packetNotice: 'Prepared on {{date}}.' } }, [
+      use('packetNotice', ['date'], 'forms'),
+    ]);
+    expect(problems).toEqual([]);
+    const misspelled = check({ formz: { packetNotice: 'Prepared on {{date}}.' } }, [
+      use('packetNotice', ['date'], 'formz'),
+    ]);
+    expect(kinds(misspelled)).toEqual(['namespace']);
+  });
+
   it('reports an error code with no errors key', () => {
     const problems = checkCatalogs(
       catalogsFrom({
