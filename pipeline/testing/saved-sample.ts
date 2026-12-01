@@ -21,8 +21,17 @@ export const SidecarSchema = z
   );
 export type Sidecar = z.infer<typeof SidecarSchema>;
 
-/** The sidecar's path for a saved sample. */
+/** A committed blank form, named by its SHA-256 under `pipeline/forms/__fixtures__/<st>/` (PIPE-forms). */
+const FORM_BLANK = /\/forms\/__fixtures__\/[a-z]{2}\/[0-9a-f]{64}\.pdf$/;
+
+/**
+ * The sidecar's path for a saved sample: `<name>.meta.json`. A committed blank form
+ * `<sha256>.pdf` keeps its sidecar at `<sha256>.meta.json` (PIPE-forms).
+ */
 export function sidecarPath(path: string): string {
+  if (FORM_BLANK.test(path)) {
+    return `${path.slice(0, -'.pdf'.length)}.meta.json`;
+  }
   return `${path}.meta.json`;
 }
 

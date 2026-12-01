@@ -94,7 +94,8 @@ describe('saved samples', () => {
         }
         const base = file.slice(file.lastIndexOf('/') + 1);
         if (file.endsWith(META)) {
-          if (!names.has(file.slice(0, -META.length))) {
+          const stem = file.slice(0, -META.length);
+          if (!names.has(stem) && !names.has(`${stem}.pdf`)) {
             problems.push(`${file}: a sidecar with no file`);
           }
           continue;
@@ -157,6 +158,19 @@ describe('saved samples', () => {
     delete sidecar['transformations'];
     await writeFile(sidecarPath(path), JSON.stringify(sidecar));
     await expect(readSavedSample(path)).rejects.toThrow();
+  });
+
+  it('a committed blank form keeps its sidecar beside it as <sha256>.meta.json', () => {
+    const sha = 'c'.repeat(64);
+    expect(sidecarPath(`/repo/pipeline/forms/__fixtures__/nc/${sha}.pdf`)).toBe(
+      `/repo/pipeline/forms/__fixtures__/nc/${sha}.meta.json`,
+    );
+    expect(sidecarPath('/repo/pipeline/forms/__fixtures__/nc/blank.pdf')).toBe(
+      '/repo/pipeline/forms/__fixtures__/nc/blank.pdf.meta.json',
+    );
+    expect(sidecarPath(`/repo/pipeline/stages/__fixtures__/${sha}.pdf`)).toBe(
+      `/repo/pipeline/stages/__fixtures__/${sha}.pdf.meta.json`,
+    );
   });
 
   it('a sidecar with a key it does not define, or a transformation over 200 characters, fails', () => {
