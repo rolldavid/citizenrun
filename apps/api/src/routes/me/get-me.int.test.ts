@@ -3,13 +3,21 @@ import {
   insertConsent,
   insertConsents,
   insertDistrict,
+  insertNotification,
   insertRateCounter,
   insertUpload,
   insertUser,
   setUserDistricts,
   setUserIssues,
 } from '@citizenrun/db/testing';
-import { ERROR_CODES, ErrorEnvelopeSchema, LEGAL_VERSIONS, MeSchema } from '@citizenrun/shared';
+import {
+  ERROR_CODES,
+  ErrorEnvelopeSchema,
+  LEGAL_VERSIONS,
+  MeSchema,
+  SessionInfoSchema,
+  resolveNotificationSettings,
+} from '@citizenrun/shared';
 import type { ErrorCode, Me } from '@citizenrun/shared';
 import { avatarKeys } from '@citizenrun/shared/storage';
 import { marker } from '@citizenrun/shared/testing';
@@ -436,5 +444,88 @@ describe('GET /v1/me location', () => {
     const { location } = await readMe(auth);
     expect(location.needsConfirmation).toBe(true);
     expect(location.precision).toBe('exact');
+  });
+});
+
+describe('GET /v1/me notifications', () => {
+  it('three unread notifications give unreadNotifications 3', async () => {
+    const { user, auth } = await newUser();
+    expect((await readMe(auth)).unreadNotifications).toBe(0);
+    for (let index = 0; index < 3; index += 1) {
+      await insertNotification(testApp.deps.db, { userId: user.id, type: 'like', target: null });
+    }
+    await insertNotification(testApp.deps.db, {
+      userId: user.id,
+      type: 'like',
+      target: null,
+      readAt: now(),
+    });
+    // Another user's unread row is not counted.
+    await insertNotification(testApp.deps.db, { type: 'like', target: null });
+    expect((await readMe(auth)).unreadNotifications).toBe(3);
+  });
+
+  it('notification settings resolve the stored object', async () => {
+    const { auth } = await newUser({ notificationSettings: { like: { push: false } } });
+    const settings = (await readMe(auth)).notificationSettings;
+    expect(settings.items).toHaveLength(16);
+    const defaults = resolveNotificationSettings({});
+    expect(settings).toEqual({
+      items: defaults.items.map((item) => (item.type === 'like' ? { ...item, push: false } : item)),
+      messagePreviews: true,
+    });
+    expect(settings.items.find((item) => item.type === 'like')?.push).toBe(false);
+    const fresh = await newUser({ handle: 'fixture_fresh' });
+    expect((await readMe(fresh.auth)).notificationSettings).toEqual(defaults);
+  });
+
+  it('calendarFeedEnabled follows the token hash', async () => {
+    const without = await newUser();
+    expect((await readMe(without.auth)).calendarFeedEnabled).toBe(false);
+    const hash = '9f'.repeat(32);
+    const withFeed = await newUser({ handle: 'fixture_feed', calendarTokenHash: hash });
+    const response = await getMe({ auth: withFeed.auth });
+    expect(response.status).toBe(200);
+    const text = await response.text();
+    expect(MeSchema.parse(JSON.parse(text)).calendarFeedEnabled).toBe(true);
+    expect(text).not.toContain(hash);
+  });
+
+  it('a sign-in answer carries the same keys', async () => {
+    const email = 'fixture.signin.notifications@example.test';
+    const user = await insertUser(testApp.deps.db, {
+      email,
+      notificationSettings: { deadline_reminder: { email: true } },
+      calendarTokenHash: '7e'.repeat(32),
+    });
+    await insertConsents(testApp.deps.db, user.id);
+    for (let index = 0; index < 2; index += 1) {
+      await insertNotification(testApp.deps.db, { userId: user.id, type: 'like', target: null });
+    }
+    const started = await testApp.request.post('/v1/auth/email/start', { body: { email } });
+    expect(started.status).toBe(200);
+    const { pendingToken } = await started.json<{ pendingToken: string }>();
+    const code = testApp.fakes.mailer.codeFor(email) ?? '';
+    const verified = await testApp.request.post('/v1/auth/email/verify', {
+      body: { pendingToken, code },
+    });
+    expect(verified.status).toBe(200);
+    const info = SessionInfoSchema.parse(await verified.json());
+    expect(info.me.id).toBe(user.id);
+    expect(info.me.unreadNotifications).toBe(2);
+    expect(info.me.calendarFeedEnabled).toBe(true);
+    expect(
+      info.me.notificationSettings.items.find((item) => item.type === 'deadline_reminder')?.email,
+    ).toBe(true);
+    const me = await readMe({ kind: 'bearer', token: info.token ?? '' });
+    expect({
+      notificationSettings: me.notificationSettings,
+      unreadNotifications: me.unreadNotifications,
+      calendarFeedEnabled: me.calendarFeedEnabled,
+    }).toEqual({
+      notificationSettings: info.me.notificationSettings,
+      unreadNotifications: info.me.unreadNotifications,
+      calendarFeedEnabled: info.me.calendarFeedEnabled,
+    });
   });
 });

@@ -14,13 +14,15 @@ import {
   MeSchema,
   NEW_ACCOUNT_DAYS,
   SENSITIVE_RECENT_SIGNIN_MS,
+  resolveNotificationSettings,
 } from '@citizenrun/shared';
 import { ApiError } from '@citizenrun/shared';
 import type { ConsentState, Me } from '@citizenrun/shared';
-import { and, asc, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import { toAvatarMedia } from '../../lib/media.ts';
+import { countUnreadNotifications } from '../notifications/unread.ts';
 import { loadLocationState } from './location-state.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -83,7 +85,39 @@ export async function loadMe(
   const { db } = deps;
   const { userId, sessionId, now } = input;
 
-  const [user] = await db.select().from(users).where(eq(users.id, userId));
+  // The columns Me reads. The calendar token's hash never leaves the database: only whether
+  // one is set (E-ME-01).
+  // index: users_pkey
+  const [user] = await db
+    .select({
+      id: users.id,
+      handle: users.handle,
+      name: users.name,
+      bio: users.bio,
+      link: users.link,
+      avatarKey: users.avatarKey,
+      avatarPendingKey: users.avatarPendingKey,
+      email: users.email,
+      emailStatus: users.emailStatus,
+      role: users.role,
+      status: users.status,
+      suspendedReason: users.suspendedReason,
+      suspendedAt: users.suspendedAt,
+      onboardingStep: users.onboardingStep,
+      onboardedAt: users.onboardedAt,
+      createdAt: users.createdAt,
+      handleChangedAt: users.handleChangedAt,
+      locale: users.locale,
+      ageMethod: users.ageMethod,
+      ageSourceTier: users.ageSourceTier,
+      ageCheckedAt: users.ageCheckedAt,
+      locationPrecision: users.locationPrecision,
+      districtsStaleAt: users.districtsStaleAt,
+      notificationSettings: users.notificationSettings,
+      calendarFeedEnabled: sql<boolean>`users.calendar_token_hash is not null`,
+    })
+    .from(users)
+    .where(eq(users.id, userId));
   if (user === undefined || user.status === 'deleting') {
     throw new ApiError('unauthenticated');
   }
@@ -189,5 +223,8 @@ export async function loadMe(
       ).toISOString(),
     },
     location,
+    notificationSettings: resolveNotificationSettings(user.notificationSettings),
+    unreadNotifications: await countUnreadNotifications(db, userId),
+    calendarFeedEnabled: user.calendarFeedEnabled,
   });
 }

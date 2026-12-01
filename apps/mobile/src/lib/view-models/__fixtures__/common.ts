@@ -1,4 +1,4 @@
-import { LEGAL_VERSIONS } from '@citizenrun/shared';
+import { LEGAL_VERSIONS, resolveNotificationSettings } from '@citizenrun/shared';
 import type { Media, Me, SessionInfo } from '@citizenrun/shared';
 
 export const noop = (): void => {};
@@ -64,6 +64,9 @@ export function fixtureMe(overrides: Partial<Me> = {}): Me {
       officeCount: 0,
       needsConfirmation: false,
     },
+    notificationSettings: resolveNotificationSettings({}),
+    unreadNotifications: 0,
+    calendarFeedEnabled: false,
     ...overrides,
   };
 }

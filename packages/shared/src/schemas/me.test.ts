@@ -58,6 +58,16 @@ function fieldIssues(result: z.ZodSafeParseResult<unknown>) {
   }));
 }
 
+/** Every type at push on, email off where the type has email: the stored settings `{}`. */
+const DEFAULT_SETTINGS = {
+  items: SettableNotificationTypeSchema.options.map((type) => ({
+    type,
+    push: true,
+    email: (EMAIL_CHANNEL_TYPES as readonly string[]).includes(type) ? false : null,
+  })),
+  messagePreviews: true,
+};
+
 const NEW_USER_ME = {
   id: USER_ID,
   handle: null,
@@ -101,6 +111,9 @@ const NEW_USER_ME = {
     officeCount: 0,
     needsConfirmation: false,
   },
+  notificationSettings: DEFAULT_SETTINGS,
+  unreadNotifications: 0,
+  calendarFeedEnabled: false,
 };
 
 function picks(count: number, starred = 0) {
@@ -137,6 +150,9 @@ describe('Me', () => {
       'consents',
       'session',
       'location',
+      'notificationSettings',
+      'unreadNotifications',
+      'calendarFeedEnabled',
     ]);
   });
 
@@ -673,9 +689,28 @@ describe('notification settings', () => {
     ).toBe(false);
   });
 
-  it('Me does not carry the notification keys yet', () => {
+  it('Me holds the notification keys', () => {
     for (const key of ['notificationSettings', 'unreadNotifications', 'calendarFeedEnabled']) {
-      expect(Object.keys(MeSchema.shape), key).not.toContain(key);
+      expect(Object.keys(MeSchema.shape), key).toContain(key);
     }
+    for (const count of [0, 1000]) {
+      expect(MeSchema.safeParse({ ...NEW_USER_ME, unreadNotifications: count }).success).toBe(true);
+    }
+    for (const count of [-1, 1001, 2.5]) {
+      expect(
+        MeSchema.safeParse({ ...NEW_USER_ME, unreadNotifications: count }).success,
+        String(count),
+      ).toBe(false);
+    }
+    const withoutFeed = Object.fromEntries(
+      Object.entries(NEW_USER_ME).filter(([key]) => key !== 'calendarFeedEnabled'),
+    );
+    expect(MeSchema.safeParse(withoutFeed).success).toBe(false);
+    expect(
+      MeSchema.safeParse({
+        ...NEW_USER_ME,
+        notificationSettings: { ...DEFAULT_SETTINGS, items: DEFAULT_SETTINGS.items.slice(1) },
+      }).success,
+    ).toBe(false);
   });
 });

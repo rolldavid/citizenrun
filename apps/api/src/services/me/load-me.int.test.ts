@@ -2,14 +2,21 @@ import { issues } from '@citizenrun/db';
 import {
   insertConsent,
   insertConsents,
+  insertNotification,
   insertUpload,
   insertUser,
   setUserDistricts,
   setUserIssues,
 } from '@citizenrun/db/testing';
 import { sessions, users } from '@citizenrun/db';
-import { ApiError, LEGAL_VERSIONS, MeSchema, SessionInfoSchema } from '@citizenrun/shared';
-import { asc, eq } from 'drizzle-orm';
+import {
+  ApiError,
+  LEGAL_VERSIONS,
+  MeSchema,
+  SessionInfoSchema,
+  resolveNotificationSettings,
+} from '@citizenrun/shared';
+import { asc, eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { signInAdmin } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
@@ -365,5 +372,29 @@ describe('loadMe location', () => {
     });
     expect(response.status).toBe(200);
     expect(MeSchema.parse(await response.json()).location).toEqual(info.me.location);
+  });
+
+  it('every Me carries the notification keys', async () => {
+    const { user, session } = await newUser();
+    const fresh = await load(user.id, session.id);
+    expect(fresh.unreadNotifications).toBe(0);
+    expect(fresh.calendarFeedEnabled).toBe(false);
+    expect(fresh.notificationSettings).toEqual(resolveNotificationSettings({}));
+    await testApp.deps.db.execute(
+      sql`insert into notifications (id, user_id, type, target)
+          select gen_random_uuid(), ${user.id}::uuid, 'like', null
+          from generate_series(1, 1005)`,
+    );
+    await insertNotification(testApp.deps.db, { userId: user.id, type: 'like', target: null });
+    const hash = '5d'.repeat(32);
+    await testApp.deps.db
+      .update(users)
+      .set({ calendarTokenHash: hash })
+      .where(eq(users.id, user.id));
+    const me = await load(user.id, session.id);
+    expect(me.unreadNotifications).toBe(1000);
+    expect(me.calendarFeedEnabled).toBe(true);
+    expect(MeSchema.parse(me)).toEqual(me);
+    expect(JSON.stringify(me)).not.toContain(hash);
   });
 });

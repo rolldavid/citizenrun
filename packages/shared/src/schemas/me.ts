@@ -99,6 +99,58 @@ export const LocationStateSchema = z
 
 export type LocationState = z.infer<typeof LocationStateSchema>;
 
+/** The notification types a user can switch, in the order the settings list them; `message` is a push only. */
+export const SettableNotificationTypeSchema = z
+  .enum([
+    'like',
+    'comment',
+    'reply',
+    'repost',
+    'follow',
+    'tag',
+    'help_offer',
+    'new_filing',
+    'public_declaration',
+    'claim_prompt',
+    'deadline_reminder',
+    'deadline_changed',
+    'claim_decision',
+    'report_outcome',
+    'account_notice',
+    'message',
+  ])
+  .meta({ id: 'SettableNotificationType' });
+
+export type SettableNotificationType = z.infer<typeof SettableNotificationTypeSchema>;
+
+/** The three types with an email channel; every other type has push only. */
+export const EMAIL_CHANNEL_TYPES = [
+  'deadline_reminder',
+  'deadline_changed',
+  'account_notice',
+] as const satisfies readonly SettableNotificationType[];
+
+/** One type's switches; `email` is null for a type with no email channel. */
+export const NotificationChannelSettingSchema = z
+  .object({
+    type: SettableNotificationTypeSchema,
+    push: z.boolean(),
+    email: z.boolean().nullable(),
+  })
+  .meta({ id: 'NotificationChannelSetting' });
+
+export type NotificationChannelSetting = z.infer<typeof NotificationChannelSettingSchema>;
+
+/** Every switchable type once, in the settings order, and whether pushes show message text. */
+export const NotificationSettingsSchema = z
+  .object({
+    items: z.array(NotificationChannelSettingSchema).length(16),
+    messagePreviews: z.boolean(),
+  })
+  .meta({ id: 'NotificationSettings' });
+
+export type NotificationSettings = z.infer<typeof NotificationSettingsSchema>;
+
 /** The signed-in user's own view of their account; never sent for another user. */
 export const MeSchema = z
   .object({
@@ -126,6 +178,10 @@ export const MeSchema = z
     consents: ConsentStateSchema,
     session: SessionStateSchema,
     location: LocationStateSchema,
+    notificationSettings: NotificationSettingsSchema,
+    // D-435: capped at 1,000.
+    unreadNotifications: z.number().int().min(0).max(1000),
+    calendarFeedEnabled: z.boolean(),
   })
   .meta({ id: 'Me' });
 
@@ -427,58 +483,6 @@ export const RecordAgeSignalBodySchema = z
   .meta({ id: 'RecordAgeSignalBody' });
 
 export type RecordAgeSignalBody = z.infer<typeof RecordAgeSignalBodySchema>;
-
-/** The notification types a user can switch, in the order the settings list them; `message` is a push only. */
-export const SettableNotificationTypeSchema = z
-  .enum([
-    'like',
-    'comment',
-    'reply',
-    'repost',
-    'follow',
-    'tag',
-    'help_offer',
-    'new_filing',
-    'public_declaration',
-    'claim_prompt',
-    'deadline_reminder',
-    'deadline_changed',
-    'claim_decision',
-    'report_outcome',
-    'account_notice',
-    'message',
-  ])
-  .meta({ id: 'SettableNotificationType' });
-
-export type SettableNotificationType = z.infer<typeof SettableNotificationTypeSchema>;
-
-/** The three types with an email channel; every other type has push only. */
-export const EMAIL_CHANNEL_TYPES = [
-  'deadline_reminder',
-  'deadline_changed',
-  'account_notice',
-] as const satisfies readonly SettableNotificationType[];
-
-/** One type's switches; `email` is null for a type with no email channel. */
-export const NotificationChannelSettingSchema = z
-  .object({
-    type: SettableNotificationTypeSchema,
-    push: z.boolean(),
-    email: z.boolean().nullable(),
-  })
-  .meta({ id: 'NotificationChannelSetting' });
-
-export type NotificationChannelSetting = z.infer<typeof NotificationChannelSettingSchema>;
-
-/** Every switchable type once, in the settings order, and whether pushes show message text. */
-export const NotificationSettingsSchema = z
-  .object({
-    items: z.array(NotificationChannelSettingSchema).length(16),
-    messagePreviews: z.boolean(),
-  })
-  .meta({ id: 'NotificationSettings' });
-
-export type NotificationSettings = z.infer<typeof NotificationSettingsSchema>;
 
 /** The body of `POST /v1/me/push-tokens` (E-ME-15): an Expo push token and the device's zone (D-173). */
 export const RegisterPushTokenBodySchema = z
