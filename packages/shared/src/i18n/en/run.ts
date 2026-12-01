@@ -7,7 +7,7 @@ export const run = {
     ended: 'This run has ended.',
   },
   track: {
-    incumbent: 'If you hold the office now',
+    incumbent: 'For the current officeholder',
     opens: 'Opens',
     closes: 'Closes',
     fee: 'Filing fee',
@@ -36,7 +36,7 @@ export const run = {
     private: 'Only you can see this choice.',
   },
   alerts: {
-    offer: 'Get deadline alerts on this phone.',
+    offer: 'Get deadline alerts on your phone.',
     email: 'Email me deadline reminders',
     nameOffice: 'Name this office in alerts',
     nameOfficeHelper: 'Off: alerts about this run stay generic.',
@@ -85,7 +85,7 @@ export const run = {
     },
     collectSignatures: {
       title: 'Collect petition signatures',
-      body: 'Print the official petition sheets, collect the signatures you need and turn them in by the date shown.',
+      body: 'Print the official petition sheets. Collect the signatures you need and turn them in by the date shown.',
     },
     prepareDeclaration: {
       title: 'Prepare your declaration of candidacy',
@@ -97,7 +97,7 @@ export const run = {
     },
     filePaperwork: {
       title: 'File your paperwork',
-      body: 'Take or send your forms to the office named in the plan before filing closes.',
+      body: 'Take or send your forms to your election office before filing closes.',
     },
     confirmOnBallot: {
       title: 'Check that you are on the ballot',
@@ -114,8 +114,8 @@ export const run = {
   },
   forms: {
     checked: 'Official form, checked {{date}}',
-    sheets_one: 'Print {{count}} sheet',
-    sheets_other: 'Print {{count}} sheets',
+    sheets_one: 'Print {{count, number}} sheet',
+    sheets_other: 'Print {{count, number}} sheets',
     open: 'Open the form',
     none: 'No official forms loaded for this office. Use the links in each step.',
     loadFailed: "We couldn't load the official forms.",
@@ -159,8 +159,8 @@ export const run = {
   cost: {
     fee: 'Filing fee',
     time: 'Campaign time',
-    hours_one: '{{count}} hour',
-    hours_other: '{{count}} hours',
+    hours_one: '{{count, number}} hour',
+    hours_other: '{{count, number}} hours',
     estimate: 'Estimated cost',
     notarization: 'Notarization',
     notices: 'Required notices',
