@@ -1,5 +1,5 @@
 // Which pushes and emails a user gets: the defaults, the reading of the stored sparse object and the
-// merge that writes it (D-468, R-030, R-113).
+// merge that writes it (D-468).
 import { EMAIL_CHANNEL_TYPES, SettableNotificationTypeSchema } from '../schemas/me.ts';
 import type {
   NotificationChannelSetting,
@@ -24,7 +24,7 @@ export const NOTIFICATION_SETTING_DEFAULTS: Readonly<
   new_filing: { push: true, email: null },
   public_declaration: { push: true, email: null },
   claim_prompt: { push: true, email: null },
-  // The reminder email is opt-in (R-030).
+  // The reminder email is opt-in.
   deadline_reminder: { push: true, email: false },
   deadline_changed: { push: true, email: true },
   claim_decision: { push: true, email: null },
@@ -33,7 +33,7 @@ export const NOTIFICATION_SETTING_DEFAULTS: Readonly<
   message: { push: true, email: null },
 });
 
-/** Whether message pushes show the message text when nothing is stored (R-113). */
+/** Whether message pushes show the message text when nothing is stored. */
 export const MESSAGE_PREVIEWS_DEFAULT = true;
 
 /** The stored `users.notification_settings` value: only the entries that differ from their default. */

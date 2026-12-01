@@ -1,5 +1,5 @@
 // The app path a notification, push or email opens, and when an alert about a declaration stays
-// generic (R-113).
+// generic.
 import { assertNever } from '../errors.ts';
 import type { AccountNoticeKind } from '../jobs.ts';
 
@@ -19,7 +19,7 @@ export type DeepLinkInput =
   | { type: 'admin_alert' }
   | { type: 'message'; conversationId: string };
 
-// A generic alert names no office or person, so it opens the viewer's own profile (R-113).
+// A generic alert names no office or person, so it opens the viewer's own profile.
 const GENERIC_PATH = '/profile';
 
 function segment(value: string): string {
