@@ -13,6 +13,7 @@ import {
   FieldReportInputSchema,
   LEGAL_VERSIONS,
   ListOfficesQuerySchema,
+  LogoutBodySchema,
   QueryOfficesBodySchema,
   SearchQuerySchema,
   SetHandleBodySchema,
@@ -112,6 +113,7 @@ const APPLE_CALLBACK = '/v1/auth/apple/callback';
 const APPLE_HANDOFF = '/v1/auth/apple/handoff';
 const APPLE_NOTIFICATIONS = '/v1/auth/apple/notifications';
 const GOOGLE = '/v1/auth/google';
+const LOGOUT = '/v1/auth/logout';
 const ME = '/v1/me';
 const CHECK_HANDLE = '/v1/handles/check';
 const SET_HANDLE = '/v1/me/handle';
@@ -796,6 +798,29 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       });
       await expectEnvelope(response, 'identity_token_invalid');
       return { testApp, response, secrets: [idToken, nonce.nonce, nonce.nonceHash] };
+    },
+  },
+  logout: {
+    path: LOGOUT,
+    fields: ['pushToken'],
+    validBody: () => ({ pushToken: 'fixture-push-token' }),
+    isValid: (body) => LogoutBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 204,
+    // This device's push token is marked; the session token is a secret of the run.
+    success: async () => {
+      const testApp = await createTestApp();
+      const auth = await signedInUser(testApp);
+      const response = await sendSignedIn(testApp, LOGOUT, { pushToken: marker() }, {}, auth);
+      return { testApp, response, secrets: [auth.token] };
+    },
+    // A bearer token that resolves to no session, beside a marked push token.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const auth: TestAuth = { kind: 'bearer', token: randomToken() };
+      const response = await sendSignedIn(testApp, LOGOUT, { pushToken: marker() }, {}, auth);
+      await expectEnvelope(response, 'unauthenticated');
+      return { testApp, response, secrets: [auth.token] };
     },
   },
   updateMe: {
