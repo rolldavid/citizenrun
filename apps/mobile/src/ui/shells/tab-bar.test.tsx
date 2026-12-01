@@ -561,7 +561,9 @@ describe('TabBar', () => {
     expect(activity.getAttribute('aria-label')).toBe('Activity');
     expect(activity.textContent).toBe('Activity');
     expect(activity.querySelector('[style*="position: absolute"]')).toBeNull();
-    expect(activity.querySelector('[aria-hidden="true"] [style*="border-radius: 9999px"]')).toBeNull();
+    expect(
+      activity.querySelector('[aria-hidden="true"] [style*="border-radius: 9999px"]'),
+    ).toBeNull();
   });
 
   it('a count change is a cut', () => {

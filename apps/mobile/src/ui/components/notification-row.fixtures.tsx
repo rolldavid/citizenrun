@@ -36,13 +36,7 @@ function named(rest: string): NotificationRowProps['text'] {
 /** A small button beside a row or under a notice; it does nothing here. */
 function action(label: string, testID: string): NonNullable<NotificationRowProps['action']> {
   return (
-    <Button
-      variant="secondary"
-      size="sm"
-      label={label}
-      onPress={() => undefined}
-      testID={testID}
-    />
+    <Button variant="secondary" size="sm" label={label} onPress={() => undefined} testID={testID} />
   );
 }
 

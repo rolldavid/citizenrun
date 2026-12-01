@@ -62,7 +62,9 @@ function draw(props: AvatarStackProps, options: RenderWithProvidersOptions = {})
 function avatarsOf(box: HTMLElement): HTMLElement[] {
   return [...box.querySelectorAll<HTMLElement>('*')].filter(
     (part) =>
-      part.style.width === SIDE && part.style.height === SIDE && part.style.borderRadius === '9999px',
+      part.style.width === SIDE &&
+      part.style.height === SIDE &&
+      part.style.borderRadius === '9999px',
   );
 }
 

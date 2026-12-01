@@ -381,9 +381,7 @@ describe('Rail', () => {
     // It stands at the row's end, after the label, in the row's own line.
     expect(count.closest('[style*="position: absolute"]')).toBeNull();
     const label = within(activity).getByText('Activity');
-    expect(
-      label.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).not.toBe(0);
+    expect(label.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
     expect(label.parentElement?.style.flexGrow).toBe('1');
     expect(item('messages').textContent).toBe('Messages');
   });

@@ -416,7 +416,9 @@ describe('ProfileHeader', () => {
       note: 'Your bio is being reviewed. Only you can see it for now.',
     });
     const line = within(noBio).getByText('Running for Fixture Alder City Council');
-    const note = within(noBio).getByText('Your bio is being reviewed. Only you can see it for now.');
+    const note = within(noBio).getByText(
+      'Your bio is being reviewed. Only you can see it for now.',
+    );
     expect(precedes(line, note)).toBe(true);
     expect(precedes(note, within(noBio).getByRole('link'))).toBe(true);
 

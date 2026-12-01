@@ -468,9 +468,7 @@ describe('Tabs', () => {
     const row = list.firstElementChild;
     expect(row instanceof HTMLElement ? row.style.flexDirection : '').toBe('row');
     expect(row instanceof HTMLElement ? row.style.columnGap : '').toBe(`${String(space.x1)}px`);
-    expect(row instanceof HTMLElement ? row.style.paddingLeft : '').toBe(
-      `${String(RING_ROOM)}px`,
-    );
+    expect(row instanceof HTMLElement ? row.style.paddingLeft : '').toBe(`${String(RING_ROOM)}px`);
     // The scroller takes the ring's room back, so the first pill starts on the column's edge.
     const scroller = list.parentElement?.parentElement;
     expect(scroller?.style.marginLeft).toBe(`${String(-RING_ROOM)}px`);
