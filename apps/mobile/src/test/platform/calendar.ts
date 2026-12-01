@@ -8,8 +8,12 @@ import type {
 type SubscribeOutcome = Awaited<ReturnType<CalendarModule['openSubscribeLink']>>;
 type CalendarCapabilities = { oneTapSupported: boolean; updatesSupported: boolean };
 
-/** openSubscribeLink records the scheme only: the link carries the calendar token. */
+/**
+ * addEvents records each event's declaration id, kind and date (no title, notes or URL); openSubscribeLink
+ * records the scheme only, because the link carries the calendar token.
+ */
 export type CalendarFakeCall =
+  | { op: 'requestPermission' }
   | {
       op: 'addEvents';
       events: readonly { declarationId: string; kind: CalendarEventKind; date: string }[];
@@ -27,11 +31,13 @@ const calls: CalendarFakeCall[] = [];
 const state: {
   capabilities: CalendarCapabilities;
   permission: PermissionState;
+  requestAnswer: PermissionState;
   addOutcome: CalendarAddOutcome | null;
   subscribeOutcome: SubscribeOutcome;
 } = {
   capabilities: { ...DEFAULT_CAPABILITIES },
   permission: 'granted',
+  requestAnswer: 'granted',
   addOutcome: null,
   subscribeOutcome: 'opened',
 };
@@ -44,7 +50,11 @@ export const calendar: CalendarModule = {
     return state.capabilities.updatesSupported;
   },
   getPermission: () => Promise.resolve(state.permission),
-  requestPermission: () => Promise.resolve(state.permission),
+  requestPermission: () => {
+    calls.push({ op: 'requestPermission' });
+    state.permission = state.requestAnswer; // after the prompt, the state is its answer
+    return Promise.resolve(state.requestAnswer);
+  },
   addEvents: (events) => {
     calls.push({
       op: 'addEvents',
@@ -62,7 +72,7 @@ export const calendar: CalendarModule = {
     calls.push({ op: 'downloadDeclarationFile', declarationId });
     return 'started';
   },
-  subscribeLink: (feed) => feed.webcalUrl,
+  subscribeLink: (feed) => (state.capabilities.oneTapSupported ? feed.webcalUrl : feed.url),
   openSubscribeLink: (link) => {
     calls.push({
       op: 'openSubscribeLink',
@@ -72,19 +82,31 @@ export const calendar: CalendarModule = {
   },
 };
 
+function scriptAddEvents(outcome: CalendarAddOutcome): void {
+  state.addOutcome = outcome;
+}
+
+function scriptOpenSubscribeLink(outcome: SubscribeOutcome): void {
+  state.subscribeOutcome = outcome;
+}
+
 export const calendarFake = {
   calls: calls as readonly CalendarFakeCall[],
-  /** The answer of getPermission and requestPermission. */
+  /** The answer of getPermission (default granted). */
   scriptPermission: (permission: PermissionState): void => {
     state.permission = permission;
   },
+  /** The answer of requestPermission (default granted); getPermission answers it afterwards. */
+  scriptRequestPermission: (permission: PermissionState): void => {
+    state.requestAnswer = permission;
+  },
   /** The answer of addEvents; by default every event is added. */
-  scriptAddOutcome: (outcome: CalendarAddOutcome): void => {
-    state.addOutcome = outcome;
-  },
-  scriptSubscribeOutcome: (outcome: SubscribeOutcome): void => {
-    state.subscribeOutcome = outcome;
-  },
+  scriptAddEvents,
+  /** The answer of openSubscribeLink (default opened). */
+  scriptOpenSubscribeLink,
+  /** The earlier names of scriptAddEvents and scriptOpenSubscribeLink. */
+  scriptAddOutcome: scriptAddEvents,
+  scriptSubscribeOutcome: scriptOpenSubscribeLink,
   setCapabilities: (flags: Partial<CalendarCapabilities>): void => {
     state.capabilities = { ...state.capabilities, ...flags };
   },
@@ -92,6 +114,7 @@ export const calendarFake = {
     calls.length = 0;
     state.capabilities = { ...DEFAULT_CAPABILITIES };
     state.permission = 'granted';
+    state.requestAnswer = 'granted';
     state.addOutcome = null;
     state.subscribeOutcome = 'opened';
   },
