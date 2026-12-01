@@ -122,8 +122,11 @@ export function MiniMapStill({
         )}
       </View>
       <View style={WORDS}>
-        <Text role="label">{placeName}</Text>
-        <Text role="caption">{levelLabel}</Text>
+        {/* A line with another under it ends in a space, so the row's text reads as separate words
+            ("Fixture Wren County County", not "Fixture Wren CountyCounty") and the words it shows
+            are found in its accessible name (D-874, D-875). The space falls at the line's end. */}
+        <Text role="label">{`${placeName} `}</Text>
+        <Text role="caption">{approximateText === null ? levelLabel : `${levelLabel} `}</Text>
         {approximateText === null ? null : <Text role="caption">{approximateText}</Text>}
       </View>
       {opens ? (

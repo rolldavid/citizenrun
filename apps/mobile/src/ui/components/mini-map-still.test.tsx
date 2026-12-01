@@ -319,6 +319,16 @@ describe('MiniMapStill', () => {
     );
   });
 
+  it('the words a pressable row shows are found, in order, in its name', () => {
+    for (const state of ['pressable', 'approximate'] as const) {
+      const row = draw({ ...STATES[state], onPress: vi.fn() });
+      // The text the row draws, as the page reads it: each line a separate word.
+      const shown = row.textContent.replace(/\s+/g, ' ').trim();
+      const words = (text: string): string => text.replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      expect(words(row.getAttribute('aria-label') ?? ''), state).toContain(words(shown));
+    }
+  });
+
   it('approximate line', () => {
     const row = draw(STATES.approximate);
     const level = within(row).getByText('County');
