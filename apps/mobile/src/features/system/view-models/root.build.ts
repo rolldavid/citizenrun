@@ -66,12 +66,13 @@ export function buildShell(input: {
   system: SystemScreenId | null;
   session: GuardSession;
   me: Me | null;
+  unreadActivity: number;
 }): RootViewModel['shell'] {
   const replacesNavigator = input.system === 'update' || input.system === 'adultsOnly';
   return {
     mode: shellModeFor(input.path, replacesNavigator),
     active: replacesNavigator ? null : activeItemFor(input.path),
-    unread: { messages: 0, activity: 0 },
+    unread: { messages: 0, activity: input.unreadActivity },
     place: placeOf(input.me),
     signedIn: input.session.kind === 'ready',
     showGetAppBar: false,

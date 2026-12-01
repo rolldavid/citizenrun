@@ -71,7 +71,9 @@ describe('buildShell', () => {
   const signedIn = guardSessionOf('present', fixtureMe());
 
   it('builds the shell with its empty members', () => {
-    expect(buildShell({ path: '/', system: null, session: signedIn, me: null })).toEqual({
+    expect(
+      buildShell({ path: '/', system: null, session: signedIn, me: null, unreadActivity: 0 }),
+    ).toEqual({
       mode: 'app',
       active: 'home',
       unread: { messages: 0, activity: 0 },
@@ -80,27 +82,58 @@ describe('buildShell', () => {
       showGetAppBar: false,
       suspended: null,
     });
-    expect(buildShell({ path: '/', system: 'adultsOnly', session: signedIn, me: null }).mode).toBe(
-      'bare',
-    );
-    expect(buildShell({ path: '/', system: 'update', session: signedIn, me: null }).mode).toBe(
-      'bare',
-    );
+    expect(
+      buildShell({
+        path: '/',
+        system: 'adultsOnly',
+        session: signedIn,
+        me: null,
+        unreadActivity: 0,
+      }).mode,
+    ).toBe('bare');
+    expect(
+      buildShell({ path: '/', system: 'update', session: signedIn, me: null, unreadActivity: 0 })
+        .mode,
+    ).toBe('bare');
     // The agreements sheet stands over the navigator, so the shell stays.
     expect(
-      buildShell({ path: '/', system: 'agreements', session: signedIn, me: null }),
+      buildShell({
+        path: '/',
+        system: 'agreements',
+        session: signedIn,
+        me: null,
+        unreadActivity: 0,
+      }),
     ).toMatchObject({
       mode: 'app',
       active: 'home',
     });
     expect(
-      buildShell({ path: '/settings', system: null, session: signedIn, me: null }).active,
+      buildShell({
+        path: '/settings',
+        system: null,
+        session: signedIn,
+        me: null,
+        unreadActivity: 0,
+      }).active,
     ).toBe('profile');
     expect(
-      buildShell({ path: '/', system: null, session: { kind: 'pending' }, me: null }).signedIn,
+      buildShell({
+        path: '/',
+        system: null,
+        session: { kind: 'pending' },
+        me: null,
+        unreadActivity: 0,
+      }).signedIn,
     ).toBe(false);
     expect(
-      buildShell({ path: '/', system: null, session: { kind: 'none' }, me: null }).signedIn,
+      buildShell({
+        path: '/',
+        system: null,
+        session: { kind: 'none' },
+        me: null,
+        unreadActivity: 0,
+      }).signedIn,
     ).toBe(false);
   });
 
@@ -115,7 +148,9 @@ describe('buildShell', () => {
         officeCount: 38,
       },
     });
-    expect(buildShell({ path: '/', system: null, session: signedIn, me }).place).toEqual({
+    expect(
+      buildShell({ path: '/', system: null, session: signedIn, me, unreadActivity: 0 }).place,
+    ).toEqual({
       name: 'Fixture City',
       districtCount: 4,
       officeCount: 38,
@@ -133,20 +168,46 @@ describe('buildShell', () => {
         officeCount: 38,
       },
     });
-    expect(buildShell({ path: '/', system: null, session: signedIn, me }).place).toBeNull();
-    expect(buildShell({ path: '/', system: null, session: signedIn, me: null }).place).toBeNull();
+    expect(
+      buildShell({ path: '/', system: null, session: signedIn, me, unreadActivity: 0 }).place,
+    ).toBeNull();
+    expect(
+      buildShell({ path: '/', system: null, session: signedIn, me: null, unreadActivity: 0 }).place,
+    ).toBeNull();
   });
 
   it('a system screen that replaces the navigator makes every path bare with no active item', () => {
     for (const path of ['/', '/settings', '/welcome']) {
       for (const system of ['update', 'adultsOnly'] as const) {
-        const shell = buildShell({ path, system, session: signedIn, me: null });
+        const shell = buildShell({ path, system, session: signedIn, me: null, unreadActivity: 0 });
         expect(shell.mode).toBe('bare');
         expect(shell.active).toBeNull();
       }
     }
     expect(
-      buildShell({ path: '/welcome', system: null, session: { kind: 'none' }, me: null }).mode,
+      buildShell({
+        path: '/welcome',
+        system: null,
+        session: { kind: 'none' },
+        me: null,
+        unreadActivity: 0,
+      }).mode,
     ).toBe('bare');
+  });
+
+  it("the Activity badge is Me's unread count", () => {
+    const me = fixtureMe({ unreadNotifications: 7 });
+    expect(
+      buildShell({ path: '/', system: null, session: signedIn, me, unreadActivity: 7 }).unread,
+    ).toEqual({ messages: 0, activity: 7 });
+  });
+
+  it('a large count passes through', () => {
+    // C-CountBadge draws "99+"; the shell keeps the number.
+    const me = fixtureMe({ unreadNotifications: 1000 });
+    expect(
+      buildShell({ path: '/', system: null, session: signedIn, me, unreadActivity: 1000 }).unread
+        .activity,
+    ).toBe(1000);
   });
 });

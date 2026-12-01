@@ -13,6 +13,7 @@ import {
   tabRootFor,
   trackCurrentPath,
 } from '@/lib/navigation';
+import { usePushWiring } from '@/lib/push-wiring';
 import { getSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { links } from '@/platform/links';
 import { queryClient } from '@/platform/query-client';
@@ -21,6 +22,7 @@ import { storage } from '@/platform/storage';
 import { FONT_FACES } from '@/ui/fonts';
 
 import { runColdStartAgeCheck } from '../data/age-signal';
+import { writeUnreadNotificationsToCache } from '../data/me-unread';
 import { handleUnauthorized, handleUpgradeRequired } from '../data/session-events';
 import {
   markStorageHydrated,
@@ -80,7 +82,23 @@ export function useRootViewModel(): RootViewModel {
     path,
   });
   const themeChoice = useThemeChoice();
-  const shell = buildShell({ path, system, session: guardSessionOf(g.presence, me), me });
+  // Signed out nothing is unread; Me's count is never null.
+  const unreadActivity = me === null ? 0 : me.unreadNotifications;
+  const shell = buildShell({
+    path,
+    system,
+    session: guardSessionOf(g.presence, me),
+    me,
+    unreadActivity,
+  });
+  usePushWiring({
+    boot: g.boot,
+    navigatorReady: g.navigatorReady,
+    signedIn: shell.signedIn,
+    onUnreadChanged: (unread) => {
+      writeUnreadNotificationsToCache(client, unread);
+    },
+  });
 
   return {
     boot,

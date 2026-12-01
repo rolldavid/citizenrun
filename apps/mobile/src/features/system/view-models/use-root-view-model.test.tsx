@@ -3,6 +3,8 @@ import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { peekRememberedNext, rememberNext, resetNavigationState } from '@/lib/navigation';
+import { resetPushRegistration } from '@/lib/push-registration';
+import { resetPushWiring } from '@/lib/push-wiring';
 import { getSessionPresence, resetSessionPresence } from '@/lib/session-state';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { links } from '@/platform/links';
@@ -13,6 +15,7 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, StubRoute } from '@/test/api-stub';
 import { ageAssuranceFake } from '@/test/platform/age-assurance';
 import { linksFake } from '@/test/platform/links';
+import { pushFake } from '@/test/platform/push';
 import { queryClientFake } from '@/test/platform/query-client';
 import { sessionFake } from '@/test/platform/session';
 import { storageFake } from '@/test/platform/storage';
@@ -21,6 +24,7 @@ import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 import { FONT_FACES } from '@/ui/fonts';
 
 import { resetColdStartAgeCheck } from '../data/age-signal';
+import { writeUnreadNotificationsToCache } from '../data/me-unread';
 import { resetSystemState, setThemeChoice } from '../data/system-state';
 
 import { useRootViewModel } from './use-root-view-model';
@@ -60,6 +64,8 @@ afterEach(() => {
   resetSessionPresence();
   resetSystemState();
   resetColdStartAgeCheck();
+  resetPushWiring();
+  resetPushRegistration();
   constants.extra.variant = 'development';
 });
 
@@ -500,5 +506,67 @@ describe('useRootViewModel', () => {
     await readyHook();
     await settle();
     expect(routerCalls).toEqual([]);
+  });
+
+  it('unread follows Me', async () => {
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute(fixtureMe({ unreadNotifications: 3 }))]);
+    const { result, client } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.unread).toEqual({ messages: 0, activity: 3 });
+    });
+    act(() => {
+      writeUnreadNotificationsToCache(client, 0);
+    });
+    await waitFor(() => {
+      expect(result.current.shell.unread.activity).toBe(0);
+    });
+  });
+
+  it('push is wired after boot', async () => {
+    sessionFake.scriptPresence('present');
+    stub.use([
+      meRoute(fixtureMe({ role: 'admin' })),
+      { method: 'POST', path: '/v1/me/push-tokens', reply: { kind: 'empty', status: 204 } },
+    ]);
+    const { result } = render();
+    expect(result.current.boot).toBe('starting');
+    expect(pushFake.calls).toEqual([]);
+    await waitFor(() => {
+      expect(result.current.shell.signedIn).toBe(true);
+    });
+    await waitFor(() => {
+      expect(requestsTo('POST', '/v1/me/push-tokens')).toHaveLength(1);
+    });
+    // An admin gets the five channels every account has and no other (D-801).
+    expect(pushFake.calls.filter((call) => call.op === 'initialize')).toEqual([
+      { op: 'initialize', channelIds: ['social', 'messages', 'civic', 'deadlines', 'account'] },
+    ]);
+    expect(pushFake.calls.filter((call) => call.op === 'requestPermission')).toEqual([]);
+  });
+
+  it('a tapped push patches the Activity count', async () => {
+    sessionFake.scriptPresence('present');
+    stub.use([
+      meRoute(fixtureMe({ unreadNotifications: 5 })),
+      { method: 'POST', path: '/v1/me/push-tokens', reply: { kind: 'empty', status: 204 } },
+      { method: 'POST', path: '/v1/notifications/read', reply: json(200, { unread: 2 }) },
+    ]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(requestsTo('POST', '/v1/me/push-tokens')).toHaveLength(1);
+    });
+    expect(result.current.shell.unread.activity).toBe(5);
+    act(() => {
+      pushFake.emitOpen({
+        url: '/settings',
+        nid: '5d2c9b1e-7a4f-4e3b-8c6d-1f0a2b3c4d5e',
+        t: 'deadline_changed',
+      });
+    });
+    await waitFor(() => {
+      expect(result.current.shell.unread.activity).toBe(2);
+    });
+    expect(routerCalls).toEqual([{ op: 'push', path: '/settings' }]);
   });
 });

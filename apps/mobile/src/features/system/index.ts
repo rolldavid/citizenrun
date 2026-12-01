@@ -11,6 +11,7 @@ export {
   writeConsentsToCache,
   readMeFromCache,
 } from './data/me';
+export { writeUnreadNotificationsToCache } from './data/me-unread';
 export { useThemeChoice, setThemeChoice } from './data/system-state';
 export type { ConsentDocument } from './data/consents';
 export { handleUnauthorized } from './data/session-events';

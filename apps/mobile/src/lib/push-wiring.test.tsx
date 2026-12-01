@@ -1,0 +1,297 @@
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { PushData } from '@/platform/push';
+import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub, StubReply } from '@/test/api-stub';
+import { pushFake } from '@/test/platform/push';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
+
+import { resetPushRegistration, usePushRegistration } from './push-registration';
+import { resetPushWiring, usePushWiring } from './push-wiring';
+import type { PushWiringInput } from './push-wiring';
+
+const appState = vi.hoisted(() => {
+  const state: { listeners: Set<(next: string) => void> } = { listeners: new Set() };
+  return state;
+});
+
+vi.mock('react-native', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  AppState: {
+    addEventListener: (_type: 'change', listener: (next: string) => void) => {
+      appState.listeners.add(listener);
+      return {
+        remove: () => {
+          appState.listeners.delete(listener);
+        },
+      };
+    },
+  },
+}));
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+
+const TOKENS = '/v1/me/push-tokens';
+const READ = '/v1/notifications/read';
+const NID = '5d2c9b1e-7a4f-4e3b-8c6d-1f0a2b3c4d5e';
+const CHANNELS = ['social', 'messages', 'civic', 'deadlines', 'account'];
+
+let stub: ApiStub;
+let routerCallsAtRead: number[];
+
+function routes(readReply: StubReply = json(200, { unread: 4 })) {
+  return [
+    { method: 'POST' as const, path: TOKENS, reply: { kind: 'empty' as const, status: 204 } },
+    {
+      method: 'POST' as const,
+      path: READ,
+      reply: () => {
+        routerCallsAtRead.push(routerCalls.length);
+        return readReply;
+      },
+    },
+  ];
+}
+
+beforeEach(() => {
+  routerCallsAtRead = [];
+  appState.listeners.clear();
+  stub = installApiStub(routes());
+  configureTestApiClient();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  resetRouterMock();
+  resetPushWiring();
+  resetPushRegistration();
+});
+
+function requestsTo(path: string) {
+  return stub.requests.filter((request) => request.method === 'POST' && request.path === path);
+}
+
+function callsOf(op: 'initialize' | 'register' | 'requestPermission') {
+  return pushFake.calls.filter((call) => call.op === op);
+}
+
+/** Lets pending promise callbacks run inside act. */
+async function settle(): Promise<void> {
+  await act(async () => {
+    for (let index = 0; index < 6; index += 1) await Promise.resolve();
+  });
+}
+
+function emitAppState(next: string): void {
+  act(() => {
+    for (const listener of [...appState.listeners]) listener(next);
+  });
+}
+
+function renderWiring(overrides: Partial<PushWiringInput> = {}) {
+  const onUnreadChanged = vi.fn<(unread: number) => void>();
+  const initialProps: PushWiringInput = {
+    boot: 'ready',
+    navigatorReady: true,
+    signedIn: true,
+    onUnreadChanged,
+    ...overrides,
+  };
+  const hook = renderHook(
+    (props: PushWiringInput) => {
+      usePushWiring(props);
+    },
+    { initialProps },
+  );
+  return { ...hook, onUnreadChanged, props: initialProps };
+}
+
+async function initialized(): Promise<void> {
+  await waitFor(() => {
+    expect(callsOf('initialize')).toHaveLength(1);
+  });
+  await settle();
+}
+
+describe('usePushRegistration', () => {
+  it('registers after initialisation when signed in', async () => {
+    const { rerender } = renderHook(
+      (props: { signedIn: boolean; initialized: boolean }) => {
+        usePushRegistration(props);
+      },
+      { initialProps: { signedIn: true, initialized: false } },
+    );
+    await settle();
+    expect(callsOf('register')).toEqual([]);
+    rerender({ signedIn: true, initialized: true });
+    await settle();
+    expect(callsOf('register')).toHaveLength(1);
+    expect(requestsTo(TOKENS)).toHaveLength(1);
+  });
+
+  it('not signed in, nothing', async () => {
+    renderHook(() => {
+      usePushRegistration({ signedIn: false, initialized: true });
+    });
+    await settle();
+    emitAppState('active');
+    await settle();
+    expect(callsOf('register')).toEqual([]);
+    expect(stub.requests).toEqual([]);
+  });
+
+  it('every return to the foreground', async () => {
+    const { unmount } = renderHook(() => {
+      usePushRegistration({ signedIn: true, initialized: true });
+    });
+    await settle();
+    expect(callsOf('register')).toHaveLength(1);
+    emitAppState('background');
+    await settle();
+    emitAppState('active');
+    await settle();
+    emitAppState('active');
+    await settle();
+    expect(callsOf('register')).toHaveLength(3);
+    expect(requestsTo(TOKENS)).toHaveLength(3);
+
+    unmount();
+    expect(appState.listeners.size).toBe(0);
+  });
+});
+
+describe('usePushWiring', () => {
+  it('channels only after boot', async () => {
+    const { rerender, props } = renderWiring({ boot: 'starting' });
+    await settle();
+    expect(callsOf('initialize')).toEqual([]);
+    rerender({ ...props, boot: 'ready' });
+    await initialized();
+    expect(callsOf('initialize')).toEqual([{ op: 'initialize', channelIds: CHANNELS }]);
+
+    // A remount in the same process creates no channel again.
+    rerender({ ...props, boot: 'ready' });
+    await settle();
+    expect(callsOf('initialize')).toHaveLength(1);
+  });
+
+  it('no admin channel, also for an admin', async () => {
+    // The wiring reads no role: an admin's signed-in session gets the same five channels (D-801).
+    renderWiring({ signedIn: true });
+    await initialized();
+    expect(
+      pushFake.calls.filter((call) => call.op !== 'register' && call.op !== 'getToken'),
+    ).toEqual([{ op: 'initialize', channelIds: CHANNELS }]);
+    expect(callsOf('requestPermission')).toEqual([]);
+  });
+
+  it('registration follows sign-in', async () => {
+    const { rerender, props } = renderWiring({ signedIn: false });
+    await initialized();
+    expect(callsOf('register')).toEqual([]);
+    rerender({ ...props, signedIn: true });
+    await settle();
+    expect(callsOf('register')).toHaveLength(1);
+    expect(requestsTo(TOKENS)).toHaveLength(1);
+  });
+
+  it('a tap opens its deep link and marks it read', async () => {
+    const { onUnreadChanged } = renderWiring();
+    await initialized();
+    act(() => {
+      pushFake.emitOpen({ url: '/office/county-treasurer/run', nid: NID, t: 'deadline_changed' });
+    });
+    await waitFor(() => {
+      expect(onUnreadChanged).toHaveBeenCalledWith(4);
+    });
+    expect(routerCalls).toEqual([{ op: 'push', path: '/office/county-treasurer/run' }]);
+    expect(requestsTo(READ)).toHaveLength(1);
+    expect(requestsTo(READ)[0]?.body).toStrictEqual({ ids: [NID] });
+    // The navigation came before the request.
+    expect(routerCallsAtRead).toEqual([1]);
+    expect(onUnreadChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it('a failed mark leaves the count alone', async () => {
+    stub.use(routes({ kind: 'network_error' }));
+    const { onUnreadChanged } = renderWiring();
+    await initialized();
+    act(() => {
+      pushFake.emitOpen({ url: '/office/county-treasurer/run', nid: NID, t: 'deadline_changed' });
+    });
+    await waitFor(() => {
+      expect(requestsTo(READ)).toHaveLength(1);
+    });
+    await settle();
+    expect(routerCalls).toEqual([{ op: 'push', path: '/office/county-treasurer/run' }]);
+    expect(onUnreadChanged).not.toHaveBeenCalled();
+  });
+
+  it('a tap with no id posts nothing', async () => {
+    renderWiring();
+    await initialized();
+    act(() => {
+      pushFake.emitOpen({ url: '/office/county-treasurer/run', nid: null, t: 'deadline_changed' });
+    });
+    await settle();
+    expect(routerCalls).toEqual([{ op: 'push', path: '/office/county-treasurer/run' }]);
+    expect(requestsTo(READ)).toEqual([]);
+  });
+
+  it('a tap while signed out posts nothing', async () => {
+    const { onUnreadChanged } = renderWiring({ signedIn: false });
+    await initialized();
+    act(() => {
+      pushFake.emitOpen({ url: '/office/county-treasurer/run', nid: NID, t: 'deadline_changed' });
+    });
+    await settle();
+    expect(routerCalls).toEqual([{ op: 'push', path: '/office/county-treasurer/run' }]);
+    expect(requestsTo(READ)).toEqual([]);
+    expect(onUnreadChanged).not.toHaveBeenCalled();
+  });
+
+  it('an unsafe url opens the start', async () => {
+    renderWiring({ signedIn: false });
+    await initialized();
+    act(() => {
+      pushFake.emitOpen({ url: '/\\evil.example', nid: null, t: 'deadline_changed' });
+    });
+    await settle();
+    expect(routerCalls).toEqual([{ op: 'push', path: '/' }]);
+  });
+
+  it('the cold-start tap waits for the navigator', async () => {
+    const data: PushData = { url: '/office/county-treasurer/run', nid: NID, t: 'deadline_changed' };
+    pushFake.scriptLaunchData(data);
+    const { rerender, props, onUnreadChanged } = renderWiring({ navigatorReady: false });
+    await initialized();
+    expect(routerCalls).toEqual([]);
+
+    rerender({ ...props, navigatorReady: true });
+    await waitFor(() => {
+      expect(routerCalls).toEqual([{ op: 'push', path: '/office/county-treasurer/run' }]);
+    });
+    await waitFor(() => {
+      expect(onUnreadChanged).toHaveBeenCalledWith(4);
+    });
+
+    // Scripted again, the launch tap is still taken only once per process.
+    pushFake.scriptLaunchData(data);
+    rerender({ ...props, navigatorReady: false });
+    rerender({ ...props, navigatorReady: true });
+    await settle();
+    expect(routerCalls).toHaveLength(1);
+  });
+
+  it('stops listening for taps when unmounted', async () => {
+    const { unmount } = renderWiring();
+    await initialized();
+    unmount();
+    act(() => {
+      pushFake.emitOpen({ url: '/office/county-treasurer/run', nid: NID, t: 'deadline_changed' });
+    });
+    await settle();
+    expect(routerCalls).toEqual([]);
+  });
+});
