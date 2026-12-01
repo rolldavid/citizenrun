@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { useOfficeToggles } from '@/features/office';
+import { useOfficeToggles, useRunOffice } from '@/features/office';
 import { useMe } from '@/features/system';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 
@@ -14,6 +14,7 @@ export function useHomeViewModel(): HomeOfficesViewModel {
   const { me, source } = useMe();
   const list = useHomeOffices();
   const toggles = useOfficeToggles();
+  const { run } = useRunOffice();
   const online = useIsOnline();
 
   const status = pagedStatusOf({
@@ -34,11 +35,12 @@ export function useHomeViewModel(): HomeOfficesViewModel {
             pages,
             status,
             toggles,
+            run,
             onEndReached: fetchNext,
             onRetryMore: retryNext,
             onRefresh: refetch,
           }),
-    [me, pages, status, toggles, fetchNext, retryNext, refetch],
+    [me, pages, status, toggles, run, fetchNext, retryNext, refetch],
   );
 
   const view = viewStateOf([source, list.source], () => data, online);

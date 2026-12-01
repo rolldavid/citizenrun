@@ -238,6 +238,7 @@ export const office = {
     noTracks: 'The filing steps are not known yet.',
     electionDay: '{{date}}',
     costToRun: 'Cost to run',
+    runHint: 'Tap Run for a step-by-step plan with these dates.',
   },
   partySelection: {
     caucus: 'Filled at a party caucus, not by filing.',
@@ -280,6 +281,8 @@ export const office = {
   running: {
     none: 'Nobody has filed yet.',
     showAll: 'Show all {{count}}',
+    says: "Says they're running",
+    declared: "Says they're running, not verified",
   },
   actionCard: {
     daysLeft_one: '{{count}} day left to file',

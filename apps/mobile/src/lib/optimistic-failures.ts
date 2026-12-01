@@ -1,6 +1,6 @@
 import type { ErrorCode } from '@citizenrun/shared';
 
-export type OptimisticAction = 'follow' | 'unfollow' | 'bookmark' | 'unbookmark';
+export type OptimisticAction = 'follow' | 'unfollow' | 'bookmark' | 'unbookmark' | 'run';
 export type OptimisticFailure = {
   readonly seq: number;
   readonly action: OptimisticAction;
@@ -35,4 +35,9 @@ export function subscribeOptimisticFailures(listener: Listener): () => void {
   return () => {
     listeners.delete(listener);
   };
+}
+
+/** Reports a failed Run the way the optimistic toggles report theirs: ToastHost shows the error toast and plays the warning haptic. */
+export function reportActionFailure(code: ErrorCode): void {
+  reportOptimisticFailure({ action: 'run', code });
 }

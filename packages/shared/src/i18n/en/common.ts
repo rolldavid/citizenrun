@@ -8,6 +8,7 @@ export const common = {
   save: 'Save',
   cancel: 'Cancel',
   confirmBeforeFiling: 'Confirm with your election office.',
+  notVerifiedTag: 'Not verified',
   impact: {
     high: 'High',
     medium: 'Medium',
@@ -292,6 +293,7 @@ export const common = {
       unfollow: 'Unfollow did not go through. Try again.',
       bookmark: 'Bookmark was not saved. Try again.',
       unbookmark: 'Bookmark was not removed. Try again.',
+      run: 'Run did not go through. Try again.',
     },
     nav: {
       main: 'Main',

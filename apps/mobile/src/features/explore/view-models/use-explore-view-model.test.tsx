@@ -270,7 +270,7 @@ describe('useExploreViewModel', () => {
       WARD_3.id,
       SCHOOL.id,
     ]);
-    expect(data.grid.items[0]?.office.actions.runState).toBe('hidden');
+    expect(data.grid.items[0]?.office.actions.runState).toBe('idle');
     expect(data.viewerIssueIds).toEqual(['schools', 'transit']);
     expect(data.activeFilterCount).toBe(0);
     expect(data.mode).toBe('grid');

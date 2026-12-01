@@ -41,6 +41,7 @@ function build(pages: OfficeListPage[], me = fixtureMe({ location: SET_LOCATION 
     pages,
     status: 'end',
     toggles: t,
+    run: vi.fn(),
     onEndReached: () => undefined,
     onRetryMore: () => undefined,
     onRefresh: () => undefined,
@@ -74,21 +75,31 @@ describe('the Home builder', () => {
 
   it('builds an office entry', () => {
     const followed = office(1, { following: true, bookmarked: true });
-    const entry = officeEntryOf(followed, toggles());
+    const entry = officeEntryOf(followed, toggles(), vi.fn());
     expect(entry.office).toBe(followed);
     expect(entry.href).toBe('/office/zz-fixture-office-1');
     expect(entry.itemKey).toBe(`office:${followed.id}`);
     expect(entry.actions).toMatchObject({
-      runState: 'hidden',
+      runState: 'idle',
       runUnavailable: null,
       following: true,
       bookmarked: true,
     });
-    // Run is hidden, so its press does nothing and asks for nothing.
+  });
+
+  it('Home offices can be run', () => {
+    const open = office(2);
+    const run = vi.fn();
     const t = toggles();
-    officeEntryOf(followed, t).actions.onRun();
+    const entry = officeEntryOf(open, t, run);
+    expect(entry.actions.runState).toBe('idle');
+    entry.actions.onRun();
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(run).toHaveBeenCalledWith(open, { openPlan: true });
     expect(t.setFollowing).not.toHaveBeenCalled();
-    expect(t.setBookmarked).not.toHaveBeenCalled();
+    // A closed office says why it cannot be run.
+    const closed = officeEntryOf({ ...open, filingStatus: 'closed' }, t, run);
+    expect(closed.actions).toMatchObject({ runState: 'unavailable', runUnavailable: 'closed' });
   });
 
   it('keeps the first of a repeated office', () => {

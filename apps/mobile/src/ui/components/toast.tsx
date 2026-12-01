@@ -308,6 +308,8 @@ function useOptimisticFailureToast(): void {
           return t('ui.optimistic.bookmark');
         case 'unbookmark':
           return t('ui.optimistic.unbookmark');
+        case 'run':
+          return t('ui.optimistic.run');
         default:
           return assertNever(action);
       }

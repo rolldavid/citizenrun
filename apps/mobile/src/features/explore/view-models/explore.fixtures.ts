@@ -74,11 +74,11 @@ const ISSUES: readonly Issue[] = [
 
 const VIEWER_ISSUE_IDS: readonly string[] = ['rent-housing', 'climate', 'schools'];
 
-/** Follow and Bookmark do nothing in a fixture. */
+/** Run, Follow and Bookmark do nothing in a fixture. */
 const NO_TOGGLES = { setFollowing: noop, setBookmarked: noop };
 
 function entryOf(office: OfficeSummary): OfficeEntry {
-  return officeEntryOf(office, NO_TOGGLES);
+  return officeEntryOf(office, NO_TOGGLES, noop);
 }
 
 function cellsOf(offices: readonly OfficeSummary[]): ExploreCell[] {

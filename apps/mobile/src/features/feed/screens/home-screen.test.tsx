@@ -231,7 +231,9 @@ describe('HomeScreenView', () => {
           expect(card.querySelector('svg text'), where).not.toBeNull();
           expect(within(card).getByTestId('feed.item'), where).toBeTruthy();
           expect(within(card).getByTestId('feed.office-card-source'), where).toBeTruthy();
-          expect(within(card).queryByTestId('feed.item-run'), where).toBeNull();
+          expect(nameOf(within(card).getByTestId('feed.item-run')), where).toBe(
+            'Run for this office',
+          );
         }
         // No sheet is open until a source row is pressed.
         expect(screen.queryByTestId('feed.sources-sheet'), where).toBeNull();

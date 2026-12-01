@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { reportOptimisticFailure, subscribeOptimisticFailures } from './optimistic-failures';
+import {
+  reportActionFailure,
+  reportOptimisticFailure,
+  subscribeOptimisticFailures,
+} from './optimistic-failures';
 import type { OptimisticFailure } from './optimistic-failures';
 
 const subscriptions: (() => void)[] = [];
@@ -68,5 +72,15 @@ describe('the optimistic failure store', () => {
     reportOptimisticFailure({ action: 'unfollow', code: 'internal' });
     expect(received).toHaveLength(2);
     expect(thrown).toBe(1);
+  });
+
+  it('reports a failure as the toggles do', () => {
+    const received: OptimisticFailure[] = [];
+    listen((failure) => received.push(failure));
+
+    reportActionFailure('daily_limit_reached');
+
+    expect(received).toHaveLength(1);
+    expect(received[0]).toMatchObject({ action: 'run', code: 'daily_limit_reached' });
   });
 });

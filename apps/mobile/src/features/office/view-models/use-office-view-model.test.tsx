@@ -10,13 +10,14 @@ import {
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { fixtureDeclarationDetail } from '@/lib/view-models/__fixtures__/civic';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply, StubRoute } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
-import { officeCandidates, officeReady } from './office.fixtures';
+import { officeCandidates, officeDeclaredRunners, officeReady } from './office.fixtures';
 import type { OfficeReadyData, OfficeViewModel } from './office.types';
 import { useOfficeViewModel } from './use-office-view-model';
 
@@ -125,7 +126,7 @@ describe('useOfficeViewModel', () => {
     const data = readyOf(hook.result.current);
     expect(data.office).toEqual(OFFICE);
     expect(data.issues).toEqual(FIXTURE.issues);
-    expect(data.actions.runState).toBe('hidden');
+    expect(data.actions.runState).toBe('idle');
     expect(requests('GET', DETAIL_PATH)[0]?.query).toEqual({});
   });
 
@@ -372,5 +373,50 @@ describe('useOfficeViewModel', () => {
     const hook = await loaded();
     expect(readyOf(hook.result.current).mapRow.onOpen).toBeNull();
     expect(routerCalls).toEqual([]);
+  });
+
+  it('Run calls the helper', async () => {
+    setSessionPresence('present');
+    const runPath = `/v1/offices/${OFFICE.id}/run`;
+    const detail = fixtureDeclarationDetail(OFFICE);
+    const declarationId = detail.declaration.id;
+    stub.use([
+      ISSUES,
+      detailRoute(json(200, OFFICE)),
+      {
+        method: 'POST',
+        path: runPath,
+        reply: json(201, detail),
+      },
+    ]);
+    const hook = await loaded();
+
+    act(() => {
+      readyOf(hook.result.current).actions.onRun();
+    });
+
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).actions.runState).toBe('running');
+    });
+    expect(requests('POST', runPath)).toHaveLength(1);
+    expect(requests('POST', runPath)[0]?.body).toBeNull();
+    expect(readyOf(hook.result.current).office.viewer.declarationId).toBe(declarationId);
+    await waitFor(() => {
+      expect(routerCalls).toEqual([{ op: 'push', path: `/office/${SLUG}/run` }]);
+    });
+    expect(failures).toEqual([]);
+  });
+
+  it('declared runners come from the office', async () => {
+    const withRunners = readyOf(officeDeclaredRunners).office;
+    stub.use([ISSUES, detailRoute(json(200, { ...withRunners, declaredRunnersCount: 3 }))]);
+    const hook = await loaded();
+    const { declaredRunners } = readyOf(hook.result.current);
+    expect(declaredRunners.total).toBe(3);
+    expect(declaredRunners.entries.map((each) => each.declaration)).toEqual(
+      withRunners.declaredRunners,
+    );
+    expect(declaredRunners.entries[0]?.entry.href).toBe('/u/test_ames');
+    expect(declaredRunners.onShowAll).not.toBeNull();
   });
 });

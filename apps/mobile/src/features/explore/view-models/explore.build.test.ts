@@ -34,7 +34,11 @@ function office(n: number, changes: Partial<OfficeSummary> = {}): OfficeSummary 
 }
 
 function entryOf(summary: OfficeSummary): OfficeEntry {
-  return officeEntryOf(summary, { setFollowing: () => undefined, setBookmarked: () => undefined });
+  return officeEntryOf(
+    summary,
+    { setFollowing: () => undefined, setBookmarked: () => undefined },
+    () => undefined,
+  );
 }
 
 const DISTRICT: Extract<MapSelection, { kind: 'district' }> = {
@@ -232,19 +236,36 @@ describe('sheetPlaceOf', () => {
 });
 
 describe('officeEntryOf', () => {
-  it('office entries keep Run hidden', () => {
+  it('office entries can be run', () => {
     const calls: [string, boolean][] = [];
+    const runs: [string, boolean][] = [];
     const open = office(3, { filingStatus: 'open' });
-    const entry = officeEntryOf(open, {
-      setFollowing: (officeId, following) => calls.push([officeId, following]),
-      setBookmarked: () => undefined,
-    });
-    expect(entry.actions.runState).toBe('hidden');
+    const entry = officeEntryOf(
+      open,
+      {
+        setFollowing: (officeId, following) => calls.push([officeId, following]),
+        setBookmarked: () => undefined,
+      },
+      (target, options) => runs.push([target.id, options.openPlan]),
+    );
+    expect(entry.actions.runState).toBe('idle');
     expect(entry.actions.runUnavailable).toBeNull();
     expect(entry.href).toBe(`/office/${open.slug}`);
     expect(entry.itemKey).toBe(`office:${open.id}`);
     entry.actions.onToggleFollow();
     expect(calls).toEqual([[open.id, true]]);
+    entry.actions.onRun();
+    expect(runs).toEqual([[open.id, true]]);
+  });
+
+  it('a closed office says why it cannot be run', () => {
+    const entry = officeEntryOf(
+      office(4, { filingStatus: 'closed' }),
+      { setFollowing: () => undefined, setBookmarked: () => undefined },
+      () => undefined,
+    );
+    expect(entry.actions.runState).toBe('unavailable');
+    expect(entry.actions.runUnavailable).toBe('closed');
   });
 });
 

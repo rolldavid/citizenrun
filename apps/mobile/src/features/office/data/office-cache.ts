@@ -1,8 +1,8 @@
 import type { OfficeSummary } from '@citizenrun/shared';
 import { getListOfficesInfiniteQueryKey, getListOfficesQueryKey } from '@citizenrun/shared/api';
-import type { QueryFilters } from '@tanstack/react-query';
+import type { QueryClient, QueryFilters } from '@tanstack/react-query';
 
-export type OfficeViewerPatch = Partial<Pick<OfficeSummary['viewer'], 'following' | 'bookmarked'>>;
+export type OfficeViewerPatch = Partial<OfficeSummary['viewer']>;
 
 // The office path the generated keys start with, and the marker the generated infinite keys put
 // before it; read from the key functions, never written by hand.
@@ -70,4 +70,15 @@ export function patchOfficeViewer(
       : data;
   }
   return data;
+}
+
+/** Writes `patch` into the viewer flags of the office with this id in every cached place the office appears. Not an optimistic toggle: no snapshot, no rollback. */
+export function patchOfficeViewerEverywhere(
+  client: QueryClient,
+  officeId: string,
+  patch: OfficeViewerPatch,
+): void {
+  client.setQueriesData(OFFICE_CACHE_FILTERS, (data: unknown) =>
+    patchOfficeViewer(data, officeId, patch),
+  );
 }

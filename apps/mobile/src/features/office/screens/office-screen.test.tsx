@@ -149,18 +149,12 @@ describe('OfficeScreenView', () => {
     drawsEveryFixture(EXPANDED, 'dark');
   });
 
-  it('run is hidden', () => {
+  it('Run is drawn beside the two actions', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeReady);
-    expect(screen.queryByTestId('office.run-button')).toBeNull();
-    expect(screen.queryByText(/^Run/u)).toBeNull();
+    expect(nameOf(screen.getByTestId('office.run-button'))).toBe('Run for this office');
     expect(nameOf(screen.getByTestId('office.follow-button'))).toBe('Follow');
     expect(nameOf(screen.getByTestId('office.bookmark-button'))).toBe('Bookmark');
-
-    draw(fixtures.officeTwoActions);
-    expect(screen.queryByTestId('office.run-button')).toBeNull();
-    expect(nameOf(screen.getByTestId('office.follow-button'))).toBe('Following');
-    expect(nameOf(screen.getByTestId('office.bookmark-button'))).toBe('Bookmarked');
   });
 
   it('the two actions call the view-model', () => {
@@ -666,7 +660,7 @@ describe('OfficeScreenView', () => {
     expect(screen.getAllByTestId('office.actions')).toHaveLength(1);
     expect(within(card).getByTestId('office.actions')).toBeTruthy();
     expect(within(card).getByTestId('office.follow-button')).toBeTruthy();
-    expect(within(card).queryByTestId('office.run-button')).toBeNull();
+    expect(nameOf(within(card).getByTestId('office.run-button'))).toBe('Run for this office');
     const days = within(card).getByTestId('office.action-card-days-live');
     expect(within(days).getByLabelText('12 days left to file').textContent).toBe('12');
     expect(days.textContent).toContain('Nov 27');

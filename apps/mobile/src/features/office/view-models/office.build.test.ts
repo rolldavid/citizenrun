@@ -1,10 +1,13 @@
-import type { CandidacyView, OfficeDetail } from '@citizenrun/shared';
+import type { CandidacyView, OfficeDetail, PublicDeclarationView } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+
+import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
 
-import { buildOffice } from './office.build';
+import { buildOffice, declaredRunnerEntry } from './office.build';
 import type { OfficeBuildInput } from './office.build';
+import * as officeFixtures from './office.fixtures';
 import { officeCandidates, officeReady } from './office.fixtures';
 
 function officeOf(vm: typeof officeReady): OfficeDetail {
@@ -31,7 +34,9 @@ function input(overrides: Partial<OfficeBuildInput> = {}): OfficeBuildInput {
     allCandidates: null,
     candidatesComplete: false,
     fieldReport: REPORT,
+    declaredRunners: { entries: [], total: 0, onShowAll: null },
     callbacks: {
+      onRun: noop,
       onToggleFollow: noop,
       onToggleBookmark: noop,
       onShowAll: noop,
@@ -45,10 +50,68 @@ function input(overrides: Partial<OfficeBuildInput> = {}): OfficeBuildInput {
 }
 
 describe('buildOffice', () => {
-  it('run is hidden', () => {
-    const built = buildOffice(input({ office: { ...OFFICE, placeholder: true } }));
-    expect(built.actions.runState).toBe('hidden');
-    expect(built.actions.runUnavailable).toBeNull();
+  it('Run is offered as runStateFor answers', () => {
+    const onRun = (): void => undefined;
+    const open = buildOffice(input({ callbacks: { ...input().callbacks, onRun } }));
+    expect(open.actions.runState).toBe('idle');
+    expect(open.actions.runUnavailable).toBeNull();
+    expect(open.actions.onRun).toBe(onRun);
+    const placeholder = buildOffice(input({ office: { ...OFFICE, placeholder: true } }));
+    expect(placeholder.actions).toMatchObject({
+      runState: 'unavailable',
+      runUnavailable: 'placeholder',
+    });
+    const running = buildOffice(
+      input({ office: { ...OFFICE, viewer: { ...OFFICE.viewer, running: true } } }),
+    );
+    expect(running.actions.runState).toBe('running');
+  });
+
+  it('actions never hidden', () => {
+    for (const [name, vm] of Object.entries(officeFixtures)) {
+      if (vm.status !== 'ready') continue;
+      const { actions, office } = vm.data;
+      expect(actions.runState, name).not.toBe('hidden');
+      expect({ runState: actions.runState, runUnavailable: actions.runUnavailable }, name).toEqual(
+        runStateFor(office, true),
+      );
+    }
+  });
+
+  it('a declared runner links to the claimed person or the user', () => {
+    const [declared] = (
+      officeFixtures.officeDeclaredRunners.status === 'ready'
+        ? officeFixtures.officeDeclaredRunners.data.office.declaredRunners
+        : []
+    ) as [PublicDeclarationView];
+    const unclaimed = declaredRunnerEntry(declared);
+    expect(unclaimed.declaration).toBe(declared);
+    expect(unclaimed.entry).toEqual({
+      user: declared.user,
+      href: '/u/test_ames',
+      onToggleFollow: null,
+    });
+    const claimed = declaredRunnerEntry({
+      ...declared,
+      user: { ...declared.user, claimedPerson: { id: declared.user.id, slug: 'ames-fixture' } },
+    });
+    expect(claimed.entry.href).toBe('/c/ames-fixture');
+    expect(claimed.entry.onToggleFollow).toBeNull();
+  });
+
+  it('declared runners pass through with their paging', () => {
+    const [declared] = (
+      officeFixtures.officeDeclaredRunners.status === 'ready'
+        ? officeFixtures.officeDeclaredRunners.data.office.declaredRunners
+        : []
+    ) as [PublicDeclarationView];
+    const onShowAll = (): void => undefined;
+    const built = buildOffice(
+      input({ declaredRunners: { entries: [declared], total: 5, onShowAll } }),
+    );
+    expect(built.declaredRunners.total).toBe(5);
+    expect(built.declaredRunners.onShowAll).toBe(onShowAll);
+    expect(built.declaredRunners.entries).toEqual([declaredRunnerEntry(declared)]);
   });
 
   it('viewer flags pass through', () => {

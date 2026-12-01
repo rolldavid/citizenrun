@@ -6,14 +6,13 @@ export type RunStateInput = Pick<OfficeSummary, 'placeholder' | 'retiredAt' | 'f
   viewer: Pick<OfficeSummary['viewer'], 'running'>;
 };
 
-/** Run's slot for an office; 'hidden' whenever Run is not built yet. */
-export function runStateFor(
-  office: RunStateInput,
-  milestoneHasRun: boolean,
-): { runState: OfficeActions['runState']; runUnavailable: RunUnavailableReason | null } {
-  if (!milestoneHasRun) {
-    return { runState: 'hidden', runUnavailable: null };
-  }
+export type RunStateAnswer = {
+  runState: Exclude<OfficeActions['runState'], 'hidden'>;
+  runUnavailable: RunUnavailableReason | null;
+};
+
+// D-514
+export function runStateFor(office: RunStateInput, milestoneHasRun: true): RunStateAnswer {
   // E-RUN-01 answers 422 office_not_runnable for a placeholder and office_retired for a retired one.
   if (office.placeholder) {
     return { runState: 'unavailable', runUnavailable: 'placeholder' };
@@ -30,7 +29,7 @@ export function runStateFor(
       return { runState: 'unavailable', runUnavailable: 'noElection' };
     case 'closed':
       return { runState: 'unavailable', runUnavailable: 'closed' };
-    // Filing not open yet, or dates not known: the API accepts a run (PC6B-03, D-514).
+    // Filing not open yet, or dates not known: the API accepts a run (PC6B-03).
     case 'not_open_yet':
     case 'opens_not_known':
     case 'dates_not_known':

@@ -619,6 +619,15 @@ describe('the toast of a failed toggle', () => {
     expect(within(toast()).getByText('Bookmark was not saved. Try again.')).toBeDefined();
   });
 
+  it('a failed Run shows its sentence', () => {
+    mount();
+    fail({ action: 'run', code: 'internal' });
+    expect(toasts()).toHaveLength(1);
+    expect(within(toast()).getByText('Run did not go through. Try again.')).toBeDefined();
+    expect(toast().getAttribute('role')).toBe('alert');
+    expect(hapticsFake.calls).toEqual([WARNING_HAPTIC]);
+  });
+
   it('unsubscribes on unmount', () => {
     mount();
     cleanup();

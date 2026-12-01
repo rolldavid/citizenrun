@@ -9,15 +9,18 @@ import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
-import { resetSessionPresence } from '@/lib/session-state';
-import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import {
+  fixtureDeclarationDetail,
+  fixtureOfficeSummary,
+} from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply, StubRoute } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
-import { resetRouterMock } from '@/test/router-mock';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import type { HomeOfficesData, HomeOfficesViewModel } from './home.types';
 import { useHomeViewModel } from './use-home-view-model';
@@ -159,7 +162,7 @@ describe('useHomeViewModel', () => {
     expect(data.offices.items.map((item) => item.office.id)).toEqual(
       THREE.items.map((item) => item.id),
     );
-    expect(data.offices.items[0]?.actions.runState).toBe('hidden');
+    expect(data.offices.items[0]?.actions.runState).toBe('idle');
     expect(data.setLocationHref).toBe('/settings/location');
     expect(requests('GET', LIST_PATH).map((request) => request.query)).toEqual([{}]);
   });
@@ -219,6 +222,36 @@ describe('useHomeViewModel', () => {
     ]);
     // The entry already shown is the same object as before.
     expect(dataOf(hook.result.current).offices.items[0]?.office).toBe(before?.office);
+  });
+
+  it('Home offices can be run', async () => {
+    setSessionPresence('present');
+    const listed = office(1);
+    const detail = fixtureDeclarationDetail(listed);
+    const runPath = `/v1/offices/${listed.id}/run`;
+    stub.use([
+      listRoute(json(200, page([listed, office(2)]))),
+      { method: 'POST', path: runPath, reply: json(201, detail) },
+    ]);
+    const hook = await loaded();
+    const first = dataOf(hook.result.current).offices.items[0];
+    expect(first?.actions.runState).toBe('idle');
+
+    act(() => {
+      first?.actions.onRun();
+    });
+
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).offices.items[0]?.actions.runState).toBe('running');
+    });
+    expect(requests('POST', runPath)).toHaveLength(1);
+    expect(requests('POST', runPath)[0]?.body).toBeNull();
+    // The other office keeps Run.
+    expect(dataOf(hook.result.current).offices.items[1]?.actions.runState).toBe('idle');
+    await waitFor(() => {
+      expect(routerCalls).toEqual([{ op: 'push', path: `/office/${listed.slug}/run` }]);
+    });
+    expect(failures).toEqual([]);
   });
 
   it('follows at once on Home', async () => {

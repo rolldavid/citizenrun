@@ -50,7 +50,7 @@ describe('the Home fixtures', () => {
       expect(item.office.jurisdiction.name.startsWith('Fixture')).toBe(true);
       expect(item.href).toBe(`/office/${item.office.slug}`);
       expect(item.itemKey).toBe(`office:${item.office.id}`);
-      expect(item.actions.runState).toBe('hidden');
+      expect(item.actions.runState).toBe('idle');
     }
     expect(new Set(mine.offices.items.map((item) => item.office.id)).size).toBe(3);
 

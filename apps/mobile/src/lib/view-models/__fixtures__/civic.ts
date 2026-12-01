@@ -1,4 +1,4 @@
-import type { FieldMeta, OfficeSummary } from '@citizenrun/shared';
+import type { DeclarationDetail, FieldMeta, OfficeSummary } from '@citizenrun/shared';
 
 // An invented office for the screens that list offices: the County Treasurer of Fixture County in
 // the state ZZ. Its figures are the reference card's; nothing here is a real place or office.
@@ -87,5 +87,71 @@ export function fixtureOfficeSummary(overrides: Partial<OfficeSummary> = {}): Of
     retiredAt: null,
     viewer: { following: false, bookmarked: false, running: false, declarationId: null },
     ...overrides,
+  };
+}
+
+/**
+ * E-RUN-01's answer for a new declaration on this office: not public, no ballot line chosen, and a
+ * plan with nothing known yet. `declarationId` names the declaration.
+ */
+export function fixtureDeclarationDetail(
+  office: OfficeSummary,
+  declarationId = '01890000-0000-7000-8000-000000000391',
+): DeclarationDetail {
+  const createdAt = '2026-11-15T17:00:00.000Z';
+  return {
+    declaration: {
+      id: declarationId,
+      office: { ...office, viewer: { ...office.viewer, running: true, declarationId } },
+      electionId: null,
+      ballotLine: null,
+      isPublic: false,
+      nameInAlerts: false,
+      announcedAt: null,
+      hiddenAt: null,
+      endedAt: null,
+      candidacyId: null,
+      createdAt,
+      stepsDone: 0,
+      petition: null,
+      filed: false,
+      publicListed: false,
+    },
+    plan: {
+      declarationId,
+      generatedAt: createdAt,
+      state: office.state,
+      ballotLine: null,
+      ballotLineOptions: [],
+      election: null,
+      track: null,
+      incumbentTrack: null,
+      phase: office.filingStatus,
+      eligibility: { checks: null, hatchActNotice: false },
+      steps: [],
+      whereToFile: { value: null, meta: null },
+      fee: { value: null, meta: null },
+      signatures: { required: { value: null, meta: null }, rowsPerSheet: null, sheetsToPrint: null },
+      petition: { required: null, collected: null, updatedAt: null, due: null },
+      costToRun: {
+        filingFeeCents: null,
+        effort: null,
+        notarizationCents: null,
+        requiredAdsCents: null,
+        campaignFundsChildcare: null,
+      },
+      winNumber: {
+        votesToWin: null,
+        votesLow: null,
+        votesHigh: null,
+        votesEstimated: null,
+        decidedIn: null,
+      },
+      trainingLinks: [],
+      deadlineConflict: null,
+      lowestConfidence: null,
+      noticeKey: 'common:confirmBeforeFiling',
+      filed: false,
+    },
   };
 }

@@ -1,15 +1,12 @@
 import type { Me, OfficeListPage, OfficeSummary } from '@citizenrun/shared';
 
-import type { OfficeToggles } from '@/features/office';
+import type { OfficeToggles, RunOffice } from '@/features/office';
 import type { OfficeEntry, Paged } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { HomeOfficesData } from './home.types';
 
 type PagedStatus = Paged<unknown>['status'];
-
-/** Run stays hidden until it is built. */
-const MILESTONE_HAS_RUN = false;
 
 const SET_LOCATION_HREF = '/settings/location';
 
@@ -32,11 +29,13 @@ export function pagedStatusOf(input: {
   return 'end';
 }
 
-function doNothing(): void {}
-
 /** One office of the list with its link and its action row. */
-export function officeEntryOf(office: OfficeSummary, toggles: OfficeToggles): OfficeEntry {
-  const run = runStateFor(office, MILESTONE_HAS_RUN);
+export function officeEntryOf(
+  office: OfficeSummary,
+  toggles: OfficeToggles,
+  runOffice: RunOffice['run'],
+): OfficeEntry {
+  const run = runStateFor(office, true);
   return {
     office,
     href: `/office/${office.slug}`,
@@ -46,7 +45,9 @@ export function officeEntryOf(office: OfficeSummary, toggles: OfficeToggles): Of
       runUnavailable: run.runUnavailable,
       following: office.viewer.following,
       bookmarked: office.viewer.bookmarked,
-      onRun: doNothing,
+      onRun: () => {
+        runOffice(office, { openPlan: true });
+      },
       onToggleFollow: () => {
         toggles.setFollowing(office.id, !office.viewer.following);
       },
@@ -75,6 +76,7 @@ export function buildHomeOffices(input: {
   pages: readonly OfficeListPage[];
   status: PagedStatus;
   toggles: OfficeToggles;
+  run: RunOffice['run'];
   onEndReached: () => void;
   onRetryMore: () => void;
   onRefresh: () => void;
@@ -83,7 +85,9 @@ export function buildHomeOffices(input: {
     kind: 'offices',
     scope: homeScopeOf(input.me),
     offices: {
-      items: uniqueOffices(input.pages).map((office) => officeEntryOf(office, input.toggles)),
+      items: uniqueOffices(input.pages).map((office) =>
+        officeEntryOf(office, input.toggles, input.run),
+      ),
       status: input.status,
       onEndReached: input.onEndReached,
       onRetryMore: input.onRetryMore,

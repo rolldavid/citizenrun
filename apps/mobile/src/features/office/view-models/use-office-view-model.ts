@@ -1,3 +1,4 @@
+import type { PublicDeclarationView } from '@citizenrun/shared';
 import { useState } from 'react';
 
 import { navigateTo, openExploreOnOffice, signInHref } from '@/lib/navigation';
@@ -9,10 +10,14 @@ import { useFieldReport } from '../data/use-field-report';
 import { useIssues } from '../data/use-issues';
 import { useOffice } from '../data/use-office';
 import { useOfficeCandidates } from '../data/use-office-candidates';
+import { useOfficeDeclarations } from '../data/use-office-declarations';
 import { useOfficeToggles } from '../data/use-office-toggles';
+import { useRunOffice } from '../data/use-run-office';
 
 import { buildOffice } from './office.build';
 import type { OfficeReadyData, OfficeViewModel } from './office.types';
+
+const NO_RUNNERS: readonly PublicDeclarationView[] = [];
 
 /** What the viewer chose on this office's page; it starts over when the slug changes. */
 type Choice = { slug: string; issueId: string | null; showAll: boolean };
@@ -29,8 +34,14 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
   // 'absent' and 'unknown' (before the session is read) both count as signed out here.
   const signedIn = useSessionPresence() === 'present';
   const toggles = useOfficeToggles();
+  const { run } = useRunOffice();
   const officeId = office.data?.id ?? null;
   const candidates = useOfficeCandidates(officeId, showAll);
+  const declaredRunners = useOfficeDeclarations({
+    officeId: officeId ?? '',
+    first: office.data?.declaredRunners ?? NO_RUNNERS,
+    total: office.data?.declaredRunnersCount ?? 0,
+  });
   const report = useFieldReport(officeId);
   const online = useIsOnline();
 
@@ -45,6 +56,11 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
   };
 
   const callbacks = {
+    onRun: () => {
+      if (detail !== undefined) {
+        run(detail, { openPlan: true });
+      }
+    },
     onToggleFollow: () => {
       if (signInFirst() || detail === undefined) {
         return;
@@ -88,6 +104,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
             allCandidates: candidates.items,
             candidatesComplete: candidates.items !== null && !candidates.hasNextPage,
             fieldReport: report,
+            declaredRunners,
             callbacks,
           }),
     online,

@@ -1,9 +1,12 @@
 import type { CandidacyView, OfficeDetail, OfficeListPage } from '@citizenrun/shared';
-import { describe, expect, it } from 'vitest';
+import { getGetOfficeQueryKey, getListOfficesInfiniteQueryKey } from '@citizenrun/shared/api';
+import { QueryClient } from '@tanstack/react-query';
+import type { InfiniteData } from '@tanstack/react-query';
+import { describe, expect, it, vi } from 'vitest';
 
 import { officeCandidates, officeReady } from '../view-models/office.fixtures';
 
-import { patchOfficeViewer } from './office-cache';
+import { patchOfficeViewer, patchOfficeViewerEverywhere } from './office-cache';
 
 function officeOf(vm: typeof officeReady): OfficeDetail {
   if (vm.status !== 'ready') throw new Error('expected a ready fixture');
@@ -61,5 +64,39 @@ describe('patchOfficeViewer', () => {
       nextCursor: null,
     };
     expect(patchOfficeViewer(candidates, OFFICE.id, { following: true })).toBe(candidates);
+  });
+});
+
+describe('patchOfficeViewerEverywhere', () => {
+  it('patches the viewer of one office everywhere', () => {
+    const client = new QueryClient();
+    const detailKey = getGetOfficeQueryKey(OFFICE.slug);
+    const otherKey = getGetOfficeQueryKey(OTHER.slug);
+    const listKey = getListOfficesInfiniteQueryKey({ sort: 'ease' });
+    client.setQueryData(detailKey, OFFICE);
+    client.setQueryData(otherKey, OTHER);
+    const list: InfiniteData<OfficeListPage, string | undefined> = {
+      pages: [page([OTHER, OFFICE]), page([OFFICE])],
+      pageParams: [undefined, 'next'],
+    };
+    client.setQueryData(listKey, list);
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    const cancel = vi.spyOn(client, 'cancelQueries');
+    const declarationId = '01890000-0000-7000-8000-000000000141';
+
+    patchOfficeViewerEverywhere(client, OFFICE.id, { running: true, declarationId });
+
+    const expected = { ...OFFICE.viewer, running: true, declarationId };
+    expect(client.getQueryData<OfficeDetail>(detailKey)?.viewer).toEqual(expected);
+    const patched = client.getQueryData<InfiniteData<OfficeListPage>>(listKey);
+    expect(patched?.pages[0]?.items[1]?.viewer).toEqual(expected);
+    expect(patched?.pages[1]?.items[0]?.viewer).toEqual(expected);
+    // Another office is untouched, wherever it is cached.
+    expect(patched?.pages[0]?.items[0]).toBe(OTHER);
+    expect(client.getQueryData(otherKey)).toBe(OTHER);
+    // Not an optimistic toggle: nothing is cancelled or read again.
+    expect(invalidate).not.toHaveBeenCalled();
+    expect(cancel).not.toHaveBeenCalled();
+    expect(client.getQueryState(detailKey)?.isInvalidated).toBe(false);
   });
 });

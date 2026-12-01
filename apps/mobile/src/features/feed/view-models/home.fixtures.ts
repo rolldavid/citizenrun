@@ -3,6 +3,7 @@ import type { OfficeSummary } from '@citizenrun/shared';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 import type { OfficeEntry, Paged } from '@/lib/view-models/common.types';
+import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { HomeOfficesData, HomeOfficesViewModel } from './home.types';
 
@@ -17,8 +18,7 @@ function entry(office: OfficeSummary): OfficeEntry {
     href: `/office/${office.slug}`,
     itemKey: `office:${office.id}`,
     actions: {
-      runState: 'hidden',
-      runUnavailable: null,
+      ...runStateFor(office, true),
       following: office.viewer.following,
       bookmarked: office.viewer.bookmarked,
       onRun: noop,

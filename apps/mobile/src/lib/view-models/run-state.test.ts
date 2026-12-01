@@ -6,6 +6,15 @@ import type { RunStateInput } from './run-state';
 
 const RETIRED_AT = '2026-10-01T00:00:00.000Z';
 
+const FILING_STATUSES: readonly FilingStatus[] = [
+  'not_open_yet',
+  'open',
+  'closed',
+  'no_election',
+  'opens_not_known',
+  'dates_not_known',
+];
+
 function office(overrides: {
   placeholder?: boolean;
   retiredAt?: string | null;
@@ -21,58 +30,80 @@ function office(overrides: {
 }
 
 describe('runStateFor', () => {
-  it('hidden whenever Run is not built', () => {
-    const offices = [
-      office({ placeholder: true }),
-      office({ retiredAt: RETIRED_AT }),
-      office({ running: true }),
-      office({ filingStatus: 'no_election' }),
-      office({ filingStatus: 'closed' }),
-      office({ filingStatus: 'open' }),
-    ];
-    for (const each of offices) {
-      expect(runStateFor(each, false)).toEqual({ runState: 'hidden', runUnavailable: null });
-    }
-  });
-
-  it('placeholder first', () => {
+  it('a placeholder cannot be run', () => {
     expect(
       runStateFor(office({ placeholder: true, retiredAt: RETIRED_AT, running: true }), true),
     ).toEqual({ runState: 'unavailable', runUnavailable: 'placeholder' });
   });
 
-  it('retired before running', () => {
+  it('a retired office cannot be run', () => {
+    expect(runStateFor(office({ retiredAt: RETIRED_AT }), true)).toEqual({
+      runState: 'unavailable',
+      runUnavailable: 'retired',
+    });
+    // Retired comes before running, so an old declaration does not make it runnable.
     expect(runStateFor(office({ retiredAt: RETIRED_AT, running: true }), true)).toEqual({
       runState: 'unavailable',
       runUnavailable: 'retired',
     });
   });
 
-  it('running before the filing status', () => {
+  it('a runner always reaches the plan', () => {
     expect(runStateFor(office({ running: true, filingStatus: 'closed' }), true)).toEqual({
       runState: 'running',
       runUnavailable: null,
     });
   });
 
-  it('no election and closed', () => {
+  it('no election', () => {
     expect(runStateFor(office({ filingStatus: 'no_election' }), true)).toEqual({
       runState: 'unavailable',
       runUnavailable: 'noElection',
     });
+  });
+
+  it('filing closed', () => {
     expect(runStateFor(office({ filingStatus: 'closed' }), true)).toEqual({
       runState: 'unavailable',
       runUnavailable: 'closed',
     });
   });
 
-  it('run before filing opens', () => {
-    const statuses: FilingStatus[] = ['not_open_yet', 'dates_not_known', 'opens_not_known', 'open'];
+  it('Run before filing opens', () => {
+    const statuses: FilingStatus[] = ['not_open_yet', 'opens_not_known', 'dates_not_known'];
     for (const filingStatus of statuses) {
-      expect(runStateFor(office({ filingStatus }), true)).toEqual({
+      expect(runStateFor(office({ filingStatus }), true), filingStatus).toEqual({
         runState: 'idle',
         runUnavailable: null,
       });
     }
+  });
+
+  it('open filing', () => {
+    expect(runStateFor(office({ filingStatus: 'open' }), true)).toEqual({
+      runState: 'idle',
+      runUnavailable: null,
+    });
+  });
+
+  it('never hidden', () => {
+    let answers = 0;
+    for (const filingStatus of FILING_STATUSES) {
+      for (const placeholder of [false, true]) {
+        for (const retiredAt of [null, RETIRED_AT]) {
+          for (const running of [false, true]) {
+            const answer = runStateFor(
+              office({ filingStatus, placeholder, retiredAt, running }),
+              true,
+            );
+            answers += 1;
+            expect(answer.runState).not.toBe('hidden');
+            // A reason exactly when Run is unavailable.
+            expect(answer.runUnavailable === null).toBe(answer.runState !== 'unavailable');
+          }
+        }
+      }
+    }
+    expect(answers).toBe(FILING_STATUSES.length * 8);
   });
 });

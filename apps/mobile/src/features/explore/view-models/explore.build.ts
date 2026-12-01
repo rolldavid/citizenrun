@@ -2,7 +2,7 @@
 import type { ExploreItem, LngLatBounds, OfficeSummary } from '@citizenrun/shared';
 import type { ListExploreParams, ListOfficesParams } from '@citizenrun/shared/api';
 
-import type { OfficeToggles } from '@/features/office';
+import type { OfficeToggles, RunOffice } from '@/features/office';
 import type { OfficeEntry, Paged } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 
@@ -11,9 +11,6 @@ import type { MapSelection, OfficeMapProps } from '../map/office-map.types';
 
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
 import type { ExploreCell, ExploreFilters, ExploreMapSheet } from './explore.types';
-
-/** Run is not built yet: its slot stays hidden. */
-const MILESTONE_HAS_RUN = false;
 
 const FILTER_KEYS = Object.keys(DEFAULT_EXPLORE_FILTERS) as readonly (keyof ExploreFilters)[];
 
@@ -137,8 +134,12 @@ export function sheetPlaceOf(
 }
 
 /** One office with its link and its action row. */
-export function officeEntryOf(office: OfficeSummary, toggles: OfficeToggles): OfficeEntry {
-  const run = runStateFor(office, MILESTONE_HAS_RUN);
+export function officeEntryOf(
+  office: OfficeSummary,
+  toggles: OfficeToggles,
+  runOffice: RunOffice['run'],
+): OfficeEntry {
+  const run = runStateFor(office, true);
   return {
     office,
     href: `/office/${office.slug}`,
@@ -147,7 +148,9 @@ export function officeEntryOf(office: OfficeSummary, toggles: OfficeToggles): Of
       ...run,
       following: office.viewer.following,
       bookmarked: office.viewer.bookmarked,
-      onRun: doNothing,
+      onRun: () => {
+        runOffice(office, { openPlan: true });
+      },
       onToggleFollow: () => {
         toggles.setFollowing(office.id, !office.viewer.following);
       },
@@ -156,8 +159,4 @@ export function officeEntryOf(office: OfficeSummary, toggles: OfficeToggles): Of
       },
     },
   };
-}
-
-function doNothing(): void {
-  // Run is hidden
 }

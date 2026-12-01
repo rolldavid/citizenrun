@@ -6,7 +6,7 @@ import type { LngLat, OfficeSummary } from '@citizenrun/shared';
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import type { RefObject } from 'react';
 
-import { useOfficeToggles } from '@/features/office';
+import { useOfficeToggles, useRunOffice } from '@/features/office';
 import { useMe } from '@/features/system';
 import {
   navigateTo,
@@ -234,9 +234,10 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const issuesQuery = useExploreIssues();
   const online = useIsOnline();
   const toggles = useOfficeToggles();
+  const { run } = useRunOffice();
   const toEntry = useCallback(
-    (office: OfficeSummary): OfficeEntry => officeEntryOf(office, toggles),
-    [toggles],
+    (office: OfficeSummary): OfficeEntry => officeEntryOf(office, toggles, run),
+    [toggles, run],
   );
 
   const [state, update] = useReducer(applyUpdate, view, initialState);

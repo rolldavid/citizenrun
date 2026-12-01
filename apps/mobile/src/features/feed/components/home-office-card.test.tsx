@@ -9,7 +9,6 @@ import type { OfficeEntry } from '@/lib/view-models/common.types';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { FontsProvider } from '@/ui/fonts';
-import { size } from '@/ui/tokens';
 
 import { HomeOfficeCard } from './home-office-card';
 import type { HomeOfficeCardProps } from './home-office-card';
@@ -94,23 +93,14 @@ describe('HomeOfficeCard', () => {
     expect(within(card).queryByText(/^Matches/u)).toBeNull();
   });
 
-  it('hides Run and keeps Follow and Bookmark', () => {
+  it('draws Run beside Follow and Bookmark', () => {
     const card = draw();
-    expect(screen.queryByTestId('feed.item-run')).toBeNull();
     const row = within(card).getByTestId('feed.item');
-    const follow = within(row).getByTestId('feed.item-follow');
-    const bookmark = within(row).getByTestId('feed.item-bookmark');
-    expect(within(row).getAllByRole('button')).toHaveLength(2);
-    // Follow takes the two slots Run and Follow share; Bookmark keeps its own.
-    const [followSlot, bookmarkSlot] = [...row.children];
-    if (!(followSlot instanceof HTMLElement) || !(bookmarkSlot instanceof HTMLElement)) {
-      throw new Error('the row draws no slots');
-    }
-    expect(row.children).toHaveLength(2);
-    expect(followSlot.contains(follow)).toBe(true);
-    expect(followSlot.style.flexGrow).toBe('2');
-    expect(bookmarkSlot.contains(bookmark)).toBe(true);
-    expect(bookmarkSlot.style.width).toBe(`${String(size.target)}px`);
+    const run = within(row).getByTestId('feed.item-run');
+    expect((run.getAttribute('aria-label') ?? run.textContent).trim()).toBe('Run for this office');
+    expect(within(row).getByTestId('feed.item-follow')).toBeTruthy();
+    expect(within(row).getByTestId('feed.item-bookmark')).toBeTruthy();
+    expect(within(row).getAllByRole('button')).toHaveLength(3);
     // The row's own id is the list's, not one made from the card's.
     expect(screen.queryByTestId('feed.office-card-actions')).toBeNull();
   });

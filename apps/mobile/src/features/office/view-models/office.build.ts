@@ -1,11 +1,17 @@
-import type { CandidacyView, Issue, OfficeDetail, PersonSummary } from '@citizenrun/shared';
+import type {
+  CandidacyView,
+  Issue,
+  OfficeDetail,
+  PersonSummary,
+  PublicDeclarationView,
+} from '@citizenrun/shared';
 
 import type { PersonEntry } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
 
-import type { OfficeReadyData } from './office.types';
+import type { OfficeReadyData, UserEntry } from './office.types';
 
 export type OfficeBuildInput = {
   office: OfficeDetail;
@@ -14,7 +20,14 @@ export type OfficeBuildInput = {
   allCandidates: readonly CandidacyView[] | null; // E-OFF-02 pages once "Show all" ran, else null
   candidatesComplete: boolean; // the pages are all loaded
   fieldReport: FieldReportState;
+  /** The declared runners as useOfficeDeclarations answers them. */
+  declaredRunners: {
+    entries: readonly PublicDeclarationView[];
+    total: number;
+    onShowAll: (() => void) | null;
+  };
   callbacks: {
+    onRun: () => void;
     onToggleFollow: () => void;
     onToggleBookmark: () => void;
     onShowAll: () => void;
@@ -35,6 +48,23 @@ function personEntry(person: PersonSummary): PersonEntry {
   };
 }
 
+/** A declared runner's row: a link to the person they claimed, else to their account. */
+export function declaredRunnerEntry(declaration: PublicDeclarationView): {
+  declaration: PublicDeclarationView;
+  entry: UserEntry;
+} {
+  const { user } = declaration;
+  return {
+    declaration,
+    entry: {
+      user,
+      href: user.claimedPerson === null ? `/u/${user.handle}` : `/c/${user.claimedPerson.slug}`,
+      // User follows are not offered here.
+      onToggleFollow: null,
+    },
+  };
+}
+
 /** The office page's ready data from its queries; the office itself is passed through unchanged. */
 export function buildOffice(input: OfficeBuildInput): OfficeReadyData {
   const { office, callbacks, fieldReport } = input;
@@ -47,11 +77,10 @@ export function buildOffice(input: OfficeBuildInput): OfficeReadyData {
   return {
     office,
     actions: {
-      // Run is not built yet, so its slot stays hidden.
-      ...runStateFor(office, false),
+      ...runStateFor(office, true),
       following: office.viewer.following,
       bookmarked: office.viewer.bookmarked,
-      onRun: () => undefined,
+      onRun: callbacks.onRun,
       onToggleFollow: callbacks.onToggleFollow,
       onToggleBookmark: callbacks.onToggleBookmark,
     },
@@ -65,6 +94,11 @@ export function buildOffice(input: OfficeBuildInput): OfficeReadyData {
       entries,
       total,
       onShowAll: total > entries.length && !input.candidatesComplete ? callbacks.onShowAll : null,
+    },
+    declaredRunners: {
+      entries: input.declaredRunners.entries.map(declaredRunnerEntry),
+      total: input.declaredRunners.total,
+      onShowAll: input.declaredRunners.onShowAll,
     },
     officeholders: office.officeholders.map((holder) => ({
       holder,

@@ -49,7 +49,7 @@ const MIXED: ExploreReadyData = exploreGrid.data;
 function entryOf(index: number) {
   const office = FIXTURE_EXPLORE_OFFICES[index];
   if (office === undefined) throw new Error(`no fixture office ${String(index)}`);
-  return officeEntryOf(office, { setFollowing: noop, setBookmarked: noop });
+  return officeEntryOf(office, { setFollowing: noop, setBookmarked: noop }, noop);
 }
 
 function sheetOf(vm: { data: ExploreReadyData }): ExploreMapSheet {
@@ -170,10 +170,11 @@ describe('presentExploreCell', () => {
   });
 
   it('an office with nothing known says so', () => {
-    const entry = officeEntryOf(FIXTURE_UNKNOWN_OFFICE, {
-      setFollowing: noop,
-      setBookmarked: noop,
-    });
+    const entry = officeEntryOf(
+      FIXTURE_UNKNOWN_OFFICE,
+      { setFollowing: noop, setBookmarked: noop },
+      noop,
+    );
     const cell = presentExploreCell(entry, t, ctx, colors);
     expect(cell.altText).toContain('Pay not known yet.');
   });

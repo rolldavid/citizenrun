@@ -2452,11 +2452,6 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'office-slug-office-two-actions',
-    path: '/dev/screens/office-slug/officeTwoActions',
-    auth: 'none',
-  },
-  {
     id: 'office-slug-office-single-issue',
     path: '/dev/screens/office-slug/officeSingleIssue',
     auth: 'none',

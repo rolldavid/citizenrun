@@ -4,10 +4,19 @@ import type {
   FieldReportInput,
   Issue,
   OfficeDetail,
+  PublicDeclarationView,
+  UserSummary,
 } from '@citizenrun/shared';
 
-import type { OfficeActions, PersonEntry } from '@/lib/view-models/common.types';
+import type { Href, OfficeActions, PersonEntry } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
+
+/** An account's row, linked to its page. */
+export type UserEntry = {
+  user: UserSummary;
+  href: Href; // '/u/<handle>', or '/c/<slug>' when user.claimedPerson is set
+  onToggleFollow: (() => void) | null; // null for the viewer's own row and when logged out
+};
 
 export type OfficeFieldReport = {
   status: 'idle' | 'sending' | 'sent' | 'error';
@@ -24,6 +33,11 @@ export type OfficeReadyData = {
   singleIssue: { issueId: string | null; onSelect: (issueId: string) => void } | null; // not null when office.impactMode is 'single_issue'
   candidates: {
     entries: readonly { candidacy: CandidacyView; entry: PersonEntry }[];
+    total: number;
+    onShowAll: (() => void) | null;
+  };
+  declaredRunners: {
+    entries: readonly { declaration: PublicDeclarationView; entry: UserEntry }[];
     total: number;
     onShowAll: (() => void) | null;
   };

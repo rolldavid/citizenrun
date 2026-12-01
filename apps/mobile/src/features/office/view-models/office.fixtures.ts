@@ -5,9 +5,14 @@ import type {
   FilingTrack,
   OfficeDetail,
   PersonSummary,
+  PublicDeclarationView,
   ResultView,
+  UserSummary,
 } from '@citizenrun/shared';
 
+import { runStateFor } from '@/lib/view-models/run-state';
+
+import { declaredRunnerEntry } from './office.build';
 import type { OfficeFieldReport, OfficeReadyData, OfficeViewModel } from './office.types';
 
 // SCR-office-slug's states. Every office, place and person here is invented: the County Treasurer
@@ -496,6 +501,46 @@ const OFFICE: OfficeDetail = {
   },
 };
 
+const DECLARATION_ID = '01890000-0000-7000-8000-000000000141';
+const CRUZ_PERSON_ID = '01890000-0000-7000-8000-000000000142';
+/** Noon in New York on the day the fixtures are written for. */
+const FIXTURE_DAY = Date.parse('2026-11-15T17:00:00.000Z');
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The same time of day, this many days before the fixture day. */
+function dayBefore(days: number): string {
+  return new Date(FIXTURE_DAY - days * DAY_MS).toISOString();
+}
+
+/** An invented account with no avatar and no claimed person. */
+function fixtureUser(n: number, handle: string, name: string | null): UserSummary {
+  return {
+    id: `01890000-0000-7000-8000-${String(1600 + n).padStart(12, '0')}`,
+    handle,
+    name,
+    avatar: null,
+    claimedPerson: null,
+    viewer: { following: false },
+  };
+}
+
+/** A public declaration for the fixtures' office. */
+function declaration(n: number, user: UserSummary, declaredAt: string): PublicDeclarationView {
+  return {
+    id: `01890000-0000-7000-8000-${String(1500 + n).padStart(12, '0')}`,
+    user,
+    office: {
+      id: OFFICE.id,
+      slug: OFFICE.slug,
+      title: OFFICE.title,
+      state: OFFICE.state,
+      jurisdictionName: OFFICE.jurisdiction.name,
+      retiredAt: null,
+    },
+    declaredAt,
+  };
+}
+
 const FIELD_REPORT_IDLE: OfficeFieldReport = {
   status: 'idle',
   errorCode: null,
@@ -507,8 +552,7 @@ const FIELD_REPORT_IDLE: OfficeFieldReport = {
 const officeReadyData: OfficeReadyData = {
   office: OFFICE,
   actions: {
-    runState: 'hidden',
-    runUnavailable: null,
+    ...runStateFor(OFFICE, true),
     following: false,
     bookmarked: false,
     onRun: noop,
@@ -534,6 +578,7 @@ const officeReadyData: OfficeReadyData = {
   signedIn: true,
   singleIssue: null,
   candidates: { entries: [], total: 0, onShowAll: null },
+  declaredRunners: { entries: [], total: 0, onShowAll: null },
   officeholders: [
     {
       holder: CAROL_HOLDER,
@@ -546,8 +591,14 @@ const officeReadyData: OfficeReadyData = {
   onRefresh: noop,
 };
 
+/** A ready state whose Run slot is what runStateFor answers for its office. */
 function ready(data: OfficeReadyData, stale = false): OfficeViewModel {
-  return { status: 'ready', data, refreshing: false, stale };
+  return {
+    status: 'ready',
+    data: { ...data, actions: { ...data.actions, ...runStateFor(data.office, true) } },
+    refreshing: false,
+    stale,
+  };
 }
 
 /** The ready data with the office changed. */
@@ -681,6 +732,25 @@ const longNameData: OfficeReadyData = {
     },
   ],
 };
+
+function dataOf(vm: OfficeViewModel): OfficeReadyData {
+  if (vm.status !== 'ready') {
+    throw new Error('expected a ready fixture');
+  }
+  return vm.data;
+}
+
+/** The ready office with no filed candidate and these public declared runners. */
+function withDeclaredRunners(
+  declarations: readonly PublicDeclarationView[],
+  total: number,
+  onShowAll: (() => void) | null,
+): OfficeViewModel {
+  return ready({
+    ...withOffice({ declaredRunners: [...declarations], declaredRunnersCount: total }),
+    declaredRunners: { entries: declarations.map(declaredRunnerEntry), total, onShowAll },
+  });
+}
 
 function withReport(report: Partial<OfficeFieldReport>): OfficeViewModel {
   return ready({ ...officeReadyData, fieldReport: { ...FIELD_REPORT_IDLE, ...report } });
@@ -991,12 +1061,73 @@ export const officeCandidates: OfficeViewModel = ready({
   },
 });
 
-export const officeTwoActions: OfficeViewModel = ready({
+export const officeRunning: OfficeViewModel = ready({
   ...withOffice({
-    viewer: { following: true, bookmarked: true, running: false, declarationId: null },
+    viewer: { following: true, bookmarked: false, running: true, declarationId: DECLARATION_ID },
   }),
-  actions: { ...officeReadyData.actions, following: true, bookmarked: true },
+  actions: { ...officeReadyData.actions, following: true },
 });
+
+export const officeDeclaredRunners: OfficeViewModel = withDeclaredRunners(
+  [
+    declaration(1, fixtureUser(1, 'test_ames', 'Ames Fixture'), dayBefore(2)),
+    declaration(2, fixtureUser(2, 'test_bell', null), dayBefore(9)),
+  ],
+  2,
+  null,
+);
+
+export const officeDeclaredRunnersMany: OfficeViewModel = withDeclaredRunners(
+  Array.from({ length: 20 }, (_each, index) => {
+    const n = String(index + 1).padStart(2, '0');
+    return declaration(
+      10 + index,
+      fixtureUser(10 + index, `test_r${n}`, `Runner ${n} Fixture`),
+      dayBefore(index + 1),
+    );
+  }),
+  23,
+  noop,
+);
+
+export const officeCandidatesAndDeclared: OfficeViewModel = (() => {
+  const cruz = declaration(
+    3,
+    {
+      ...fixtureUser(3, 'test_cruz', 'Cruz Fixture'),
+      claimedPerson: { id: CRUZ_PERSON_ID, slug: 'cruz-fixture' },
+    },
+    dayBefore(4),
+  );
+  const data = dataOf(officeCandidates);
+  return ready({
+    ...data,
+    office: {
+      ...data.office,
+      candidates: [LUIS_FILED],
+      candidatesCount: 1,
+      nextElectionDetail: { ...ELECTION, candidatesCount: 1 },
+      upcomingElections: [{ ...ELECTION, candidatesCount: 1 }],
+      declaredRunners: [cruz],
+      declaredRunnersCount: 1,
+    },
+    candidates: {
+      entries: [
+        {
+          candidacy: LUIS_FILED,
+          entry: {
+            person: LUIS_FILED.person,
+            href: `/c/${LUIS_FILED.person.slug}`,
+            onToggleFollow: null,
+          },
+        },
+      ],
+      total: 1,
+      onShowAll: null,
+    },
+    declaredRunners: { entries: [declaredRunnerEntry(cruz)], total: 1, onShowAll: null },
+  });
+})();
 
 export const officeSingleIssue: OfficeViewModel = ready({
   ...withOffice({

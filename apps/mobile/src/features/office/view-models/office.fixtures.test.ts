@@ -45,7 +45,10 @@ describe('the office fixtures', () => {
         'officeMembersOnly',
         'officePartySelection',
         'officeCandidates',
-        'officeTwoActions',
+        'officeRunning',
+        'officeDeclaredRunners',
+        'officeDeclaredRunnersMany',
+        'officeCandidatesAndDeclared',
         'officeSingleIssue',
         'officeLongName',
         'officeTextScale',
@@ -189,5 +192,47 @@ describe('the office fixtures', () => {
     ]);
     const corners = points.filter(([x, y]) => (x === 0 || x === 1000) && (y === 0 || y === 1000));
     expect(corners).toEqual([]);
+  });
+
+  it('the Run states and the declared runners', () => {
+    expect(dataOf(officeFixtures.officeReady).actions.runState).toBe('idle');
+    expect(dataOf(officeFixtures.officeNotOpenYet).actions.runState).toBe('idle');
+    expect(dataOf(officeFixtures.officeClosed).actions).toMatchObject({
+      runState: 'unavailable',
+      runUnavailable: 'closed',
+    });
+    expect(dataOf(officeFixtures.officeNoElection).actions.runUnavailable).toBe('noElection');
+    expect(dataOf(officeFixtures.officePlaceholder).actions.runUnavailable).toBe('placeholder');
+    expect(dataOf(officeFixtures.officeRetired).actions.runUnavailable).toBe('retired');
+    const running = dataOf(officeFixtures.officeRunning);
+    expect(running.actions).toMatchObject({ runState: 'running', following: true });
+    expect(running.office.viewer).toMatchObject({ running: true, following: true });
+    expect(running.office.viewer.declarationId).not.toBeNull();
+
+    const two = dataOf(officeFixtures.officeDeclaredRunners);
+    expect(two.candidates.total).toBe(0);
+    expect(two.declaredRunners.total).toBe(2);
+    expect(two.declaredRunners.onShowAll).toBeNull();
+    expect(two.declaredRunners.entries.map((each) => each.entry.user.handle)).toEqual([
+      'test_ames',
+      'test_bell',
+    ]);
+    expect(two.declaredRunners.entries.map((each) => each.entry.user.name)).toEqual([
+      'Ames Fixture',
+      null,
+    ]);
+    expect(two.office.declaredRunnersCount).toBe(2);
+
+    const many = dataOf(officeFixtures.officeDeclaredRunnersMany);
+    expect(many.declaredRunners.entries).toHaveLength(20);
+    expect(many.declaredRunners.total).toBe(23);
+    expect(many.declaredRunners.onShowAll).not.toBeNull();
+    expect(many.declaredRunners.entries[19]?.entry.user.name).toBe('Runner 20 Fixture');
+
+    const both = dataOf(officeFixtures.officeCandidatesAndDeclared);
+    expect(both.candidates.entries).toHaveLength(1);
+    expect(both.declaredRunners.entries.map((each) => each.entry.href)).toEqual([
+      '/c/cruz-fixture',
+    ]);
   });
 });
