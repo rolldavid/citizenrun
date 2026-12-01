@@ -5,13 +5,19 @@ import {
   insertRateCounter,
   insertUser,
 } from '@citizenrun/db/testing';
-import { DeclarationDetailSchema, ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
+import {
+  DeclarationDetailSchema,
+  ERROR_CODES,
+  ErrorEnvelopeSchema,
+  JOB_PAYLOADS,
+} from '@citizenrun/shared';
 import type { DeclarationDetail, ErrorCode } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { queuedJobs } from '../../testing/jobs.ts';
 import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
 import {
   electionIdOf,
@@ -19,7 +25,7 @@ import {
 } from '../../services/run/__fixtures__/ballot-shapes.fixtures.ts';
 
 // E-RUN-04: TEST-api-RUN for PATCH /v1/declarations/:id (CTL-41, CTL-47). The first
-// public toggle sets announced_at once.
+// public toggle sets announced_at once and sends one notify.event in the same transaction.
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -82,6 +88,11 @@ async function expectEnvelope(response: TestResponse, code: ErrorCode) {
   expect(body.error.code).toBe(code);
   expect(body.error.message).toBe(ERROR_CODES[code].message);
   return body;
+}
+
+/** The data of every queued notify.event job, oldest first. */
+async function notifyEvents(): Promise<unknown[]> {
+  return (await queuedJobs(testApp.deps.db, 'notify.event')).map((job) => job.data);
 }
 
 async function stored(id: string) {
@@ -248,14 +259,18 @@ describe('PATCH /v1/declarations/:id', () => {
     const second = await detailOf(await patch(row.id, { auth, body: { isPublic: true } }));
     expect(second.declaration).toEqual(first.declaration);
     expect(await stored(row.id)).toEqual(afterFirst);
+    expect(await notifyEvents()).toEqual([{ event: 'public_declaration', declarationId: row.id }]);
   });
 
-  it('toggling public twice announces once', async () => {
+  it('toggling public twice notifies once', async () => {
     const { auth, row } = await owned();
     const announced = now();
     const first = await detailOf(await patch(row.id, { auth, body: { isPublic: true } }));
     expect(first.declaration.isPublic).toBe(true);
     expect(first.declaration.announcedAt).toBe(announced.toISOString());
+    const jobs = await notifyEvents();
+    expect(jobs).toEqual([{ event: 'public_declaration', declarationId: row.id }]);
+    expect(JOB_PAYLOADS['notify.event'].safeParse(jobs[0]).success).toBe(true);
     testApp.deps.clock.advance(MINUTE_MS);
     const off = await detailOf(await patch(row.id, { auth, body: { isPublic: false } }));
     expect(off.declaration.isPublic).toBe(false);
@@ -264,6 +279,7 @@ describe('PATCH /v1/declarations/:id', () => {
     const after = await stored(row.id);
     expect(after.isPublic).toBe(true);
     expect(after.announcedAt?.toISOString()).toBe(announced.toISOString());
+    expect(await notifyEvents()).toEqual(jobs);
   });
 
   it('a fourth public declaration is refused', async () => {
@@ -349,6 +365,7 @@ describe('PATCH /v1/declarations/:id', () => {
     expect(after.announcedAt).toBeNull();
     expect(after.ballotLine).toBeNull();
     expect(after).toEqual(row);
+    expect(await notifyEvents()).toEqual([]);
   });
 
   it('steps', async () => {

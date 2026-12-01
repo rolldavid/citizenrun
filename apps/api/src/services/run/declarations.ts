@@ -13,6 +13,7 @@ import type {
 import { and, desc, eq, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { z } from 'zod';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf } from '../civic/loaders.ts';
@@ -29,7 +30,8 @@ import { checkCanGoPublic, checkRunTapLimit } from './run-limits.ts';
 import { lockRunState } from './run-lock.ts';
 
 // E-RUN-01 to E-RUN-05. The line a runner picks and plan_state are private (INV-06): nothing
-// here writes a log line or a job, and no thrown code names a line, a step id or a body value.
+// here writes a log line, the one job (E-RUN-04's notify.event) carries ids only (INV-37), and no
+// thrown code names a line, a step id or a body value.
 
 /** E-RUN-02's cursor: the id of the last row returned. */
 const DeclarationCursorSchema = z.object({ i: z.uuid() });
@@ -263,6 +265,7 @@ export async function updateDeclaration(
       throw new ApiError('declaration_ended');
     }
     const changes: Partial<typeof declarations.$inferInsert> = {};
+    let announce = false;
 
     // The public toggle (CTL-41).
     if (patch.isPublic === true && !row.isPublic) {
@@ -280,6 +283,7 @@ export async function updateDeclaration(
       if (row.announcedAt === null) {
         // The first public toggle.
         changes.announcedAt = now;
+        announce = true;
       }
     } else if (patch.isPublic === false) {
       // Nobody is told.
@@ -370,6 +374,14 @@ export async function updateDeclaration(
       .returning();
     if (written === undefined) {
       throw new Error('The declaration was not updated.');
+    }
+    if (announce) {
+      // In the transaction: a rollback takes the job with the row (CTL-47).
+      await enqueueOf(deps)(
+        'notify.event',
+        { event: 'public_declaration', declarationId: row.id },
+        { tx },
+      );
     }
     return written;
   });
