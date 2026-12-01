@@ -59,6 +59,7 @@ const noSleep = (): Promise<void> => Promise.resolve();
 describe('isRetryableStoreError', () => {
   it('retries the store answers a later try may clear', () => {
     expect(isRetryableStoreError(storeError('Unknown', 499))).toBe(true);
+    expect(isRetryableStoreError(storeError('Unknown', 408))).toBe(true);
     expect(isRetryableStoreError(storeError('RequestCanceled', 499))).toBe(true);
     expect(isRetryableStoreError(storeError('RequestCanceled', 400))).toBe(true);
     expect(isRetryableStoreError(storeError('Unknown', 503))).toBe(true);

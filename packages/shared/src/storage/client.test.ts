@@ -74,8 +74,9 @@ describe('retryStoreCanceled', () => {
     }
   });
 
-  it('knows a 499 without the code', () => {
+  it('knows a 408 or 499 without the code', () => {
     expect(isStoreCanceled({ name: 'Unknown', $metadata: { httpStatusCode: 499 } })).toBe(true);
+    expect(isStoreCanceled({ name: 'Unknown', $metadata: { httpStatusCode: 408 } })).toBe(true);
     expect(isStoreCanceled({ name: 'Unknown', $metadata: { httpStatusCode: 500 } })).toBe(false);
   });
 });

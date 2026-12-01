@@ -423,14 +423,15 @@ export const STORE_ATTEMPTS = 4;
 const STORE_RETRY_BASE_MS = 500;
 
 /**
- * True for a store answer a later try may clear: status 499 or the code `RequestCanceled`, which
- * Railway's store (Tigris) gives now and then and the SDK does not retry, or a server error the
+ * True for a store answer a later try may clear: status 408 or 499 or the code `RequestCanceled`,
+ * which Railway's store (Tigris) gives now and then and the SDK does not retry, or a server error the
  * SDK's own retries did not clear (501 aside). A 404 or any other client error is final.
  */
 export function isRetryableStoreError(err: unknown): boolean {
   const status = storeHttpStatus(err);
   return (
     errorName(err) === 'RequestCanceled' ||
+    status === 408 ||
     status === 499 ||
     (status !== null && status >= 500 && status !== 501)
   );

@@ -8,7 +8,7 @@ export type S3BucketConfig = {
   forcePathStyle: boolean;
 };
 
-/** Tries of one store call when the store answers 499 or `RequestCanceled`. */
+/** Tries of one store call when the store answers 408, 499 or `RequestCanceled`. */
 export const STORE_CANCELED_ATTEMPTS = 4;
 const STORE_RETRY_BASE_MS = 500;
 
@@ -25,12 +25,13 @@ function httpStatusOf(error: unknown): number | null {
 
 /**
  * True for the answer Railway's store (Tigris) gives now and then and the SDK's own retries do not
- * cover: status 499 or the code `RequestCanceled`. A caller's own abort is an AbortError, not this.
+ * cover: status 408 or 499, or the code `RequestCanceled`. A caller's own abort is an AbortError, not this.
  */
 export function isStoreCanceled(error: unknown): boolean {
   const name =
     typeof error === 'object' && error !== null && 'name' in error ? error.name : undefined;
-  return name === 'RequestCanceled' || httpStatusOf(error) === 499;
+  const status = httpStatusOf(error);
+  return name === 'RequestCanceled' || status === 408 || status === 499;
 }
 
 // A request whose body is a stream cannot be sent again once read.
@@ -49,7 +50,7 @@ const delay = (ms: number): Promise<void> =>
 
 /**
  * The client's outermost step: sends a call again after 0.5, 1 and 2 seconds while the store
- * answers 499 or `RequestCanceled`, unless its body is a stream.
+ * answers 408, 499 or `RequestCanceled`, unless its body is a stream.
  */
 export function retryStoreCanceled<A extends { input: unknown }, R>(
   next: (args: A) => Promise<R>,
