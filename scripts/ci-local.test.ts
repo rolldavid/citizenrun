@@ -699,6 +699,7 @@ describe('the worker smoke', () => {
       'cleanup.retention',
       'db.size-check',
       'field-reports.export',
+      'notify.deadlines',
     ]);
     expect(workerQueuesFailure(rows)).toBeNull();
     const clock = { name: '__pgboss__send-it', policy: 'standard', scheduled: false };
