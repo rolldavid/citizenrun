@@ -38,6 +38,8 @@ allowBuilds:
 # Force one copy across the tree: a second TypeScript, React or React Native breaks lint, hooks and native builds.
 overrides:
   typescript: 'catalog:'
+  # GHSA-ghv9-86vm-4v8m: the 7.0 line reaches the tree through Expo and React Native tooling.
+  'cross-spawn@>=7.0.0 <7.1.0': ^7.1.2
   react: 'catalog:'
   react-dom: 'catalog:'
   # eslint-config-expo registers its own @typescript-eslint plugin; ESLint refuses two instances.
