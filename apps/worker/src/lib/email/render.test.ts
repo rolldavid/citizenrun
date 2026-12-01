@@ -1,3 +1,5 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { env } from 'node:process';
 import { BRAND, EMAIL_STYLES, createI18n } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { escapeHtml } from './escape.ts';
@@ -165,5 +167,44 @@ describe('user emails', () => {
         'Sign in with Apple was added to your account on March 5, 2027.\n',
     );
     expect(deleted(NO_CONTACTS).text.endsWith('Backups age out within 27 days.\n')).toBe(true);
+  });
+});
+
+const GOLDEN_DIR = new URL('./__golden__/', import.meta.url);
+
+/**
+ * Compares `actual` with the golden file `name`. The file is written only by a run with
+ * UPDATE_GOLDEN=1 on the code it guards, and read by hand before it is committed.
+ */
+function expectGolden(name: string, actual: string): void {
+  const file = new URL(name, GOLDEN_DIR);
+  if (env['UPDATE_GOLDEN'] === '1') {
+    mkdirSync(GOLDEN_DIR, { recursive: true });
+    writeFileSync(file, actual);
+    return;
+  }
+  if (!existsSync(file)) {
+    throw new Error(`Golden file ${name} is missing; run the test once with UPDATE_GOLDEN=1`);
+  }
+  expect(actual, name).toBe(readFileSync(file, 'utf8'));
+}
+
+describe('the account emails', () => {
+  it('the account emails are unchanged', () => {
+    const cases: { name: string; email: ReturnType<typeof renderEmail> }[] = [];
+    for (const provider of ['email', 'apple', 'google'] as const) {
+      cases.push({
+        name: `signin-${provider}-contacts`,
+        email: signin(provider, FIXTURE_CONTACTS),
+      });
+      cases.push({ name: `signin-${provider}-no-contacts`, email: signin(provider, NO_CONTACTS) });
+    }
+    cases.push({ name: 'deleted-contacts', email: deleted(FIXTURE_CONTACTS) });
+    cases.push({ name: 'deleted-no-contacts', email: deleted(NO_CONTACTS) });
+    for (const { name, email } of cases) {
+      expectGolden(`${name}.html`, email.html);
+      expectGolden(`${name}.txt`, email.text);
+      expectGolden(`${name}.subject.txt`, email.subject);
+    }
   });
 });
