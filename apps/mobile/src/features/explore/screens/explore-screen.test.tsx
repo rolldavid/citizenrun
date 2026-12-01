@@ -661,7 +661,7 @@ describe('ExploreScreenView', () => {
     draw(withSearch(fixtures.exploreGrid, { onQueryChange, onFocusChange }));
     const field = screen.getByTestId<HTMLInputElement>(EXPLORE_TEST_IDS.searchField);
     expect(screen.getByRole('textbox', { name: 'Search offices and places' })).toBe(field);
-    expect(field.getAttribute('placeholder')).toBe('Search offices or places');
+    expect(field.getAttribute('placeholder')).toBe('Offices or places');
     act(() => {
       field.focus();
     });
