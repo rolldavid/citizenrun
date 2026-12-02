@@ -2,7 +2,10 @@
 // (top-two) primary with its declaration window from the 113th to the 88th day, the county central
 // committees at the presidential primary from the 158th day, write-in statements from the 57th to the
 // 14th day, the nonpartisan county and judicial offices whose primary elects a majority winner, the
-// odd-year district and school elections, and the retention declarations of the appellate courts.
+// odd-year district and school elections, the retention declarations of the appellate courts, and
+// the superior court candidates' declaration of intention (Elections Code section 8023) from the
+// 127th to the 118th day. The extension of section 8023(b), when an incumbent judge does not file
+// a declaration of intention, is not a track for the same reason as that of section 8022.
 // The extension of Elections Code section 8022, when an incumbent does not file, is not a track: it
 // is known only after the 88th day and reaches the data as a county notice (D-330).
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
@@ -16,6 +19,7 @@ import {
   daysBefore,
   novemberElectionDay,
   nthWeekdayOfMonth,
+  roll,
   selectVersion,
   weekdayOf,
 } from '../dates.ts';
@@ -90,6 +94,7 @@ const VOTER_NOMINATED = 'ca_voter_nominated';
 const LOCAL_NONPARTISAN = 'ca_local_nonpartisan';
 const PARTY_COMMITTEE = 'ca_party_committee';
 const JUDICIAL_TRACKS = 'ca_judicial';
+const SUPERIOR_COURT = 'ca_superior_court';
 const NO_FILING = 'ca_no_filing';
 
 /** The first and last years the module serves: its earliest fixture, and the helpers' end. */
@@ -706,6 +711,116 @@ function retentionTrack(contest: ContestRef): TrackOut {
   };
 }
 
+// ---------------------------------------------------------------------------------------------
+// The superior court candidates' declaration of intention (Elections Code § 8023), as the county
+// elections officials' calendars state it; the statute page is not cited because its host refuses
+// both reading methods.
+
+/** The calendar text of one cycle, and whether it states the closing hour. */
+type IntentionText = { readonly citation: Citation; readonly statesHour: boolean };
+
+const OC_LIBRARY = 'https://www.ocvote.gov/election-library/docs';
+
+function intentionCycle(
+  url: string,
+  quote: string,
+  validFrom: IsoDate,
+  validTo: IsoDate,
+): IntentionText {
+  return {
+    citation: { citation: 'Cal. Elections Code § 8023', sourceUrl: url, quote, validFrom, validTo },
+    statesHour: true,
+  };
+}
+
+/** The cycles before 2021 whose county calendar is cited, by the year of their primary. */
+const INTENTION_CYCLES: ReadonlyMap<number, IntentionText> = new Map([
+  [
+    2016,
+    intentionCycle(
+      `${OC_LIBRARY}/Candidate%20Handbook%20for%20the%202016%20Presidential%20Primary%20Election.pdf`,
+      'February 1, 2016 DECLARATION OF INTENTION (JUDICIAL OFFICES OF through THE SUPERIOR COURT ONLY): Dates between which February 10, 2016 candidates for judicial offices of the Superior Court must file a (E-127 – 118) Declaration of Intention to become a candidate for office. § 8023 EXCEPTION: If an incumbent fails to file a Declaration of Intention by February 10, 2016, 5:00 p.m.',
+      '2016-01-01',
+      '2016-06-07',
+    ),
+  ],
+  [
+    2018,
+    intentionCycle(
+      `${OC_LIBRARY}/Candidate%20Handbook%20for%20the%202018%20Primary%20Election.pdf`,
+      'January 29, 2018 DECLARATION OF INTENTION (JUDICIAL OFFICES OF through THE SUPERIOR COURT ONLY): Dates between which February 7, 2018 candidates for judicial offices of the Superior Court must file a (E-127 – 118) Declaration of Intention to become a candidate for office. § 8023 EXCEPTION: If an incumbent fails to file a Declaration of Intention by February 7, 2018, 5:00 p.m.',
+      '2018-01-01',
+      '2018-06-05',
+    ),
+  ],
+  [
+    2020,
+    intentionCycle(
+      `${OC_LIBRARY}/Candidate%20Handbook%20for%20the%202020%20Presidential%20Primary%20Election.pdf`,
+      'October 28, 2019 DECLARATION OF INTENTION (JUDICIAL OFFICES OF through THE SUPERIOR COURT ONLY): Dates between which November 6, 2019 candidates for judicial offices of the Superior Court must file a (E-127 – 118) Declaration of Intention to become a candidate for office. § 8023 … EXCEPTION: If an incumbent fails to file a Declaration of Intention by November 6, 2019, 5:00 p.m.',
+      '2019-01-01',
+      '2020-03-03',
+    ),
+  ],
+]);
+
+const SF_JUDGE_GUIDE =
+  'https://sf.gov/sites/default/files/2023-05/Guide_SuperiorCourtJudge_03052024.pdf';
+/** The day after the last primary an earlier cycle's calendar is cited for. */
+const INTENTION_GUIDE_FROM: IsoDate = '2020-03-04';
+
+/** From 2021, the Department of Elections' guide, which states the window by its days and no hour. */
+const INTENTION_GUIDE: IntentionText = {
+  citation: {
+    citation: 'Cal. Elections Code § 8023(a)',
+    sourceUrl: SF_JUDGE_GUIDE,
+    quote:
+      'E-127 – E-118 Declaration of Intention Become a Candidate Form The period during which judicial candidates must file their Declaration of Intention form with the Department of Elections. … CAEC §§8101, 8105(b), 8200, 8201, 8202, 8023(a), 8104 - 8106',
+    validFrom: INTENTION_GUIDE_FROM,
+    validTo: null,
+  },
+  statesHour: false,
+};
+
+function intentionText(contestDate: IsoDate): IntentionText {
+  const cycle = INTENTION_CYCLES.get(yearOf(contestDate));
+  if (cycle !== undefined) {
+    return cycle;
+  }
+  if (contestDate < INTENTION_GUIDE_FROM) {
+    throw new RangeError(
+      `${STATE}: no declaration of intention text is cited for ${String(yearOf(contestDate))}`,
+    );
+  }
+  return INTENTION_GUIDE;
+}
+
+/**
+ * A superior court candidate's first filing: the declaration of intention from the 127th to the
+ * 118th day before the primary, with the filing fee (§ 8105(b)). The nomination papers and the
+ * declaration of candidacy that follow, from the 113th to the 88th day, are steps of the run plan.
+ */
+function intentionWindow(office: OfficeRef, contest: ContestRef): TrackOut {
+  const { citation, statesHour } = intentionText(contest.date);
+  // The 118th day is a Wednesday, which Veterans Day reaches before a primary on 8 March; Elections
+  // Code § 15 moves it to the next business day.
+  const unrolled = daysBefore(contest.date, 118);
+  const closesOn = roll(unrolled, 'next_business_day', holidays(yearOf(unrolled)));
+  return {
+    ...emptyTrack('nonpartisan', computed(closesOn, citation)),
+    opensOn: computed(daysBefore(contest.date, 127), citation),
+    closesTime: statesHour ? computed('17:00', citation) : null,
+    fee: fee(office),
+    signatures: nominationSigners(office),
+    alternatives: inLieu(office, contest.date),
+    whereToFile: computed('the county elections official', FILED_WITH_COUNTY),
+  };
+}
+
+function superiorCourtTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
+  return contest.kind === 'primary' ? [intentionWindow(office, contest), writeIn(contest)] : [];
+}
+
 function districtWindow(contest: ContestRef): TrackOut {
   return {
     ...emptyTrack('nonpartisan', computed(daysBefore(contest.date, 88), DISTRICT_DECLARATION)),
@@ -743,9 +858,10 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
       if (office.officeTypeId === 'state-appellate-judge') {
         return contest.kind === 'general' ? [retentionTrack(contest)] : [];
       }
-      return contest.kind === 'primary'
-        ? [primaryWindow(office, contest, 'nonpartisan', false), writeIn(contest)]
-        : [];
+      // A superior court judge named on this track set files as on its own one.
+      return superiorCourtTracks(office, contest);
+    case SUPERIOR_COURT:
+      return superiorCourtTracks(office, contest);
     case NO_FILING:
       return [];
     default:
@@ -965,7 +1081,12 @@ const STATEMENT_OF_INTENTION = note(
 type StepChanges = Partial<
   Record<
     RunPlanTemplateStep['id'],
-    { readonly note: Note; readonly anchor?: RunPlanTemplateStep['anchor'] }
+    {
+      readonly note: Note;
+      readonly anchor?: RunPlanTemplateStep['anchor'];
+      readonly offsetDays?: number;
+      readonly ruleCitation?: string;
+    }
   >
 >;
 
@@ -977,6 +1098,8 @@ function steps(changes: StepChanges, committee: boolean): RunPlanTemplateStep[] 
       ...step,
       formKinds: [...step.formKinds],
       anchor: change?.anchor ?? step.anchor,
+      offsetDays: change?.offsetDays ?? step.offsetDays,
+      ruleCitation: change?.ruleCitation ?? step.ruleCitation,
       note: change?.note ?? null,
     });
     if (committee && step.id === 'prepare_declaration') {
@@ -1018,6 +1141,41 @@ const PRIMARY_CHANGES: StepChanges = {
   pay_filing_fee: { note: FEE_AT_FORMS },
 };
 
+function guideNote(quote: string, ruleCitation: string): Note {
+  return { quote, sourceUrl: SF_JUDGE_GUIDE, ruleCitation };
+}
+
+const NOMINATION_PERIOD_NOTE = guideNote(
+  'E-113 – E-88 Nomination Period The period during which candidates may obtain and file Nomination-related Documents and a Declaration of Candidacy.',
+  'Cal. Elections Code § 8020',
+);
+const NOMINATION_PERIOD_CITATION = 'Cal. Elections Code § 8020';
+/** The nomination papers and the declaration of candidacy are due on the 88th day before the primary. */
+const AT_NOMINATION_CLOSE = {
+  note: NOMINATION_PERIOD_NOTE,
+  anchor: 'election_date',
+  offsetDays: -88,
+  ruleCitation: NOMINATION_PERIOD_CITATION,
+} as const;
+
+/**
+ * A superior court candidate declares intention and pays the fee by the track's close (the 118th
+ * day), then delivers the nomination papers and the declaration of candidacy by the 88th day.
+ */
+const SUPERIOR_COURT_CHANGES: StepChanges = {
+  collect_signatures: AT_NOMINATION_CLOSE,
+  prepare_declaration: {
+    note: guideNote(INTENTION_GUIDE.citation.quote, 'Cal. Elections Code § 8023(a)'),
+  },
+  pay_filing_fee: {
+    note: guideNote(
+      'Candidates must pay the filing fee in full at this time. Signatures-in-lieu of-the-filing fee forms will not be accepted after the Declaration of Intention is filed.',
+      'Cal. Elections Code § 8105(b)',
+    ),
+  },
+  file_paperwork: AT_NOMINATION_CLOSE,
+};
+
 export const CA_RUN_PLANS: RunPlanTable = [
   // A county central committee member is a party officer, not a candidate for elective office under
   // § 85200, so no statement-of-intention step is written for them.
@@ -1048,6 +1206,11 @@ export const CA_RUN_PLANS: RunPlanTable = [
     ),
   },
   {
+    officeTypes: ['trial-judge'],
+    tracks: ['nonpartisan'],
+    versions: only(template(INTENTION_GUIDE_FROM, SUPERIOR_COURT_CHANGES, true)),
+  },
+  {
     officeTypes: 'all',
     tracks: ['nonpartisan'],
     versions: only(
@@ -1075,7 +1238,14 @@ export const caRules: StateRules = {
     JUDICIAL,
     PENSION_BOARD,
   ],
-  trackSets: [VOTER_NOMINATED, LOCAL_NONPARTISAN, PARTY_COMMITTEE, JUDICIAL_TRACKS, NO_FILING],
+  trackSets: [
+    VOTER_NOMINATED,
+    LOCAL_NONPARTISAN,
+    PARTY_COMMITTEE,
+    JUDICIAL_TRACKS,
+    SUPERIOR_COURT,
+    NO_FILING,
+  ],
   holidays,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
