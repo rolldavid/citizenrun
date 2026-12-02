@@ -7,7 +7,7 @@ government_types:
       - key: superior-court-judge
         office_type: trial-judge
         applies_to: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count: null
@@ -40,7 +40,7 @@ government_types:
           name_pattern: ^Alameda County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -94,7 +94,7 @@ government_types:
           name_pattern: ^Alpine County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -148,7 +148,7 @@ government_types:
           name_pattern: ^Amador County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -202,7 +202,7 @@ government_types:
           name_pattern: ^Butte County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -256,7 +256,7 @@ government_types:
           name_pattern: ^Calaveras County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -310,7 +310,7 @@ government_types:
           name_pattern: ^Colusa County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -364,7 +364,7 @@ government_types:
           name_pattern: ^Contra Costa County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -418,7 +418,7 @@ government_types:
           name_pattern: ^Del Norte County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -472,7 +472,7 @@ government_types:
           name_pattern: ^El Dorado County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -526,7 +526,7 @@ government_types:
           name_pattern: ^Fresno County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -580,7 +580,7 @@ government_types:
           name_pattern: ^Glenn County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -634,7 +634,7 @@ government_types:
           name_pattern: ^Humboldt County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -688,7 +688,7 @@ government_types:
           name_pattern: ^Imperial County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -742,7 +742,7 @@ government_types:
           name_pattern: ^Inyo County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -796,7 +796,7 @@ government_types:
           name_pattern: ^Kern County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -850,7 +850,7 @@ government_types:
           name_pattern: ^Kings County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -904,7 +904,7 @@ government_types:
           name_pattern: ^Lake County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -958,7 +958,7 @@ government_types:
           name_pattern: ^Lassen County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1012,7 +1012,7 @@ government_types:
           name_pattern: ^Madera County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1066,7 +1066,7 @@ government_types:
           name_pattern: ^Marin County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1120,7 +1120,7 @@ government_types:
           name_pattern: ^Mariposa County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1174,7 +1174,7 @@ government_types:
           name_pattern: ^Mendocino County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1228,7 +1228,7 @@ government_types:
           name_pattern: ^Merced County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1282,7 +1282,7 @@ government_types:
           name_pattern: ^Modoc County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1336,7 +1336,7 @@ government_types:
           name_pattern: ^Mono County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1390,7 +1390,7 @@ government_types:
           name_pattern: ^Monterey County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1444,7 +1444,7 @@ government_types:
           name_pattern: ^Napa County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1498,7 +1498,7 @@ government_types:
           name_pattern: ^Nevada County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1552,7 +1552,7 @@ government_types:
           name_pattern: ^Orange County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1606,7 +1606,7 @@ government_types:
           name_pattern: ^Placer County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1660,7 +1660,7 @@ government_types:
           name_pattern: ^Plumas County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1714,7 +1714,7 @@ government_types:
           name_pattern: ^Riverside County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1768,7 +1768,7 @@ government_types:
           name_pattern: ^Sacramento County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1822,7 +1822,7 @@ government_types:
           name_pattern: ^San Benito County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1876,7 +1876,7 @@ government_types:
           name_pattern: ^San Bernardino County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1930,7 +1930,7 @@ government_types:
           name_pattern: ^San Diego County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -1984,7 +1984,7 @@ government_types:
           name_pattern: ^San Joaquin County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2038,7 +2038,7 @@ government_types:
           name_pattern: ^San Luis Obispo County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2092,7 +2092,7 @@ government_types:
           name_pattern: ^San Mateo County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2146,7 +2146,7 @@ government_types:
           name_pattern: ^Santa Barbara County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2200,7 +2200,7 @@ government_types:
           name_pattern: ^Santa Clara County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2254,7 +2254,7 @@ government_types:
           name_pattern: ^Santa Cruz County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2308,7 +2308,7 @@ government_types:
           name_pattern: ^Shasta County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2362,7 +2362,7 @@ government_types:
           name_pattern: ^Sierra County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2416,7 +2416,7 @@ government_types:
           name_pattern: ^Siskiyou County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2470,7 +2470,7 @@ government_types:
           name_pattern: ^Solano County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2524,7 +2524,7 @@ government_types:
           name_pattern: ^Sonoma County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2578,7 +2578,7 @@ government_types:
           name_pattern: ^Stanislaus County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2632,7 +2632,7 @@ government_types:
           name_pattern: ^Sutter County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2686,7 +2686,7 @@ government_types:
           name_pattern: ^Tehama County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2740,7 +2740,7 @@ government_types:
           name_pattern: ^Trinity County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2794,7 +2794,7 @@ government_types:
           name_pattern: ^Tulare County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2848,7 +2848,7 @@ government_types:
           name_pattern: ^Tuolumne County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2902,7 +2902,7 @@ government_types:
           name_pattern: ^Ventura County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -2956,7 +2956,7 @@ government_types:
           name_pattern: ^Yolo County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -3010,7 +3010,7 @@ government_types:
           name_pattern: ^Yuba County$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Superior Court Judge"
+        title: '{jurisdiction} Superior Court Judge'
         seats:
           arrangement: at_large
           count:
@@ -3478,101 +3478,101 @@ county_sets:
   - id: ca-appellate-district-1
     name: First Appellate District
     counties:
-      - "06001"
-      - "06013"
-      - "06015"
-      - "06023"
-      - "06033"
-      - "06041"
-      - "06045"
-      - "06055"
-      - "06075"
-      - "06081"
-      - "06095"
-      - "06097"
+      - '06001'
+      - '06013'
+      - '06015'
+      - '06023'
+      - '06033'
+      - '06041'
+      - '06045'
+      - '06055'
+      - '06075'
+      - '06081'
+      - '06095'
+      - '06097'
     source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=69100
     quote: (a)The Counties of San Francisco, Marin, Sonoma, Napa, Solano, Lake, Mendocino, Humboldt, Del Norte, Contra Costa, Alameda, and San Mateo shall constitute the First Appellate District.
     citation: Cal. Government Code § 69100(a)
   - id: ca-appellate-district-2
     name: Second Appellate District
     counties:
-      - "06037"
-      - "06079"
-      - "06083"
-      - "06111"
+      - '06037'
+      - '06079'
+      - '06083'
+      - '06111'
     source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=69100
     quote: (b)The Counties of San Luis Obispo, Santa Barbara, Ventura, and Los Angeles shall constitute the Second Appellate District.
     citation: Cal. Government Code § 69100(b)
   - id: ca-appellate-district-3
     name: Third Appellate District
     counties:
-      - "06003"
-      - "06005"
-      - "06007"
-      - "06009"
-      - "06011"
-      - "06017"
-      - "06021"
-      - "06035"
-      - "06049"
-      - "06051"
-      - "06057"
-      - "06061"
-      - "06063"
-      - "06067"
-      - "06077"
-      - "06089"
-      - "06091"
-      - "06093"
-      - "06101"
-      - "06103"
-      - "06105"
-      - "06113"
-      - "06115"
+      - '06003'
+      - '06005'
+      - '06007'
+      - '06009'
+      - '06011'
+      - '06017'
+      - '06021'
+      - '06035'
+      - '06049'
+      - '06051'
+      - '06057'
+      - '06061'
+      - '06063'
+      - '06067'
+      - '06077'
+      - '06089'
+      - '06091'
+      - '06093'
+      - '06101'
+      - '06103'
+      - '06105'
+      - '06113'
+      - '06115'
     source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=69100
     quote: (c)The Counties of Siskiyou, Modoc, Trinity, Shasta, Lassen, Tehama, Plumas, Colusa, Glenn, Butte, Sierra, Sutter, Yuba, Nevada, Yolo, Placer, Sacramento, El Dorado, San Joaquin, Amador, Calaveras, Alpine, and Mono shall constitute the Third Appellate District.
     citation: Cal. Government Code § 69100(c)
   - id: ca-appellate-district-4
     name: Fourth Appellate District
     counties:
-      - "06025"
-      - "06027"
-      - "06059"
-      - "06065"
-      - "06071"
-      - "06073"
+      - '06025'
+      - '06027'
+      - '06059'
+      - '06065'
+      - '06071'
+      - '06073'
     source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=69100
     quote: (d)The Counties of Inyo, San Bernardino, Riverside, Orange, San Diego, and Imperial shall constitute the Fourth Appellate District.
     citation: Cal. Government Code § 69100(d)
   - id: ca-appellate-district-5
     name: Fifth Appellate District
     counties:
-      - "06019"
-      - "06029"
-      - "06031"
-      - "06039"
-      - "06043"
-      - "06047"
-      - "06099"
-      - "06107"
-      - "06109"
+      - '06019'
+      - '06029'
+      - '06031'
+      - '06039'
+      - '06043'
+      - '06047'
+      - '06099'
+      - '06107'
+      - '06109'
     source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=69100
     quote: (e)The Counties of Stanislaus, Tuolumne, Merced, Mariposa, Madera, Fresno, Kings, Tulare, and Kern shall constitute the Fifth Appellate District.
     citation: Cal. Government Code § 69100(e)
   - id: ca-appellate-district-6
     name: Sixth Appellate District
     counties:
-      - "06053"
-      - "06069"
-      - "06085"
-      - "06087"
+      - '06053'
+      - '06069'
+      - '06085'
+      - '06087'
     source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=69100
     quote: (f)The Counties of Santa Clara, Santa Cruz, Monterey, and San Benito shall constitute the Sixth Appellate District.
     citation: Cal. Government Code § 69100(f)
   - id: ca-county-san-francisco
     name: San Francisco County
     counties:
-      - "06075"
+      - '06075'
     source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%204.&article=VI
     quote: In each county there is a superior court of one or more judges.
     citation: Cal. Const. art. VI, § 4
