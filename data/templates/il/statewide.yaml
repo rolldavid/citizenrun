@@ -1,0 +1,1110 @@
+schema_version: 1
+state: 'IL'
+calendar_pages:
+  - url: 'https://www.cookcountyclerkil.gov/elections/candidates-and-elected-officials/2027-info-candidates'
+    scope: 'county'
+    notes: 'Cook County Clerk: filing periods, caucus certificates and write-in deadlines for the 2027 consolidated elections'
+  - url: 'https://www.cookcountyclerkil.gov/elections/candidates-and-elected-officials/2026-info-candidates'
+    scope: 'county'
+    notes: 'Cook County Clerk: 2026 primary and general election filing dates'
+parties_with_primaries: ['democratic', 'republican']
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Illinois'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 24560000
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm'
+      quote: 'to pay the elected State officers of the Executive Branch of the State Government, at various rates prescribed by law: For the Governor....................................245,600'
+      citation: 'P.A. 104-464, Art. 29, Sec. 25 (fiscal year 2027)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'residency'
+        value: 'resident of Illinois for the three years preceding election'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'not convicted of a felony, bribery, perjury or other infamous crime, unless eligibility is restored by law'
+        source_url: 'https://ilga.gov/commission/lrb/con13.htm'
+        quote: 'A person convicted of a felony, bribery, perjury or other infamous crime shall be ineligible to hold an office created by this Constitution. Eligibility may be restored as provided by law.'
+        citation: 'Ill. Const. art. XIII, sec. 1'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Illinois'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 19210000
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm'
+      quote: 'to pay the elected State officers of the Executive Branch of the State Government, at various rates prescribed by law: For the Governor....................................245,600 For the Lieutenant Governor.........................192,100'
+      citation: 'P.A. 104-464, Art. 29, Sec. 25 (fiscal year 2027)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'residency'
+        value: 'resident of Illinois for the three years preceding election'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'not convicted of a felony, bribery, perjury or other infamous crime, unless eligibility is restored by law'
+        source_url: 'https://ilga.gov/commission/lrb/con13.htm'
+        quote: 'A person convicted of a felony, bribery, perjury or other infamous crime shall be ineligible to hold an office created by this Constitution. Eligibility may be restored as provided by law.'
+        citation: 'Ill. Const. art. XIII, sec. 1'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Illinois'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 21880000
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm'
+      quote: 'to pay the elected State officers of the Executive Branch of the State Government, at various rates prescribed by law: For the Governor....................................245,600 For the Lieutenant Governor.........................192,100 For the Secretary of State..........................218,800 For the Attorney General............................218,800'
+      citation: 'P.A. 104-464, Art. 29, Sec. 25 (fiscal year 2027)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'residency'
+        value: 'resident of Illinois for the three years preceding election'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'not convicted of a felony, bribery, perjury or other infamous crime, unless eligibility is restored by law'
+        source_url: 'https://ilga.gov/commission/lrb/con13.htm'
+        quote: 'A person convicted of a felony, bribery, perjury or other infamous crime shall be ineligible to hold an office created by this Constitution. Eligibility may be restored as provided by law.'
+        citation: 'Ill. Const. art. XIII, sec. 1'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Illinois Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 21880000
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm'
+      quote: 'to pay the elected State officers of the Executive Branch of the State Government, at various rates prescribed by law: For the Governor....................................245,600 For the Lieutenant Governor.........................192,100 For the Secretary of State..........................218,800'
+      citation: 'P.A. 104-464, Art. 29, Sec. 25 (fiscal year 2027)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'residency'
+        value: 'resident of Illinois for the three years preceding election'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'not convicted of a felony, bribery, perjury or other infamous crime, unless eligibility is restored by law'
+        source_url: 'https://ilga.gov/commission/lrb/con13.htm'
+        quote: 'A person convicted of a felony, bribery, perjury or other infamous crime shall be ineligible to hold an office created by this Constitution. Eligibility may be restored as provided by law.'
+        citation: 'Ill. Const. art. XIII, sec. 1'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'comptroller'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Illinois Comptroller'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 19210000
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm'
+      quote: 'to pay the elected State officers of the Executive Branch of the State Government, at various rates prescribed by law: For the Governor....................................245,600 For the Lieutenant Governor.........................192,100 For the Secretary of State..........................218,800 For the Attorney General............................218,800 For the Comptroller.................................192,100'
+      citation: 'P.A. 104-464, Art. 29, Sec. 25 (fiscal year 2027)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'residency'
+        value: 'resident of Illinois for the three years preceding election'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'not convicted of a felony, bribery, perjury or other infamous crime, unless eligibility is restored by law'
+        source_url: 'https://ilga.gov/commission/lrb/con13.htm'
+        quote: 'A person convicted of a felony, bribery, perjury or other infamous crime shall be ineligible to hold an office created by this Constitution. Eligibility may be restored as provided by law.'
+        citation: 'Ill. Const. art. XIII, sec. 1'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q2996181'
+    roster_url: 'https://illinoiscomptroller.gov/about/'
+  - key: 'treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Illinois Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 19210000
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm'
+      quote: 'to pay the elected State officers of the Executive Branch of the State Government, at various rates prescribed by law: For the Governor....................................245,600 For the Lieutenant Governor.........................192,100 For the Secretary of State..........................218,800 For the Attorney General............................218,800 For the Comptroller.................................192,100 For the State Treasurer.............................192,100'
+      citation: 'P.A. 104-464, Art. 29, Sec. 25 (fiscal year 2027)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'residency'
+        value: 'resident of Illinois for the three years preceding election'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'To be eligible to hold the office of Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller or Treasurer, a person must be a United States citizen, at least 25 years old, and a resident of this State for the three years preceding his election.'
+        citation: 'Ill. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'not convicted of a felony, bribery, perjury or other infamous crime, unless eligibility is restored by law'
+        source_url: 'https://ilga.gov/commission/lrb/con13.htm'
+        quote: 'A person convicted of a felony, bribery, perjury or other infamous crime shall be ineligible to hold an office created by this Constitution. Eligibility may be restored as provided by law.'
+        citation: 'Ill. Const. art. XIII, sec. 1'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q3541365'
+    roster_url: 'https://illinoistreasurer.gov/home/office-of-the-treasurer/'
+  - key: 'trs-teacher-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Retirement System Board of Trustees, teacher trustees"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-163.htm'
+        quote: '5 persons who, at the time of their election, are teachers as defined in Section 16-106, elected by the contributing members; and 2 annuitant members elected by the annuitants of the System, as provided in Section 16-165.'
+        citation: '40 ILCS 5/16-163'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-165.htm'
+      quote: 'In each odd-numbered year, if there are 2 teachers whose terms of office will expire in that year, there shall be elected 2 teachers who shall hold office for a term of 4 years beginning July 15 next following their election'
+      citation: '40 ILCS 5/16-165(a)'
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'trs-annuitant-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Retirement System Board of Trustees, annuitant trustees"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-163.htm'
+        quote: '5 persons who, at the time of their election, are teachers as defined in Section 16-106, elected by the contributing members; and 2 annuitant members elected by the annuitants of the System, as provided in Section 16-165.'
+        citation: '40 ILCS 5/16-163'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-165.htm'
+      quote: 'One elected annuitant trustee shall first be elected in 1987, and in every fourth year thereafter, for a term of 4 years beginning July 15 next following his or her election.'
+      citation: '40 ILCS 5/16-165(b)'
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'surs-participant-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'State Universities Retirement System Board of Trustees, participant trustees'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K15-159.htm'
+        quote: 'Four participating employees of the system to be elected from the contributing membership of the system by the contributing members, no more than 2 of which may be from any of the University of Illinois campuses, who shall serve for a term of 6 years'
+        citation: '40 ILCS 5/15-159(d)(3)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K15-159.htm'
+      quote: 'Trustees shall be elected thereafter as terms expire for a 6-year term beginning July 15 next following their election'
+      citation: '40 ILCS 5/15-159(e)'
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K15-159.htm'
+      quote: 'Each trustee shall serve without compensation but shall be reimbursed for expenses necessarily incurred in attending board meetings'
+      citation: '40 ILCS 5/15-159(h)'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'surs-annuitant-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'State Universities Retirement System Board of Trustees, annuitant trustees'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K15-159.htm'
+        quote: 'Two annuitants of the system who have been annuitants for at least one full year, to be elected from and by the annuitants of the system, no more than one of which may be from any of the University of Illinois campuses, who shall serve for a term of 6 years'
+        citation: '40 ILCS 5/15-159(d)(4)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K15-159.htm'
+      quote: 'Trustees shall be elected thereafter as terms expire for a 6-year term beginning July 15 next following their election'
+      citation: '40 ILCS 5/15-159(e)'
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K15-159.htm'
+      quote: 'Each trustee shall serve without compensation but shall be reimbursed for expenses necessarily incurred in attending board meetings'
+      citation: '40 ILCS 5/15-159(h)'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'sers-participant-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "State Employees' Retirement System Board of Trustees, participant trustees"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K14-134.htm'
+        quote: 'four active participants of the system having at least 8 years of creditable service, to be elected from the contributing members of the system by the contribution members as provided in Section 14-134.1'
+        citation: '40 ILCS 5/14-134(3)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 5
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K14-134.1.htm'
+      quote: 'Trustees shall be elected every 5 years thereafter for a term of 5 years beginning July 15 next following their election.'
+      citation: '40 ILCS 5/14-134.1'
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K14-134.htm'
+      quote: 'The trustees shall serve without compensation, but shall be reimbursed from the funds of the system for all necessary expenses incurred through service on the board.'
+      citation: '40 ILCS 5/14-134'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'sers-annuitant-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "State Employees' Retirement System Board of Trustees, annuitant trustees"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K14-134.htm'
+        quote: 'two annuitants of the system who have been annuitants for at least one full year, to be elected from and by the annuitants of the system, as provided in Section 14-134.1.'
+        citation: '40 ILCS 5/14-134(4)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 5
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K14-134.1.htm'
+      quote: 'Trustees shall be elected every 5 years thereafter for a term of 5 years beginning July 15 next following their election.'
+      citation: '40 ILCS 5/14-134.1'
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K14-134.htm'
+      quote: 'The trustees shall serve without compensation, but shall be reimbursed from the funds of the system for all necessary expenses incurred through service on the board.'
+      citation: '40 ILCS 5/14-134'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'imrf-employee-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Illinois Municipal Retirement Fund Board of Trustees, employee trustees'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K7-174.htm'
+        quote: '3 trustees shall be employees of a participating municipality or participating instrumentality and each such trustee shall be designated as an employee trustee.'
+        citation: '40 ILCS 5/7-174(b)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 5
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K7-174.htm'
+      quote: 'The term of office of each trustee shall begin upon January 1 of the year following the year in which he is elected and shall continue for a period of 5 years'
+      citation: '40 ILCS 5/7-174(d)'
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K7-174.htm'
+      quote: 'Trustees shall serve without compensation, but shall be reimbursed for any reasonable expenses incurred in attending meetings of the board'
+      citation: '40 ILCS 5/7-174(g)'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'imrf-annuitant-trustee'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Illinois Municipal Retirement Fund Board of Trustees, annuitant trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K7-174.htm'
+        quote: 'One trustee shall be an annuitant of the Fund, who shall be designated the annuitant trustee.'
+        citation: '40 ILCS 5/7-174(b)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 5
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K7-174.htm'
+      quote: 'The term of office of each trustee shall begin upon January 1 of the year following the year in which he is elected and shall continue for a period of 5 years'
+      citation: '40 ILCS 5/7-174(d)'
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K7-174.htm'
+      quote: 'Trustees shall serve without compensation, but shall be reimbursed for any reasonable expenses incurred in attending meetings of the board'
+      citation: '40 ILCS 5/7-174(g)'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'gars-annuitant-trustee'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'General Assembly Retirement System Board of Trustees, annuitant trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K2-127.htm'
+        quote: 'one person elected from the member annuitants under rules prescribed by the board'
+        citation: '40 ILCS 5/2-127'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K2-127.htm'
+      quote: 'thereafter, an annuitant member shall serve for a period of 4 years from the February 1st immediately following the date of election'
+      citation: '40 ILCS 5/2-127'
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'ipopif-participant-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Illinois Police Officers' Pension Investment Fund Board of Trustees, participant trustees"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22B-115.htm'
+        quote: 'Three members who are participants of participating pension funds and are elected by the participants of participating pension funds.'
+        citation: '40 ILCS 5/22B-115(b)(2)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22B-115.htm'
+      quote: 'Trustees shall receive no salary for service on the board but shall be reimbursed for travel expenses incurred while on business for the board'
+      citation: '40 ILCS 5/22B-115(d)'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'ipopif-beneficiary-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Illinois Police Officers' Pension Investment Fund Board of Trustees, beneficiary trustees"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22B-115.htm'
+        quote: 'Two members who are beneficiaries of participating pension funds and are elected by the beneficiaries of participating pension funds.'
+        citation: '40 ILCS 5/22B-115(b)(3)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22B-115.htm'
+      quote: 'Trustees shall receive no salary for service on the board but shall be reimbursed for travel expenses incurred while on business for the board'
+      citation: '40 ILCS 5/22B-115(d)'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'ifpif-participant-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Illinois Firefighters' Pension Investment Fund Board of Trustees, participant trustees"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22C-115.htm'
+        quote: 'Three members who are participants of participating pension funds and elected by the participants of participating pension funds.'
+        citation: '40 ILCS 5/22C-115(b)(2)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22C-115.htm'
+      quote: 'Trustees shall receive no salary for service on the board but shall be reimbursed for travel expenses incurred while on business for the board.'
+      citation: '40 ILCS 5/22C-115(d)'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'ifpif-beneficiary-trustee'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Illinois Firefighters' Pension Investment Fund Board of Trustees, beneficiary trustee"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22C-115.htm'
+        quote: 'One member who is a beneficiary of a participating pension fund and is elected by the beneficiaries of participating pension funds.'
+        citation: '40 ILCS 5/22C-115(b)(3)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22C-115.htm'
+      quote: 'Trustees shall receive no salary for service on the board but shall be reimbursed for travel expenses incurred while on business for the board.'
+      citation: '40 ILCS 5/22C-115(d)'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts:
+          [
+            '2',
+            '5',
+            '8',
+            '11',
+            '14',
+            '17',
+            '20',
+            '23',
+            '26',
+            '29',
+            '32',
+            '35',
+            '38',
+            '41',
+            '44',
+            '47',
+            '50',
+            '53',
+            '56',
+            '59',
+          ]
+        every: 2
+        first: 2022
+      - group: 'B'
+        districts:
+          [
+            '3',
+            '6',
+            '9',
+            '12',
+            '15',
+            '18',
+            '21',
+            '24',
+            '27',
+            '30',
+            '33',
+            '36',
+            '39',
+            '42',
+            '45',
+            '48',
+            '51',
+            '54',
+            '57',
+          ]
+        every: 2
+        first: 2022
+      - group: 'C'
+        districts:
+          [
+            '1',
+            '4',
+            '7',
+            '10',
+            '13',
+            '16',
+            '19',
+            '22',
+            '25',
+            '28',
+            '31',
+            '34',
+            '37',
+            '40',
+            '43',
+            '46',
+            '49',
+            '52',
+            '55',
+            '58',
+          ]
+        every: 2
+        first: 2022
+    term_years: null
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    pay:
+      kind: 'salary'
+      amount_cents: 10145000
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm'
+      quote: 'base salary of $101,450 for each member of the General Assembly'
+      citation: 'P.A. 104-464, Art. 29, Sec. 35 (fiscal year 2027)'
+    schedule: 'il_senate'
+    track_set: 'il_established_party'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+      - kind: 'residency'
+        value: 'resident of the district for the two years preceding election or appointment'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+      - kind: 'other'
+        value: 'not convicted of a felony, bribery, perjury or other infamous crime, unless eligibility is restored by law'
+        source_url: 'https://ilga.gov/commission/lrb/con13.htm'
+        quote: 'A person convicted of a felony, bribery, perjury or other infamous crime shall be ineligible to hold an office created by this Constitution. Eligibility may be restored as provided by law.'
+        citation: 'Ill. Const. art. XIII, sec. 1'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no pay as a public officer or employee of another government for time attending the General Assembly'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: 'No member of the General Assembly shall receive compensation as a public officer or employee from any other governmental entity for time during which he is in attendance as a member of the General Assembly.'
+        citation: 'Ill. Const. art. IV, sec. 2(e)'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 1990
+    term_years:
+      value: 2
+      source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+      quote: '(b) Each Legislative District shall be divided into two Representative Districts. In 1982 and every two years thereafter one Representative shall be elected from each Representative District for a term of two years.'
+      citation: 'Ill. Const. art. IV, sec. 2(b)'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    pay:
+      kind: 'salary'
+      amount_cents: 10145000
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/publicacts/104/104-0464.htm'
+      quote: 'base salary of $101,450 for each member of the General Assembly'
+      citation: 'P.A. 104-464, Art. 29, Sec. 35 (fiscal year 2027)'
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+      - kind: 'residency'
+        value: 'resident of the district for the two years preceding election or appointment'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+      - kind: 'other'
+        value: 'not convicted of a felony, bribery, perjury or other infamous crime, unless eligibility is restored by law'
+        source_url: 'https://ilga.gov/commission/lrb/con13.htm'
+        quote: 'A person convicted of a felony, bribery, perjury or other infamous crime shall be ineligible to hold an office created by this Constitution. Eligibility may be restored as provided by law.'
+        citation: 'Ill. Const. art. XIII, sec. 1'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no pay as a public officer or employee of another government for time attending the General Assembly'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: 'No member of the General Assembly shall receive compensation as a public officer or employee from any other governmental entity for time during which he is in attendance as a member of the General Assembly.'
+        citation: 'Ill. Const. art. IV, sec. 2(e)'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+eligibility_common: []
