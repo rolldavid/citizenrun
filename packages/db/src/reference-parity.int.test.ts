@@ -60,7 +60,7 @@ const OfficeTypeYamlRowSchema = z.strictObject({
   ),
 });
 
-const OfficeTypesYamlSchema = z.array(OfficeTypeYamlRowSchema).length(42);
+const OfficeTypesYamlSchema = z.array(OfficeTypeYamlRowSchema).length(45);
 
 type OfficeTypeYamlRow = z.infer<typeof OfficeTypeYamlRowSchema>;
 

@@ -64,8 +64,8 @@ describe('illustrationFor', () => {
     expect(hasOfficeType('county-treasurer')).toBe(true);
   });
 
-  it('the table has 42 types and 39 drawings', () => {
-    expect(Object.keys(OFFICE_TYPE_ILLUSTRATION)).toHaveLength(42);
+  it('the table has 45 types and 39 drawings', () => {
+    expect(Object.keys(OFFICE_TYPE_ILLUSTRATION)).toHaveLength(45);
     expect(new Set(Object.values(OFFICE_TYPE_ILLUSTRATION)).size).toBe(39);
     expect(Object.values(OFFICE_TYPE_ILLUSTRATION)).toContain('city-council');
   });
