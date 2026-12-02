@@ -231,8 +231,15 @@ describe('Illinois pilot expansion', () => {
       ['2028-03-21', 'primary', 'republican'],
       ['2028-11-07', 'general', null],
     ]);
+    // A congressional office with no general after today also gets its next regular general past
+    // the window (D-940): the class 2 Senate seat, elected on 2026-11-03, is next up in 2032.
+    const beyond = run.expand.elections.filter((e) => e.election_date > '2029-11-15');
+    expect(beyond.map((e) => [e.office_key, e.election_date, e.kind, e.party])).toEqual([
+      ['il-illinois-u-s-senator-class-2', '2032-11-02', 'general', null],
+    ]);
     for (const election of run.expand.elections) {
       expect(election.election_date >= '2025-10-12').toBe(true);
+      if (beyond.includes(election)) continue;
       expect(election.election_date <= '2029-11-15').toBe(true);
     }
     const trustees = officesOf(run, stateKey).filter((o) => o.office_type_id === 'pension-board');
