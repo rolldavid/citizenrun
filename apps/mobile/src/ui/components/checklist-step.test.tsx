@@ -312,7 +312,8 @@ describe('ChecklistStep', () => {
     // The words keep the row's id and are no target.
     const words = screen.getByTestId(STATES.notOpenable.testID);
     expect(words.getAttribute('role')).toBeNull();
-    expect(words.textContent).toBe(`${DECLARATION}closes Fri, Nov 27`);
+    // The title and its date are two parts of the page's text, a space between them.
+    expect(words.textContent).toBe(`${DECLARATION} closes Fri, Nov 27`);
   });
 
   it('the flag comes before its date', () => {

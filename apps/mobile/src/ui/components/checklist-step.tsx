@@ -9,6 +9,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
 import { DeadlineLine } from './deadline-line';
+import { WordSpace } from './fact-row';
 import { Icon } from './icon';
 import { Pressable } from './pressable';
 import { Progress } from './progress';
@@ -186,14 +187,18 @@ export function ChecklistStep({
       <View style={[STEP, { paddingTop: lead }]}>
         <Text role="label">{title}</Text>
         {deadline === null ? null : (
-          <View style={DEADLINE}>
-            <DeadlineLine
-              variant="row"
-              text={deadline.text}
-              flagLabel={deadline.flagLabel}
-              testID={partTestIDs?.deadline ?? `${testID}-deadline`}
-            />
-          </View>
+          <>
+            {/* The title and its date are two parts of the page's text, as the name says them. */}
+            <WordSpace />
+            <View style={DEADLINE}>
+              <DeadlineLine
+                variant="row"
+                text={deadline.text}
+                flagLabel={deadline.flagLabel}
+                testID={partTestIDs?.deadline ?? `${testID}-deadline`}
+              />
+            </View>
+          </>
         )}
       </View>
       {opens ? (
