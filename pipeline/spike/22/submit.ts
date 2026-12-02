@@ -39,7 +39,8 @@ export type SubmitDeps = {
   readonly runId?: string;
 };
 
-function estimate(chars: number): number {
+/** A request's estimated input tokens from its characters, as every spike entry is estimated. */
+export function estimate(chars: number): number {
   return Math.min(EST_MAX, Math.max(1, estimateTokens(chars)));
 }
 
@@ -143,12 +144,21 @@ async function countTokens(
 export type SubmitStep =
   'counts' | 'screen' | 'half_one' | 'pass_b_one' | 'pass_b_two' | 'half_two';
 
-/** The steps due now for a plan, in order (the dry run prints these). */
+/**
+ * The steps due now for a plan, in order (the dry run prints these). A reported plan takes only
+ * pass B, which `--part requeue-b` queues again after a change to pass B's prompt.
+ */
 export function dueSteps(
   plan: SpikePlan,
   now: Date,
   followUpsOf: { one: number; two: number },
 ): SubmitStep[] {
+  if (plan.status === 'reported') {
+    const steps: SubmitStep[] = [];
+    if (plan.half_one_submitted_at !== null && followUpsOf.one > 0) steps.push('pass_b_one');
+    if (plan.half_two_submitted_at !== null && followUpsOf.two > 0) steps.push('pass_b_two');
+    return steps;
+  }
   const steps: SubmitStep[] = [];
   if (plan.counts_made_at === null) steps.push('counts');
   if (plan.screen_submitted_at === null) steps.push('screen');
@@ -184,7 +194,7 @@ export async function runSpikeSubmit(ctx: RunContext, deps: SubmitDeps): Promise
   const ai = deps.aiFor(ctx);
   if (ai === null) throw new Error('no AI client although the key is set');
   let plan = await newestOpenPlan(ctx.bucket, deps.runId);
-  if (plan === null || plan.status === 'reported') {
+  if (plan === null) {
     ctx.log.error('spike_labels.no_plan', { runId: deps.runId ?? null });
     return 1;
   }
@@ -201,6 +211,11 @@ export async function runSpikeSubmit(ctx: RunContext, deps: SubmitDeps): Promise
     one: followUps(queue, halfOneTexts).length,
     two: followUps(queue, halfTwoTexts).length,
   });
+  if (plan.status === 'reported' && due.length === 0) {
+    // A reported run submits only pass B entries queued again; with none it has nothing to do.
+    ctx.log.error('spike_labels.no_plan', { runId: plan.run_id });
+    return 1;
+  }
   if (ctx.bucket.dryRun) {
     ctx.log.info('spike_labels.due', { runId: plan.run_id, steps: due });
     return 0;
@@ -211,8 +226,13 @@ export async function runSpikeSubmit(ctx: RunContext, deps: SubmitDeps): Promise
     await writePlan(ctx.bucket, next);
   };
   let exitCode = 0;
+  let submits = 0;
   const submit = async (cache: boolean, keys: ReadonlySet<string>) => {
-    const report = await runLabelSubmit(ctx, {
+    // Each submit writes its own ledger object, named by the run id: a second submit in the same
+    // call (pass B of both halves, or one half's pass B with half two) takes a suffixed id.
+    submits += 1;
+    const submitCtx = submits === 1 ? ctx : { ...ctx, runId: `${ctx.runId}-${String(submits)}` };
+    const report = await runLabelSubmit(submitCtx, {
       ai,
       ...money,
       cache,

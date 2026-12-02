@@ -19,6 +19,11 @@ describe('spike-labels', () => {
       draw: 1,
     });
     expect(parse(['--part', 'reread'])).toEqual({ part: 'reread', draw: 1 });
+    expect(parse(['--part', 'requeue-b', '--run', 'local-abc'])).toEqual({
+      part: 'requeue-b',
+      run: 'local-abc',
+      draw: 1,
+    });
   });
 
   it('anything else is a usage error', () => {
@@ -30,9 +35,10 @@ describe('spike-labels', () => {
     expect(parse(['--part', 'report', '--state', 'WA'])).toBeNull();
     expect(parse(['--part', 'report', '--other', 'x'])).toBeNull();
     expect(parse(['--part', 'reread', '--draw', '2'])).toBeNull();
+    expect(parse(['--part', 'requeue-b'])).toBeNull();
   });
 
-  it('select and report need the fetcher, submit and reread do not', () => {
+  it('select and report need the fetcher, submit, reread and requeue-b do not', () => {
     const command = spikeLabelsCommand({ aiFor: () => null });
     const needs = (part: string) =>
       command.needsFetcher(parseArgs(['spike-labels', '--part', part]));
@@ -40,6 +46,7 @@ describe('spike-labels', () => {
     expect(needs('report')).toBe(true);
     expect(needs('submit')).toBe(false);
     expect(needs('reread')).toBe(false);
+    expect(needs('requeue-b')).toBe(false);
     expect(command.name).toBe('spike-labels');
   });
 });

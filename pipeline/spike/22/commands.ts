@@ -1,27 +1,29 @@
-// `spike-labels --part <select|submit|report|reread> [--run <run id>] [--draw <n>]`
+// `spike-labels --part <select|submit|report|reread|requeue-b> [--run <run id>] [--draw <n>]`
 // (PIPE-spike-labels; 12b section 1.6). `select` and `report` need the fetcher and run without the
 // key; `submit` needs no fetcher and, without the key, logs `ai.skipped` and exits 0; `reread` reads
-// the run's stored pass B answers again and needs neither.
+// the run's stored pass B answers again and needs neither; `requeue-b` queues the named run's pass B
+// again for `submit` and needs neither.
 import type { AiClient } from '@citizenrun/ai';
 import type { Command } from '../../cli.ts';
 import type { PipelineEnv } from '../../env.ts';
 import type { ParsedArgs } from '../../lib/args.ts';
 import { repoRoot } from '../../lib/paths.ts';
 import { runSpikeReport } from './report.ts';
+import { runSpikeRequeueB } from './requeue.ts';
 import { runSpikeReread } from './reread.ts';
 import { runSpikeSelect } from './select.ts';
 import { runSpikeSubmit } from './submit.ts';
 
 export const SPIKE_LABELS_USAGE =
-  'spike-labels --part <select|submit|report|reread> [--run <run id>] [--draw <n>] [--dry-run]';
+  'spike-labels --part <select|submit|report|reread|requeue-b> [--run <run id>] [--draw <n>] [--dry-run]';
 
-const PARTS: ReadonlySet<string> = new Set(['select', 'submit', 'report', 'reread']);
+const PARTS: ReadonlySet<string> = new Set(['select', 'submit', 'report', 'reread', 'requeue-b']);
 const FLAGS: ReadonlySet<string> = new Set(['part', 'run', 'draw']);
 const RUN = /^[A-Za-z0-9-]{1,64}$/;
 const DRAW = /^[1-9]\d{0,2}$/;
 
 export type SpikeLabelsArgs = {
-  part: 'select' | 'submit' | 'report' | 'reread';
+  part: 'select' | 'submit' | 'report' | 'reread' | 'requeue-b';
   run?: string;
   draw: number;
 };
@@ -38,7 +40,8 @@ export function parseSpikeLabelsArgs(args: ParsedArgs): SpikeLabelsArgs | null {
     [...args.flags.keys()].some((flag) => !FLAGS.has(flag)) ||
     (run !== undefined && !RUN.test(run)) ||
     (draw !== undefined && (part !== 'report' || !DRAW.test(draw))) ||
-    (run !== undefined && part === 'select')
+    (run !== undefined && part === 'select') ||
+    (run === undefined && part === 'requeue-b')
   ) {
     return null;
   }
@@ -83,6 +86,10 @@ export function spikeLabelsCommand(deps: {
               draw: parsed.draw,
               ...(parsed.run === undefined ? {} : { runId: parsed.run }),
             })
+          ).exitCode;
+        case 'requeue-b':
+          return (
+            await runSpikeRequeueB(ctx, parsed.run === undefined ? {} : { runId: parsed.run })
           ).exitCode;
         case 'reread':
           return (await runSpikeReread(ctx, parsed.run === undefined ? {} : { runId: parsed.run }))

@@ -224,6 +224,36 @@ describe('spike-labels --part submit', () => {
     );
   });
 
+  it('a reported run submits only the pass B entries queued again, under the current prompt', async () => {
+    const { bucket } = await getTestBucket('data');
+    const { ai, plan, versions } = await world(bucket);
+    await runSpikeSubmit(context(bucket, START), { aiFor: () => ai });
+    const day = new Date(START.getTime() + 24 * HOUR);
+    await runSpikeSubmit(context(bucket, day), { aiFor: () => ai });
+    const reported = await readPlan(bucket, RUN);
+    if (reported === null) throw new Error('no plan');
+    await writePlan(bucket, { ...reported, status: 'reported' });
+    const later = new Date(START.getTime() + 48 * HOUR);
+    // With nothing queued again, a reported run has nothing to submit.
+    expect(await runSpikeSubmit(context(bucket, later), { aiFor: () => ai, runId: RUN })).toBe(1);
+    expect(ai.batches).toHaveLength(2);
+    await enqueueLabels(bucket, [
+      ...passBEntries(versions, plan.halves.one.slice(0, 2)),
+      ...passBEntries(versions, plan.halves.two.slice(0, 1)),
+    ]);
+    expect(await runSpikeSubmit(context(bucket, later), { aiFor: () => ai, runId: RUN })).toBe(0);
+    expect(ai.batches).toHaveLength(4);
+    const items = [2, 3].flatMap((i) => batchItems(ai, ai.batches[i]?.batchId ?? ''));
+    expect(items.map((r) => r.key.at(-1))).toEqual(['B', 'B', 'B']);
+    const manifest = await readManifest(
+      bucket,
+      bucketKeys.aiBatchManifest(ai.batches[2]?.batchId ?? ''),
+    );
+    expect(manifest?.prompt_versions).toEqual({ label: 'label-v2', screen: 'screen-v1' });
+    const after = await readPlan(bucket, RUN);
+    expect(after).toEqual({ ...reported, status: 'reported' });
+  });
+
   it('a held entry is not submitted by ai-submit --kind label', async () => {
     const { bucket } = await getTestBucket('data');
     const { ai, versions, plan } = await world(bucket);
