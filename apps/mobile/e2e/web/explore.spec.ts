@@ -113,6 +113,34 @@ function focusIsIn(page: Page, testId: string): Promise<boolean> {
   );
 }
 
+/**
+ * The Tab stop that holds focus: the map's own surface, a credit link of the base map (drawn inside
+ * the map's element), the level switch, or anything else.
+ */
+function focusedStop(page: Page): Promise<'map' | 'credit' | 'level' | 'other'> {
+  return page.evaluate(
+    ({ map, level }) => {
+      const active = document.activeElement;
+      if (active === null) return 'other';
+      if (active.closest(`[data-testid="${level}"]`) !== null) return 'level';
+      if (active.closest(`[data-testid="${map}"]`) === null) return 'other';
+      return active.closest('a[href]') === null ? 'map' : 'credit';
+    },
+    { map: explore.map, level: explore.level.base },
+  );
+}
+
+/** Presses the key once, then again while focus is on a credit link; returns the links passed. */
+async function tabPastCredits(page: Page, key: 'Tab' | 'Shift+Tab'): Promise<number> {
+  await page.keyboard.press(key);
+  let passed = 0;
+  while (passed < MAX_TABS && (await focusedStop(page)) === 'credit') {
+    passed += 1;
+    await page.keyboard.press(key);
+  }
+  return passed;
+}
+
 /** Leaves no element focused, so a single-key shortcut reaches the page. */
 async function blurFocus(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -302,9 +330,19 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
         await page.keyboard.press('Tab');
       }
       expect(await focusIsIn(page, explore.map), 'Tab reaches the map').toBe(true);
-      // Enter presses the centre of the map.
+      expect(await focusedStop(page), 'the map itself takes focus').toBe('map');
+      // The map is one stop: the next Tab leaves it, and the only stops on the way to the level
+      // switch are the base map's credit links, which the map library draws inside its element.
+      const credits = await tabPastCredits(page, 'Tab');
+      expect(await focusedStop(page), 'the stop after the map is the level switch').toBe('level');
+      expect(await tabPastCredits(page, 'Shift+Tab'), 'the same credit links going back').toBe(
+        credits,
+      );
+      expect(await focusedStop(page), 'Shift+Tab comes back to the map').toBe('map');
+      // Enter presses the centre of the map and the sheet lists that district's offices.
       await page.keyboard.press('Enter');
       await expect(sheet).toBeVisible();
+      await expect(sheet.locator('a[href^="/office/"]').first()).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(sheet).toHaveCount(0);
       await expect(page.getByTestId(explore.gridList)).toBeVisible();
