@@ -1,6 +1,6 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
-import { addDays, daysBefore, nthWeekdayOfMonth, roll, TUESDAY } from '../dates.ts';
+import { addDays, daysBefore, MONDAY, nthWeekdayOfMonth, roll, TUESDAY } from '../dates.ts';
 import type { Citation, RulesFixture, StateRules, TrackOut } from '../types.ts';
 import {
   checkCitesStatute,
@@ -651,8 +651,11 @@ describe('the not-yet-rolled declaration', () => {
 
   it('it needs a reason and declared fields, each once', async () => {
     await eachZone(() => {
+      const short = notYetProblems({ reason: 'short' });
+      expect(details(short)).toEqual([
+        'rule zz.nonpartisan declared not yet rolled needs a reason of 20 characters; it gives 5',
+      ]);
       for (const change of [
-        { reason: 'short' },
         { fields: [] },
         {
           fields: [
@@ -717,7 +720,7 @@ describe('the not-yet-rolled declaration', () => {
           ),
       };
       expect(details(notYetProblems({}, moved2025))).toEqual([
-        'rule zz.nonpartisan declared not yet rolled gives closesOn 2025-06-18 in the searched year 2025, off its declared weekday',
+        "rule zz.nonpartisan declared not yet rolled gives closesOn 2025-06-18 in the searched year 2025, off its declared weekday: the date moved, so declare that year's case as a RolledCase",
       ]);
     });
   });
@@ -849,6 +852,228 @@ describe('the not-yet-rolled declaration', () => {
         expect.objectContaining({
           detail: expect.stringContaining('at least three are needed') as unknown,
         }),
+      ]);
+    });
+  });
+});
+
+const LABOR_DAY_CLOSE: Citation = {
+  citation: 'Fixture Code zz-2-202d',
+  sourceUrl: 'https://example.test/fixture-code/zz-2-202d',
+  quote:
+    'Fixture rule: the filing period closes on the 57th day before the general election; a closing day that is not a business day moves to the next business day.',
+  validFrom: '2000-01-01',
+  validTo: null,
+};
+
+/** zzRules closing on the 57th day before the general, rolled forward when `rolls`. */
+function mondayRules(rolls = true): StateRules {
+  return withTracks((track, date) => {
+    const unrolled = daysBefore(date, 57);
+    const value = rolls
+      ? roll(unrolled, 'next_business_day', zzRules.holidays(yearOfDate(date)))
+      : unrolled;
+    return { ...track, closesOn: { value, citation: LABOR_DAY_CLOSE } };
+  });
+}
+
+/** One fixture of the 57th-day rule, its closing Monday worked by hand. */
+function mondayFixture(date: string, closesOn: string): RulesFixture {
+  const year = yearOfDate(date);
+  const office = zzFixture(2024).cases[0]?.office ?? fail();
+  return {
+    state: 'ZZ',
+    source: {
+      title: `Fixture County election calendar ${String(year)}`,
+      url: `https://example.test/fixture-calendar/monday-${String(year)}`,
+      retrievedOn: '2026-11-20',
+      sha256: '0'.repeat(64),
+    },
+    contests: [
+      {
+        id: `zz-${String(year)}-monday-general`,
+        office,
+        year,
+        expect: [{ date, kind: 'general', party: null }],
+        quote: `Fixture calendar: county general election, ${date}.`,
+      },
+    ],
+    cases: [
+      {
+        id: `zz-${String(year)}-monday-filing`,
+        office,
+        contest: { date, kind: 'general', party: null },
+        expect: [{ track: 'nonpartisan', closesOn }],
+        quote: `Fixture calendar: candidate filing closes ${closesOn}.`,
+      },
+    ],
+  };
+}
+
+/** Labor Day falls on 2 September 2024, 1 September 2025 and 4 September 2028: no roll. */
+const mondayFixtures: readonly RulesFixture[] = [
+  mondayFixture('2024-11-05', '2024-09-09'),
+  mondayFixture('2025-11-04', '2025-09-08'),
+  mondayFixture('2028-11-07', '2028-09-11'),
+];
+
+/** Labor Day 2032 is 6 September, the 57th day before 2 November; the next business day is the 7th. */
+const MONDAY_NOT_YET: NotYetRolled = {
+  published: false,
+  fields: [{ field: 'closesOn', weekday: MONDAY }],
+  direction: 'next_business_day',
+  searchedYears: [2024, 2025, 2028],
+  rollCase: { year: 2032, field: 'closesOn', unrolled: '2032-09-06', expected: '2032-09-07' },
+  reason: 'Fixture rule: the 57th day before the general, always a Monday.',
+};
+
+/** The `three years per rule, one with a roll` problems of the 57th-day rule. */
+function mondayProblems(
+  change: Partial<NotYetRolled> = {},
+  rules: StateRules = mondayRules(),
+): readonly SuiteProblem[] {
+  const input: StateSuiteInput = {
+    ...zzSuiteInput,
+    rules,
+    fixtures: mondayFixtures,
+    declaredRules: [
+      {
+        id: 'zz.zz_filing.nonpartisan',
+        trackSet: 'zz_filing',
+        track: 'nonpartisan',
+        rolled: { ...MONDAY_NOT_YET, ...change },
+      },
+    ],
+  };
+  return checkThreeYearsAndRoll(input);
+}
+
+describe('the not-yet-rolled declaration of a 57th-day Monday', () => {
+  it('a not-yet-rolled rule passes', async () => {
+    await eachZone(() => {
+      expect(mondayProblems()).toEqual([]);
+    });
+  });
+
+  it('a searched year that moved fails', async () => {
+    await eachZone(() => {
+      // 2026: the 57th day before 3 November is Monday 7 September, Labor Day.
+      expect(details(mondayProblems({ searchedYears: [2024, 2025, 2026, 2028] }))).toEqual([
+        expect.stringContaining('gives closesOn 2026-09-08 in the searched year 2026') as unknown,
+      ]);
+    });
+  });
+
+  it('a fixtured year outside the search fails', async () => {
+    await eachZone(() => {
+      // 2029: the 57th day before 6 November is Monday 10 September, no roll.
+      expect(details(mondayProblems({ searchedYears: [2024, 2025, 2029] }))).toEqual([
+        'rule zz.zz_filing.nonpartisan declared not yet rolled has a case in 2028, which is not a searched year',
+      ]);
+    });
+  });
+
+  it('the roll case must fall on a non-business day', async () => {
+    await eachZone(() => {
+      const rollCase = {
+        year: 2031,
+        field: 'closesOn',
+        unrolled: '2031-09-08',
+        expected: '2031-09-08',
+      } as const;
+      expect(details(mondayProblems({ rollCase }))).toEqual([
+        'rule zz.zz_filing.nonpartisan declared not yet rolled has an unrolled closesOn 2031-09-08 that is a business day',
+        'rule zz.zz_filing.nonpartisan declared not yet rolled expects 2031-09-08, the unrolled date: it does not move',
+      ]);
+    });
+  });
+
+  it('the roll case must match the module', async () => {
+    await eachZone(() => {
+      expect(details(mondayProblems({}, mondayRules(false)))).toEqual([
+        'rule zz.zz_filing.nonpartisan declared not yet rolled gives closesOn 2032-09-06 in 2032; the roll case expects 2032-09-07',
+      ]);
+    });
+  });
+
+  it('the roll case must match the roll', async () => {
+    await eachZone(() => {
+      const rollCase = { ...MONDAY_NOT_YET.rollCase, expected: '2032-09-08' };
+      expect(details(mondayProblems({ rollCase }))).toEqual([
+        'rule zz.zz_filing.nonpartisan declared not yet rolled rolls 2032-09-06 to the next_business_day to 2032-09-07; the roll case expects 2032-09-08',
+        'rule zz.zz_filing.nonpartisan declared not yet rolled gives closesOn 2032-09-07 in 2032; the roll case expects 2032-09-08',
+      ]);
+    });
+  });
+
+  it('the declaration needs a reason, fields, three searched years and a later roll year', async () => {
+    await eachZone(() => {
+      expect(details(mondayProblems({ reason: 'short' }))).toContain(
+        'rule zz.zz_filing.nonpartisan declared not yet rolled needs a reason of 20 characters; it gives 5',
+      );
+      expect(details(mondayProblems({ fields: [] }))).toContain(
+        'rule zz.zz_filing.nonpartisan declared not yet rolled needs at least one field, each once; it gives []',
+      );
+      expect(details(mondayProblems({ searchedYears: [2024, 2025] }))).toContain(
+        'rule zz.zz_filing.nonpartisan declared not yet rolled needs at least 3 searched years; it gives 2: [2024,2025]',
+      );
+      expect(
+        details(mondayProblems({ rollCase: { ...MONDAY_NOT_YET.rollCase, year: 2027 } })),
+      ).toContain(
+        'rule zz.zz_filing.nonpartisan declared not yet rolled has its roll case in 2027; it must be after 2028 and after 2028, and no later than 2060',
+      );
+    });
+  });
+
+  it('a field whose weekday varies needs a fixture in every searched year', async () => {
+    await eachZone(() => {
+      expect(
+        details(
+          mondayProblems({
+            fields: [{ field: 'closesOn', weekday: null }],
+            searchedYears: [2024, 2025, 2028, 2029],
+          }),
+        ),
+      ).toEqual([
+        'rule zz.zz_filing.nonpartisan declared not yet rolled has a field whose weekday varies and no case in the searched year 2029',
+      ]);
+    });
+  });
+
+  it('a module that throws for a searched year is reported', async () => {
+    await eachZone(() => {
+      const base = mondayRules();
+      const throwing: StateRules = {
+        ...base,
+        contests: (args) => {
+          if (args.year === 2025) {
+            throw new RangeError('Fixture rule: no version is in force for 2025');
+          }
+          return base.contests(args);
+        },
+      };
+      expect(details(mondayProblems({}, throwing))).toEqual([
+        'rule zz.zz_filing.nonpartisan declared not yet rolled cannot be proved: the module throws for 2025: Fixture rule: no version is in force for 2025',
+      ]);
+      // The years after 2025 are still checked: 2026's moved date is reported beside it.
+      expect(
+        details(mondayProblems({ searchedYears: [2024, 2025, 2026, 2028] }, throwing)),
+      ).toEqual([
+        'rule zz.zz_filing.nonpartisan declared not yet rolled cannot be proved: the module throws for 2025: Fixture rule: no version is in force for 2025',
+        expect.stringContaining('gives closesOn 2026-09-08 in the searched year 2026') as unknown,
+      ]);
+    });
+  });
+
+  it('a module that gives no date in any searched year fails', async () => {
+    await eachZone(() => {
+      const base = mondayRules();
+      const onlyLater: StateRules = {
+        ...base,
+        contests: (args) => (args.year > 2028 ? base.contests(args) : []),
+      };
+      expect(details(mondayProblems({}, onlyLater))).toEqual([
+        'rule zz.zz_filing.nonpartisan declared not yet rolled produced no date to check',
       ]);
     });
   });

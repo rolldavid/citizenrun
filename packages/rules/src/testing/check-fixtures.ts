@@ -32,6 +32,8 @@ export type NeverRolls = {
   readonly fields: readonly RollField[];
   readonly reason: string;
 };
+/** A field the statute can roll, with the weekday its unrolled date always falls on, or null when that weekday varies by year. */
+export type NotYetRolledField = { readonly field: RollField; readonly weekday: Weekday | null };
 /**
  * A holiday (or, for a field whose weekday varies, a weekend) can move these fields, but no
  * published calendar searched shows one moved (D-669, D-889). The roll case's two dates are worked
@@ -39,8 +41,7 @@ export type NeverRolls = {
  */
 export type NotYetRolled = {
   readonly published: false;
-  /** Each rolled field with the weekday its unrolled date always falls on, or null when that varies. */
-  readonly fields: readonly { readonly field: RollField; readonly weekday: Weekday | null }[];
+  readonly fields: readonly NotYetRolledField[];
   readonly direction: RollDirection; // the cited computation-of-time section's
   readonly searchedYears: readonly number[]; // ascending: every published calendar searched
   readonly rollCase: {
@@ -624,10 +625,10 @@ export function checkNeverRolls(
 /**
  * [`three years per rule, one with a roll`, not-yet-rolled part] Proves a not-yet-rolled
  * declaration (PIPE-rules-fixtures rule 5; D-669, D-889). On the module, for every office the
- * rule's cases state: in each searched year every field with a declared weekday stays on it; in
- * each year between the searched years (or 2028) and the roll year it stays on it and is a
- * business day, so no earlier year moved it; and in the roll year the module gives the expected
- * date. By hand: the roll case's unrolled date is on its declared weekday and is not a business
+ * rule's cases state: the searched years give at least one date, and in each of them every field
+ * with a declared weekday stays on it; in each year between the searched years (or 2028) and the
+ * roll year it stays on it and is a business day, so no earlier year moved it; and in the roll
+ * year the module gives the expected date. By hand: the roll case's unrolled date is on its declared weekday and is not a business
  * day under the module's calendars of the year before, the year and the year after, and rolling it
  * in the declared direction gives the expected date, which differs from it. The walk ends at
  * NEVER_ROLLS_LAST_YEAR, as the never-roll proof does.
@@ -643,24 +644,29 @@ export function checkNotYetRolled(
   };
   const { fields, direction, searchedYears, rollCase, reason } = decl.rolled;
   const names = fields.map((entry) => entry.field);
-  if (
-    reason.trim().length < NEVER_ROLLS_REASON_MIN ||
-    fields.length === 0 ||
-    new Set(names).size !== names.length
-  ) {
+  if (reason.trim().length < NEVER_ROLLS_REASON_MIN) {
     fail(
-      `needs at least one field, each once, and a reason of ${String(NEVER_ROLLS_REASON_MIN)} characters`,
+      `needs a reason of ${String(NEVER_ROLLS_REASON_MIN)} characters; it gives ${String(reason.trim().length)}`,
     );
-    return problems;
+  }
+  if (fields.length === 0 || new Set(names).size !== names.length) {
+    fail(`needs at least one field, each once; it gives ${show(names)}`);
+  }
+  if (searchedYears.length < SEARCHED_YEARS_MIN) {
+    fail(
+      `needs at least ${String(SEARCHED_YEARS_MIN)} searched years; it gives ${String(searchedYears.length)}: ${show(searchedYears)}`,
+    );
   }
   const ascending = searchedYears.every(
     (year, index) =>
       Number.isInteger(year) && (index === 0 || year > (searchedYears[index - 1] ?? year)),
   );
-  if (!ascending || searchedYears.length < SEARCHED_YEARS_MIN) {
+  if (!ascending) {
     fail(
-      `needs at least ${String(SEARCHED_YEARS_MIN)} searched years in ascending order; it gives ${show(searchedYears)}`,
+      `needs its searched years as integers in ascending order; it gives ${show(searchedYears)}`,
     );
+  }
+  if (problems.length > 0) {
     return problems;
   }
   const ruleCases = input.fixtures
@@ -684,6 +690,7 @@ export function checkNotYetRolled(
   }
   const lastSearched = searchedYears[searchedYears.length - 1] ?? NOT_YET_ROLLED_AFTER;
   const declared = fields.find((entry) => entry.field === rollCase.field);
+  let shapeOk = true;
   if (
     !Number.isInteger(rollCase.year) ||
     rollCase.year <= NOT_YET_ROLLED_AFTER ||
@@ -693,10 +700,13 @@ export function checkNotYetRolled(
     fail(
       `has its roll case in ${String(rollCase.year)}; it must be after ${String(NOT_YET_ROLLED_AFTER)} and after ${String(lastSearched)}, and no later than ${String(NEVER_ROLLS_LAST_YEAR)}`,
     );
-    return problems;
+    shapeOk = false;
   }
   if (declared === undefined) {
     fail(`has its roll case on ${rollCase.field}, which is not a declared field`);
+    shapeOk = false;
+  }
+  if (!shapeOk || declared === undefined) {
     return problems;
   }
   if (!isDate(rollCase.unrolled) || !isDate(rollCase.expected)) {
@@ -724,7 +734,6 @@ export function checkNotYetRolled(
 
   const targets = caseTargets(input, ruleCases);
   const weekdayFields = fields.filter((entry) => entry.weekday !== null);
-  let checked = 0;
   const walk = (year: number, wanted: readonly RollField[], each: (found: WalkedDate) => void) => {
     for (const target of targets) {
       try {
@@ -736,26 +745,28 @@ export function checkNotYetRolled(
   };
   const weekdayOfField = (field: RollField): Weekday | null =>
     fields.find((entry) => entry.field === field)?.weekday ?? null;
+  // The searched years: a field with a declared weekday that leaves it has moved. Every date the
+  // module gives a declared field in a searched year counts as checked.
+  let checked = 0;
   for (const year of searchedYears) {
-    walk(
-      year,
-      weekdayFields.map((entry) => entry.field),
-      ({ field, date }) => {
-        checked += 1;
-        if (weekdayOf(date) !== weekdayOfField(field)) {
-          fail(
-            `gives ${field} ${date} in the searched year ${String(year)}, off its declared weekday`,
-          );
-        }
-      },
-    );
+    walk(year, names, ({ field, date }) => {
+      checked += 1;
+      const weekday = weekdayOfField(field);
+      if (weekday !== null && weekdayOf(date) !== weekday) {
+        fail(
+          `gives ${field} ${date} in the searched year ${String(year)}, off its declared weekday: the date moved, so declare that year's case as a RolledCase`,
+        );
+      }
+    });
+  }
+  if (checked === 0) {
+    fail('produced no date to check');
   }
   for (let year = Math.max(NOT_YET_ROLLED_AFTER, lastSearched) + 1; year < rollCase.year; year++) {
     walk(
       year,
       weekdayFields.map((entry) => entry.field),
       ({ field, date }) => {
-        checked += 1;
         const moved = weekdayOf(date) !== weekdayOfField(field);
         if (moved || !isBusinessDay(date, mergedCalendar(input.rules, input.state, yearOf(date)))) {
           fail(
@@ -767,7 +778,6 @@ export function checkNotYetRolled(
   }
   let inRollYear = 0;
   walk(rollCase.year, [rollCase.field], ({ date }) => {
-    checked += 1;
     inRollYear += 1;
     if (date !== rollCase.expected) {
       fail(
@@ -777,9 +787,6 @@ export function checkNotYetRolled(
   });
   if (inRollYear === 0) {
     fail(`gives no ${rollCase.field} in the roll year ${String(rollCase.year)}`);
-  }
-  if (checked === 0) {
-    fail('produced no date to check');
   }
   return problems;
 }
