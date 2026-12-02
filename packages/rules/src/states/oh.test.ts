@@ -322,25 +322,36 @@ describe('Ohio rules beyond the fixtures', () => {
     expect(small?.value).toEqual({ amountCents: 7_066_000, period: 'year' });
     expect(large?.value).toEqual({ amountCents: 10_466_600, period: 'year' });
     expect(small?.citation.citation).toBe('R.C. 325.03');
-    // The increases of R.C. 325.18 after 2020 are not computed: not known yet.
-    expect(ohRules.countyPay({ office: auditor(40_000), year: 2026 })).toBeNull();
+    // A sheriff's pay has a further share that depends on an appropriation (R.C. 325.06(B)): not
+    // computed.
     expect(
-      ohRules.countyPay({ office: { ...COMMISSIONER, population: 40_000 }, year: 2020 }),
+      ohRules.countyPay({
+        office: {
+          ...COMMISSIONER,
+          templateKey: 'sheriff',
+          officeTypeId: 'sheriff',
+          population: 40_000,
+        },
+        year: 2020,
+      }),
     ).toBeNull();
   });
 
+  // The generic steps, with the treasurer's designation of R.C. 3517.10(D)(1) after the declaration.
   const GENERIC_IDS = [
     'check_eligibility',
     'choose_ballot_line',
     'collect_signatures',
     'prepare_declaration',
+    'register_committee',
     'pay_filing_fee',
     'file_paperwork',
     'confirm_on_ballot',
   ];
   // The declaration and its petition are filed together by the deadline (R.C. 3513.05), and the
-  // module states that date as both petitionDue and closesOn, so each step keeps its generic anchor.
-  const ANCHORS = [null, null, 'petition_due', 'closes_on', 'closes_on', 'closes_on', null];
+  // module states that date as both petitionDue and closesOn, so each step keeps its generic anchor;
+  // the designation is due before the first contribution, a date the data does not hold.
+  const ANCHORS = [null, null, 'petition_due', 'closes_on', null, 'closes_on', 'closes_on', null];
 
   it('run plan for a party-primary filer', () => {
     const plan = ohRules.runPlan('county-commission', 'party_primary', '2026-02-04');
@@ -372,6 +383,167 @@ describe('Ohio rules beyond the fixtures', () => {
       assertRunPlanTemplate(nonpartisan, 'OH');
     }
     expect(ohRules.runPlan('county-commission', 'write_in', '2026-02-23')).toBeNull();
+  });
+
+  it('minor parties hold primaries in the years a schedule names them', async () => {
+    await eachZone(() => {
+      const parties = (year: number) =>
+        ohRules
+          .contests({ office: COMMISSIONER, year })
+          .filter((c) => c.kind === 'primary')
+          .map((c) => c.party);
+      // 2020-primary-parties.fixtures.ts and 2022-primary.fixtures.ts: the Green and Libertarian
+      // primaries of 2020 and the Green primary of 2022.
+      expect(parties(2020)).toEqual(['democratic', 'republican', 'green', 'libertarian']);
+      expect(parties(2022)).toEqual(['democratic', 'republican', 'green']);
+      // The 2024 and 2026 schedules name no minor party; no 2028 schedule is published.
+      expect(parties(2024)).toEqual(['democratic', 'republican']);
+      expect(parties(2026)).toEqual(['democratic', 'republican']);
+      expect(parties(2028)).toEqual(['democratic', 'republican']);
+    });
+  });
+
+  it("a minor party's candidate needs half the signers", () => {
+    const signers = (o: OfficeRef, date: string, party: string) =>
+      ohRules
+        .filingTracks({ office: o, contest: { date, kind: 'primary', party } })
+        .find((t) => t.track === 'party_primary')?.signatures ?? null;
+    // R.C. 3513.05: fifty signers and one thousand statewide, half each for a minor party (the 2026
+    // schedule: "Min. 25 – Max. 75" for county offices, 500 for the United States Senate).
+    const green = signers(COMMISSIONER, '2022-05-03', 'green');
+    expect(green?.value).toEqual({ kind: 'fixed', count: 25 });
+    expect(green?.citation.quote).toContain('as a candidate of a minor party');
+    expect(green?.citation.sourceUrl).toBe(
+      'https://codes.ohio.gov/ohio-revised-code/section-3513.05/2-5-2014',
+    );
+    expect(signers(COMMISSIONER, '2022-05-03', 'republican')?.value).toEqual({
+      kind: 'fixed',
+      count: 50,
+    });
+    const senate = office({
+      officeTypeId: 'us-senate',
+      jurisdictionKind: 'state',
+      schedule: 'oh_general',
+      trackSet: 'oh_partisan',
+    });
+    // The statewide number is read in the text in force from 2026-06-16 only: the 2028 primary
+    // (2028-03-21) is the first it governs, and before it the number is not known.
+    expect(signers(senate, '2028-03-21', 'libertarian')?.value).toEqual({
+      kind: 'fixed',
+      count: 500,
+    });
+    expect(signers(senate, '2028-03-21', 'democratic')?.value).toEqual({
+      kind: 'fixed',
+      count: 1000,
+    });
+    expect(signers(senate, '2022-05-03', 'green')).toBeNull();
+    // A committee candidate of a minor party needs as many signers as a major party's (read in
+    // the text in force from 2026-06-16).
+    const committee = office({
+      officeTypeId: 'party-precinct-committee',
+      jurisdictionKind: 'party',
+      schedule: 'oh_primary',
+      trackSet: 'oh_precinct_committee',
+    });
+    expect(signers(committee, '2028-03-21', 'green')?.value).toEqual({ kind: 'fixed', count: 5 });
+  });
+
+  it('party committees are elected for their party terms', () => {
+    const committee = (officeTypeId: string, schedule: string) =>
+      office({
+        officeTypeId,
+        jurisdictionKind: 'party',
+        schedule,
+        trackSet: 'oh_precinct_committee',
+      });
+    const years = (schedule: string) =>
+      [2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030].filter(
+        (year) =>
+          ohRules.contests({ office: committee('party-precinct-committee', schedule), year })
+            .length > 0,
+      );
+    // The Franklin County schedules: the Democratic county central committee (four-year terms) on
+    // the 2020 and 2024 ballots and not up in 2022 or 2026, the Republican one (two-year terms) on
+    // every even year's, the Democratic state central committee not up in 2024 and on 2026's.
+    expect(years('oh_committee_presidential')).toEqual([2024, 2028]);
+    expect(years('oh_committee_gubernatorial')).toEqual([2026, 2030]);
+    expect(years('oh_primary')).toEqual([2024, 2026, 2028, 2030]);
+    const dates = ohRules
+      .contests({ office: committee('party-committee', 'oh_committee_gubernatorial'), year: 2030 })
+      .map((c) => [c.date, c.kind, c.dateCitation.citation]);
+    // R.C. 3501.01(E)(1): the first Tuesday after the first Monday in May, 2030-05-07.
+    expect(dates).toEqual([
+      ['2030-05-07', 'primary', 'R.C. 3501.01(E)(1)'],
+      ['2030-05-07', 'primary', 'R.C. 3501.01(E)(1)'],
+    ]);
+  });
+
+  it('county pay after 2020 follows R.C. 325.18', () => {
+    const pay = (templateKey: string, population: number | null, year: number) =>
+      ohRules.countyPay({ office: { ...COMMISSIONER, templateKey, population }, year });
+    const dollars = (templateKey: string, population: number, year: number) => {
+      const amount = pay(templateKey, population, year)?.value.amountCents;
+      return amount === undefined ? null : amount / 100;
+    };
+    // The Auditor of State's elected officials compensation research (data for calendar year
+    // 2024), its Ohio table, classes 1 (1 - 55,000), 4 (200,001 - 400,000) and 6 (1,000,001 or more).
+    expect(dollars('county-auditor', 40_000, 2024)).toBe(75_738);
+    expect(dollars('county-auditor', 300_000, 2024)).toBe(112_187);
+    expect(dollars('county-treasurer', 40_000, 2024)).toBe(58_865);
+    expect(dollars('county-treasurer', 300_000, 2024)).toBe(88_951);
+    expect(dollars('county-recorder', 40_000, 2024)).toBe(56_249);
+    expect(dollars('county-recorder', 300_000, 2024)).toBe(85_026);
+    expect(dollars('county-commissioner', 40_000, 2024)).toBe(57_874);
+    expect(dollars('county-commissioner', 1_300_000, 2024)).toBe(120_480);
+    // By hand: 70,660 x 1.0175 = 71,896.55, so $71,897 in 2021; 70,660 x 1.0175^5 x 1.05 =
+    // 80,916.11, so $80,916 in 2026; 70,660 x 1.0175^5 x 1.05^4 = 93,670.52, so $93,671 in 2029.
+    expect(dollars('county-auditor', 40_000, 2021)).toBe(71_897);
+    expect(dollars('county-auditor', 40_000, 2026)).toBe(80_916);
+    expect(dollars('county-auditor', 40_000, 2029)).toBe(93_671);
+    expect(pay('county-auditor', 40_000, 2021)?.citation).toMatchObject({
+      citation: 'R.C. 325.18(B)',
+      validFrom: '2018-12-27',
+      validTo: '2025-09-29',
+    });
+    expect(pay('county-auditor', 40_000, 2026)?.citation).toMatchObject({
+      citation: 'R.C. 325.18(B)(2)',
+      validFrom: '2025-09-30',
+      validTo: null,
+    });
+    // R.C. 325.18 names no year after 2029; no class without a population.
+    expect(pay('county-auditor', 40_000, 2030)).toBeNull();
+    expect(pay('county-auditor', 40_000, 2019)).toBeNull();
+    expect(pay('county-auditor', null, 2024)).toBeNull();
+  });
+
+  it("the campaign committee's treasurer is a step of every run plan", () => {
+    const calls = [
+      ['county-commission', 'party_primary', '2026-02-04'],
+      ['county-commission', 'independent', '2026-05-04'],
+      ['township-board', 'nonpartisan', '2025-08-06'],
+    ] as const;
+    for (const [officeTypeId, track, on] of calls) {
+      const plan = ohRules.runPlan(officeTypeId, track, on);
+      expect(plan, track).not.toBeNull();
+      if (plan === null) {
+        continue;
+      }
+      assertRunPlanTemplate(plan, 'OH');
+      const ids = plan.steps.map((s) => s.id);
+      expect(ids.indexOf('register_committee')).toBe(ids.indexOf('prepare_declaration') + 1);
+      const step = plan.steps.find((s) => s.id === 'register_committee');
+      expect(step).toMatchObject({
+        when: 'always',
+        anchor: null,
+        offsetDays: 0,
+        formKinds: ['finance_registration'],
+      });
+      expect(step?.note?.ruleCitation).toBe('R.C. 3517.10(D)(1)');
+      expect(step?.note?.sourceUrl).toBe(
+        'https://codes.ohio.gov/ohio-revised-code/section-3517.10',
+      );
+      expect(step?.note?.quote).toContain('shall appoint a treasurer');
+    }
   });
 
   it('no computed date in a fixture', () => {

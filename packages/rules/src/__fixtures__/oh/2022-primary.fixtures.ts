@@ -5,6 +5,9 @@ import { casesFor, COUNTY, STATE } from './offices.ts';
 const PRIMARY_DAY = "Primary Election Day .................................................................................................May 3, 2022";
 const FILING = "Filing Deadline (90 days) ................................................................ 4:00 p.m., February 2, 2022";
 const GENERAL_DAY = "General Election Day ........................................................................................November 8, 2022";
+const STATE_COMMITTEE = "STATE CENTRAL COMMITTEE";
+const MINOR = "Minor Party Candidate";
+const GREEN = "Green";
 const PRIMARY = { date: '2022-05-03', kind: 'primary', party: 'democratic' } as const;
 
 export const fixture: RulesFixture = {
@@ -23,9 +26,10 @@ export const fixture: RulesFixture = {
       expect: [
         { date: '2022-05-03', kind: 'primary', party: 'democratic' },
         { date: '2022-05-03', kind: 'primary', party: 'republican' },
+        { date: '2022-05-03', kind: 'primary', party: 'green' },
         { date: '2022-11-08', kind: 'general', party: null },
       ],
-      quote: `${PRIMARY_DAY} … ${GENERAL_DAY}`,
+      quote: `${PRIMARY_DAY} … ${GENERAL_DAY} … ${STATE_COMMITTEE} … ${MINOR} ${GREEN}`,
     },
   ],
   cases: [
