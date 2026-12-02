@@ -59,6 +59,8 @@ export const LabelFindingsFileSchema = z.strictObject({
       direction: z.enum(['advances', 'reverses', 'none']),
       clean: z.enum(['clean', 'mixed']),
       quote: Quote,
+      // D-953: present, and true, when the quote is the API's cited text cut to the cap.
+      quote_cut: z.literal(true).optional(),
     }),
   ),
   items: z.array(
@@ -101,6 +103,33 @@ export function groundLabelQuote(
 ): 'grounded' | 'not_grounded' | 'too_long' {
   if (quote.length > LABEL_QUOTE_MAX) return 'too_long';
   return isQuoteGrounded(quote, keysOf(sentText)) ? 'grounded' : 'not_grounded';
+}
+
+/** The shortest a cut at a sentence boundary may leave; a shorter one cuts at a word instead. */
+const SENTENCE_CUT_MIN = LABEL_QUOTE_MAX / 2;
+/** A clause or sentence end: `.`, `;`, `?` or `!` before a space or a list item's parenthesis. */
+const SENTENCE_END = /[.;?!](?=\s|\()/g;
+
+/**
+ * D-953: the API's cited text cut to at most LABEL_QUOTE_MAX characters (PC12B-58), at its last
+ * sentence or clause end when that keeps at least half the cap, else at its last word
+ * boundary, else at the cap itself. The result is always a prefix of the cited text, so it is
+ * still an exact substring of the text sent and grounds as the whole would; `cut` marks it.
+ */
+export function trimCitedText(cited: string): { quote: string; cut: boolean } {
+  if (cited.length <= LABEL_QUOTE_MAX) return { quote: cited, cut: false };
+  // One character past the cap, to see whether the cap itself falls on a boundary.
+  const head = cited.slice(0, LABEL_QUOTE_MAX + 1);
+  let sentence = -1;
+  for (const match of head.matchAll(SENTENCE_END)) {
+    if (match.index + 1 <= LABEL_QUOTE_MAX) sentence = match.index + 1;
+  }
+  const atSentence = sentence === -1 ? '' : cited.slice(0, sentence);
+  if (atSentence.length >= SENTENCE_CUT_MIN) return { quote: atSentence, cut: true };
+  const space = head.search(/\s\S*$/);
+  const atWord = space <= 0 ? '' : cited.slice(0, space).trimEnd();
+  if (atWord.length > 0) return { quote: atWord, cut: true };
+  return { quote: cited.slice(0, LABEL_QUOTE_MAX), cut: true };
 }
 
 /** The text a request sent, exactly as stored; null when it is not in the bucket. */
@@ -304,9 +333,17 @@ function passBFindings(
   for (const reason of parsed.rejected) count(dropped, `line_${reason}`);
   const lines: LabelFindingsFile['lines'] = [];
   for (const line of parsed.lines) {
-    // The first cited text that grounds is the line's quote; a line with none is dropped.
-    const quote = line.citedTexts.find((cited) => groundLabelQuote(cited, sentText) === 'grounded');
-    if (quote === undefined) {
+    // The first cited text that grounds, cut to the cap when longer (D-953), is the line's
+    // quote; a line with none is dropped.
+    let kept: { quote: string; cut: boolean } | undefined;
+    for (const cited of line.citedTexts) {
+      const trimmed = trimCitedText(cited);
+      if (groundLabelQuote(trimmed.quote, sentText) === 'grounded') {
+        kept = trimmed;
+        break;
+      }
+    }
+    if (kept === undefined) {
       count(dropped, 'no_citation');
       continue;
     }
@@ -316,7 +353,8 @@ function passBFindings(
       country: line.country,
       direction: line.direction,
       clean: line.clean,
-      quote,
+      quote: kept.quote,
+      ...(kept.cut ? { quote_cut: true as const } : {}),
     });
   }
   return { ...base, ...empty, status: 'ok', lines, dropped };
