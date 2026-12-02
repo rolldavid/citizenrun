@@ -141,6 +141,27 @@ describe('the House', () => {
       ).toEqual({ slug: 'zz-us-representative-district-1' });
     }
   });
+
+  it("an at-large state's row with an empty or unreadable district takes the single feature", () => {
+    const atLarge = context({ overlap: new Map([['2018|cd|9900', 'tiger:cd:9901']]) });
+    for (const district of ['', '  ', '1A']) {
+      expect(
+        resolveOffice(
+          row({ year: 2018, dataverse: 'HOUSE', office: 'US HOUSE', district, date: '2018-11-06' }),
+          atLarge,
+        ),
+      ).toEqual({ slug: 'zz-us-representative-district-1' });
+    }
+  });
+
+  it('an empty district in a state of several districts is still district_code', () => {
+    const house = row({ dataverse: 'HOUSE', office: 'US HOUSE', district: '' });
+    expect(resolveOffice(house, context())).toEqual({ unmapped: 'district_code' });
+    // With no past layer for the year, the text alone decides.
+    expect(resolveOffice(house, context({ pastFeatures: new Map() }))).toEqual({
+      unmapped: 'district_code',
+    });
+  });
 });
 
 describe('legislative and statewide rows', () => {
