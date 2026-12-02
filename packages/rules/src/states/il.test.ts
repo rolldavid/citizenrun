@@ -1,15 +1,41 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { IL_FIXTURES } from '../__fixtures__/il/index.ts';
-import { toDayNumber } from '../dates.ts';
+import {
+  MUNICIPAL_PARTISAN_OFFICES,
+  PRECINCT_COMMITTEEPERSON,
+  RETAINED_CIRCUIT_JUDGE,
+} from '../__fixtures__/il/offices.ts';
+import { THURSDAY, toDayNumber } from '../dates.ts';
 import { fixtureOffice, runStateRulesSuite } from '../testing/check-fixtures.ts';
-import type { RuleDeclaration } from '../testing/check-fixtures.ts';
+import type { NotYetRolled, RuleDeclaration } from '../testing/check-fixtures.ts';
 import type { ContestRef, OfficeRef, TrackKind, TrackOut } from '../types.ts';
 import { assertRunPlanTemplate } from './run-plan-table.ts';
 import { ilRules } from './il.ts';
 
 const GENERAL_PRIMARY_NEVER_ROLLS =
   'P.A. 103-586 puts the general primary petitions 141 to 134 days before the third Tuesday in March: the Mondays 25 to 31 October and 1 to 7 November, which no State holiday of 10 ILCS 5/1-6(b) reaches (Columbus Day is 8 to 14 October, Veterans Day 11 November); the earlier 113 to 106 days gave Mondays 22 November to 5 December; the 2022 close was fixed on Monday 14 March';
+
+/**
+ * The consolidated primary write-in declaration is due 61 days before the last Tuesday in February
+ * (10 ILCS 5/7-59(b)): always a Thursday, 23 to 29 December, which Christmas Day reaches when the
+ * primary falls on 24 February. Worked by hand: the consolidated primaries after 2027 fall on 27
+ * February 2029, 25 February 2031, 22 February 2033, 27 February 2035 and 24 February 2037, so
+ * the first roll is 2037: 61 days before 24 February 2037 is Thursday 25 December 2036, and 10
+ * ILCS 5/1-6(a) moves it to Friday 26 December 2036. The calendars of 2023, 2025 and 2027 show the
+ * Thursday unmoved. Limited to the primary: the same track's consolidated election declaration
+ * (61 days before the first Tuesday in April) falls on another day.
+ */
+const CONSOLIDATED_PRIMARY_WRITE_IN_NOT_YET_ROLLED: NotYetRolled = {
+  published: false,
+  contestKinds: ['primary'],
+  fields: [{ field: 'closesOn', weekday: THURSDAY }],
+  direction: 'next_business_day',
+  searchedYears: [2023, 2025, 2027],
+  rollCase: { year: 2037, field: 'closesOn', unrolled: '2036-12-25', expected: '2036-12-26' },
+  reason:
+    'The consolidated primary write-in is due on a Thursday from 23 to 29 December; Christmas Day first meets it in 2037, and the 2023, 2025 and 2027 calendars show it unmoved',
+};
 
 const declaredRules: readonly RuleDeclaration[] = [
   {
@@ -102,6 +128,18 @@ const declaredRules: readonly RuleDeclaration[] = [
     },
   },
   {
+    id: 'il.il_precinct_committee.party_primary',
+    trackSet: 'il_precinct_committee',
+    track: 'party_primary',
+    rolled: { never: true, fields: ['closesOn'], reason: GENERAL_PRIMARY_NEVER_ROLLS },
+  },
+  {
+    id: 'il.il_consolidated_partisan.write_in',
+    trackSet: 'il_consolidated_partisan',
+    track: 'write_in',
+    rolled: CONSOLIDATED_PRIMARY_WRITE_IN_NOT_YET_ROLLED,
+  },
+  {
     id: 'il.il_consolidated_nonpartisan.write_in',
     trackSet: 'il_consolidated_nonpartisan',
     track: 'write_in',
@@ -145,8 +183,10 @@ runStateRulesSuite({
   declaredRules,
   officialHosts: [
     'cookcountyclerkil.gov',
+    'dekalbcountyclerkil.gov',
     'kankakeecountyclerk.gov',
     'menardcountyil.gov',
+    'peoriaelections.gov',
     'ilga.gov',
   ],
   partisanOfficeTypes,
@@ -464,6 +504,103 @@ describe('IL deadline rules: the cases of the state', () => {
       );
       expect(ilRules.runPlan('state-house', 'write_in', '2026-01-01')).toBeNull();
       expect(ilRules.runPlan('state-house', 'party_primary', '2023-08-03')).toBeNull();
+    });
+  });
+
+  it('precinct committeepersons file with the county clerk at the general primary', async () => {
+    await eachZone(() => {
+      const committeeperson = fixtureOffice('IL', PRECINCT_COMMITTEEPERSON, 'committeeperson');
+      // The 2026 calendar: elected at the March 17, 2026 primary, filing 27 October to 3 November 2025.
+      expect(
+        ilRules
+          .contests({ office: committeeperson, year: 2026 })
+          .map(({ date, kind, party }) => ({ date, kind, party })),
+      ).toEqual([
+        { date: '2026-03-17', kind: 'primary', party: 'democratic' },
+        { date: '2026-03-17', kind: 'primary', party: 'republican' },
+      ]);
+      const t = trackOf(
+        ilRules.filingTracks({
+          office: committeeperson,
+          contest: { date: '2026-03-17', kind: 'primary', party: 'democratic' },
+        }),
+        'party_primary',
+      );
+      expect(t.opensOn?.value).toBe('2025-10-27');
+      expect(t.closesOn.value).toBe('2025-11-03');
+      expect(t.closesOn.citation.citation).toBe('10 ILCS 5/7-12');
+      expect(t.closesOn.citation.quote).toContain('(5) Petitions of candidates for precinct');
+      expect(t.whereToFile?.value).toBe('the county clerk');
+      // No general primary in an odd year: no contest.
+      expect(ilRules.contests({ office: committeeperson, year: 2027 })).toEqual([]);
+    });
+  });
+
+  it('judicial retention is on the general election ballot alone', async () => {
+    await eachZone(() => {
+      const judge = fixtureOffice('IL', RETAINED_CIRCUIT_JUDGE, 'retention');
+      // The 2026 calendar lists judicial retention at the November 3, 2026 general election.
+      expect(
+        ilRules
+          .contests({ office: judge, year: 2026 })
+          .map(({ date, kind, party }) => ({ date, kind, party })),
+      ).toEqual([{ date: '2026-11-03', kind: 'general', party: null }]);
+      expect(ilRules.contests({ office: judge, year: 2027 })).toEqual([]);
+      expect(
+        ilRules.contests({ office: judge, year: 2028 }).filter((c) => c.kind === 'primary'),
+      ).toEqual([]);
+      // No nomination is filed for a retention contest under this track set.
+      expect(
+        ilRules.filingTracks({
+          office: judge,
+          contest: { date: '2026-11-03', kind: 'general', party: null },
+        }),
+      ).toEqual([]);
+    });
+  });
+
+  it('the consolidated primary write-in first rolls in 2037', async () => {
+    await eachZone(() => {
+      const alderperson = fixtureOffice('IL', MUNICIPAL_PARTISAN_OFFICES.alderperson, 'alder');
+      const writeIn = (date: string) =>
+        trackOf(
+          ilRules.filingTracks({
+            office: alderperson,
+            contest: { date, kind: 'primary', party: 'democratic' },
+          }),
+          'write_in',
+        ).closesOn;
+      // The 2027 calendar: Thursday 24 December 2026, 61 days before 23 February 2027.
+      expect(writeIn('2027-02-23').value).toBe('2026-12-24');
+      expect(writeIn('2027-02-23').citation.citation).toBe('10 ILCS 5/7-59');
+      // 61 days before 24 February 2037 is Christmas Day, Thursday 25 December 2036: Friday 26.
+      expect(writeIn('2037-02-24').value).toBe('2036-12-26');
+      // The consolidated election's write-in that year, 61 days before 7 April 2037, is unmoved.
+      const election = trackOf(
+        ilRules.filingTracks({
+          office: alderperson,
+          contest: { date: '2037-04-07', kind: 'general', party: null },
+        }),
+        'write_in',
+      ).closesOn;
+      expect(election.value).toBe('2037-02-05');
+      // No consolidated primary in an even year.
+      expect(ilRules.contests({ office: alderperson, year: 2028 })).toEqual([]);
+    });
+  });
+
+  it("no State's Attorney pay without the Compensation Review Board's figure", async () => {
+    await eachZone(() => {
+      const statesAttorney = office({
+        officeTypeId: 'district-attorney',
+        jurisdictionKind: 'county',
+        population: 40000,
+        schedule: 'il_general',
+        trackSet: 'il_established_party',
+      });
+      for (const year of [2024, 2026, 2028]) {
+        expect(ilRules.countyPay({ office: statesAttorney, year })).toBeNull();
+      }
     });
   });
 
