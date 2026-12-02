@@ -803,6 +803,47 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: san-francisco-supervisor
+        office_type: city-council
+        applies_to:
+          name_pattern: ^San Francisco city$
+          population_min: null
+          population_max: null
+        title: San Francisco Supervisor, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 11
+            source_url: https://www.sf.gov/about-board-of-supervisors
+            quote: The Board of Supervisors is the legislative branch of the City and County of San Francisco. The Board consists of 11 members. Each member is elected on a non-partisan basis from a district where he or she lives.
+            citation: City and County of San Francisco, About Board of Supervisors
+          label_pattern: District {n}
+        body_size:
+          value: 11
+          source_url: https://www.sf.gov/about-board-of-supervisors
+          quote: The Board of Supervisors is the legislative branch of the City and County of San Francisco. The Board consists of 11 members. Each member is elected on a non-partisan basis from a district where he or she lives.
+          citation: City and County of San Francisco, About Board of Supervisors
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: south-gate-city-clerk
         office_type: city-officer
         applies_to:
