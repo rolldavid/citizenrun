@@ -1,6 +1,6 @@
 import { IsoDateSchema, SlugSchema, StateCodeSchema } from './common.ts';
 
-/** The parts of a filing key, before normalisation (R-059). */
+/** The parts of a filing key, before normalisation. */
 export type FilingKeyParts = {
   state: string;
   source: string;
