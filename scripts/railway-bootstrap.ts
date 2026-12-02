@@ -2469,7 +2469,7 @@ async function setLabelsBudget(ctx: Ctx, out: StepPrinter): Promise<void> {
 /** One `gh` call a planner asks for; a mutating call is printed, not run, in a dry run. */
 export type GhCall = { args: readonly string[]; mutating: boolean };
 
-/** The release-tag rule of the `staging` Environment, from milestone 4 (OPS-gh-environments). */
+/** The release-tag rule of the `staging` Environment (OPS-gh-environments). */
 const RELEASE_TAG_RULE = { name: 'v*.*.*', type: 'tag' } as const;
 
 /**
