@@ -1,0 +1,232 @@
+# Ohio: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/oh/).
+schema_version: 1
+state: 'OH'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
+      quote: 'shall be elected at large in their respective districts.'
+      citation: 'R.C. 3313.01'
+    offices:
+      - key: 'board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '(Local|Exempted Village) School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
+            quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
+            citation: 'R.C. 3313.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
+          quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
+          citation: 'R.C. 3313.01'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.09'
+          quote: 'each such officer shall hold his office for four years, except as otherwise provided by law'
+          citation: 'R.C. 3313.09'
+        term_limit_terms: null
+        schedule: 'oh_school'
+        track_set: 'oh_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3505.04'
+          quote: 'On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas, the office of member of a board of education,'
+          citation: 'R.C. 3505.04'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'elector residing in the territory of the district'
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
+            quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
+            citation: 'R.C. 3313.01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: ' City School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'oh_school'
+        track_set: 'oh_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3505.04'
+          quote: 'On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas, the office of member of a board of education,'
+          citation: 'R.C. 3505.04'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'edison-local-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Edison Local \(formerly Berlin-Milan\) School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
+            quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
+            citation: 'R.C. 3313.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
+          quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
+          citation: 'R.C. 3313.01'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.09'
+          quote: 'each such officer shall hold his office for four years, except as otherwise provided by law'
+          citation: 'R.C. 3313.09'
+        term_limit_terms: null
+        schedule: 'oh_school'
+        track_set: 'oh_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3505.04'
+          quote: 'On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas, the office of member of a board of education,'
+          citation: 'R.C. 3505.04'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'elector residing in the territory of the district'
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
+            quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
+            citation: 'R.C. 3313.01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'non-operating-school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '06 - NON-OPERATING'
+    elected:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
+      quote: 'shall be elected at large in their respective districts.'
+      citation: 'R.C. 3313.01'
+    offices:
+      - key: 'non-operating-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: ' Local School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
+            quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
+            citation: 'R.C. 3313.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
+          quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
+          citation: 'R.C. 3313.01'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.09'
+          quote: 'each such officer shall hold his office for four years, except as otherwise provided by law'
+          citation: 'R.C. 3313.09'
+        term_limit_terms: null
+        schedule: 'oh_school'
+        track_set: 'oh_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3505.04'
+          quote: 'On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas, the office of member of a board of education,'
+          citation: 'R.C. 3505.04'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'elector residing in the territory of the district'
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
+            quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
+            citation: 'R.C. 3313.01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'joint-vocational-school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '05 - SPECIAL OR VOCATIONAL EDUCATION'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3311.19'
+      quote: 'Members of the joint vocational board shall be appointed by the member school district boards of education.'
+      citation: 'R.C. 3311.19(C)(2)'
+    offices: []
+  - key: 'community-college-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3354.05'
+      quote: 'nine persons, all of whom shall be residents of the district, shall be appointed as a board of trustees'
+      citation: 'R.C. 3354.05(A)'
+    offices: []
