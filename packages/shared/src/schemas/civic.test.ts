@@ -17,6 +17,7 @@ import {
   MeetingTimeSchema,
   OFFICE_USER_CONTENT_KEYS,
   OfficeDetailSchema,
+  OfficeLastResultSchema,
   OfficeListPageSchema,
   OfficeSummaryPageSchema,
   OfficeSummarySchema,
@@ -34,6 +35,9 @@ import {
   declarationViewNullsFixture,
   fillableFormFixture,
   linkOnlyFormFixture,
+  officeSummaryFixture,
+  officeSummaryUnopposed,
+  officeSummaryWonBy,
   publicDeclarationViewFixture,
   runPlanFixture,
 } from './civic.fixtures.ts';
@@ -61,6 +65,11 @@ function optionalKeys(schema: z.core.$ZodType, path = ''): string[] {
   return found;
 }
 
+/** A copy of `value` with `key` left out. */
+function without(value: object, key: string): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(value).filter(([k]) => k !== key));
+}
+
 function issuesOf(result: z.ZodSafeParseResult<unknown>) {
   return (result.error?.issues ?? []).map((issue) => ({
     path: issue.path.join('.'),
@@ -73,6 +82,7 @@ describe('civic shapes', () => {
   it('every response key is present', () => {
     const shapes = {
       OfficeSummarySchema,
+      OfficeLastResultSchema,
       OfficeDetailSchema,
       ElectionViewSchema,
       FilingTrackSchema,
@@ -167,6 +177,7 @@ describe('civic shapes', () => {
   it('the shapes have their component ids', () => {
     const ids = {
       OfficeSummary: OfficeSummarySchema,
+      OfficeLastResult: OfficeLastResultSchema,
       OfficeDetail: OfficeDetailSchema,
       ElectionView: ElectionViewSchema,
       FilingTrack: FilingTrackSchema,
@@ -196,6 +207,61 @@ describe('civic shapes', () => {
 
   it('the meeting times are those L-fits-day-job reads', () => {
     expect(MeetingTimeSchema.options).toEqual(['daytime', 'evenings', 'weekends']);
+  });
+});
+
+describe('the last result on an office summary', () => {
+  it('a summary carries the last general result or null', () => {
+    expect(OfficeSummarySchema.parse(officeSummaryFixture).lastResult).toBeNull();
+    expect(OfficeSummarySchema.parse(officeSummaryWonBy).lastResult).toEqual({
+      resultId: officeSummaryWonBy.lastResult?.resultId,
+      electionDate: '2024-11-05',
+      totalVotes: 52000,
+      winnerVotes: 28700,
+      marginVotes: 5400,
+      marginPoints: 10.4,
+      contested: true,
+      certified: true,
+      sourceUrl: 'https://example.test/fixture-results',
+      checkedAt: '2027-01-15T10:00:00.000Z',
+    });
+    const unopposed = OfficeSummarySchema.parse(officeSummaryUnopposed).lastResult;
+    expect(unopposed).toMatchObject({ contested: false, marginVotes: null, marginPoints: null });
+    expect(OfficeDetailSchema.shape.lastResult).toBe(OfficeSummarySchema.shape.lastResult);
+  });
+
+  it('lastResult sits after openSeat and is never left out', () => {
+    const keys = Object.keys(OfficeSummarySchema.shape);
+    expect(keys.indexOf('lastResult')).toBe(keys.indexOf('openSeat') + 1);
+    expect(OfficeSummarySchema.safeParse(without(officeSummaryFixture, 'lastResult')).success).toBe(
+      false,
+    );
+  });
+
+  it('a last result without certified is refused', () => {
+    const uncertified = without(officeSummaryWonBy.lastResult ?? {}, 'certified');
+    const result = OfficeSummarySchema.safeParse({
+      ...officeSummaryWonBy,
+      lastResult: uncertified,
+    });
+    expect(result.success).toBe(false);
+    expect(issuesOf(result).map((issue) => issue.path)).toEqual(['lastResult.certified']);
+    expect(
+      OfficeLastResultSchema.safeParse({ ...officeSummaryWonBy.lastResult, certified: null })
+        .success,
+    ).toBe(false);
+  });
+
+  it('margin points are any number; the counts are whole numbers', () => {
+    const base = officeSummaryWonBy.lastResult;
+    expect(OfficeLastResultSchema.safeParse({ ...base, marginPoints: 0.1 }).success).toBe(true);
+    expect(OfficeLastResultSchema.safeParse({ ...base, marginVotes: 12.5 }).success).toBe(false);
+    expect(OfficeLastResultSchema.safeParse({ ...base, resultId: 'not-a-uuid' }).success).toBe(
+      false,
+    );
+    expect(OfficeLastResultSchema.safeParse({ ...base, electionDate: '2024-11' }).success).toBe(
+      false,
+    );
   });
 });
 

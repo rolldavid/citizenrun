@@ -84,6 +84,7 @@ const KNOWN: OfficeSummary = {
   featuredOfficeholder: null,
   featuredHolderSince: null,
   openSeat: null,
+  lastResult: null,
   fieldMeta: { payAnnualCents: HIGH_PROOF },
   retiredAt: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },

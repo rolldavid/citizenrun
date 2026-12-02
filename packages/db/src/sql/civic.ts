@@ -165,6 +165,16 @@ export type OfficeSummaryRow = {
   upNextTermLimited: boolean | null;
   /** bool_or of not_running over the current holders up next. */
   upNextNotRunning: boolean | null;
+  /** The newest general result (step 8b): results.id, or null when the office has none; every lastResult column is then null. */
+  lastResultId: string | null;
+  lastResultElectionDate: string | null;
+  lastResultTotalVotes: number | null;
+  lastResultWinnerVotes: number | null;
+  lastResultMarginVotes: number | null;
+  lastResultContested: boolean | null;
+  lastResultCertified: boolean | null;
+  lastResultSourceUrl: string | null;
+  lastResultCheckedAt: string | null;
 };
 
 type NumericText = string | number;
@@ -263,6 +273,7 @@ export async function officeSummaryRows(
   // index: elections_contest_key (office prefix), filing_tracks_track_key (election prefix)
   // index: follows_pkey, bookmarks_pkey, declarations_one_open, office_issues_pkey, user_issues_pkey
   // index: officeholders_office, people_pkey
+  // index: results_contest_key (office prefix), L-office-summary step 8b
   const rows = await db.execute<OfficeSummaryDbRow>(
     sql`with vi as (
           select exists (select 1 from user_issues where user_id = ${viewer}) as has_issues
@@ -334,7 +345,16 @@ export async function officeSummaryRows(
           fh.person_id as "featuredPersonId",
           fh.since::text as "featuredHolderSince",
           os.term_limited as "upNextTermLimited",
-          os.not_running as "upNextNotRunning"
+          os.not_running as "upNextNotRunning",
+          lr.id as "lastResultId",
+          lr.election_date::text as "lastResultElectionDate",
+          lr.total_votes as "lastResultTotalVotes",
+          lr.winner_votes as "lastResultWinnerVotes",
+          lr.margin_votes as "lastResultMarginVotes",
+          lr.contested as "lastResultContested",
+          lr.certified as "lastResultCertified",
+          lr.source_url as "lastResultSourceUrl",
+          ${isoInstant(sql`lr.checked_at`)} as "lastResultCheckedAt"
         from offices o
         join office_types t on t.id = o.office_type_id
         join jurisdictions j on j.id = o.jurisdiction_id
@@ -447,6 +467,14 @@ export async function officeSummaryRows(
           where oh.office_id = o.id and oh.until is null
             and (${singleSeat} or oh.seat_up_next = true)
         ) os on true
+        left join lateral (
+          select r.id, r.election_date, r.total_votes, r.winner_votes, r.margin_votes, r.contested,
+                 r.certified, r.source_url, r.checked_at
+          from results r
+          where r.office_id = o.id and r.kind = 'general'
+          order by r.election_date desc, r.certified desc, r.id
+          limit 1
+        ) lr on true
         where o.id = any(${sql.param(officeIds)}::uuid[])`,
     'objects',
   );

@@ -24,6 +24,10 @@ const DECLARATION_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f66';
 const USER_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f67';
 const FORM_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f68';
 const PERSON_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f69';
+const WON_BY_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6a';
+const WON_BY_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6b';
+const UNOPPOSED_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6c';
+const UNOPPOSED_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6d';
 
 export const FIXTURE_IDS = {
   office: OFFICE_ID,
@@ -100,9 +104,50 @@ export const officeSummaryFixture: OfficeSummary = {
   featuredOfficeholder: null,
   featuredHolderSince: null,
   openSeat: null,
+  lastResult: null,
   fieldMeta: {},
   retiredAt: null,
   viewer: { following: false, bookmarked: false, running: true, declarationId: DECLARATION_ID },
+};
+
+/** An office whose last general (2024) was won by 5,400 of 52,000 votes. */
+export const officeSummaryWonBy: OfficeSummary = {
+  ...officeSummaryFixture,
+  id: WON_BY_OFFICE_ID,
+  slug: 'fixture-county-assessor',
+  title: 'Assessor',
+  lastResult: {
+    resultId: WON_BY_RESULT_ID,
+    electionDate: '2024-11-05',
+    totalVotes: 52000,
+    winnerVotes: 28700,
+    marginVotes: 5400,
+    marginPoints: 10.4,
+    contested: true,
+    certified: true,
+    sourceUrl: 'https://example.test/fixture-results',
+    checkedAt: '2027-01-15T10:00:00.000Z',
+  },
+};
+
+/** An office whose last general (2024) had one candidate: nobody lost, so there is no margin. */
+export const officeSummaryUnopposed: OfficeSummary = {
+  ...officeSummaryFixture,
+  id: UNOPPOSED_OFFICE_ID,
+  slug: 'fixture-county-recorder',
+  title: 'Recorder',
+  lastResult: {
+    resultId: UNOPPOSED_RESULT_ID,
+    electionDate: '2024-11-05',
+    totalVotes: 31250,
+    winnerVotes: 31250,
+    marginVotes: null,
+    marginPoints: null,
+    contested: false,
+    certified: true,
+    sourceUrl: 'https://example.test/fixture-results',
+    checkedAt: '2027-01-15T10:00:00.000Z',
+  },
 };
 
 export const filingTrackFixture: FilingTrack = {
