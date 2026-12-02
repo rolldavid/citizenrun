@@ -647,6 +647,53 @@ describe('CA family parts', () => {
     });
   });
 
+  it('the Board of Equalization files with the district fee, signers and in-lieu count', async () => {
+    await eachZone(() => {
+      // Elections Code § 8103(a)(2): one percent for a member of the State Board of Equalization;
+      // § 8062(a)(2): 40 to 60 signers; the Secretary of State's 2026 table (§ 8162(b)): "Member,
+      // State Board of Equalization (All Districts) $184,447 $1,844.47 (1%) 4,743".
+      const board = track(
+        caRules.filingTracks({ office: boardMember, contest: PRIMARY_2026 }),
+        'nonpartisan',
+      );
+      expect(board.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 1 });
+      expect(board.fee?.citation.citation).toBe('Cal. Elections Code § 8103(a)(2)');
+      expect(board.signatures?.value).toEqual({ kind: 'range', min: 40, max: 60 });
+      expect(board.signatures?.citation.citation).toBe('Cal. Elections Code § 8062(a)(2)');
+      expect(board.alternatives.map((a) => [a.kind, a.signatures.value])).toEqual([
+        ['petition_in_lieu_of_fee', { kind: 'fixed', count: 4743 }],
+      ]);
+      expect(board.alternatives[0]?.signatures.citation.citation).toBe(
+        'Cal. Elections Code § 8162(b)',
+      );
+      expect(board.alternatives[0]?.signatures.citation.quote).toContain(
+        'Member, State Board of Equalization (All Districts) $184,447 $1,844.47 (1%) 4,743',
+      );
+      // After § 8162 is repealed, § 8106(a) as quoted states no count for the Board.
+      const primary2030: ContestRef = { date: '2030-06-04', kind: 'primary', party: null };
+      expect(
+        track(caRules.filingTracks({ office: boardMember, contest: primary2030 }), 'nonpartisan')
+          .alternatives,
+      ).toEqual([]);
+      // Another statewide office keeps § 8103(a)(1)'s two percent, § 8062(a)(1)'s 65 to 100 and
+      // the table's 6,000.
+      const governor = track(
+        caRules.filingTracks({
+          office: office({
+            templateKey: 'governor',
+            officeTypeId: 'governor',
+            termYears: 4,
+          }),
+          contest: PRIMARY_2026,
+        }),
+        'nonpartisan',
+      );
+      expect(governor.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 2 });
+      expect(governor.signatures?.value).toEqual({ kind: 'range', min: 65, max: 100 });
+      expect(governor.alternatives[0]?.signatures.value).toEqual({ kind: 'fixed', count: 6000 });
+    });
+  });
+
   it('the Los Angeles County Executive is elected in presidential years from 2028', async () => {
     await eachZone(() => {
       // Charter art. III-B, § 11.2 and Elections Code § 8140: a majority at the March primary elects.

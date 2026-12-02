@@ -557,7 +557,20 @@ const STATEWIDE_TYPES: ReadonlySet<string> = new Set([
 ]);
 const ONE_PERCENT_TYPES: ReadonlySet<string> = new Set(['us-house', 'state-senate', 'state-house']);
 
+/**
+ * The template key of the State Board of Equalization's district members, whose office type is a
+ * statewide one but whose fee (§ 8103(a)(2)), signers (§ 8062(a)(2)) and in-lieu count are a
+ * district office's.
+ */
+const BOARD_OF_EQUALIZATION = 'board-of-equalization';
+
+const isBoardOfEqualization = (office: OfficeRef): boolean =>
+  office.templateKey === BOARD_OF_EQUALIZATION;
+
 function fee(office: OfficeRef): Computed<FeeRule> | null {
+  if (isBoardOfEqualization(office)) {
+    return computed({ kind: 'percent_of_annual_pay', percent: 1 }, FEE_ONE_PERCENT);
+  }
   if (STATEWIDE_TYPES.has(office.officeTypeId)) {
     return computed({ kind: 'percent_of_annual_pay', percent: 2 }, FEE_STATE_OFFICE);
   }
@@ -568,6 +581,9 @@ function fee(office: OfficeRef): Computed<FeeRule> | null {
 }
 
 function nominationSigners(office: OfficeRef): Computed<SignatureRule> | null {
+  if (isBoardOfEqualization(office)) {
+    return computed({ kind: 'range', min: 40, max: 60 }, SIGNERS_DISTRICT);
+  }
   if (STATEWIDE_TYPES.has(office.officeTypeId)) {
     return computed({ kind: 'range', min: 65, max: 100 }, SIGNERS_STATE_OFFICE);
   }
@@ -608,14 +624,24 @@ const IN_LIEU_AFTER: InLieu = {
   citation: statute('ELEC', '8106(a)', IN_LIEU_QUOTE, '2027-01-01'),
 };
 
-/** The reduced counts § 8162(b) required for 2026, as the Secretary of State computed and published them. */
+/**
+ * The reduced counts § 8162(b) required for 2026, as the Secretary of State computed and published
+ * them, the Board of Equalization's among them. § 8106(a) as quoted states no count for the Board,
+ * so outside 2026 its in-lieu petition is not known.
+ */
 const IN_LIEU_2026: InLieu = {
-  counts: { 'state-house': 857, 'state-senate': 1714, 'us-house': 1714, statewide: 6000 },
+  counts: {
+    'state-house': 857,
+    'state-senate': 1714,
+    'us-house': 1714,
+    statewide: 6000,
+    [BOARD_OF_EQUALIZATION]: 4743,
+  },
   citation: {
     citation: 'Cal. Elections Code § 8162(b)',
     sourceUrl: `${SOS_FILES}/2026-primary/election-guide/section-03-candidate-filing-information.pdf`,
     quote:
-      'Governor $245,929 $4,918.58 (2%) 6,000 … Member of the House of $1,740.00 (1%) 1,714 … Member of the State Senate $134,694 $1,346.94 (1%) 1,714 … Member of the Assembly $134,694 $1,346.94 (1%) 857',
+      'Governor $245,929 $4,918.58 (2%) 6,000 … Member, State Board of Equalization (All Districts) $184,447 $1,844.47 (1%) 4,743 … Member of the House of $1,740.00 (1%) 1,714 … Member of the State Senate $134,694 $1,346.94 (1%) 1,714 … Member of the Assembly $134,694 $1,346.94 (1%) 857',
     validFrom: IN_LIEU_2026_FROM,
     validTo: IN_LIEU_2026_TO,
   },
@@ -632,7 +658,11 @@ function inLieu(office: OfficeRef, contestDate: IsoDate): TrackOut['alternatives
   if (contestDate < IN_LIEU_FROM) {
     return [];
   }
-  const kind = STATEWIDE_TYPES.has(office.officeTypeId) ? 'statewide' : office.officeTypeId;
+  const kind = isBoardOfEqualization(office)
+    ? BOARD_OF_EQUALIZATION
+    : STATEWIDE_TYPES.has(office.officeTypeId)
+      ? 'statewide'
+      : office.officeTypeId;
   const version = selectVersion(IN_LIEU_VERSIONS, contestDate);
   const count = version.counts[kind];
   if (count === undefined) {
