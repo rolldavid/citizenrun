@@ -32,6 +32,9 @@ export const notifications = {
     generic_one: "A filing deadline for an office you're running for is in {{count}} day.",
     generic_other: "A filing deadline for an office you're running for is in {{count}} days.",
     genericToday: "A filing deadline for an office you're running for is today.",
+    rowOpen: 'Filing for {{office}} closes {{date}}.',
+    rowOpenAt: 'Filing for {{office}} closes {{date}} at {{time}}.',
+    rowClosed: 'Filing for {{office}} closed {{date}}.',
   },
   deadlineChanged: {
     title: 'Filing details changed',

@@ -28,6 +28,7 @@ import {
   searchParamOf,
   shellModeFor,
   subscribePendingExploreOffice,
+  tabRootFor,
   takePendingExploreOffice,
   takeSearchFocusRequest,
 } from './navigation';
@@ -229,21 +230,30 @@ describe('the shell', () => {
     expect(activeItemFor('/office/x')).toBeNull();
   });
 
-  it("leads the shell's items to their routes, Profile to settings, and to sign-in when signed out", () => {
+  it("leads the shell's items to their routes", () => {
     const targets: Record<NavItemId, string> = {
       home: '/',
       explore: '/explore',
       post: '/create',
       activity: '/activity',
       messages: '/messages',
-      profile: '/settings',
+      profile: '/profile',
     };
     for (const [item, target] of Object.entries(targets) as [NavItemId, string][]) {
       expect(navTargetFor(item, true), item).toBe(target);
+      expect(tabRootFor(item), item).toBe(target);
       expect(navTargetFor(item, false), item).toBe(
         item === 'home' ? '/' : `/sign-in?next=${encodeURIComponent(target)}`,
       );
     }
+    expect(navTargetFor('profile', false)).toBe('/sign-in?next=%2Fprofile');
+  });
+
+  it('marks the tab of each new route', () => {
+    expect(activeItemFor('/activity')).toBe('activity');
+    expect(activeItemFor('/profile')).toBe('profile');
+    expect(activeItemFor('/settings/notifications')).toBe('profile');
+    expect(activeItemFor('/settings/calendar')).toBe('profile');
   });
 });
 

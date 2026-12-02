@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TitleError, fillLabel, fillTitle } from './title.ts';
+import { LETTER_TOKEN_MAX, TitleError, fillLabel, fillTitle } from './title.ts';
 
 describe('fillTitle', () => {
   it('fills the jurisdiction and the label', () => {
@@ -53,6 +53,23 @@ describe('fillLabel', () => {
   });
 
   it('throws on another token', () => {
-    expect(() => fillLabel('District {letter}', 1)).toThrow(TitleError);
+    expect(() => fillLabel('District {seat}', 1)).toThrow(TitleError);
+  });
+
+  it('letter labels run A to C', () => {
+    expect([1, 2, 3].map((n) => fillLabel('District {letter}', n))).toEqual([
+      'District A',
+      'District B',
+      'District C',
+    ]);
+    expect(fillLabel('Position {letter}', LETTER_TOKEN_MAX)).toBe('Position Z');
+    expect(fillLabel('1A0{n}', 9)).toBe('1A09');
+  });
+
+  it('a letter outside A to Z, or a pattern with both tokens, throws naming the pattern', () => {
+    expect(() => fillLabel('Seat {letter}', 27)).toThrow(/Seat \{letter\}.*27/);
+    expect(() => fillLabel('Seat {letter}', 0)).toThrow(TitleError);
+    expect(() => fillLabel('Seat {n}{letter}', 1)).toThrow(TitleError);
+    expect(() => fillLabel('Seat {n}{letter}', 1)).toThrow(/Seat \{n\}\{letter\}/);
   });
 });

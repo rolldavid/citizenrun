@@ -29,6 +29,7 @@ export type TigerLayer = (typeof TIGER_LAYERS)[number];
 
 const UNION_LAYER = /^(county|sldl)_union:/;
 const LAST_SEGMENT = /:[^:]*$/;
+const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 function hasControl(s: string): boolean {
   for (let i = 0; i < s.length; i += 1) {
@@ -127,6 +128,11 @@ export function wardDistrictKey(placeGeoid: string, kebabLabel: string): string 
 /** county_union:NC:<set id> */
 export function countyUnionDistrictKey(state: string, setId: string): string {
   return `county_union:${stateCode(state)}:${part('setId', setId)}`;
+}
+
+/** sldl_union:NH:hillsborough-37, a floterial district (PIPE-known-bodies) */
+export function sldlUnionDistrictKey(state: string, kebabLabel: string): string {
+  return `sldl_union:${stateCode(state)}:${matching('kebabLabel', part('kebabLabel', kebabLabel), KEBAB)}`;
 }
 
 /** county_approx:census:654321 */

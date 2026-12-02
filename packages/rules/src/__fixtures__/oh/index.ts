@@ -1,0 +1,27 @@
+// Every Ohio fixture, in file-name order (PIPE-rules-fixtures rule 1).
+import type { RulesFixture } from '../../types.ts';
+import { fixture as primary2020 } from './2020-primary.fixtures.ts';
+import { fixture as municipalGeneral2021 } from './2021-municipal-general.fixtures.ts';
+import { fixture as general2022 } from './2022-general.fixtures.ts';
+import { fixture as primary2022 } from './2022-primary.fixtures.ts';
+import { fixture as municipalGeneral2023 } from './2023-municipal-general.fixtures.ts';
+import { fixture as general2024 } from './2024-general.fixtures.ts';
+import { fixture as primary2024 } from './2024-primary.fixtures.ts';
+import { fixture as municipalGeneral2025 } from './2025-municipal-general.fixtures.ts';
+import { fixture as municipalPrimary2025 } from './2025-municipal-primary.fixtures.ts';
+import { fixture as general2026 } from './2026-general.fixtures.ts';
+import { fixture as primary2026 } from './2026-primary.fixtures.ts';
+
+export const OH_FIXTURES: readonly RulesFixture[] = [
+  primary2020,
+  municipalGeneral2021,
+  general2022,
+  primary2022,
+  municipalGeneral2023,
+  general2024,
+  primary2024,
+  municipalGeneral2025,
+  municipalPrimary2025,
+  general2026,
+  primary2026,
+];

@@ -1,9 +1,10 @@
 # TEST-maestro-run: Run on partisanOffice, the independent line and its deadline, "Add to calendar"
 # with the calendar permission allowed and the app's confirmation, then the push permission asked
-# after Run and allowed, which takes the offer away. The user is withdrawn at the end, as the web
-# journey leaves them. Targets are found by id; text finds only the system's own prompts. The flow
-# passes with PUSH_CONFIGURED true or false: what settings show for the device comes with the
-# notification settings screen.
+# after Run and allowed, which takes the offer away. The user is withdrawn, as the web journey
+# leaves them, and the flow ends on notification settings, which show this device's push state.
+# Targets are found by id; text finds only the system's own prompts. The flow passes with
+# PUSH_CONFIGURED true or false: the device is registered only when the build carries the push
+# inputs.
 appId: ${APP_ID}
 tags:
   - m04
@@ -102,3 +103,26 @@ tags:
     visible:
       id: 'office.run-button'
     timeout: 15000
+# This device's push state: registered only on a build that carries the push inputs.
+- openLink: ${APP_SCHEME}://settings/notifications
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'settings.push-device-status'
+    timeout: 15000
+- runFlow:
+    when:
+      true: ${PUSH_CONFIGURED == 'true'}
+    commands:
+      - assertVisible:
+          id: 'settings.push-device-status'
+          text: 'This device gets notifications.'
+- runFlow:
+    when:
+      true: ${PUSH_CONFIGURED != 'true'}
+    commands:
+      - assertVisible:
+          id: 'settings.push-device-status'
+          text: "This device doesn't get notifications."

@@ -1,0 +1,477 @@
+import { eachZone } from '@citizenrun/shared/testing';
+import { describe, expect, it } from 'vitest';
+import { IL_FIXTURES } from '../__fixtures__/il/index.ts';
+import { toDayNumber } from '../dates.ts';
+import { fixtureOffice, runStateRulesSuite } from '../testing/check-fixtures.ts';
+import type { RuleDeclaration } from '../testing/check-fixtures.ts';
+import type { ContestRef, OfficeRef, TrackKind, TrackOut } from '../types.ts';
+import { assertRunPlanTemplate } from './run-plan-table.ts';
+import { ilRules } from './il.ts';
+
+const GENERAL_PRIMARY_NEVER_ROLLS =
+  'P.A. 103-586 puts the general primary petitions 141 to 134 days before the third Tuesday in March: the Mondays 25 to 31 October and 1 to 7 November, which no State holiday of 10 ILCS 5/1-6(b) reaches (Columbus Day is 8 to 14 October, Veterans Day 11 November); the earlier 113 to 106 days gave Mondays 22 November to 5 December; the 2022 close was fixed on Monday 14 March';
+
+const declaredRules: readonly RuleDeclaration[] = [
+  {
+    id: 'il.il_established_party.party_primary',
+    trackSet: 'il_established_party',
+    track: 'party_primary',
+    rolled: { never: true, fields: ['closesOn'], reason: GENERAL_PRIMARY_NEVER_ROLLS },
+  },
+  {
+    id: 'il.il_judicial.party_primary',
+    trackSet: 'il_judicial',
+    track: 'party_primary',
+    rolled: { never: true, fields: ['closesOn'], reason: GENERAL_PRIMARY_NEVER_ROLLS },
+  },
+  {
+    id: 'il.il_established_party.independent',
+    trackSet: 'il_established_party',
+    track: 'independent',
+    rolled: {
+      caseId: 'il-2026-general-usSenate',
+      field: 'closesOn',
+      unrolled: '2026-05-25',
+      direction: 'next_business_day',
+    },
+  },
+  {
+    id: 'il.il_judicial.independent',
+    trackSet: 'il_judicial',
+    track: 'independent',
+    rolled: {
+      caseId: 'il-2026-general-circuitJudge',
+      field: 'closesOn',
+      unrolled: '2026-05-25',
+      direction: 'next_business_day',
+    },
+  },
+  {
+    id: 'il.il_established_party.write_in',
+    trackSet: 'il_established_party',
+    track: 'write_in',
+    rolled: {
+      never: true,
+      fields: ['closesOn'],
+      reason:
+        'The primary write-in declaration is due 61 days before the third Tuesday in March, a Thursday from 13 to 19 January that no State holiday of 10 ILCS 5/1-6(b) reaches; in 2022 it was fixed on Thursday 28 April',
+    },
+  },
+  {
+    id: 'il.il_judicial.write_in',
+    trackSet: 'il_judicial',
+    track: 'write_in',
+    rolled: {
+      never: true,
+      fields: ['closesOn'],
+      reason:
+        'The primary write-in declaration is due 61 days before the third Tuesday in March, a Thursday from 13 to 19 January that no State holiday of 10 ILCS 5/1-6(b) reaches; in 2022 it was fixed on Thursday 28 April',
+    },
+  },
+  {
+    id: 'il.il_consolidated_partisan.party_primary',
+    trackSet: 'il_consolidated_partisan',
+    track: 'party_primary',
+    rolled: {
+      never: true,
+      fields: ['opensOn', 'closesOn'],
+      reason:
+        'Municipal petitions are filed 127 to 120 days (before P.A. 103-586, 99 to 92) before the last Tuesday in February: the Mondays 18 to 31 October (15 to 28 November), which no State holiday of 10 ILCS 5/1-6(b) reaches',
+    },
+  },
+  {
+    id: 'il.il_consolidated_partisan.independent',
+    trackSet: 'il_consolidated_partisan',
+    track: 'independent',
+    rolled: {
+      caseId: 'il-2025-consolidated-mayor',
+      field: 'opensOn',
+      unrolled: '2024-11-11',
+      direction: 'next_business_day',
+    },
+  },
+  {
+    id: 'il.il_consolidated_nonpartisan.nonpartisan',
+    trackSet: 'il_consolidated_nonpartisan',
+    track: 'nonpartisan',
+    rolled: {
+      caseId: 'il-2025-consolidated-parkCommissioner',
+      field: 'opensOn',
+      unrolled: '2024-11-11',
+      direction: 'next_business_day',
+    },
+  },
+  {
+    id: 'il.il_consolidated_nonpartisan.write_in',
+    trackSet: 'il_consolidated_nonpartisan',
+    track: 'write_in',
+    rolled: {
+      never: true,
+      fields: ['closesOn'],
+      reason:
+        'The consolidated election write-in declaration is due 61 days before the first Tuesday in April, a Thursday from 30 January to 5 February that no State holiday of 10 ILCS 5/1-6(b) reaches',
+    },
+  },
+];
+
+/** Office types Illinois nominates at party primaries or elects as partisans at the consolidated election. */
+const partisanOfficeTypes = [
+  'us-senate',
+  'us-house',
+  'governor',
+  'statewide-executive-other',
+  'attorney-general',
+  'secretary-of-state',
+  'state-treasurer',
+  'state-senate',
+  'state-house',
+  'county-commission',
+  'sheriff',
+  'county-clerk',
+  'county-treasurer',
+  'district-attorney',
+  'county-row-other',
+  'trial-judge',
+  'state-appellate-judge',
+  'mayor',
+  'city-council',
+  'city-officer',
+];
+
+runStateRulesSuite({
+  state: 'IL',
+  rules: ilRules,
+  fixtures: IL_FIXTURES,
+  declaredRules,
+  officialHosts: [
+    'cookcountyclerkil.gov',
+    'kankakeecountyclerk.gov',
+    'menardcountyil.gov',
+    'ilga.gov',
+  ],
+  partisanOfficeTypes,
+  partyPrimaryExempt: false,
+});
+
+function office(
+  overrides: Partial<OfficeRef> & Pick<OfficeRef, 'schedule' | 'trackSet'>,
+): OfficeRef {
+  return {
+    state: 'IL',
+    templateKey: 'fixture-office',
+    officeTypeId: 'city-council',
+    jurisdictionKind: 'city',
+    countyGeoid: null,
+    partisan: true,
+    staggerGroup: null,
+    termYears: 4,
+    payAnnualCents: null,
+    population: null,
+    ...overrides,
+  };
+}
+
+function only<T>(items: readonly T[]): T {
+  const [item] = items;
+  if (item === undefined || items.length !== 1) {
+    throw new Error(`expected one item, got ${String(items.length)}`);
+  }
+  return item;
+}
+
+function trackOf(tracks: readonly TrackOut[], kind: TrackKind): TrackOut {
+  return only(tracks.filter((t) => t.track === kind));
+}
+
+const STATE_HOUSE = office({
+  templateKey: 'state-house',
+  officeTypeId: 'state-house',
+  jurisdictionKind: 'state',
+  termYears: 2,
+  schedule: 'il_general',
+  trackSet: 'il_established_party',
+});
+const ALDERPERSON = office({
+  schedule: 'il_consolidated_primary',
+  trackSet: 'il_consolidated_partisan',
+});
+const PARK_COMMISSIONER = office({
+  officeTypeId: 'special-district-other',
+  jurisdictionKind: 'special_district',
+  partisan: false,
+  schedule: 'il_consolidated',
+  trackSet: 'il_consolidated_nonpartisan',
+});
+const TOWNSHIP_SUPERVISOR = office({
+  templateKey: 'township-supervisor',
+  officeTypeId: 'township-board',
+  jurisdictionKind: 'township',
+  schedule: 'il_township',
+  trackSet: 'il_township_caucus',
+});
+
+function days(from: string, to: string): number {
+  return toDayNumber(to) - toDayNumber(from);
+}
+
+function fixtureCase(id: string) {
+  const found = IL_FIXTURES.flatMap((f) => f.cases).find((c) => c.id === id);
+  if (found === undefined) {
+    throw new Error(`no fixture case ${id}`);
+  }
+  return found;
+}
+
+describe('IL deadline rules: the cases of the state', () => {
+  it('the 2024 acts move the general primary window', async () => {
+    await eachZone(() => {
+      const before = fixtureCase('il-2024-primary-stateHouse');
+      const after = fixtureCase('il-2026-primary-stateHouse');
+      const windowOf = (c: typeof before) => {
+        const t = trackOf(
+          ilRules.filingTracks({ office: fixtureOffice('IL', c.office, c.id), contest: c.contest }),
+          'party_primary',
+        );
+        const expected = only(c.expect.filter((e) => e.track === 'party_primary'));
+        expect(t.opensOn?.value).toBe(expected.opensOn);
+        expect(t.closesOn.value).toBe(expected.closesOn);
+        return {
+          opens: t.opensOn?.value ?? '',
+          closes: t.closesOn.value,
+          election: c.contest.date,
+        };
+      };
+      const old = windowOf(before);
+      const moved = windowOf(after);
+      // 2024: 27 November 2023 to 19 March 2024 is 113 days; 2026: 27 October 2025 to 17 March 2026 is 141.
+      expect(days(old.opens, old.election)).toBe(113);
+      expect(days(moved.opens, moved.election)).toBe(141);
+      expect(days(moved.opens, moved.election) - days(old.opens, old.election)).toBe(28);
+      expect(days(moved.closes, moved.election) - days(old.closes, old.election)).toBe(28);
+    });
+  });
+
+  it('the consolidated primary keeps its own window', async () => {
+    await eachZone(() => {
+      const contest: ContestRef = { date: '2027-02-23', kind: 'primary', party: 'democratic' };
+      const t = trackOf(ilRules.filingTracks({ office: ALDERPERSON, contest }), 'party_primary');
+      expect(t.opensOn?.value).toBe('2026-10-19');
+      expect(t.closesOn.value).toBe('2026-10-26');
+      expect(t.closesOn.citation.quote).toContain('not more than 127 nor less than 120 days');
+    });
+  });
+
+  it('the consolidated election window', async () => {
+    await eachZone(() => {
+      const contest: ContestRef = { date: '2027-04-06', kind: 'general', party: null };
+      const t = trackOf(
+        ilRules.filingTracks({ office: PARK_COMMISSIONER, contest }),
+        'nonpartisan',
+      );
+      expect(t.opensOn?.value).toBe('2026-11-16');
+      expect(t.closesOn.value).toBe('2026-11-23');
+    });
+  });
+
+  it('a township office has a caucus track', async () => {
+    await eachZone(() => {
+      // The township office has no primary: its contests are the consolidated election alone.
+      const contests = ilRules.contests({ office: TOWNSHIP_SUPERVISOR, year: 2025 });
+      expect(contests.map(({ date, kind, party }) => ({ date, kind, party }))).toEqual([
+        { date: '2025-04-01', kind: 'general', party: null },
+      ]);
+      const tracks = ilRules.filingTracks({
+        office: TOWNSHIP_SUPERVISOR,
+        contest: { date: '2025-04-01', kind: 'general', party: null },
+      });
+      const caucus = trackOf(tracks, 'party_primary');
+      expect(caucus.closesOn.citation.citation).toBe('60 ILCS 1/45-20(b)');
+      // 113 and 106 days before 1 April 2025: Monday 9 December and Monday 16 December 2024.
+      expect(caucus.opensOn?.value).toBe('2024-12-09');
+      expect(caucus.closesOn.value).toBe('2024-12-16');
+      expect(caucus.whereToFile?.value).toBe('the township clerk');
+      expect(trackOf(tracks, 'independent').closesOn.value).toBe('2024-11-18');
+      expect(trackOf(tracks, 'write_in').closesOn.value).toBe('2025-01-30');
+    });
+  });
+
+  it('write-in declarations are a track', async () => {
+    await eachZone(() => {
+      for (const contest of [
+        { date: '2026-03-17', kind: 'primary', party: 'republican' },
+        { date: '2026-11-03', kind: 'general', party: null },
+      ] as const) {
+        const t = trackOf(ilRules.filingTracks({ office: STATE_HOUSE, contest }), 'write_in');
+        expect(t.closesOn.citation.citation).toMatch(/^10 ILCS 5\/(7-59|17-16\.1)$/);
+        expect(t.closesOn.citation.quote).toContain('not later than 61 days prior to the');
+        expect(days(t.closesOn.value, contest.date)).toBe(61);
+      }
+    });
+  });
+
+  it('senate contests follow the rotation', async () => {
+    await eachZone(() => {
+      // 10 ILCS 5/29C-10: First group 2022, 2026, 2030; Second 2022, 2026, 2028; Third 2022, 2024, 2028.
+      const expected: Record<string, number[]> = {
+        A: [2022, 2026, 2030],
+        B: [2022, 2026, 2028],
+        C: [2022, 2024, 2028],
+      };
+      for (const [group, years] of Object.entries(expected)) {
+        const senator = office({
+          officeTypeId: 'state-senate',
+          jurisdictionKind: 'state',
+          termYears: null,
+          staggerGroup: group,
+          schedule: 'il_senate',
+          trackSet: 'il_established_party',
+        });
+        const elected = [];
+        for (let year = 2022; year <= 2031; year++) {
+          const general = ilRules
+            .contests({ office: senator, year })
+            .filter((c) => c.kind === 'general');
+          if (general.length > 0) {
+            elected.push(year);
+            expect(general[0]?.dateCitation.citation).toBe('10 ILCS 5/29C-10');
+          }
+        }
+        expect(elected).toEqual(years);
+      }
+    });
+  });
+
+  it('pension trustees have no contest', async () => {
+    await eachZone(() => {
+      const trustee = office({
+        officeTypeId: 'pension-board',
+        jurisdictionKind: 'state',
+        partisan: false,
+        schedule: 'il_pension_board',
+        trackSet: 'il_no_filing',
+      });
+      for (let year = 2022; year <= 2030; year++) {
+        expect(ilRules.contests({ office: trustee, year })).toEqual([]);
+      }
+    });
+  });
+
+  it('holidays carry citations', async () => {
+    await eachZone(() => {
+      const cal = ilRules.holidays(2026);
+      expect(cal.holidays.map((h) => h.date)).toEqual([
+        '2026-01-01',
+        '2026-01-19',
+        '2026-02-12',
+        '2026-02-16',
+        '2026-03-02',
+        '2026-04-03',
+        '2026-05-25',
+        '2026-06-19',
+        '2026-07-04',
+        '2026-09-07',
+        '2026-10-12',
+        '2026-11-11',
+        '2026-11-26',
+        '2026-12-25',
+      ]);
+      for (const holiday of cal.holidays) {
+        expect(holiday.citation.citation).toBe('10 ILCS 5/1-6');
+        expect(holiday.citation.quote.trim()).not.toBe('');
+        expect(new URL(holiday.citation.sourceUrl).protocol).toBe('https:');
+      }
+    });
+  });
+
+  it('no closing hour without a source', async () => {
+    await eachZone(() => {
+      for (const fixture of IL_FIXTURES) {
+        for (const c of fixture.cases) {
+          const tracks = ilRules.filingTracks({
+            office: fixtureOffice('IL', c.office, c.id),
+            contest: c.contest,
+          });
+          for (const t of tracks) {
+            // No cited section states the hour a window closes.
+            expect(t.closesTime).toBeNull();
+          }
+        }
+      }
+    });
+  });
+
+  const PETITION_ANCHORS = [
+    ['check_eligibility', null],
+    ['choose_ballot_line', null],
+    ['collect_signatures', 'closes_on'],
+    ['prepare_declaration', 'closes_on'],
+    ['register_committee', null],
+    ['pay_filing_fee', 'closes_on'],
+    ['file_paperwork', 'closes_on'],
+    ['confirm_on_ballot', null],
+  ];
+
+  it('run plan for an established-party filer', async () => {
+    await eachZone(() => {
+      const t = ilRules.runPlan('state-house', 'party_primary', '2025-10-27');
+      expect(t).not.toBeNull();
+      if (t === null) {
+        return;
+      }
+      expect(() => {
+        assertRunPlanTemplate(t, 'IL');
+      }).not.toThrow();
+      expect(t.steps.map((s) => [s.id, s.anchor])).toEqual(PETITION_ANCHORS);
+      const signatures = t.steps.find((s) => s.id === 'collect_signatures');
+      expect(signatures?.note?.ruleCitation).toBe('10 ILCS 5/7-10');
+      expect(t.steps.find((s) => s.id === 'register_committee')?.note?.ruleCitation).toBe(
+        '10 ILCS 5/9-3',
+      );
+    });
+  });
+
+  it('run plan for an independent filer', async () => {
+    await eachZone(() => {
+      const t = ilRules.runPlan('state-house', 'independent', '2026-05-18');
+      expect(t).not.toBeNull();
+      if (t === null) {
+        return;
+      }
+      expect(() => {
+        assertRunPlanTemplate(t, 'IL');
+      }).not.toThrow();
+      expect(t.steps.map((s) => [s.id, s.anchor])).toEqual(PETITION_ANCHORS);
+      expect(t.steps.find((s) => s.id === 'collect_signatures')?.note?.ruleCitation).toBe(
+        '10 ILCS 5/10-5',
+      );
+    });
+  });
+
+  it('run plan for a township caucus nominee and a nonpartisan filer', async () => {
+    await eachZone(() => {
+      const caucus = ilRules.runPlan('township-board', 'party_primary', '2024-12-09');
+      const nonpartisan = ilRules.runPlan('school-board', 'nonpartisan', '2026-11-16');
+      for (const t of [caucus, nonpartisan]) {
+        expect(t).not.toBeNull();
+        if (t !== null) {
+          expect(() => {
+            assertRunPlanTemplate(t, 'IL');
+          }).not.toThrow();
+        }
+      }
+      expect(caucus?.steps.find((s) => s.id === 'choose_ballot_line')?.note?.ruleCitation).toBe(
+        '60 ILCS 1/45-20',
+      );
+      expect(ilRules.runPlan('state-house', 'write_in', '2026-01-01')).toBeNull();
+      expect(ilRules.runPlan('state-house', 'party_primary', '2023-08-03')).toBeNull();
+    });
+  });
+
+  it('no computed 2028 date in a fixture', () => {
+    // Every date and quote of every fixture, as the files hold them.
+    const text = JSON.stringify(IL_FIXTURES);
+    expect(text).toContain('2026-11-16');
+    expect(text).not.toContain('2027-11-01');
+    expect(text).not.toContain('2027-11-08');
+  });
+});

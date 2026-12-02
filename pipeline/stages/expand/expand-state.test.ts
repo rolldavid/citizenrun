@@ -14,9 +14,10 @@ import {
   zzStage1,
   zzWard2,
 } from '../../__fixtures__/s04/zz-units.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { ZZ_RULES } from '../../templates/__fixtures__/zz-rules.ts';
 import { registrySlugAssigner } from '../s04-expand.ts';
+import { GeometryInputMissing } from '../shared/geometry-rows.ts';
 import { fallbackRow, unionRow } from '../shared/geometry-rows.ts';
 import { loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -71,6 +72,23 @@ async function input(
     geometryFns: { fallbackRow, unionRow },
     blockSums: BLOCK_SUMS,
     ...rest,
+  };
+}
+
+/** A second city of ZZ beside Fixture City, on a place district of its own. */
+function secondCity(): ExpandUnit {
+  const city = zzUnits().find((unit) => unit.key === 'census:990002');
+  if (city === undefined) {
+    throw new Error('the ZZ units hold Fixture City');
+  }
+  return {
+    ...city,
+    key: 'census:990008',
+    name: 'Fixture Second City',
+    population: 1500,
+    placeGeoid: '9900200',
+    ownDistrictKey: 'tiger:place:9900200',
+    exactViaKeys: ['tiger:place:9900200'],
   };
 }
 
@@ -984,5 +1002,162 @@ describe('expandState', () => {
     // four-year term: no election, its years counted unknown (D-923).
     expect(out.elections.filter((e) => e.office_key === council[0]?.slug)).toHaveLength(0);
     expect(out.counts['election_years_unknown']).toBe(9);
+  });
+  it('letter labels reach district offices', async () => {
+    const out = await expandState(
+      await input({
+        templateEdit: (t) => {
+          const council = t.government_types[1]?.offices[0];
+          if (council !== undefined) {
+            council.seats.label_pattern = 'District {letter}';
+          }
+        },
+      }),
+    );
+    const council = out.offices.filter((o) => o.office_type_id === 'city-council');
+    expect(council.map((o) => [o.title, o.district_key])).toEqual([
+      ['Fixture City City Council, District A', 'parent_fallback:census:990002:district-a'],
+      ['Fixture City City Council, District B', 'parent_fallback:census:990002:district-b'],
+      ['Fixture City City Council, District C', 'parent_fallback:census:990002:district-c'],
+    ]);
+  });
+
+  it('a county subdivision member with no stage 1 row fails the state', async () => {
+    const run = expandState(
+      await input({
+        templateEdit: (t) => {
+          const set = t.county_sets[0];
+          if (set !== undefined) {
+            set.counties = ['99001', '9900100999'];
+          }
+        },
+      }),
+    );
+    await expect(run).rejects.toBeInstanceOf(GeometryInputMissing);
+    await expect(run).rejects.toThrow('tiger:cousub:9900100999');
+  });
+
+  it('a unit no narrowed entry applies to gets the placeholder', async () => {
+    const out = await expandState(
+      await input({
+        units: [...zzUnits(), secondCity()],
+        templateEdit: (t) => {
+          const council = t.government_types[1]?.offices[0];
+          if (council !== undefined) {
+            council.applies_to = {
+              name_pattern: '^Fixture City$',
+              population_min: null,
+              population_max: null,
+            };
+          }
+        },
+      }),
+    );
+    const byUnit = (key: string) =>
+      out.offices
+        .filter((o) => o.jurisdiction_key === key)
+        .map((o) => [o.office_type_id, o.title, o.placeholder]);
+    expect(byUnit('census:990002')).toEqual([
+      ['city-council', 'Fixture City City Council, District 1', false],
+      ['city-council', 'Fixture City City Council, District 2', false],
+      ['city-council', 'Fixture City City Council, District 3', false],
+    ]);
+    expect(byUnit('census:990008')).toEqual([['city-council', 'Fixture Second City', true]]);
+    expect(out.counts['placeholder']).toBe(2);
+  });
+
+  it('a body each unit sets beside fixed bodies gets a placeholder office', async () => {
+    const out = await expandState(
+      await input({
+        units: [...zzUnits(), secondCity()],
+        templateEdit: (t) => {
+          const type = t.government_types[1];
+          const template = type?.offices[0];
+          if (type === undefined || template === undefined) {
+            return;
+          }
+          const atLarge = (count: number | null): OfficeEntry['seats'] => ({
+            arrangement: 'at_large',
+            count:
+              count === null
+                ? null
+                : {
+                    value: count,
+                    source_url: 'https://example.test/zz/charter',
+                    quote: 'Fixture text: the council of Fixture City has seven members.',
+                    citation: 'Fixture City Charter 2',
+                  },
+            district_count: null,
+            label_pattern: null,
+          });
+          type.offices = [
+            {
+              ...structuredClone(template),
+              key: 'mayor',
+              office_type: 'mayor',
+              title: '{jurisdiction} Mayor',
+              seats: atLarge(1),
+            },
+            {
+              ...structuredClone(template),
+              key: 'city-council-fixture-city',
+              title: '{jurisdiction} City Council',
+              applies_to: {
+                name_pattern: '^Fixture City$',
+                population_min: null,
+                population_max: null,
+              },
+              seats: atLarge(7),
+            },
+            {
+              ...structuredClone(template),
+              key: 'city-council',
+              title: '{jurisdiction} City Council',
+              seats: atLarge(null),
+              term_years: null,
+              placeholder: true,
+            },
+          ];
+        },
+      }),
+    );
+    const byUnit = (key: string) =>
+      out.offices
+        .filter((o) => o.jurisdiction_key === key)
+        .map((o) => [o.office_type_id, o.title, o.seats, o.placeholder]);
+    expect(byUnit('census:990002')).toEqual([
+      ['city-council', 'Fixture City City Council', 7, false],
+      ['mayor', 'Fixture City Mayor', 1, false],
+    ]);
+    expect(byUnit('census:990008')).toEqual([
+      ['city-council', 'Fixture Second City City Council', 1, true],
+      ['mayor', 'Fixture Second City Mayor', 1, false],
+    ]);
+    const placeholder = office(out, 'zz-fixture-second-city-city-council');
+    expect(placeholder).toMatchObject({
+      district_key: 'tiger:place:9900200',
+      partisan: false,
+      body_size: null,
+      term_years: null,
+      pay_annual_cents: null,
+      seats_up_next: null,
+      eligibility: null,
+    });
+    expect(Object.keys(placeholder.field_meta)).toEqual(['partisan']);
+    expect(out.officePowers.filter((p) => p.office_key === placeholder.slug)).toEqual([]);
+    expect(out.officeRefs.find((r) => r.slug === placeholder.slug)).toMatchObject({
+      identity: 'census:990008|city-council|tiger:place:9900200',
+      template_key: 'city-council',
+      schedule: 'zz_local_odd',
+      track_set: 'zz_nonpartisan',
+      seats: 1,
+    });
+    expect(
+      out.elections.filter((e) => e.office_key === placeholder.slug).map((e) => e.source_key),
+    ).toEqual(
+      LOCAL_ODD.map(([date, kind]) => `zz-fixture-second-city-city-council|${date}|${kind}|`),
+    );
+    // Neither unit gets the step 3 placeholder: only the unmatched library district does.
+    expect(out.counts['placeholder']).toBe(1);
   });
 });

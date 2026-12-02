@@ -1,0 +1,160 @@
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stub';
+import type { ApiStub, StubReply } from '@/test/api-stub';
+import { queryClientFake } from '@/test/platform/query-client';
+import { sessionFake } from '@/test/platform/session';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
+
+import { useLogoutEverywhere } from './logout';
+
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('expo-constants', () => ({
+  default: { expoConfig: { extra: { variant: 'development' } } },
+}));
+
+const PATH = '/v1/auth/logout-all';
+
+let stub: ApiStub;
+
+function answer(reply: StubReply): void {
+  stub.use([{ method: 'POST', path: PATH, reply }]);
+}
+
+function endLocalCalls() {
+  return sessionFake.calls.filter((call) => call.op === 'endLocal');
+}
+
+beforeEach(() => {
+  stub = installApiStub([]);
+  configureTestApiClient();
+  markNavigationReady();
+  setSessionPresence('present');
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  resetRouterMock();
+  resetNavigationState();
+  resetSessionPresence();
+  queryClientFake.setOnline(true);
+});
+
+describe('useLogoutEverywhere', () => {
+  it('reports sending, then goes to /', async () => {
+    answer({ kind: 'empty', status: 204 });
+    const hook = renderHook(() => useLogoutEverywhere());
+    expect(hook.result.current).toMatchObject({ status: 'idle', errorCode: null });
+
+    act(() => {
+      hook.result.current.run();
+    });
+    expect(hook.result.current.status).toBe('sending');
+    expect(routerCalls).toEqual([]);
+
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('idle');
+    });
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+    expect(endLocalCalls()).toEqual([{ op: 'endLocal', reason: 'logout_all' }]);
+    expect(hook.result.current.errorCode).toBeNull();
+  });
+
+  it('shows the failure and stays', async () => {
+    answer(apiError(500, 'internal'));
+    const hook = renderHook(() => useLogoutEverywhere());
+
+    act(() => {
+      hook.result.current.run();
+    });
+
+    await waitFor(() => {
+      expect(hook.result.current.errorCode).toBe('internal');
+    });
+    expect(hook.result.current.status).toBe('idle');
+    expect(routerCalls).toEqual([]);
+    expect(endLocalCalls()).toEqual([]);
+  });
+
+  it('clears the last failure when run again', async () => {
+    let calls = 0;
+    stub.use([
+      {
+        method: 'POST',
+        path: PATH,
+        reply: () => {
+          calls += 1;
+          return calls === 1 ? apiError(500, 'internal') : { kind: 'hang' };
+        },
+      },
+    ]);
+    const hook = renderHook(() => useLogoutEverywhere());
+    act(() => {
+      hook.result.current.run();
+    });
+    await waitFor(() => {
+      expect(hook.result.current.errorCode).toBe('internal');
+    });
+
+    act(() => {
+      hook.result.current.run();
+    });
+
+    expect(hook.result.current).toMatchObject({ status: 'sending', errorCode: null });
+  });
+
+  it('ignores a second press while sending', async () => {
+    answer({ kind: 'empty', status: 204 });
+    const hook = renderHook(() => useLogoutEverywhere());
+
+    act(() => {
+      hook.result.current.run();
+      hook.result.current.run();
+    });
+    act(() => {
+      hook.result.current.run();
+    });
+    await waitFor(() => {
+      expect(hook.result.current.status).toBe('idle');
+    });
+
+    expect(stub.requests).toHaveLength(1);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+  });
+
+  it('does nothing while offline', () => {
+    answer({ kind: 'empty', status: 204 });
+    queryClientFake.setOnline(false);
+    const hook = renderHook(() => useLogoutEverywhere());
+
+    act(() => {
+      hook.result.current.run();
+    });
+
+    expect(hook.result.current.status).toBe('idle');
+    expect(stub.requests).toEqual([]);
+  });
+
+  it("a 401 is left to the app's 401 path", async () => {
+    const onUnauthorized = vi.fn();
+    configureTestApiClient({ onUnauthorized });
+    answer(apiError(401, 'unauthenticated'));
+    const hook = renderHook(() => useLogoutEverywhere());
+
+    act(() => {
+      hook.result.current.run();
+    });
+
+    await waitFor(() => {
+      expect(stub.requests).toHaveLength(1);
+      expect(hook.result.current.status).toBe('idle');
+    });
+    expect(hook.result.current.errorCode).toBeNull();
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+    expect(endLocalCalls()).toEqual([]);
+    expect(routerCalls).toEqual([]);
+  });
+});

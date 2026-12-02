@@ -1,0 +1,25 @@
+{
+  "state": "CA",
+  "counties": [
+    "06011",
+    "06029",
+    "06037"
+  ],
+  "captured_at": "2026-12-02T03:44:04.025Z",
+  "stage1_finished_at": "2026-11-27T05:23:47.468Z",
+  "stage2_finished_at": "2026-12-02T02:13:48.702Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 20,
+    "districts": 21,
+    "district_fallbacks": 14,
+    "geometry": 21,
+    "listing": 19,
+    "known_refs": 174
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 19 units chosen by PID6 in the counties 06011, 06029, 06037.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

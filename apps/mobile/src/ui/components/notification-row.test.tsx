@@ -1,11 +1,12 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { createElement } from 'react';
+import { cloneElement, createElement } from 'react';
 import type { ReactElement } from 'react';
 import type * as ReactNative from 'react-native';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import type { IconName } from '@/ui/icons';
 import { color, radius, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
@@ -37,6 +38,34 @@ vi.mock('expo-image', () => ({
   Image: (): ReactElement => createElement('div'),
 }));
 
+// The router's link hands its one child the address, the link role and a press that runs the
+// child's own press and then follows the address. This stand-in does the same and records where it
+// went, so the cases below see a press and the navigation after it.
+vi.mock('expo-router', async () => {
+  const { routerModule } = await import('@/test/router-mock');
+  const { useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  type Press = (event: { preventDefault?: () => void }) => void;
+  return {
+    ...routerModule,
+    useIsFocused: useTestIsFocused,
+    useNavigation: useTestNavigation,
+    Link: (props: { href: string; children: ReactElement<{ onPress?: Press }> }): ReactElement => {
+      const own = props.children.props.onPress;
+      const onPress: Press = (event) => {
+        own?.(event);
+        // The router follows an in-app path itself and keeps the browser from loading it.
+        event.preventDefault?.();
+        routerModule.router.push(props.href);
+      };
+      return cloneElement(props.children, {
+        href: props.href,
+        role: 'link',
+        onPress,
+      } as Record<string, unknown>); // the child's props are not known to the stand-in
+    },
+  };
+});
+
 // The props each Text receives: the page's own styles do not say how many lines a text may take.
 const texts = vi.hoisted(() => {
   const state: { props: Record<string, unknown>[] } = { props: [] };
@@ -67,6 +96,7 @@ const STATE_NAMES = [
   'pinnedWithAction',
   'withAction',
   'noLink',
+  'withPress',
   'longText',
   'noPhoto',
 ] as const;
@@ -149,6 +179,10 @@ function action(onPress: () => void): ReactElement {
     <Button variant="secondary" size="sm" label="Probe" onPress={onPress} testID="probe.action" />
   );
 }
+
+afterEach(() => {
+  resetRouterMock();
+});
 
 describe('NotificationRow', () => {
   it('renders every state', () => {
@@ -461,6 +495,69 @@ describe('NotificationRow', () => {
     for (const state of ['read', 'grouped', 'deadline', 'accountNotice'] as const) {
       expect(drawState(state).querySelectorAll('[role="img"]'), state).toHaveLength(0);
     }
+  });
+
+  it('a press marks before the link', () => {
+    // How many addresses had been followed when the press was reported.
+    const followedBefore: number[] = [];
+    const onPress = vi.fn(() => {
+      followedBefore.push(routerCalls.length);
+    });
+    const row = draw({ ...STATES.withPress, onPress });
+    expect(row.getAttribute('role')).toBe('link');
+    expect(row.getAttribute('href')).toBe(STATES.withPress.href);
+    fireEvent.click(row);
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(followedBefore).toEqual([0]);
+    expect(routerCalls).toEqual([{ op: 'push', path: STATES.withPress.href }]);
+
+    // Beside an action the link part reports the press, and the action's own press does not.
+    resetRouterMock();
+    const beside = vi.fn();
+    const linked = draw({ ...STATES.withAction, onPress: beside });
+    fireEvent.click(screen.getByTestId('gallery.notification-row-with-action-action'));
+    expect(beside).not.toHaveBeenCalled();
+    expect(routerCalls).toEqual([]);
+    fireEvent.click(linked);
+    expect(beside).toHaveBeenCalledTimes(1);
+    expect(routerCalls).toEqual([{ op: 'push', path: STATES.withAction.href }]);
+
+    // A row with no press of its own is followed all the same.
+    resetRouterMock();
+    fireEvent.click(drawState('read'));
+    expect(routerCalls).toEqual([{ op: 'push', path: STATES.read.href }]);
+  });
+
+  it('a pinned press', () => {
+    const onPress = vi.fn();
+    const row = draw({ ...STATES.pinned, onPress });
+    expect(row.getAttribute('role')).toBe('link');
+    fireEvent.click(screen.getByTestId('gallery.notification-row-pinned-notice'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(routerCalls).toEqual([{ op: 'push', path: STATES.pinned.href }]);
+  });
+
+  it('a press with no link is a button', () => {
+    const onPress = vi.fn();
+    const row = draw({ ...STATES.read, href: null, onPress });
+    expect(row.getAttribute('role')).toBe('button');
+    expect(row.getAttribute('href')).toBeNull();
+    expect(row.getAttribute('aria-label')).toBe(`${DECLARED} 2:14 pm`);
+    expect(document.querySelectorAll('a')).toHaveLength(0);
+    // The same card, pressed as a whole.
+    expect(cardOf(within(row).getByText('2:14 pm')).textContent).toBe(`${DECLARED}2:14 pm`);
+    fireEvent.click(row);
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(routerCalls).toEqual([]);
+
+    // A pinned notice with a press and no address is a button too.
+    const pinnedPress = vi.fn();
+    const pinned = draw({ ...STATES.pinned, href: null, onPress: pinnedPress });
+    expect(pinned.getAttribute('role')).toBe('button');
+    expect(pinned.getAttribute('aria-label')).toBe(`Pinned. ${CHANGED}`);
+    fireEvent.click(pinned);
+    expect(pinnedPress).toHaveBeenCalledTimes(1);
+    expect(routerCalls).toEqual([]);
   });
 
   it('no link', () => {

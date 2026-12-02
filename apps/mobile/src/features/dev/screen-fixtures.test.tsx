@@ -1,4 +1,4 @@
-import { BRAND, createI18n } from '@citizenrun/shared';
+import { BRAND, createI18n, formatInstant } from '@citizenrun/shared';
 import { cleanup } from '@testing-library/react';
 import type { PostProcessorModule } from 'i18next';
 import { isValidElement } from 'react';
@@ -237,20 +237,44 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
+/** An instant as the API writes one, `2027-03-05T14:04:00.000Z`. */
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/u;
+
+/** True for an IANA zone name Intl knows, `America/New_York`. */
+function isZoneName(value: string): boolean {
+  if (!/^[A-Za-z_]+\/[A-Za-z_/+-]+$/u.test(value)) {
+    return false;
+  }
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The strings a fixture carries as data: every string in the props its entry draws the view with,
- * the initials an avatar draws from a person's name and handle (or name alone), the domain of every
- * https URL, the two lines an address suggestion's label is drawn as, and the brand's name. A root
- * layout fixture carries the data of the Home it is drawn around as well.
+ * the initials an avatar draws from a person's name and handle (or name alone), a handle written
+ * with its at sign, the domain of every https URL, every instant of the fixture as L-format-instant
+ * writes it in each zone the fixture names, the two lines an address suggestion's label is drawn as,
+ * and the brand's name. A root layout fixture carries the data of the Home it is drawn around as well.
  */
 function fixtureData(screen: string, fixture: string): Set<string> {
   const data = new Set<string>([BRAND.displayName]);
   const entry = Object.hasOwn(SCREEN_FIXTURES, screen) ? SCREEN_FIXTURES[screen] : undefined;
   const element: ReactElement | null = entry?.render(fixture) ?? null;
   const seen = new Set<object>();
+  const instants = new Set<string>();
+  const zones = new Set<string>();
   const visit = (value: unknown): void => {
     if (typeof value === 'string') {
       data.add(value.trim());
+      if (INSTANT.test(value)) {
+        instants.add(value);
+      } else if (isZoneName(value)) {
+        zones.add(value);
+      }
       // A link drawn as its website's domain shows the fixture's own URL in another form.
       const domain = sourceDomain(value);
       if (domain !== null) {
@@ -271,6 +295,9 @@ function fixtureData(screen: string, fixture: string): Set<string> {
       // A person summary (an office holder, a candidate) has a name and no handle; its avatar's
       // initials come from the name alone.
       data.add(avatarInitials(name, handle));
+      if (typeof handle === 'string') {
+        data.add(`@${handle}`);
+      }
     }
     // An address suggestion's row shows its label as two lines: up to the first comma, and the rest.
     const suggestions = value['suggestions'];
@@ -287,6 +314,14 @@ function fixtureData(screen: string, fixture: string): Set<string> {
   };
   if (element !== null && isValidElement(element)) {
     visit(element.props);
+  }
+  // A time drawn from one of the fixture's instants (an Activity row's time) is its data in another form.
+  for (const iso of instants) {
+    for (const zone of zones) {
+      for (const style of ['time', 'dateTime'] as const) {
+        data.add(formatInstant(iso, zone, pseudoInstance.language, style).trim());
+      }
+    }
   }
   if (screen === 'root-layout') {
     for (const value of fixtureData(UNDER_ROOT_LAYOUT.screen, UNDER_ROOT_LAYOUT.fixture)) {

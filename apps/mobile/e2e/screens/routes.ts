@@ -231,6 +231,14 @@ async function addEmailInUseTyped(page: Page): Promise<void> {
   await expect(next).toBeEnabled();
 }
 
+/** Presses a settings screen's opener and waits for the dialog it opens to fade in. */
+function openSettingsDialog(opener: string, dialog: string): (page: Page) => Promise<void> {
+  return async (page) => {
+    await page.getByTestId(opener).click();
+    await layerAtRest(page.getByTestId(dialog));
+  };
+}
+
 /** The profile's Save, which reads Save and can be pressed once something differs. */
 async function profileSaveEnabled(page: Page): Promise<void> {
   const save = page.getByTestId('settings.profile-save');
@@ -2731,6 +2739,133 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/c-slug/personTextScale?textScale=1.3',
     auth: 'none',
   },
+  // Activity, a tab root in the app's shell with Activity active.
+  {
+    id: 'activity-activity-loading',
+    path: '/dev/screens/activity/activityLoading',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-error',
+    path: '/dev/screens/activity/activityError',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-offline',
+    path: '/dev/screens/activity/activityOffline',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-mixed',
+    path: '/dev/screens/activity/activityMixed',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-stale',
+    path: '/dev/screens/activity/activityStale',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-pinned',
+    path: '/dev/screens/activity/activityPinned',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-reminders',
+    path: '/dev/screens/activity/activityReminders',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-empty',
+    path: '/dev/screens/activity/activityEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-push-off',
+    path: '/dev/screens/activity/activityPushOff',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-push-blocked',
+    path: '/dev/screens/activity/activityPushBlocked',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-loading-more',
+    path: '/dev/screens/activity/activityLoadingMore',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-more-failed',
+    path: '/dev/screens/activity/activityMoreFailed',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-long-text',
+    path: '/dev/screens/activity/activityLongText',
+    auth: 'none',
+  },
+  // The own profile, a tab root in the app's shell with Profile active.
+  {
+    id: 'profile-own-profile-loading',
+    path: '/dev/screens/profile/ownProfileLoading',
+    auth: 'none',
+  },
+  {
+    id: 'profile-own-profile-error',
+    path: '/dev/screens/profile/ownProfileError',
+    auth: 'none',
+  },
+  {
+    id: 'profile-own-profile-offline',
+    path: '/dev/screens/profile/ownProfileOffline',
+    auth: 'none',
+  },
+  {
+    id: 'profile-own-profile-running',
+    path: '/dev/screens/profile/ownProfileRunning',
+    auth: 'none',
+  },
+  {
+    id: 'profile-own-profile-stale',
+    path: '/dev/screens/profile/ownProfileStale',
+    auth: 'none',
+  },
+  {
+    id: 'profile-own-profile-running-empty',
+    path: '/dev/screens/profile/ownProfileRunningEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'profile-own-profile-bookmarks-rows',
+    path: '/dev/screens/profile/ownProfileBookmarksRows',
+    auth: 'none',
+  },
+  {
+    id: 'profile-own-profile-bookmarks-grid',
+    path: '/dev/screens/profile/ownProfileBookmarksGrid',
+    auth: 'none',
+  },
+  {
+    id: 'profile-own-profile-bookmarks-empty',
+    path: '/dev/screens/profile/ownProfileBookmarksEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'profile-own-profile-no-photo-no-name',
+    path: '/dev/screens/profile/ownProfileNoPhotoNoName',
+    auth: 'none',
+  },
+  {
+    id: 'profile-own-profile-avatar-pending',
+    path: '/dev/screens/profile/ownProfileAvatarPending',
+    auth: 'none',
+  },
+  {
+    id: 'profile-own-profile-long-text',
+    path: '/dev/screens/profile/ownProfileLongText',
+    auth: 'none',
+  },
   // The settings screens, in the app's shell with Profile active. A sheet or a dialog is captured
   // once it is where it rests; the issues screen's limit lines and its tight layout are drawn as
   // the sign-up step's are.
@@ -2949,6 +3084,22 @@ export const SCREENS: ScreenEntry[] = [
     id: 'settings-account-account-stale',
     path: '/dev/screens/settings-account/accountStale',
     auth: 'none',
+  },
+  {
+    id: 'settings-account-account-logging-out-all',
+    path: '/dev/screens/settings-account/accountLoggingOutAll',
+    auth: 'none',
+  },
+  {
+    id: 'settings-account-account-logout-all-failed',
+    path: '/dev/screens/settings-account/accountLogoutAllFailed',
+    auth: 'none',
+  },
+  {
+    id: 'settings-account-logout-all-dialog',
+    path: '/dev/screens/settings-account/accountWithEmail',
+    auth: 'none',
+    prepare: openSettingsDialog('settings.logout-all', 'settings.logout-all-dialog'),
   },
   {
     id: 'settings-appearance-appearance-system',
@@ -3265,6 +3416,122 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'settings-notifications-notifications-default',
+    path: '/dev/screens/settings-notifications/notificationsDefault',
+    auth: 'none',
+  },
+  {
+    id: 'settings-notifications-notifications-push-off',
+    path: '/dev/screens/settings-notifications/notificationsPushOff',
+    auth: 'none',
+  },
+  {
+    id: 'settings-notifications-notifications-push-blocked',
+    path: '/dev/screens/settings-notifications/notificationsPushBlocked',
+    auth: 'none',
+  },
+  {
+    id: 'settings-notifications-notifications-not-registered',
+    path: '/dev/screens/settings-notifications/notificationsNotRegistered',
+    auth: 'none',
+  },
+  {
+    id: 'settings-notifications-notifications-web',
+    path: '/dev/screens/settings-notifications/notificationsWeb',
+    auth: 'none',
+  },
+  {
+    id: 'settings-notifications-notifications-no-email',
+    path: '/dev/screens/settings-notifications/notificationsNoEmail',
+    auth: 'none',
+  },
+  {
+    id: 'settings-notifications-notifications-email-bouncing',
+    path: '/dev/screens/settings-notifications/notificationsEmailBouncing',
+    auth: 'none',
+  },
+  {
+    id: 'settings-notifications-notifications-saving',
+    path: '/dev/screens/settings-notifications/notificationsSaving',
+    auth: 'none',
+  },
+  {
+    id: 'settings-notifications-notifications-save-failed',
+    path: '/dev/screens/settings-notifications/notificationsSaveFailed',
+    auth: 'none',
+  },
+  {
+    id: 'settings-notifications-notifications-loading',
+    path: '/dev/screens/settings-notifications/notificationsLoading',
+    auth: 'none',
+  },
+  {
+    id: 'settings-notifications-notifications-error',
+    path: '/dev/screens/settings-notifications/notificationsError',
+    auth: 'none',
+  },
+  {
+    id: 'settings-notifications-notifications-offline',
+    path: '/dev/screens/settings-notifications/notificationsOffline',
+    auth: 'none',
+  },
+  {
+    id: 'settings-notifications-notifications-stale',
+    path: '/dev/screens/settings-notifications/notificationsStale',
+    auth: 'none',
+  },
+  {
+    id: 'settings-calendar-calendar-off',
+    path: '/dev/screens/settings-calendar/calendarOff',
+    auth: 'none',
+  },
+  {
+    id: 'settings-calendar-calendar-creating',
+    path: '/dev/screens/settings-calendar/calendarCreating',
+    auth: 'none',
+  },
+  {
+    id: 'settings-calendar-calendar-just-created',
+    path: '/dev/screens/settings-calendar/calendarJustCreated',
+    auth: 'none',
+  },
+  {
+    id: 'settings-calendar-calendar-on',
+    path: '/dev/screens/settings-calendar/calendarOn',
+    auth: 'none',
+  },
+  {
+    id: 'settings-calendar-calendar-save-failed',
+    path: '/dev/screens/settings-calendar/calendarSaveFailed',
+    auth: 'none',
+  },
+  {
+    id: 'settings-calendar-calendar-loading',
+    path: '/dev/screens/settings-calendar/calendarLoading',
+    auth: 'none',
+  },
+  {
+    id: 'settings-calendar-calendar-error',
+    path: '/dev/screens/settings-calendar/calendarError',
+    auth: 'none',
+  },
+  {
+    id: 'settings-calendar-calendar-offline',
+    path: '/dev/screens/settings-calendar/calendarOffline',
+    auth: 'none',
+  },
+  {
+    id: 'settings-calendar-calendar-stale',
+    path: '/dev/screens/settings-calendar/calendarStale',
+    auth: 'none',
+  },
+  {
+    id: 'settings-calendar-rotate-dialog',
+    path: '/dev/screens/settings-calendar/calendarOn',
+    auth: 'none',
+    prepare: openSettingsDialog('settings.calendar-rotate', 'settings.calendar-rotate-dialog'),
+  },
+  {
     id: 'explore-explore-loading',
     path: '/dev/screens/explore/exploreLoading',
     auth: 'none',
@@ -3492,6 +3759,21 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-location-settings-location-set-x130',
     path: '/dev/screens/settings-location/settingsLocationSet?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'activity-activity-long-text-x130',
+    path: '/dev/screens/activity/activityLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'profile-own-profile-long-text-x130',
+    path: '/dev/screens/profile/ownProfileLongText?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'settings-notifications-notifications-default-x130',
+    path: '/dev/screens/settings-notifications/notificationsDefault?textScale=1.3',
     auth: 'none',
   },
   { id: 'dev-spike-card', path: '/dev/spikes/card', auth: 'none', prepare: waitForCardSpike },

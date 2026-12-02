@@ -34,12 +34,35 @@ export function fillTitle(
   return title;
 }
 
-/** Fills `{n}` in a `label_pattern` or `position_label_pattern`; any other token throws TitleError. */
+/** The most places `{letter}` can name: A to Z. */
+export const LETTER_TOKEN_MAX = 26;
+
+const LETTER_BASE = 64; // 'A' is 65
+
+/**
+ * Fills a `label_pattern` or `position_label_pattern` for place `n`: `{n}` with the number, or
+ * `{letter}` with the capital letter in that place (A for 1, B for 2, Z for 26). Throws TitleError
+ * on any other token, on a pattern holding both tokens, and on `{letter}` with `n` outside 1 to 26.
+ */
 export function fillLabel(pattern: string, n: number): string {
+  const tokens = new Set([...pattern.matchAll(TOKEN)].map((match) => match[1]));
+  if (tokens.has('n') && tokens.has('letter')) {
+    throw new TitleError(
+      `the label pattern ${pattern} holds both {n} and {letter} (n ${String(n)})`,
+    );
+  }
   return pattern.replace(TOKEN, (_match, name: string) => {
-    if (name !== 'n') {
-      throw new TitleError('the label pattern has an unknown token');
+    if (name === 'n') {
+      return String(n);
     }
-    return String(n);
+    if (name === 'letter') {
+      if (!Number.isInteger(n) || n < 1 || n > LETTER_TOKEN_MAX) {
+        throw new TitleError(
+          `the label pattern ${pattern} has no letter for n ${String(n)} (A to Z only)`,
+        );
+      }
+      return String.fromCharCode(LETTER_BASE + n);
+    }
+    throw new TitleError('the label pattern has an unknown token');
   });
 }

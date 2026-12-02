@@ -2,7 +2,7 @@
 // manifest of PIPE-ai-label. Collect routes each batch by its manifest's `purpose`.
 import {
   EXTRACT_PROMPT_VERSION,
-  LABEL_PROMPT_VERSION,
+  LABEL_PROMPT_VERSIONS,
   SCREEN_PROMPT_VERSION,
   SECOND_PASS_PROMPT_VERSION,
   TEXT_BASES_AI,
@@ -59,7 +59,9 @@ export const LabelManifestSchema = z.strictObject({
   purpose: z.literal('labels'),
   model: z.string(),
   prompt_versions: z.strictObject({
-    label: z.literal(LABEL_PROMPT_VERSION),
+    // A batch asked under an earlier label version is still read: collect and the spike's report
+    // read ended batches, and the version is recorded on every findings file.
+    label: z.enum(LABEL_PROMPT_VERSIONS),
     screen: z.literal(SCREEN_PROMPT_VERSION),
   }),
   cache: z.boolean(),

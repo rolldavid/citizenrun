@@ -1,0 +1,685 @@
+import { runAgainstAltText } from '@citizenrun/cards';
+import { createI18n } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { createElement, useImperativeHandle } from 'react';
+import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { NowOverrideContext } from '@/lib/now';
+import { headFake } from '@/test/platform/head';
+import { renderWithProviders, setViewport } from '@/test/render';
+import type { RenderWithProvidersOptions } from '@/test/render';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
+
+import * as fixtures from '../view-models/own-profile.fixtures';
+import type { OwnProfileTab, OwnProfileViewModel } from '../view-models/own-profile.types';
+
+import { OwnProfileScreen, OwnProfileScreenView } from './own-profile-screen';
+
+/** The two methods of the library's list that the screen's lists call. */
+type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
+
+/** What a list hands the list library, as far as the stand-in reads it. */
+type Handed = {
+  ref?: Ref<Handle>;
+  data?: readonly unknown[] | null;
+  renderItem?:
+    ((info: { item: unknown; index: number; target: 'Cell' }) => ReactElement | null) | null;
+  keyExtractor?: (item: unknown, index: number) => string;
+  ItemSeparatorComponent?: ComponentType | null;
+  ListHeaderComponent?: ReactNode;
+  ListFooterComponent?: ReactNode;
+};
+
+// jsdom lays nothing out, so the library draws a header and a footer and no item there. A stand-in
+// that draws every item takes its place.
+vi.mock('@shopify/flash-list', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  function StandIn(props: Handed): ReactElement {
+    const { ref, data, renderItem, keyExtractor } = props;
+    // The stand-in draws no scroll element, so there is nothing to scroll and no node to give.
+    useImperativeHandle(
+      ref,
+      () => ({ scrollToOffset: () => undefined, getScrollableNode: () => null }),
+      [],
+    );
+    const items = data ?? [];
+    return createElement(
+      'div',
+      { 'data-stand-in': 'list' },
+      createElement('div', { 'data-part': 'header' }, props.ListHeaderComponent),
+      items.map((item, index) =>
+        createElement(
+          'div',
+          { key: keyExtractor?.(item, index) ?? String(index), 'data-cell': index },
+          renderItem?.({ item, index, target: 'Cell' }),
+        ),
+      ),
+      createElement('div', { 'data-part': 'footer' }, props.ListFooterComponent),
+    );
+  }
+  return { ...actual, FlashList: StandIn };
+});
+
+// The screen's links go through the router; the screen asks it whether it is in front.
+vi.mock('expo-router', async () => {
+  const { routerModule } = await import('@/test/router-mock');
+  const { TestLink, useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  return {
+    ...routerModule,
+    Link: TestLink,
+    useIsFocused: useTestIsFocused,
+    useNavigation: useTestNavigation,
+  };
+});
+
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
+// that build, and it loads the phone's React Native; the module build is the one that runs on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+// A drawing of the app loads no asset, so a call fails the test.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+
+// The image library does not load in this environment. This stands in for its view: a picture
+// named by nothing, as the header's photo is.
+vi.mock('expo-image', () => ({
+  Image: (): ReactElement => createElement('div', { 'data-stand-in': 'photo' }),
+}));
+
+// The props each Text receives: the page's own styles do not say how many lines a text may take.
+const texts = vi.hoisted(() => {
+  const state: { props: Record<string, unknown>[] } = { props: [] };
+  return state;
+});
+
+vi.mock('react-native', async (importOriginal) => {
+  const actual = await importOriginal<{ Text: ComponentType<Record<string, unknown>> }>();
+  return {
+    ...actual,
+    Text: (props: Record<string, unknown>): ReactElement => {
+      texts.props.push({ ...props });
+      return createElement(actual.Text, props);
+    },
+  };
+});
+
+// The route's screen reads its view-model from a hook; here the hook answers the value a case sets.
+const hook = vi.hoisted(() => {
+  const state: { vm: unknown } = { vm: null };
+  return state;
+});
+
+vi.mock('../view-models/use-own-profile-view-model', () => ({
+  useOwnProfileViewModel: (): unknown => hook.vm,
+}));
+
+type ReadyProfile = Extract<OwnProfileViewModel, { status: 'ready' }>;
+
+const FIXTURES: Readonly<Record<string, OwnProfileViewModel>> = fixtures;
+const t = createI18n().getFixedT('en') as unknown as TFunction;
+/** The moment the fixtures' days were worked out from: their "today". */
+const NOW = new Date();
+const ctx = { locale: 'en', now: NOW };
+const COMPACT = [390, 844] as const;
+const EXPANDED = [1440, 900] as const;
+/** A phone's grid: the screen less its gutters. A cell of three is too narrow for a canvas. */
+const PHONE_GRID = 328;
+/** The profile column's grid at its widest. A cell of three holds a canvas. */
+const WIDE_GRID = 899;
+const MONTH_DAY = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/;
+const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
+const GRID = 'profile.bookmark-grid';
+
+/** Renders the screen from one view-model in a window, in place of whatever was drawn before. */
+function draw(
+  vm: OwnProfileViewModel,
+  viewport: readonly [number, number] = COMPACT,
+  options: RenderWithProvidersOptions = {},
+): HTMLElement {
+  cleanup();
+  texts.props = [];
+  setViewport(viewport[0], viewport[1]);
+  renderWithProviders(
+    <NowOverrideContext.Provider value={NOW}>
+      <OwnProfileScreenView vm={vm} />
+    </NowOverrideContext.Provider>,
+    options,
+  );
+  return screen.getByTestId('profile.screen');
+}
+
+function readyOf(vm: OwnProfileViewModel): ReadyProfile {
+  if (vm.status !== 'ready') {
+    throw new Error('the fixture is not a ready state');
+  }
+  return vm;
+}
+
+/** A ready fixture with its data changed as given. */
+function withData(vm: OwnProfileViewModel, data: Partial<ReadyProfile['data']>): ReadyProfile {
+  const ready = readyOf(vm);
+  return { ...ready, data: { ...ready.data, ...data } };
+}
+
+/**
+ * Tells an element its size, as the first layout does. jsdom lays nothing out, so the handler the
+ * page keeps on the element is called directly:
+ * https://github.com/necolas/react-native-web/blob/0.21.2/packages/react-native-web/src/modules/useElementLayout/index.js
+ */
+function tell(element: Element, width: number, height: number): void {
+  const handler: unknown = Reflect.get(element, '__reactLayoutHandler');
+  if (typeof handler !== 'function') {
+    throw new Error('the element does not read its layout');
+  }
+  act(() => {
+    Reflect.apply(handler, element, [{ nativeEvent: { layout: { x: 0, y: 0, width, height } } }]);
+  });
+}
+
+function readsLayout(element: Element): boolean {
+  return typeof Reflect.get(element, '__reactLayoutHandler') === 'function';
+}
+
+/**
+ * The Bookmarks grid, laid out at this width: it draws nothing until it knows how wide it is. The
+ * panel round it is laid out in the same pass, as a page lays both out together.
+ */
+function gridAt(width: number): HTMLElement {
+  const part = screen.getAllByTestId(GRID).find(readsLayout);
+  if (part === undefined) {
+    throw new Error('the grid does not read its layout');
+  }
+  const panel = screen.getByRole('tabpanel');
+  act(() => {
+    tell(panel, width, width);
+    tell(part, width, width);
+  });
+  return screen.getByTestId(GRID);
+}
+
+/** The words of a part of the page outside its drawings. */
+function nativeWords(part: HTMLElement): string {
+  const copy = part.cloneNode(true) as HTMLElement; // a clone of an element is an element
+  for (const drawing of copy.querySelectorAll('svg')) {
+    drawing.remove();
+  }
+  return copy.textContent;
+}
+
+/** What a screen reader calls an element: its label, or the words in it. */
+function nameOf(element: Element): string {
+  return (element.getAttribute('aria-label') ?? element.textContent).trim();
+}
+
+/** True when `first` stands before `second` in the page. */
+function before(first: Element, second: Element): boolean {
+  return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
+/** The alt text the cell of each bookmark is named by. */
+function altTexts(vm: ReadyProfile): string[] {
+  return vm.data.bookmarks.items.map((entry) =>
+    runAgainstAltText(
+      { office: entry.office, featuredPerson: entry.office.featuredOfficeholder, lastResult: null },
+      t,
+      ctx,
+    ),
+  );
+}
+
+beforeEach(() => {
+  markNavigationReady();
+});
+
+afterEach(() => {
+  cleanup();
+  resetRouterMock();
+  resetNavigationState();
+  hook.vm = null;
+});
+
+describe('OwnProfileScreenView', () => {
+  it('has a fixture for every state', () => {
+    expect(Object.keys(FIXTURES)).toEqual([
+      'ownProfileLoading',
+      'ownProfileError',
+      'ownProfileOffline',
+      'ownProfileRunning',
+      'ownProfileStale',
+      'ownProfileRunningEmpty',
+      'ownProfileBookmarksRows',
+      'ownProfileBookmarksGrid',
+      'ownProfileBookmarksEmpty',
+      'ownProfileNoPhotoNoName',
+      'ownProfileAvatarPending',
+      'ownProfileLongText',
+    ]);
+  });
+
+  // One case a theme and a width, so each stays short on a slow machine.
+  it.each([
+    ['light', COMPACT, PHONE_GRID],
+    ['light', EXPANDED, WIDE_GRID],
+    ['dark', COMPACT, PHONE_GRID],
+    ['dark', EXPANDED, WIDE_GRID],
+  ] as const)('renders every fixture (%s, %j)', (theme, viewport, gridWidth) => {
+    const errors = vi.spyOn(console, 'error');
+    const warnings = vi.spyOn(console, 'warn');
+    for (const [name, vm] of Object.entries(FIXTURES)) {
+      const root = draw(vm, viewport, { theme });
+      if (vm.status === 'ready' && vm.data.tab === 'bookmarks') {
+        gridAt(gridWidth);
+      }
+      // Every state keeps the frame: the screen, one main heading at most, and never a back button.
+      expect(root.getAttribute('data-testid'), name).toBe('profile.screen');
+      expect(screen.queryAllByRole('heading', { level: 1 }).length, name).toBeLessThanOrEqual(1);
+      expect(screen.queryByTestId('shell.app-bar-back'), name).toBeNull();
+      if (vm.status === 'ready') {
+        // The handle in the bar, the header, the tabs, and one panel named by the open tab.
+        expect(screen.getByTestId('profile.settings'), name).toBeTruthy();
+        expect(screen.getByTestId('profile.header'), name).toBeTruthy();
+        expect(screen.getAllByRole('tab'), name).toHaveLength(2);
+        const panel = screen.getByRole('tabpanel');
+        expect(nameOf(panel), name).toBe(vm.data.tab === 'bookmarks' ? 'Bookmarks' : 'Running');
+      }
+      // Everything a person can press carries an id.
+      for (const element of root.querySelectorAll('[role="button"], [role="link"], a')) {
+        expect(element.getAttribute('data-testid') ?? '', name).toMatch(TEST_ID);
+      }
+    }
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+    errors.mockRestore();
+    warnings.mockRestore();
+  });
+
+  it('the app bar', () => {
+    const root = draw(fixtures.ownProfileRunning);
+    // The handle stands in the bar, above the header, and is no heading.
+    const handle = screen.getByText('@test_fixture');
+    const header = screen.getByTestId('profile.header');
+    expect(header.contains(handle)).toBe(false);
+    expect(before(handle, header)).toBe(true);
+    expect(handle.getAttribute('role')).not.toBe('heading');
+    expect(root.querySelector('h1')?.textContent ?? 'Fixture Person').toBe('Fixture Person');
+    // The way into settings is named and goes where the view-model says.
+    const settings = screen.getByTestId('profile.settings');
+    expect(settings.getAttribute('role')).toBe('button');
+    expect(nameOf(settings)).toBe('Settings');
+    expect(before(handle, settings)).toBe(true);
+    fireEvent.click(settings);
+    expect(routerCalls.at(-1)).toEqual({ op: 'push', path: '/settings' });
+    // A tab's root has nothing to go back to.
+    expect(screen.queryByTestId('shell.app-bar-back')).toBeNull();
+  });
+
+  it('the header', () => {
+    draw(fixtures.ownProfileRunning);
+    const header = screen.getByTestId('profile.header');
+    // The name is the screen's first heading: the bar shows the handle, not a title.
+    const headings = screen.getAllByRole('heading', { level: 1 });
+    expect(headings).toHaveLength(1);
+    expect(headings[0]?.textContent).toBe('Fixture Person');
+    expect(header.contains(headings[0] ?? null)).toBe(true);
+    expect(within(header).getByText('Night shift, day questions.')).toBeTruthy();
+    // One action: the way into editing the profile, as a link.
+    const edit = screen.getByTestId('profile.edit');
+    expect(nameOf(edit)).toBe('Edit profile');
+    expect(edit.getAttribute('role')).toBe('link');
+    expect(edit.getAttribute('href')).toBe('/settings/profile');
+    expect(within(header).getAllByRole('link')).toEqual([edit]);
+    expect(within(header).queryAllByRole('button')).toHaveLength(0);
+    // No counts, and no zero in their place.
+    expect(header.textContent).not.toMatch(/\d/);
+    expect(header.textContent).not.toMatch(/posts?|followers?|following/i);
+  });
+
+  it('a link is offered by its domain', () => {
+    draw(
+      withData(fixtures.ownProfileRunning, {
+        me: {
+          ...readyOf(fixtures.ownProfileRunning).data.me,
+          link: 'https://www.example.test/fixture',
+        },
+      }),
+    );
+    const link = screen.getByTestId('profile.header-link');
+    expect(link.textContent).toBe('example.test');
+    expect(link.getAttribute('href')).toBe('https://www.example.test/fixture');
+    // An address that is no https link is not offered as one.
+    draw(
+      withData(fixtures.ownProfileRunning, {
+        me: {
+          ...readyOf(fixtures.ownProfileRunning).data.me,
+          link: 'http://example.test/fixture',
+        },
+      }),
+    );
+    expect(screen.queryByTestId('profile.header-link')).toBeNull();
+  });
+
+  it('the tabs', () => {
+    const onTabChange = vi.fn<(tab: OwnProfileTab) => void>();
+    draw(withData(fixtures.ownProfileRunning, { onTabChange }));
+    const list = screen.getByRole('tablist');
+    expect(nameOf(list)).toBe('Your profile');
+    expect(screen.getAllByRole('tablist')).toHaveLength(1);
+    const tabs = within(list).getAllByRole('tab');
+    expect(tabs.map((tab) => tab.getAttribute('data-testid'))).toEqual([
+      'profile.tab-running',
+      'profile.tab-bookmarks',
+    ]);
+    expect(tabs.map(nameOf)).toEqual(['Running', 'Bookmarks']);
+    expect(screen.getByTestId('profile.tab-running').getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByTestId('profile.tab-bookmarks').getAttribute('aria-selected')).toBe('false');
+    // The tabs stand under the header and over the rows.
+    expect(before(screen.getByTestId('profile.header'), list)).toBe(true);
+    expect(before(list, screen.getAllByTestId('profile.running-row')[0] ?? list)).toBe(true);
+    fireEvent.click(screen.getByTestId('profile.tab-bookmarks'));
+    expect(onTabChange).toHaveBeenCalledTimes(1);
+    expect(onTabChange).toHaveBeenLastCalledWith('bookmarks');
+    // The open tab is showing already: a press on it asks for nothing.
+    fireEvent.click(screen.getByTestId('profile.tab-running'));
+    expect(onTabChange).toHaveBeenCalledTimes(1);
+
+    draw(withData(fixtures.ownProfileBookmarksRows, { onTabChange }));
+    // The header and the tabs are there before the grid knows its width, and once after it does.
+    expect(screen.getAllByRole('tablist')).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    gridAt(PHONE_GRID);
+    expect(screen.getAllByRole('tablist')).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByTestId('profile.tab-bookmarks').getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(screen.getByTestId('profile.tab-running'));
+    expect(onTabChange).toHaveBeenLastCalledWith('running');
+  });
+
+  it('running rows', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      const vm = fixtures.ownProfileRunning;
+      draw(vm, viewport);
+      // Rows at every width, never a grid.
+      const rows = screen.getAllByTestId('profile.running-row');
+      expect(rows).toHaveLength(4);
+      expect(screen.queryByTestId(GRID)).toBeNull();
+      expect(rows.map((row) => row.getAttribute('href'))).toEqual(
+        vm.data.running.items.map((entry) => `/office/${entry.declaration.office.slug}/run`),
+      );
+      for (const row of rows) {
+        expect(row.getAttribute('role')).toBe('link');
+        expect(row.getAttribute('href')).toMatch(/^\/office\/[a-z0-9-]+\/run$/);
+        // The closing date, never a day count alone.
+        expect(nameOf(row)).toMatch(MONTH_DAY);
+      }
+      const names = rows.map(nameOf);
+      expect(names[0]).toContain('Fixture County Treasurer. Only you can see this. closes ');
+      expect(names[1]).toContain(
+        'Fixture School Board Member. Public · listed as not verified. 5 days to file. closes ',
+      );
+      expect(names[2]).toContain(
+        'Fixture Water Board Director. Public · no longer listed. closed ',
+      );
+      expect(names[3]).toContain('Fixture City Council Member. Filed · verified. closes ');
+      // A row is the way to the run plan and nothing else: no Run button anywhere.
+      const panel = screen.getByRole('tabpanel');
+      for (const button of within(panel).queryAllByRole('button')) {
+        expect(nameOf(button)).not.toMatch(/^Run\b/);
+      }
+      expect(screen.queryByRole('button', { name: /^Run\b/ })).toBeNull();
+      expect(screen.getByTestId('profile.running-list')).toBeTruthy();
+    }
+  });
+
+  it('bookmarks as row cards on a phone', () => {
+    const vm = fixtures.ownProfileBookmarksRows;
+    draw(vm);
+    const grid = gridAt(PHONE_GRID);
+    const cards = within(grid)
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('data-testid') !== 'profile.edit');
+    // Every bookmark is a row card that opens its office, under the grid's id for it.
+    expect(cards).toHaveLength(2);
+    expect(cards.map((card) => card.getAttribute('data-testid'))).toEqual(
+      vm.data.bookmarks.items.map((entry) => `${GRID}-${entry.office.id}`),
+    );
+    expect(cards.map((card) => card.getAttribute('href'))).toEqual(
+      vm.data.bookmarks.items.map((entry) => `/office/${entry.office.slug}`),
+    );
+    // Native text: the title, and the closing line with its date.
+    expect(nameOf(cards[0] ?? grid)).toContain('Fixture Library Trustee');
+    expect(nameOf(cards[0] ?? grid)).toMatch(/closes .*\b[A-Z][a-z]{2} \d{1,2}\b/);
+    expect(nativeWords(grid)).toContain('Fixture Library Trustee');
+    expect(nativeWords(grid)).toContain('Fixture Parks Commissioner');
+    // No canvas: a card's words are drawn by no svg.
+    expect(grid.querySelectorAll('svg text')).toHaveLength(0);
+
+    // Seven bookmarks at a phone's width are seven row cards too.
+    draw(fixtures.ownProfileBookmarksGrid);
+    const seven = gridAt(PHONE_GRID);
+    expect(
+      within(seven)
+        .getAllByRole('link')
+        .filter((link) => link.getAttribute('data-testid') !== 'profile.edit'),
+    ).toHaveLength(7);
+    expect(seven.querySelectorAll('svg text')).toHaveLength(0);
+    expect(nativeWords(seven)).toContain('filing deadline not known yet');
+  });
+
+  it('bookmarks as thumbnails on a wide grid', () => {
+    const vm = fixtures.ownProfileBookmarksGrid;
+    draw(vm, EXPANDED);
+    const grid = gridAt(WIDE_GRID);
+    const cells = within(grid)
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('data-testid') !== 'profile.edit');
+    // Seven canvas cells, each a link named by the card's alt text.
+    expect(cells).toHaveLength(7);
+    expect(cells.map(nameOf)).toEqual(altTexts(vm));
+    expect(cells.map((cell) => cell.getAttribute('href'))).toEqual(
+      vm.data.bookmarks.items.map((entry) => `/office/${entry.office.slug}`),
+    );
+    expect(cells.map((cell) => cell.getAttribute('data-testid'))).toEqual(
+      vm.data.bookmarks.items.map((entry) => `${GRID}-${entry.office.id}`),
+    );
+    // Each is a thumbnail, drawn under its link: the office's words are the canvas's, not the page's.
+    expect(grid.querySelectorAll('svg text').length).toBeGreaterThanOrEqual(7);
+    expect(nativeWords(grid)).not.toContain('Fixture Library Trustee');
+
+    // The same two bookmarks that are row cards on a phone are thumbnails here.
+    draw(fixtures.ownProfileBookmarksRows, EXPANDED);
+    const two = gridAt(WIDE_GRID);
+    expect(two.querySelectorAll('svg text').length).toBeGreaterThanOrEqual(2);
+    expect(nativeWords(two)).not.toContain('Fixture Library Trustee');
+  });
+
+  it('empty tabs', () => {
+    draw(fixtures.ownProfileRunningEmpty);
+    expect(
+      screen.getByRole('heading', { name: 'You are not running for anything yet.' }),
+    ).toBeTruthy();
+    expect(screen.getByText('Tap Run on an office to start a private plan.')).toBeTruthy();
+    const explore = screen.getByTestId('profile.empty-explore');
+    expect(nameOf(explore)).toBe('Explore offices');
+    expect(explore.getAttribute('href')).toBe('/explore');
+    // The header and the tabs stay above the sentence, and the name stays the first heading.
+    const name = screen.getByRole('heading', { level: 1 });
+    expect(name.textContent).toBe('Fixture Person');
+    expect(before(screen.getByRole('tablist'), explore)).toBe(true);
+    expect(screen.queryAllByTestId('profile.running-row')).toHaveLength(0);
+
+    draw(fixtures.ownProfileBookmarksEmpty);
+    gridAt(PHONE_GRID);
+    expect(screen.getByRole('heading', { name: 'Nothing saved yet.' })).toBeTruthy();
+    expect(
+      screen.getByText('Bookmark an office and it stays here with its filing date.'),
+    ).toBeTruthy();
+    expect(screen.getByTestId('profile.empty-explore').getAttribute('href')).toBe('/explore');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Fixture Person');
+    expect(screen.getByTestId('profile.tab-bookmarks').getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('no photo and no name', () => {
+    draw(fixtures.ownProfileNoPhotoNoName);
+    const header = screen.getByTestId('profile.header');
+    // The handle stands as the heading, once in the header.
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading.textContent).toBe('test_fixture');
+    expect(within(header).getAllByText('test_fixture')).toEqual([heading]);
+    // The disc holds the handle's first letter; the type role draws it as a capital.
+    const initial = within(header).getByText(/^t$/i);
+    expect(header.contains(initial)).toBe(true);
+    expect(before(initial, heading)).toBe(true);
+    expect(document.querySelector('[data-stand-in="photo"]')).toBeNull();
+    // The bar still says whose profile it is.
+    expect(screen.getByText('@test_fixture')).toBeTruthy();
+  });
+
+  it('a pending photo', () => {
+    draw(fixtures.ownProfileAvatarPending);
+    const header = screen.getByTestId('profile.header');
+    const note = within(header).getByText('Your new photo is being checked.');
+    // Under the bio, and over the way into editing.
+    expect(before(within(header).getByText('Night shift, day questions.'), note)).toBe(true);
+    expect(before(note, screen.getByTestId('profile.edit'))).toBe(true);
+    expect(header.querySelector('[data-stand-in="photo"]')).not.toBeNull();
+    // No other profile says it.
+    draw(fixtures.ownProfileRunning);
+    expect(screen.queryByText('Your new photo is being checked.')).toBeNull();
+  });
+
+  it('long text', () => {
+    const vm = fixtures.ownProfileLongText;
+    const { bio, name } = vm.data.me;
+    if (bio === null || name === null) throw new Error('the fixture has no long text');
+    for (const scale of [1, 1.3]) {
+      draw(vm, [360, 740], { textScale: scale });
+      // The bio is drawn whole: no line limit and no fixed height, at any text size.
+      const drawn = screen.getByText(bio);
+      const given = texts.props.find((props) => props['children'] === bio);
+      expect(given, String(scale)).toBeDefined();
+      expect(given?.['numberOfLines'], String(scale)).toBeUndefined();
+      expect(drawn.style.height, String(scale)).toBe('');
+      expect(drawn.style.maxHeight, String(scale)).toBe('');
+      expect(drawn.style.webkitLineClamp, String(scale)).toBe('');
+      // So is the name, which stays the first heading.
+      const heading = screen.getByRole('heading', { level: 1 });
+      expect(heading.textContent, String(scale)).toBe(name);
+      expect(heading.style.webkitLineClamp, String(scale)).toBe('');
+      expect(heading.style.height, String(scale)).toBe('');
+      // The link is offered by its domain alone.
+      expect(screen.getByTestId('profile.header-link').textContent, String(scale)).toBe(
+        'example.test',
+      );
+      // A long office title takes two lines at most; its line and its date stay.
+      const rows = screen.getAllByTestId('profile.running-row');
+      expect(rows, String(scale)).toHaveLength(2);
+      for (const [index, row] of rows.entries()) {
+        const title = vm.data.running.items[index]?.declaration.office.title ?? '';
+        expect(title, String(scale)).toHaveLength(120);
+        expect(within(row).getByText(title).style.webkitLineClamp, String(scale)).toBe('2');
+        expect(nameOf(row), String(scale)).toMatch(MONTH_DAY);
+      }
+    }
+  });
+
+  it('a tab that is still loading keeps the header', () => {
+    const ready = readyOf(fixtures.ownProfileBookmarksRows);
+    draw(
+      withData(ready, {
+        bookmarks: { ...ready.data.bookmarks, items: [], status: 'loading' },
+      }),
+    );
+    gridAt(PHONE_GRID);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Fixture Person');
+    expect(screen.getByTestId('profile.tab-bookmarks').getAttribute('aria-selected')).toBe('true');
+    expect(screen.getAllByRole('progressbar').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('heading', { name: 'Nothing saved yet.' })).toBeNull();
+  });
+
+  it('a tab whose page failed offers to try again', () => {
+    const onRetryMore = vi.fn<() => void>();
+    const ready = readyOf(fixtures.ownProfileRunning);
+    draw(
+      withData(ready, {
+        running: { ...ready.data.running, status: 'moreFailed', onRetryMore },
+      }),
+    );
+    expect(screen.getAllByTestId('profile.running-row')).toHaveLength(4);
+    fireEvent.click(screen.getByTestId('profile.running-list-retry-more'));
+    expect(onRetryMore).toHaveBeenCalledTimes(1);
+  });
+
+  it('generic states', () => {
+    // Loading: blocks in the shape of the header and the rows, with the tab words between them.
+    draw(fixtures.ownProfileLoading);
+    const blocks = screen.getAllByRole('progressbar', { hidden: true });
+    // The header's disc and its lines, then three rows.
+    expect(blocks).toHaveLength(5);
+    for (const block of blocks) {
+      expect(block.getAttribute('aria-label')).toBe('Loading');
+    }
+    // A screen reader meets one of them: the others say nothing new.
+    expect(screen.getAllByRole('progressbar')).toHaveLength(1);
+    expect(screen.getAllByRole('tab').map(nameOf)).toEqual(['Running', 'Bookmarks']);
+    expect(screen.getByTestId('profile.tab-running').getAttribute('aria-selected')).toBe('true');
+    // The bar says nothing of the viewer yet.
+    expect(screen.queryByTestId('profile.settings')).toBeNull();
+    expect(screen.queryByText(/^@/)).toBeNull();
+    expect(screen.queryByTestId('profile.header')).toBeNull();
+
+    // Error: the sentence is the screen's heading, and the button asks again.
+    const onRetry = vi.fn<() => void>();
+    draw({ ...fixtures.ownProfileError, onRetry });
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe("This didn't load.");
+    const retry = screen.getByTestId('profile.retry');
+    expect(nameOf(retry)).toBe('Try again');
+    fireEvent.click(retry);
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('profile.settings')).toBeNull();
+    expect(screen.queryByRole('tablist')).toBeNull();
+
+    // Offline with nothing kept: its own sentence, and the same way to ask again.
+    draw({ ...fixtures.ownProfileOffline, onRetry });
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('No connection.');
+    expect(screen.getByText('This screen needs a connection the first time.')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('profile.retry'));
+    expect(onRetry).toHaveBeenCalledTimes(2);
+
+    // Stale: the kept profile under the offline line.
+    draw(fixtures.ownProfileStale);
+    const line = screen.getByText('No connection. This may be out of date.');
+    expect(before(line, screen.getByTestId('profile.header'))).toBe(true);
+    expect(screen.getAllByTestId('profile.running-row')).toHaveLength(4);
+    draw(fixtures.ownProfileRunning);
+    expect(screen.queryByText('No connection. This may be out of date.')).toBeNull();
+  });
+});
+
+describe('OwnProfileScreen', () => {
+  it('titles the document and draws its view-model', () => {
+    hook.vm = fixtures.ownProfileRunning;
+    cleanup();
+    setViewport(COMPACT[0], COMPACT[1]);
+    renderWithProviders(
+      <NowOverrideContext.Provider value={NOW}>
+        <OwnProfileScreen />
+      </NowOverrideContext.Provider>,
+    );
+    expect(headFake.title()).toMatch(/^Profile · .+$/);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Fixture Person');
+    expect(screen.getAllByTestId('profile.running-row')).toHaveLength(4);
+  });
+});

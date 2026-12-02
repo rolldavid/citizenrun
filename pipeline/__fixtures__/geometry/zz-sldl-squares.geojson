@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "STATEFP": "99", "GEOID": "99001", "NAMELSAD": "Fixture State House District 1" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-80, 35], [-79.5, 35], [-79.5, 35.5], [-80, 35.5], [-80, 35]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "STATEFP": "99", "GEOID": "99002", "NAMELSAD": "Fixture State House District 2" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-79.5, 35], [-79, 35], [-79, 35.5], [-79.5, 35.5], [-79.5, 35]]]
+      }
+    }
+  ]
+}

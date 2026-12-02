@@ -1,0 +1,452 @@
+import { eachZone } from '@citizenrun/shared/testing';
+import { describe, expect, it } from 'vitest';
+import { CA_FIXTURES } from '../__fixtures__/ca/index.ts';
+import { daysBefore, isBusinessDay, roll } from '../dates.ts';
+import { runStateRulesSuite } from '../testing/check-fixtures.ts';
+import type { RuleDeclaration } from '../testing/check-fixtures.ts';
+import type { ContestRef, OfficeRef, TrackOut } from '../types.ts';
+import { CA_PARTIES, caRules } from './ca.ts';
+import { assertRunPlanTemplate } from './run-plan-table.ts';
+
+/**
+ * Every rolled field closes on a fixed weekday that no holiday the module lists can reach: the 88th
+ * day before a Tuesday primary is a Friday from 4 to 11 December (March) or 6 to 12 March (June),
+ * and the 14th day is a Tuesday from 16 to 23 February (March) or 19 to 25 May (June). The opening
+ * days do not move: the Secretary of State's calendars open the window on a holiday (Monday
+ * 15 February 2016, 12 February 2018, 11 November 2019), so they are not rolled fields.
+ */
+const DECLARED_RULES: readonly RuleDeclaration[] = [
+  {
+    id: 'ca.ca_voter_nominated.nonpartisan',
+    trackSet: 'ca_voter_nominated',
+    track: 'nonpartisan',
+    rolled: {
+      never: true,
+      fields: ['closesOn'],
+      reason:
+        'Elections Code 8020(b) closes on the 88th day before a Tuesday primary, a Friday from 4 to 11 December or 6 to 12 March, which no holiday of Government Code 6700 or 6701 reaches.',
+    },
+  },
+  {
+    id: 'ca.ca_voter_nominated.write_in',
+    trackSet: 'ca_voter_nominated',
+    track: 'write_in',
+    rolled: {
+      never: true,
+      fields: ['closesOn'],
+      reason:
+        'Elections Code 8601 closes on the 14th day before a Tuesday primary, a Tuesday from 16 to 23 February or 19 to 25 May, which no holiday the module lists reaches.',
+    },
+  },
+  {
+    id: 'ca.ca_party_committee.party_primary',
+    trackSet: 'ca_party_committee',
+    track: 'party_primary',
+    rolled: {
+      never: true,
+      fields: ['closesOn'],
+      reason:
+        'Elections Code 8020(b) closes on the 88th day before the presidential primary, a Friday from 4 to 11 December or 6 to 12 March, which no holiday of Government Code 6700 or 6701 reaches.',
+    },
+  },
+  {
+    id: 'ca.ca_judicial.nonpartisan',
+    trackSet: 'ca_judicial',
+    track: 'nonpartisan',
+    rolled: {
+      calendarFixed: true,
+      fields: ['closesOn'],
+      monthDay: '08-15',
+      source: {
+        url: 'https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-07-general-election-calendar.pdf',
+        quote:
+          '*Deadline falls on a weekend or state holiday; it does not move forward to the next business day.',
+      },
+      reason:
+        'The retention declaration closes on 15 August, the day before August 16 of Cal. Const. art. VI, § 16(d)(1); the Secretary of State marks it as not moving to the next business day (Saturday 15 August 2026).',
+    },
+  },
+];
+
+// Every office of a voter-nominated primary files on the one nonpartisan track, so the suite gets no
+// partisan office type with a party primary and an independent case (PIPE-rules-fixtures rule 2).
+runStateRulesSuite({
+  state: 'CA',
+  rules: caRules,
+  fixtures: CA_FIXTURES,
+  declaredRules: DECLARED_RULES,
+  officialHosts: ['sos.ca.gov', 'leginfo.legislature.ca.gov'],
+  partisanOfficeTypes: [],
+  partyPrimaryExempt: true,
+});
+
+function office(overrides: Partial<OfficeRef>): OfficeRef {
+  return {
+    state: 'CA',
+    templateKey: 'state-house',
+    officeTypeId: 'state-house',
+    jurisdictionKind: 'state',
+    countyGeoid: null,
+    partisan: false,
+    schedule: 'ca_statewide_primary',
+    trackSet: 'ca_voter_nominated',
+    staggerGroup: null,
+    termYears: 2,
+    payAnnualCents: null,
+    population: null,
+    ...overrides,
+  };
+}
+
+function track(tracks: readonly TrackOut[], kind: TrackOut['track']): TrackOut {
+  const found = tracks.filter((t) => t.track === kind);
+  expect(found).toHaveLength(1);
+  const [only] = found;
+  if (only === undefined) {
+    throw new Error(`no ${kind} track`);
+  }
+  return only;
+}
+
+const PRIMARY_2026: ContestRef = { date: '2026-06-02', kind: 'primary', party: null };
+
+describe('CA rules module', () => {
+  it('the 2026 primary window', async () => {
+    await eachZone(() => {
+      const nonpartisan = track(
+        caRules.filingTracks({ office: office({}), contest: PRIMARY_2026 }),
+        'nonpartisan',
+      );
+      expect(nonpartisan.opensOn?.value).toBe('2026-02-09');
+      expect(nonpartisan.closesOn.value).toBe('2026-03-06');
+      expect(nonpartisan.closesTime?.value).toBe('17:00');
+      expect(nonpartisan.closesTime?.citation.quote).toContain('5 p.m.');
+    });
+  });
+
+  it('a top-two contest has no party', async () => {
+    await eachZone(() => {
+      for (const year of [2026, 2028, 2030]) {
+        const contests = caRules.contests({ office: office({}), year });
+        expect(contests.map((c) => c.kind)).toEqual(['primary', 'general']);
+        for (const contest of contests) {
+          expect(contest.party).toBeNull();
+          expect(contest.electsOutright).toBe(false);
+          const tracks = caRules.filingTracks({ office: office({}), contest });
+          expect(tracks.filter((t) => t.track === 'party_primary')).toEqual([]);
+        }
+      }
+      // The presidential primary is in March, the gubernatorial one in June (Elections Code § 1000).
+      expect(caRules.contests({ office: office({}), year: 2028 })[0]?.date).toBe('2028-03-07');
+      expect(caRules.contests({ office: office({}), year: 2030 })[0]?.date).toBe('2030-06-04');
+    });
+  });
+
+  it('county central committees have a party primary', async () => {
+    await eachZone(() => {
+      const committee = office({
+        templateKey: 'county-central-committee',
+        officeTypeId: 'party-committee',
+        jurisdictionKind: 'party',
+        schedule: 'ca_presidential_primary_committee',
+        trackSet: 'ca_party_committee',
+        termYears: null,
+      });
+      const contests = caRules.contests({ office: committee, year: 2028 });
+      expect(contests.map((c) => c.party)).toEqual([...CA_PARTIES]);
+      for (const contest of contests) {
+        expect(contest.date).toBe('2028-03-07');
+        const primary = track(
+          caRules.filingTracks({ office: committee, contest }),
+          'party_primary',
+        );
+        expect(primary.opensOn?.value).toBe(daysBefore('2028-03-07', 158));
+        expect(primary.closesOn.value).toBe(daysBefore('2028-03-07', 88));
+      }
+      expect(caRules.contests({ office: committee, year: 2026 })).toEqual([]);
+    });
+  });
+
+  it('no extension track', async () => {
+    await eachZone(() => {
+      const tracks = caRules.filingTracks({ office: office({}), contest: PRIMARY_2026 });
+      expect(tracks.map((t) => t.track)).toEqual(['nonpartisan', 'write_in']);
+      // The § 8022 extension to the 83rd day is never a track (D-330).
+      expect(tracks.some((t) => t.closesOn.value === daysBefore(PRIMARY_2026.date, 83))).toBe(
+        false,
+      );
+      expect(track(tracks, 'nonpartisan').closesOn.value).toBe(daysBefore(PRIMARY_2026.date, 88));
+    });
+  });
+
+  it('the in-lieu petition is an alternative', async () => {
+    await eachZone(() => {
+      const in2026 = track(
+        caRules.filingTracks({ office: office({}), contest: PRIMARY_2026 }),
+        'nonpartisan',
+      );
+      expect(in2026.alternatives).toHaveLength(1);
+      expect(in2026.alternatives[0]?.kind).toBe('petition_in_lieu_of_fee');
+      expect(in2026.alternatives[0]?.signatures.value).toEqual({ kind: 'fixed', count: 857 });
+      expect(in2026.alternatives[0]?.signatures.citation.citation).toBe(
+        'Cal. Elections Code § 8162(b)',
+      );
+      const primary2028: ContestRef = { date: '2028-03-07', kind: 'primary', party: null };
+      const in2028 = track(
+        caRules.filingTracks({ office: office({}), contest: primary2028 }),
+        'nonpartisan',
+      );
+      expect(in2028.alternatives[0]?.signatures.value).toEqual({ kind: 'fixed', count: 1000 });
+      expect(in2028.alternatives[0]?.signatures.citation.citation).toBe(
+        'Cal. Elections Code § 8106(a)',
+      );
+    });
+  });
+
+  it('pension trustees have no contest', async () => {
+    await eachZone(() => {
+      const trustee = office({
+        templateKey: 'calpers-board-member',
+        officeTypeId: 'pension-board',
+        schedule: 'ca_pension_board',
+        trackSet: 'ca_no_filing',
+        termYears: 4,
+      });
+      for (let year = 2026; year <= 2032; year++) {
+        expect(caRules.contests({ office: trustee, year })).toEqual([]);
+      }
+    });
+  });
+
+  it('nonpartisan primaries elect a majority winner', async () => {
+    await eachZone(() => {
+      const sheriff = office({
+        templateKey: 'sheriff',
+        officeTypeId: 'sheriff',
+        jurisdictionKind: 'county',
+        schedule: 'ca_county_presidential',
+        trackSet: 'ca_local_nonpartisan',
+        termYears: 4,
+      });
+      expect(caRules.contests({ office: sheriff, year: 2024 })).toEqual([]);
+      const in2028 = caRules.contests({ office: sheriff, year: 2028 });
+      expect(in2028.map((c) => [c.date, c.kind, c.electsOutright])).toEqual([
+        ['2028-03-07', 'primary', true],
+        ['2028-11-07', 'general', false],
+      ]);
+      const assessor = office({ ...sheriff, schedule: 'ca_county_primary' });
+      expect(caRules.contests({ office: assessor, year: 2026 }).map((c) => c.date)).toEqual([
+        '2026-06-02',
+        '2026-11-03',
+      ]);
+      expect(caRules.contests({ office: assessor, year: 2028 })).toEqual([]);
+    });
+  });
+
+  it('district and school elections fall in November of odd years', async () => {
+    await eachZone(() => {
+      const district = office({
+        templateKey: 'healthcare-district-director',
+        officeTypeId: 'hospital-district-board',
+        jurisdictionKind: 'special_district',
+        schedule: 'ca_udel_odd',
+        trackSet: 'ca_local_nonpartisan',
+        termYears: 4,
+      });
+      expect(caRules.contests({ office: district, year: 2026 })).toEqual([]);
+      const [general] = caRules.contests({ office: district, year: 2027 });
+      expect(general?.date).toBe('2027-11-02');
+      expect(general?.dateCitation.citation).toBe('Cal. Elections Code § 1303(a)');
+      if (general !== undefined) {
+        const declaration = track(
+          caRules.filingTracks({ office: district, contest: general }),
+          'nonpartisan',
+        );
+        expect(declaration.opensOn?.value).toBe(daysBefore('2027-11-02', 113));
+        expect(declaration.closesOn.value).toBe(daysBefore('2027-11-02', 88));
+      }
+      const school = office({ ...district, jurisdictionKind: 'school_district' });
+      expect(caRules.contests({ office: school, year: 2027 })[0]?.dateCitation.citation).toBe(
+        'Cal. Elections Code § 1302(a)',
+      );
+    });
+  });
+
+  it('a city sets its own election date', async () => {
+    await eachZone(() => {
+      const council = office({
+        templateKey: 'city-council',
+        officeTypeId: 'city-council',
+        jurisdictionKind: 'city',
+        schedule: 'ca_local_general',
+        trackSet: 'ca_local_nonpartisan',
+        termYears: 4,
+      });
+      for (let year = 2026; year <= 2029; year++) {
+        expect(caRules.contests({ office: council, year })).toEqual([]);
+      }
+    });
+  });
+
+  it('the retention declaration closes on 15 August', async () => {
+    await eachZone(() => {
+      const justice = office({
+        templateKey: 'court-of-appeal-justice',
+        officeTypeId: 'state-appellate-judge',
+        schedule: 'ca_statewide_general',
+        trackSet: 'ca_judicial',
+        termYears: 12,
+      });
+      const [general] = caRules.contests({ office: justice, year: 2030 });
+      expect(general?.date).toBe('2030-11-05');
+      expect(caRules.contests({ office: justice, year: 2028 })).toEqual([]);
+      if (general !== undefined) {
+        const retention = track(
+          caRules.filingTracks({ office: justice, contest: general }),
+          'nonpartisan',
+        );
+        expect(retention.closesOn.value).toBe('2030-08-15');
+        expect(retention.opensOn).toBeNull();
+      }
+    });
+  });
+
+  it('holidays carry citations', async () => {
+    await eachZone(() => {
+      for (let year = 2026; year <= 2028; year++) {
+        const calendar = caRules.holidays(year);
+        expect(calendar.state).toBe('CA');
+        for (const holiday of calendar.holidays) {
+          expect(holiday.citation.sourceUrl.startsWith('https://')).toBe(true);
+          expect(holiday.citation.quote.trim()).not.toBe('');
+          expect(holiday.date.startsWith(`${String(year)}-`)).toBe(true);
+        }
+      }
+      const dates = caRules.holidays(2026).holidays.map((h) => h.date);
+      // Friday after Thanksgiving (Elections Code § 15), Native American Day (fourth Friday in September).
+      expect(dates).toContain('2026-11-27');
+      expect(dates).toContain('2026-09-25');
+      // Lincoln Day, 12 February 2028, is a Saturday: § 6701(a) moves only Sunday holidays.
+      expect(caRules.holidays(2028).holidays.map((h) => h.date)).toContain('2028-02-12');
+      // Veterans Day 2028 is a Saturday: § 6701(b) makes the Friday before a holiday.
+      expect(caRules.holidays(2028).holidays.map((h) => h.date)).toContain('2028-11-10');
+      // July 4, 2027 is a Sunday: § 6701(a) makes the Monday after a holiday.
+      expect(caRules.holidays(2027).holidays.map((h) => h.date)).toContain('2027-07-05');
+    });
+  });
+
+  it('a deadline on a holiday moves to the next business day (Elections Code § 15)', async () => {
+    await eachZone(() => {
+      const cal = caRules.holidays(2026);
+      expect(isBusinessDay('2026-11-27', cal)).toBe(false);
+      expect(roll('2026-11-26', 'next_business_day', cal)).toBe('2026-11-30');
+      expect(roll('2026-03-31', 'next_business_day', cal)).toBe('2026-04-01');
+    });
+  });
+
+  it('every schedule and track set answers, and an unknown one throws', async () => {
+    await eachZone(() => {
+      for (const schedule of caRules.schedules) {
+        expect(() => caRules.contests({ office: office({ schedule }), year: 2026 })).not.toThrow();
+      }
+      for (const trackSet of caRules.trackSets) {
+        expect(() =>
+          caRules.filingTracks({ office: office({ trackSet }), contest: PRIMARY_2026 }),
+        ).not.toThrow();
+      }
+      expect(() =>
+        caRules.contests({ office: office({ schedule: 'ca_nonexistent' }), year: 2026 }),
+      ).toThrow(new RangeError('ca: unknown schedule ca_nonexistent'));
+      expect(() => caRules.holidays(2014)).toThrow(RangeError);
+    });
+  });
+
+  it('county pay is left to each county', () => {
+    expect(
+      caRules.countyPay({ office: office({ officeTypeId: 'sheriff' }), year: 2026 }),
+    ).toBeNull();
+  });
+});
+
+describe('CA run plans', () => {
+  const GENERIC = [
+    'check_eligibility',
+    'choose_ballot_line',
+    'collect_signatures',
+    'prepare_declaration',
+    'register_committee',
+    'pay_filing_fee',
+    'file_paperwork',
+    'confirm_on_ballot',
+  ];
+
+  it('run plan for a voter-nominated filer', () => {
+    const t = caRules.runPlan('state-house', 'nonpartisan', '2026-02-09');
+    expect(t).not.toBeNull();
+    if (t === null) {
+      return;
+    }
+    assertRunPlanTemplate(t, 'CA');
+    expect(t.steps.map((s) => s.id)).toEqual(GENERIC);
+    // Nomination papers are delivered with the declaration by 5 p.m. on the 88th day (§ 8020(b)).
+    expect(t.steps.map((s) => [s.id, s.anchor])).toEqual([
+      ['check_eligibility', null],
+      ['choose_ballot_line', null],
+      ['collect_signatures', 'closes_on'],
+      ['prepare_declaration', 'closes_on'],
+      ['register_committee', null],
+      ['pay_filing_fee', 'closes_on'],
+      ['file_paperwork', 'closes_on'],
+      ['confirm_on_ballot', null],
+    ]);
+    expect(t.steps.find((s) => s.id === 'collect_signatures')?.note?.quote).toContain('88th day');
+  });
+
+  it('run plan for a local nonpartisan filer', () => {
+    const t = caRules.runPlan('city-council', 'nonpartisan', '2026-02-09');
+    expect(t).not.toBeNull();
+    if (t === null) {
+      return;
+    }
+    assertRunPlanTemplate(t, 'CA');
+    expect(t.steps.map((s) => s.id)).toEqual(GENERIC);
+    expect(t.steps.map((s) => [s.id, s.anchor])).toEqual([
+      ['check_eligibility', null],
+      ['choose_ballot_line', null],
+      ['collect_signatures', 'petition_due'],
+      ['prepare_declaration', 'closes_on'],
+      ['register_committee', null],
+      ['pay_filing_fee', 'closes_on'],
+      ['file_paperwork', 'closes_on'],
+      ['confirm_on_ballot', null],
+    ]);
+    expect(t.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation).toBe(
+      'Cal. Elections Code § 10510(a)',
+    );
+  });
+
+  it('run plan for a county central committee filer', () => {
+    const t = caRules.runPlan('party-committee', 'party_primary', '2026-02-09');
+    expect(t).not.toBeNull();
+    if (t === null) {
+      return;
+    }
+    assertRunPlanTemplate(t, 'CA');
+    expect(t.steps.map((s) => s.id)).toEqual(GENERIC.filter((id) => id !== 'register_committee'));
+  });
+
+  it('no template before the cited text and none for an unknown track', () => {
+    expect(caRules.runPlan('state-house', 'nonpartisan', '2023-12-31')).toBeNull();
+    expect(caRules.runPlan('state-house', 'independent', '2026-02-09')).toBeNull();
+  });
+});
+
+describe('CA fixtures', () => {
+  it('no computed 2028 date in a fixture', () => {
+    // The 2028 primary's window, 113 to 88 days before 7 March 2028, is computed (D-380).
+    const text = JSON.stringify(CA_FIXTURES);
+    expect(CA_FIXTURES.length).toBeGreaterThan(0);
+    expect(text).not.toContain('2027-11-15');
+    expect(text).not.toContain('2027-12-10');
+  });
+});

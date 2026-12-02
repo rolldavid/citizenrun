@@ -88,12 +88,18 @@ export function SettingsScreenView({ vm }: { vm: SettingsViewModel }): JSX.Eleme
             />
           </SettingsGroup>
           <SettingsGroup label={t('settings:group.alerts')}>
-            {/* Drawn and not pressable until the notification settings exist. */}
             <ListRow
               title={t('settings:row.notifications')}
-              trailing={{ kind: 'value', text: t('settings:soon') }}
-              divider={false}
+              trailing={CHEVRON}
+              href="/settings/notifications"
               testID="settings.row-notifications"
+            />
+            <ListRow
+              title={t('settings:row.calendar')}
+              trailing={CHEVRON}
+              href="/settings/calendar"
+              divider={false}
+              testID="settings.row-calendar"
             />
           </SettingsGroup>
           <SettingsGroup label={t('settings:group.privacy')}>

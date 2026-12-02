@@ -6,7 +6,11 @@ import type { ApiStub, StubReply } from '@/test/api-stub';
 import { pushFake } from '@/test/platform/push';
 import { storageFake } from '@/test/platform/storage';
 
-import { registerThisDevice, resetPushRegistration } from './push-registration';
+import {
+  lastPushRegistration,
+  registerThisDevice,
+  resetPushRegistration,
+} from './push-registration';
 
 // The hook is exercised in push-wiring.test.tsx; here AppState is never subscribed.
 vi.mock('react-native', () => ({
@@ -113,5 +117,27 @@ describe('registerThisDevice', () => {
   it('the token is never stored', async () => {
     await expect(registerThisDevice()).resolves.toEqual({ kind: 'sent' });
     expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
+  });
+});
+
+describe('lastPushRegistration', () => {
+  it('remembers the last outcome', async () => {
+    expect(lastPushRegistration()).toBeNull();
+
+    await registerThisDevice();
+    expect(stub.requests).toHaveLength(1);
+    expect(lastPushRegistration()).toEqual({ kind: 'sent' });
+
+    pushFake.scriptRegister({ kind: 'failed', code: 'push.not_configured' });
+    await registerThisDevice();
+    expect(lastPushRegistration()).toEqual({ kind: 'not_sent', reason: 'push.not_configured' });
+
+    resetPushRegistration();
+    expect(lastPushRegistration()).toBeNull();
+  });
+
+  it('the store holds no token', async () => {
+    await expect(registerThisDevice()).resolves.toEqual({ kind: 'sent' });
+    expect(JSON.stringify(lastPushRegistration())).not.toContain('ExponentPushToken');
   });
 });

@@ -8,16 +8,16 @@
   ],
   "baseline": {
     "(tabs)/index": {
-      "entry": 317130,
-      "common": 625929,
-      "route": 552,
-      "total": 943611
+      "entry": 317588,
+      "common": 624473,
+      "route": 554,
+      "total": 942615
     },
     "office/[slug]/index": {
-      "entry": 317130,
-      "common": 636698,
-      "route": 567,
-      "total": 954395
+      "entry": 317588,
+      "common": 635862,
+      "route": 568,
+      "total": 954018
     }
   }
 }

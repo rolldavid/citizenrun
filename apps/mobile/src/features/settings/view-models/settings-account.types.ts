@@ -1,4 +1,4 @@
-import type { Me } from '@citizenrun/shared';
+import type { ErrorCode, Me } from '@citizenrun/shared';
 
 import type { SignInViewModel } from '@/features/auth';
 import type { ViewState } from '@/lib/view-state';
@@ -11,6 +11,8 @@ export type SettingsAccountViewModel = ViewState<{
     email: SignInViewModel['email'];
     code: SignInViewModel['code'];
   };
+  logoutAll: { status: 'idle' | 'sending'; errorCode: ErrorCode | null };
   onOpenAddEmail: () => void;
   onCloseAddEmail: () => void;
+  onLogoutAll: () => void;
 }>;

@@ -1,11 +1,13 @@
-// The template validator: the shape of PIPE-template-schema and the nine rules beyond it. Every
-// error carries the YAML path and a fixed message, never a value from the file.
+// The template validator: the shape of PIPE-template-schema and the ten rules beyond it. Every
+// error carries the YAML path and a fixed message; only rule 10's district-label messages name the
+// label they refuse, as PIPE-template-schema writes them.
 import type { StateRules } from '@citizenrun/rules';
 import { DataFileError, parseYaml } from '../lib/yaml.ts';
 import { joinPath } from './errors.ts';
 import type { TemplateError } from './errors.ts';
 import { StateTemplateSchema } from './schema.ts';
-import type { OfficeEntry, StateTemplate } from './schema.ts';
+import type { ChamberEntry, OfficeEntry, StateTemplate } from './schema.ts';
+import { LETTER_TOKEN_MAX } from './title.ts';
 
 export type ValidateContext = {
   readonly state: string; // 'NC'; from the file name data/templates/<st>.yaml
@@ -13,6 +15,12 @@ export type ValidateContext = {
   readonly powerIds: ReadonlySet<string>; // data/powers.yaml
   readonly rules: StateRules | null; // rulesFor(state) in the stage; a fixture module in tests
   readonly isFixture: boolean; // true only for files under pipeline/templates/__fixtures__/
+  /**
+   * The labels the known-bodies stage gives the state's SLDL districts; absent or null when the
+   * caller has none (`templates --check` reads no bucket), and rule 10's two clauses that compare
+   * floterial labels with them are then not checked.
+   */
+  readonly sldlLabels?: ReadonlySet<string> | null;
 };
 
 export type ValidateResult =
@@ -31,6 +39,7 @@ const OPEN_STATES_EXECUTIVES: ReadonlySet<string> = new Set([
   'attorney-general',
 ]);
 const LIEUTENANT_GOVERNOR = /lieutenant governor/i;
+const LETTER_TOKEN = '{letter}';
 
 export type TemplateOfficeScope =
   'government_type' | 'special_district' | 'statewide' | 'party_committee';
@@ -124,7 +133,7 @@ function stringPaths(
   }
 }
 
-/** The nine rules beyond the shape, in order; every error of every rule is returned. */
+/** The ten rules beyond the shape, in order; every error of every rule is returned. */
 function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateError[] {
   const errors: TemplateError[] = [];
   const offices = templateOfficeEntries(template);
@@ -180,7 +189,11 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
   }
 
   // Rules 3 and 4: seats, and staggered groups against the body size.
-  for (const { path, entry } of offices) {
+  for (const { path, entry, scope } of offices) {
+    if (entry.placeholder === true) {
+      errors.push(...placeholderEntryErrors(path, entry, scope));
+      continue;
+    }
     const { arrangement, count, district_count: districtCount, label_pattern: label } = entry.seats;
     if ((arrangement === 'at_large' || arrangement === 'mixed') && count === null) {
       errors.push({ path: `${path}.seats.count`, message: `${arrangement} needs count` });
@@ -243,7 +256,8 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
       OPEN_STATES_EXECUTIVES.has(entry.office_type) ||
       (entry.office_type === 'statewide-executive-other' &&
         LIEUTENANT_GOVERNOR.test(entry.title)) ||
-      entry.office_type === 'pension-board';
+      entry.office_type === 'pension-board' ||
+      entry.district !== null; // on a county union: holders from its roster_url (rule 6)
     if (!exempt) {
       errors.push({
         path: `statewide.${String(i)}.wikidata_position`,
@@ -291,12 +305,167 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
     });
   }
 
+  // Rule 10: district labels, seats up, letter labels and floterial districts.
+  errors.push(...rule10Errors(template, offices, chambers, ctx));
+
+  return errors;
+}
+
+/** Rule 3's clauses for an entry with `placeholder: true`, each at the entry's `placeholder`. */
+function placeholderEntryErrors(
+  path: string,
+  entry: OfficeEntry,
+  scope: TemplateOfficeScope,
+): TemplateError[] {
+  const at = `${path}.placeholder`;
+  const errors: TemplateError[] = [];
+  if (entry.seats.arrangement !== 'at_large') {
+    errors.push({ path: at, message: 'a placeholder entry is at_large' });
+  }
+  if (entry.seats.count !== null) {
+    errors.push({ path: at, message: 'a placeholder entry has no seats.count' });
+  }
+  if (entry.seats.district_count !== null) {
+    errors.push({ path: at, message: 'a placeholder entry has no seats.district_count' });
+  }
+  if (entry.seats.label_pattern !== null) {
+    errors.push({ path: at, message: 'a placeholder entry has no seats.label_pattern' });
+  }
+  if (entry.body_size !== null) {
+    errors.push({ path: at, message: 'a placeholder entry has no body_size' });
+  }
+  if (entry.stagger.length > 0) {
+    errors.push({ path: at, message: 'a placeholder entry has no stagger' });
+  }
+  // A party committee whose member count the code computes per county holds a placeholder too.
+  if (scope !== 'government_type' && scope !== 'party_committee') {
+    errors.push({ path: at, message: 'a placeholder entry sits in a government type' });
+  }
+  return errors;
+}
+
+function holdsLetter(pattern: string | null): boolean {
+  return pattern !== null && pattern.includes(LETTER_TOKEN);
+}
+
+/** Rule 10's clauses on one chamber entry, without the two that need the SLDL labels. */
+function chamberRule10Errors(path: string, chamber: ChamberEntry): TemplateError[] {
+  const errors: TemplateError[] = [];
+  const named = new Set<string>();
+  (chamber.seats_by_district ?? []).forEach((item, j) => {
+    item.districts.forEach((label, k) => {
+      if (named.has(label)) {
+        errors.push({
+          path: `${path}.seats_by_district.${String(j)}.districts.${String(k)}`,
+          message: `district ${label} named twice`,
+        });
+      }
+      named.add(label);
+    });
+  });
+  const perDistrict = chamber.seats_per_district;
+  chamber.district_groups.forEach((group, j) => {
+    if (group.seats_up === undefined) {
+      return;
+    }
+    const at = `${path}.district_groups.${String(j)}.seats_up`;
+    if (perDistrict === null || perDistrict.arrangement !== 'together') {
+      errors.push({ path: at, message: 'seats_up needs seats_per_district elected together' });
+    } else if (group.seats_up >= perDistrict.count.value) {
+      errors.push({ path: at, message: "seats_up is less than the district's seats" });
+    }
+  });
+  if (
+    perDistrict !== null &&
+    holdsLetter(perDistrict.position_label_pattern) &&
+    perDistrict.count.value > LETTER_TOKEN_MAX
+  ) {
+    errors.push({
+      path: `${path}.seats_per_district.position_label_pattern`,
+      message: 'a {letter} pattern serves at most 26 positions',
+    });
+  }
+  const floterial = chamber.floterial_districts;
+  if (floterial !== undefined && chamber.office_type !== 'state-house') {
+    errors.push({
+      path: `${path}.floterial_districts`,
+      message: 'floterial_districts belong to the state-house entry',
+    });
+  }
+  const labels = new Set<string>();
+  (floterial ?? []).forEach((item, j) => {
+    if (labels.has(item.label)) {
+      errors.push({
+        path: `${path}.floterial_districts.${String(j)}.label`,
+        message: 'a floterial label is unique in the chamber',
+      });
+    }
+    labels.add(item.label);
+  });
+  return errors;
+}
+
+function rule10Errors(
+  template: StateTemplate,
+  offices: ReturnType<typeof templateOfficeEntries>,
+  chambers: readonly { path: string; entry: ChamberEntry }[],
+  ctx: ValidateContext,
+): TemplateError[] {
+  const errors: TemplateError[] = [];
+  for (const { path, entry } of offices) {
+    const districtCount = entry.seats.district_count;
+    if (
+      holdsLetter(entry.seats.label_pattern) &&
+      districtCount !== null &&
+      districtCount.value > LETTER_TOKEN_MAX
+    ) {
+      errors.push({
+        path: `${path}.seats.label_pattern`,
+        message: 'a {letter} pattern serves at most 26 districts',
+      });
+    }
+  }
+  for (const { path, entry } of chambers) {
+    errors.push(...chamberRule10Errors(path, entry));
+  }
+  if (ctx.sldlLabels !== undefined && ctx.sldlLabels !== null) {
+    errors.push(...floterialLabelErrors(template, ctx.sldlLabels));
+  }
+  return errors;
+}
+
+/**
+ * Rule 10's two clauses that compare floterial districts with the labels of the state's SLDL
+ * districts, item by item: a `label` that is one of them (`floterial_label_taken:<label>`), then
+ * each component that is not (`floterial_component_unknown:<component>`).
+ */
+export function floterialLabelErrors(
+  template: StateTemplate,
+  sldlLabels: ReadonlySet<string>,
+): readonly TemplateError[] {
+  const errors: TemplateError[] = [];
+  template.legislature.forEach((chamber, i) => {
+    (chamber.floterial_districts ?? []).forEach((item, j) => {
+      const at = `legislature.${String(i)}.floterial_districts.${String(j)}`;
+      if (sldlLabels.has(item.label)) {
+        errors.push({ path: `${at}.label`, message: `floterial_label_taken:${item.label}` });
+      }
+      item.components.forEach((component, k) => {
+        if (!sldlLabels.has(component)) {
+          errors.push({
+            path: `${at}.components.${String(k)}`,
+            message: `floterial_component_unknown:${component}`,
+          });
+        }
+      });
+    });
+  });
   return errors;
 }
 
 /**
  * Validates a template's text: the placeholder scan (outside fixtures), the parse, the shape, then
- * the nine rules. Each step's errors are all collected before stopping at the end of that step.
+ * the ten rules. Each step's errors are all collected before stopping at the end of that step.
  */
 export function validateTemplateText(text: string, ctx: ValidateContext): ValidateResult {
   if (!ctx.isFixture) {

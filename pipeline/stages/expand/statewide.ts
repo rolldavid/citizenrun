@@ -30,10 +30,20 @@ export function referencedCountySets(template: StateTemplate): readonly string[]
   return template.county_sets.filter((set) => named.has(set.id)).map((set) => set.id);
 }
 
+/** A ten-digit member of a county set names a county subdivision (COUSUB), five digits a county. */
+const COUSUB_GEOID = /^\d{10}$/;
+
+/** The stage 1 geometry key of a county set member: `tiger:cousub:` or `tiger:county:`. */
+export function countySetMemberKey(geoid: string): string {
+  return COUSUB_GEOID.test(geoid) ? `tiger:cousub:${geoid}` : `tiger:county:${geoid}`;
+}
+
 /**
  * One `county_union:<ST>:<id>` district per referenced county set, with its block-sum population
- * and its geometry row dissolved from the counties' stage 1 rows. A county with no row throws
- * GeometryInputMissing.
+ * and its geometry row dissolved from its members' stage 1 rows, counties and county subdivisions
+ * together (PIPE-geometry step 10). A member with no row throws GeometryInputMissing. A set with a
+ * county subdivision member keeps its population null: a block's GEOID20 does not carry its
+ * county subdivision.
  */
 export async function countyUnionDistricts(input: {
   readonly template: StateTemplate;
@@ -58,15 +68,17 @@ export async function countyUnionDistricts(input: {
     }
     const key = `county_union:${input.state}:${set.id}`;
     const counties = [...new Set(set.counties)].map((geoid) => {
-      const countyKey = `tiger:county:${geoid}`;
-      const row = input.geometry.get(countyKey);
+      const memberKey = countySetMemberKey(geoid);
+      const row = input.geometry.get(memberKey);
       if (row === undefined) {
-        throw new GeometryInputMissing(countyKey);
+        throw new GeometryInputMissing(memberKey);
       }
       return row;
     });
     const row = await input.unionRow(key, counties, input.stateFips);
-    const population = unionPopulation(set.counties, input.blockSums);
+    const population = set.counties.some((geoid) => COUSUB_GEOID.test(geoid))
+      ? unionPopulation(set.counties, null)
+      : unionPopulation(set.counties, input.blockSums);
     if (population.population === null) {
       unknownPopulation += 1;
     }

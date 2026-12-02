@@ -1,11 +1,22 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { looksPersonal } from '@citizenrun/shared';
+import type { BGeometry } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { ZZ_KNOWN_REFS } from '../__fixtures__/s04/zz-known-refs.ts';
+import { groundedOutput } from '../__fixtures__/s04/zz-template-output.ts';
+import { exactGeometry, zzListingMap, zzStage1 } from '../__fixtures__/s04/zz-units.ts';
 import { readDelimited } from '../lib/csv.ts';
+import type { Position } from '../lib/wkb.ts';
 import { parseOpenStatesCsv } from '../sources/openstates.ts';
 import type { Legislator } from '../sources/congress.ts';
 import { ZZ_RULES } from '../templates/__fixtures__/zz-rules.ts';
-import { buildKnownBodies } from './s02-known.ts';
+import type { ChamberEntry, StateTemplate } from '../templates/schema.ts';
+import { expandState } from './expand/expand-state.ts';
+import { unitsFor } from './expand/units.ts';
+import { registrySlugAssigner } from './s04-expand.ts';
+import { buildKnownBodies, floterialGeometry, withGeometryHashes } from './s02-known.ts';
 import type { KnownOutput } from './s02-known.ts';
 import {
   GROUNDED,
@@ -19,6 +30,9 @@ import {
   zzTemplateOutput,
 } from './s02-known.fixtures.ts';
 import { contestsInWindow, nextElecting } from './shared/contests.ts';
+import { decodeMultiPolygonHex, fallbackRow, unionRow } from './shared/geometry-rows.ts';
+import { loadRelevanceDefaults } from './shared/reference.ts';
+import { repoRoot } from './shared/repo.ts';
 
 async function coloradoInput() {
   const parsed = await parseOpenStatesCsv(await savedText('co-current.csv'));
@@ -81,6 +95,49 @@ function officeOn(out: KnownOutput, districtKey: string, typeId?: string) {
   return out.offices.filter(
     (o) => o.district_key === districtKey && (typeId === undefined || o.office_type_id === typeId),
   );
+}
+
+const GEOMETRY_FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 'geometry');
+
+/** The made-up SLDL squares 99001 and 99002 as stage 1 geometry rows. */
+async function sldlSquares(): Promise<ReadonlyMap<string, BGeometry>> {
+  const json = JSON.parse(
+    await readFile(join(GEOMETRY_FIXTURES, 'zz-sldl-squares.geojson'), 'utf8'),
+  ) as { features: { properties: { GEOID: string }; geometry: { coordinates: Position[][] } }[] }; // the fixture's shape
+  return new Map(
+    json.features.map((feature) => {
+      const key = `tiger:sldl:${feature.properties.GEOID}`;
+      return [key, exactGeometry(key, [feature.geometry.coordinates])];
+    }),
+  );
+}
+
+const FIXTURE_PROOF = {
+  source_url: 'https://example.test/zz/code',
+  quote: 'Fixture text: a fixture count.',
+  citation: 'ZZ Fixture Code 40',
+};
+
+/** The ZZ template with one chamber changed, every cited value grounded. */
+async function zzWithChamber(
+  type: ChamberEntry['office_type'],
+  change: (chamber: ChamberEntry) => ChamberEntry,
+): Promise<ReturnType<typeof groundedOutput>> {
+  const template: StateTemplate = structuredClone((await zzTemplateOutput()).template);
+  template.legislature = template.legislature.map((chamber) =>
+    chamber.office_type === type ? change(chamber) : chamber,
+  );
+  return groundedOutput(template);
+}
+
+/** ZZ's House with one seat per district, titled without a position, and `extra` set. */
+function singleHouse(extra: Partial<ChamberEntry>) {
+  return (house: ChamberEntry): ChamberEntry => ({
+    ...house,
+    title: 'State Representative, District {label}',
+    seats_per_district: null,
+    ...extra,
+  });
 }
 
 describe('buildKnownBodies', () => {
@@ -524,6 +581,226 @@ describe('buildKnownBodies', () => {
       expect(all.includes(image)).toBe(false);
     }
     expect(all.includes('active_storage')).toBe(false);
+  });
+
+  it('seats_by_district gives a sub-district one seat', async () => {
+    const template = await zzWithChamber('state-house', (house) => ({
+      ...house,
+      title: 'State Representative, District {label}',
+      seats_per_district: {
+        count: { value: 2, ...FIXTURE_PROOF },
+        arrangement: 'together',
+        position_label_pattern: null,
+      },
+      seats_by_district: [{ districts: ['1A'], count: { value: 1, ...FIXTURE_PROOF } }],
+    }));
+    const out = buildKnownBodies(
+      await knownInput({
+        districts: [
+          district('ZZ', 'tiger:sldl:99001', 'State House District 1'),
+          district('ZZ', 'tiger:sldl:9901A', 'State House District 1A'),
+          district('ZZ', 'tiger:sldl:99002', 'State House District 2'),
+        ],
+        template,
+        rules: ZZ_RULES,
+      }),
+    );
+    const seats = (key: string) => officeOn(out, key).map((o) => [o.title, o.seats]);
+    expect(seats('tiger:sldl:99001')).toEqual([['State Representative, District 1', 2]]);
+    expect(seats('tiger:sldl:99002')).toEqual([['State Representative, District 2', 2]]);
+    expect(seats('tiger:sldl:9901A')).toEqual([['State Representative, District 1A', 1]]);
+    const ref = out.officeRefs.find((r) => r.district_key === 'tiger:sldl:9901A');
+    expect(ref).toMatchObject({
+      seats: 1,
+      template_seats: 1,
+      stagger: [{ group: 'A', seats: 1, every: 2, first: 2026 }],
+    });
+  });
+
+  it('seats_up makes one of two seats up', async () => {
+    const today = '2026-01-15';
+    const template = await zzWithChamber('state-senate', (senate) => ({
+      ...senate,
+      // No term: the contests' term filter keeps a group only when it elects no more often
+      // than its term, and this group elects one of two seats every two years.
+      term_years: null,
+      seats_per_district: {
+        count: { value: 2, ...FIXTURE_PROOF },
+        arrangement: 'together',
+        position_label_pattern: null,
+      },
+      district_groups: [{ group: 'A', districts: 'all', every: 2, first: 2026, seats_up: 1 }],
+    }));
+    const known = buildKnownBodies(
+      await knownInput({ districts: zzDistricts(), template, rules: ZZ_RULES, today }),
+    );
+    const senate = known.offices.filter((o) => o.office_type_id === 'state-senate');
+    expect(senate).toHaveLength(4);
+    expect(senate.map((o) => [o.seats, o.seats_up_next])).toEqual([
+      [2, 1],
+      [2, 1],
+      [2, 1],
+      [2, 1],
+    ]);
+    const refs = known.officeRefs.filter((r) => r.office_type_id === 'state-senate');
+    expect(refs[0]?.stagger).toEqual([{ group: 'A', seats: 1, every: 2, first: 2026 }]);
+
+    // Stage 4 makes the elections of stage 2's offices.
+    const stage1 = zzStage1();
+    const expanded = await expandState({
+      template,
+      units: unitsFor(
+        'ZZ',
+        stage1.jurisdictions,
+        stage1.districts,
+        stage1.fallbacks,
+        zzListingMap(stage1.listing),
+      ),
+      rules: ZZ_RULES,
+      today,
+      now: new Date('2026-01-15T12:00:00.000Z'),
+      state: 'ZZ',
+      stateFips: '99',
+      stateName: 'Fixture State',
+      districts: stage1.districts,
+      geometry: new Map(stage1.geometry.map((row) => [row.source_key, row])),
+      knownRefs: [...ZZ_KNOWN_REFS.filter((r) => r.office_type_id !== 'state-senate'), ...refs],
+      relevanceDefaults: await loadRelevanceDefaults(repoRoot()),
+      newestRetrievedOn: null,
+      assignSlugs: registrySlugAssigner(new Map()),
+      geometryFns: { fallbackRow, unionRow },
+    });
+    for (const ref of refs) {
+      expect(expanded.elections.map((e) => e.source_key)).toContain(
+        `${ref.slug}|2026-11-03|general|`,
+      );
+      const general = contestsInWindow(ref, 'ZZ', ZZ_RULES, today).find(
+        (c) => c.date === '2026-11-03' && c.kind === 'general',
+      );
+      expect(general?.seatsUp).toBe(1);
+    }
+  });
+
+  it('a floterial district dissolves its components', async () => {
+    const template = await zzWithChamber(
+      'state-house',
+      singleHouse({
+        floterial_districts: [
+          { label: 'F1', components: ['1', '2'], count: { value: 2, ...FIXTURE_PROOF } },
+        ],
+      }),
+    );
+    const out = buildKnownBodies(
+      await knownInput({
+        districts: [
+          district('ZZ', 'tiger:state:99', 'Fixture State'),
+          district('ZZ', 'tiger:sldl:99001', 'State House District 1', 100),
+          district('ZZ', 'tiger:sldl:99002', 'State House District 2', 50),
+        ],
+        template,
+        rules: ZZ_RULES,
+      }),
+    );
+    expect(out.floterialError).toBeNull();
+    expect(out.unions).toEqual([
+      { key: 'sldl_union:ZZ:f1', componentKeys: ['tiger:sldl:99001', 'tiger:sldl:99002'] },
+    ]);
+    const shapes = await floterialGeometry(out.unions, await sldlSquares(), '99');
+    const districts = withGeometryHashes(out.districts, shapes);
+    expect(districts).toHaveLength(1);
+    expect(districts[0]).toMatchObject({
+      source_key: 'sldl_union:ZZ:f1',
+      jurisdiction_key: 'state:ZZ',
+      name: 'State Representative, District F1',
+      level: 'state',
+      geometry_quality: 'exact',
+      population: 150,
+      population_18: null,
+      geom_hash: shapes[0]?.geom_hash,
+    });
+    // One shape covering both squares: -80 to -79 by 35 to 35.5.
+    const lookup = decodeMultiPolygonHex(shapes[0]?.lookup_wkb ?? '');
+    expect(lookup).toHaveLength(1);
+    const ring = lookup[0]?.[0] ?? [];
+    expect([
+      Math.min(...ring.map((p) => p[0])),
+      Math.min(...ring.map((p) => p[1])),
+      Math.max(...ring.map((p) => p[0])),
+      Math.max(...ring.map((p) => p[1])),
+    ]).toEqual([-80, 35, -79, 35.5]);
+    const floterial = officeOn(out, 'sldl_union:ZZ:f1');
+    expect(floterial.map((o) => [o.office_type_id, o.seats, o.title])).toEqual([
+      ['state-house', 2, 'State Representative, District F1'],
+    ]);
+    expect(floterial[0]?.field_meta['seats']).toMatchObject({
+      rule_citation: 'ZZ Fixture Code 40',
+    });
+    // Each component keeps its own office and count.
+    expect(officeOn(out, 'tiger:sldl:99001').map((o) => o.seats)).toEqual([1]);
+    expect(officeOn(out, 'tiger:sldl:99002').map((o) => o.seats)).toEqual([1]);
+    expect(out.officeRefs.find((r) => r.district_key === 'sldl_union:ZZ:f1')).toMatchObject({
+      identity: 'state:ZZ|state-house|sldl_union:ZZ:f1',
+      template_seats: 2,
+      population: 150,
+      stagger: [{ group: 'A', seats: 2, every: 2, first: 2026 }],
+    });
+  });
+
+  it('a floterial component with no stage 1 geometry throws naming it', async () => {
+    await expect(
+      floterialGeometry(
+        [{ key: 'sldl_union:ZZ:f1', componentKeys: ['tiger:sldl:99001', 'tiger:sldl:99009'] }],
+        await sldlSquares(),
+        '99',
+      ),
+    ).rejects.toThrow('tiger:sldl:99009');
+  });
+
+  it('a floterial component that is no SLDL label fails the state', async () => {
+    const template = await zzWithChamber(
+      'state-house',
+      singleHouse({
+        floterial_districts: [
+          { label: 'F1', components: ['1', '9'], count: { value: 1, ...FIXTURE_PROOF } },
+        ],
+      }),
+    );
+    const out = buildKnownBodies(
+      await knownInput({ districts: zzDistricts(), template, rules: ZZ_RULES }),
+    );
+    expect(out.floterialError).toBe('floterial_component_unknown:9');
+    expect(out.districts).toEqual([]);
+    expect(out.unions).toEqual([]);
+    expect(out.offices.filter((o) => o.district_key.startsWith('sldl_union:'))).toEqual([]);
+  });
+
+  it('a floterial label that is an SLDL label fails the state', async () => {
+    const template = await zzWithChamber(
+      'state-house',
+      singleHouse({
+        floterial_districts: [
+          { label: '2', components: ['1', '2'], count: { value: 1, ...FIXTURE_PROOF } },
+        ],
+      }),
+    );
+    const out = buildKnownBodies(
+      await knownInput({ districts: zzDistricts(), template, rules: ZZ_RULES }),
+    );
+    expect(out.floterialError).toBe('floterial_label_taken:2');
+    expect(out.districts).toEqual([]);
+    expect(out.unions).toEqual([]);
+    expect(out.offices.filter((o) => o.district_key.startsWith('sldl_union:'))).toEqual([]);
+  });
+
+  it('without floterial districts the output has no district rows', async () => {
+    const out = buildKnownBodies(
+      await knownInput({
+        districts: zzDistricts(),
+        template: await zzTemplateOutput(),
+        rules: ZZ_RULES,
+      }),
+    );
+    expect([out.districts, out.unions, out.floterialError]).toEqual([[], [], null]);
   });
 
   it('the same input gives the same output', async () => {

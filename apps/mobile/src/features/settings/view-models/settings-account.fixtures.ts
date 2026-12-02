@@ -7,6 +7,7 @@ import type { SettingsAccountViewModel } from './settings-account.types';
 type Ready = Extract<SettingsAccountViewModel, { status: 'ready' }>;
 type AccountData = Extract<SettingsAccountViewModel, { status: 'ready' }>['data'];
 type AddEmail = AccountData['addEmail'];
+type LogoutAll = AccountData['logoutAll'];
 
 const EMAIL_IDLE: AddEmail['email'] = {
   status: 'idle',
@@ -17,14 +18,27 @@ const EMAIL_IDLE: AddEmail['email'] = {
 
 const CLOSED: AddEmail = { stage: 'closed', email: EMAIL_IDLE, code: null };
 
+const LOGOUT_ALL_IDLE: LogoutAll = { status: 'idle', errorCode: null };
+
 function noEmail(): Me {
   return fixtureMe({ email: null, signInMethods: ['apple'] });
 }
 
-function readyWith(me: Me, addEmail: AddEmail = CLOSED): Ready {
+function readyWith(
+  me: Me,
+  addEmail: AddEmail = CLOSED,
+  logoutAll: LogoutAll = LOGOUT_ALL_IDLE,
+): Ready {
   return {
     status: 'ready',
-    data: { me, addEmail, onOpenAddEmail: noop, onCloseAddEmail: noop },
+    data: {
+      me,
+      addEmail,
+      logoutAll,
+      onOpenAddEmail: noop,
+      onCloseAddEmail: noop,
+      onLogoutAll: noop,
+    },
     refreshing: false,
     stale: false,
   };
@@ -57,6 +71,16 @@ export const accountAddEmailInUse = readyWith(noEmail(), {
   stage: 'email',
   email: { ...EMAIL_IDLE, errorCode: 'email_in_use' },
   code: null,
+}) satisfies SettingsAccountViewModel;
+
+export const accountLoggingOutAll = readyWith(fixtureMe(), CLOSED, {
+  status: 'sending',
+  errorCode: null,
+}) satisfies SettingsAccountViewModel;
+
+export const accountLogoutAllFailed = readyWith(fixtureMe(), CLOSED, {
+  status: 'idle',
+  errorCode: 'unavailable',
 }) satisfies SettingsAccountViewModel;
 
 export const accountLoading = { status: 'loading' } satisfies SettingsAccountViewModel;

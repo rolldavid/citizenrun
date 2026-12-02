@@ -17,6 +17,7 @@ import {
   parentFallbackDistrictKey,
   partyJurisdictionKey,
   personAliasKey,
+  sldlUnionDistrictKey,
   stateJurisdictionKey,
   tigerDistrictKey,
   wardDistrictKey,
@@ -26,6 +27,15 @@ import {
 } from './keys.ts';
 
 describe('bundle keys', () => {
+  it('sldlUnionDistrictKey builds the key', () => {
+    expect(sldlUnionDistrictKey('NH', 'hillsborough-37')).toBe('sldl_union:NH:hillsborough-37');
+    expect(() => sldlUnionDistrictKey('nh', 'x')).toThrow(RangeError);
+    expect(() => sldlUnionDistrictKey('NH', 'A B')).toThrow(RangeError);
+    expect(() => sldlUnionDistrictKey('NH', '')).toThrow(RangeError);
+    expect(() => sldlUnionDistrictKey('NH', 'f1|x')).toThrow(RangeError);
+    expect(boundaryLayerOf(sldlUnionDistrictKey('NH', 'f1'))).toBe('sldl_union:NH:f1');
+  });
+
   it("builds the grammar's examples", () => {
     expect(tigerDistrictKey('sldl', '25019')).toBe('tiger:sldl:25019');
     expect(countyApproxDistrictKey(censusJurisdictionKey('654321'))).toBe(

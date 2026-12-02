@@ -1,5 +1,5 @@
 import { registerPushToken } from '@citizenrun/shared/api';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 import { push } from '@/platform/push';
@@ -11,6 +11,24 @@ export type PushRegistrationResult =
   | { kind: 'send_failed' };
 
 let inFlight: Promise<PushRegistrationResult> | null = null;
+
+// The outcome of the last call that settled: its kind and reason only, never a token.
+let lastResult: PushRegistrationResult | null = null;
+const lastListeners = new Set<() => void>();
+
+function setLastResult(result: PushRegistrationResult | null): void {
+  lastResult = result;
+  for (const listener of [...lastListeners]) {
+    listener();
+  }
+}
+
+function subscribeLastResult(listener: () => void): () => void {
+  lastListeners.add(listener);
+  return () => {
+    lastListeners.delete(listener);
+  };
+}
 
 // D-173, D-195. The token lives only in this call's local variable and goes only into E-ME-15's body
 // (D-401); a failure is never logged or shown, and the next foreground tries again.
@@ -40,11 +58,25 @@ export function registerThisDevice(): Promise<PushRegistrationResult> {
   }
   const call = attempt()
     .catch((): PushRegistrationResult => ({ kind: 'send_failed' }))
+    .then((result) => {
+      setLastResult(result);
+      return result;
+    })
     .finally(() => {
       if (inFlight === call) inFlight = null;
     });
   inFlight = call;
   return call;
+}
+
+/** The outcome of this process's last registerThisDevice call, or null before the first one settles. */
+export function lastPushRegistration(): PushRegistrationResult | null {
+  return lastResult;
+}
+
+/** The same, re-rendering when it changes (useSyncExternalStore over a module store). */
+export function useLastPushRegistration(): PushRegistrationResult | null {
+  return useSyncExternalStore(subscribeLastResult, lastPushRegistration, lastPushRegistration);
 }
 
 /** Registers after the push module is initialised while signed in, and again on every return to the foreground. */
@@ -70,7 +102,8 @@ export function usePushRegistration(input: { signedIn: boolean; initialized: boo
   }, []);
 }
 
-/** Tests only: forgets the call in flight. */
+/** Tests only: forgets the call in flight and the last outcome. */
 export function resetPushRegistration(): void {
   inFlight = null;
+  setLastResult(null);
 }

@@ -1,24 +1,32 @@
 import { assertNever } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
+import { useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { AddEmailSheet } from '@/features/auth';
+import { errorText } from '@/features/settings/components/error-text';
 import { SettingsFrame, SettingsGroup } from '@/features/settings/components/settings-frame';
 import { SETTINGS_NAMESPACES } from '@/features/settings/components/settings-translation';
 import type { SettingsT } from '@/features/settings/components/settings-translation';
+import { useToastOn } from '@/features/settings/components/use-toast-on';
 import type { SettingsAccountViewModel } from '@/features/settings/view-models/settings-account.types';
 import { useSettingsAccountViewModel } from '@/features/settings/view-models/use-settings-account-view-model';
 import { head } from '@/platform/head';
+import { Button } from '@/ui/components/button';
+import { Dialog } from '@/ui/components/dialog';
 import { ListRow } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
+import { SectionHeader } from '@/ui/components/section-header';
 import { space } from '@/ui/tokens';
 
 type SignInMethod = Me['signInMethods'][number];
 
 const WARNING: ViewStyle = { marginTop: space.x3 };
+const GROUP: ViewStyle = { marginTop: space.x6 };
+const UNDER_HEAD: ViewStyle = { marginTop: space.x2, alignItems: 'flex-start' };
 
 /** A way of signing in, by its name and the id its row is found by. */
 function methodRow(method: SignInMethod, t: SettingsT): { title: string; testID: string } {
@@ -37,9 +45,25 @@ function methodRow(method: SignInMethod, t: SettingsT): { title: string; testID:
   }
 }
 
-/** SCR-settings-account: the account's email and the ways it signs in. */
+/**
+ * SCR-settings-account: the account's email, the ways it signs in, and the way to end every
+ * session, which asks first. Only the server's yes ends this one, so a failure says so and the
+ * person stays signed in.
+ */
 export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel }): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
+  const [asking, setAsking] = useState(false);
+  const logoutAllError = vm.status === 'ready' ? vm.data.logoutAll.errorCode : null;
+
+  useToastOn(logoutAllError !== null, {
+    kind: 'error',
+    text: errorText(logoutAllError ?? 'generic', t),
+  });
+
+  const close = (): void => {
+    setAsking(false);
+  };
+
   return (
     <SettingsFrame
       state={vm}
@@ -100,6 +124,45 @@ export function SettingsAccountScreenView({ vm }: { vm: SettingsAccountViewModel
                 );
               })}
             </SettingsGroup>
+            <View style={GROUP}>
+              <SectionHeader label={t('settings:account.sessions')} level={2} />
+              <View style={UNDER_HEAD}>
+                <Button
+                  variant="secondary"
+                  label={stale ? t('common:states.offlineAction') : t('settings:account.logoutAll')}
+                  onPress={() => {
+                    setAsking(true);
+                  }}
+                  busy={data.logoutAll.status === 'sending'}
+                  disabled={stale}
+                  testID="settings.logout-all"
+                />
+              </View>
+            </View>
+            <Dialog
+              open={asking}
+              onClose={close}
+              title={t('settings:account.logoutAllTitle')}
+              body={t('settings:account.logoutAllBody')}
+              actions={[
+                {
+                  label: t('common:cancel'),
+                  variant: 'quiet',
+                  onPress: close,
+                  testID: 'settings.logout-all-cancel',
+                },
+                {
+                  label: t('settings:account.logoutAllConfirm'),
+                  variant: 'primary',
+                  onPress: () => {
+                    close();
+                    data.onLogoutAll();
+                  },
+                  testID: 'settings.logout-all-confirm',
+                },
+              ]}
+              testID="settings.logout-all-dialog"
+            />
             <AddEmailSheet
               title={t('settings:account.addEmail')}
               stage={data.addEmail.stage}

@@ -1,7 +1,7 @@
 import type { SessionInfo } from '@citizenrun/shared';
 import { useEffect, useRef } from 'react';
 
-import { useEmailCodeFlow } from '@/features/auth';
+import { useEmailCodeFlow, useLogoutEverywhere } from '@/features/auth';
 import { useMe, writeMeToCache } from '@/features/system';
 import { useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
@@ -10,7 +10,7 @@ import type { SettingsAccountViewModel } from './settings-account.types';
 
 type AccountData = Extract<SettingsAccountViewModel, { status: 'ready' }>['data'];
 
-/** SCR-settings-account: E-ME-01; E-AUTH-01 and E-AUTH-02 with intent add_email (D-245). */
+/** SCR-settings-account: E-ME-01; E-AUTH-01 and E-AUTH-02 with intent add_email (D-245); E-AUTH-10. */
 export function useSettingsAccountViewModel(): SettingsAccountViewModel {
   const { me, source } = useMe();
   const online = useIsOnline();
@@ -23,6 +23,7 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
   };
 
   const flow = useEmailCodeFlow({ intent: 'add_email', onVerified });
+  const logoutAll = useLogoutEverywhere();
 
   useEffect(() => {
     closeFlow.current = flow.close;
@@ -45,8 +46,10 @@ export function useSettingsAccountViewModel(): SettingsAccountViewModel {
         : {
             me,
             addEmail: { stage: flow.stage, email: flow.email, code: flow.code },
+            logoutAll: { status: logoutAll.status, errorCode: logoutAll.errorCode },
             onOpenAddEmail: flow.open,
             onCloseAddEmail: flow.close,
+            onLogoutAll: logoutAll.run,
           },
     online,
   );

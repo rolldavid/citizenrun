@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import type { ComponentType, ReactElement } from 'react';
 
+import { ActivityScreenView, activityFixtures } from '@/features/activity';
 import {
   ReauthSheet,
   SignInScreenView,
@@ -24,27 +25,36 @@ import {
   photoFixtures,
   revealFixtures,
 } from '@/features/onboarding';
-import { PersonScreenView, personFixtures } from '@/features/profile';
+import {
+  OwnProfileScreenView,
+  PersonScreenView,
+  ownProfileFixtures,
+  personFixtures,
+} from '@/features/profile';
 import { RunPlanScreenView, runPlanFixtures } from '@/features/run';
 import {
   SettingsAboutScreenView,
   SettingsAccountScreenView,
   SettingsAppearanceScreenView,
+  SettingsCalendarScreenView,
   SettingsDeleteAccountScreenView,
   SettingsExportScreenView,
   SettingsIssuesScreenView,
   SettingsLocationScreenView,
+  SettingsNotificationsScreenView,
   SettingsPrivacyScreenView,
   SettingsProfileScreenView,
   SettingsScreenView,
   settingsAboutFixtures,
   settingsAccountFixtures,
   settingsAppearanceFixtures,
+  settingsCalendarFixtures,
   settingsDeleteAccountFixtures,
   settingsExportFixtures,
   settingsFixtures,
   settingsIssuesFixtures,
   settingsLocationFixtures,
+  settingsNotificationsFixtures,
   settingsPrivacyFixtures,
   settingsProfileFixtures,
 } from '@/features/settings';
@@ -147,6 +157,12 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     { now: OFFICE_FIXTURE_TIME },
   ),
   'root-layout': defineScreen(RootLayoutView, rootFixtures, { mode: 'own' }),
+  // Tab roots: their fixtures' days and deadlines are counted from the day they load.
+  activity: defineScreen(ActivityScreenView, activityFixtures, { mode: 'app', active: 'activity' }),
+  profile: defineScreen(OwnProfileScreenView, ownProfileFixtures, {
+    mode: 'app',
+    active: 'profile',
+  }),
   // A fixture with a sentinel tile version draws the running stack's map.
   explore: defineScreen(
     withLiveExploreMap(ExploreScreenView),
@@ -239,6 +255,16 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   'settings-location': defineScreen(
     SettingsLocationScreenView,
     settingsLocationFixtures,
+    SETTINGS_SHELL,
+  ),
+  'settings-notifications': defineScreen(
+    SettingsNotificationsScreenView,
+    settingsNotificationsFixtures,
+    SETTINGS_SHELL,
+  ),
+  'settings-calendar': defineScreen(
+    SettingsCalendarScreenView,
+    settingsCalendarFixtures,
     SETTINGS_SHELL,
   ),
 };

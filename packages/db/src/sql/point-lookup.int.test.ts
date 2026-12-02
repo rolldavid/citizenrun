@@ -80,6 +80,36 @@ describe('lookupDistrictsAtPoint', () => {
     expect(await ids({ lng: -39.985, lat: 30.005 })).toEqual([a.id]);
   });
 
+  it('floterial districts are layers of their own', async () => {
+    const db = getTestDb();
+    const rows = [
+      ['tiger:sldl:99001', box('-39.990', '-39.980')],
+      ['tiger:sldl:99002', box('-39.980', '-39.970')],
+      ['tiger:sldl:99003', box('-39.970', '-39.960')],
+      ['sldl_union:ZZ:f1', box('-39.990', '-39.970')],
+      ['sldl_union:ZZ:f2', box('-39.980', '-39.960')],
+    ] as const;
+    const keyOf = new Map<string, string>();
+    for (const [sourceKey, wkt] of rows) {
+      const district = await insertDistrict(db, { sourceKey, level: 'state', wkt });
+      keyOf.set(district.id, sourceKey);
+    }
+    const keysAt = async (point: { lng: number; lat: number }) => {
+      const found = await lookupDistrictsAtPoint(db, point);
+      expect(found.every((row) => !row.approximate)).toBe(true);
+      return found.map((row) => keyOf.get(row.id)).sort();
+    };
+    expect(await keysAt({ lng: -39.975, lat: 30.005 })).toEqual([
+      'sldl_union:ZZ:f1',
+      'sldl_union:ZZ:f2',
+      'tiger:sldl:99002',
+    ]);
+    expect(await keysAt({ lng: -39.985, lat: 30.005 })).toEqual([
+      'sldl_union:ZZ:f1',
+      'tiger:sldl:99001',
+    ]);
+  });
+
   it('approximate districts come last', async () => {
     const db = getTestDb();
     const upper = await insertDistrict(db, {

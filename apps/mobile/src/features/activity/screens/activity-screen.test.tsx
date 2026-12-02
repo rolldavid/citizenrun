@@ -1,0 +1,611 @@
+import { createI18n } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cloneElement, createElement, useImperativeHandle } from 'react';
+import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { NowOverrideContext } from '@/lib/now';
+import { renderWithProviders, setViewport } from '@/test/render';
+import type { RenderWithProvidersOptions } from '@/test/render';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
+import { Icon } from '@/ui/components/icon';
+
+import * as fixtures from '../view-models/activity.fixtures';
+import type { ActivityRow, ActivityViewModel } from '../view-models/activity.types';
+
+import { ActivityScreenView } from './activity-screen';
+
+/** The two methods of the library's list that the screen's list calls. */
+type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
+
+/** What a list hands the list library, as far as the stand-in reads it. */
+type Handed = {
+  ref?: Ref<Handle>;
+  data?: readonly unknown[] | null;
+  renderItem?:
+    ((info: { item: unknown; index: number; target: 'Cell' }) => ReactElement | null) | null;
+  keyExtractor?: (item: unknown, index: number) => string;
+  ItemSeparatorComponent?: ComponentType | null;
+  ListHeaderComponent?: ReactNode;
+  ListFooterComponent?: ReactNode;
+};
+
+// jsdom lays nothing out, so the library draws a header and a footer and no item there. A stand-in
+// that draws every item takes its place.
+vi.mock('@shopify/flash-list', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  function StandIn(props: Handed): ReactElement {
+    const { ref, data, renderItem, keyExtractor } = props;
+    // The stand-in draws no scroll element, so there is nothing to scroll and no node to give.
+    useImperativeHandle(
+      ref,
+      () => ({ scrollToOffset: () => undefined, getScrollableNode: () => null }),
+      [],
+    );
+    const items = data ?? [];
+    return createElement(
+      'div',
+      { 'data-stand-in': 'list' },
+      createElement('div', { 'data-part': 'header' }, props.ListHeaderComponent),
+      items.map((item, index) =>
+        createElement(
+          'div',
+          { key: keyExtractor?.(item, index) ?? String(index), 'data-cell': index },
+          renderItem?.({ item, index, target: 'Cell' }),
+        ),
+      ),
+      createElement('div', { 'data-part': 'footer' }, props.ListFooterComponent),
+    );
+  }
+  return { ...actual, FlashList: StandIn };
+});
+
+// The router's link hands its one child the address, the link role and a press that runs the
+// child's own press and then follows the address. This stand-in does the same and records where it
+// went, so a case sees a row's press and the navigation after it.
+vi.mock('expo-router', async () => {
+  const { routerModule } = await import('@/test/router-mock');
+  const { useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  type Press = (event: { preventDefault?: () => void }) => void;
+  return {
+    ...routerModule,
+    useIsFocused: useTestIsFocused,
+    useNavigation: useTestNavigation,
+    Link: (props: { href: string; children: ReactElement<{ onPress?: Press }> }): ReactElement => {
+      const own = props.children.props.onPress;
+      const onPress: Press = (event) => {
+        own?.(event);
+        // The router follows an in-app path itself and keeps the browser from loading it.
+        event.preventDefault?.();
+        routerModule.router.push(props.href);
+      };
+      return cloneElement(props.children, {
+        href: props.href,
+        role: 'link',
+        onPress,
+      } as Record<string, unknown>); // the child's props are not known to the stand-in
+    },
+  };
+});
+
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
+// that build, and it loads the phone's React Native; the module build is the one that runs on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+// A drawing of the app loads no asset, so a call fails the test.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+
+// The image library does not load in this environment. This stands in for its view; no fixture of
+// this screen has a photo.
+vi.mock('expo-image', () => ({
+  Image: (): ReactElement => createElement('div'),
+}));
+
+// The props each Text receives: the page's own styles do not say how many lines a text may take.
+const texts = vi.hoisted(() => {
+  const state: { props: Record<string, unknown>[] } = { props: [] };
+  return state;
+});
+
+vi.mock('react-native', async (importOriginal) => {
+  const actual = await importOriginal<{ Text: ComponentType<Record<string, unknown>> }>();
+  return {
+    ...actual,
+    Text: (props: Record<string, unknown>): ReactElement => {
+      texts.props.push({ ...props });
+      return createElement(actual.Text, props);
+    },
+  };
+});
+
+type ReadyActivity = Extract<ActivityViewModel, { status: 'ready' }>;
+
+const FIXTURES: Readonly<Record<string, ActivityViewModel>> = fixtures;
+const t = createI18n().getFixedT('en') as unknown as TFunction;
+/** The moment the fixtures' days were worked out from: their "today". */
+const NOW = new Date();
+const COMPACT = [390, 844] as const;
+const EXPANDED = [1440, 900] as const;
+const MONTH_DAY = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}\b/;
+const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
+
+/** Renders the screen from one view-model in a window, in place of whatever was drawn before. */
+function draw(
+  vm: ActivityViewModel,
+  viewport: readonly [number, number] = COMPACT,
+  options: RenderWithProvidersOptions = {},
+): HTMLElement {
+  cleanup();
+  texts.props = [];
+  setViewport(viewport[0], viewport[1]);
+  renderWithProviders(
+    <NowOverrideContext.Provider value={NOW}>
+      <ActivityScreenView vm={vm} />
+    </NowOverrideContext.Provider>,
+    options,
+  );
+  return screen.getByTestId('activity.screen');
+}
+
+function readyOf(vm: ActivityViewModel): ReadyActivity {
+  if (vm.status !== 'ready') {
+    throw new Error('the fixture is not a ready state');
+  }
+  return vm;
+}
+
+/** A ready fixture with its data changed as given. */
+function withData(vm: ActivityViewModel, data: Partial<ReadyActivity['data']>): ReadyActivity {
+  const ready = readyOf(vm);
+  return { ...ready, data: { ...ready.data, ...data } };
+}
+
+/** The first row under the first day, and the fixture with that row's press counted. */
+function withFirstRowPress(
+  vm: ActivityViewModel,
+  onOpen: () => void,
+): { vm: ReadyActivity; row: ActivityRow } {
+  const ready = readyOf(vm);
+  const [day, ...laterDays] = ready.data.days;
+  const [row, ...laterRows] = day?.rows ?? [];
+  if (day === undefined || row === undefined) {
+    throw new Error('the fixture has no row');
+  }
+  const pressed = { ...row, onOpen };
+  return {
+    vm: withData(ready, { days: [{ ...day, rows: [pressed, ...laterRows] }, ...laterDays] }),
+    row: pressed,
+  };
+}
+
+function rows(): HTMLElement[] {
+  return screen.queryAllByTestId('activity.row');
+}
+
+function dayHeads(): HTMLElement[] {
+  return screen.queryAllByRole('heading', { level: 2 });
+}
+
+function nameOf(element: Element): string {
+  return element.getAttribute('aria-label') ?? '';
+}
+
+/** True when `first` stands before `second` in the page. */
+function before(first: Element, second: Element): boolean {
+  return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
+function listPart(part: 'header' | 'footer'): HTMLElement {
+  const found = document.querySelector<HTMLElement>(`[data-part="${part}"]`);
+  if (found === null) {
+    throw new Error(`the list draws no ${part}`);
+  }
+  return found;
+}
+
+/** The path the pin icon draws, read from the icon itself. */
+function pinPath(): string {
+  cleanup();
+  const view = renderWithProviders(<Icon name="pin" />);
+  const d = view.container.querySelector('svg path')?.getAttribute('d');
+  if (typeof d !== 'string') {
+    throw new Error('the pin icon draws no path');
+  }
+  return d;
+}
+
+afterEach(() => {
+  resetRouterMock();
+});
+
+describe('ActivityScreenView', () => {
+  it('renders every fixture', () => {
+    const errors = vi.spyOn(console, 'error');
+    const warnings = vi.spyOn(console, 'warn');
+    const names = Object.keys(FIXTURES);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'activityLoading',
+        'activityError',
+        'activityOffline',
+        'activityMixed',
+        'activityStale',
+        'activityPinned',
+        'activityReminders',
+        'activityEmpty',
+        'activityPushOff',
+        'activityPushBlocked',
+        'activityLoadingMore',
+        'activityMoreFailed',
+        'activityLongText',
+      ]),
+    );
+    for (const theme of ['light', 'dark'] as const) {
+      for (const viewport of [COMPACT, EXPANDED]) {
+        for (const name of names) {
+          const vm = FIXTURES[name];
+          if (vm === undefined) continue;
+          const root = draw(vm, viewport, { theme });
+          const said = `${name} ${theme} ${String(viewport[0])}`;
+          expect(root.textContent, said).toContain('Activity');
+          // Everything a person can press carries an id.
+          for (const control of root.querySelectorAll('[role="button"], [role="link"], a')) {
+            expect(control.getAttribute('data-testid') ?? '', said).toMatch(TEST_ID);
+          }
+          // A ready screen draws one row for each notification it was given.
+          if (vm.status === 'ready') {
+            const given =
+              vm.data.pinned.length + vm.data.days.reduce((sum, day) => sum + day.rows.length, 0);
+            expect(rows(), said).toHaveLength(given);
+            // With nothing to list, the one level 2 heading is the empty state's sentence.
+            expect(dayHeads(), said).toHaveLength(given === 0 ? 1 : vm.data.days.length);
+          }
+        }
+      }
+    }
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+    errors.mockRestore();
+    warnings.mockRestore();
+  });
+
+  it('the app bar title is the level 1 heading', () => {
+    for (const name of ['activityLoading', 'activityMixed', 'activityEmpty', 'activityError']) {
+      const vm = FIXTURES[name];
+      if (vm === undefined) throw new Error(`no fixture ${name}`);
+      draw(vm);
+      const headings = screen.getAllByRole('heading', { level: 1 });
+      expect(
+        headings.map((heading) => heading.textContent),
+        name,
+      ).toEqual(['Activity']);
+    }
+  });
+
+  it('days under their heads, newest first', () => {
+    draw(fixtures.activityMixed);
+    const heads = dayHeads();
+    expect(heads.map((head) => head.textContent)).toEqual(['Today', 'Yesterday']);
+    const [today, yesterday] = heads;
+    if (today === undefined || yesterday === undefined) throw new Error('two days are drawn');
+    const all = rows();
+    expect(all).toHaveLength(5);
+    // Three rows of today stand between the two heads, and yesterday's two after the second.
+    const underToday = all.filter((row) => before(today, row) && before(row, yesterday));
+    const underYesterday = all.filter((row) => before(yesterday, row));
+    expect(underToday).toHaveLength(3);
+    expect(underYesterday).toHaveLength(2);
+    // Each is a link named by its whole sentence and its time.
+    expect(nameOf(all[0] ?? document.body)).toMatch(
+      /^Unread\. @test_ames says they're running for Fixture County Treasurer\. Not verified\. 10:40\sAM$/,
+    );
+    expect(all.filter((row) => nameOf(row).startsWith('Unread. '))).toHaveLength(1);
+    for (const row of all) {
+      expect(row.getAttribute('role')).toBe('link');
+      expect(nameOf(row)).not.toContain('Pinned.');
+    }
+    // The names are in the strong face inside the sentence, and nothing else is.
+    const handle = within(all[0] ?? document.body).getByText('@test_ames');
+    expect(handle.parentElement?.textContent).toBe(
+      "@test_ames says they're running for Fixture County Treasurer. Not verified.",
+    );
+    // A person leads with an avatar, a reminder and an export with theirs, hidden from a reader.
+    expect(all[3]?.getAttribute('href')).toBe('/office/fixture-county-treasurer/run');
+    expect(all[2]?.getAttribute('href')).toBe('/settings');
+  });
+
+  it('pinned notices come first', () => {
+    const pin = pinPath();
+    draw(fixtures.activityPinned);
+    const [firstHead] = dayHeads();
+    if (firstHead === undefined) throw new Error('a day is drawn');
+    const notices = screen.getAllByTestId('activity.row-notice');
+    expect(notices).toHaveLength(2);
+    const all = rows();
+    expect(all).toHaveLength(7);
+    for (const [index, notice] of notices.entries()) {
+      expect(notice.getAttribute('role')).toBe('status');
+      expect(notice.querySelector('svg path')?.getAttribute('d')).toBe(pin);
+      expect(before(notice, firstHead)).toBe(true);
+      // The notice is the row's link, to the run plan of its office.
+      const row = all[index];
+      expect(row?.contains(notice)).toBe(true);
+      expect(row?.getAttribute('role')).toBe('link');
+      expect(row?.getAttribute('href')).toMatch(/^\/office\/[a-z0-9-]+\/run$/);
+      expect(nameOf(row ?? document.body)).toMatch(/^Unread\. Pinned\. The filing details for /);
+    }
+    expect(notices[0]?.textContent).toBe(
+      'The filing details for Fixture County Treasurer changed. Check your run plan.',
+    );
+    // Every other row stands under a day, in the ordinary form.
+    for (const row of all.slice(2)) {
+      expect(before(firstHead, row)).toBe(true);
+      expect(nameOf(row)).not.toContain('Pinned.');
+    }
+  });
+
+  it('a read row with a stored pin is drawn under its day in the ordinary form', () => {
+    const ready = readyOf(fixtures.activityPinned);
+    const [opened, kept] = ready.data.pinned;
+    const [today, ...earlier] = ready.data.days;
+    if (opened === undefined || kept === undefined || today === undefined) {
+      throw new Error('the fixture has two pinned rows and a day');
+    }
+    // The row was opened: it keeps its stored flag and arrives among today's rows.
+    const read: ActivityRow = { ...opened, notification: { ...opened.notification, read: true } };
+    expect(read.notification.pinned).toBe(true);
+    draw(
+      withData(ready, {
+        pinned: [kept],
+        days: [{ ...today, rows: [read, ...today.rows] }, ...earlier],
+      }),
+    );
+    expect(screen.getAllByTestId('activity.row-notice')).toHaveLength(1);
+    const [firstHead] = dayHeads();
+    if (firstHead === undefined) throw new Error('a day is drawn');
+    const moved = rows().find(
+      (row) =>
+        before(firstHead, row) && nameOf(row).startsWith('The filing details for Fixture County'),
+    );
+    expect(moved).toBeDefined();
+    expect(nameOf(moved ?? document.body)).not.toContain('Pinned.');
+    expect(nameOf(moved ?? document.body)).toMatch(/ 11:20\sAM$/);
+  });
+
+  it('reminders say the date', () => {
+    draw(fixtures.activityReminders);
+    const names = rows().map(nameOf);
+    expect(names).toHaveLength(3);
+    expect(names[0]).toContain('Filing for Fixture County Treasurer closes ');
+    expect(names[0]).toContain(' at 5:00 pm Central.');
+    expect(names[1]).toContain('Filing for Fixture School Board Member closes ');
+    expect(names[1]).not.toContain(' at ');
+    expect(names[2]).toContain('Filing for Fixture School Board Member closed ');
+    for (const name of names) {
+      expect(name).toMatch(MONTH_DAY);
+      expect(name).not.toMatch(/\b\d+ days?\b/);
+    }
+  });
+
+  it('a row press marks it and follows its link', () => {
+    const onOpen = vi.fn();
+    const { vm, row } = withFirstRowPress(fixtures.activityMixed, onOpen);
+    draw(vm);
+    const [first] = rows();
+    if (first === undefined) throw new Error('a row is drawn');
+    fireEvent.click(first);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(row.href).toBe('/office/fixture-county-treasurer');
+    expect(routerCalls).toEqual([{ op: 'push', path: row.href }]);
+  });
+
+  it('a pinned notice press marks it and follows its link', () => {
+    const onOpen = vi.fn();
+    const ready = readyOf(fixtures.activityPinned);
+    const [pinned, ...others] = ready.data.pinned;
+    if (pinned === undefined) throw new Error('the fixture has a pinned row');
+    draw(withData(ready, { pinned: [{ ...pinned, onOpen }, ...others] }));
+    const [notice] = screen.getAllByTestId('activity.row-notice');
+    fireEvent.click(notice ?? document.body);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(routerCalls).toEqual([{ op: 'push', path: '/office/fixture-county-treasurer/run' }]);
+  });
+
+  it('push off offers to turn on', () => {
+    const onEnable = vi.fn();
+    const onOpenSettings = vi.fn();
+    const ready = readyOf(fixtures.activityPushOff);
+    draw(withData(ready, { push: { ...ready.data.push, onEnable, onOpenSettings } }));
+    const header = listPart('header');
+    const notice = within(header).getByRole('status');
+    expect(notice.textContent).toContain('Notifications are off on this device.');
+    const enable = screen.getByTestId('activity.push-enable');
+    expect(notice.contains(enable)).toBe(true);
+    expect(enable.textContent).toBe('Turn on notifications');
+    expect(screen.queryByTestId('activity.push-settings')).toBeNull();
+    fireEvent.click(enable);
+    expect(onEnable).toHaveBeenCalledTimes(1);
+    expect(onOpenSettings).not.toHaveBeenCalled();
+    // The rows stand under it.
+    expect(rows()).toHaveLength(5);
+
+    // A permission never asked for reads the same.
+    draw(withData(ready, { push: { ...ready.data.push, permission: 'undetermined' } }));
+    expect(screen.getByTestId('activity.push-enable')).toBeDefined();
+  });
+
+  it('blocked offers the system settings', () => {
+    const onEnable = vi.fn();
+    const onOpenSettings = vi.fn();
+    const ready = readyOf(fixtures.activityPushBlocked);
+    draw(withData(ready, { push: { ...ready.data.push, onEnable, onOpenSettings } }));
+    const notice = within(listPart('header')).getByRole('status');
+    expect(notice.textContent).toContain(
+      'Notifications are off for this app. Turn them on in Settings.',
+    );
+    const open = screen.getByTestId('activity.push-settings');
+    expect(open.textContent).toBe('Open settings');
+    expect(screen.queryByTestId('activity.push-enable')).toBeNull();
+    fireEvent.click(open);
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+    expect(onEnable).not.toHaveBeenCalled();
+  });
+
+  it('no notice when granted', () => {
+    draw(fixtures.activityMixed);
+    expect(screen.queryByTestId('activity.push-enable')).toBeNull();
+    expect(screen.queryByTestId('activity.push-settings')).toBeNull();
+    expect(within(listPart('header')).queryByRole('status')).toBeNull();
+
+    // Nor where the device has no notifications, or allows them in part.
+    const ready = readyOf(fixtures.activityPushOff);
+    for (const push of [
+      { ...ready.data.push, supported: false },
+      { ...ready.data.push, supported: false, permission: 'unsupported' as const },
+      { ...ready.data.push, permission: 'limited' as const },
+    ]) {
+      draw(withData(ready, { push }));
+      expect(screen.queryByTestId('activity.push-enable')).toBeNull();
+      expect(screen.queryByTestId('activity.push-settings')).toBeNull();
+    }
+  });
+
+  it('empty', () => {
+    draw(fixtures.activityEmpty);
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Nothing yet.');
+    expect(
+      screen.getByText(
+        'Follow an office and you will hear when someone files or a deadline nears.',
+      ),
+    ).toBeDefined();
+    const explore = screen.getByTestId('activity.empty-explore');
+    expect(explore.getAttribute('role')).toBe('link');
+    expect(explore.getAttribute('href')).toBe('/explore');
+    expect(explore.textContent).toBe('Explore offices');
+    expect(rows()).toHaveLength(0);
+    expect(screen.queryByRole('status')).toBeNull();
+
+    // The notice still stands above it when this device gets no notifications.
+    const ready = readyOf(fixtures.activityEmpty);
+    draw(withData(ready, { push: { ...ready.data.push, permission: 'denied' } }));
+    const enable = screen.getByTestId('activity.push-enable');
+    expect(before(enable, screen.getByText('Nothing yet.'))).toBe(true);
+  });
+
+  it('loading', () => {
+    draw(fixtures.activityLoading);
+    const bars = screen.getAllByRole('progressbar');
+    // The head's bar and five rows.
+    expect(bars).toHaveLength(6);
+    for (const bar of bars) {
+      expect(bar.getAttribute('aria-label')).toBe(t('common:ui.loading'));
+      expect(bar.getAttribute('aria-busy')).toBe('true');
+    }
+    expect(screen.queryByTestId('activity.list')).toBeNull();
+    expect(rows()).toHaveLength(0);
+  });
+
+  it('paging', () => {
+    draw(fixtures.activityLoadingMore);
+    const all = rows();
+    const waiting = within(listPart('footer')).getAllByRole('progressbar');
+    expect(waiting).toHaveLength(2);
+    expect(before(all.at(-1) ?? document.body, waiting[0] ?? document.body)).toBe(true);
+
+    const onRetryMore = vi.fn();
+    const failed = readyOf(fixtures.activityMoreFailed);
+    draw(withData(failed, { list: { ...failed.data.list, onRetryMore } }));
+    const footer = listPart('footer');
+    expect(within(footer).getByRole('alert').textContent).toContain(t('errors:generic'));
+    const retry = screen.getByTestId('activity.list-retry-more');
+    expect(retry.textContent).toBe('Try again');
+    fireEvent.click(retry);
+    expect(onRetryMore).toHaveBeenCalledTimes(1);
+    expect(rows()).toHaveLength(5);
+
+    // A list that has ended draws neither.
+    draw(fixtures.activityMixed);
+    expect(within(listPart('footer')).queryByRole('progressbar')).toBeNull();
+    expect(screen.queryByTestId('activity.list-retry-more')).toBeNull();
+  });
+
+  it('generic states', () => {
+    const onRetry = vi.fn();
+    draw({ ...fixtures.activityError, onRetry });
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe("This didn't load.");
+    expect(screen.getByText(t('errors:unavailable'))).toBeDefined();
+    const retry = screen.getByTestId('activity.retry');
+    expect(retry.textContent).toBe('Try again');
+    fireEvent.click(retry);
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('activity.list')).toBeNull();
+
+    const onRetryOffline = vi.fn();
+    draw({ ...fixtures.activityOffline, onRetry: onRetryOffline });
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No connection.');
+    expect(screen.getByText('This screen needs a connection the first time.')).toBeDefined();
+    fireEvent.click(screen.getByTestId('activity.retry'));
+    expect(onRetryOffline).toHaveBeenCalledTimes(1);
+
+    // Shown from the cache with no connection: the line under the app bar, above the rows.
+    draw(fixtures.activityStale);
+    const line = screen.getByText(t('common:ui.offline'));
+    expect(line.closest('[role="status"]')).not.toBeNull();
+    expect(before(screen.getByRole('heading', { level: 1 }), line)).toBe(true);
+    expect(before(line, rows()[0] ?? document.body)).toBe(true);
+    expect(rows()).toHaveLength(5);
+    // And none while the list is current.
+    draw(fixtures.activityMixed);
+    expect(screen.queryByText(t('common:ui.offline'))).toBeNull();
+  });
+
+  it('long text wraps', () => {
+    for (const textScale of [1, 1.3]) {
+      draw(fixtures.activityLongText, COMPACT, { textScale });
+      const all = rows();
+      expect(all).toHaveLength(2);
+      // Each row's sentence is cut at three lines; the one other limit is the app bar's title.
+      const limits = texts.props
+        .map((props) => props['numberOfLines'])
+        .filter((lines) => lines !== undefined);
+      expect(limits).toEqual([1, 3, 3]);
+      for (const sentence of texts.props.filter((props) => props['numberOfLines'] === 3)) {
+        expect(sentence['style']).not.toHaveProperty('height');
+        expect(sentence['style']).not.toHaveProperty('maxHeight');
+      }
+      for (const row of all) {
+        // The whole sentence is in the name, whatever the lines show.
+        expect(nameOf(row)).toContain('Fixture Commissioner of the Consolidated Regional Water');
+        // Nothing that holds text has a height of its own to clip it.
+        for (const part of [row, ...row.querySelectorAll<HTMLElement>('*')]) {
+          if (part.textContent === '' || part.closest('[aria-hidden="true"]') !== null) continue;
+          expect(part.style.height).toBe('');
+          expect(part.style.maxHeight).toBe('');
+        }
+      }
+    }
+  });
+
+  it('one column at every width', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(fixtures.activityPinned, viewport);
+      // The same page: the bar's title, the list, the notices and the days.
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Activity');
+      expect(screen.getByTestId('activity.list')).toBeDefined();
+      expect(rows()).toHaveLength(7);
+      expect(dayHeads().map((head) => head.textContent)).toEqual(['Today', 'Yesterday']);
+    }
+  });
+});

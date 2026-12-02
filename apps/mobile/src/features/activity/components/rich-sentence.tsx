@@ -1,0 +1,76 @@
+import type { JSX } from 'react';
+
+import { Text } from '@/ui/components/text';
+
+/** Stands before a name inside a translated sentence. A private-use character no catalog holds. */
+export const NAME_START = '\uE000';
+/** Stands after a name inside a translated sentence. */
+export const NAME_END = '\uE001';
+
+export type SentencePart = { text: string; strong: boolean };
+
+const MARKERS = /[\uE000\uE001]/g;
+
+/** A data value (a handle, an office title) wrapped so splitMarked finds it; any marker already in it is removed. */
+export function markName(value: string): string {
+  return `${NAME_START}${value.replace(MARKERS, '')}${NAME_END}`;
+}
+
+/**
+ * A sentence in its parts: what stands between a start and an end marker is a strong part, the
+ * rest plain parts. No part is empty and none holds a marker.
+ */
+export function splitMarked(sentence: string): SentencePart[] {
+  const parts: SentencePart[] = [];
+  let strong = false;
+  let text = '';
+  const close = (): void => {
+    if (text === '') {
+      return;
+    }
+    const last = parts.at(-1);
+    if (last?.strong === strong) {
+      // A marker with no partner changes nothing: the words on both sides are one part.
+      last.text += text;
+    } else {
+      parts.push({ text, strong });
+    }
+    text = '';
+  };
+  for (const character of sentence) {
+    if (character === NAME_START) {
+      close();
+      strong = true;
+    } else if (character === NAME_END) {
+      close();
+      strong = false;
+    } else {
+      text += character;
+    }
+  }
+  close();
+  return parts;
+}
+
+/**
+ * The parts as children of the caller's C-Text: marked parts in a nested C-Text bodyStrong. It
+ * draws its first part and then itself for the rest, so a list cell holds no array (D-178).
+ */
+export function RichSentence({ parts }: { parts: readonly SentencePart[] }): JSX.Element | null {
+  const [first, ...rest] = parts;
+  if (first === undefined) {
+    return null;
+  }
+  return (
+    <>
+      {first.strong ? (
+        <Text role="bodyStrong" tone="inherit">
+          {first.text}
+        </Text>
+      ) : (
+        first.text
+      )}
+      <RichSentence parts={rest} />
+    </>
+  );
+}

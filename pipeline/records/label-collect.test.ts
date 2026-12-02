@@ -382,6 +382,60 @@ describe('label collect', () => {
     expect(lb?.dropped).toEqual({ no_citation: 1 });
   });
 
+  it('pass B reads a markdown row and counts a line it cannot read by its reason', async () => {
+    const { bucket, labels, sha, ai } = await setup();
+    await run(bucket, labels, ai, [
+      [
+        labelEntry('label_b', sha),
+        {
+          kind: 'lines',
+          lines: [
+            {
+              line: '**defund-israel** | **military-aid-israel** | IL | **reverses** | **clean**',
+              citedText: null,
+            },
+            { line: 'The measure blocks the aid: ', citedText: QUOTE_DIRECTION },
+            {
+              line: '**climate | Climate: emission limits | none | advances | mixed**',
+              citedText: null,
+            },
+          ],
+        },
+      ],
+    ]);
+    const lb = await findings(bucket, sha, 'LB');
+    expect(lb?.lines).toEqual([{ ...LB_LINE }]);
+    expect(lb?.dropped).toEqual({ line_family: 1 });
+  });
+
+  it('a cited text over the cap is cut at a boundary and kept, marked as cut (D-953)', async () => {
+    const provision = `${'The Secretary shall carry out the fixture program in each fiscal year. '.repeat(9)}${QUOTE_DIRECTION}`;
+    const { bucket, labels, sha, ai } = await setup(
+      fixtureMeasure({ text: `${FIXTURE_TEXT}\nSEC. 4. PROGRAM.\n${provision}` }),
+    );
+    expect(provision.length).toBeGreaterThan(600);
+    await run(bucket, labels, ai, [
+      [
+        labelEntry('label_b', sha),
+        {
+          kind: 'lines',
+          lines: [
+            {
+              line: 'defund-israel, defund-israel.military-aid-israel, IL, reverses, clean: ',
+              citedText: provision,
+            },
+          ],
+        },
+      ],
+    ]);
+    const lb = await findings(bucket, sha, 'LB');
+    const quote = 'The Secretary shall carry out the fixture program in each fiscal year. '
+      .repeat(8)
+      .trimEnd();
+    expect(lb?.lines).toEqual([{ ...LB_LINE, quote, quote_cut: true }]);
+    expect(lb?.dropped).toEqual({});
+  });
+
   it('screen answers map back to measure keys', async () => {
     const bucket = createMemoryBucket();
     const labels = new FixtureLabels();

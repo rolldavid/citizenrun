@@ -117,16 +117,20 @@ function currentDistrict(
 }
 
 function houseOffice(row: MedslRow, ctx: MapContext): { slug: string } | { unmapped: Unmapped } {
-  const code = parseDistrictCode(row.district);
-  if (code === null || code.position !== null) {
-    return { unmapped: 'district_code' };
-  }
+  // A state with one district that year takes it whatever the district text says, an empty one
+  // included; elsewhere the text gives the district number.
   const features = ctx.pastFeatures.get(`${String(row.year)}|cd`) ?? [];
   const [single] = features;
-  const geoid =
-    single !== undefined && features.length === 1
-      ? single
-      : `${ctx.stateFips}${String(code.number).padStart(2, '0')}`;
+  let geoid: string;
+  if (single !== undefined && features.length === 1) {
+    geoid = single;
+  } else {
+    const code = parseDistrictCode(row.district);
+    if (code === null || code.position !== null) {
+      return { unmapped: 'district_code' };
+    }
+    geoid = `${ctx.stateFips}${String(code.number).padStart(2, '0')}`;
+  }
   const key = currentDistrict(ctx, row.year, 'cd', geoid);
   if (key === undefined) {
     return { unmapped: 'district_overlap' };

@@ -1,0 +1,335 @@
+import type {
+  NotificationType,
+  NotificationView,
+  NotificationsPage,
+  PersonSummary,
+  UserSummary,
+} from '@citizenrun/shared';
+import { eachZone } from '@citizenrun/shared/testing';
+import { describe, expect, it } from 'vitest';
+
+import {
+  activityHref,
+  activityListStatus,
+  buildActivity,
+  isShownInActivity,
+  localDayOf,
+  unreadHeads,
+} from './activity.build';
+
+const OTHER_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f71';
+const DECLARATION_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f72';
+const ELECTION_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f73';
+
+function id(n: number): string {
+  return `0195d2c4-7a1e-7c3b-9f00-${String(n).padStart(12, '0')}`;
+}
+
+const USER: UserSummary = {
+  id: id(900),
+  handle: 'test_ames',
+  name: 'Ames Fixture',
+  avatar: null,
+  claimedPerson: null,
+  viewer: { following: false },
+};
+
+const PERSON: PersonSummary = {
+  id: id(901),
+  slug: 'fixture-person',
+  name: 'Fixture Person',
+  party: null,
+  photo: null,
+  photoCredit: null,
+  claimed: false,
+  rosterOnly: false,
+  retiredAt: null,
+  viewer: { following: false },
+};
+
+const COMMON = {
+  id: id(1),
+  createdAt: '2027-01-21T15:00:00.000Z',
+  read: false,
+  pinned: false,
+  count: 1,
+  actors: [],
+  actorCount: 0,
+};
+const WITH_ACTOR = { ...COMMON, actors: [USER], actorCount: 1 };
+const POST = { id: OTHER_ID, kind: 'post', thumb: null } as const;
+const COMMENT = { id: OTHER_ID, postId: OTHER_ID, excerpt: 'Fixture comment.' };
+const OFFICE = {
+  id: id(902),
+  slug: 'fixture-county-treasurer',
+  title: 'Fixture County Treasurer',
+  jurisdictionName: 'Fixture County',
+  officeTypeId: 'county-treasurer',
+};
+
+/** One row of each type that has a variant. */
+const VIEWS: {
+  [T in Exclude<NotificationType, 'admin_alert'>]: Extract<NotificationView, { type: T }>;
+} = {
+  like: { ...WITH_ACTOR, type: 'like', post: POST },
+  comment: { ...WITH_ACTOR, type: 'comment', post: POST, comment: COMMENT },
+  reply: {
+    ...WITH_ACTOR,
+    type: 'reply',
+    post: POST,
+    comment: COMMENT,
+    parentCommentId: OTHER_ID,
+  },
+  repost: { ...WITH_ACTOR, type: 'repost', post: { ...POST, kind: 'repost' } },
+  follow: { ...WITH_ACTOR, type: 'follow' },
+  tag: { ...WITH_ACTOR, type: 'tag', post: POST },
+  help_offer: { ...WITH_ACTOR, type: 'help_offer' },
+  new_filing: {
+    ...COMMON,
+    type: 'new_filing',
+    office: OFFICE,
+    person: PERSON,
+    candidacyId: OTHER_ID,
+  },
+  public_declaration: {
+    ...WITH_ACTOR,
+    type: 'public_declaration',
+    office: OFFICE,
+    declarationId: DECLARATION_ID,
+  },
+  claim_prompt: {
+    ...COMMON,
+    pinned: true,
+    type: 'claim_prompt',
+    office: OFFICE,
+    person: PERSON,
+    candidacyId: OTHER_ID,
+  },
+  deadline_reminder: {
+    ...COMMON,
+    type: 'deadline_reminder',
+    office: OFFICE,
+    electionId: ELECTION_ID,
+    declarationId: DECLARATION_ID,
+    days: 14,
+    closesOn: '2027-03-05',
+    closesTime: '12:00',
+    timezone: 'America/Chicago',
+  },
+  deadline_changed: {
+    ...COMMON,
+    pinned: true,
+    type: 'deadline_changed',
+    office: OFFICE,
+    electionId: null,
+    declarationId: DECLARATION_ID,
+    changedFields: ['closes_on', 'form_status'],
+  },
+  claim_decision: {
+    ...COMMON,
+    type: 'claim_decision',
+    person: PERSON,
+    claimId: OTHER_ID,
+    decision: 'approved',
+  },
+  report_outcome: { ...COMMON, type: 'report_outcome', reportId: OTHER_ID, outcome: 'actioned' },
+  account_notice: {
+    ...COMMON,
+    type: 'account_notice',
+    notice: 'export_ready',
+    subjectType: 'export',
+    subjectId: OTHER_ID,
+  },
+};
+
+function declaration(
+  n: number,
+  createdAt: string,
+  extra: { read?: boolean } = {},
+): NotificationView {
+  return { ...VIEWS.public_declaration, id: id(n), createdAt, ...extra };
+}
+
+function page(
+  items: NotificationView[],
+  pinned: NotificationView[] = [],
+  nextCursor: string | null = null,
+): NotificationsPage {
+  return { items, pinned, nextCursor };
+}
+
+const noop = (): void => undefined;
+
+describe('isShownInActivity', () => {
+  it('keeps the kinds Activity draws', () => {
+    const shown = Object.values(VIEWS)
+      .filter(isShownInActivity)
+      .map((n) => n.type);
+    expect(shown).toEqual([
+      'public_declaration',
+      'deadline_reminder',
+      'deadline_changed',
+      'account_notice',
+    ]);
+    expect(
+      isShownInActivity({
+        ...VIEWS.account_notice,
+        notice: 'suspended',
+        subjectType: 'user',
+      }),
+    ).toBe(false);
+    expect(isShownInActivity({ ...VIEWS.public_declaration, actors: [], actorCount: 0 })).toBe(
+      false,
+    );
+  });
+});
+
+describe('activityHref', () => {
+  it('links each kind', () => {
+    expect(activityHref(VIEWS.public_declaration)).toBe('/office/fixture-county-treasurer');
+    expect(activityHref({ ...VIEWS.deadline_reminder, declarationId: null })).toBe(
+      '/office/fixture-county-treasurer',
+    );
+    expect(activityHref(VIEWS.deadline_reminder)).toBe('/office/fixture-county-treasurer/run');
+    expect(activityHref(VIEWS.deadline_changed)).toBe('/office/fixture-county-treasurer/run');
+    expect(activityHref(VIEWS.account_notice)).toBe('/settings');
+  });
+
+  it('names the office of a private declaration too', () => {
+    // The Activity list is the viewer's own: never the generic /profile form of pushes and email.
+    for (const n of [VIEWS.public_declaration, VIEWS.deadline_reminder, VIEWS.deadline_changed]) {
+      expect(activityHref(n)).not.toBe('/profile');
+    }
+  });
+
+  it('has no link for a kind it does not draw', () => {
+    expect(activityHref(VIEWS.like)).toBeNull();
+    expect(activityHref(VIEWS.claim_prompt)).toBeNull();
+    expect(activityHref({ ...VIEWS.account_notice, notice: 'suspended' })).toBeNull();
+  });
+});
+
+describe('buildActivity', () => {
+  it('groups by the local day, not UTC', async () => {
+    const run = () => {
+      const late = declaration(1, '2027-03-06T03:30:00Z');
+      const early = declaration(2, '2027-03-06T05:30:00Z');
+      expect(localDayOf(late.createdAt, 'America/New_York')).toBe('2027-03-05');
+      expect(localDayOf(early.createdAt, 'America/New_York')).toBe('2027-03-06');
+      const built = buildActivity({
+        pages: [page([early, late])],
+        zone: 'America/New_York',
+        onOpen: noop,
+      });
+      return built.days.map((day) => [day.date, day.rows.map((row) => row.notification.id)]);
+    };
+    const expected = [
+      ['2027-03-06', [id(2)]],
+      ['2027-03-05', [id(1)]],
+    ];
+    expect(run()).toEqual(expected);
+    await eachZone(() => {
+      expect(run()).toEqual(expected);
+    });
+  });
+
+  it("keeps the API's order inside a day and puts the newest day first", () => {
+    const a = declaration(1, '2027-03-07T14:00:00Z');
+    const b = declaration(2, '2027-03-07T18:00:00Z'); // later, but sent second
+    const c = declaration(3, '2027-03-05T14:00:00Z');
+    const d = declaration(4, '2027-03-06T14:00:00Z');
+    const built = buildActivity({
+      pages: [page([a, b, c]), page([d])],
+      zone: 'America/New_York',
+      onOpen: noop,
+    });
+    expect(built.days.map((day) => day.date)).toEqual(['2027-03-07', '2027-03-06', '2027-03-05']);
+    expect(built.days[0]?.rows.map((row) => row.notification.id)).toEqual([id(1), id(2)]);
+    expect(built.days.every((day) => day.rows.length > 0)).toBe(true);
+  });
+
+  it("puts the first page's pinned rows apart", () => {
+    const pinned = { ...VIEWS.deadline_changed, id: id(10) };
+    const laterPinned = { ...VIEWS.deadline_changed, id: id(11) };
+    // A read deadline_changed row keeps its stored flag and arrives in items.
+    const readChanged = {
+      ...VIEWS.deadline_changed,
+      id: id(12),
+      read: true,
+      createdAt: '2027-03-04T15:00:00Z',
+    };
+    const built = buildActivity({
+      pages: [
+        page([declaration(1, '2027-03-05T15:00:00Z'), readChanged], [pinned]),
+        page([declaration(2, '2027-03-03T15:00:00Z')], [laterPinned]),
+      ],
+      zone: 'America/New_York',
+      onOpen: noop,
+    });
+    expect(built.pinned.map((row) => row.notification.id)).toEqual([id(10)]);
+    const dayIds = built.days.flatMap((day) => day.rows.map((row) => row.notification.id));
+    expect(dayIds).toEqual([id(1), id(12), id(2)]);
+    expect(dayIds).not.toContain(id(10));
+    expect(built.days.find((day) => day.date === '2027-03-04')?.rows[0]?.notification.id).toBe(
+      id(12),
+    );
+  });
+
+  it('builds each row with its link, no action, and an open callback', () => {
+    const opened: string[] = [];
+    const n = declaration(1, '2027-03-05T15:00:00Z');
+    const built = buildActivity({
+      pages: [page([n, { ...VIEWS.like, id: id(2) }])],
+      zone: 'America/New_York',
+      onOpen: (row) => {
+        opened.push(row.id);
+      },
+    });
+    const row = built.days[0]?.rows[0];
+    expect(built.days[0]?.rows).toHaveLength(1);
+    expect(row?.href).toBe('/office/fixture-county-treasurer');
+    expect(row?.action).toBeNull();
+    row?.onOpen();
+    expect(opened).toEqual([id(1)]);
+  });
+});
+
+describe('unreadHeads', () => {
+  it('lists the unread unpinned heads', () => {
+    const pages = [
+      page(
+        [
+          declaration(1, '2027-03-07T15:00:00Z'),
+          declaration(2, '2027-03-07T14:00:00Z', { read: true }),
+          // An unread row whose stored flag is pinned, sent in items: never marked by the read rule.
+          { ...VIEWS.deadline_changed, id: id(3), read: false },
+        ],
+        [{ ...VIEWS.deadline_changed, id: id(4) }],
+        'next',
+      ),
+      page([{ ...VIEWS.like, id: id(5) }, declaration(6, '2027-03-06T15:00:00Z')], [], 'next'),
+      page([
+        { ...VIEWS.account_notice, id: id(7) },
+        { ...VIEWS.deadline_reminder, id: id(8) },
+      ]),
+    ];
+    expect(unreadHeads(pages, new Set())).toEqual([id(1), id(6), id(7), id(8)]);
+    expect(unreadHeads(pages, new Set([id(6)]))).toEqual([id(1), id(7), id(8)]);
+  });
+});
+
+describe('activityListStatus', () => {
+  it('maps the paging state', () => {
+    const base = {
+      hasPages: true,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      hasNextPage: true,
+    };
+    expect(activityListStatus({ ...base, hasPages: false })).toBe('loading');
+    expect(activityListStatus({ ...base, isFetchingNextPage: true })).toBe('loadingMore');
+    expect(activityListStatus({ ...base, isFetchNextPageError: true })).toBe('moreFailed');
+    expect(activityListStatus({ ...base, hasNextPage: false })).toBe('end');
+    expect(activityListStatus(base)).toBe('ready');
+  });
+});

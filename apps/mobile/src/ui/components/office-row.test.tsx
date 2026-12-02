@@ -33,6 +33,20 @@ const STATE_NAMES = [
   'withTag',
   'withAction',
   'noDeadline',
+  'runningPrivate',
+  'runningPublic',
+  'runningPublicUnlisted',
+  'runningFiled',
+  'runningLongTitle',
+] as const;
+
+/** The states of a run of the viewer's own, as the Running tab of a profile draws them. */
+const RUNNING_STATE_NAMES = [
+  'runningPrivate',
+  'runningPublic',
+  'runningPublicUnlisted',
+  'runningFiled',
+  'runningLongTitle',
 ] as const;
 
 const ALL: Readonly<Record<StateName, OfficeRowProps>> = STATES;
@@ -144,7 +158,7 @@ describe('OfficeRow', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the seven states', () => {
+  it('the fixtures hold the twelve states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.office-row-${kebab(state)}`);
@@ -171,6 +185,24 @@ describe('OfficeRow', () => {
     expect(STATES.withTag.tag).toBe('Running');
     expect(STATES.withAction.action).not.toBeNull();
     expect(STATES.noDeadline.deadline).toBeNull();
+    expect(STATES.runningPrivate).toMatchObject({
+      line: 'Only you can see this',
+      deadline: 'closes Sat, Dec 5',
+      flag: null,
+      href: '/office/fixture-county-treasurer/run',
+    });
+    expect(STATES.runningPublic).toMatchObject({
+      line: 'Public · listed as not verified',
+      deadline: 'closes Fri, Nov 20',
+      flag: '5 days to file',
+    });
+    expect(STATES.runningPublicUnlisted).toMatchObject({
+      line: 'Public · no longer listed',
+      deadline: 'closed Mon, Oct 26',
+      flag: null,
+    });
+    expect(STATES.runningFiled.line).toBe('Filed · verified');
+    expect(STATES.runningLongTitle.title).toHaveLength(120);
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -300,5 +332,72 @@ describe('OfficeRow', () => {
     const title = within(frame).getByText(STATES.long.title);
     // Two lines at most, then an ellipsis.
     expect(title.style.webkitLineClamp).toBe('2');
+  });
+
+  it('running states read as one sentence', () => {
+    // The title, who can see the run, then the flag before the closing date.
+    expect(draw(STATES.runningPrivate).getAttribute('aria-label')).toBe(
+      'County Treasurer. Only you can see this. closes Sat, Dec 5',
+    );
+    expect(draw(STATES.runningPublic).getAttribute('aria-label')).toBe(
+      'County Treasurer. Public · listed as not verified. 5 days to file. closes Fri, Nov 20',
+    );
+    expect(draw(STATES.runningPublicUnlisted).getAttribute('aria-label')).toBe(
+      'County Treasurer. Public · no longer listed. closed Mon, Oct 26',
+    );
+    expect(draw(STATES.runningFiled).getAttribute('aria-label')).toBe(
+      'County Treasurer. Filed · verified. closes Fri, Nov 27',
+    );
+    for (const state of RUNNING_STATE_NAMES) {
+      const fixture = ALL[state];
+      const row = draw(fixture);
+      // One link, to the run plan, that prints every part of its name.
+      expect(row.getAttribute('role'), state).toBe('link');
+      expect(row.getAttribute('href'), state).toMatch(/^\/office\/[a-z0-9-]+\/run$/);
+      expect(row.getAttribute('aria-label'), state).toBe(
+        [fixture.title, fixture.line, fixture.flag, fixture.deadline]
+          .filter((part) => part !== null)
+          .join('. '),
+      );
+      const frame = frameOf(row);
+      const line = within(frame).getByText(fixture.line);
+      // Who can see the run is one line, cut with an ellipsis.
+      expect(window.getComputedStyle(line).whiteSpace, state).toBe('nowrap');
+      if (fixture.deadline !== null) {
+        expect(precedes(line, within(frame).getByText(fixture.deadline)), state).toBe(true);
+      }
+    }
+    // The flag stands before the date.
+    const flagged = frameOf(draw(STATES.runningPublic));
+    expect(
+      precedes(
+        within(flagged).getByText('5 days to file'),
+        within(flagged).getByText('closes Fri, Nov 20'),
+      ),
+    ).toBe(true);
+  });
+
+  it('no tag and no action on a running row', () => {
+    for (const state of RUNNING_STATE_NAMES) {
+      const fixture = ALL[state];
+      expect(fixture.tag, state).toBeNull();
+      expect(fixture.action, state).toBeNull();
+      const row = draw(fixture);
+      const frame = frameOf(row);
+      // Nothing to press but the row itself, which ends in a chevron: no button, and never Run.
+      expect(screen.queryAllByRole('button'), state).toHaveLength(0);
+      expect(screen.getAllByRole('link'), state).toEqual([row]);
+      expect(chevrons(frame), state).toHaveLength(1);
+      expect(frame.textContent, state).not.toMatch(/\bRun\b/);
+    }
+  });
+
+  it('a long title takes two lines', () => {
+    const frame = frameOf(draw(STATES.runningLongTitle));
+    const title = within(frame).getByText(STATES.runningLongTitle.title);
+    // Two lines at most, then an ellipsis; the line and the date stay under it.
+    expect(title.style.webkitLineClamp).toBe('2');
+    expect(within(frame).getByText('Only you can see this')).toBeDefined();
+    expect(within(frame).getByText('closes Fri, Nov 27')).toBeDefined();
   });
 });
