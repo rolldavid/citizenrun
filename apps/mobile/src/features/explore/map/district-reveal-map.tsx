@@ -217,6 +217,7 @@ export function DistrictRevealMap({
             interactiveLayerIds={NO_LAYERS}
             attributionPosition="bottom-right"
             attributionCompact={boxSize.width < ATTRIBUTION_FULL_FROM}
+            attributionButton={true}
             webStyle={webStyle}
             renderMode="default"
             accessibilityLabel={t('explore:map.label')}

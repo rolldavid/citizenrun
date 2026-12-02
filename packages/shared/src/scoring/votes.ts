@@ -84,7 +84,7 @@ export function stageResults(
   return stage.sort(compareResults);
 }
 
-/** Votes needed to win, in whole votes from integer arithmetic; every output null when there is no target or neither a result nor an electorate base is known. */
+/** Votes needed to win, in whole votes from integer arithmetic; every output null when there is no target or neither a result nor an electorate base above 0 is known. */
 export function votesToWin(input: VotesInput): VotesOutput {
   const { target } = input;
   if (target === null) {
@@ -114,7 +114,8 @@ export function votesToWin(input: VotesInput): VotesOutput {
   } else if (input.electorateKind === 'public' && input.geometryQuality === 'exact') {
     base = input.population18;
   }
-  if (base === null) {
+  // A base of 0 gives no estimate: nobody to win votes from is not a count of votes to win.
+  if (base === null || base <= 0) {
     return NOT_KNOWN;
   }
   const votes = ceilDiv(

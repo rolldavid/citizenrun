@@ -281,9 +281,9 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
     await expect(page.getByTestId(feed.list)).toBeVisible();
     await expect(page.getByTestId(feed.officeCard).first()).toBeVisible();
     elapsedMs = Date.now() - startedAt;
-    // The offices are those of the person's districts, and Run is not offered yet.
+    // The offices are those of the person's districts, each offered with Run on its action row.
     await expect(page.getByTestId(feed.officesNationwide)).toHaveCount(0);
-    await expect(page.getByTestId(feed.itemRun.id('run'))).toHaveCount(0);
+    await expect(page.getByTestId(feed.itemRun.id('run')).first()).toBeVisible();
 
     const done = await signedInMe(page);
     expect(done.onboardingStep).toBe('done');

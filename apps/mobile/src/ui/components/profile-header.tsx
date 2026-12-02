@@ -3,7 +3,7 @@ import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { size, space } from '@/ui/tokens';
+import { rule, size, space } from '@/ui/tokens';
 
 import { Avatar } from './avatar';
 import { Link } from './link';
@@ -81,11 +81,14 @@ export function ProfileHeader({
   // The words are measured once the page has laid the column out.
   const [laidOut, setLaidOut] = useState(false);
   const widest = creditWords.reduce((most, word) => Math.max(most, wordWidths[word] ?? 0), 0);
+  // A width is reported in whole points, and a word a fraction wider than its report would leave
+  // its last mark, a comma, on a line of its own: the column keeps a hairline over the widest word.
+  const creditColumn = widest === 0 ? 0 : Math.ceil(widest) + rule.hairline;
   return (
     <View testID={testID}>
       <View style={ROW}>
         <View
-          style={{ width: Math.max(PHOTO_WIDTH, widest) }}
+          style={{ width: Math.max(PHOTO_WIDTH, creditColumn) }}
           onLayout={() => {
             setLaidOut(true);
           }}

@@ -154,6 +154,58 @@ function boundsOf(value: readonly number[]): LngLatBounds {
   return [value[0] ?? 0, value[1] ?? 0, value[2] ?? 0, value[3] ?? 0];
 }
 
+type BoxWatch = {
+  /** The box of this render; a change starts the wait for it to arrive. */
+  seen(key: string): void;
+  /** Makes a cut, and makes it again two frames on while a new box is still on its way. */
+  cut: (move: () => void) => void;
+  /** Drops every frame still pending. */
+  stop(): void;
+};
+
+/**
+ * A new box reaches the library after a cut issued in the same render (Android runs a view's commands
+ * before its new props), and that cut is held to the old box. Such a cut is made again once the box has
+ * had two frames to arrive.
+ */
+function boxWatch(firstKey: string): BoxWatch {
+  let key = firstKey;
+  let fresh = false;
+  const frames = new Set<number>();
+  const afterTwoFrames = (then: () => void): void => {
+    const first = requestAnimationFrame(() => {
+      frames.delete(first);
+      const second = requestAnimationFrame(() => {
+        frames.delete(second);
+        then();
+      });
+      frames.add(second);
+    });
+    frames.add(first);
+  };
+  return {
+    seen(next) {
+      if (next === key) return;
+      key = next;
+      fresh = true;
+      afterTwoFrames(() => {
+        fresh = false;
+      });
+    },
+    cut(move) {
+      quietly(move);
+      if (!fresh) return;
+      afterTwoFrames(() => {
+        quietly(move);
+      });
+    },
+    stop() {
+      for (const frame of frames) cancelAnimationFrame(frame);
+      frames.clear();
+    },
+  };
+}
+
 /** A library call whose failure, thrown or as a rejected promise, stays inside the module. */
 function quietly(call: () => unknown): void {
   try {
@@ -231,6 +283,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     minZoom,
     maxZoom,
     attributionPosition,
+    attributionButton,
     handleRef,
     accessibilityLabel,
     testID,
@@ -282,6 +335,19 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     live.current.onStatus({ kind: 'loading' });
   }, [styleUrl]);
 
+  const boundsKey = maxBounds === null ? '' : maxBounds.join(',');
+  const [box] = useState(() => boxWatch(boundsKey));
+  useEffect(() => {
+    box.seen(boundsKey);
+  }, [box, boundsKey]);
+  useEffect(
+    () => () => {
+      box.stop();
+    },
+    [box],
+  );
+  const cut = box.cut;
+
   useImperativeHandle(
     handleRef,
     (): MapHandle => ({
@@ -309,7 +375,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         if (camera === null) return;
         const center: [number, number] = [target.center[0], target.center[1]];
         if (isJump(opts.durationMs)) {
-          quietly(() => {
+          cut(() => {
             camera.jumpTo({ center, zoom: target.zoom, padding: opts.padding });
           });
           return;
@@ -331,7 +397,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         if (fit === null) return;
         const center: [number, number] = [fit.center[0], fit.center[1]];
         if (isJump(opts.durationMs)) {
-          quietly(() => {
+          cut(() => {
             camera.jumpTo({ center, zoom: fit.zoom, padding: NO_PADDING });
           });
           return;
@@ -343,7 +409,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
       jumpTo(target) {
         const camera = cameraRef.current;
         if (camera === null) return;
-        quietly(() => {
+        cut(() => {
           camera.jumpTo({ center: [target.center[0], target.center[1]], zoom: target.zoom });
         });
       },
@@ -362,7 +428,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         }
       },
     }),
-    [sourceRefs],
+    [sourceRefs, cut],
   );
 
   const onLayout = (event: LayoutChangeEvent): void => {
@@ -429,7 +495,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         mapStyle={styleUrl}
         touchRotate={false}
         touchPitch={false}
-        attribution
+        attribution={attributionButton}
         attributionPosition={ornamentPosition(attributionPosition)}
         logo={false}
         compass={false}
@@ -494,6 +560,7 @@ export const map: MapModule = {
   Marker,
   hoverSupported: false,
   keyboardSupported: false,
+  ownAttribution: true,
   preload: () => Promise.resolve(),
 };
 

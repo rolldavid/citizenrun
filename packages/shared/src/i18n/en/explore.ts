@@ -2,7 +2,7 @@ export const explore = {
   documentTitle: 'Explore',
   search: {
     label: 'Search offices and places',
-    placeholder: 'Search offices or places',
+    placeholder: 'Offices or places',
     places: 'Places',
     offices: 'Offices',
     empty: 'Nothing found. Try a place, an office or a question such as: who sets electric rates?',
@@ -141,6 +141,8 @@ export const explore = {
     offline: 'No connection. The map loads when you are back online.',
     retry: 'Try again',
     attributionShort: 'Map data',
+    creditOpenFreeMap: 'OpenFreeMap',
+    creditOpenMapTiles: '© OpenMapTiles',
     youTag: 'You',
     thousandSuffix: 'K',
     tooltipDistrict_one: '{{name}}, {{count}} office',

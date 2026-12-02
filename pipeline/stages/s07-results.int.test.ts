@@ -164,7 +164,7 @@ function ref(slug: string, typeId: string, districtKey: string): OfficeRefRow {
   });
 }
 
-function district(key: string, level: 'state' | 'federal') {
+function district(key: string, level: 'state' | 'federal', adults: number | null = null) {
   return BDistrictSchema.parse({
     source_key: key,
     jurisdiction_key: 'state:ZZ',
@@ -173,7 +173,7 @@ function district(key: string, level: 'state' | 'federal') {
     geometry_quality: 'exact',
     geom_hash: HASH,
     population: null,
-    population_18: null,
+    population_18: adults,
     lean: null,
     lean_basis: null,
     field_meta: {},
@@ -194,7 +194,7 @@ const BOX = toHex(
   ]),
 );
 
-async function seed(ctx: RunContext): Promise<void> {
+async function seed(ctx: RunContext, stateAdults: number | null = null): Promise<void> {
   await writeStage(ctx, 's02-known', {
     office_refs: [
       ref('zz-us-senator-class-1', 'us-senate', 'tiger:state:99'),
@@ -203,7 +203,10 @@ async function seed(ctx: RunContext): Promise<void> {
     ],
   });
   await writeStage(ctx, 's01-base', {
-    districts: [district('tiger:state:99', 'state'), district('tiger:cd:9901', 'federal')],
+    districts: [
+      district('tiger:state:99', 'state', stateAdults),
+      district('tiger:cd:9901', 'federal'),
+    ],
     geometry: [
       BGeometrySchema.parse({
         source_key: 'tiger:cd:9901',
@@ -363,6 +366,80 @@ describe('s07-results', () => {
     }
     expect(checks.get('dataset:medsl-precinct-2024')).toMatchObject({ passed: true, detail: 'ok' });
     expect(meta?.files.find((file) => file.name === 'results')?.rows).toBe(3);
+  });
+
+  it('a precinct whose TOTAL row stands beside its mode rows is counted once and its year is read', async () => {
+    const { bucket } = await getTestBucket('data');
+    // The 700 TOTAL of P1 also comes as two mode rows, as the Delaware and New York files write it.
+    const withModes = `${csv.trimEnd()}
+2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Senator One,DEMOCRAT,FALSE,500,1,2024-11-05,SENATE,ELECTION DAY,99001,99001,P1
+2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Senator One,DEMOCRAT,FALSE,200,1,2024-11-05,SENATE,ABSENTEE,99001,99001,P1
+2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Epsilon,REPUBLICAN,FALSE,280,1,2024-11-05,SENATE,ELECTION DAY,99001,99001,P1
+2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Epsilon,REPUBLICAN,FALSE,10,1,2024-11-05,SENATE,ABSENTEE,99001,99001,P1
+`;
+    const ctx = context(bucket, withModes, true);
+    await seed(ctx);
+    const { exitCode, summaries } = await runStage(stage, ctx, ['ZZ'], { dryRun: false });
+    expect(summaries.map((s) => [s.errorClass, s.failedChecks])).toEqual([[null, []]]);
+    expect(exitCode).toBe(0);
+    const results = await rows(bucket, 'results', BResultSchema);
+    expect(
+      results.find((row) => row.source_key === 'zz-us-senator-class-1|2024-11-05|general|'),
+    ).toMatchObject({ winner_votes: 700, total_votes: 1000, margin_votes: 400 });
+    const coverage = new Map(
+      (await rows(bucket, 'coverage', CoverageRowSchema)).map((row) => [row.name, row.value]),
+    );
+    expect(coverage.get('rows_skipped:mode_breakdown')).toBe(4);
+    // Epsilon's two mode rows add to 290 against a TOTAL of 300: the TOTAL is counted.
+    expect(coverage.get('mode_total_differs')).toBe(1);
+    const meta = await readStageMeta(bucket, 's07-results', 'ZZ');
+    expect(meta?.checks.find((check) => check.name === 'medsl_years')?.detail).toBe('2024');
+  });
+
+  it('a county total beside its precincts is not counted, and a contest with more votes than adults is skipped', async () => {
+    const { bucket } = await getTestBucket('data');
+    // The 2024 Senate contest also comes as a county total row, as New Jersey's 2022 file writes
+    // it; one stray 2018 vote takes that contest past the state's 1,000 adults.
+    const withTotals = `${csv.trimEnd()}
+2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Senator One,DEMOCRAT,FALSE,700,1,2024-11-05,SENATE,TOTAL,99001,99001,Fixture County Totals
+2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Epsilon,REPUBLICAN,FALSE,300,1,2024-11-05,SENATE,TOTAL,99001,99001,Fixture County Totals
+2018,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Alpha,DEMOCRAT,FALSE,1,1,2018-11-06,SENATE,TOTAL,99001,99001,P9
+`;
+    const ctx = context(bucket, withTotals, true);
+    await seed(ctx, 1000);
+    const { exitCode, summaries } = await runStage(stage, ctx, ['ZZ'], { dryRun: false });
+    expect(summaries.map((s) => [s.errorClass, s.failedChecks])).toEqual([[null, []]]);
+    expect(exitCode).toBe(0);
+    const results = await rows(bucket, 'results', BResultSchema);
+    expect(results.map((row) => [row.source_key, row.total_votes])).toEqual([
+      ['zz-us-senator-class-1|2024-11-05|general|', 1000],
+      ['zz-us-senator-class-2|2018-11-06|special|', 1000],
+    ]);
+    const coverage = new Map(
+      (await rows(bucket, 'coverage', CoverageRowSchema)).map((row) => [row.name, row.value]),
+    );
+    expect(coverage.get('rows_skipped:aggregate_precinct')).toBe(2);
+    expect(coverage.get('skipped:votes_over_population')).toBe(1);
+  });
+
+  it('an unmapped office string longer than 400 characters is written to the unmapped file', async () => {
+    const { bucket } = await getTestBucket('data');
+    const question = `BOND QUESTION 1: ${'SHALL THE STATE ISSUE BONDS FOR CAPITAL PROJECTS '.repeat(12).trim()}`;
+    expect(question.length).toBeGreaterThan(400);
+    const withQuestion = `${csv.trimEnd()}
+2024,GEN,FALSE,ZZ,"${question}",STATEWIDE,FOR,,FALSE,600,1,2024-11-05,STATE,TOTAL,99001,99001,P1
+2024,GEN,FALSE,ZZ,"${question}",STATEWIDE,AGAINST,,FALSE,400,1,2024-11-05,STATE,TOTAL,99001,99001,P1
+`;
+    const ctx = context(bucket, withQuestion, true);
+    await seed(ctx);
+    const { exitCode, summaries } = await runStage(stage, ctx, ['ZZ'], { dryRun: false });
+    expect(summaries.map((s) => s.errorClass)).toEqual([null]);
+    expect(exitCode).toBe(0);
+    const unmapped = await rows(bucket, 'unmapped', UnmappedRowSchema);
+    expect(unmapped.find((row) => row.office === question)).toMatchObject({
+      reason: 'office_string',
+      rows: 2,
+    });
   });
 
   it('with no year read the state keeps its previous output', async () => {

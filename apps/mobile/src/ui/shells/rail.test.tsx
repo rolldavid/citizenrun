@@ -93,6 +93,36 @@ function iconOf(target: HTMLElement): { stroke: string | null; fill: string | nu
   return { stroke: path.getAttribute('stroke'), fill: path.getAttribute('fill') };
 }
 
+/**
+ * The count an item's badge draws. The badge stands beside the press target, outside it, so the
+ * target's visible words are its label alone; a labeled row keeps a twin of it, with no height,
+ * for its room.
+ */
+function drawnCount(target: HTMLElement, text: string): HTMLElement {
+  const holder = target.parentElement;
+  if (holder === null) {
+    throw new Error('the item has no holder');
+  }
+  const drawn = within(holder)
+    .getAllByText(text)
+    .filter((element) => !target.contains(element));
+  expect(drawn).toHaveLength(1);
+  const [count] = drawn;
+  if (count === undefined) {
+    throw new Error('the item draws no count');
+  }
+  return count;
+}
+
+/** The words of a press target that are seen: its text without a twin that has no height. */
+function seenText(target: HTMLElement): string {
+  const copy = target.cloneNode(true) as HTMLElement;
+  for (const room of copy.querySelectorAll('[style*="height: 0px"]')) {
+    room.remove();
+  }
+  return copy.textContent;
+}
+
 /** The fills of the active item: what the rail paints in the soft blue tint. */
 function fills(rail: HTMLElement, theme: 'light' | 'dark' = 'light'): HTMLElement[] {
   return [...rail.querySelectorAll<HTMLElement>('[style*="background-color"]')].filter(
@@ -315,16 +345,25 @@ describe('Rail', () => {
     const activity = within(labeled).getByRole('link', { name: 'Activity, 12 unread' });
     expect(messages).toBe(item('messages'));
     expect(activity).toBe(item('activity'));
-    expect(within(messages).getByText('3')).toBeDefined();
-    expect(within(activity).getByText('12')).toBeDefined();
-    // The word in the row stays the item's own.
+    expect(drawnCount(messages, '3')).toBeDefined();
+    expect(drawnCount(activity, '12')).toBeDefined();
+    // The word in the row stays the item's own, and it is all the row's link shows, so the name
+    // starts with the link's visible words.
     expect(within(messages).getByText('Messages')).toBeDefined();
+    expect(seenText(messages)).toBe('Messages');
+    expect(seenText(activity)).toBe('Activity');
+    // The twin that keeps the badge's room in the row has no height and clips what it holds.
+    const room = within(activity).getByText('12').closest<HTMLElement>('[style*="height: 0px"]');
+    expect(room?.style.overflow).toBe('hidden');
 
     const icons = drawState('iconsUnread');
     expect(within(icons).getByRole('link', { name: 'Messages, 3 unread' })).toBe(item('messages'));
     expect(within(icons).getByRole('link', { name: 'Activity, 12 unread' })).toBe(item('activity'));
-    expect(within(item('messages')).getByText('3')).toBeDefined();
-    expect(within(item('activity')).getByText('12')).toBeDefined();
+    expect(drawnCount(item('messages'), '3')).toBeDefined();
+    expect(drawnCount(item('activity'), '12')).toBeDefined();
+    // The icons rail's links show no word at all.
+    expect(item('messages').textContent).toBe('');
+    expect(item('activity').textContent).toBe('');
 
     // No count, no badge and no count in the name.
     drawState('labeledHome');
@@ -337,7 +376,8 @@ describe('Rail', () => {
     drawRail({ unread: { messages: 1, activity: 120 } });
     expect(item('messages').getAttribute('aria-label')).toBe('Messages, 1 unread');
     expect(item('activity').getAttribute('aria-label')).toBe('Activity, 120 unread');
-    expect(within(item('activity')).getByText('99+')).toBeDefined();
+    expect(drawnCount(item('activity'), '99+')).toBeDefined();
+    expect(seenText(item('activity'))).toBe('Activity');
   });
 
   it('only Activity has a badge', () => {
@@ -355,7 +395,9 @@ describe('Rail', () => {
       );
       expect(badges, theme).toHaveLength(1);
       const [badge] = badges;
-      expect(item('activity').contains(badge ?? null), theme).toBe(true);
+      // Drawn over the item's square, outside its link.
+      expect(item('activity').contains(badge ?? null), theme).toBe(false);
+      expect(item('activity').parentElement?.contains(badge ?? null), theme).toBe(true);
       expect(badge?.textContent, theme).toBe('7');
       expect(badge?.style.borderRadius, theme).toBe('9999px');
       expect(badge?.style.minWidth, theme).toBe(`${String(size.badge)}px`);
@@ -363,7 +405,15 @@ describe('Rail', () => {
       const corner = badge?.closest<HTMLElement>('[style*="position: absolute"]');
       expect(corner?.style.top, theme).toBe(`${String(-space.x1)}px`);
       expect(corner?.style.right, theme).toBe(`${String(-space.x2)}px`);
-      expect(corner?.parentElement?.querySelector('svg'), theme).not.toBeNull();
+      // The corner's box is the icon's room, centred in a box of the square's size.
+      const iconRoom = corner?.parentElement;
+      expect(iconRoom?.style.width, theme).toBe(`${String(size.icon.standard)}px`);
+      expect(iconRoom?.style.height, theme).toBe(`${String(size.icon.standard)}px`);
+      const square = iconRoom?.parentElement;
+      expect(square?.style.position, theme).toBe('absolute');
+      expect(square?.style.width, theme).toBe(`${String(size.target)}px`);
+      expect(square?.style.height, theme).toBe(`${String(size.target)}px`);
+      expect(item('activity').textContent, theme).toBe('');
       expect(item('messages').textContent, theme).toBe('');
     }
   });
@@ -373,16 +423,26 @@ describe('Rail', () => {
     const activity = within(rail).getByRole('link', { name: 'Activity, 250 unread' });
     expect(activity).toBe(item('activity'));
     // The row badge stops counting; the name does not.
-    const count = within(activity).getByText('99+');
-    expect(within(activity).queryByText('250')).toBeNull();
+    const count = drawnCount(activity, '99+');
+    expect(within(rail).queryByText('250')).toBeNull();
     const badge = count.parentElement;
     expect(badge?.style.backgroundColor).toBe(written(color.light.brand));
     expect(badge?.style.minHeight).toBe(`${String(size.badgeRow)}px`);
-    // It stands at the row's end, after the label, in the row's own line.
-    expect(count.closest('[style*="position: absolute"]')).toBeNull();
+    // It stands at the row's end, in the row's own line: drawn over the row at its end padding and
+    // centred in its height, over the room the row keeps for it after the label.
+    const over = count.closest<HTMLElement>('[style*="position: absolute"]');
+    expect(over?.style.right).toBe(`${String(space.x3)}px`);
+    expect(over?.style.top).toBe('0px');
+    expect(over?.style.bottom).toBe('0px');
+    expect(over?.style.justifyContent).toBe('center');
     const label = within(activity).getByText('Activity');
-    expect(label.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    const room = within(activity).getByText('99+').closest<HTMLElement>('[style*="height: 0px"]');
+    expect(room).not.toBeNull();
+    expect(
+      label.compareDocumentPosition(room ?? label) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
     expect(label.parentElement?.style.flexGrow).toBe('1');
+    expect(seenText(activity)).toBe('Activity');
     expect(item('messages').textContent).toBe('Messages');
   });
 
@@ -400,8 +460,10 @@ describe('Rail', () => {
         stroke: color[theme].brandText,
         fill: color[theme].brandText,
       });
-      const count = within(activity).getByText('2');
-      expect(fill?.contains(count), theme).toBe(true);
+      // The badge is drawn over the filled row, outside its link.
+      const count = drawnCount(activity, '2');
+      expect(fill?.contains(count), theme).toBe(false);
+      expect(activity.parentElement?.contains(count), theme).toBe(true);
       expect(count.parentElement?.style.backgroundColor, theme).toBe(written(color[theme].brand));
       expect(count.style.color, theme).toBe(written(color[theme].onBrand));
     }

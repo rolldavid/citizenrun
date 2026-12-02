@@ -33,16 +33,17 @@ paths = [
 ]
 
 [[allowlists]]
-description = "Office template keys in the state templates and the rules tests that name them"
+description = "Office keys in the state templates and the tests that name them"
 targetRules = ["generic-api-key"]
 regexTarget = "match"
 condition = "AND"
-# A template key is lowercase words and numbers joined by hyphens, such as
+# An office or template key is lowercase words and numbers joined by hyphens, such as
 # austin-council-district-2; no segment mixes letters and digits.
 regexes = [
-  '''^(key|templateKey): '?(?:[a-z]+|[0-9]+)(?:-(?:[a-z]+|[0-9]+))+'?$''',
+  '''^(key|templateKey|office_key): '?(?:[a-z]+|[0-9]+)(?:-(?:[a-z]+|[0-9]+))+'?$''',
 ]
 paths = [
   '''^data/templates/[a-z]{2}\.yaml$''',
   '''^packages/rules/src/states/[a-z]{2}\.test\.ts$''',
+  '''^pipeline/stages/s[0-9]{2}-[a-z-]+\.test\.ts$''',
 ]

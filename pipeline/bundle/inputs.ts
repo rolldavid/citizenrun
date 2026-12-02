@@ -94,6 +94,9 @@ export type StateInputs = {
     readonly officeholders: readonly BOfficeholder[];
     readonly office_refs: readonly OfficeRefRow[];
     readonly elections: readonly BElection[];
+    /** The floterial districts and their geometry rows; absent or empty without any. */
+    readonly districts?: readonly BDistrict[];
+    readonly geometry?: readonly BGeometry[];
   };
   readonly coops: {
     readonly meta: StageMeta | null;
@@ -315,6 +318,8 @@ async function readState(
       officeholders: await known.rows('officeholders', BOfficeholderSchema),
       office_refs: await known.rows(OFFICE_REFS_FILE, OfficeRefRowSchema),
       elections: await known.rows('elections', BElectionSchema),
+      districts: await known.rows('districts', BDistrictSchema),
+      geometry: await known.rows('geometry', BGeometrySchema),
     },
     coops: {
       meta: coops.meta,

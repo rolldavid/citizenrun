@@ -382,17 +382,36 @@ describe('the web shell and static files', () => {
     expect(Number(shellRefused.headers.get('retry-after'))).toBeLessThanOrEqual(60);
     expect(await shellRefused.text()).toBe('Too many requests');
 
+    // A file outside `/_expo/static/` counts against web_static (D-935).
     const staticIp = { 'x-real-ip': '203.0.113.121', 'Accept-Encoding': 'gzip' };
     for (let n = 1; n <= STATIC_PER_REPLICA; n += 1) {
-      const response = await send(testApp, 'GET', CHUNK, staticIp);
+      const response = await send(testApp, 'GET', '/manifest.json', staticIp);
       expect(response.status, `static request ${String(n)}`).toBe(200);
     }
-    const staticRefused = await send(testApp, 'GET', CHUNK, staticIp);
+    const staticRefused = await send(testApp, 'GET', '/manifest.json', staticIp);
     expect(staticRefused.status).toBe(429);
     expect(staticRefused.headers.get('content-type')).toBe('text/plain; charset=utf-8');
     expect(Number(staticRefused.headers.get('retry-after'))).toBeGreaterThan(0);
     expect(await staticRefused.text()).toBe('Too many requests');
     expect(errorCodes(testApp).filter((code) => code === 'rate_limited')).toHaveLength(2);
+  });
+
+  it('thirty cold loads of one route from one address get no 429: hashed chunks are not counted', async () => {
+    const testApp = await createTestApp();
+    const ip = { 'x-real-ip': '203.0.113.124', 'Accept-Encoding': 'gzip' };
+    // A cold load with granular chunking asks for the shell and 40 to 60 static files (D-935).
+    const CHUNKS_PER_LOAD = 60;
+    for (let load = 1; load <= 30; load += 1) {
+      const shell = await send(testApp, 'GET', '/', ip);
+      expect(shell.status, `shell of load ${String(load)}`).toBe(200);
+      for (let n = 1; n <= CHUNKS_PER_LOAD; n += 1) {
+        const chunk = await send(testApp, 'GET', CHUNK, ip);
+        expect(chunk.status, `chunk ${String(n)} of load ${String(load)}`).toBe(200);
+      }
+      const manifest = await send(testApp, 'GET', '/manifest.json', ip);
+      expect(manifest.status, `manifest of load ${String(load)}`).toBe(200);
+    }
+    expect(errorCodes(testApp).filter((code) => code === 'rate_limited')).toHaveLength(0);
   });
 
   it('an unclaimed /v1 GET never meets the shell limiter or compression', async () => {

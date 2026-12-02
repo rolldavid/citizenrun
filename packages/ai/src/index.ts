@@ -18,6 +18,7 @@ export * from './extraction.ts';
 export * from './prompts/extract-v1.ts';
 export * from './prompts/second-pass-v1.ts';
 export * from './labels.ts';
+export { LABEL_B_REJECTIONS, type LabelBRejection } from './label-b-lines.ts';
 export * from './prompts/label-v1.ts';
 export * from './prompts/screen-v1.ts';
 export * from './prompts/label-rubric.ts';

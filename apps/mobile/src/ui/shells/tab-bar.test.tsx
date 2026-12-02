@@ -105,6 +105,15 @@ function iconOf(cell: HTMLElement): {
   };
 }
 
+/** The cell a tab stands in: the link, and the badge drawn over it. */
+function cellOf(target: HTMLElement): HTMLElement {
+  const cell = target.parentElement;
+  if (cell === null) {
+    throw new Error('the tab has no cell');
+  }
+  return cell;
+}
+
 /** The view inside a press target that holds its content: the one a press under reduced motion fills. */
 function contentOf(cell: HTMLElement): HTMLElement {
   const content = cell.querySelector<HTMLElement>('[style*="min-height"]');
@@ -278,14 +287,17 @@ describe('TabBar', () => {
     drawState('activityUnread');
     const unread = screen.getByRole('link', { name: 'Activity, 3 unread' });
     expect(unread).toBe(tab('activity'));
-    expect(within(unread).getByText('3')).toBeDefined();
-    // The word under the icon stays the tab's own.
+    expect(within(cellOf(unread)).getByText('3')).toBeDefined();
+    // The word under the icon stays the tab's own, and it is all the link shows: the badge is drawn
+    // over the cell outside the link, so the name starts with the link's visible words.
     expect(within(unread).getByText('Activity')).toBeDefined();
+    expect(unread.textContent).toBe('Activity');
 
     drawState('activityUnreadOverflow');
     const overflow = screen.getByRole('link', { name: 'Activity, 120 unread' });
-    expect(within(overflow).getByText('99+')).toBeDefined();
-    expect(within(overflow).queryByText('120')).toBeNull();
+    expect(within(cellOf(overflow)).getByText('99+')).toBeDefined();
+    expect(within(cellOf(overflow)).queryByText('120')).toBeNull();
+    expect(overflow.textContent).toBe('Activity');
 
     // One unread reads the same way, and none draws no badge and no count in the name.
     drawBar({ unreadActivity: 1 });
@@ -507,7 +519,8 @@ describe('TabBar', () => {
       const activity = screen.getByRole('link', { name: 'Activity, 1 unread' });
       expect(activity, theme).toBe(tab('activity'));
       // A round brand badge on the icon's top right corner, hidden: the name carries the count.
-      const count = within(activity).getByText('1');
+      const count = within(cellOf(activity)).getByText('1');
+      expect(activity.contains(count), theme).toBe(false);
       expect(count.style.color, theme).toBe(written(color[theme].onBrand));
       const badge = count.parentElement;
       expect(badge?.style.backgroundColor, theme).toBe(written(color[theme].brand));
@@ -517,11 +530,25 @@ describe('TabBar', () => {
       const corner = count.closest<HTMLElement>('[style*="position: absolute"]');
       expect(corner?.style.top, theme).toBe(`${String(-space.x1)}px`);
       expect(corner?.style.right, theme).toBe(`${String(space.x2)}px`);
-      // The corner belongs to the box that holds the icon.
-      expect(corner?.parentElement?.querySelector('svg'), theme).not.toBeNull();
+      // The corner belongs to a box of the pill's size round the icon's room, laid out over the
+      // cell as the cell lays out the pill and its label.
+      const pill = corner?.parentElement;
+      expect(pill?.style.paddingLeft, theme).toBe(`${String(space.x4)}px`);
+      expect(pill?.style.paddingTop, theme).toBe(`${String(space.pip)}px`);
+      expect(pill?.firstElementChild?.getAttribute('style'), theme).toContain(
+        `width: ${String(size.icon.standard)}px`,
+      );
+      const over = pill?.parentElement;
+      expect(over?.style.position, theme).toBe('absolute');
+      expect(over?.style.minHeight, theme).toBe(contentOf(activity).style.minHeight);
+      // The label's twin keeps its room and is hidden from screen readers.
+      const twin = over?.lastElementChild;
+      expect(twin?.textContent, theme).toBe('Activity');
+      expect(twin?.querySelector('[aria-hidden="true"]'), theme).not.toBeNull();
+      expect((twin as HTMLElement | null | undefined)?.style.overflow, theme).toBe('hidden');
       // No other tab has a badge.
       for (const item of ['home', 'explore', 'post', 'profile'] as const) {
-        expect(tab(item).querySelector('[style*="position: absolute"]'), item).toBeNull();
+        expect(cellOf(tab(item)).querySelector('[style*="position: absolute"]'), item).toBeNull();
       }
     }
   });
@@ -536,7 +563,8 @@ describe('TabBar', () => {
         stroke: color[theme].brandText,
         fill: color[theme].brandText,
       });
-      expect(within(activity).getByText('5'), theme).toBeDefined();
+      expect(within(cellOf(activity)).getByText('5'), theme).toBeDefined();
+      expect(activity.textContent, theme).toBe('Activity');
     }
     // Idle with a count, the icon stays the outline in the secondary color.
     drawState('activityUnread');
@@ -551,8 +579,8 @@ describe('TabBar', () => {
     drawState('activityUnreadMax');
     const activity = screen.getByRole('link', { name: 'Activity, 1000 unread' });
     expect(activity).toBe(tab('activity'));
-    expect(within(activity).getByText('99+')).toBeDefined();
-    expect(within(activity).queryByText('1000')).toBeNull();
+    expect(within(cellOf(activity)).getByText('99+')).toBeDefined();
+    expect(within(cellOf(activity)).queryByText('1000')).toBeNull();
   });
 
   it('zero draws no badge', () => {
@@ -560,20 +588,20 @@ describe('TabBar', () => {
     const activity = tab('activity');
     expect(activity.getAttribute('aria-label')).toBe('Activity');
     expect(activity.textContent).toBe('Activity');
-    expect(activity.querySelector('[style*="position: absolute"]')).toBeNull();
+    expect(cellOf(activity).querySelector('[style*="position: absolute"]')).toBeNull();
     expect(
-      activity.querySelector('[aria-hidden="true"] [style*="border-radius: 9999px"]'),
+      cellOf(activity).querySelector('[aria-hidden="true"] [style*="border-radius: 9999px"]'),
     ).toBeNull();
   });
 
   it('a count change is a cut', () => {
     cleanup();
     const view = renderWithProviders(<TabBar {...STATES.activityUnread} />);
-    expect(within(tab('activity')).getByText('3')).toBeDefined();
+    expect(within(cellOf(tab('activity'))).getByText('3')).toBeDefined();
     view.rerender(<TabBar {...STATES.activityUnread} unreadActivity={4} />);
     // The new count stands in the very next render, and nothing of the old one is left.
-    expect(within(tab('activity')).getByText('4')).toBeDefined();
-    expect(within(tab('activity')).queryByText('3')).toBeNull();
+    expect(within(cellOf(tab('activity'))).getByText('4')).toBeDefined();
+    expect(within(cellOf(tab('activity'))).queryByText('3')).toBeNull();
     expect(tab('activity').getAttribute('aria-label')).toBe('Activity, 4 unread');
     for (const part of screen.getByRole('navigation').querySelectorAll<HTMLElement>('*')) {
       expect(part.style.animationName).toBe('');
@@ -584,6 +612,7 @@ describe('TabBar', () => {
     // The last unread read: the badge goes with it.
     view.rerender(<TabBar {...STATES.activityUnread} unreadActivity={0} />);
     expect(tab('activity').textContent).toBe('Activity');
+    expect(cellOf(tab('activity')).textContent).toBe('Activity');
   });
 
   it('changing the active tab is a cut', () => {

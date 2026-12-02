@@ -82,6 +82,23 @@ const FLAGGED: ViewStyle = {
   gap: space.x2,
 };
 const DATE: ViewStyle = { flexShrink: 1 };
+// Out of the line's layout, so a word space takes no room in it.
+const WORD_SPACE: ViewStyle = { position: 'absolute' };
+
+/**
+ * A space between the flag and the date. Each stands in a box of its own with nothing between them
+ * in the page's text, where the flag's last word would run into the date's first. It draws nothing
+ * and no screen reader meets it.
+ */
+function WordSpace(): JSX.Element {
+  return (
+    <View style={WORD_SPACE}>
+      <Text role="caption" hidden={true}>
+        {' '}
+      </Text>
+    </View>
+  );
+}
 
 /**
  * C-DeadlineLine: the closing line in native text, under every office card and in a row, so the
@@ -113,6 +130,7 @@ export function DeadlineLine({
     <View style={FLAGGED} testID={testID}>
       <Flag label={flagLabel} />
       <View style={DATE}>
+        <WordSpace />
         <Text role="caption" tone="primary">
           {text}
         </Text>

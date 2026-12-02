@@ -1,0 +1,11 @@
+{
+  "url": "https://doi.org/10.7910/DVN/UYQIEP",
+  "fetchedAt": "2026-12-01T06:09:38.000Z",
+  "sha256": "268bfc5438d715670876cccf1a5c7a0fbdc005663713f0e37a2edfeca19a9945",
+  "contentType": "text/csv",
+  "originalSha256": "40b72e3d2d64af99ef8af51a17da538ed079e989a554b66d8627cd5e7a1ac617",
+  "transformations": [
+    "ms_cleaned22.csv of the 2022 by-state release",
+    "kept the header line and every Yazoo County row of the US HOUSE contest of district 002, unchanged"
+  ]
+}

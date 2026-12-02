@@ -235,6 +235,12 @@ describe('AddressField', () => {
             : `${suggestion.primary}. ${suggestion.secondary}`,
         );
         expect(within(row).getByText(String(suggestion?.primary)), state).toBeTruthy();
+        // The page's text reads as the name does: the first line does not run into the second.
+        expect(row.textContent, state).toBe(
+          suggestion?.secondary === null || suggestion?.secondary === undefined
+            ? suggestion?.primary
+            : `${suggestion.primary} ${suggestion.secondary}`,
+        );
         // The pin beside it is decoration.
         for (const icon of row.querySelectorAll('svg')) {
           expect(icon.closest('[aria-hidden="true"]'), state).not.toBeNull();

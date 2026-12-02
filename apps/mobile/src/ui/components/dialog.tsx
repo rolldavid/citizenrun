@@ -61,7 +61,13 @@ const FRAME: ViewStyle = {
   width: '100%',
   borderRadius: radius.card,
 };
-const FRAME_SM: ViewStyle = { ...FRAME, maxWidth: size.dialogMax, padding: space.x6 };
+// Never taller than the window less its gutters: what it holds gives way, and a list inside scrolls.
+const FRAME_SM: ViewStyle = {
+  ...FRAME,
+  maxWidth: size.dialogMax,
+  maxHeight: '100%',
+  padding: space.x6,
+};
 // Its children own their padding, and what is too tall for the frame is theirs to scroll. In a
 // window narrower than the frame may be, the gutter stays clear at each side.
 const FRAME_LG: ViewStyle = {
@@ -71,7 +77,8 @@ const FRAME_LG: ViewStyle = {
   overflow: 'hidden',
 };
 const BODY: ViewStyle = { marginTop: space.x2 };
-const CONTENT: ViewStyle = { marginTop: space.x4 };
+// It gives way in a frame at its full height, so the buttons under it stay in the window.
+const CONTENT: ViewStyle = { marginTop: space.x4, flexShrink: 1, minHeight: 0 };
 const ACTIONS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
@@ -234,6 +241,8 @@ export function DialogFrame({
               role="button"
               label={t('ui.close')}
               feedback="none"
+              // Focus stays inside the frame: a pointer presses the scrim, the keyboard has Escape.
+              focusable={false}
               testID={`${testID}-scrim`}
               onPress={onClose}
             >

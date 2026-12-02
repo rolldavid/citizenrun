@@ -48,7 +48,53 @@ type PaintKey = Parameters<GlMap['setPaintProperty']>[1];
 type PaintValue = Parameters<GlMap['setPaintProperty']>[2];
 type LayoutKey = Parameters<GlMap['setLayoutProperty']>[1];
 type LayoutValue = Parameters<GlMap['setLayoutProperty']>[2];
-type Attribution = { control: MapLibre.AttributionControl; compact: boolean; position: string };
+type Attribution = {
+  control: MapLibre.AttributionControl;
+  compact: boolean;
+  position: string;
+  /** Stops watching the control; called when it is removed. */
+  release: () => void;
+};
+const COMPACT_CLASS = 'maplibregl-compact';
+const SHOWN_CLASS = 'maplibregl-compact-show';
+
+/**
+ * MAP-attribution: the credit control. A compact one starts closed, showing the info mark and the
+ * short label, and opens the full line when pressed. The library opens it each time it turns compact
+ * and closes it only on a drag, so that opening is undone; a press afterwards opens it as usual.
+ */
+function addAttribution(
+  map: GlMap,
+  gl: Gl,
+  compact: boolean,
+  position: MapSurfaceProps['attributionPosition'],
+): Attribution {
+  const control = new gl.AttributionControl({ compact });
+  map.addControl(control, position);
+  // The element the control put on the map; the library sets it when the control is added.
+  const element = control._container as HTMLElement | undefined;
+  if (!compact || element === undefined || typeof MutationObserver === 'undefined') {
+    return { control, compact, position, release: () => undefined };
+  }
+  let wasCompact = false;
+  const settle = (): void => {
+    const nowCompact = element.classList.contains(COMPACT_CLASS);
+    if (nowCompact && !wasCompact) element.classList.remove(SHOWN_CLASS);
+    wasCompact = nowCompact;
+  };
+  settle();
+  const observer = new MutationObserver(settle);
+  observer.observe(element, { attributes: true, attributeFilter: ['class'] });
+  return {
+    control,
+    compact,
+    position,
+    release: () => {
+      observer.disconnect();
+    },
+  };
+}
+
 /** A created map and the library that made it. */
 type Attached = { map: GlMap; gl: Gl };
 
@@ -389,13 +435,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         // North up (rule 1): no rotation by touch, and none by Shift with the arrow keys.
         map.touchZoomRotate.disableRotation();
         map.keyboard.disableRotation();
-        const control = new gl.AttributionControl({ compact: p.attributionCompact });
-        map.addControl(control, p.attributionPosition);
-        t.attribution = {
-          control,
-          compact: p.attributionCompact,
-          position: p.attributionPosition,
-        };
+        t.attribution = addAttribution(map, gl, p.attributionCompact, p.attributionPosition);
       } catch {
         report({ kind: 'error', code: 'map.load_failed' });
         return;
@@ -511,6 +551,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     return () => {
       cancelled = true;
       created?.remove();
+      t.attribution?.release();
       t.surface = null;
       t.container = null;
       t.ready = false;
@@ -587,10 +628,14 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     if (surface === null || current === null) return;
     if (current.compact === attributionCompact && current.position === attributionPosition) return;
     try {
+      current.release();
       surface.map.removeControl(current.control);
-      const control = new surface.gl.AttributionControl({ compact: attributionCompact });
-      surface.map.addControl(control, attributionPosition);
-      t.attribution = { control, compact: attributionCompact, position: attributionPosition };
+      t.attribution = addAttribution(
+        surface.map,
+        surface.gl,
+        attributionCompact,
+        attributionPosition,
+      );
     } catch {
       t.attribution = null;
     }
@@ -800,6 +845,7 @@ export const map: MapModule = {
   Marker,
   hoverSupported: true,
   keyboardSupported: true,
+  ownAttribution: false,
   // Never rejects: a failed load is the surface's to report.
   preload: () =>
     loadGl().then(

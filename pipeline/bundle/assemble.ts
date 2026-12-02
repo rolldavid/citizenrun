@@ -84,7 +84,7 @@ export type Assembled = {
   /** The national lists of data/power-phrases.yaml and data/search-synonyms.yaml as bundle rows. */
   readonly powerPhrases: readonly BPowerPhrases[];
   readonly searchSynonyms: readonly BSearchSynonym[];
-  /** Every geometry row of each state: stage 1, co-ops and stage 4. */
+  /** Every geometry row of each state: stage 1, stage 2's floterial districts, co-ops and stage 4. */
   readonly geometry: ReadonlyMap<string, readonly BGeometry[]>;
   readonly zipCentroids: readonly BZipCentroid[];
   /** Every stage's office refs, keyed by slug. */
@@ -173,6 +173,7 @@ function assembleState(input: StateInputs): {
   ];
   rows.districts = [
     ...record(origins, 'districts', base.districts, 's01-base', base.meta),
+    ...record(origins, 'districts', known.districts ?? [], 's02-known', known.meta),
     ...record(origins, 'districts', coops.districts, 's02-coops', coops.meta),
     ...record(origins, 'districts', expand.districts, 's04-expand', expand.meta),
   ];
@@ -264,7 +265,7 @@ function assembleState(input: StateInputs): {
   );
   return {
     state: { state: input.state, rows, facts, origins, counts },
-    geometry: [...base.geometry, ...coops.geometry, ...expand.geometry],
+    geometry: [...base.geometry, ...(known.geometry ?? []), ...coops.geometry, ...expand.geometry],
     refs: [...known.office_refs, ...coops.office_refs, ...expand.office_refs],
     assets: s09.assets.filter((asset) => photos.has(`../../${asset.path}`)),
   };

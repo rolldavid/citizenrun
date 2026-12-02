@@ -154,6 +154,7 @@ function surfaceProps(overrides: Partial<MapSurfaceProps> = {}): MapSurfaceProps
     maxZoom: 16,
     attributionPosition: 'bottom-right',
     attributionCompact: false,
+    attributionButton: true,
     webStyle: null,
     onStatus: () => undefined,
     handleRef: null,
@@ -453,6 +454,89 @@ describe('the phone map surface', () => {
     expect(map.hoverSupported).toBe(false);
     expect(map.keyboardSupported).toBe(false);
     await expect(map.preload()).resolves.toBeUndefined();
+  });
+
+  it("the library's attribution button is drawn only for a caller that asks for it", async () => {
+    const map = await load();
+    expect(map.ownAttribution).toBe(true);
+    const { unmount } = render(<map.Surface {...surfaceProps({ attributionButton: true })} />);
+    expect(mapProp('attribution')).toBe(true);
+    unmount();
+
+    render(<map.Surface {...surfaceProps({ attributionButton: false })} />);
+    expect(mapProp('attribution')).toBe(false);
+  });
+
+  describe('a cut and a new box', () => {
+    const ALASKA: MapSurfaceProps['maxBounds'] = [-180, 50, -128, 72.5];
+    const JUMP = { method: 'jumpTo', options: { center: [-150, 64], zoom: 4 } };
+    let frames: (() => void)[] = [];
+    /** Runs the frames asked for so far; one a frame asks for waits for the next call. */
+    const runFrame = (): void => {
+      const due = frames;
+      frames = [];
+      act(() => {
+        for (const frame of due) frame();
+      });
+    };
+
+    beforeEach(() => {
+      frames = [];
+      vi.stubGlobal('requestAnimationFrame', (frame: () => void): number => frames.push(frame));
+      vi.stubGlobal('cancelAnimationFrame', (): void => {
+        frames = [];
+      });
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('a cut issued in the render that changed the box is made again two frames on', async () => {
+      const map = await load();
+      const handleRef = createRef<MapHandle>();
+      const { rerender } = render(<map.Surface {...surfaceProps({ handleRef })} />);
+      rerender(<map.Surface {...surfaceProps({ handleRef, maxBounds: ALASKA })} />);
+
+      handleRef.current?.jumpTo({ center: [-150, 64], zoom: 4 });
+      expect(lib.cameraCalls).toEqual([JUMP]);
+      runFrame();
+      expect(lib.cameraCalls).toEqual([JUMP]);
+      runFrame();
+      expect(lib.cameraCalls).toEqual([JUMP, JUMP]);
+
+      // The box has arrived: a later cut is made once.
+      handleRef.current?.jumpTo({ center: [-150, 64], zoom: 4 });
+      runFrame();
+      runFrame();
+      expect(lib.cameraCalls).toEqual([JUMP, JUMP, JUMP]);
+    });
+
+    it('a cut with the box unchanged is made once, also after a render that gave the same box', async () => {
+      const map = await load();
+      const handleRef = createRef<MapHandle>();
+      const { rerender } = render(<map.Surface {...surfaceProps({ handleRef })} />);
+      rerender(
+        <map.Surface {...surfaceProps({ handleRef, maxBounds: [-131, 20.5, -60.5, 52.5] })} />,
+      );
+
+      handleRef.current?.jumpTo({ center: [-150, 64], zoom: 4 });
+      runFrame();
+      runFrame();
+      expect(lib.cameraCalls).toEqual([JUMP]);
+    });
+
+    it('a surface taken down before the frames ran makes no second cut', async () => {
+      const map = await load();
+      const handleRef = createRef<MapHandle>();
+      const { rerender, unmount } = render(<map.Surface {...surfaceProps({ handleRef })} />);
+      rerender(<map.Surface {...surfaceProps({ handleRef, maxBounds: ALASKA })} />);
+      handleRef.current?.jumpTo({ center: [-150, 64], zoom: 4 });
+      unmount();
+      runFrame();
+      runFrame();
+      expect(lib.cameraCalls).toEqual([JUMP]);
+    });
   });
 
   it('the style load reports ready with no errors', async () => {

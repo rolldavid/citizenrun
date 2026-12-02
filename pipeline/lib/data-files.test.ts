@@ -118,7 +118,16 @@ describe('the register files', () => {
       { canonical: 'jose', alias: 'pepe', note: 'Spanish hypocorism' },
       { canonical: 'francisco', alias: 'paco', note: 'Spanish hypocorism' },
     ]);
-    expect(timezones.map((entry) => entry.state).sort()).toEqual(['LA', 'NC', 'TX', 'VA', 'WA']);
+    expect(timezones.map((entry) => entry.state).sort()).toEqual([
+      'CA',
+      'IL',
+      'LA',
+      'NC',
+      'OH',
+      'TX',
+      'VA',
+      'WA',
+    ]);
     expect(Object.keys(parties.aliases)).toContain('independent');
     // A window read from the file stays a calendar date string.
     const tx = snapshots.find((entry) => entry.source === 'tx-2027-05-01');

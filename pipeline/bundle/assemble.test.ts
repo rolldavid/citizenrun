@@ -247,4 +247,59 @@ describe('assemble', () => {
     });
     expect(state?.origins.get(`elections|${expanded.source_key}`)?.origin).toBe('s04-expand');
   });
+
+  it('a floterial district reaches the bundle', () => {
+    const floterialKey = 'sldl_union:ZZ:f1';
+    const out = assemble(
+      inputs(
+        stateInputs({
+          base: {
+            jurisdictions: [jurisdiction('state:ZZ', { kind: 'state' })],
+            districts: [district('tiger:sldl:99001'), district('tiger:sldl:99002')],
+            geometry: [geometry('tiger:sldl:99001'), geometry('tiger:sldl:99002')],
+          },
+          known: {
+            meta: stageMeta('s02-known', 'ZZ', { finished_at: '2026-11-21T00:00:00.000Z' }),
+            districts: [district(floterialKey, { level: 'state', geom_hash: 'b'.repeat(64) })],
+            geometry: [geometry(floterialKey, { geom_hash: 'b'.repeat(64) })],
+            offices: [
+              office('zz-fixture-state-state-representative-district-f1', {
+                office_type_id: 'state-house',
+                district_key: floterialKey,
+              }),
+            ],
+          },
+        }),
+      ),
+    );
+    const state = out.states[0];
+    const rows = combineRows(out.states);
+    expect(rows.districts.filter((d) => d.source_key === floterialKey)).toHaveLength(1);
+    const shapes = out.geometry.get('ZZ') ?? [];
+    expect(shapes.filter((g) => g.source_key === floterialKey)).toHaveLength(1);
+    expect(state?.origins.get(`districts|${floterialKey}`)).toEqual({
+      origin: 's02-known',
+      finishedAt: '2026-11-21T00:00:00.000Z',
+    });
+    const check = integrityCheck(rows, new Map(shapes.map((g) => [g.source_key, g])));
+    expect(check).toMatchObject({ passed: true });
+  });
+
+  it('a floterial district stage 4 also wrote fails integrity', () => {
+    const floterialKey = 'sldl_union:ZZ:f1';
+    const out = assemble(
+      inputs(
+        stateInputs({
+          base: { jurisdictions: [jurisdiction('state:ZZ', { kind: 'state' })] },
+          known: { districts: [district(floterialKey)], geometry: [geometry(floterialKey)] },
+          expand: { meta: stageMeta('s04-expand'), districts: [district(floterialKey)] },
+        }),
+      ),
+    );
+    const rows = combineRows(out.states);
+    const shapes = out.geometry.get('ZZ') ?? [];
+    const check = integrityCheck(rows, new Map(shapes.map((g) => [g.source_key, g])));
+    expect(check.passed).toBe(false);
+    expect(check.detail).toContain(`duplicate.districts=1 (${floterialKey})`);
+  });
 });

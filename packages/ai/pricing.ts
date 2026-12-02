@@ -41,11 +41,11 @@ export const EXPECTED_INPUT_TOKENS_P95: number | null = null;
 export const EXPECTED_OUTPUT_TOKENS_P95: number | null = null;
 
 /** Whether the label fixed block is cached (PIPE-ai-label). */
-export const LABEL_CACHE: boolean | null = null; // measured by spike 22 (D-100); null and false both mean off
+export const LABEL_CACHE: boolean | null = true; // measured by spike 22 (D-100): hit rate 98.9%
 /** The 95th percentile of a label request's input tokens (PIPE-ai-label). */
-export const EXPECTED_LABEL_INPUT_TOKENS_P95: number | null = null; // measured by spike 22 (D-100)
+export const EXPECTED_LABEL_INPUT_TOKENS_P95: number | null = 46521; // measured by spike 22 (D-100)
 /** The 95th percentile of a label request's output tokens (PIPE-ai-label). */
-export const EXPECTED_LABEL_OUTPUT_TOKENS_P95: number | null = null; // measured by spike 22 (D-100)
+export const EXPECTED_LABEL_OUTPUT_TOKENS_P95: number | null = 1162; // measured by spike 22 (D-100)
 
 export type AiUsage = {
   readonly inputTokens: number;

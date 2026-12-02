@@ -159,6 +159,8 @@ describe('Sheet', () => {
         expect(frame.style.borderRadius, name).toBe(`${String(radius.card)}px`);
         expect(frame.style.boxShadow, name).toBe(drawnShadow(theme, 'overlay'));
         expect(frame.style.maxWidth, name).toBe(`${String(size.dialogMax)}px`);
+        // No taller than the window: a long sheet scrolls inside the frame and keeps its footer.
+        expect(frame.style.maxHeight, name).toBe('100%');
         expect(screen.queryByTestId(`${STATES[state].testID}-grabber`), name).toBeNull();
       }
     }
@@ -256,6 +258,8 @@ describe('Sheet', () => {
     setViewport(...COMPACT);
     const onClose = vi.fn<() => void>();
     draw({ ...STATES.open, onClose });
+    // Tab never lands on the scrim: focus stays on the controls inside the frame.
+    expect(screen.getByTestId('gallery.sheet-open-scrim').getAttribute('tabindex')).toBe('-1');
     fireEvent.click(screen.getByTestId('gallery.sheet-open-scrim'));
     expect(onClose).toHaveBeenCalledTimes(1);
     pressEscape();

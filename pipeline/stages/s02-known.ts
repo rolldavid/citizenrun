@@ -2,25 +2,31 @@
 // House and Senate offices with Congress pay, their regular general elections in a state with no
 // rules module (D-940), the current legislators and members of Congress as people and
 // officeholders, and the photo pointers of the photo stage, from the Open States and
-// congress-legislators files (D-313, D-314, D-320).
+// congress-legislators files (D-313, D-314, D-320). A House entry's floterial districts are built
+// here too, with their district and geometry rows (PIPE-geometry step 10).
+import { createHash } from 'node:crypto';
 import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import {
   BDistrictSchema,
   BElectionSchema,
+  BGeometrySchema,
   BJurisdictionSchema,
   BOfficeholderSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BPersonSchema,
   SOURCE_URL_MAX,
+  kebab,
   officeSlugBase,
   parseSafeUrl,
   personSlug,
+  sldlUnionDistrictKey,
 } from '@citizenrun/shared';
 import type {
   BDistrict,
   BElection,
+  BGeometry,
   BOffice,
   BOfficePower,
   BOfficeholder,
@@ -39,6 +45,7 @@ import { loadLegislators, parseLegislatorsCsv } from '../sources/congress.ts';
 import type { Legislator } from '../sources/congress.ts';
 import { DatasetUnavailableError, datasetEntry } from '../sources/dataset.ts';
 import { mapperFor } from '../sources/openstates-districts/index.ts';
+import type { DistrictMapper } from '../sources/openstates-districts/index.ts';
 import { loadOpenStates, parseOpenStatesCsv, wikipediaUrls } from '../sources/openstates.ts';
 import type { OpenStatesPerson } from '../sources/openstates.ts';
 import type { CitedNode } from '../templates/cited.ts';
@@ -47,12 +54,14 @@ import { citedConfidence, citedMeta, readTemplateOutput } from '../templates/out
 import type { TemplateOutput } from '../templates/output.ts';
 import type { ChamberEntry, FederalEntry, PayEntry, StaggerGroup } from '../templates/schema.ts';
 import { fillLabel, fillTitle } from '../templates/title.ts';
+import { floterialLabelErrors } from '../templates/validate.ts';
 import { chamberEligibility } from './expand/eligibility.ts';
 import { turnoutClasses, turnoutKey } from './expand/turnout.ts';
 import type { DatedContest } from './expand/turnout.ts';
 import { contestsInWindow, nextElecting } from './shared/contests.ts';
 import type { WindowContest } from './shared/contests.ts';
 import { computedEvidence } from './shared/evidence.ts';
+import { GeometryInputMissing, unionRow } from './shared/geometry-rows.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { PERSON_SOURCES_FILE, PersonSourceRowSchema } from './shared/person-source.ts';
@@ -95,6 +104,8 @@ export type KnownInput = {
   readonly assignPersonSlugs: SlugAssigner; // PIPE-slugs over the people registry snapshot
   readonly openStatesCheckedAt: string;
   readonly legislatorsCheckedAt: string;
+  /** The state's Open States label mapper; absent: mapperFor(state, stateFips). */
+  readonly mapper?: DistrictMapper;
 };
 
 export const KNOWN_COUNTS = [
@@ -119,6 +130,15 @@ export type KnownOutput = {
   /** The federal general elections of PIPE-known-bodies step 4a; none with a rules module. */
   readonly elections: readonly BElection[];
   readonly counts: Readonly<Record<KnownCount, number>>;
+  /**
+   * The floterial district rows. Their `geom_hash` is provisional until `withGeometryHashes` gives
+   * each the hash of its dissolved geometry row (`floterialGeometry`).
+   */
+  readonly districts: readonly BDistrict[];
+  /** Each floterial district key with its components' `tiger:sldl:<GEOID>` keys. */
+  readonly unions: readonly { readonly key: string; readonly componentKeys: readonly string[] }[];
+  /** The first error of rule 10's floterial label clauses; with one, no floterial row is built. */
+  readonly floterialError: string | null;
 };
 
 /** The name given to `writeRows` for each of the stage's files. */
@@ -130,6 +150,8 @@ export const S02_KNOWN_FILES = {
   officeRefs: OFFICE_REFS_FILE,
   personSources: PERSON_SOURCES_FILE,
   elections: 'elections',
+  districts: 'districts',
+  geometry: 'geometry',
 } as const;
 
 type PowerDraft = Omit<BOfficePower, 'source_key' | 'office_key'>;
@@ -299,6 +321,97 @@ function matchGroup(
   return null;
 }
 
+/** The group of a floterial district: the item whose districts are `all` or list its label. */
+function matchFloterialGroup(
+  entry: ChamberEntry,
+  label: string,
+): ChamberEntry['district_groups'][number] | null {
+  return (
+    entry.district_groups.find(
+      (item) =>
+        item.districts === 'all' ||
+        (Array.isArray(item.districts) && item.districts.includes(label)),
+    ) ?? null
+  );
+}
+
+/** An office's stagger item: its group's seats up when the group sets them, else every seat. */
+function staggerOf(
+  group: ChamberEntry['district_groups'][number] | null,
+  seats: number,
+): StaggerGroup[] {
+  if (group === null) {
+    return [];
+  }
+  const up = group.seats_up === undefined ? seats : Math.min(group.seats_up, seats);
+  return [{ group: group.group, seats: up, every: group.every, first: group.first }];
+}
+
+const BLOCKS_COVERED = /^blocks covered: (\d+)$/;
+
+/**
+ * A floterial district's population and voting-age population: the sums of its components',
+ * null when any component's is null. Each keeps a block-sum `field_meta` entry when every
+ * component's entry is one from the same source and year (the components' blocks are disjoint).
+ */
+function summedPopulation(components: readonly BDistrict[]): {
+  population: number | null;
+  population_18: number | null;
+  field_meta: FieldMetaMap;
+} {
+  const fieldMeta: FieldMetaMap = {};
+  const sum = (field: 'population' | 'population_18'): number | null => {
+    let total = 0;
+    for (const district of components) {
+      const value = district[field];
+      if (value === null) {
+        return null;
+      }
+      total += value;
+    }
+    const metas = components.map((district) => district.field_meta[field]);
+    const [first] = metas;
+    let blocks = 0;
+    let checkedAt = first?.checked_at ?? '';
+    for (const meta of metas) {
+      const covered = BLOCKS_COVERED.exec(meta?.quote ?? '')?.[1];
+      if (
+        meta === undefined ||
+        first === undefined ||
+        covered === undefined ||
+        meta.population_source !== 'pl94171-block-sum' ||
+        meta.source_url !== first.source_url ||
+        meta.population_year !== first.population_year ||
+        meta.confidence !== first.confidence
+      ) {
+        return total;
+      }
+      blocks += Number(covered);
+      checkedAt = meta.checked_at > checkedAt ? meta.checked_at : checkedAt;
+    }
+    if (first !== undefined) {
+      fieldMeta[field] = {
+        ...first,
+        quote: `blocks covered: ${String(blocks)}`,
+        checked_at: checkedAt,
+      };
+    }
+    return total;
+  };
+  return {
+    population: sum('population'),
+    population_18: sum('population_18'),
+    field_meta: fieldMeta,
+  };
+}
+
+/** A provisional hash of a floterial district, from its component keys, until its geometry exists. */
+function provisionalHash(componentKeys: readonly string[]): string {
+  return createHash('sha256')
+    .update(`floterial:${componentKeys.join(',')}`, 'utf8')
+    .digest('hex');
+}
+
 /** A federal term's `field_meta` entry: medium when its quote is grounded, low otherwise. */
 function federalTermMeta(node: CitedNode, mark: GroundedMark, now: Date): FieldMetaRow {
   return {
@@ -465,11 +578,50 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     }
   }
 
+  // Floterial districts of the House entry (PIPE-known-bodies step 3): checked against the labels
+  // this stage gives the state's SLDL districts before anything is built (rule 10).
+  const chambers = template?.template.legislature ?? [];
+  const sldlByLabel = new Map<string, BDistrict>();
+  for (const [key, { layer, district }] of sortBy([...legislative.entries()], ([k]) => k)) {
+    const label = districtLabel(geoidOf(key, layer));
+    if (layer === 'sldl' && !sldlByLabel.has(label)) {
+      sldlByLabel.set(label, district);
+    }
+  }
+  const houseIndex = chambers.findIndex((entry) => entry.office_type === 'state-house');
+  const house = chambers[houseIndex];
+  const floterialItems = house?.floterial_districts ?? [];
+  let floterialError: string | null = null;
+  const floterials: {
+    key: string;
+    item: (typeof floterialItems)[number];
+    index: number;
+    components: BDistrict[];
+  }[] = [];
+  if (template !== null && floterialItems.length > 0) {
+    floterialError =
+      floterialLabelErrors(template.template, new Set(sldlByLabel.keys()))[0]?.message ?? null;
+    if (floterialError === null) {
+      floterialItems.forEach((item, index) => {
+        floterials.push({
+          key: sldlUnionDistrictKey(state, kebab(item.label)),
+          item,
+          index,
+          components: item.components.flatMap((label) => {
+            const found = sldlByLabel.get(label);
+            return found === undefined ? [] : [found];
+          }),
+        });
+      });
+    }
+  }
+  const floterialKeys = new Set(floterials.map((f) => f.key));
+
   // Legislators to districts. People are kept whether or not they map.
   const people = new Map<string, Omit<BPerson, 'slug'>>();
   const personSources = new Map<string, PersonSourceRow>();
   const mappedTo = new Map<string, string[]>(); // district key to person keys
-  const mapper = mapperFor(state, stateFips);
+  const mapper = input.mapper ?? mapperFor(state, stateFips);
   for (const person of input.openStates) {
     const key = `openstates:${person.id}`;
     if (people.has(key)) {
@@ -498,9 +650,15 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     });
     const chamber = person.currentChamber === 'lower' ? 'lower' : 'upper';
     const layer = chamber === 'lower' ? 'sldl' : 'sldu';
-    const geoid = mapper(chamber, person.currentDistrict);
-    const districtKey = geoid === null ? null : `tiger:${layer}:${geoid}`;
-    if (districtKey === null || !legislative.has(districtKey)) {
+    const mapped = mapper(chamber, person.currentDistrict);
+    // A floterial district's key is the district key itself (PIPE-known-bodies step 2).
+    const districtKey =
+      mapped === null
+        ? null
+        : mapped.startsWith('sldl_union:')
+          ? mapped
+          : `tiger:${layer}:${mapped}`;
+    if (districtKey === null || !(legislative.has(districtKey) || floterialKeys.has(districtKey))) {
       counts.legislator_unmapped += 1;
       continue;
     }
@@ -509,7 +667,6 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
 
   // The legislative offices.
   const drafts: OfficeDraft[] = [];
-  const chambers = template?.template.legislature ?? [];
   for (const [districtKey, { layer, district }] of sortBy(
     [...legislative.entries()],
     ([key]) => key,
@@ -564,10 +721,22 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     }
     const powers = chamberPowers(template, base, entry, input.relevanceDefaults);
     const perDistrict = entry.seats_per_district;
-    const countPath = `${base}.seats_per_district.count`;
+    // A district seats_by_district names takes its item's count (PIPE-known-bodies step 3).
+    const itemIndex = (entry.seats_by_district ?? []).findIndex((item) =>
+      item.districts.includes(label),
+    );
+    const item = entry.seats_by_district?.[itemIndex];
+    const countPath =
+      item === undefined
+        ? `${base}.seats_per_district.count`
+        : `${base}.seats_by_district.${String(itemIndex)}.count`;
+    const count = item?.count.value ?? perDistrict?.count.value ?? null;
+    const arrangement = perDistrict?.arrangement ?? 'together';
     const templateSeats =
-      perDistrict !== null && citedConfidence(template, countPath) === 'medium'
-        ? perDistrict.count.value
+      count !== null &&
+      (item !== undefined || perDistrict !== null) &&
+      citedConfidence(template, countPath) === 'medium'
+        ? count
         : null;
     const office = (
       typePart: string,
@@ -585,27 +754,22 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       pay: pay.columns,
       schedule: entry.schedule,
       trackSet: entry.track_set,
-      stagger:
-        group === null
-          ? []
-          : [{ group: group.group, seats, every: group.every, first: group.first }],
+      stagger: staggerOf(group, seats),
       staggerGroup: group?.group ?? null,
       fieldMeta,
       powers,
       templateSeats,
       holders: officeHolders,
     });
-    if (perDistrict === null) {
+    if (count === null || count === 1) {
       drafts.push(office(typeId, 1, fillTitle(entry.title, { label }), holders));
-    } else if (perDistrict.arrangement === 'together') {
-      drafts.push(
-        office(typeId, perDistrict.count.value, fillTitle(entry.title, { label }), holders),
-      );
+    } else if (arrangement === 'together') {
+      drafts.push(office(typeId, count, fillTitle(entry.title, { label }), holders));
     } else {
       // The file names no position, so a legislator of a positions chamber is placed in none.
       counts.holder_position_unknown += holders.length;
-      for (let n = 1; n <= perDistrict.count.value; n += 1) {
-        const pattern = perDistrict.position_label_pattern;
+      for (let n = 1; n <= count; n += 1) {
+        const pattern = perDistrict?.position_label_pattern ?? null;
         const position = pattern === null ? String(n) : fillLabel(pattern, n);
         drafts.push(
           office(
@@ -616,6 +780,77 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
           ),
         );
       }
+    }
+  }
+
+  // Floterial offices and districts: each item one more House office on its own district. A
+  // component keeps its own office and count.
+  const floterialDistricts: BDistrict[] = [];
+  const unions: { key: string; componentKeys: string[] }[] = [];
+  if (template !== null && house !== undefined) {
+    const base = `legislature.${String(houseIndex)}`;
+    const partisan = citedValue(template, `${base}.partisan`, house.partisan);
+    const termYears = citedValue(template, `${base}.term_years`, house.term_years);
+    const termLimit = citedValue(template, `${base}.term_limit_terms`, house.term_limit_terms);
+    const payNode = house.pay !== null && 'kind' in house.pay ? house.pay : null;
+    const pay = payColumns(
+      house.pay,
+      payNode === null ? null : citedMeta(template, `${base}.pay`, payNode),
+    );
+    const powers = chamberPowers(template, base, house, input.relevanceDefaults);
+    for (const { key, item, index, components } of floterials) {
+      const countPath = `${base}.floterial_districts.${String(index)}.count`;
+      const fieldMeta: FieldMetaMap = {
+        ...pay.fieldMeta,
+        seats: citedMeta(template, countPath, item.count),
+      };
+      if (partisan.meta !== null) fieldMeta['partisan'] = partisan.meta;
+      if (termYears.meta !== null) fieldMeta['term_years'] = termYears.meta;
+      if (termLimit.meta !== null) fieldMeta['term_limit_terms'] = termLimit.meta;
+      const group = matchFloterialGroup(house, item.label);
+      if (group === null) {
+        counts.district_group_unmatched += 1;
+      }
+      const title = fillTitle(house.title, { label: item.label });
+      const population = summedPopulation(components);
+      const componentKeys = components.map((d) => d.source_key);
+      const seats = item.count.value;
+      drafts.push({
+        identity: officeIdentity(jurisdictionKey, 'state-house', key),
+        typeId: 'state-house',
+        districtKey: key,
+        title,
+        seats,
+        partisan: partisan.value,
+        termYears: termYears.value,
+        termLimitTerms: termLimit.value,
+        pay: pay.columns,
+        schedule: house.schedule,
+        trackSet: house.track_set,
+        stagger: staggerOf(group, seats),
+        staggerGroup: group?.group ?? null,
+        fieldMeta,
+        powers,
+        templateSeats: citedConfidence(template, countPath) === 'medium' ? seats : null,
+        population: population.population,
+        holders: mappedTo.get(key) ?? [],
+      });
+      floterialDistricts.push(
+        BDistrictSchema.parse({
+          source_key: key,
+          jurisdiction_key: jurisdictionKey,
+          name: title,
+          level: 'state',
+          geometry_quality: 'exact',
+          geom_hash: provisionalHash(componentKeys),
+          population: population.population,
+          population_18: population.population_18,
+          lean: null,
+          lean_basis: null,
+          field_meta: population.field_meta,
+        } satisfies BDistrict),
+      );
+      unions.push({ key, componentKeys });
     }
   }
 
@@ -905,10 +1140,58 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     personSources: sortBy(sourceRows, (s) => s.person_key),
     elections: sortBy(elections, (e) => e.source_key),
     counts,
+    districts: sortBy(floterialDistricts, (d) => d.source_key),
+    unions: sortBy(unions, (u) => u.key),
+    floterialError,
   };
 }
 
-const BLOCKING = ['slug_unique', 'openstates_header', 'congress_header', 'dataset_unavailable'];
+/**
+ * The geometry row of each floterial district: the dissolve of its components' stage 1 rows
+ * (PIPE-geometry step 10). A component with no row in `stage1Geometry` throws
+ * GeometryInputMissing naming its key.
+ */
+export async function floterialGeometry(
+  unions: KnownOutput['unions'],
+  stage1Geometry: ReadonlyMap<string, BGeometry>,
+  stateFips: string,
+): Promise<readonly BGeometry[]> {
+  const rows: BGeometry[] = [];
+  for (const { key, componentKeys } of unions) {
+    const components = componentKeys.map((componentKey) => {
+      const row = stage1Geometry.get(componentKey);
+      if (row === undefined) {
+        throw new GeometryInputMissing(componentKey);
+      }
+      return row;
+    });
+    rows.push(BGeometrySchema.parse(await unionRow(key, components, stateFips)));
+  }
+  return sortBy(rows, (row) => row.source_key);
+}
+
+/** The districts with each one's `geom_hash` taken from its geometry row, which must exist. */
+export function withGeometryHashes(
+  districts: readonly BDistrict[],
+  geometry: readonly BGeometry[],
+): readonly BDistrict[] {
+  const byKey = new Map(geometry.map((row) => [row.source_key, row]));
+  return districts.map((district) => {
+    const row = byKey.get(district.source_key);
+    if (row === undefined) {
+      throw new GeometryInputMissing(district.source_key);
+    }
+    return { ...district, geom_hash: row.geom_hash };
+  });
+}
+
+const BLOCKING = [
+  'slug_unique',
+  'openstates_header',
+  'congress_header',
+  'dataset_unavailable',
+  'floterial_districts',
+];
 
 /** Stage 1's output of a state is missing or holds no state row or state district. */
 export class KnownInputMissing extends Error {
@@ -927,8 +1210,14 @@ function countsDetail(counts: Readonly<Record<string, number>>): string {
 
 type ParsedLegislators = Awaited<ReturnType<typeof parseLegislatorsCsv>>;
 
-/** Stage 2's known bodies with the rules modules `deps.rulesFor` gives. */
-export function makeS02Known(deps: { rulesFor: (s: string) => StateRules | null }): StageModule {
+/**
+ * Stage 2's known bodies with the rules modules `deps.rulesFor` gives and, when `deps.mapperFor` is
+ * given, its Open States label mappers.
+ */
+export function makeS02Known(deps: {
+  rulesFor: (s: string) => StateRules | null;
+  mapperFor?: (state: string, stateFips: string) => DistrictMapper;
+}): StageModule {
   let reference: Promise<{ relevance: RelevanceDefaults; parties: PartiesFile }> | null = null;
   const loadReference = () =>
     (reference ??= (async () => ({
@@ -1018,9 +1307,27 @@ export function makeS02Known(deps: { rulesFor: (s: string) => StateRules | null 
         assignPersonSlugs: assigner(await loadSlugRegistry(ctx.bucket, 'people')),
         openStatesCheckedAt: checkedAt,
         legislatorsCheckedAt: checkedAt,
+        ...(deps.mapperFor === undefined ? {} : { mapper: deps.mapperFor(state, stateFips) }),
       });
+      // A floterial label error fails the state, which keeps its last good output (rule 10).
+      if (output.floterialError !== null) {
+        return failed('floterial_districts', output.floterialError);
+      }
       if (failures.length > 0) {
         return failed('slug_unique', `failures=${String(failures.length)}`);
+      }
+      let floterialRows: readonly BDistrict[] = [];
+      let floterialShapes: readonly BGeometry[] = [];
+      if (output.unions.length > 0) {
+        const wanted = new Set(output.unions.flatMap((union) => union.componentKeys));
+        const stage1 =
+          (await loadStageRows(ctx, 's01-base', state, 'geometry', BGeometrySchema)) ?? [];
+        floterialShapes = await floterialGeometry(
+          output.unions,
+          new Map(stage1.filter((row) => wanted.has(row.source_key)).map((r) => [r.source_key, r])),
+          stateFips,
+        );
+        floterialRows = withGeometryHashes(output.districts, floterialShapes);
       }
 
       const files = [
@@ -1031,6 +1338,8 @@ export function makeS02Known(deps: { rulesFor: (s: string) => StateRules | null 
         await opts.out.writeRows(S02_KNOWN_FILES.officeRefs, output.officeRefs),
         await opts.out.writeRows(S02_KNOWN_FILES.personSources, output.personSources),
         await opts.out.writeRows(S02_KNOWN_FILES.elections, output.elections),
+        await opts.out.writeRows(S02_KNOWN_FILES.districts, floterialRows),
+        await opts.out.writeRows(S02_KNOWN_FILES.geometry, floterialShapes),
       ];
       return {
         files,
@@ -1038,6 +1347,11 @@ export function makeS02Known(deps: { rulesFor: (s: string) => StateRules | null 
           { name: 'openstates_header', passed: true, detail: 'missing=' },
           { name: 'congress_header', passed: true, detail: 'missing=' },
           { name: 'slug_unique', passed: true, detail: 'failures=0' },
+          {
+            name: 'floterial_districts',
+            passed: true,
+            detail: `districts=${String(floterialRows.length)}`,
+          },
           {
             name: 'known',
             passed: true,

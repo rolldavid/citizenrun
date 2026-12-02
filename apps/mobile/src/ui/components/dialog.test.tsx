@@ -187,6 +187,8 @@ describe('Dialog', () => {
     const frame = draw(STATES.confirm);
     expect(frame.style.maxWidth).toBe(`${String(size.dialogMax)}px`);
     expect(frame.style.padding).toBe(`${String(space.x6)}px`);
+    // Never taller than the window inside its gutters: what it holds gives way, the buttons stay.
+    expect(frame.style.maxHeight).toBe('100%');
     expect(frame.parentElement?.style.padding).toBe(`${String(gutter.regular)}px`);
     expect(frame.parentElement?.style.alignItems).toBe('center');
     expect(frame.parentElement?.style.justifyContent).toBe('center');
@@ -286,6 +288,8 @@ describe('Dialog', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     const scrim = screen.getByTestId('gallery.dialog-confirm-scrim');
     expect(screen.getByRole('button', { name: 'Close' })).toBe(scrim);
+    // Tab never lands on it: focus stays on the controls inside the frame.
+    expect(scrim.getAttribute('tabindex')).toBe('-1');
     fireEvent.click(scrim);
     expect(onClose).toHaveBeenCalledTimes(2);
   });

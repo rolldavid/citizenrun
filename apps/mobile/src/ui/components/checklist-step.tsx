@@ -184,7 +184,12 @@ export function ChecklistStep({
       style={[STEP_ROW, bar === null ? { minHeight: size.target + PAD * 2 } : null]}
     >
       <View style={[STEP, { paddingTop: lead }]}>
-        <Text role="label">{title}</Text>
+        <Text role="label">
+          {title}
+          {/* The title and its date are two parts of the step's text, as its name says them: the
+              space ends the title's own line, where it draws nothing. */}
+          {deadline === null ? null : ' '}
+        </Text>
         {deadline === null ? null : (
           <View style={DEADLINE}>
             <DeadlineLine

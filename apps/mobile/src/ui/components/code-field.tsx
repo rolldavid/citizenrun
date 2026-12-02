@@ -44,14 +44,17 @@ const BOX: ViewStyle = {
   justifyContent: 'center',
   borderRadius: radius.control,
 };
-// The one input lies over the whole row, unseen, and takes every tap, key and paste.
+// The one input lies over the whole row and takes every tap, key and paste. It draws nothing: its
+// text, caret and selection are clear. It keeps its full opacity, because a phone gives no touch
+// and no place in the accessibility tree to a view it cannot see.
+const CLEAR = 'transparent';
 const OVER: TextStyle = {
   position: 'absolute',
   top: 0,
   left: 0,
   width: '100%',
   height: '100%',
-  opacity: 0,
+  color: CLEAR,
 };
 // Read out as the input's description, never drawn.
 const UNSEEN: ViewStyle = { display: 'none' };
@@ -149,6 +152,7 @@ function Boxes({ value, onChangeText, onComplete, status, testID }: BoxesProps):
         // "12 34 56" would lose its last digits. The change keeps the first digits of what arrives,
         // and the input holds no more than the caller's value.
         caretHidden={true}
+        selectionColor={CLEAR}
         editable={takesInput}
         onFocus={() => {
           setFocused(true);
@@ -163,7 +167,7 @@ function Boxes({ value, onChangeText, onComplete, status, testID }: BoxesProps):
 }
 
 /**
- * C-CodeField: the sign-in code. One unseen input behind a row of boxes takes the digits, typed,
+ * C-CodeField: the sign-in code. One input that draws nothing, over a row of boxes, takes the digits, typed,
  * pasted or filled in by the system; the boxes are decoration and the box of the next digit carries
  * the focus ring. A wrong code turns every border and plays the warning haptic; a locked field
  * takes the disabled look; while the code is checked the digits pulse.

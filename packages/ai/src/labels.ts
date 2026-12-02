@@ -4,6 +4,8 @@
  * measure's own words and nothing about a person (INV-72).
  */
 import { z } from 'zod';
+import { labelBUnits } from './label-b-lines.ts';
+import type { LabelBRejection } from './label-b-lines.ts';
 import { LABEL_B_INSTRUCTION } from './prompts/label-v1.ts';
 import { SCREEN_ITEMS_MAX, SCREEN_MAX_TOKENS } from './config.ts';
 import { parseJsonOutput } from './messages.ts';
@@ -328,17 +330,22 @@ export type LabelBLine = {
   citedTexts: readonly string[];
 };
 
-const LABEL_B_LINE =
-  /^\s*([a-z0-9-]+)\s*,\s*([a-z0-9.-]+)\s*,\s*([A-Za-z]{2}|none)\s*,\s*(advances|reverses|none)\s*,\s*(clean|mixed)\s*\.?\s*$/i;
+export type LabelBParse =
+  | {
+      kind: 'lines';
+      lines: readonly LabelBLine[];
+      /** One reason per line in the form of a label whose values were not read. */
+      rejected: readonly LabelBRejection[];
+    }
+  | StopParse;
 
 /**
- * Pass B's plain lines: one running string of the text blocks, each line matched case-insensitively
- * and given the cited texts of every block its range overlaps; other lines are ignored.
+ * Pass B's label lines (`labelBUnits`), read from one running string of the text blocks. A line
+ * takes the cited texts of every block its range overlaps, then those of the prose after it up to
+ * the next label line; a line written next to another label line, with no prose between them,
+ * takes only its own, because the prose after a group of lines cannot be told apart.
  */
-export function parseLabelB(
-  outcome: AiOutcome,
-  v: LabelVocabulary,
-): { kind: 'lines'; lines: readonly LabelBLine[] } | StopParse {
+export function parseLabelB(outcome: AiOutcome, v: LabelVocabulary): LabelBParse {
   const stopped = stopParse(outcome);
   if (stopped !== null) return stopped;
   if (outcome.kind !== 'end_turn') return { kind: 'invalid' };
@@ -352,38 +359,37 @@ export function parseLabelB(
     });
     text += block.text;
   }
-  const issues = new Map(v.issues.map((issue) => [issue.toLowerCase(), issue]));
-  const families = new Map(v.families.map((family) => [family.toLowerCase(), family]));
-  const lines: LabelBLine[] = [];
-  let lineStart = 0;
-  for (const line of text.split('\n')) {
-    const lineEnd = lineStart + line.length;
-    const match = LABEL_B_LINE.exec(line);
-    const issue = match ? issues.get((match[1] ?? '').toLowerCase()) : undefined;
-    const family = match ? families.get((match[2] ?? '').toLowerCase()) : undefined;
-    if (match && issue !== undefined && family !== undefined) {
-      const country =
-        (match[3] ?? '').toLowerCase() === 'none' ? null : (match[3] ?? '').toUpperCase();
-      const citedTexts: string[] = [];
-      for (const range of ranges) {
-        if (range.start < lineEnd && lineStart < range.end) {
-          for (const cited of range.citedTexts) {
-            if (!citedTexts.includes(cited)) citedTexts.push(cited);
-          }
+  const citedIn = (start: number, end: number, into: string[]): void => {
+    for (const range of ranges) {
+      if (range.start < end && start < range.end) {
+        for (const cited of range.citedTexts) {
+          if (!into.includes(cited)) into.push(cited);
         }
       }
-      lines.push({
-        issue,
-        family,
-        country,
-        direction: (match[4] ?? '').toLowerCase() as LabelBLine['direction'],
-        clean: (match[5] ?? '').toLowerCase() as LabelBLine['clean'],
-        citedTexts,
-      });
     }
-    lineStart = lineEnd + 1;
+  };
+  const hasProse = (start: number, end: number): boolean => text.slice(start, end).trim() !== '';
+  const units = labelBUnits(text, v);
+  const lines: LabelBLine[] = [];
+  const rejected: LabelBRejection[] = [];
+  for (const [index, unit] of units.entries()) {
+    if (typeof unit.read === 'string') {
+      rejected.push(unit.read);
+      continue;
+    }
+    const previous = units[index - 1];
+    const proseEnd = units[index + 1]?.start ?? text.length;
+    const citedTexts: string[] = [];
+    citedIn(unit.start, unit.end, citedTexts);
+    if (
+      (previous === undefined || hasProse(previous.end, unit.start)) &&
+      hasProse(unit.end, proseEnd)
+    ) {
+      citedIn(unit.end, proseEnd, citedTexts);
+    }
+    lines.push({ ...unit.read, citedTexts });
   }
-  return { kind: 'lines', lines };
+  return { kind: 'lines', lines, rejected };
 }
 
 const ScreenOutputSchema = z.strictObject({

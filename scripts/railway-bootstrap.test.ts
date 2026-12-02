@@ -98,6 +98,8 @@ const APPLE_KEY = 'fixture-key';
 const WEB_CLIENT = 'fixture-web-client';
 const IOS_CLIENT = 'fixture-ios-client';
 const REVIEW_ADDRESS = 'review-fixture@example.test';
+// Staging's review pair must hold the perf account (TC-32).
+const STAGING_REVIEW = `perf_01@example.test,${REVIEW_ADDRESS}`;
 const REVIEW_CODE = '246810';
 const PREVIOUS_SECRET = 'cd'.repeat(32);
 const GEO_KEY = 'fixture-geo-key';
@@ -300,6 +302,8 @@ type CaseOptions = {
   apiHistory?: string;
   environments?: string;
   secretList?: string;
+  /** What `gh variable list --env <env> --json name,value` prints; by default none. */
+  githubVariables?: string;
   ioEnv?: Readonly<Record<string, string | undefined>>;
   prompt?: BootstrapIo['prompt'];
   deterministic?: boolean;
@@ -473,6 +477,26 @@ function defaultRules(env: Env, options: CaseOptions): { railway: FakeRule[]; gh
       {
         args: ['secret', 'list', '--env', env, '--json', 'name', '--jq', '.[].name'],
         stdout: secretNameLines(options.secretList ?? '[]'),
+      },
+      {
+        args: ['variable', 'list', '--env', env, '--json', 'name,value'],
+        stdout: options.githubVariables ?? '[]',
+      },
+      {
+        args: ['secret', 'set', /^(ANTHROPIC_API_KEY|PERF_REVIEW_CODE)$/, '--env', env],
+        captureStdin: true,
+      },
+      {
+        args: [
+          'variable',
+          'set',
+          /^(AI_BUDGET_USD|PERF_BASE_URL)$/,
+          '--env',
+          env,
+          '--body',
+          /^.+$/,
+        ],
+        captureStdin: true,
       },
     ],
   };
@@ -1100,7 +1124,7 @@ describe('a full run', { timeout: 60_000 }, () => {
       secretList: '[{"name":"RAILWAY_TOKEN_STAGING"}]',
       inputs: {
         ...signInInputs(),
-        REVIEW_SIGNIN_EMAILS: REVIEW_ADDRESS,
+        REVIEW_SIGNIN_EMAILS: STAGING_REVIEW,
         REVIEW_SIGNIN_CODE: REVIEW_CODE,
         APP_SECRET_PREVIOUS: PREVIOUS_SECRET,
         GEO_API_KEY: GEO_KEY,
@@ -2395,8 +2419,8 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
       'owner-values skip APPLE_PRIVATE_KEY (OI-apple-identifiers)',
       'owner-values skip GOOGLE_CLIENT_IDS (OI-google-oauth)',
       'owner-values skip EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID (OI-google-oauth)',
-      // Staging's pair is the perf account's, which is not an owner input.
-      'owner-values skip REVIEW_SIGNIN_EMAILS (the perf account, not an owner input on staging)',
+      // Staging's pair is the perf account's, which is not an owner input: the line says what to write.
+      'owner-values skip REVIEW_SIGNIN_EMAILS: staging needs the perf account; write REVIEW_SIGNIN_EMAILS=perf_01@example.test and a six-digit REVIEW_SIGNIN_CODE into .env.railway.staging (RB-infra)',
       'owner-values skip REVIEW_SIGNIN_CODE (the perf account, not an owner input on staging)',
       'owner-values skip APP_SECRET_PREVIOUS (rotation only)',
     ]) {
@@ -2586,7 +2610,7 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
     const set = await runCase(['--env', 'staging', '--only', 'owner-values'], {
       inputs: {
         ...signInInputs(),
-        REVIEW_SIGNIN_EMAILS: REVIEW_ADDRESS,
+        REVIEW_SIGNIN_EMAILS: STAGING_REVIEW,
         REVIEW_SIGNIN_CODE: REVIEW_CODE,
         APP_SECRET_PREVIOUS: PREVIOUS_SECRET,
         GEO_API_KEY: GEO_KEY,
@@ -2604,7 +2628,7 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
         .sort(),
     );
     expect(variableSets(set.calls, 'REVIEW_SIGNIN_EMAILS').map((call) => call.stdin)).toEqual([
-      REVIEW_ADDRESS,
+      STAGING_REVIEW,
     ]);
     expect(variableSets(set.calls, 'APP_SECRET_PREVIOUS').map(serviceOf)).toEqual([
       'api',
@@ -3161,5 +3185,227 @@ describe('the staging release-tag rule and the Firebase secret', { timeout: 30_0
           .map(joined),
       ).toEqual(['gh secret list --env staging --json name --jq .[].name']);
     }
+  });
+});
+
+describe('the pipeline key and the perf values', { timeout: 60_000 }, () => {
+  const PIPELINE_KEY = 'fixture-pipeline-key';
+  const PERF_CODE = '123456';
+  const PERF_PAIR = { REVIEW_SIGNIN_EMAILS: 'perf_01@example.test', REVIEW_SIGNIN_CODE: PERF_CODE };
+  const FOUR = ['ANTHROPIC_API_KEY', 'AI_BUDGET_USD', 'PERF_REVIEW_CODE', 'PERF_BASE_URL'];
+  const ghSets = (calls: readonly FakeCall[], name: string): FakeCall[] =>
+    calls.filter((call) => call.tool === 'gh' && call.args[1] === 'set' && call.args[2] === name);
+
+  it('copies the pipeline key and the perf values to staging', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'tokens'], {
+      inputs: { ANTHROPIC_PIPELINE_API_KEY: PIPELINE_KEY, ...PERF_PAIR },
+    });
+    expect(result.code).toBe(0);
+    // The project token prompt was answered empty: it stays the owner's, and the copies still run.
+    expect(result.lines).toContain('tokens owner-check project token github-actions-staging');
+    const key = ghSets(result.calls, 'ANTHROPIC_API_KEY');
+    expect(key.map(joined)).toEqual(['gh secret set ANTHROPIC_API_KEY --env staging']);
+    expect(key[0]?.stdin).toBe(PIPELINE_KEY);
+    expect(ghSets(result.calls, 'AI_BUDGET_USD').map(joined)).toEqual([
+      'gh variable set AI_BUDGET_USD --env staging --body 42',
+    ]);
+    const code = ghSets(result.calls, 'PERF_REVIEW_CODE');
+    expect(code.map(joined)).toEqual(['gh secret set PERF_REVIEW_CODE --env staging']);
+    expect(code[0]?.stdin).toBe(PERF_CODE);
+    expect(ghSets(result.calls, 'PERF_BASE_URL').map(joined)).toEqual([
+      'gh variable set PERF_BASE_URL --env staging --body https://staging.example.test',
+    ]);
+    for (const name of FOUR) {
+      expect(result.lines).toContain(`tokens ok ${name} set in the GitHub Environment staging`);
+    }
+    for (const value of [PIPELINE_KEY, PERF_CODE]) {
+      expect(result.output).not.toContain(value);
+      for (const call of result.calls) {
+        expect(call.args.join(' ')).not.toContain(value);
+      }
+    }
+
+    const full = await runCase(['--env', 'staging'], {
+      inputs: { ANTHROPIC_PIPELINE_API_KEY: PIPELINE_KEY, ...PERF_PAIR },
+    });
+    expect(full.code).toBe(0);
+    for (const name of FOUR) {
+      expect(full.lines).toContain(`report github ${name} set`);
+    }
+    expect(full.output).not.toContain(PIPELINE_KEY);
+    expect(full.output).not.toContain(PERF_CODE);
+  });
+
+  it('without the values the secrets are skipped with their reasons', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'tokens']);
+    expect(result.code).toBe(0);
+    expect(result.lines).toContain('tokens skip ANTHROPIC_API_KEY (OI-anthropic-workspaces)');
+    expect(result.lines).toContain(
+      'tokens skip PERF_REVIEW_CODE: no review pair in .env.railway.staging',
+    );
+    expect(ghSets(result.calls, 'ANTHROPIC_API_KEY')).toEqual([]);
+    expect(ghSets(result.calls, 'PERF_REVIEW_CODE')).toEqual([]);
+    expect(ghSets(result.calls, 'AI_BUDGET_USD')).toHaveLength(1);
+    expect(ghSets(result.calls, 'PERF_BASE_URL')).toHaveLength(1);
+
+    const report = await runCase(['--env', 'staging']);
+    expect(report.code).toBe(0);
+    expect(report.lines).toContain('report github ANTHROPIC_API_KEY skipped');
+    expect(report.lines).toContain('report github PERF_REVIEW_CODE skipped');
+    expect(report.lines).toContain('report github AI_BUDGET_USD set');
+    expect(report.lines).toContain('report github PERF_BASE_URL set');
+    expect(report.lines).toContain(
+      'report absent ANTHROPIC_PIPELINE_API_KEY (OI-anthropic-workspaces)',
+    );
+  });
+
+  it('an unchanged variable is not set again', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'tokens'], {
+      githubVariables: JSON.stringify([
+        { name: 'AI_BUDGET_USD', value: '42' },
+        { name: 'PERF_BASE_URL', value: 'https://staging.example.test' },
+        { name: 'DATA_REGION', value: 'auto' },
+      ]),
+    });
+    expect(result.code).toBe(0);
+    expect(result.lines).toContain('tokens skip AI_BUDGET_USD unchanged');
+    expect(result.lines).toContain('tokens skip PERF_BASE_URL unchanged');
+    expect(ghSets(result.calls, 'AI_BUDGET_USD')).toEqual([]);
+    expect(ghSets(result.calls, 'PERF_BASE_URL')).toEqual([]);
+    expect(result.calls.map(joined)).toContain('gh variable list --env staging --json name,value');
+
+    const changed = await runCase(['--env', 'staging', '--only', 'tokens'], {
+      githubVariables: JSON.stringify([
+        { name: 'AI_BUDGET_USD', value: '42' },
+        { name: 'PERF_BASE_URL', value: 'http://localhost:8080' },
+      ]),
+    });
+    expect(changed.code).toBe(0);
+    expect(ghSets(changed.calls, 'AI_BUDGET_USD')).toEqual([]);
+    expect(ghSets(changed.calls, 'PERF_BASE_URL')).toHaveLength(1);
+
+    const unreadable = await runCase(['--env', 'staging', '--only', 'tokens'], {
+      githubVariables: 'not json',
+    });
+    expect(unreadable.code).toBe(1);
+    expect(unreadable.lines).toContain(
+      'tokens fail gh variable list --env staging: unexpected output',
+    );
+    expect(ghSets(unreadable.calls, 'AI_BUDGET_USD')).toEqual([]);
+  });
+
+  it('production gets none of the staging values', async () => {
+    const result = await runCase(['--env', 'production', '--only', 'tokens'], {
+      inputs: { ANTHROPIC_PIPELINE_API_KEY: PIPELINE_KEY },
+    });
+    expect(result.code).toBe(0);
+    for (const name of FOUR) {
+      expect(result.lines).toContain(`tokens skip ${name}: staging only`);
+      expect(result.calls.some((call) => call.args.includes(name))).toBe(false);
+    }
+    expect(result.calls.some((call) => call.tool === 'gh' && call.args[1] === 'list')).toBe(false);
+    expect(result.output).not.toContain(PIPELINE_KEY);
+  });
+
+  it('the pipeline key never reaches Railway', async () => {
+    // Without the review pair: its address has the key's length, which would blur the byte check.
+    const result = await runCase(['--env', 'staging'], {
+      inputs: { ANTHROPIC_PIPELINE_API_KEY: PIPELINE_KEY },
+      lists: ALL_KEYS_LISTED,
+    });
+    expect(result.code).toBe(0);
+    const railway = result.calls.filter((call) => call.tool === 'railway');
+    expect(railway.length).toBeGreaterThan(0);
+    for (const call of variableSets(railway)) {
+      expect(call.args[2]).not.toMatch(/^ANTHROPIC_/);
+      expect(call.stdin).not.toBe(PIPELINE_KEY);
+    }
+    for (const call of railway) {
+      expect(call.stdinBytes, joined(call)).not.toBe(Buffer.byteLength(PIPELINE_KEY));
+      expect(call.args.join(' ')).not.toContain(PIPELINE_KEY);
+    }
+    expect(ghSets(result.calls, 'ANTHROPIC_API_KEY')[0]?.stdin).toBe(PIPELINE_KEY);
+    // This version sets the key, so preflight no longer calls it a later key.
+    expect(result.output).not.toContain(
+      'ANTHROPIC_PIPELINE_API_KEY (OI-anthropic-workspaces): not set',
+    );
+  });
+
+  it('staging review addresses must include the perf account', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'tokens'], {
+      inputs: { REVIEW_SIGNIN_EMAILS: 'load_01@example.test', REVIEW_SIGNIN_CODE: PERF_CODE },
+    });
+    expect(result.code).toBe(1);
+    expect(result.lines).toContain(
+      'preflight fail REVIEW_SIGNIN_EMAILS on staging must include perf_01@example.test (TC-32)',
+    );
+    expect(result.output).not.toContain('load_01');
+    expect(result.output).not.toContain(PERF_CODE);
+    expect(result.calls.some((call) => call.args[1] === 'set')).toBe(false);
+  });
+
+  it('production refuses fixture review addresses', async () => {
+    const result = await runCase(['--env', 'production'], { inputs: PERF_PAIR });
+    expect(result.code).toBe(1);
+    expect(result.lines).toContain(
+      'preflight fail REVIEW_SIGNIN_EMAILS on production holds a fixture address (CTL-21)',
+    );
+    expect(result.output).not.toContain('perf_01');
+    expect(result.output).not.toContain(PERF_CODE);
+    expect(result.calls.some((call) => call.args[1] === 'set')).toBe(false);
+  });
+
+  it('the dry run prints neither the code nor the key', async () => {
+    const result = await runCase(['--env', 'staging', '--dry-run'], {
+      inputs: { ANTHROPIC_PIPELINE_API_KEY: PIPELINE_KEY, ...PERF_PAIR },
+    });
+    expect(result.code).toBe(0);
+    expect(result.lines).toContain(
+      'dry-run gh secret set ANTHROPIC_API_KEY --env staging (stdin <redacted>)',
+    );
+    expect(result.lines).toContain(
+      'dry-run gh secret set PERF_REVIEW_CODE --env staging (stdin <redacted>)',
+    );
+    expect(result.output).not.toContain(PERF_CODE);
+    expect(result.output).not.toContain(PIPELINE_KEY);
+    expect(result.calls.some((call) => call.tool === 'gh' && call.args[1] === 'set')).toBe(false);
+    for (const name of FOUR) {
+      expect(result.lines).toContain(`report github ${name} skipped`);
+    }
+  });
+
+  it('the review pair goes to api', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'owner-values'], {
+      inputs: PERF_PAIR,
+    });
+    expect(result.code).toBe(0);
+    expect(variableSets(result.calls, 'REVIEW_SIGNIN_EMAILS').map(joined)).toEqual([
+      'railway variable set REVIEW_SIGNIN_EMAILS --stdin --service api --environment staging --skip-deploys',
+    ]);
+    expect(variableSets(result.calls, 'REVIEW_SIGNIN_CODE').map(joined)).toEqual([
+      'railway variable set REVIEW_SIGNIN_CODE --stdin --service api --environment staging --skip-deploys',
+    ]);
+    expect(variableSets(result.calls, 'REVIEW_SIGNIN_EMAILS')[0]?.stdin).toBe(
+      'perf_01@example.test',
+    );
+    expect(variableSets(result.calls, 'REVIEW_SIGNIN_CODE')[0]?.stdin).toBe(PERF_CODE);
+    for (const call of result.calls) {
+      expect(call.args.join(' ')).not.toContain(PERF_CODE);
+      expect(call.args.join(' ')).not.toContain('perf_01');
+    }
+    expect(result.output).not.toContain(PERF_CODE);
+    expect(result.output).not.toContain('perf_01');
+    expect(result.lines).toContain('owner-values owner-check seal api/REVIEW_SIGNIN_CODE');
+  });
+
+  it('the review code is sealed', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'seal'], {
+      lists: { ...ALL_KEYS_LISTED, api: { APP_SECRET: null, REVIEW_SIGNIN_CODE: null } },
+    });
+    expect(result.code).toBe(0);
+    expect(result.lines.find((line) => line.startsWith('seal variables '))).toContain(
+      'api/REVIEW_SIGNIN_CODE',
+    );
+    expect(result.lines).toContain('seal owner-check seal api/REVIEW_SIGNIN_CODE');
   });
 });

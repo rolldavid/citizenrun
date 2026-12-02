@@ -107,24 +107,25 @@ describe('reserved output tokens', () => {
 
 describe('labelReservationMicroUsd', () => {
   it('a cached label books the block at the write price', () => {
-    // (6,000 x 2 x 50,000 + 8,000 x 50,000 + 2,500 x 250,000) / 1,000,000 = 600 + 400 + 625
+    // Both counts are under the measured 95th percentiles, so neither replaces them.
+    // (6,000 x 2 x 50,000 + 8,000 x 50,000 + 1,000 x 250,000) / 1,000,000 = 600 + 400 + 250
     expect(
       labelReservationMicroUsd({
         fixedTokens: 6000,
         variableTokens: 8000,
-        maxTokens: 2500,
+        maxTokens: 1000,
         cacheOn: true,
       }),
-    ).toBe(1_625);
-    // (14,000 x 50,000 + 2,500 x 250,000) / 1,000,000 = 700 + 625
+    ).toBe(1_250);
+    // (14,000 x 50,000 + 1,000 x 250,000) / 1,000,000 = 700 + 250
     expect(
       labelReservationMicroUsd({
         fixedTokens: 6000,
         variableTokens: 8000,
-        maxTokens: 2500,
+        maxTokens: 1000,
         cacheOn: false,
       }),
-    ).toBe(1_325);
+    ).toBe(950);
   });
 
   it('rounds up and refuses a negative count', () => {
@@ -142,9 +143,23 @@ describe('labelReservationMicroUsd', () => {
     ).toThrow(RangeError);
   });
 
-  it('the three label constants are not measured yet', () => {
-    expect(LABEL_CACHE).toBeNull();
-    expect(EXPECTED_LABEL_INPUT_TOKENS_P95).toBeNull();
-    expect(EXPECTED_LABEL_OUTPUT_TOKENS_P95).toBeNull();
+  it('the three label constants are measured', () => {
+    expect(typeof LABEL_CACHE).toBe('boolean');
+    expect(Number.isSafeInteger(EXPECTED_LABEL_INPUT_TOKENS_P95)).toBe(true);
+    expect(Number.isSafeInteger(EXPECTED_LABEL_OUTPUT_TOKENS_P95)).toBe(true);
+  });
+
+  it('the measured 95th percentiles replace larger counts', () => {
+    const input = EXPECTED_LABEL_INPUT_TOKENS_P95 ?? 0;
+    const output = EXPECTED_LABEL_OUTPUT_TOKENS_P95 ?? 0;
+    // Without the cache: (input P95 x 50,000 + output P95 x 250,000) / 1,000,000, rounded up.
+    expect(
+      labelReservationMicroUsd({
+        fixedTokens: 6000,
+        variableTokens: input,
+        maxTokens: output + 1,
+        cacheOn: false,
+      }),
+    ).toBe(Math.ceil((input * 50_000 + output * 250_000) / 1_000_000));
   });
 });

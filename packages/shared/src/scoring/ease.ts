@@ -97,7 +97,8 @@ function knownRow(
 
 function votesRow(input: EaseInputs, weights: EaseWeights): EaseInputRow {
   const { votes } = input;
-  if (votes.votesToWin === null) {
+  // Below one vote the logarithm has no finite value, so the row is not known.
+  if (votes.votesToWin === null || !(votes.votesToWin >= 1)) {
     return unknownRow('votes_to_win');
   }
   const x = Math.log10(votes.votesToWin) - weights.votes_neutral_log10;
