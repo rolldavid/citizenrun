@@ -114,8 +114,9 @@ function focusIsIn(page: Page, testId: string): Promise<boolean> {
 }
 
 /**
- * The Tab stop that holds focus: the map's own surface, a credit link of the base map (drawn inside
- * the map's element), the level switch, or anything else.
+ * The Tab stop that holds focus: the map's own surface, a part of the base map's credit (its links,
+ * or the button that opens a compact credit, both drawn inside the map's element), the level switch,
+ * or anything else.
  */
 function focusedStop(page: Page): Promise<'map' | 'credit' | 'level' | 'other'> {
   return page.evaluate(
@@ -124,13 +125,13 @@ function focusedStop(page: Page): Promise<'map' | 'credit' | 'level' | 'other'> 
       if (active === null) return 'other';
       if (active.closest(`[data-testid="${level}"]`) !== null) return 'level';
       if (active.closest(`[data-testid="${map}"]`) === null) return 'other';
-      return active.closest('a[href]') === null ? 'map' : 'credit';
+      return active.closest('a[href], summary') === null ? 'map' : 'credit';
     },
     { map: explore.map, level: explore.level.base },
   );
 }
 
-/** Presses the key once, then again while focus is on a credit link; returns the links passed. */
+/** Presses the key once, then again while focus is on the credit; returns the stops passed. */
 async function tabPastCredits(page: Page, key: 'Tab' | 'Shift+Tab'): Promise<number> {
   await page.keyboard.press(key);
   let passed = 0;
@@ -332,10 +333,10 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
       expect(await focusIsIn(page, explore.map), 'Tab reaches the map').toBe(true);
       expect(await focusedStop(page), 'the map itself takes focus').toBe('map');
       // The map is one stop: the next Tab leaves it, and the only stops on the way to the level
-      // switch are the base map's credit links, which the map library draws inside its element.
+      // switch are the base map's credit, which the map library draws inside its element.
       const credits = await tabPastCredits(page, 'Tab');
       expect(await focusedStop(page), 'the stop after the map is the level switch').toBe('level');
-      expect(await tabPastCredits(page, 'Shift+Tab'), 'the same credit links going back').toBe(
+      expect(await tabPastCredits(page, 'Shift+Tab'), 'the same credit stops going back').toBe(
         credits,
       );
       expect(await focusedStop(page), 'Shift+Tab comes back to the map').toBe('map');
