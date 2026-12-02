@@ -1,0 +1,1128 @@
+schema_version: 1
+state: 'OH'
+county_pay: 'mixed'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes:
+      - 1
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-305.01'
+      quote: 'The board of county commissioners shall consist of three persons who shall be elected as follows:'
+      citation: 'R.C. 305.01'
+    offices:
+      - key: 'county-commissioner'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!(Cuyahoga County|Summit County)$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-305.01'
+            quote: 'The board of county commissioners shall consist of three persons who shall be elected as follows:'
+            citation: 'R.C. 305.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-305.01'
+          quote: 'The board of county commissioners shall consist of three persons who shall be elected as follows:'
+          citation: 'R.C. 305.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+          - group: 'B'
+            seats: 2
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-305.01'
+          quote: 'Thereafter such officers shall hold office for the term of four years and until their successors are elected and qualified.'
+          citation: 'R.C. 305.01'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'for the purpose of nominating persons as candidates of political parties'
+          citation: 'R.C. 3513.01(A)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-auditor'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^(?!(Cuyahoga County|Summit County)$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-319.01'
+            quote: 'A county auditor shall be chosen quadrennially in each county, who shall hold his office for four years'
+            citation: 'R.C. 319.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-319.01'
+          quote: 'A county auditor shall be chosen quadrennially in each county, who shall hold his office for four years'
+          citation: 'R.C. 319.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-319.01'
+          quote: 'A county auditor shall be chosen quadrennially in each county, who shall hold his office for four years'
+          citation: 'R.C. 319.01'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'for the purpose of nominating persons as candidates of political parties'
+          citation: 'R.C. 3513.01(A)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?!(Cuyahoga County|Summit County)$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-321.01'
+            quote: 'A county treasurer shall be elected quadrennially in each county, who shall hold his office for four years'
+            citation: 'R.C. 321.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-321.01'
+          quote: 'A county treasurer shall be elected quadrennially in each county, who shall hold his office for four years'
+          citation: 'R.C. 321.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-321.01'
+          quote: 'A county treasurer shall be elected quadrennially in each county, who shall hold his office for four years'
+          citation: 'R.C. 321.01'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'for the purpose of nominating persons as candidates of political parties'
+          citation: 'R.C. 3513.01(A)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-309.01'
+            quote: 'There shall be elected quadrennially in each county, a prosecuting attorney, who shall hold his office for four years'
+            citation: 'R.C. 309.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-309.01'
+          quote: 'There shall be elected quadrennially in each county, a prosecuting attorney, who shall hold his office for four years'
+          citation: 'R.C. 309.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-309.01'
+          quote: 'There shall be elected quadrennially in each county, a prosecuting attorney, who shall hold his office for four years'
+          citation: 'R.C. 309.01'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'for the purpose of nominating persons as candidates of political parties'
+          citation: 'R.C. 3513.01(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^(?!Cuyahoga County$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-311.01'
+            quote: 'A sheriff shall be elected quadrennially in each county.'
+            citation: 'R.C. 311.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-311.01'
+          quote: 'A sheriff shall be elected quadrennially in each county.'
+          citation: 'R.C. 311.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-311.01'
+          quote: 'shall hold office for a term of four years'
+          citation: 'R.C. 311.01'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'for the purpose of nominating persons as candidates of political parties'
+          citation: 'R.C. 3513.01(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-recorder'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!(Cuyahoga County|Summit County)$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-317.01'
+            quote: 'There shall be elected quadrennially in each county a county recorder'
+            citation: 'R.C. 317.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-317.01'
+          quote: 'There shall be elected quadrennially in each county a county recorder'
+          citation: 'R.C. 317.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-317.01'
+          quote: 'shall hold such office for a period of four years.'
+          citation: 'R.C. 317.01'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'for the purpose of nominating persons as candidates of political parties'
+          citation: 'R.C. 3513.01(A)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clerk-of-courts'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Cuyahoga County$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk of the Court of Common Pleas'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-2303.01'
+            quote: 'There shall be elected quadrennially in each county, a clerk of the court of common pleas'
+            citation: 'R.C. 2303.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-2303.01'
+          quote: 'There shall be elected quadrennially in each county, a clerk of the court of common pleas'
+          citation: 'R.C. 2303.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-2303.01'
+          quote: 'hold said office for a period of four years'
+          citation: 'R.C. 2303.01'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'for the purpose of nominating persons as candidates of political parties'
+          citation: 'R.C. 3513.01(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-engineer'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Cuyahoga County$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Engineer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-315.01'
+            quote: 'There shall be elected quadrennially in each county a county engineer'
+            citation: 'R.C. 315.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-315.01'
+          quote: 'There shall be elected quadrennially in each county a county engineer'
+          citation: 'R.C. 315.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-315.01'
+          quote: 'shall hold such office for four years'
+          citation: 'R.C. 315.01'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'for the purpose of nominating persons as candidates of political parties'
+          citation: 'R.C. 3513.01(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-coroner'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!(Cuyahoga County|Summit County)$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-313.01'
+            quote: 'A coroner shall be elected quadrennially in each county, who shall hold office for a term of four years,'
+            citation: 'R.C. 313.01(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-313.01'
+          quote: 'A coroner shall be elected quadrennially in each county, who shall hold office for a term of four years,'
+          citation: 'R.C. 313.01(A)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-313.01'
+          quote: 'A coroner shall be elected quadrennially in each county, who shall hold office for a term of four years,'
+          citation: 'R.C. 313.01(A)'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'for the purpose of nominating persons as candidates of political parties'
+          citation: 'R.C. 3513.01(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cuyahoga-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Cuyahoga County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'shall first be elected at the 2010 general election and shall hold office for a term of four years commencing on the first day of January 2011.'
+            citation: 'Cuyahoga County Charter art. II, sec. 2.01 (as quoted in OAG 2009-051)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'shall first be elected at the 2010 general election and shall hold office for a term of four years commencing on the first day of January 2011.'
+          citation: 'Cuyahoga County Charter art. II, sec. 2.01 (as quoted in OAG 2009-051)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2010
+        term_years:
+          value: 4
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'shall first be elected at the 2010 general election and shall hold office for a term of four years commencing on the first day of January 2011.'
+          citation: 'Cuyahoga County Charter art. II, sec. 2.01 (as quoted in OAG 2009-051)'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
+          citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cuyahoga-council-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cuyahoga County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'The initial terms of the six members elected from Council Districts 1,3,5, 7, 9, and 11 shall be for four years, and the initial terms for the members elected from Districts 2, 4,6,8, and 10 shall be for two years.'
+            citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+          label_pattern: 'District 1'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'the eleven members of the County Council will be elected at the general election in 2010 for terms of two or four years, beginning on January 1,2011, with subsequent terms extending for four years.'
+          citation: 'Cuyahoga County Charter art. III, sec. 3.02 (OAG 2009-051)'
+        term_limit_terms: null
+        schedule: 'oh_county_charter'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
+          citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cuyahoga-council-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cuyahoga County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'The initial terms of the six members elected from Council Districts 1,3,5, 7, 9, and 11 shall be for four years, and the initial terms for the members elected from Districts 2, 4,6,8, and 10 shall be for two years.'
+            citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+          label_pattern: 'District 2'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'the eleven members of the County Council will be elected at the general election in 2010 for terms of two or four years, beginning on January 1,2011, with subsequent terms extending for four years.'
+          citation: 'Cuyahoga County Charter art. III, sec. 3.02 (OAG 2009-051)'
+        term_limit_terms: null
+        schedule: 'oh_county_charter'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
+          citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cuyahoga-council-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cuyahoga County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'The initial terms of the six members elected from Council Districts 1,3,5, 7, 9, and 11 shall be for four years, and the initial terms for the members elected from Districts 2, 4,6,8, and 10 shall be for two years.'
+            citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+          label_pattern: 'District 3'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'the eleven members of the County Council will be elected at the general election in 2010 for terms of two or four years, beginning on January 1,2011, with subsequent terms extending for four years.'
+          citation: 'Cuyahoga County Charter art. III, sec. 3.02 (OAG 2009-051)'
+        term_limit_terms: null
+        schedule: 'oh_county_charter'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
+          citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cuyahoga-council-district-4'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cuyahoga County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'The initial terms of the six members elected from Council Districts 1,3,5, 7, 9, and 11 shall be for four years, and the initial terms for the members elected from Districts 2, 4,6,8, and 10 shall be for two years.'
+            citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+          label_pattern: 'District 4'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'the eleven members of the County Council will be elected at the general election in 2010 for terms of two or four years, beginning on January 1,2011, with subsequent terms extending for four years.'
+          citation: 'Cuyahoga County Charter art. III, sec. 3.02 (OAG 2009-051)'
+        term_limit_terms: null
+        schedule: 'oh_county_charter'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
+          citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cuyahoga-council-district-5'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cuyahoga County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'The initial terms of the six members elected from Council Districts 1,3,5, 7, 9, and 11 shall be for four years, and the initial terms for the members elected from Districts 2, 4,6,8, and 10 shall be for two years.'
+            citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+          label_pattern: 'District 5'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'the eleven members of the County Council will be elected at the general election in 2010 for terms of two or four years, beginning on January 1,2011, with subsequent terms extending for four years.'
+          citation: 'Cuyahoga County Charter art. III, sec. 3.02 (OAG 2009-051)'
+        term_limit_terms: null
+        schedule: 'oh_county_charter'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
+          citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cuyahoga-council-district-6'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cuyahoga County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'The initial terms of the six members elected from Council Districts 1,3,5, 7, 9, and 11 shall be for four years, and the initial terms for the members elected from Districts 2, 4,6,8, and 10 shall be for two years.'
+            citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+          label_pattern: 'District 6'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'the eleven members of the County Council will be elected at the general election in 2010 for terms of two or four years, beginning on January 1,2011, with subsequent terms extending for four years.'
+          citation: 'Cuyahoga County Charter art. III, sec. 3.02 (OAG 2009-051)'
+        term_limit_terms: null
+        schedule: 'oh_county_charter'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
+          citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cuyahoga-council-district-7'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cuyahoga County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'The initial terms of the six members elected from Council Districts 1,3,5, 7, 9, and 11 shall be for four years, and the initial terms for the members elected from Districts 2, 4,6,8, and 10 shall be for two years.'
+            citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+          label_pattern: 'District 7'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'the eleven members of the County Council will be elected at the general election in 2010 for terms of two or four years, beginning on January 1,2011, with subsequent terms extending for four years.'
+          citation: 'Cuyahoga County Charter art. III, sec. 3.02 (OAG 2009-051)'
+        term_limit_terms: null
+        schedule: 'oh_county_charter'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
+          citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cuyahoga-council-district-8'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cuyahoga County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'The initial terms of the six members elected from Council Districts 1,3,5, 7, 9, and 11 shall be for four years, and the initial terms for the members elected from Districts 2, 4,6,8, and 10 shall be for two years.'
+            citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+          label_pattern: 'District 8'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'the eleven members of the County Council will be elected at the general election in 2010 for terms of two or four years, beginning on January 1,2011, with subsequent terms extending for four years.'
+          citation: 'Cuyahoga County Charter art. III, sec. 3.02 (OAG 2009-051)'
+        term_limit_terms: null
+        schedule: 'oh_county_charter'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
+          citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cuyahoga-council-district-9'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cuyahoga County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'The initial terms of the six members elected from Council Districts 1,3,5, 7, 9, and 11 shall be for four years, and the initial terms for the members elected from Districts 2, 4,6,8, and 10 shall be for two years.'
+            citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+          label_pattern: 'District 9'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'the eleven members of the County Council will be elected at the general election in 2010 for terms of two or four years, beginning on January 1,2011, with subsequent terms extending for four years.'
+          citation: 'Cuyahoga County Charter art. III, sec. 3.02 (OAG 2009-051)'
+        term_limit_terms: null
+        schedule: 'oh_county_charter'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
+          citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cuyahoga-council-district-10'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cuyahoga County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'The initial terms of the six members elected from Council Districts 1,3,5, 7, 9, and 11 shall be for four years, and the initial terms for the members elected from Districts 2, 4,6,8, and 10 shall be for two years.'
+            citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+          label_pattern: 'District 10'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'the eleven members of the County Council will be elected at the general election in 2010 for terms of two or four years, beginning on January 1,2011, with subsequent terms extending for four years.'
+          citation: 'Cuyahoga County Charter art. III, sec. 3.02 (OAG 2009-051)'
+        term_limit_terms: null
+        schedule: 'oh_county_charter'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
+          citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cuyahoga-council-district-11'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cuyahoga County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'The initial terms of the six members elected from Council Districts 1,3,5, 7, 9, and 11 shall be for four years, and the initial terms for the members elected from Districts 2, 4,6,8, and 10 shall be for two years.'
+            citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+          label_pattern: 'District 11'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'the eleven members of the County Council will be elected at the general election in 2010 for terms of two or four years, beginning on January 1,2011, with subsequent terms extending for four years.'
+          citation: 'Cuyahoga County Charter art. III, sec. 3.02 (OAG 2009-051)'
+        term_limit_terms: null
+        schedule: 'oh_county_charter'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+          quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
+          citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'summit-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Summit County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'The County Executive shall be elected at the first regular state election following the adoption of this Charter and shall hold office for a term of four years commencing on the first day of January next following such election.'
+            citation: 'Summit County Charter sec. 2.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+          quote: 'The County Executive shall be elected at the first regular state election following the adoption of this Charter and shall hold office for a term of four years commencing on the first day of January next following such election.'
+          citation: 'Summit County Charter sec. 2.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+          quote: 'The County Executive shall be elected at the first regular state election following the adoption of this Charter and shall hold office for a term of four years commencing on the first day of January next following such election.'
+          citation: 'Summit County Charter sec. 2.01'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+          quote: 'shall be nominated and elected in the manner provided by general law for county officers'
+          citation: 'Summit County Charter sec. 2.01'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'summit-council-at-large'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Summit County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'The three (3) members of County Council elected in 1990 shall serve as at-large members of County Council.'
+            citation: 'Summit County Charter sec. 3.01.1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+          quote: 'The three (3) members of County Council elected in 1990 shall serve as at-large members of County Council.'
+          citation: 'Summit County Charter sec. 3.01.1'
+        stagger:
+          - group: 'A'
+            seats: 3
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+          quote: 'All elected members of County Council shall serve for four-year terms.'
+          citation: 'Summit County Charter sec. 3.01.2'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+          quote: 'It shall consist of eleven (11) members who shall be nominated and elected as provided in this Charter and in the manner provided by general law for County officers.'
+          citation: 'Summit County Charter sec. 3.01.1'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'summit-council-district'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Summit County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 8
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'In the regular State election in 1992, eight (8) members of County Council shall be elected, one (1) member from each district.'
+            citation: 'Summit County Charter sec. 3.01.1'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+          quote: 'All elected members of County Council shall serve for four-year terms.'
+          citation: 'Summit County Charter sec. 3.01.2'
+        term_limit_terms: null
+        schedule: 'oh_county_charter'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+          quote: 'It shall consist of eleven (11) members who shall be nominated and elected as provided in this Charter and in the manner provided by general law for County officers.'
+          citation: 'Summit County Charter sec. 3.01.1'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'summit-fiscal-officer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^Summit County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Fiscal Officer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'The County Fiscal Officer shall be elected beginning at the general election held in the County in 2004 and shall hold office for a term of four years commencing on the first day of January next following such election.'
+            citation: 'Summit County Charter sec. 4.01(2)(c)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+          quote: 'The County Fiscal Officer shall be elected beginning at the general election held in the County in 2004 and shall hold office for a term of four years commencing on the first day of January next following such election.'
+          citation: 'Summit County Charter sec. 4.01(2)(c)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2004
+        term_years:
+          value: 4
+          source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+          quote: 'The County Fiscal Officer shall be elected beginning at the general election held in the County in 2004 and shall hold office for a term of four years commencing on the first day of January next following such election.'
+          citation: 'Summit County Charter sec. 4.01(2)(c)'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+          quote: 'shall be nominated and elected in the manner provided by general law for county officers'
+          citation: 'Summit County Charter sec. 4.01(2)(c)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
