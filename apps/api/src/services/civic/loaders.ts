@@ -117,6 +117,31 @@ function openSeatOf(row: OfficeSummaryRow): OfficeSummary['openSeat'] {
   return null;
 }
 
+/** The newest general result (L-office-summary step 8b); null when the office has none. */
+function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
+  if (row.lastResultId === null || row.lastResultElectionDate === null) {
+    return null;
+  }
+  const total = row.lastResultTotalVotes;
+  const margin = row.lastResultMarginVotes;
+  return {
+    resultId: row.lastResultId,
+    electionDate: row.lastResultElectionDate,
+    totalVotes: total,
+    winnerVotes: row.lastResultWinnerVotes,
+    marginVotes: margin,
+    // Points in TypeScript with the shared rounding, never SQL round() (L-rounding).
+    marginPoints:
+      margin !== null && total !== null && total > 0
+        ? roundHalfAwayFromZero((100 * margin) / total, 1)
+        : null,
+    contested: row.lastResultContested,
+    certified: row.lastResultCertified ?? false,
+    sourceUrl: row.lastResultSourceUrl,
+    checkedAt: row.lastResultCheckedAt,
+  };
+}
+
 /** A value sent rounded (PB-04, L-rounding); null stays null. */
 function rounded(value: number | null): number | null {
   return value === null ? null : roundHalfAwayFromZero(value);
@@ -238,6 +263,7 @@ function toOfficeSummary(
     featuredOfficeholder: featured ?? null,
     featuredHolderSince: featured === undefined ? null : row.featuredHolderSince,
     openSeat: openSeatOf(row),
+    lastResult: lastResultOf(row),
     fieldMeta,
     retiredAt: row.retiredAt,
     // L-office-summary step 4: the viewer's open declaration, null when logged out (00 6.10).

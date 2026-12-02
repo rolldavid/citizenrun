@@ -80,6 +80,7 @@ function office(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     featuredOfficeholder: null,
     featuredHolderSince: null,
     openSeat: null,
+    lastResult: null,
     fieldMeta: {},
     retiredAt: null,
     viewer: { following: false, bookmarked: false, running: false, declarationId: null },

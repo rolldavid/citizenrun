@@ -74,6 +74,7 @@ export function fixtureOfficeSummary(overrides: Partial<OfficeSummary> = {}): Of
     featuredOfficeholder: null,
     featuredHolderSince: null,
     openSeat: null,
+    lastResult: null,
     fieldMeta: {
       payAnnualCents: fixtureProof(
         'https://example.test/fixture-county/budget',

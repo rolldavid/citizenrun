@@ -121,6 +121,7 @@ export const FIXTURE_OFFICE: OfficeSummary = {
   featuredOfficeholder: CAROL_WYNN,
   featuredHolderSince: '2019-01-07',
   openSeat: null,
+  lastResult: null,
   fieldMeta: {
     payAnnualCents: PAY_PROOF,
     hoursPerWeek: LOW_PROOF,

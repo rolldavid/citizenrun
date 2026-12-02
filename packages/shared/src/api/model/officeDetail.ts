@@ -34,6 +34,7 @@ import type { OfficeDetailOutline } from './officeDetailOutline.ts';
 import type { OfficeDetailPowersItem } from './officeDetailPowersItem.ts';
 import type { OfficeDetailViewer } from './officeDetailViewer.ts';
 import type { OfficeDetailVotesBasis } from './officeDetailVotesBasis.ts';
+import type { OfficeLastResult } from './officeLastResult.ts';
 import type { PartySelection } from './partySelection.ts';
 import type { PayKind } from './payKind.ts';
 import type { PayPeriod } from './payPeriod.ts';
@@ -114,6 +115,7 @@ export interface OfficeDetail {
   featuredHolderSince: string | null;
   /** @nullable */
   openSeat: OfficeDetailOpenSeat;
+  lastResult: OfficeLastResult | null;
   fieldMeta: OfficeDetailFieldMeta;
   /** @nullable */
   retiredAt: string | null;

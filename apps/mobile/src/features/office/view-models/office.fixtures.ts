@@ -367,6 +367,7 @@ const OFFICE: OfficeDetail = {
   featuredOfficeholder: CAROL_WYNN,
   featuredHolderSince: '2019-01-01',
   openSeat: null,
+  lastResult: null,
   retiredAt: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },
   officeTypeName: 'County Treasurer',
