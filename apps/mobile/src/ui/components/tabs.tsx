@@ -43,6 +43,8 @@ const PILL: ViewStyle = {
   paddingHorizontal: space.x3,
   borderRadius: radius.full,
 };
+// Out of the pill's layout, so a word space takes no room in it.
+const WORD_SPACE: ViewStyle = { position: 'absolute' };
 const FILL: ViewStyle = {
   position: 'absolute',
   top: 0,
@@ -105,6 +107,21 @@ type TabCellProps = {
   onPress: () => void;
 };
 
+/**
+ * A space between a tab's word and its count. Each stands in a box of its own with nothing between
+ * them in the page's text, where the word would run into the count and the tab's text would not
+ * read as its name does. It draws nothing and no screen reader meets it.
+ */
+function WordSpace(): JSX.Element {
+  return (
+    <View style={WORD_SPACE}>
+      <Text role="caption" hidden={true}>
+        {' '}
+      </Text>
+    </View>
+  );
+}
+
 /** One tab: its word, and its count where there is one, in a pill that fills when it is the active one. */
 function TabCell({ tab, selected, focusable, target, testID, onPress }: TabCellProps): JSX.Element {
   const theme = useTheme();
@@ -142,9 +159,13 @@ function TabCell({ tab, selected, focusable, target, testID, onPress }: TabCellP
             {tab.label}
           </Text>
           {count === null ? null : (
-            <Text role="meta" tone={tone} tabular={true}>
-              {String(count)}
-            </Text>
+            <>
+              {/* The word and its count are two parts of the tab's text, as its name says them. */}
+              <WordSpace />
+              <Text role="meta" tone={tone} tabular={true}>
+                {String(count)}
+              </Text>
+            </>
           )}
         </View>
       )}

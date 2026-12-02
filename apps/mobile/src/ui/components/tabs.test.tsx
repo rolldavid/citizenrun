@@ -346,7 +346,14 @@ describe('Tabs', () => {
     expect(parseFloat(count.style.fontSize)).toBe(typography.meta.style.fontSize);
     expect(count.style.fontVariant).toContain('tabular-nums');
     expect(count.style.color).toBe(written(color.light.textSecondary));
-    expect(requests.textContent).toBe('Requests3');
+    // The word and the count are two words of the tab's text, as its name says them: the space
+    // between them is out of the pill's layout and hidden from a screen reader.
+    expect(requests.textContent).toBe('Requests 3');
+    const spaces = [...requests.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].filter(
+      (part) => part.textContent === ' ',
+    );
+    expect(spaces).toHaveLength(1);
+    expect(spaces[0]?.parentElement?.style.position).toBe('absolute');
     // A tab with no count is named by its word alone.
     expect(tab('withCount', 'inbox').getAttribute('aria-label')).toBe('Inbox');
     expect(tab('withCount', 'inbox').textContent).toBe('Inbox');
