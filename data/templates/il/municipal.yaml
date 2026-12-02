@@ -1499,7 +1499,11 @@ government_types:
             citation: 605 ILCS 5/6-112
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/060500050K6-112.htm
+          quote: In each road district, except in a county unit road district and except in municipalities that have been created a road district, there shall be elected a highway commissioner in the manner provided in this Code.
+          citation: 605 ILCS 5/6-112
         stagger:
           - group: A
             seats: 1
