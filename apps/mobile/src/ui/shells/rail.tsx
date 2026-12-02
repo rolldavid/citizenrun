@@ -78,6 +78,28 @@ const ROW: ViewStyle = {
   borderRadius: radius.control,
 };
 const ROW_LABEL: ViewStyle = { flex: 1 };
+// The badges stand outside the link, so the link's visible words are its label alone and its name
+// starts with them. The labeled row keeps the badge's room with a twin that has no height and is
+// never seen; the badge itself is drawn over that room.
+const BADGE_ROOM: ViewStyle = { height: 0, overflow: 'hidden' };
+const ROW_BADGE: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  right: space.x3,
+  justifyContent: 'center',
+};
+// Over the square of the icons rail, with the icon's box where the square draws the icon.
+const SQUARE_BADGE: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  width: size.target,
+  height: size.target,
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+const ICON_BOX: ViewStyle = { width: size.icon.standard, height: size.icon.standard };
 
 const SPACER: ViewStyle = { flex: 1 };
 // The foot is a row card: the place and its counts.
@@ -159,9 +181,18 @@ function RailItem({
                 {label}
               </Text>
             </View>
-            <CountBadge count={count} size="row" />
+            {count > 0 ? (
+              <View style={BADGE_ROOM} pointerEvents="none">
+                <CountBadge count={count} size="row" />
+              </View>
+            ) : null}
           </View>
         </Pressable>
+        {count > 0 ? (
+          <View style={ROW_BADGE} pointerEvents="none">
+            <CountBadge count={count} size="row" />
+          </View>
+        ) : null}
       </View>
     );
   }
@@ -190,17 +221,19 @@ function RailItem({
                   swapsFill ? { backgroundColor: theme.color.pressedBg } : null,
                 ]}
               >
-                <View>
-                  {icon}
-                  {count > 0 ? (
-                    <View style={CORNER} pointerEvents="none">
-                      <CountBadge count={count} size="corner" />
-                    </View>
-                  ) : null}
-                </View>
+                {icon}
               </View>
             )}
           </Pressable>
+          {count > 0 ? (
+            <View style={SQUARE_BADGE} pointerEvents="none">
+              <View style={ICON_BOX}>
+                <View style={CORNER}>
+                  <CountBadge count={count} size="corner" />
+                </View>
+              </View>
+            </View>
+          ) : null}
         </View>
       </View>
     </Tooltip>

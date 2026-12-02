@@ -456,6 +456,12 @@ describe('ease, each row', () => {
     expect(r.checked_at).toBe(CHECKED_AT);
   });
 
+  it('votes to win below one vote leave the row unknown', () => {
+    const out = scored({ votes: { ...fromResults(0), source: 'estimate', lastResult: null } });
+    expect(row(out.inputs, 'votes_to_win')).toMatchObject({ known: false, contribution: 0 });
+    expect(Number.isFinite(out.z)).toBe(true);
+  });
+
   it('contributions are never negative zero', async () => {
     await eachZone(() => {
       const rows = scoreOffice(fixtureOfficeE4, EASE_WEIGHTS, fixtureNowE4).easeInputs ?? [];

@@ -95,8 +95,9 @@ export function useRunOffice(): RunOffice {
           setPendingOfficeId((current) => (current === office.id ? null : current));
         }
       };
-      // No body: the ballot line is chosen in the plan.
-      runForOffice(office.id).then(
+      // An empty body: the ballot line is chosen in the plan. The client always sends a JSON
+      // content type, and the API reads no body under it as a malformed request.
+      runForOffice(office.id, {}).then(
         (detail) => {
           settle();
           client.setQueryData(getGetDeclarationQueryKey(detail.declaration.id), detail);
