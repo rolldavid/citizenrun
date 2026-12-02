@@ -13,6 +13,7 @@ import {
 import type { Fact } from '../lib/facts.ts';
 import {
   checkDateInRange,
+  checkElectionDateInRange,
   checkFee,
   checkHours,
   checkPay,
@@ -433,8 +434,9 @@ function trackDates(track: BFilingTrack): string[] {
 /**
  * PIPE-plausibility on every value: a failing nullable value becomes null and loses its proof
  * (`plausibility_dropped:<check>`); a seat count outside 1 to 200 drops the office with its powers,
- * elections, tracks and holders (`office_implausible`); an election or track date more than five
- * years from `today` drops that election with its tracks, or that track.
+ * elections, tracks and holders (`office_implausible`); an election date more than five years
+ * before `today` or more than max(5, its office's term_years + 1) years after drops that election
+ * with its tracks, and a track date more than five years from `today` drops that track.
  */
 export function applyPlausibility(
   rows: AssembledRows,
@@ -453,6 +455,7 @@ export function applyPlausibility(
     offices.push(dropOfficeValues(office, refs, dropped));
   }
   // Only rows of a dropped office or election go with it; a dangling key is left for the integrity check.
+  const termYearsByOffice = new Map(offices.map((o) => [o.source_key, o.term_years]));
   const elections: BElection[] = [];
   const droppedElections = new Set<string>();
   for (const election of rows.elections) {
@@ -460,7 +463,8 @@ export function applyPlausibility(
       droppedElections.add(election.source_key);
       continue;
     }
-    if (checkDateInRange(election.election_date, today) !== null) {
+    const termYears = termYearsByOffice.get(election.office_key) ?? null;
+    if (checkElectionDateInRange(election.election_date, today, termYears) !== null) {
       count(dropped, 'plausibility_dropped:date_in_range');
       droppedElections.add(election.source_key);
       continue;

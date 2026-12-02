@@ -409,6 +409,30 @@ describe('applyPlausibility', () => {
     expect(out.dropped).toEqual({ 'plausibility_dropped:date_in_range': 1 });
   });
 
+  it("an election within its office's term plus one year is kept; its tracks keep the 5-year rule", () => {
+    const senate = 'zz-fixture-us-senate-class-2';
+    const judge = 'zz-fixture-supreme-court-seat-1';
+    const house = 'zz-fixture-state-house-district-1';
+    const senateKey = `${senate}|2032-11-02|general|`;
+    const rows = rowsWith({
+      offices: [
+        office(senate, { office_type_id: 'us-senate', term_years: 6 }),
+        office(judge, { term_years: 12 }),
+        office(house, { term_years: 4 }),
+      ],
+      elections: [
+        election(senate, '2032-11-02'),
+        election(judge, '2038-11-06'),
+        election(house, '2033-11-08'),
+      ],
+      filing_tracks: [track(senateKey, { closes_on: '2032-03-01' })],
+    });
+    const out = applyPlausibility(rows, new Map(), TODAY);
+    expect(out.rows.elections.map((e) => e.office_key)).toEqual([senate, judge]);
+    expect(out.rows.filing_tracks).toEqual([]);
+    expect(out.dropped).toEqual({ 'plausibility_dropped:date_in_range': 2 });
+  });
+
   it('a track closing after its election loses that date and its hour', () => {
     const key = `${SLUG}|2027-11-02|general|`;
     const rows = rowsWith({
