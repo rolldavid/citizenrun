@@ -10,7 +10,7 @@ import {
   RefIdSchema,
   text,
 } from '@citizenrun/shared';
-import type { ElectionKind, TurnoutClass } from '@citizenrun/shared';
+import type { BDistrict, BResult, ElectionKind, TurnoutClass } from '@citizenrun/shared';
 import { classifyTurnout } from '@citizenrun/rules';
 import { z } from 'zod';
 import { loadMedslOfficeMap, loadParties } from '../lib/data-files.ts';
@@ -217,64 +217,261 @@ function mapContext(input: {
   };
 }
 
-/** A precinct's row of one candidate in one contest, whatever its mode; null without both. */
-function modeKey(item: MedslRow): string | null {
-  if (item.mode === null || item.precinctKey === null) {
-    return null;
-  }
+/** A precinct name that names a sum of precincts: `District 1 Totals`, `COUNTY TOTALS`, `TOTAL`. */
+const AGGREGATE_PRECINCT = /\btotals?\b/i;
+/**
+ * How far a precinct's count may stand from the sum of the precincts named after it and still be
+ * their subtotal: two votes, or one in a hundred of its own count when that is more.
+ */
+const SUBTOTAL_SLACK_VOTES = 2;
+const SUBTOTAL_SLACK_SHARE = 100;
+/**
+ * The fewest votes a subtotal holds over its county's contests: a few votes in a small precinct
+ * match the precincts named after it by chance.
+ */
+const SUBTOTAL_MIN_VOTES = 100;
+
+/** The contest fields a precinct's rows share with every other precinct of the contest. */
+function contestOf(item: MedslRow): string {
   return [
-    item.precinctKey,
     item.dataverse,
     item.office,
     item.district,
-    item.candidate,
     item.stage,
     String(item.special),
     item.date,
   ].join('|');
 }
 
-type ModeScan = {
-  /** The keys that have a TOTAL row beside rows of another mode. */
-  totals: ReadonlySet<string>;
-  /** How many of them hold a TOTAL that differs from the sum of their other rows. */
-  differs: number;
+/** A precinct's row of one candidate in one contest, whatever its mode; null without a precinct. */
+function precinctRowKey(item: MedslRow): string | null {
+  if (item.precinctKey === null) {
+    return null;
+  }
+  return `${item.precinctKey}|${contestOf(item)}|${item.candidate}`;
+}
+
+/** The end of the county and jurisdiction part of a key (the second `|`). */
+function placeEnd(key: string): number {
+  return key.indexOf('|', key.indexOf('|') + 1);
+}
+
+/** Why a row of the read dataverses is left out of the sums, or `count`. */
+export type PrecinctVerdict =
+  'count' | 'mode_breakdown' | 'aggregate_precinct' | 'subtotal_precinct';
+
+export type PrecinctScan = {
+  /** How many precinct rows hold a TOTAL that differs from the sum of their other modes. */
+  readonly differs: number;
+  /** What the second pass does with a row of the read dataverses. */
+  verdict(item: MedslRow): PrecinctVerdict;
 };
 
+/** One candidate's votes in one precinct: the TOTAL rows and the rows of every other mode. */
+type ModeSums = { total: number | null; other: number | null };
+
+/** The votes a precinct's candidate is counted with: the TOTAL where there is one. */
+function countedVotes(sums: ModeSums | undefined): number {
+  return sums === undefined ? 0 : (sums.total ?? sums.other ?? 0);
+}
+
+/** How a precinct compared with the precincts named after it in one contest. */
+type SubtotalMatch = { matched: boolean; votes: number };
+
 /**
- * First pass over a year's file. Some files write a precinct's votes once per mode and again as a
- * TOTAL row; summing over modes would count those votes twice, so where a TOTAL row exists it is
- * the one counted.
+ * The precincts of one contest in one county and jurisdiction whose name followed by a space
+ * starts other precinct names (`Allendale` beside `Allendale 1` and `Allendale Provisional`), each
+ * with whether its count for every candidate is the sum of theirs within the slack. A precinct
+ * with no votes says nothing and is left out. Names are judged longest first, so a subtotal inside
+ * another (`Englewood Cliffs` inside `Englewood`) is taken out with its precincts before the outer
+ * one is summed.
  */
-async function scanModes(lines: AsyncIterable<string>, state: string): Promise<ModeScan> {
-  const sums = new Map<string, { total: number | null; other: number | null }>();
+function subtotalMatches(
+  precincts: ReadonlyMap<string, ReadonlyMap<string, ModeSums>>,
+): ReadonlyMap<string, SubtotalMatch> {
+  const names = [...precincts.keys()]
+    .filter((name) => !AGGREGATE_PRECINCT.test(name))
+    .sort(byteOrder);
+  const matches = new Map<string, SubtotalMatch>();
+  const subtotals = new Set<string>();
+  const longestFirst = names
+    .map((name, index) => ({ name, index }))
+    .sort((a, b) => b.name.length - a.name.length);
+  for (const { name, index } of longestFirst) {
+    const parts: string[] = [];
+    // Every name that starts with this one sorts right after it.
+    for (let next = index + 1; next < names.length; next += 1) {
+      const other = names[next] ?? '';
+      if (!other.startsWith(name)) {
+        break;
+      }
+      if (other.startsWith(`${name} `)) {
+        parts.push(other);
+      }
+    }
+    const inner = parts.filter((part) => subtotals.has(part));
+    const summed = parts.filter(
+      (part) => !subtotals.has(part) && !inner.some((sub) => part.startsWith(`${sub} `)),
+    );
+    if (summed.length === 0) {
+      continue;
+    }
+    const own = precincts.get(name);
+    const candidates = new Set(own?.keys());
+    for (const part of summed) {
+      for (const candidate of precincts.get(part)?.keys() ?? []) {
+        candidates.add(candidate);
+      }
+    }
+    let ownVotes = 0;
+    let within = true;
+    for (const candidate of candidates) {
+      const votes = countedVotes(own?.get(candidate));
+      const sum = summed.reduce(
+        (acc, part) => acc + countedVotes(precincts.get(part)?.get(candidate)),
+        0,
+      );
+      ownVotes += votes;
+      if (
+        Math.abs(votes - sum) >
+        Math.max(SUBTOTAL_SLACK_VOTES, Math.floor(votes / SUBTOTAL_SLACK_SHARE))
+      ) {
+        within = false;
+      }
+    }
+    if (within && ownVotes === 0) {
+      continue;
+    }
+    matches.set(name, { matched: within, votes: ownVotes });
+    if (within) {
+      subtotals.add(name);
+    }
+  }
+  return matches;
+}
+
+/**
+ * The subtotal precincts of one county and jurisdiction: a precinct is one when it is its parts'
+ * sum in every contest where it has parts and holds at least SUBTOTAL_MIN_VOTES votes over them. A
+ * precinct that only shares the start of its name with others (`Wilton` beside `Wilton City`) has
+ * its own votes, and matches in no more than a contest or two by chance, so it is kept.
+ */
+function placeSubtotals(
+  contests: ReadonlyMap<string, ReadonlyMap<string, ReadonlyMap<string, ModeSums>>>,
+): ReadonlySet<string> {
+  const judged = new Map<string, { matched: boolean; votes: number }>();
+  for (const precincts of contests.values()) {
+    for (const [name, match] of subtotalMatches(precincts)) {
+      const seen = judged.get(name) ?? { matched: true, votes: 0 };
+      seen.matched &&= match.matched;
+      seen.votes += match.votes;
+      judged.set(name, seen);
+    }
+  }
+  const out = new Set<string>();
+  for (const [name, seen] of judged) {
+    if (seen.matched && seen.votes >= SUBTOTAL_MIN_VOTES) {
+      out.add(name);
+    }
+  }
+  return out;
+}
+
+/**
+ * First pass over a year's file: the rows that are not counted, because PIPE-results-money step 4
+ * sums votes over precincts and a sum of precincts is not one.
+ * - Some files write a precinct's votes once per mode and again as a TOTAL row; where a TOTAL row
+ *   exists it is the one counted (`mode_breakdown`).
+ * - Some write the sum of a county, a district or a jurisdiction as a precinct named for it
+ *   (`Camden Totals`, `District 1 Totals`, `TOTAL`); such a row is left out when the same county,
+ *   contest and candidate also has precinct rows (`aggregate_precinct`). A county that reports
+ *   only its total keeps it.
+ * - Some write a municipality's sum under its bare name beside its precincts (`Allendale` beside
+ *   `Allendale 1`); such a row is left out when its counts are its precincts' sums
+ *   (`subtotal_precinct`).
+ */
+export async function scanPrecincts(
+  lines: AsyncIterable<string>,
+  state: string,
+): Promise<PrecinctScan> {
+  // County and jurisdiction, then the contest, then the precinct, then the candidate.
+  const places = new Map<string, Map<string, Map<string, Map<string, ModeSums>>>>();
   for await (const item of readMedslRows(lines, state)) {
-    if ('skip' in item || !READ_DATAVERSES.has(item.dataverse)) {
+    if ('skip' in item || !READ_DATAVERSES.has(item.dataverse) || item.precinctKey === null) {
       continue;
     }
-    const key = modeKey(item);
-    if (key === null) {
-      continue;
-    }
-    const seen = sums.get(key) ?? { total: null, other: null };
+    const end = placeEnd(item.precinctKey);
+    const place = item.precinctKey.slice(0, end);
+    const name = item.precinctKey.slice(end + 1);
+    const contests = places.get(place) ?? new Map<string, Map<string, Map<string, ModeSums>>>();
+    places.set(place, contests);
+    const contest = contestOf(item);
+    const precincts = contests.get(contest) ?? new Map<string, Map<string, ModeSums>>();
+    contests.set(contest, precincts);
+    const candidates = precincts.get(name) ?? new Map<string, ModeSums>();
+    precincts.set(name, candidates);
+    const sums = candidates.get(item.candidate) ?? { total: null, other: null };
+    candidates.set(item.candidate, sums);
     if (item.mode === 'TOTAL') {
-      seen.total = (seen.total ?? 0) + item.votes;
+      sums.total = (sums.total ?? 0) + item.votes;
     } else {
-      seen.other = (seen.other ?? 0) + item.votes;
+      sums.other = (sums.other ?? 0) + item.votes;
     }
-    sums.set(key, seen);
   }
   const totals = new Set<string>();
+  const dropped = new Map<string, 'aggregate_precinct' | 'subtotal_precinct'>();
   let differs = 0;
-  for (const [key, seen] of sums) {
-    if (seen.total !== null && seen.other !== null) {
-      totals.add(key);
-      if (seen.total !== seen.other) {
-        differs += 1;
+  for (const [place, contests] of places) {
+    const subtotals = placeSubtotals(contests);
+    for (const [contest, precincts] of contests) {
+      const keyOf = (name: string, candidate: string): string =>
+        `${place}|${name}|${contest}|${candidate}`;
+      const withPrecincts = new Set<string>();
+      for (const [name, candidates] of precincts) {
+        if (!AGGREGATE_PRECINCT.test(name)) {
+          for (const candidate of candidates.keys()) {
+            withPrecincts.add(candidate);
+          }
+        }
+      }
+      for (const [name, candidates] of precincts) {
+        const aggregate = AGGREGATE_PRECINCT.test(name);
+        for (const [candidate, sums] of candidates) {
+          if (sums.total !== null && sums.other !== null) {
+            totals.add(keyOf(name, candidate));
+            if (sums.total !== sums.other) {
+              differs += 1;
+            }
+          }
+          if (aggregate && withPrecincts.has(candidate)) {
+            dropped.set(keyOf(name, candidate), 'aggregate_precinct');
+          }
+        }
+      }
+      if (subtotals.size === 0) {
+        continue;
+      }
+      for (const [name, match] of subtotalMatches(precincts)) {
+        if (match.matched && subtotals.has(name)) {
+          for (const candidate of precincts.get(name)?.keys() ?? []) {
+            dropped.set(keyOf(name, candidate), 'subtotal_precinct');
+          }
+        }
       }
     }
   }
-  return { totals, differs };
+  return {
+    differs,
+    verdict(item) {
+      const key = precinctRowKey(item);
+      if (key === null) {
+        return 'count';
+      }
+      return (
+        dropped.get(key) ?? (item.mode !== 'TOTAL' && totals.has(key) ? 'mode_breakdown' : 'count')
+      );
+    },
+  };
 }
 
 /** Streams one year's file into contests, unmapped groups and counts. */
@@ -294,9 +491,9 @@ async function readYear(
     dates: new Map(),
     rows: 0,
   };
-  const modes = await scanModes(source.lines(), x.state);
-  if (modes.differs > 0) {
-    bump(read.counts, 'mode_total_differs', modes.differs);
+  const scan = await scanPrecincts(source.lines(), x.state);
+  if (scan.differs > 0) {
+    bump(read.counts, 'mode_total_differs', scan.differs);
   }
   for await (const item of readMedslRows(source.lines(), x.state)) {
     read.rows += 1;
@@ -310,12 +507,10 @@ async function readYear(
     if (!READ_DATAVERSES.has(item.dataverse)) {
       continue;
     }
-    if (item.mode !== 'TOTAL' && modes.totals.size > 0) {
-      const key = modeKey(item);
-      if (key !== null && modes.totals.has(key)) {
-        bump(read.counts, 'rows_skipped:mode_breakdown');
-        continue;
-      }
+    const verdict = scan.verdict(item);
+    if (verdict !== 'count') {
+      bump(read.counts, `rows_skipped:${verdict}`);
+      continue;
     }
     const kind = medslKind(item.stage, item.special);
     if (kind === null) {
@@ -366,6 +561,36 @@ function accumulate(
     party: partyKey(item.partySimplified, parties),
   });
   acc.origin.rows = acc.tally.rows;
+}
+
+/** Each office's district's voting-age population, where stage 1 knows it. */
+export function adultsByOffice(
+  refs: readonly Pick<OfficeRefRow, 'slug' | 'district_key'>[],
+  districts: readonly Pick<BDistrict, 'source_key' | 'population_18'>[],
+): ReadonlyMap<string, number> {
+  const byDistrict = new Map<string, number>();
+  for (const row of districts) {
+    if (row.population_18 !== null) {
+      byDistrict.set(row.source_key, row.population_18);
+    }
+  }
+  const out = new Map<string, number>();
+  for (const ref of refs) {
+    const adults = byDistrict.get(ref.district_key);
+    if (adults !== undefined && !out.has(ref.slug)) {
+      out.set(ref.slug, adults);
+    }
+  }
+  return out;
+}
+
+/** True when a contest counts more votes than its district has people of voting age. */
+export function overAdults(
+  row: Pick<BResult, 'office_key' | 'total_votes'>,
+  adults: ReadonlyMap<string, number>,
+): boolean {
+  const limit = adults.get(row.office_key);
+  return limit !== undefined && row.total_votes !== null && row.total_votes > limit;
 }
 
 function turnoutClass(
@@ -581,6 +806,7 @@ async function runState(
   }
 
   // Building each contest's row.
+  const adults = adultsByOffice(refs, districts ?? []);
   const built: BuiltContest[] = [];
   const checkedAt = ctx.now.toISOString();
   for (const acc of contests) {
@@ -598,6 +824,16 @@ async function runState(
     });
     if ('skip' in result) {
       bump(counts, `skipped:${result.skip}`);
+      continue;
+    }
+    if (overAdults(result.row, adults)) {
+      // More votes than the district has adults: the file counted something twice.
+      bump(counts, 'skipped:votes_over_population');
+      ctx.log.warn('s07_results.votes_over_population', {
+        state,
+        office: result.row.office_key,
+        date: result.row.election_date,
+      });
       continue;
     }
     if (candidatesCut(input)) {
