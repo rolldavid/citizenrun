@@ -187,7 +187,10 @@ function assembleState(input: StateInputs): {
     ...record(origins, 'offices', expand.offices, 's04-expand', expand.meta),
   ];
   rows.office_powers = [...known.office_powers, ...coops.office_powers, ...expand.office_powers];
-  rows.elections = record(origins, 'elections', expand.elections, 's04-expand', expand.meta);
+  rows.elections = [
+    ...record(origins, 'elections', known.elections, 's02-known', known.meta),
+    ...record(origins, 'elections', expand.elections, 's04-expand', expand.meta),
+  ];
   rows.filing_tracks = record(
     origins,
     'filing_tracks',

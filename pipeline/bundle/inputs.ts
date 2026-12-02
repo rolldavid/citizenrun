@@ -93,6 +93,7 @@ export type StateInputs = {
     readonly people: readonly BPerson[];
     readonly officeholders: readonly BOfficeholder[];
     readonly office_refs: readonly OfficeRefRow[];
+    readonly elections: readonly BElection[];
   };
   readonly coops: {
     readonly meta: StageMeta | null;
@@ -313,6 +314,7 @@ async function readState(
       people: await known.rows('people', BPersonSchema),
       officeholders: await known.rows('officeholders', BOfficeholderSchema),
       office_refs: await known.rows(OFFICE_REFS_FILE, OfficeRefRowSchema),
+      elections: await known.rows('elections', BElectionSchema),
     },
     coops: {
       meta: coops.meta,

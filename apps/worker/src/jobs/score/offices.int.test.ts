@@ -989,6 +989,73 @@ const OFFICE_ZONE = sql`cross join lateral (
 const GENERAL_RESULT = sql`exists (select 1 from results r
     where r.office_id = o.id and r.kind = 'general' and r.winner_votes > 0)`;
 
+describe('J-score.offices on federal offices', () => {
+  it('federal offices with an untracked general get votes to win', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const federal = (
+      officeTypeId: 'us-house' | 'us-senate',
+      results: readonly ResultSpec[],
+    ): OfficeSpec => ({
+      office: {
+        officeTypeId,
+        partisan: true,
+        seats: 1,
+        bodySize: null,
+        seatsUpNext: 1,
+        termYears: officeTypeId === 'us-house' ? '2' : '6',
+      },
+      district: {
+        level: 'federal',
+        geometryQuality: 'exact',
+        population: 760_000,
+        population18: 590_000,
+      },
+      elections: [{ date: days.daysAhead(400), turnoutClass: 'presidential_general' }],
+      results,
+    });
+    const withResult = await insertScoredOffice(
+      db,
+      federal('us-house', [
+        {
+          date: days.daysAgo(400),
+          turnoutClass: 'presidential_general',
+          contested: true,
+          winnerVotes: 150_000,
+          totalVotes: 280_000,
+          marginVotes: 20_000,
+        },
+      ]),
+    );
+    const without = await insertScoredOffice(db, federal('us-house', []));
+    const senate = await insertScoredOffice(db, federal('us-senate', []));
+    const tracks = await db.execute<{ count: number }>(
+      sql`select count(*)::int as count from filing_tracks`,
+      'objects',
+    );
+    expect(tracks[0]?.count).toBe(0);
+
+    const result = await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(result.outcome).toBe('completed');
+
+    const counted = await db.execute<{ count: number }>(
+      sql`select count(*)::int as count from offices
+          where office_type_id in ('us-house', 'us-senate') and votes_to_win is not null`,
+      'objects',
+    );
+    expect(counted[0]?.count).toBe(3);
+    const scored = [withResult, without, senate];
+    const stored = await Promise.all(scored.map(({ officeId }) => storedScores(officeId)));
+    expect(stored.map((s) => s.votes_estimated)).toEqual([false, true, true]);
+    stored.forEach((s, i) => {
+      expect(s.next_election_id).toBe(scored[i]?.electionIds[0]);
+      expect(s.ease).not.toBeNull();
+      expect(s.next_filing_deadline).toBeNull();
+    });
+  });
+});
+
 async function votesOnTheSample(db: Db): Promise<void> {
   const reader = diskReader(SAMPLE_MANIFEST);
   const manifest = await reader.readManifest('manifest.json');
