@@ -1,0 +1,1687 @@
+schema_version: 1
+state: 'IL'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: ['01 - ELEMENTARY ONLY', '02 - SECONDARY ONLY', '03 - ELEMENTARY AND SECONDARY']
+    elected:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm'
+      quote: 'All school districts having a population of not fewer than 1,000 and not more than 500,000 inhabitants, as ascertained by any special or general census, and not governed by special Acts, shall be governed by a board of education consisting of 7 members, serving without compensation except as herein provided.'
+      citation: '105 ILCS 5/10-10'
+    offices:
+      - key: 'board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!Chicago Public School District 299$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm'
+            quote: 'All school districts having a population of not fewer than 1,000 and not more than 500,000 inhabitants, as ascertained by any special or general census, and not governed by special Acts, shall be governed by a board of education consisting of 7 members, serving without compensation except as herein provided.'
+            citation: '105 ILCS 5/10-10'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm'
+          quote: 'All school districts having a population of not fewer than 1,000 and not more than 500,000 inhabitants, as ascertained by any special or general census, and not governed by special Acts, shall be governed by a board of education consisting of 7 members, serving without compensation except as herein provided.'
+          citation: '105 ILCS 5/10-10'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'il_consolidated'
+        track_set: 'il_consolidated_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm'
+            quote: 'Each member, on the date of his or her election, shall be a citizen of the United States of the age of 18 years or over, shall be a resident of the State and the territory of the district for at least one year immediately preceding his or her election, shall be a registered voter as provided in the general election law,'
+            citation: '105 ILCS 5/10-10'
+          - kind: 'residency'
+            value: 'resident of the State and of the district for at least one year before the election'
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm'
+            quote: 'Each member, on the date of his or her election, shall be a citizen of the United States of the age of 18 years or over, shall be a resident of the State and the territory of the district for at least one year immediately preceding his or her election, shall be a registered voter as provided in the general election law,'
+            citation: '105 ILCS 5/10-10'
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm'
+            quote: 'Each member, on the date of his or her election, shall be a citizen of the United States of the age of 18 years or over, shall be a resident of the State and the territory of the district for at least one year immediately preceding his or her election, shall be a registered voter as provided in the general election law,'
+            citation: '105 ILCS 5/10-10'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'non-operating-school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: ['06 - NON-OPERATING']
+    elected:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K9-10.htm'
+      quote: 'Nominations for members of boards of education, including non-high school boards of education shall be made by a petition signed by at least 50 voters or 10% of the voters, whichever is less, residing within the district'
+      citation: '105 ILCS 5/9-10'
+    offices: []
+  - key: 'community-college-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: ['04 - POST-SECONDARY']
+    elected:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/011008050K3-7.htm'
+      quote: '(a) The election of the members of the board of trustees shall be nonpartisan and shall be held at the time and in the manner provided in the general election law.'
+      citation: '110 ILCS 805/3-7(a)'
+
+    offices:
+      - key: 'community-college-trustees'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^(?!City Colleges of Chicago$|Lincoln Land Community College$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/011008050K3-6.htm'
+            quote: 'the regional superintendent who ordered that election shall forthwith order an election to be held at the time and in the manner provided in the general election law for the purpose of selecting the board for that community college district, to consist of 7 members.'
+            citation: '110 ILCS 805/3-6'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/011008050K3-6.htm'
+          quote: 'the regional superintendent who ordered that election shall forthwith order an election to be held at the time and in the manner provided in the general election law for the purpose of selecting the board for that community college district, to consist of 7 members.'
+          citation: '110 ILCS 805/3-6'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/011008050K3-7.htm'
+          quote: '(b) Unless otherwise provided in this Act, members shall be elected to serve 6 year terms.'
+          citation: '110 ILCS 805/3-7(b)'
+        term_limit_terms: null
+        schedule: 'il_consolidated'
+        track_set: 'il_school_college_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/011008050K3-7.htm'
+          quote: '(a) The election of the members of the board of trustees shall be nonpartisan and shall be held at the time and in the manner provided in the general election law.'
+          citation: '110 ILCS 805/3-7(a)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/011008050K3-7.htm'
+          quote: '(e) Members of the board shall serve without compensation but shall be reimbursed for their reasonable expenses incurred in connection with their service as members.'
+          citation: '110 ILCS 805/3-7(e)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/011008050K3-7.htm'
+            quote: 'Each member must on the date of his election be a citizen of the United States, of the age of 18 years or over, and a resident of the State and the territory which on the date of the election is included in the community college district for at least one year immediately preceding his election.'
+            citation: '110 ILCS 805/3-7(c)'
+          - kind: 'residency'
+            value: 'resident of the State and of the district for at least one year before the election'
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/011008050K3-7.htm'
+            quote: 'Each member must on the date of his election be a citizen of the United States, of the age of 18 years or over, and a resident of the State and the territory which on the date of the election is included in the community college district for at least one year immediately preceding his election.'
+            citation: '110 ILCS 805/3-7(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+statewide:
+  - key: 'regional-board-of-school-trustees-roe-1'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Adams, Brown, Cass, Morgan, Pike and Scott Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-1' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-3'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Bond, Christian, Effingham, Fayette and Montgomery Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-3' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-4'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Boone and Winnebago Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-4' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-8'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Carroll, JoDaviess and Stephenson Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-8' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-9'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Champaign and Ford Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-9' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-11'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Clark, Coles, Cumberland, Douglas, Edgar, Moultrie and Shelby Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-11' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-12'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Clay, Crawford, Jasper, Lawrence and Richland Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-12' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-13'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Clinton, Jefferson, Marion and Washington Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-13' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-16'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of DeKalb County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-16' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-17'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of DeWitt, Livingston, Logan and McLean Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-17' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-19'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of DuPage County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-19' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-20'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Edwards, Gallatin, Hamilton, Hardin, Pope, Saline, Wabash, Wayne and White Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 9
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'If more than 7 counties constitute the educational service region, the regional board of school trustees shall consist of one resident of each county.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 9
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'If more than 7 counties constitute the educational service region, the regional board of school trustees shall consist of one resident of each county.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-20' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-21'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Franklin, Johnson, Massac and Williamson Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-21' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-24'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Grundy and Kendall Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-24' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-26'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Fulton, Hancock, McDonough and Schuyler Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-26' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-28'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Bureau, Henry and Stark Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-28' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-30'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Alexander, Jackson, Perry, Pulaski and Union Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-30' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-31'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Kane County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-31' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-32'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Iroquois and Kankakee Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-32' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-33'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Henderson, Knox, Mercer and Warren Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-33' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-34'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Lake County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-34' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-35'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of LaSalle, Marshall and Putnam Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-35' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-39'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Macon and Piatt Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-39' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-40'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Calhoun, Greene, Jersey and Macoupin Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-40' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-41'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Madison County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-41' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-44'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of McHenry County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-44' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-45'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Monroe and Randolph Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-45' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-47'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Lee, Ogle and Whiteside Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-47' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-48'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Peoria County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-48' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-49'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Rock Island County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-49' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-50'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of St. Clair County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-50' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-51'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Menard and Sangamon Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-51' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-53'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Mason, Tazewell and Woodford Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-53' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-54'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Vermilion County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-54' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-board-of-school-trustees-roe-56'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Regional Board of School Trustees of Will County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+        quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+        citation: '105 ILCS 5/6-2(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-2.htm'
+      quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
+      citation: '105 ILCS 5/6-2(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_consolidated'
+    track_set: 'il_consolidated_nonpartisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a voter of the educational service region who is not a school board member or employee and holds no county office'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-3.htm'
+        quote: 'No person shall be eligible to the office of member of the regional board of school trustees who is not a voter of the educational service region and qualified to vote in the election for members of the regional board of school trustees, or who is a member of a school board, or who is a school board employee, or who holds any county office.'
+        citation: '105 ILCS 5/6-3'
+    job_restrictions: []
+    district: { county_union: 'il-roe-56' }
+    wikidata_position: null
+    roster_url: null
+county_sets:
+  - id: 'il-roe-1'
+    name: 'Educational service region 1'
+    counties: ['17001', '17009', '17017', '17137', '17149', '17171']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 1: Adams, Brown, Cass, Morgan, Pike and Scott counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-3'
+    name: 'Educational service region 3'
+    counties: ['17005', '17021', '17049', '17051', '17135']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 3: Bond, Christian, Effingham, Fayette and Montgomery counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-4'
+    name: 'Educational service region 4'
+    counties: ['17007', '17201']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 4: Boone and Winnebago counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-8'
+    name: 'Educational service region 8'
+    counties: ['17015', '17085', '17177']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 8: Carroll, JoDaviess and Stephenson counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-9'
+    name: 'Educational service region 9'
+    counties: ['17019', '17053']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 9: Champaign and Ford counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-11'
+    name: 'Educational service region 11'
+    counties: ['17023', '17029', '17035', '17041', '17045', '17139', '17173']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 11: Clark, Coles, Cumberland, Douglas, Edgar, Moultrie and Shelby counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-12'
+    name: 'Educational service region 12'
+    counties: ['17025', '17033', '17079', '17101', '17159']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 12: Clay, Crawford, Jasper, Lawrence and Richland counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-13'
+    name: 'Educational service region 13'
+    counties: ['17027', '17081', '17121', '17189']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 13: Clinton, Jefferson, Marion and Washington counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-16'
+    name: 'Educational service region 16'
+    counties: ['17037']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 16: DeKalb County'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-17'
+    name: 'Educational service region 17'
+    counties: ['17039', '17105', '17107', '17113']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 17: DeWitt, Livingston, Logan and McLean counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-19'
+    name: 'Educational service region 19'
+    counties: ['17043']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 19: DuPage County'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-20'
+    name: 'Educational service region 20'
+    counties: ['17047', '17059', '17065', '17069', '17151', '17165', '17185', '17191', '17193']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 20: Edwards, Gallatin, Hamilton, Hardin, Pope, Saline, Wabash, Wayne and White counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-21'
+    name: 'Educational service region 21'
+    counties: ['17055', '17087', '17127', '17199']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 21: Franklin, Johnson, Massac and Williamson counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-24'
+    name: 'Educational service region 24'
+    counties: ['17063', '17093']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 24: Grundy and Kendall counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-26'
+    name: 'Educational service region 26'
+    counties: ['17057', '17067', '17109', '17169']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 26: Fulton, Hancock, McDonough and Schuyler counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-28'
+    name: 'Educational service region 28'
+    counties: ['17011', '17073', '17175']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 28: Bureau, Henry and Stark counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-30'
+    name: 'Educational service region 30'
+    counties: ['17003', '17077', '17145', '17153', '17181']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 30: Alexander, Jackson, Perry, Pulaski and Union counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-31'
+    name: 'Educational service region 31'
+    counties: ['17089']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 31: Kane County'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-32'
+    name: 'Educational service region 32'
+    counties: ['17075', '17091']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 32: Iroquois and Kankakee counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-33'
+    name: 'Educational service region 33'
+    counties: ['17071', '17095', '17131', '17187']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 33: Henderson, Knox, Mercer and Warren counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-34'
+    name: 'Educational service region 34'
+    counties: ['17097']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 34: Lake County'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-35'
+    name: 'Educational service region 35'
+    counties: ['17099', '17123', '17155']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 35: LaSalle, Marshall and Putnam counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-39'
+    name: 'Educational service region 39'
+    counties: ['17115', '17147']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 39: Macon and Piatt counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-40'
+    name: 'Educational service region 40'
+    counties: ['17013', '17061', '17083', '17117']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 40: Calhoun, Greene, Jersey and Macoupin counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-41'
+    name: 'Educational service region 41'
+    counties: ['17119']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 41: Madison County'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-44'
+    name: 'Educational service region 44'
+    counties: ['17111']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 44: McHenry County'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-45'
+    name: 'Educational service region 45'
+    counties: ['17133', '17157']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 45: Monroe and Randolph counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-47'
+    name: 'Educational service region 47'
+    counties: ['17103', '17141', '17195']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 47: Lee, Ogle and Whiteside counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-48'
+    name: 'Educational service region 48'
+    counties: ['17143']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 48: Peoria County'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-49'
+    name: 'Educational service region 49'
+    counties: ['17161']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 49: Rock Island County'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-50'
+    name: 'Educational service region 50'
+    counties: ['17163']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 50: St. Clair County'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-51'
+    name: 'Educational service region 51'
+    counties: ['17129', '17167']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 51: Menard and Sangamon counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-53'
+    name: 'Educational service region 53'
+    counties: ['17125', '17179', '17203']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 53: Mason, Tazewell and Woodford counties'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-54'
+    name: 'Educational service region 54'
+    counties: ['17183']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 54: Vermilion County'
+    citation: '23 Ill. Adm. Code 525.20(a)'
+  - id: 'il-roe-56'
+    name: 'Educational service region 56'
+    counties: ['17197']
+    source_url: 'https://ilga.gov/commission/jcar/admincode/023/023005250000200R.html'
+    quote: 'Region 56: Will County'
+    citation: '23 Ill. Adm. Code 525.20(a)'
