@@ -1,0 +1,840 @@
+# California: statewide executive offices, the legislature and the federal block (PIPE-template-schema).
+schema_version: 1
+state: CA
+calendar_pages:
+  - url: https://www.sos.ca.gov/elections/upcoming-elections
+    scope: state
+    notes: Each statewide election’s page links its key dates and its complete election calendar
+  - url: https://www.sos.ca.gov/elections/upcoming-elections/general-election-november-3-2026
+    scope: state
+    notes: 'The November 3, 2026 general election: key dates, calendar and certified list of candidates'
+parties_with_primaries:
+  - democratic
+  - republican
+  - american_independent
+  - green
+  - libertarian
+  - peace_and_freedom
+statewide:
+  - key: governor
+    office_type: governor
+    applies_to: null
+    title: Governor
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=V
+        quote: The Governor shall be elected every fourth year at the same time and places as members of the Assembly and hold office from the Monday after January 1 following the election until a successor qualifies.
+        citation: Cal. Const. art. V, § 2
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=V
+      quote: The Governor shall be elected every fourth year at the same time and places as members of the Assembly and hold office from the Monday after January 1 following the election until a successor qualifies.
+      citation: Cal. Const. art. V, § 2
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=V
+      quote: The Governor shall be elected every fourth year at the same time and places as members of the Assembly and hold office from the Monday after January 1 following the election until a successor qualifies.
+      citation: Cal. Const. art. V, § 2
+    term_limit_terms:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=V
+      quote: No Governor may serve more than 2 terms.
+      citation: Cal. Const. art. V, § 2
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    powers: []
+    pay:
+      kind: salary
+      amount_cents: 24592900
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Governor $245,929 $4,918.58 (2%) 6,000
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: resident of California for 5 years
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=V
+        quote: The Governor shall be an elector who has been a citizen of the United States and a resident of this State for 5 years immediately preceding the Governor’s election.
+        citation: Cal. Const. art. V, § 2
+      - kind: other
+        value: United States citizen for 5 years
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=V
+        quote: The Governor shall be an elector who has been a citizen of the United States and a resident of this State for 5 years immediately preceding the Governor’s election.
+        citation: Cal. Const. art. V, § 2
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: lieutenant-governor
+    office_type: statewide-executive-other
+    applies_to: null
+    title: Lieutenant Governor
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+        quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+        citation: Cal. Const. art. V, § 11
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    term_limit_terms:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: No Lieutenant Governor, Attorney General, Controller, Secretary of State, or Treasurer may serve in the same office for more than 2 terms.
+      citation: Cal. Const. art. V, § 11
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    powers: []
+    pay:
+      kind: salary
+      amount_cents: 18444700
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Lieutenant Governor $184,447 $3,688.94 (2%) 6,000
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: attorney-general
+    office_type: attorney-general
+    applies_to: null
+    title: Attorney General
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+        quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+        citation: Cal. Const. art. V, § 11
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    term_limit_terms:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: No Lieutenant Governor, Attorney General, Controller, Secretary of State, or Treasurer may serve in the same office for more than 2 terms.
+      citation: Cal. Const. art. V, § 11
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    powers: []
+    pay:
+      kind: salary
+      amount_cents: 21361700
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Attorney General $213,617 $4,272.34 (2%) 6,000
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: secretary-of-state
+    office_type: secretary-of-state
+    applies_to: null
+    title: Secretary of State
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+        quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+        citation: Cal. Const. art. V, § 11
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    term_limit_terms:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: No Lieutenant Governor, Attorney General, Controller, Secretary of State, or Treasurer may serve in the same office for more than 2 terms.
+      citation: Cal. Const. art. V, § 11
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    powers: []
+    pay:
+      kind: salary
+      amount_cents: 18444700
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Secretary of State $184,447 $3,688.94 (2%) 6,000
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: controller
+    office_type: state-treasurer
+    applies_to: null
+    title: Controller
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+        quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+        citation: Cal. Const. art. V, § 11
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    term_limit_terms:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: No Lieutenant Governor, Attorney General, Controller, Secretary of State, or Treasurer may serve in the same office for more than 2 terms.
+      citation: Cal. Const. art. V, § 11
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    powers: []
+    pay:
+      kind: salary
+      amount_cents: 19674300
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Controller $196,743 $3,934.86 (2%) 6,000
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: Q5021015
+    roster_url: https://www.sco.ca.gov/
+  - key: treasurer
+    office_type: state-treasurer
+    applies_to: null
+    title: Treasurer
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+        quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+        citation: Cal. Const. art. V, § 11
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    term_limit_terms:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: No Lieutenant Governor, Attorney General, Controller, Secretary of State, or Treasurer may serve in the same office for more than 2 terms.
+      citation: Cal. Const. art. V, § 11
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    powers: []
+    pay:
+      kind: salary
+      amount_cents: 19674300
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Treasurer $196,743 $3,934.86 (2%) 6,000
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: Q5021097
+    roster_url: https://www.treasurer.ca.gov/
+  - key: insurance-commissioner
+    office_type: insurance-commissioner
+    applies_to: null
+    title: Insurance Commissioner
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=INS&sectionNum=12900
+        quote: (a)The commissioner shall be elected by the people in the same time, place, and manner as the Governor not to exceed two four-year terms.
+        citation: Cal. Ins. Code § 12900(a)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=INS&sectionNum=12900
+      quote: (a)The commissioner shall be elected by the people in the same time, place, and manner as the Governor not to exceed two four-year terms.
+      citation: Cal. Ins. Code § 12900(a)
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=INS&sectionNum=12900
+      quote: (a)The commissioner shall be elected by the people in the same time, place, and manner as the Governor not to exceed two four-year terms.
+      citation: Cal. Ins. Code § 12900(a)
+    term_limit_terms:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=INS&sectionNum=12900
+      quote: (a)The commissioner shall be elected by the people in the same time, place, and manner as the Governor not to exceed two four-year terms.
+      citation: Cal. Ins. Code § 12900(a)
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=359.5
+      quote: 'The following offices are voter-nominated offices:(1)Governor.(2)Lieutenant Governor.(3)Secretary of State.(4)Controller.(5)Treasurer.(6)Attorney General.(7)Insurance Commissioner.(8)Member of the State Board of Equalization.'
+      citation: Cal. Elections Code § 359.5(a)
+    powers: []
+    pay:
+      kind: salary
+      amount_cents: 19674300
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Insurance Commissioner $196,743 $3,934.86 (2%) 6,000
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: registered_voter
+        value: registered voter qualified to vote for the office
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=201
+        quote: Unless otherwise specifically provided, no person is eligible to be elected or appointed to an elective office unless that person is a registered voter and otherwise qualified to vote for that office at the time that nomination papers are issued to the person or at the time of the person’s appointment.
+        citation: Cal. Elections Code § 201
+    job_restrictions: []
+    district: null
+    wikidata_position: Q16191175
+    roster_url: https://www.insurance.ca.gov/0500-about-us/01-commissioner/index.cfm
+  - key: board-of-equalization
+    office_type: statewide-executive-other
+    applies_to: null
+    title: Member, State Board of Equalization, {label}
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 4
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2017.&article=XIII
+        quote: The State shall be divided into four Board of Equalization districts with the voters of each district electing one member.
+        citation: Cal. Const. art. XIII, § 17
+      label_pattern: District {n}
+    body_size:
+      value: 5
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2017.&article=XIII
+      quote: 'The Board of Equalization consists of 5 voting members: the Controller and 4 members elected for 4-year terms at gubernatorial elections.'
+      citation: Cal. Const. art. XIII, § 17
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2017.&article=XIII
+      quote: 'The Board of Equalization consists of 5 voting members: the Controller and 4 members elected for 4-year terms at gubernatorial elections.'
+      citation: Cal. Const. art. XIII, § 17
+    term_limit_terms:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2017.&article=XIII
+      quote: No member may serve more than 2 terms.
+      citation: Cal. Const. art. XIII, § 17
+    schedule: ca_equalization
+    track_set: ca_voter_nominated
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=359.5
+      quote: 'The following offices are voter-nominated offices:(1)Governor.(2)Lieutenant Governor.(3)Secretary of State.(4)Controller.(5)Treasurer.(6)Attorney General.(7)Insurance Commissioner.(8)Member of the State Board of Equalization.'
+      citation: Cal. Elections Code § 359.5(a)
+    powers: []
+    pay:
+      kind: salary
+      amount_cents: 18444700
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Member, State Board of Equalization (All Districts) $184,447 $1,844.47 (1%) 4,743
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: registered_voter
+        value: registered voter qualified to vote for the office
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=201
+        quote: Unless otherwise specifically provided, no person is eligible to be elected or appointed to an elective office unless that person is a registered voter and otherwise qualified to vote for that office at the time that nomination papers are issued to the person or at the time of the person’s appointment.
+        citation: Cal. Elections Code § 201
+    job_restrictions: []
+    district: null
+    wikidata_position: Q10900732
+    roster_url: https://www.boe.ca.gov/members/board.htm
+  - key: calpers-member-trustees
+    office_type: pension-board
+    applies_to: null
+    title: Public Employees' Retirement System Board of Administration, members elected by all members
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20090
+        quote: (g)Six members elected under the supervision of the board as follows:(1)Two members elected by the members of this system from the membership thereof.
+        citation: Cal. Gov. Code § 20090(g)(1)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20095
+      quote: The term of office of members of the board is four years expiring on January 15 in the order fixed by law.
+      citation: Cal. Gov. Code § 20095
+    term_limit_terms: null
+    schedule: ca_pension_board
+    track_set: ca_no_filing
+    partisan: null
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20093
+      quote: The members of the board shall serve without compensation, but shall be reimbursed for actual and necessary expenses incurred through service on the board.
+      citation: Cal. Gov. Code § 20093
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: calpers-state-member-trustee
+    office_type: pension-board
+    applies_to: null
+    title: Public Employees' Retirement System Board of Administration, member elected by the active state members
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20090
+        quote: (2)A member elected by the active state members of this system from the state membership thereof.
+        citation: Cal. Gov. Code § 20090(g)(2)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20095
+      quote: The term of office of members of the board is four years expiring on January 15 in the order fixed by law.
+      citation: Cal. Gov. Code § 20095
+    term_limit_terms: null
+    schedule: ca_pension_board
+    track_set: ca_no_filing
+    partisan: null
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20093
+      quote: The members of the board shall serve without compensation, but shall be reimbursed for actual and necessary expenses incurred through service on the board.
+      citation: Cal. Gov. Code § 20093
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: calpers-school-member-trustee
+    office_type: pension-board
+    applies_to: null
+    title: Public Employees' Retirement System Board of Administration, member elected by the active school members
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20090
+        quote: (3)A member elected by and from the active local members of this system who are employees of a school district or a county superintendent of schools.
+        citation: Cal. Gov. Code § 20090(g)(3)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20095
+      quote: The term of office of members of the board is four years expiring on January 15 in the order fixed by law.
+      citation: Cal. Gov. Code § 20095
+    term_limit_terms: null
+    schedule: ca_pension_board
+    track_set: ca_no_filing
+    partisan: null
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20093
+      quote: The members of the board shall serve without compensation, but shall be reimbursed for actual and necessary expenses incurred through service on the board.
+      citation: Cal. Gov. Code § 20093
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: calpers-public-agency-member-trustee
+    office_type: pension-board
+    applies_to: null
+    title: Public Employees' Retirement System Board of Administration, member elected by the active public agency members
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20090
+        quote: (4)A member elected by and from the active local members of this system other than those who are employees of a school district or a county superintendent of schools.
+        citation: Cal. Gov. Code § 20090(g)(4)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20095
+      quote: The term of office of members of the board is four years expiring on January 15 in the order fixed by law.
+      citation: Cal. Gov. Code § 20095
+    term_limit_terms: null
+    schedule: ca_pension_board
+    track_set: ca_no_filing
+    partisan: null
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20093
+      quote: The members of the board shall serve without compensation, but shall be reimbursed for actual and necessary expenses incurred through service on the board.
+      citation: Cal. Gov. Code § 20093
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: calpers-retired-member-trustee
+    office_type: pension-board
+    applies_to: null
+    title: Public Employees' Retirement System Board of Administration, member elected by the retired members
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20090
+        quote: (5)A member elected by and from the retired members of this system.
+        citation: Cal. Gov. Code § 20090(g)(5)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20095
+      quote: The term of office of members of the board is four years expiring on January 15 in the order fixed by law.
+      citation: Cal. Gov. Code § 20095
+    term_limit_terms: null
+    schedule: ca_pension_board
+    track_set: ca_no_filing
+    partisan: null
+    powers: []
+    pay:
+      kind: per_meeting
+      amount_cents: 10000
+      period: meeting
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=20091
+      quote: any retired person serving on the board pursuant to subdivision (g) of Section 20090 shall receive one hundred dollars ($100) for every day or portion thereof of actual attendance at meetings of the board
+      citation: Cal. Gov. Code § 20091
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: calstrs-k12-member-trustees
+    office_type: pension-board
+    applies_to: null
+    title: Teachers' Retirement Board, members elected by the active prekindergarten to grade 12 members
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=22200
+        quote: This member shall be elected by the active members of the Defined Benefit Program and active participants of the Cash Balance Benefit Program who are employed by a school district that provides instruction for prekindergarten, kindergarten, or grades 1 to 12, inclusive, or county office of education, pursuant to regulations adopted by the board, for a four-year term commencing on January 1, 2004.(B)One person who, at the time of election, is an active member of the Defined Benefit Program or an active participant of the Cash Balance Benefit Program employed by a school district that provides instruction for prekindergarten, kindergarten, or grades 1 to 12, inclusive, or a county office of education.
+        citation: Cal. Educ. Code § 22200(a)(5)(A), (B)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=22200
+      quote: pursuant to regulations adopted by the board, for a four-year term commencing on January 1, 2004.
+      citation: Cal. Educ. Code § 22200(a)(5)
+    term_limit_terms: null
+    schedule: ca_pension_board
+    track_set: ca_no_filing
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: calstrs-community-college-member-trustee
+    office_type: pension-board
+    applies_to: null
+    title: Teachers' Retirement Board, member elected by the active community college members
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=22200
+        quote: (C)One person who, at the time of election, is a community college instructor and an active member of the Defined Benefit Program or an active participant of the Cash Balance Benefit Program employed by a community college district, who shall be elected by the active community college members of the Defined Benefit Program and the active community college participants of the Cash Balance Benefit Program
+        citation: Cal. Educ. Code § 22200(a)(5)(C)
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=22200
+      quote: pursuant to regulations adopted by the board, for a four-year term commencing on January 1, 2004.
+      citation: Cal. Educ. Code § 22200(a)(5)
+    term_limit_terms: null
+    schedule: ca_pension_board
+    track_set: ca_no_filing
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: state-senate
+    title: State Senator, District {label}
+    seats_per_district: null
+    district_groups:
+      - group: A
+        districts: odd
+        every: 4
+        first: 2026
+      - group: B
+        districts: even
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV
+      quote: (a)(1)The Senate has a membership of 40 Senators elected for 4-year terms, 20 to begin every 2 years.
+      citation: Cal. Const. art. IV, § 2(a)(1)
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    pay:
+      kind: salary
+      amount_cents: 13469400
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Member of the State Senate $134,694 $1,346.94 (1%) 1,714
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    powers: []
+    eligibility:
+      - kind: residency
+        value: resident of the legislative district for one year and of California for 3 years
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV
+        quote: (c)A person is ineligible to be a member of the Legislature unless the person is an elector and has been a resident of the legislative district for one year, and a citizen of the United States and a resident of California for 3 years, immediately preceding the election,
+        citation: Cal. Const. art. IV, § 2(c)
+      - kind: other
+        value: United States citizen
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV
+        quote: (c)A person is ineligible to be a member of the Legislature unless the person is an elector and has been a resident of the legislative district for one year, and a citizen of the United States and a resident of California for 3 years, immediately preceding the election,
+        citation: Cal. Const. art. IV, § 2(c)
+    job_restrictions: []
+  - office_type: state-house
+    title: Member of the Assembly, District {label}
+    seats_per_district: null
+    district_groups:
+      - group: A
+        districts: all
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV
+      quote: (2)The Assembly has a membership of 80 members elected for 2-year terms.
+      citation: Cal. Const. art. IV, § 2(a)(2)
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    pay:
+      kind: salary
+      amount_cents: 13469400
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Member of the Assembly $134,694 $1,346.94 (1%) 857
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    powers: []
+    eligibility:
+      - kind: residency
+        value: resident of the legislative district for one year and of California for 3 years
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV
+        quote: (c)A person is ineligible to be a member of the Legislature unless the person is an elector and has been a resident of the legislative district for one year, and a citizen of the United States and a resident of California for 3 years, immediately preceding the election,
+        citation: Cal. Const. art. IV, § 2(c)
+      - kind: other
+        value: United States citizen
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV
+        quote: (c)A person is ineligible to be a member of the Legislature unless the person is an elector and has been a resident of the legislative district for one year, and a citizen of the United States and a resident of California for 3 years, immediately preceding the election,
+        citation: Cal. Const. art. IV, § 2(c)
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+  us_senate:
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+eligibility_common: []
