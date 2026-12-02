@@ -411,7 +411,7 @@ export function findSurfaceViewLayer(listOutput: string, packageId: string): str
 }
 
 export type AndroidDeps = {
-  adb: (args: readonly string[]) => Promise<{ code: number; stdout: string }>;
+  adb: (args: readonly string[]) => Promise<{ code: number; stdout: string; stderr: string }>;
   sleep: (ms: number) => Promise<void>;
   nowIso: () => string;
   writeFile: (path: string, text: string) => Promise<void>;
@@ -496,14 +496,19 @@ async function adbOk(deps: AndroidDeps, args: readonly string[], what: string): 
   return result.stdout;
 }
 
-/** One `uiautomator dump` read back, retried while the screen is not idle; null when it never worked. */
+/**
+ * One `uiautomator dump` read back, retried while the screen is not idle; null when it never worked.
+ * uiautomator prints "could not get idle state" on stderr and still exits 0, so both streams are
+ * read, and the dump file is removed first so a failed dump can never return an earlier screen.
+ */
 async function dumpScreen(deps: AndroidDeps): Promise<string | null> {
   for (let attempt = 0; attempt <= IDLE_RETRIES; attempt += 1) {
+    await adbOk(deps, ['shell', 'rm', '-f', DUMP_PATH], 'removing the screen dump');
     const dump = await deps.adb(['shell', 'uiautomator', 'dump', DUMP_PATH]);
-    const notIdle = dump.stdout.includes('could not get idle state');
+    const notIdle = `${dump.stdout}\n${dump.stderr}`.includes('could not get idle state');
     if (dump.code === 0 && !notIdle) {
       const read = await deps.adb(['exec-out', 'cat', DUMP_PATH]);
-      return read.code === 0 ? read.stdout : null;
+      return read.code === 0 && read.stdout.includes('<hierarchy') ? read.stdout : null;
     }
     if (!notIdle || attempt === IDLE_RETRIES) {
       return null;
@@ -902,15 +907,17 @@ function hostModelOf(): string | null {
   }
 }
 
-function runAdb(args: readonly string[]): Promise<{ code: number; stdout: string }> {
+function runAdb(
+  args: readonly string[],
+): Promise<{ code: number; stdout: string; stderr: string }> {
   return new Promise((resolvePromise) => {
     execFile(
       'adb',
       [...args],
       { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
-      (error, stdout) => {
+      (error, stdout, stderr) => {
         const code = error === null ? 0 : typeof error.code === 'number' ? error.code : 127;
-        resolvePromise({ code, stdout });
+        resolvePromise({ code, stdout, stderr });
       },
     );
   });

@@ -360,6 +360,10 @@ function latency(frames: number): string {
 
 type Script = {
   dump?: (index: number) => string;
+  /** Whether the `uiautomator dump` of this index fails with "could not get idle state". */
+  notIdle?: (index: number) => boolean;
+  /** A dump file an earlier run left on the device. */
+  staleDump?: string;
   latency?: (index: number) => string;
   gfx?: string;
   list?: string;
@@ -373,20 +377,41 @@ function fakeAdb(script: Script = {}) {
   const printed: string[] = [];
   const written = new Map<string, string>();
   let dumps = 0;
+  let uiDumps = 0;
   let latencies = 0;
+  // The device's dump file: null when absent, 'fresh' after a dump that worked.
+  let dumpFile: string | null = script.staleDump ?? null;
   const adb: AndroidDeps['adb'] = (args) => {
     calls.push([...args]);
     const line = args.join(' ');
-    const answer = (stdout: string, code = 0): Promise<{ code: number; stdout: string }> =>
-      Promise.resolve({ code, stdout });
+    const answer = (
+      stdout: string,
+      code = 0,
+      stderr = '',
+    ): Promise<{ code: number; stdout: string; stderr: string }> =>
+      Promise.resolve({ code, stdout, stderr });
     if (line === 'get-state') return answer(`${script.state ?? 'device'}\n`);
     if (line === 'shell getprop') return answer(PROPS);
     if (line === `shell pm path ${PKG}`) {
       return script.installed === false ? answer('', 1) : answer('package:/data/app/base.apk\n');
     }
-    if (line.startsWith('shell uiautomator dump'))
+    if (line === 'shell rm -f /sdcard/cr-ui.xml') {
+      dumpFile = null;
+      return answer('');
+    }
+    if (line.startsWith('shell uiautomator dump')) {
+      const index = uiDumps;
+      uiDumps += 1;
+      // uiautomator prints the idle error on stderr and still exits 0; the file is not written.
+      if (script.notIdle?.(index) === true)
+        return answer('', 0, 'ERROR: could not get idle state.\n');
+      dumpFile = 'fresh';
       return answer('UI hierchary dumped to: /sdcard/cr-ui.xml\n');
+    }
     if (line === 'exec-out cat /sdcard/cr-ui.xml') {
+      // exec-out carries no exit status: a missing file reads back as nothing.
+      if (dumpFile === null) return answer('');
+      if (dumpFile !== 'fresh') return answer(dumpFile);
       const xml = (script.dump ?? (() => READY_DUMP))(dumps);
       dumps += 1;
       return answer(xml);
@@ -548,6 +573,35 @@ describe('main', () => {
     expect(once.joined().some((l) => l.startsWith('shell am start'))).toBe(false);
   });
 
+  it('a dump that is not idle is retried 5 times, 2 s apart, and never reads an earlier dump', async () => {
+    // Three dumps fail, the fourth works: one fresh read, three 2 s pauses before it.
+    const h = fakeAdb({ notIdle: (index) => index < 3, staleDump: READY_DUMP });
+    expect(await main([...MAP_ARGS, '--no-launch'], h.deps)).toBe(0);
+    const lines = h.joined();
+    const firstGesture = lines.findIndex((l) => l.startsWith('shell input'));
+    const before = lines.slice(0, firstGesture);
+    expect(before.filter((l) => l.startsWith('shell uiautomator dump'))).toHaveLength(4);
+    expect(before.filter((l) => l === 'shell rm -f /sdcard/cr-ui.xml')).toHaveLength(4);
+    expect(before.filter((l) => l.startsWith('exec-out cat'))).toHaveLength(1);
+    // Each dump follows the removal of the file.
+    before.forEach((l, i) => {
+      if (l.startsWith('shell uiautomator dump')) {
+        expect(before[i - 1]).toBe('shell rm -f /sdcard/cr-ui.xml');
+      }
+    });
+    expect(h.sleeps.slice(0, 3)).toEqual([2000, 2000, 2000]);
+
+    // Never idle, with a ready dump from an earlier run on the device: not ready, nothing read.
+    const stale = fakeAdb({ notIdle: () => true, staleDump: READY_DUMP });
+    expect(await main([...MAP_ARGS, '--no-launch'], stale.deps)).toBe(4);
+    expect(stale.printed.at(-1)).toBe('perf:android: the Explore map is not ready');
+    expect(stale.joined().filter((l) => l.startsWith('shell uiautomator dump'))).toHaveLength(6);
+    expect(stale.joined().some((l) => l.startsWith('exec-out cat'))).toBe(false);
+    expect(stale.sleeps).toEqual([2000, 2000, 2000, 2000, 2000]);
+    expect(stale.written.size).toBe(0);
+    expect(stale.joined().some((l) => l.startsWith('shell input'))).toBe(false);
+  });
+
   it('a miss writes its record', async () => {
     const h = fakeAdb({ gfx: gfx('30 (2.00%)') });
     expect(await main(MAP_ARGS, h.deps)).toBe(1);
@@ -609,7 +663,11 @@ describe('main', () => {
         if (args.join(' ') === `shell am start -S -W -n ${PKG}/.MainActivity`) {
           const total = times[launch] ?? 0;
           launch += 1;
-          return Promise.resolve({ code: 0, stdout: `Status: ok\nTotalTime: ${String(total)}\n` });
+          return Promise.resolve({
+            code: 0,
+            stdout: `Status: ok\nTotalTime: ${String(total)}\n`,
+            stderr: '',
+          });
         }
         return h.deps.adb(args);
       },

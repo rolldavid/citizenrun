@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   COORDINATE_BUDGETS,
@@ -18,6 +19,7 @@ import {
   parsePerfApiArgs,
   recordPathFor,
   serverTimingMs,
+  writeRecordFile,
 } from './api.ts';
 import type { PartStat, PerfDeps, RunMeta } from './api.ts';
 import { PERF_ACCOUNT_PATTERN as SHARED_PATTERN } from './perf-account.ts';
@@ -740,5 +742,18 @@ describe('main', () => {
     expect(record.sampleSize).toBe(10);
     expect(record.target).toEqual({ lt: 2000, unit: 'ms' });
     expect(h.counts.get('issues')).toBeUndefined();
+  });
+});
+
+describe('writeRecordFile', () => {
+  it('creates the missing folder of a record', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'perf-api-'));
+    try {
+      const path = join(root, 'perf-results', 'm03-staging-BUD-api-lookup.json');
+      await writeRecordFile(path, '{}\n');
+      expect(readFileSync(path, 'utf8')).toBe('{}\n');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

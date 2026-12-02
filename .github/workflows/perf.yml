@@ -53,7 +53,9 @@ jobs:
           PERF_REVIEW_CODE: ${{ secrets.PERF_REVIEW_CODE }}
           MILESTONE: ${{ inputs.milestone }}
           EMAIL: ${{ inputs.email }}
-        run: pnpm perf:api --base-url "$PERF_BASE_URL" --email "$EMAIL" --out "perf-results/m${MILESTONE}-staging-{budget}.json"
+        run: |
+          mkdir -p perf-results
+          pnpm perf:api --base-url "$PERF_BASE_URL" --email "$EMAIL" --out "perf-results/m${MILESTONE}-staging-{budget}.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -83,7 +85,9 @@ jobs:
           PERF_REVIEW_CODE: ${{ secrets.PERF_REVIEW_CODE }}
           MILESTONE: ${{ inputs.milestone }}
           EMAIL: ${{ inputs.email }}
-        run: pnpm perf:api --address --base-url "$PERF_BASE_URL" --email "$EMAIL" --out "perf-results/m${MILESTONE}-staging-BUD-api-address-lookup.json"
+        run: |
+          mkdir -p perf-results
+          pnpm perf:api --address --base-url "$PERF_BASE_URL" --email "$EMAIL" --out "perf-results/m${MILESTONE}-staging-BUD-api-address-lookup.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
