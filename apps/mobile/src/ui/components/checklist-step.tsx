@@ -9,7 +9,6 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
 import { DeadlineLine } from './deadline-line';
-import { WordSpace } from './fact-row';
 import { Icon } from './icon';
 import { Pressable } from './pressable';
 import { Progress } from './progress';
@@ -185,20 +184,21 @@ export function ChecklistStep({
       style={[STEP_ROW, bar === null ? { minHeight: size.target + PAD * 2 } : null]}
     >
       <View style={[STEP, { paddingTop: lead }]}>
-        <Text role="label">{title}</Text>
+        <Text role="label">
+          {title}
+          {/* The title and its date are two parts of the step's text, as its name says them: the
+              space ends the title's own line, where it draws nothing. */}
+          {deadline === null ? null : ' '}
+        </Text>
         {deadline === null ? null : (
-          <>
-            {/* The title and its date are two parts of the page's text, as the name says them. */}
-            <WordSpace />
-            <View style={DEADLINE}>
-              <DeadlineLine
-                variant="row"
-                text={deadline.text}
-                flagLabel={deadline.flagLabel}
-                testID={partTestIDs?.deadline ?? `${testID}-deadline`}
-              />
-            </View>
-          </>
+          <View style={DEADLINE}>
+            <DeadlineLine
+              variant="row"
+              text={deadline.text}
+              flagLabel={deadline.flagLabel}
+              testID={partTestIDs?.deadline ?? `${testID}-deadline`}
+            />
+          </View>
         )}
       </View>
       {opens ? (

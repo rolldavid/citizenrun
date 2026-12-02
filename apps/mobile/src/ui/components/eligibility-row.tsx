@@ -90,7 +90,11 @@ export function EligibilityRow({
               ) : null}
             </View>
             <View style={WORDS}>
-              <Text role="body">{requirement}</Text>
+              <Text role="body">
+                {requirement}
+                {/* The requirement and what is under it are two parts of the row's text, as its
+                    name says them: the space ends the requirement's own line and draws nothing. */}{' '}
+              </Text>
               {status === 'unknown' ? (
                 <View style={UNDER}>
                   <Tag variant="unknown" />
