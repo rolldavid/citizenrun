@@ -153,7 +153,7 @@ describe('the labels queue', () => {
 
   it('a reservation that would cross AI_LABELS_BUDGET_USD writes labels-stopped.json and leaves the page queue running', async () => {
     const bucket = createMemoryBucket();
-    // 0.999 dollars of the 1-dollar labels line are already settled this month.
+    // 0.9999 dollars of the 1-dollar labels line are already settled this month.
     const spent: LedgerObject = LedgerObjectSchema.parse({
       run_id: 'earlier-labels',
       workflow: 'ai-collect',
@@ -162,7 +162,7 @@ describe('the labels queue', () => {
         {
           kind: 'settle',
           reservation_id: '00000000-0000-4000-8000-000000000001',
-          micro_usd: 999_000,
+          micro_usd: 999_900,
           input_tokens: 1,
           output_tokens: 1,
           cache_read_tokens: 0,
@@ -173,7 +173,8 @@ describe('the labels queue', () => {
     });
     await writeLedgerObject(bucket, MONTH, spent);
     const labels = new FixtureLabels();
-    // About 8,000 input tokens: with 2,500 output tokens the reservation passes 1,000 micro-USD.
+    // About 8,000 input tokens: even at the measured 95th percentiles the reservation passes 100
+    // micro-USD.
     const long = `${FIXTURE_TEXT}\n${'Fixture filler sentence. '.repeat(800)}`;
     const sha = await labels.addMeasure(bucket, fixtureMeasure({ text: long }));
     await writeLabelQueue(bucket, [labelEntry('label_a', sha)]);
