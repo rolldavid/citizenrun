@@ -1,0 +1,401 @@
+# California: special districts (PIPE-template-schema; the special-districts fragment, D-950).
+schema_version: 1
+state: CA
+special_districts:
+  - key: county-water-district
+    enabling_statute:
+      value: County Water District Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=30500
+      quote: Each district shall have a board of five directors each of whom, whether elected or appointed, shall be a voter of the district.
+      citation: Cal. Water Code § 30500
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=30500
+      quote: Each district shall have a board of five directors each of whom, whether elected or appointed, shall be a voter of the district.
+      citation: Cal. Water Code § 30500
+    classifier:
+      function_names:
+        - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 64 - IRRIGATION
+        - 80 - SEWERAGE
+        - 24 - LOCAL FIRE PROTECTION
+        - 92 - ELECTRIC POWER UTILITY
+      name_patterns:
+        - county water dist
+    offices:
+      - key: county-water-district-director
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=30500
+            quote: Each district shall have a board of five directors each of whom, whether elected or appointed, shall be a voter of the district.
+            citation: Cal. Water Code § 30500
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=30500
+          quote: Each district shall have a board of five directors each of whom, whether elected or appointed, shall be a voter of the district.
+          citation: Cal. Water Code § 30500
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: municipal-water-district
+    enabling_statute:
+      value: Municipal Water District Law of 1911
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=71250
+      quote: The board of directors shall consist of five members. Each director shall be a resident of the division from which he is elected.
+      citation: Cal. Water Code § 71250
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=71250
+      quote: The board of directors shall consist of five members. Each director shall be a resident of the division from which he is elected.
+      citation: Cal. Water Code § 71250
+    classifier:
+      function_names:
+        - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 64 - IRRIGATION
+        - 80 - SEWERAGE
+        - 24 - LOCAL FIRE PROTECTION
+        - 92 - ELECTRIC POWER UTILITY
+      name_patterns:
+        - municipal water dist
+        - munic water dist
+    offices:
+      - key: municipal-water-district-director
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Director, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=71250
+            quote: The board of directors shall consist of five members. Each director shall be a resident of the division from which he is elected.
+            citation: Cal. Water Code § 71250
+          label_pattern: Division {n}
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=71250
+          quote: The board of directors shall consist of five members. Each director shall be a resident of the division from which he is elected.
+          citation: Cal. Water Code § 71250
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: irrigation-district
+    enabling_statute:
+      value: Irrigation District Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21550
+      quote: 'Each district shall contain five divisions unless otherwise provided by the more recent of:'
+      citation: Cal. Water Code § 21550
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21551
+      quote: 'Directors shall be elected by the division each represents unless otherwise provided by the more recent of:'
+      citation: Cal. Water Code § 21551
+    classifier:
+      function_names:
+        - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 64 - IRRIGATION
+        - 80 - SEWERAGE
+        - 24 - LOCAL FIRE PROTECTION
+        - 92 - ELECTRIC POWER UTILITY
+      name_patterns:
+        - irrigation dist
+    offices:
+      - key: irrigation-district-director
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Director, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21550
+            quote: 'Each district shall contain five divisions unless otherwise provided by the more recent of:'
+            citation: Cal. Water Code § 21550
+          label_pattern: Division {n}
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21550
+          quote: 'Each district shall contain five divisions unless otherwise provided by the more recent of:'
+          citation: Cal. Water Code § 21550
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: water-storage-district
+    enabling_statute:
+      value: California Water Storage District Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=41001
+      quote: Each voter may vote in each precinct in which any of the land owned by him is situated and may cast one vote for each one hundred dollars ($100), or fraction thereof, worth of his land, exclusive of improvements, minerals, and mineral rights therein, in the precinct.
+      citation: Cal. Water Code § 41001
+    elected:
+      value: false
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=41001
+      quote: Each voter may vote in each precinct in which any of the land owned by him is situated and may cast one vote for each one hundred dollars ($100), or fraction thereof, worth of his land, exclusive of improvements, minerals, and mineral rights therein, in the precinct.
+      citation: Cal. Water Code § 41001
+    classifier:
+      function_names:
+        - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 64 - IRRIGATION
+        - 80 - SEWERAGE
+        - 24 - LOCAL FIRE PROTECTION
+        - 92 - ELECTRIC POWER UTILITY
+      name_patterns:
+        - water storage dist
+    offices: []
+  - key: healthcare-district
+    enabling_statute:
+      value: Local Health Care District Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32100
+      quote: The elective officers of a local hospital district shall be a board of hospital directors consisting of five members, each of whom shall be a registered voter residing in the district and whose term shall be four years, with the exception of the first board.
+      citation: Cal. Health and Safety Code § 32100
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32100
+      quote: The elective officers of a local hospital district shall be a board of hospital directors consisting of five members, each of whom shall be a registered voter residing in the district and whose term shall be four years, with the exception of the first board.
+      citation: Cal. Health and Safety Code § 32100
+    classifier:
+      function_names:
+        - 40 - HOSPITALS
+        - 32 - HEALTH
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns:
+        - health ?care dist
+        - hospital dist
+        - health dist
+    offices:
+      - key: healthcare-district-director
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32100
+            quote: The elective officers of a local hospital district shall be a board of hospital directors consisting of five members, each of whom shall be a registered voter residing in the district and whose term shall be four years, with the exception of the first board.
+            citation: Cal. Health and Safety Code § 32100
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32100
+          quote: The elective officers of a local hospital district shall be a board of hospital directors consisting of five members, each of whom shall be a registered voter residing in the district and whose term shall be four years, with the exception of the first board.
+          citation: Cal. Health and Safety Code § 32100
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32100
+          quote: The elective officers of a local hospital district shall be a board of hospital directors consisting of five members, each of whom shall be a registered voter residing in the district and whose term shall be four years, with the exception of the first board.
+          citation: Cal. Health and Safety Code § 32100
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: community-services-district
+    enabling_statute:
+      value: Community Services District Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61040
+      quote: (a)Except as provided in Section 61040.1, a legislative body of five members known as the board of directors shall govern each district.
+      citation: Cal. Government Code § 61040(a)
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61040
+      quote: (b)No person shall be a candidate for the board of directors unless he or she is a voter of the district or the proposed district.
+      citation: Cal. Government Code § 61040(b)
+    classifier:
+      function_names:
+        - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 64 - IRRIGATION
+        - 80 - SEWERAGE
+        - 24 - LOCAL FIRE PROTECTION
+        - 92 - ELECTRIC POWER UTILITY
+        - 44 - HIGHWAYS
+        - 61 - PARKS AND RECREATION
+        - 81 - SOLID WASTE MANAGEMENT
+        - 62 - POLICE PROTECTION
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+      name_patterns:
+        - community services? dist
+    offices:
+      - key: community-services-district-director
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61040
+            quote: (a)Except as provided in Section 61040.1, a legislative body of five members known as the board of directors shall govern each district.
+            citation: Cal. Government Code § 61040(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61040
+          quote: (a)Except as provided in Section 61040.1, a legislative body of five members known as the board of directors shall govern each district.
+          citation: Cal. Government Code § 61040(a)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: cemetery-district
+    enabling_statute:
+      value: Public Cemetery District Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=9021
+      quote: (a)In the case of a district that contains territory in a single county, the board of supervisors shall appoint three or five persons to the board of trustees.
+      citation: Cal. Health and Safety Code § 9021(a)
+    elected:
+      value: false
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=9021
+      quote: (a)In the case of a district that contains territory in a single county, the board of supervisors shall appoint three or five persons to the board of trustees.
+      citation: Cal. Health and Safety Code § 9021(a)
+    classifier:
+      function_names:
+        - 02 - CEMETERIES
+      name_patterns:
+        - cemet
+    offices: []
+  - key: mosquito-abatement-district
+    enabling_statute:
+      value: Mosquito Abatement and Vector Control District Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=2022
+      quote: (a) Each person appointed by a board of supervisors to be a member of a board of trustees shall be a voter in that county and a resident of that portion of the county that is within the district.
+      citation: Cal. Health and Safety Code § 2022(a)
+    elected:
+      value: false
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=2022
+      quote: (a) Each person appointed by a board of supervisors to be a member of a board of trustees shall be a voter in that county and a resident of that portion of the county that is within the district.
+      citation: Cal. Health and Safety Code § 2022(a)
+    classifier:
+      function_names:
+        - 32 - HEALTH
+        - 59 - OTHER NATURAL RESOURCES
+      name_patterns:
+        - mosquito
+        - vector
+    offices: []
+  - key: reclamation-district
+    enabling_statute:
+      value: Reclamation district law (Water Code Division 15)
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=50704
+      quote: (a)If the district has, within the calendar year preceding that in which the election occurs, levied an operation and maintenance assessment pursuant to Article 3 (commencing with Section 51320) of Chapter 2 of Part 7 of this division, then each voter shall be entitled to cast one vote for each dollar’s worth of assessment valuation as shown on that assessment roll for all parcels owned by the voter or his principal.
+      citation: Cal. Water Code § 50704(a)
+    elected:
+      value: false
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=50704
+      quote: (a)If the district has, within the calendar year preceding that in which the election occurs, levied an operation and maintenance assessment pursuant to Article 3 (commencing with Section 51320) of Chapter 2 of Part 7 of this division, then each voter shall be entitled to cast one vote for each dollar’s worth of assessment valuation as shown on that assessment roll for all parcels owned by the voter or his principal.
+      citation: Cal. Water Code § 50704(a)
+    classifier:
+      function_names:
+        - 86 - RECLAMATION
+        - 59 - OTHER NATURAL RESOURCES
+        - 63 - FLOOD CONTROL
+        - 51 - DRAINAGE
+      name_patterns:
+        - reclamation dist
+    offices: []
