@@ -115,14 +115,15 @@ const COUNTY_KEYS = [...MOVED_KEYS, ...ADDED_KEYS];
 /**
  * The fields this family completed on a moved entry, each null or empty in the single file: the
  * election years (body_size and stagger, from the Franklin County schedules of 2024 and 2026 and
- * Ohio Attorney General Opinion 2009-051) and the county pay of R.C. 325.04, 325.09 and 325.10.
+ * Ohio Attorney General Opinion 2009-051), the county pay of R.C. 325.04, 325.09 and 325.10, and
+ * the qualifications of R.C. 309.02 and 311.01(B).
  */
 const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
   'county-commissioner': ['pay'],
   'county-auditor': ['body_size', 'stagger'],
   'county-treasurer': ['body_size', 'stagger', 'pay'],
-  'prosecuting-attorney': ['body_size', 'stagger'],
-  sheriff: ['body_size', 'stagger'],
+  'prosecuting-attorney': ['body_size', 'stagger', 'eligibility', 'job_restrictions'],
+  sheriff: ['body_size', 'stagger', 'eligibility'],
   'county-recorder': ['body_size', 'stagger', 'pay'],
 };
 
@@ -289,6 +290,19 @@ describe('Ohio counties fragment', () => {
     }
     // The fragment's county type holds the moved entries, then the added ones, in that order.
     expect([...after.keys()]).toEqual(COUNTY_KEYS);
+    // The completed qualifications, each from its office's own section.
+    const kinds = (key: string) =>
+      (after.get(key)?.eligibility ?? []).map((e) => [e.kind, e.citation]);
+    expect(kinds('prosecuting-attorney')).toEqual([['other', 'R.C. 309.02']]);
+    expect(kinds('sheriff')).toEqual([
+      ['residency', 'R.C. 311.01(B)(2)'],
+      ['other', 'R.C. 311.01(B)(4)'],
+    ]);
+    expect(kinds('county-engineer')).toEqual([['other', 'R.C. 315.02']]);
+    expect(kinds('county-coroner')).toEqual([['other', 'R.C. 313.02(A)(1)']]);
+    expect(after.get('prosecuting-attorney')?.job_restrictions.map((e) => e.kind)).toEqual([
+      'outside_employment_ban',
+    ]);
   });
 
   it('each saved unit expands to its offices', () => {

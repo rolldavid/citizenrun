@@ -204,8 +204,18 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: 'other'
+            value: 'attorney at law licensed to practice law in Ohio'
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-309.02'
+            quote: 'No person shall be eligible as a candidate for the office of prosecuting attorney, or shall be elected to such office, who is not an attorney at law licensed to practice law in this state.'
+            citation: 'R.C. 309.02'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be a member of the General Assembly or mayor of a municipal corporation'
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-309.02'
+            quote: 'No prosecuting attorney shall be a member of the general assembly of this state or mayor of a municipal corporation.'
+            citation: 'R.C. 309.02'
         district: null
         wikidata_position: null
         roster_url: null
@@ -252,7 +262,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for at least one year before the qualification date'
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-311.01'
+            quote: '(2) The person has been a resident of the county in which the person is a candidate for or is appointed to the office of sheriff for at least one year immediately prior to the qualification date.'
+            citation: 'R.C. 311.01(B)(2)'
+          - kind: 'other'
+            value: 'high school diploma or certificate of high school equivalence'
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-311.01'
+            quote: 'The person has been awarded a high school diploma or a certificate of high school equivalence'
+            citation: 'R.C. 311.01(B)(4)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -397,7 +417,12 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'other'
+            value: 'registered professional engineer and registered surveyor licensed in Ohio'
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-315.02'
+            quote: 'No person is eligible in any county as a candidate for such office or shall be elected or appointed thereto unless he is a registered professional engineer and a registered surveyor, licensed to practice in this state'
+            citation: 'R.C. 315.02'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -445,7 +470,12 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'other'
+            value: 'physician licensed under R.C. Chapter 4731'
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-313.02'
+            quote: 'to be eligible to the office of coroner, a person shall be a physician who is licensed under Chapter 4731.'
+            citation: 'R.C. 313.02(A)(1)'
         job_restrictions: []
         district: null
         wikidata_position: null
