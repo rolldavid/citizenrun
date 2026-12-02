@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "STATEFP": "99", "GEOID": "9900100100", "NAMELSAD": "Fixture North Town" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-80, 35.5], [-79.5, 35.5], [-79.5, 36], [-80, 36], [-80, 35.5]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "STATEFP": "99", "GEOID": "9900100200", "NAMELSAD": "Fixture South Town" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-80, 35], [-79.5, 35], [-79.5, 35.5], [-80, 35.5], [-80, 35]]]
+      }
+    }
+  ]
+}

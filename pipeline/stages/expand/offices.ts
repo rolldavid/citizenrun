@@ -1,6 +1,6 @@
 // The offices of one template entry or one unit (PIPE-expand steps 2 and 3): seats by arrangement,
-// titles, cited facts with their proof, pay, powers, and the placeholder of a unit the template
-// cannot place (D-321).
+// titles, cited facts with their proof, pay, powers, the placeholder office of a `placeholder: true`
+// entry, and the placeholder of a unit the template cannot place (D-321), decided per unit.
 import { kebab } from '@citizenrun/shared';
 import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
@@ -497,6 +497,77 @@ export function placeholderOffice(unit: ExpandUnit): DraftOffice {
   };
 }
 
+/**
+ * The office of a `placeholder: true` entry (PIPE-expand step 2): made as step 3 makes a
+ * placeholder (one seat with no proof, every act-on field null, the unit's own district, no powers,
+ * no seats up next) but with the entry's office type, filled title, partisan flag, schedule and
+ * track set, so the unit's body gets its elections.
+ */
+export function placeholderEntryOffice(
+  unit: ExpandUnit,
+  entry: OfficeEntry,
+  path: string,
+  ctx: OfficeContext,
+): DraftOffice {
+  const identity = officeIdentity(unit.key, entry.key, unit.ownDistrictKey);
+  const partisan = entry.partisan?.value ?? null;
+  const fieldMeta: Record<string, FieldMetaRow> = {};
+  if (entry.partisan !== null) {
+    fieldMeta['partisan'] = citedMeta(ctx.out, `${path}.partisan`, entry.partisan);
+  }
+  return {
+    identity,
+    jurisdictionName: unit.name,
+    office: {
+      jurisdiction_key: unit.key,
+      district_key: unit.ownDistrictKey,
+      office_type_id: entry.office_type,
+      title: fillTitle(entry.title, { jurisdiction: unit.name }),
+      placeholder: true,
+      seats: 1,
+      body_size: null,
+      term_years: null,
+      term_limit_terms: null,
+      partisan,
+      party_selection: null,
+      pay_annual_cents: null,
+      pay_kind: null,
+      pay_amount_cents: null,
+      pay_period: null,
+      benefits: null,
+      ...EMPTY_COLUMNS,
+      field_meta: fieldMeta,
+    },
+    powers: [],
+    ref: {
+      identity,
+      origin: 's04-expand',
+      template_key: entry.key,
+      office_type_id: entry.office_type,
+      jurisdiction_key: unit.key,
+      jurisdiction_kind: unit.kind,
+      district_key: unit.ownDistrictKey,
+      county_geoid: unit.countyGeoid,
+      party: null,
+      party_selection: null,
+      partisan,
+      schedule: entry.schedule,
+      track_set: entry.track_set,
+      stagger: [],
+      stagger_group: null,
+      seats: 1,
+      body_size: null,
+      term_years: null,
+      pay_annual_cents: null,
+      pay_range: null,
+      template_seats: null,
+      population: unit.population,
+    },
+    seatsUpNext: 'none',
+    statewide: false,
+  };
+}
+
 export type UnitOffices = EntryOffices & {
   readonly outcome: 'offices' | 'placeholder' | 'not_elected' | 'inactive';
 };
@@ -563,16 +634,26 @@ export function unitOffices(
   const drafts: DraftOffice[] = [];
   const fallbacks: FallbackPlan[] = [];
   let staggerUnmapped = 0;
-  owner.offices.forEach((entry, j) => {
-    const path = `${prefix}.${String(j)}`;
-    if (!appliesTo(entry, path, unit.name, unit.population)) {
-      return;
+  const applying = owner.offices
+    .map((entry, j) => ({ entry, path: `${prefix}.${String(j)}` }))
+    .filter(({ entry, path }) => appliesTo(entry, path, unit.name, unit.population));
+  for (const { entry, path } of applying) {
+    if (entry.placeholder === true) {
+      // Given only when no other entry of the type for the same body applies to the unit.
+      const served = applying.some(
+        (other) => other.entry !== entry && other.entry.office_type === entry.office_type,
+      );
+      if (!served) {
+        drafts.push(placeholderEntryOffice(unit, entry, path, ctx));
+      }
+      continue;
     }
     const made = entryOffices(template, entry, path, target, ctx);
     drafts.push(...made.drafts);
     fallbacks.push(...made.fallbacks);
     staggerUnmapped += made.staggerUnmapped;
-  });
+  }
+  // Step 3, per unit: no entry of its type gave this unit an office.
   if (drafts.length === 0) {
     return placeholder();
   }

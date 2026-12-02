@@ -1,6 +1,18 @@
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { BGeometrySchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { ZZ_BLOCKS } from '../../__fixtures__/s04/zz-blocks.ts';
+import { groundedOutput, zzTemplate } from '../../__fixtures__/s04/zz-template-output.ts';
+import {
+  ZZ_PL_URL,
+  ZZ_STAGE1_CHECKED,
+  exactGeometry,
+  zzStage1,
+} from '../../__fixtures__/s04/zz-units.ts';
+import { countyBlockSums } from '../expand/population.ts';
+import { countyUnionDistricts } from '../expand/statewide.ts';
 import { multiPolygonToWkb, toHex } from '../../lib/wkb.ts';
 import type { Position } from '../../lib/wkb.ts';
 import { fallbackGeomHash } from '../base/geometry.ts';
@@ -127,5 +139,62 @@ describe('unionRow', () => {
     await expect(unionRow('k', [{ ...viaRow, lookup_wkb: null }], '99')).rejects.toBeInstanceOf(
       GeometryInputMissing,
     );
+  });
+});
+
+/** The made-up county subdivisions 9900100100 and 9900100200 as stage 1 geometry rows. */
+async function cousubSquares(): Promise<readonly ReturnType<typeof exactGeometry>[]> {
+  const path = join(import.meta.dirname, '../../__fixtures__/geometry/zz-cousub-squares.geojson');
+  const json = JSON.parse(await readFile(path, 'utf8')) as {
+    features: { properties: { GEOID: string }; geometry: { coordinates: Position[][] } }[];
+  }; // the fixture's shape
+  return json.features.map((feature) =>
+    exactGeometry(`tiger:cousub:${feature.properties.GEOID}`, [feature.geometry.coordinates]),
+  );
+}
+
+describe('county unions of county subdivisions', () => {
+  it('a county set of two subdivisions dissolves from COUSUB', async () => {
+    const template = structuredClone(await zzTemplate());
+    const set = template.county_sets[0];
+    if (set === undefined) {
+      throw new Error('the ZZ template has a county set');
+    }
+    set.counties = ['9900100100', '9900100200'];
+    const geometry = new Map(
+      [...zzStage1().geometry, ...(await cousubSquares())].map((row) => [row.source_key, row]),
+    );
+    const out = await countyUnionDistricts({
+      template,
+      out: groundedOutput(template),
+      state: 'ZZ',
+      stateFips: '99',
+      blockSums: {
+        byCounty: countyBlockSums(ZZ_BLOCKS, new Set(['99001', '99003'])),
+        proof: { source_url: ZZ_PL_URL, checked_at: ZZ_STAGE1_CHECKED },
+      },
+      geometry,
+      unionRow,
+    });
+    expect(out.districts).toHaveLength(1);
+    expect(out.districts[0]).toMatchObject({
+      source_key: 'county_union:ZZ:east',
+      geometry_quality: 'exact',
+      population: null,
+      population_18: null,
+      geom_hash: out.geometry[0]?.geom_hash,
+    });
+    expect(out.districts[0]?.field_meta['population']).toBeUndefined();
+    expect(out.unknownPopulation).toBe(1);
+    // One shape covering both towns: -80 to -79.5 by 35 to 36.
+    const lookup = decodeMultiPolygonHex(out.geometry[0]?.lookup_wkb ?? '');
+    expect(lookup).toHaveLength(1);
+    const ring = lookup[0]?.[0] ?? [];
+    expect([
+      Math.min(...ring.map((p) => p[0])),
+      Math.min(...ring.map((p) => p[1])),
+      Math.max(...ring.map((p) => p[0])),
+      Math.max(...ring.map((p) => p[1])),
+    ]).toEqual([-80, 35, -79.5, 36]);
   });
 });

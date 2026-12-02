@@ -110,8 +110,12 @@ async function blockSumsFor(
   districts: readonly BDistrict[],
 ): Promise<BlockSumInput | null> {
   const ids = new Set(referencedCountySets(template));
+  // Five-digit members only: a county subdivision member leaves its set's population null.
   const counties = new Set(
-    template.county_sets.filter((set) => ids.has(set.id)).flatMap((set) => set.counties),
+    template.county_sets
+      .filter((set) => ids.has(set.id))
+      .flatMap((set) => set.counties)
+      .filter((geoid) => /^\d{5}$/.test(geoid)),
   );
   const edition = meta.datasets[PL_DATASET]?.edition;
   if (edition === undefined) {
