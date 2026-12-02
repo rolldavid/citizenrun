@@ -1,0 +1,58 @@
+schema_version: 1
+state: 'IL'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+    quote: 'At the primary in 1970 and at the general primary election every 2 years thereafter, each primary elector, except in counties having a population of 2,000,000 or over, may vote for one candidate of his party in his precinct for precinct committeeperson.'
+    citation: '10 ILCS 5/7-8(b)'
+  unit: 'precinct'
+  seats_rule:
+    value: 'one per precinct per party'
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+    quote: 'At the primary in 1970 and at the general primary election every 2 years thereafter, each primary elector, except in counties having a population of 2,000,000 or over, may vote for one candidate of his party in his precinct for precinct committeeperson.'
+    citation: '10 ILCS 5/7-8(b)'
+  term_years:
+    value: 2
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+    quote: 'At the primary in 1970 and at the general primary election every 2 years thereafter, each primary elector, except in counties having a population of 2,000,000 or over, may vote for one candidate of his party in his precinct for precinct committeeperson.'
+    citation: '10 ILCS 5/7-8(b)'
+  parties: ['democratic', 'republican']
+  offices:
+    - key: 'precinct-committeeperson'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Precinct Committeeperson'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+          quote: 'At the primary in 1970 and at the general primary election every 2 years thereafter, each primary elector, except in counties having a population of 2,000,000 or over, may vote for one candidate of his party in his precinct for precinct committeeperson.'
+          citation: '10 ILCS 5/7-8(b)'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+        quote: 'At the primary in 1970 and at the general primary election every 2 years thereafter, each primary elector, except in counties having a population of 2,000,000 or over, may vote for one candidate of his party in his precinct for precinct committeeperson.'
+        citation: '10 ILCS 5/7-8(b)'
+      term_limit_terms: null
+      schedule: 'il_general_primary'
+      track_set: 'il_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+        quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+        citation: '10 ILCS 5/2A-1.2(b)(1)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
