@@ -1,8 +1,17 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
-import { addDays, daysBefore, MONDAY, nthWeekdayOfMonth, roll, TUESDAY } from '../dates.ts';
+import {
+  addDays,
+  daysBefore,
+  isBusinessDay,
+  MONDAY,
+  nthWeekdayOfMonth,
+  roll,
+  TUESDAY,
+} from '../dates.ts';
 import type { Citation, RulesFixture, StateRules, TrackOut } from '../types.ts';
 import {
+  checkCalendarFixed,
   checkCitesStatute,
   checkCyclesPresent,
   checkerToday,
@@ -18,6 +27,7 @@ import {
   runStateRulesSuite,
 } from './check-fixtures.ts';
 import type {
+  CalendarFixed,
   FilerDeclaration,
   NeverRolls,
   NewRegime,
@@ -1323,6 +1333,284 @@ describe('the new-regime declaration of a filer case', () => {
       expect(details(checkPartyAndIndependent(board, TODAY))).toEqual([
         'zz-board party_primary declared a new regime has no fixture case whose office the module can be run on',
         'zz-board independent declared a new regime has no fixture case whose office the module can be run on',
+      ]);
+    });
+  });
+});
+
+/** A closing day the fixture calendar fixes on 1 September and marks as not moving (D-951). */
+const SEPTEMBER_CLOSE: Citation = {
+  citation: 'Fixture Code zz-2-202d',
+  sourceUrl: 'https://example.test/fixture-code/zz-2-202d',
+  quote: 'Fixture rule: the filing period closes on 1 September.',
+  validFrom: '2000-01-01',
+  validTo: null,
+};
+
+/** The fixture calendar's marking of a day that does not move. */
+const STAYS_MARK =
+  '*Deadline falls on a weekend or state holiday; it does not move forward to the next business day.';
+
+/** zzRules closing on 1 September of the contest's year, rolled forward from `rollFrom` on (null: never). */
+function septemberRules(rollFrom: number | null = null): StateRules {
+  return withTracks((track, date) => {
+    const year = yearOfDate(date);
+    const fixed = `${String(year)}-09-01`;
+    const value =
+      rollFrom !== null && year >= rollFrom
+        ? roll(fixed, 'next_business_day', zzRules.holidays(year))
+        : fixed;
+    return { ...track, closesOn: { value, citation: SEPTEMBER_CLOSE } };
+  });
+}
+
+/** 1 September 2024 is a Sunday, the day before Labor Day; the 2024 calendar marks it as not moving. */
+const septemberFixtures: readonly RulesFixture[] = zzFixtures.map((fixture) => ({
+  ...fixture,
+  cases: fixture.cases.map((fixtureCase) => {
+    const year = yearOfDate(fixtureCase.contest.date);
+    return {
+      ...fixtureCase,
+      expect: fixtureCase.expect.map((expected) => ({
+        ...expected,
+        closesOn: `${String(year)}-09-01`,
+      })),
+      quote:
+        year === 2024
+          ? `Fixture calendar: candidate filing closes 2024-09-01*. ${STAYS_MARK}`
+          : `Fixture calendar: candidate filing closes ${String(year)}-09-01.`,
+    };
+  }),
+}));
+
+const CALENDAR_FIXED: CalendarFixed = {
+  calendarFixed: true,
+  fields: ['closesOn'],
+  monthDay: '09-01',
+  source: { url: 'https://example.test/fixture-calendar/2024', quote: STAYS_MARK },
+  reason: 'Fixture rule: the calendar fixes 1 September and marks it as not moving.',
+};
+
+function fixedDeclaration(
+  rolled: CalendarFixed = CALENDAR_FIXED,
+): RuleDeclaration & { rolled: CalendarFixed } {
+  return { id: 'zz.nonpartisan', trackSet: 'zz_filing', track: 'nonpartisan', rolled };
+}
+
+function fixedInput(
+  rules: StateRules = septemberRules(),
+  rolled: CalendarFixed = CALENDAR_FIXED,
+  fixtures: readonly RulesFixture[] = septemberFixtures,
+): StateSuiteInput {
+  return { ...zzSuiteInput, rules, fixtures, declaredRules: [fixedDeclaration(rolled)] };
+}
+
+/** The problems of a calendar-fixed declaration changed by `change`, on the fixed module. */
+function fixedProblems(
+  change: Partial<CalendarFixed>,
+  rules: StateRules = septemberRules(),
+): readonly SuiteProblem[] {
+  const rolled = { ...CALENDAR_FIXED, ...change };
+  return checkCalendarFixed(fixedInput(rules, rolled), fixedDeclaration(rolled));
+}
+
+const FIXED_NAME = 'rule zz.nonpartisan declared fixed by the calendar';
+
+describe('a calendar-fixed state passes every suite case', () => {
+  runStateRulesSuite(fixedInput());
+});
+
+describe('the calendar-fixed declaration', () => {
+  it('a fixed day the module never moves passes, weekend or not', async () => {
+    await eachZone(async () => {
+      const input = fixedInput();
+      expect(checkThreeYearsAndRoll(input)).toEqual([]);
+      expect(checkCalendarFixed(input, fixedDeclaration())).toEqual([]);
+      expect(await allProblems(input)).toEqual([]);
+    });
+  });
+
+  it('skips the business-day proof a never-roll declaration makes', async () => {
+    await eachZone(() => {
+      // The same rule declared never to roll fails on the Sunday the calendar publishes.
+      const never: NeverRolls = {
+        never: true,
+        fields: ['closesOn'],
+        reason: CALENDAR_FIXED.reason,
+      };
+      const asNever: StateSuiteInput = {
+        ...fixedInput(),
+        declaredRules: [{ ...fixedDeclaration(), rolled: never }],
+      };
+      expect(details(checkThreeYearsAndRoll(asNever))).toContain(
+        'rule zz.nonpartisan declared never to roll gives closesOn 2024-09-01, which is not a business day',
+      );
+      expect(checkThreeYearsAndRoll(fixedInput())).toEqual([]);
+    });
+  });
+
+  it('a module that rolls the fixed day fails', async () => {
+    await eachZone(() => {
+      // 1 September 2024 is a Sunday and 2 September Labor Day, so a roll gives the Tuesday.
+      const problems = checkThreeYearsAndRoll(fixedInput(septemberRules(2024)));
+      expect(problems).toContainEqual({
+        check: 'three_years_and_roll',
+        where: 'zz.nonpartisan',
+        detail: `${FIXED_NAME} gives closesOn 2024-09-03 for 2024; the calendar fixes 09-01 in every year, so the module moved it`,
+      });
+      expect(problems.every((problem) => problem.check === 'three_years_and_roll')).toBe(true);
+    });
+  });
+
+  it('a module that rolls the fixed day only after the fixtures fails', async () => {
+    await eachZone(() => {
+      // 1 September 2029 is a Saturday and 3 September Labor Day: the roll gives Tuesday the 4th.
+      const input = fixedInput(septemberRules(2029));
+      expect(checkMatchesCalendar(input)).toEqual([]);
+      const found = details(checkCalendarFixed(input, fixedDeclaration()));
+      expect(found).toContain(
+        `${FIXED_NAME} gives closesOn 2029-09-04 for 2029; the calendar fixes 09-01 in every year, so the module moved it`,
+      );
+      expect(found.every((detail) => !detail.includes('for 2027;'))).toBe(true);
+    });
+  });
+
+  it('a declaration needs a reason, fields each once and a day of every year', async () => {
+    await eachZone(() => {
+      expect(details(fixedProblems({ reason: 'short' }))).toEqual([
+        `${FIXED_NAME} needs a reason of 20 characters; it gives 5`,
+      ]);
+      expect(details(fixedProblems({ fields: [] }))).toEqual([
+        `${FIXED_NAME} needs at least one field, each once; it gives []`,
+      ]);
+      expect(details(fixedProblems({ fields: ['closesOn', 'closesOn'] }))).toEqual([
+        `${FIXED_NAME} needs at least one field, each once; it gives ["closesOn","closesOn"]`,
+      ]);
+      for (const monthDay of ['9-1', '09-31', '02-29', '2024-09-01']) {
+        expect(details(fixedProblems({ monthDay }))).toEqual([
+          `${FIXED_NAME} gives the day ${JSON.stringify(monthDay)}, which is not a month and day of every year`,
+        ]);
+      }
+    });
+  });
+
+  it('the source is the marking on an official https calendar', async () => {
+    await eachZone(() => {
+      for (const url of [
+        'http://example.test/fixture-calendar/2024',
+        'https://calendar.invalid/fixture-calendar/2024',
+        'not a link',
+      ]) {
+        expect(details(fixedProblems({ source: { url, quote: STAYS_MARK } }))).toEqual([
+          `${FIXED_NAME} cites the calendar ${JSON.stringify(url)} without its marking or an https link on example.test`,
+        ]);
+      }
+      expect(
+        details(fixedProblems({ source: { url: CALENDAR_FIXED.source.url, quote: ' ' } })),
+      ).toHaveLength(1);
+    });
+  });
+
+  it('the marking must be quoted by a case of the rule from that calendar', async () => {
+    await eachZone(() => {
+      // The 2026 calendar exists, but its case does not quote the marking.
+      const url2026 = 'https://example.test/fixture-calendar/2026';
+      expect(details(fixedProblems({ source: { url: url2026, quote: STAYS_MARK } }))).toEqual([
+        `${FIXED_NAME} cites the calendar ${url2026} and its marking ${JSON.stringify(STAYS_MARK)}, which no case of the rule from that calendar quotes`,
+      ]);
+      const other = 'Deadline moves forward to the next business day.';
+      expect(
+        details(fixedProblems({ source: { url: CALENDAR_FIXED.source.url, quote: other } })),
+      ).toEqual([
+        `${FIXED_NAME} cites the calendar ${CALENDAR_FIXED.source.url} and its marking ${JSON.stringify(other)}, which no case of the rule from that calendar quotes`,
+      ]);
+    });
+  });
+
+  it('a case published off the fixed day fails', async () => {
+    await eachZone(() => {
+      const moved = septemberFixtures.map((fixture) => ({
+        ...fixture,
+        cases: fixture.cases.map((fixtureCase) =>
+          fixtureCase.id === 'zz-2026-filing'
+            ? {
+                ...fixtureCase,
+                expect: fixtureCase.expect.map((e) => ({ ...e, closesOn: '2026-09-02' })),
+              }
+            : fixtureCase,
+        ),
+      }));
+      const input = fixedInput(septemberRules(), CALENDAR_FIXED, moved);
+      expect(details(checkCalendarFixed(input, fixedDeclaration()))).toEqual([
+        `${FIXED_NAME} has the case zz-2026-filing publishing closesOn 2026-09-02, not on its fixed day 09-01`,
+      ]);
+    });
+  });
+
+  it('a declaration with no date to check fails', async () => {
+    await eachZone(() => {
+      const silent: StateRules = { ...zzRules, filingTracks: () => [] };
+      expect(details(fixedProblems({}, silent))).toEqual([
+        `${FIXED_NAME} produced no date to check`,
+      ]);
+      expect(details(fixedProblems({ fields: ['petitionDue'] }))).toEqual([
+        `${FIXED_NAME} produced no date to check`,
+      ]);
+    });
+  });
+
+  it('a module that gives the day only when it is a business day fails', async () => {
+    await eachZone(() => {
+      const base = septemberRules();
+      const weekdaysOnly: StateRules = {
+        ...base,
+        filingTracks: (args) =>
+          base
+            .filingTracks(args)
+            .filter((track) =>
+              isBusinessDay(
+                track.closesOn.value,
+                zzRules.holidays(yearOfDate(track.closesOn.value)),
+              ),
+            ),
+      };
+      expect(details(fixedProblems({}, weekdaysOnly))).toEqual([
+        `${FIXED_NAME} gives no date on a weekend or holiday up to 2060, so nothing shows the date unmoved: declare it NeverRolls`,
+      ]);
+    });
+  });
+
+  it('a module that throws for a year is reported', async () => {
+    await eachZone(() => {
+      const base = septemberRules();
+      const throwing: StateRules = {
+        ...base,
+        contests: (args) => {
+          if (args.year === 2031) {
+            throw new RangeError('Fixture rule: no version is in force for 2031');
+          }
+          return base.contests(args);
+        },
+      };
+      expect(details(fixedProblems({}, throwing))).toEqual([
+        `${FIXED_NAME} cannot be proved: the module throws for 2031: Fixture rule: no version is in force for 2031`,
+      ]);
+    });
+  });
+
+  it('a calendar-fixed rule still needs three years', async () => {
+    await eachZone(() => {
+      const twoYears = fixedInput(
+        septemberRules(),
+        CALENDAR_FIXED,
+        septemberFixtures.filter((fixture) => fixture.contests[0]?.year !== 2027),
+      );
+      expect(checkThreeYearsAndRoll(twoYears)).toEqual([
+        expect.objectContaining({
+          check: 'three_years_and_roll',
+          where: 'zz.nonpartisan',
+          detail: expect.stringContaining('at least three are needed') as unknown,
+        }),
       ]);
     });
   });
