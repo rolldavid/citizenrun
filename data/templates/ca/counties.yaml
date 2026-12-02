@@ -1,0 +1,661 @@
+# California: counties and county row offices (PIPE-template-schema; the counties fragment, D-950).
+schema_version: 1
+state: CA
+county_pay: local
+government_types:
+  - key: county
+    kind: county
+    unit_type_codes:
+      - 1
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=XI
+      quote: (b)The Legislature shall provide for county powers, an elected county sheriff, an elected district attorney, an elected assessor, and an elected governing body in each county.
+      citation: Cal. Const. art. XI, § 1(b)
+    offices:
+      - key: board-of-supervisors
+        office_type: county-commission
+        applies_to: null
+        title: '{jurisdiction} Supervisor, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=25000
+            quote: (a)Each county shall have a board of supervisors consisting of five members.
+            citation: Cal. Government Code § 25000(a)
+          label_pattern: District {n}
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=25000
+          quote: (a)Each county shall have a board of supervisors consisting of five members.
+          citation: Cal. Government Code § 25000(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=25000
+          quote: Thereafter the term of office of each member shall be four years.
+          citation: Cal. Government Code § 25000(a)
+        term_limit_terms: null
+        schedule: ca_supervisor
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: elected by the supervisorial district the member represents
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=25040
+            quote: Each member of the board of supervisors shall be elected by the district which he represents, and not at large,
+            citation: Cal. Government Code § 25040
+          - kind: registered_voter
+            value: 'registered voter of the supervisorial district for at least 30 days before the filing deadline'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=25041
+            quote: 'In all other cases each member shall have been a registered voter of the district which he seeks to represent for at least 30 days immediately preceding the deadline for filing nomination documents for the office of supervisor, and shall reside in the district during his incumbency.'
+            citation: 'Cal. Government Code § 25041'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-sheriff
+        office_type: sheriff
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=XI
+            quote: (b)The Legislature shall provide for county powers, an elected county sheriff, an elected district attorney, an elected assessor, and an elected governing body in each county.
+            citation: Cal. Const. art. XI, § 1(b)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=XI
+          quote: (b)The Legislature shall provide for county powers, an elected county sheriff, an elected district attorney, an elected assessor, and an elected governing body in each county.
+          citation: Cal. Const. art. XI, § 1(b)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_presidential
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered voter of the county when nomination papers are issued'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: 'a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person'
+            citation: 'Cal. Government Code § 24001'
+          - kind: other
+            value: 'an advanced certificate of the Commission on Peace Officer Standards and Training, or one to four years of full-time salaried law enforcement experience with a degree or diploma, at the final filing date'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24004.3
+            quote: '(a)No person is eligible to become a candidate for the office of sheriff in any county unless, at the time of the final filing date for election, he or she meets one of the following criteria: (1)An active or inactive advanced certificate issued by the Commission on Peace Officer Standards and Training.'
+            citation: 'Cal. Government Code § 24004.3(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-district-attorney
+        office_type: district-attorney
+        applies_to: null
+        title: '{jurisdiction} District Attorney'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=XI
+            quote: (b)The Legislature shall provide for county powers, an elected county sheriff, an elected district attorney, an elected assessor, and an elected governing body in each county.
+            citation: Cal. Const. art. XI, § 1(b)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=XI
+          quote: (b)The Legislature shall provide for county powers, an elected county sheriff, an elected district attorney, an elected assessor, and an elected governing body in each county.
+          citation: Cal. Const. art. XI, § 1(b)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_presidential
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered voter of the county when nomination papers are issued'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: 'a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person'
+            citation: 'Cal. Government Code § 24001'
+          - kind: other
+            value: 'admitted to practice before the California Supreme Court'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24002
+            quote: 'A person is not eligible to the office of district attorney unless he has been admitted to practice in the Supreme Court of the State.'
+            citation: 'Cal. Government Code § 24002'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-assessor
+        office_type: county-assessor
+        applies_to: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=XI
+            quote: (b)The Legislature shall provide for county powers, an elected county sheriff, an elected district attorney, an elected assessor, and an elected governing body in each county.
+            citation: Cal. Const. art. XI, § 1(b)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=XI
+          quote: (b)The Legislature shall provide for county powers, an elected county sheriff, an elected district attorney, an elected assessor, and an elected governing body in each county.
+          citation: Cal. Const. art. XI, § 1(b)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered voter of the county when nomination papers are issued'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: 'a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person'
+            citation: 'Cal. Government Code § 24001'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-clerk
+        office_type: county-clerk
+        applies_to:
+          name_pattern: '^(?!Los Angeles County$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+            quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+            citation: Cal. Government Code § 24009(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+          quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+          citation: Cal. Government Code § 24009(a)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered voter of the county when nomination papers are issued'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: 'a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person'
+            citation: 'Cal. Government Code § 24001'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-auditor
+        office_type: county-row-other
+        applies_to:
+          name_pattern: '^(?!Los Angeles County$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+            quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+            citation: Cal. Government Code § 24009(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+          quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+          citation: Cal. Government Code § 24009(a)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered voter of the county when nomination papers are issued'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: 'a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person'
+            citation: 'Cal. Government Code § 24001'
+          - kind: other
+            value: 'a certified public accountant, an accounting degree with three years in senior public fiscal management, or three years as county auditor or its chief deputy or assistant'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=26945
+            quote: 'A person shall not be elected or appointed to the office of county auditor of any county unless the person meets at least one of the following criteria:'
+            citation: 'Cal. Government Code § 26945'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-treasurer
+        office_type: county-treasurer
+        applies_to:
+          name_pattern: '^(?!Los Angeles County$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+            quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+            citation: Cal. Government Code § 24009(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+          quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+          citation: Cal. Government Code § 24009(a)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered voter of the county when nomination papers are issued'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: 'a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person'
+            citation: 'Cal. Government Code § 24001'
+          - kind: other
+            value: 'three years in senior public financial management, a degree in a listed field with 16 semester units in accounting, auditing or finance, a certified public accountant, or a Chartered Financial Analyst'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=27000.7
+            quote: '(a)A person shall not be eligible for election or appointment to the office of county treasurer, county tax collector, or county treasurer-tax collector of any county unless that person meets at least one of the following criteria:'
+            citation: 'Cal. Government Code § 27000.7(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-tax-collector
+        office_type: county-row-other
+        applies_to:
+          name_pattern: '^(?!Los Angeles County$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Tax Collector'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+            quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+            citation: Cal. Government Code § 24009(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+          quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+          citation: Cal. Government Code § 24009(a)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered voter of the county when nomination papers are issued'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: 'a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person'
+            citation: 'Cal. Government Code § 24001'
+          - kind: other
+            value: 'three years in senior public financial management, a degree in a listed field with 16 semester units in accounting, auditing or finance, a certified public accountant, or a Chartered Financial Analyst'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=27000.7
+            quote: '(a)A person shall not be eligible for election or appointment to the office of county treasurer, county tax collector, or county treasurer-tax collector of any county unless that person meets at least one of the following criteria:'
+            citation: 'Cal. Government Code § 27000.7(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-recorder
+        office_type: county-row-other
+        applies_to:
+          name_pattern: '^(?!Los Angeles County$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Recorder'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+            quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+            citation: Cal. Government Code § 24009(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+          quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+          citation: Cal. Government Code § 24009(a)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered voter of the county when nomination papers are issued'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: 'a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person'
+            citation: 'Cal. Government Code § 24001'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-public-administrator
+        office_type: county-row-other
+        applies_to:
+          name_pattern: '^(?!Los Angeles County$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Public Administrator'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+            quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+            citation: Cal. Government Code § 24009(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+          quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+          citation: Cal. Government Code § 24009(a)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered voter of the county when nomination papers are issued'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: 'a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person'
+            citation: 'Cal. Government Code § 24001'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-coroner
+        office_type: county-row-other
+        applies_to:
+          name_pattern: '^(?!Los Angeles County$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+            quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+            citation: Cal. Government Code § 24009(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+          quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+          citation: Cal. Government Code § 24009(a)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered voter of the county when nomination papers are issued'
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24001
+            quote: 'a person is not eligible to an elective county or district office, unless the person is a registered voter of the county or district in which the duties of the office are to be exercised at the time that nomination papers are issued to the person'
+            citation: 'Cal. Government Code § 24001'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: los-angeles-county-executive
+        office_type: county-executive
+        applies_to:
+          name_pattern: '^Los Angeles County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://file.lacounty.gov/SDSInter/bos/supdocs/193728.pdf
+            quote: Section 11.2. At the general election to be held in 2028, a County Executive shall be elected, whose term shall begin at noon on the first Monday in December after their election and shall end at noon on the first Monday in December four years thereafter.
+            citation: Los Angeles County Charter art. III-B, § 11.2 (Measure G, 2024)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://file.lacounty.gov/SDSInter/bos/supdocs/193728.pdf
+          quote: Section 11.2. At the general election to be held in 2028, a County Executive shall be elected, whose term shall begin at noon on the first Monday in December after their election and shall end at noon on the first Monday in December four years thereafter.
+          citation: Los Angeles County Charter art. III-B, § 11.2 (Measure G, 2024)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://file.lacounty.gov/SDSInter/bos/supdocs/193728.pdf
+          quote: Section 11.2. At the general election to be held in 2028, a County Executive shall be elected, whose term shall begin at noon on the first Monday in December after their election and shall end at noon on the first Monday in December four years thereafter.
+          citation: Los Angeles County Charter art. III-B, § 11.2 (Measure G, 2024)
+        term_limit_terms: null
+        schedule: ca_county_executive
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits:
+          value:
+            - retirement
+          source_url: https://file.lacounty.gov/SDSInter/bos/supdocs/193728.pdf
+          quote: Section 11.6. The County Executive shall receive as compensation for their services an annual salary payable monthly from the County Treasury and shall have the retirement benefits now or hereafter provided by law for officers and employees of the County.
+          citation: Los Angeles County Charter art. III-B, § 11.6 (Measure G, 2024)
+        eligibility:
+          - kind: registered_voter
+            value: an elector of the county for at least 30 days before filing nomination papers
+            source_url: https://file.lacounty.gov/SDSInter/bos/supdocs/193728.pdf
+            quote: Section 11.4. A person elected to the Office of County Executive must have been an elector of the County for at least thirty days immediately preceding the filing of their nomination papers and must reside in the County during their incumbency.
+            citation: Los Angeles County Charter art. III-B, § 11.4 (Measure G, 2024)
+          - kind: residency
+            value: resides in the county while in office
+            source_url: https://file.lacounty.gov/SDSInter/bos/supdocs/193728.pdf
+            quote: Section 11.4. A person elected to the Office of County Executive must have been an elector of the County for at least thirty days immediately preceding the filing of their nomination papers and must reside in the County during their incumbency.
+            citation: Los Angeles County Charter art. III-B, § 11.4 (Measure G, 2024)
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: devotes all business hours to the office
+            source_url: https://file.lacounty.gov/SDSInter/bos/supdocs/193728.pdf
+            quote: The County Executive shall devote all of their time during business hours to the faithful service of the public.
+            citation: Los Angeles County Charter art. III-B, § 11.6 (Measure G, 2024)
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-retirement-board-member-trustees
+        office_type: pension-board
+        applies_to:
+          name_pattern: '^(Alameda|Contra Costa|Fresno|Imperial|Kern|Los Angeles|Marin|Mendocino|Merced|Orange|Sacramento|San Bernardino|San Diego|San Joaquin|San Mateo|Santa Barbara|Sonoma|Stanislaus|Tulare|Ventura) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Retirement, member-elected trustees'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=31520.1
+          quote: Thereafter, the terms of office of the elected, appointed, and alternate seventh members are three years, except as provided in Section 31523.
+          citation: Cal. Government Code § 31520.1(a)
+        term_limit_terms: null
+        schedule: ca_pension_board
+        track_set: ca_no_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: a member of the county retirement association, elected by the members
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=31520
+            quote: The second and third members of the board shall be active members of the association elected by it within 30 days after the retirement system becomes operative in a manner determined by the board of supervisors.
+            citation: Cal. Government Code § 31520
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+county_sets: []
+calendar_pages:
+  - url: https://www.lavote.gov/home/voting-elections/candidate-measure-information
+    scope: county
+    notes: 'Los Angeles County Registrar-Recorder/County Clerk: candidate information, with each election’s candidate handbook and calendar of events'
+  - url: https://www.sdvote.com/content/rov/en/candidates-campaigns/filing.html
+    scope: county
+    notes: 'San Diego County Registrar of Voters: candidate filing information and each election’s candidate filing guide'
+  - url: https://ocvote.gov/candidates
+    scope: county
+    notes: 'Orange County Registrar of Voters: candidate filing information and the candidate filing portal'
+  - url: https://elections.sbcounty.gov/elected-officials-candidates/
+    scope: county
+    notes: 'San Bernardino County Registrar of Voters: candidate filing information and each election’s candidate filing guide'
