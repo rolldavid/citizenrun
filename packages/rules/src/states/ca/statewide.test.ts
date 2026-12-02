@@ -13,10 +13,11 @@ import { caRules } from '../ca.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import { CA_EQUALIZATION, caStatewidePart } from './statewide.ts';
 
-const alone = partRulesForTest('CA', caStatewidePart, caRules.holidays);
+const caHolidays = (year: number) => caRules.holidays(year);
+const alone = partRulesForTest('CA', caStatewidePart, caHolidays);
 const composed = composeStateRules({
   state: 'CA',
-  holidays: caRules.holidays,
+  holidays: caHolidays,
   parts: [caStatewidePart],
   base: caRules,
 });

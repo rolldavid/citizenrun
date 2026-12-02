@@ -63,12 +63,8 @@ function assertServed(year: number): void {
 /** Cal. Const. art. XIII, § 17: the members are elected at gubernatorial elections. */
 const isGubernatorialYear = (year: number): boolean => year % 4 === 2;
 
-function contest(
-  date: IsoDate,
-  kind: ContestOut['kind'],
-  dateCitation: Citation,
-): ContestOut {
-  // A voter-nominated office: the top two of the primary meet at the general (D-329, R-016).
+function contest(date: IsoDate, kind: ContestOut['kind'], dateCitation: Citation): ContestOut {
+  // A voter-nominated office: the top two of the primary meet at the general (D-329).
   return { date, kind, party: null, dateCitation, electsOutright: false };
 }
 
