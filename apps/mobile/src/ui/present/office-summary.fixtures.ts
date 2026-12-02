@@ -205,3 +205,41 @@ export const OFFICE_FIXTURES: Readonly<
     filingStatus: 'closed',
   },
 };
+
+/** The newest general of the two offices below: November 5, 2024, certified. */
+const RESULT_2024 = {
+  electionDate: '2024-11-05',
+  certified: true,
+  sourceUrl: 'https://elections.wrencounty.example/results-2024',
+  checkedAt: '2026-11-09T15:00:00Z',
+} as const;
+
+/** The treasurer with a last general on record: won by a margin, and with one candidate. */
+export const LAST_RESULT_FIXTURES: Readonly<Record<'wonBy' | 'unopposed', OfficeSummary>> = {
+  // Won by 5,400 of 52,000 votes: 10.4 points.
+  wonBy: {
+    ...KNOWN,
+    lastResult: {
+      ...RESULT_2024,
+      resultId: 'fixture-result-1',
+      totalVotes: 52000,
+      winnerVotes: 28700,
+      marginVotes: 5400,
+      marginPoints: 10.4,
+      contested: true,
+    },
+  },
+  // Nobody lost, so there is no margin.
+  unopposed: {
+    ...KNOWN,
+    lastResult: {
+      ...RESULT_2024,
+      resultId: 'fixture-result-2',
+      totalVotes: 31250,
+      winnerVotes: 31250,
+      marginVotes: null,
+      marginPoints: null,
+      contested: false,
+    },
+  },
+};

@@ -12,6 +12,7 @@ export {
 export type { DeadlineInput } from './present-deadline-block';
 export { presentPersonRow } from './present-person-row';
 export type { PersonRowInput } from './present-person-row';
+export { presentLastResult } from './present-last-result';
 export { presentOfficeCard } from './present-office-card';
 export type { OfficeCardContext } from './present-office-card';
 export { officeRowClosing, officeRowLine, officeRowPlace } from './office-row-parts';

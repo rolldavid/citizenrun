@@ -79,7 +79,13 @@ const STATE_NAMES = [
   'empty',
   'zoomIn',
   'longTitles',
+  'wonBy',
+  'unopposed',
+  'wonByUnofficial',
 ] as const;
+
+/** The states whose rows carry a last result. */
+const RESULT_STATE_NAMES = ['wonBy', 'unopposed', 'wonByUnofficial'] as const;
 
 const ALL: Readonly<Record<StateName, MapSheetProps>> = STATES;
 
@@ -349,7 +355,7 @@ describe('MapSheet', () => {
     });
   }
 
-  it('the fixtures hold the nine states', () => {
+  it('the fixtures hold the twelve states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(PREVIEW).toEqual({});
     // Every specimen stands on the well, which stands in for the map.
@@ -358,6 +364,30 @@ describe('MapSheet', () => {
     expect(STATES.half.offices).toHaveLength(6);
     expect(STATES.longTitles.offices[0].title).toHaveLength(60);
     expect(STATES.longTitles.place.title).toHaveLength(70);
+    // Only the three result states have a row with a result.
+    for (const state of STATE_NAMES) {
+      const withResult = (RESULT_STATE_NAMES as readonly string[]).includes(state);
+      expect(
+        ALL[state].offices.some((office) => office.result !== null),
+        state,
+      ).toBe(withResult);
+    }
+    expect(STATES.wonBy.offices.map((office) => office.result)).toEqual([
+      'Won by 12.8 points (530 votes) in 2024.',
+      'Won by 10.4 points (5,400 votes) in 2024.',
+      null,
+      null,
+      null,
+      null,
+    ]);
+    expect(STATES.unopposed.offices[0].result).toBe('The winner ran unopposed in 2024.');
+    expect(STATES.unopposed.offices[3]).toMatchObject({
+      result: 'The winner ran unopposed in 2022.',
+      deadline: null,
+    });
+    expect(STATES.wonByUnofficial.offices[0].result).toBe(
+      'Won by 12.8 points (530 votes) in 2024, unofficial.',
+    );
     // Every place is invented.
     for (const state of STATE_NAMES) {
       for (const office of ALL[state].offices) {
@@ -554,6 +584,94 @@ describe('MapSheet', () => {
       throw new Error('the sheet draws no row');
     }
     expect(last.compareDocumentPosition(closing) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+  });
+
+  it('the result line under the row line', async () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const state of RESULT_STATE_NAMES) {
+        const props = ALL[state];
+        await open(props, COMPACT, { theme, textScale: theme === 'dark' ? 1.3 : 1 });
+        const links = rows(props.testID);
+        for (const [index, office] of props.offices.entries()) {
+          const link = links[index];
+          if (link === undefined) {
+            throw new Error('a row is missing');
+          }
+          const name = `${state} ${theme} ${office.title}`;
+          if (office.result === null) {
+            expect(link.textContent, name).not.toMatch(/Won by|unopposed|unofficial/);
+            continue;
+          }
+          const line = within(link).getByText(office.line);
+          const result = within(link).getByText(office.result);
+          // Under the line, and before the closing date where the row has one.
+          expect(
+            line.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_FOLLOWING,
+            name,
+          ).not.toBe(0);
+          expect(line.parentElement, name).toBe(result.parentElement);
+          if (office.deadline === null) {
+            expect(result.parentElement?.lastElementChild, name).toBe(result);
+          } else {
+            const date = within(link).getByText(office.deadline.text);
+            expect(
+              result.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING,
+              name,
+            ).not.toBe(0);
+          }
+          // A caption in the line's own color, weight and size: no tag and no color of its own.
+          for (const property of [
+            'fontFamily',
+            'fontSize',
+            'fontWeight',
+            'lineHeight',
+            'color',
+            'opacity',
+            'backgroundColor',
+          ] as const) {
+            expect(result.style[property], `${name} ${property}`).toBe(line.style[property]);
+          }
+          expect(result.style.color, name).toBe(written(color[theme].textSecondary));
+          // The line is cut at one; the result wraps, so a figure is never cut with an ellipsis.
+          expect(window.getComputedStyle(line).whiteSpace, name).toBe('nowrap');
+          expect(window.getComputedStyle(result).whiteSpace, name).not.toBe('nowrap');
+          expect(result.style.webkitLineClamp, name).toBe('');
+          // The row is still one link, named by the text it prints.
+          expect(link.hasAttribute('aria-label'), name).toBe(false);
+        }
+      }
+    }
+    // The panel draws the same line.
+    draw(STATES.wonBy, EXPANDED);
+    expect(
+      within(part(STATES.wonBy.testID, 'fixture-office-1')).getByText(
+        'Won by 10.4 points (5,400 votes) in 2024.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('no result, no line', async () => {
+    const { testID } = STATES.half;
+    await open(STATES.half);
+    const council = part(testID, 'fixture-office-2');
+    expect(council.textContent).not.toMatch(/Won by|unopposed|unofficial/);
+    const words = within(council).getByText(officeAt(0).line).parentElement;
+    // The title, the line and the closing line, as before.
+    expect(words?.children).toHaveLength(3);
+    await open(STATES.wonBy);
+    expect(
+      within(part(STATES.wonBy.testID, 'fixture-office-2')).getByText(officeAt(0).line)
+        .parentElement?.children,
+    ).toHaveLength(4);
+    for (const state of STATE_NAMES) {
+      if ((RESULT_STATE_NAMES as readonly string[]).includes(state)) {
+        continue;
+      }
+      draw(ALL[state], EXPANDED);
+      expect(screen.getByTestId(ALL[state].testID).textContent, state).not.toMatch(
+        /Won by|unopposed|unofficial/,
+      );
+    }
   });
 
   it('the heading and the count', async () => {

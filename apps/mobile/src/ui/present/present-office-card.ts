@@ -17,6 +17,7 @@ import type { OfficeCardProps } from '@/ui/components/office-card';
 
 import { issueShortName } from './issue-short-name';
 import { deadlineDate } from './present-deadline-block';
+import { presentLastResult } from './present-last-result';
 import { presentRunSlot } from './present-run-slot';
 
 /** What a card's caller knows that the office entry does not hold. */
@@ -172,8 +173,8 @@ function lowestConfidence(office: OfficeSummary): Confidence | null {
 
 /**
  * C-OfficeCard's props for an office in a list or the feed: the header's two lines, the action
- * row, the two meters once the office is scored, the closing line, the cost line and the source
- * row. The caller builds the canvas and fills `card`.
+ * row, the two meters once the office is scored, the closing line, the last result, the cost line
+ * and the source row. The caller builds the canvas and fills `card`.
  */
 export function presentOfficeCard(
   entry: OfficeEntry,
@@ -219,6 +220,7 @@ export function presentOfficeCard(
       ? meter(t('office:meter.impactName'), office.impact, impactPhrase(office, t))
       : null,
     closingLine: closingLine(office, t, ctx),
+    resultLine: presentLastResult(office, t, ctx),
     costLine: costLine(office, t, ctx),
     source: {
       confidence,

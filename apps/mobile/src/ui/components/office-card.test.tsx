@@ -37,7 +37,14 @@ const STATE_NAMES = [
   'approximate',
   'following',
   'withMeters',
+  'wonBy',
+  'unopposed',
+  'wonByUnofficial',
+  'closestSeat',
 ] as const;
+
+/** The states with a last result on record. */
+const RESULT_STATE_NAMES = ['wonBy', 'unopposed', 'wonByUnofficial', 'closestSeat'] as const;
 
 const ALL: Readonly<Record<StateName, OfficeCardProps>> = STATES;
 
@@ -141,7 +148,7 @@ describe('OfficeCard', () => {
     }
   });
 
-  it('the fixtures hold the seven states', () => {
+  it('the fixtures hold the eleven states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.office-card-${kebab(state)}`);
@@ -174,6 +181,24 @@ describe('OfficeCard', () => {
       score: 45,
       phrase: 'Medium on Property taxes',
     });
+    // Only the four result states carry a result line.
+    for (const state of STATE_NAMES) {
+      const withResult = (RESULT_STATE_NAMES as readonly string[]).includes(state);
+      expect(ALL[state].resultLine === null, state).toBe(!withResult);
+    }
+    expect(STATES.wonBy).toMatchObject({
+      resultLine: 'Won by 10.4 points (5,400 votes) in 2024.',
+      costLine: '$50 to file. About $1,200 to run.',
+      ease: { score: 72 },
+      impact: { score: 45 },
+    });
+    expect(STATES.unopposed.resultLine).toBe('The winner ran unopposed in 2024.');
+    expect(STATES.wonByUnofficial.resultLine).toBe(
+      'Won by 10.4 points (5,400 votes) in 2024, unofficial.',
+    );
+    expect(STATES.closestSeat.resultLine).toBe(
+      'The closest seat was won by 10.4 points (5,400 votes) in 2024.',
+    );
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -318,6 +343,76 @@ describe('OfficeCard', () => {
     // No meter until both scores exist.
     expect(screen.queryByTestId('gallery.office-card-known-ease')).toBeNull();
     expect(screen.queryByTestId('gallery.office-card-known-impact')).toBeNull();
+  });
+
+  it('the result line sits between the closing and cost lines', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const scale of [1, 1.3]) {
+        const card = draw(STATES.wonBy, { theme, textScale: scale });
+        const name = `${theme} ${String(scale)}`;
+        const impact = screen.getByTestId('gallery.office-card-won-by-impact');
+        const closing = screen.getByTestId('gallery.office-card-won-by-closing');
+        const result = screen.getByTestId('gallery.office-card-won-by-result');
+        const cost = screen.getByTestId('gallery.office-card-won-by-cost');
+        const source = screen.getByTestId('gallery.office-card-won-by-source');
+        // The five meta rows: the meters, the closing line, the result, the cost, the source.
+        expect(before(impact, closing), name).toBe(true);
+        expect(before(closing, result), name).toBe(true);
+        expect(before(result, cost), name).toBe(true);
+        expect(before(cost, source), name).toBe(true);
+        expect(card.lastElementChild?.contains(result), name).toBe(true);
+        expect(result.textContent, name).toBe('Won by 10.4 points (5,400 votes) in 2024.');
+        // It is drawn as the cost line is: the same role, color and weight, and nothing round it.
+        for (const property of [
+          'fontFamily',
+          'fontSize',
+          'fontWeight',
+          'lineHeight',
+          'color',
+          'opacity',
+          'backgroundColor',
+          'fontVariant',
+        ] as const) {
+          expect(result.style[property], `${name} ${property}`).toBe(cost.style[property]);
+        }
+        expect(parseFloat(result.style.fontSize), name).toBeCloseTo(
+          (typography.caption.style.fontSize ?? 0) * scale,
+        );
+        expect(result.style.color, name).toBe(written(color[theme].text));
+        expect(result.children, name).toHaveLength(0);
+        // The sentence wraps: a figure is never cut with an ellipsis.
+        expect(window.getComputedStyle(result).whiteSpace, name).not.toBe('nowrap');
+        expect(result.style.webkitLineClamp, name).toBe('');
+      }
+    }
+    // Every form of the sentence is drawn whole, "unofficial" as a word of it.
+    for (const state of RESULT_STATE_NAMES) {
+      draw(ALL[state]);
+      const result = screen.getByTestId(`${ALL[state].testID}-result`);
+      expect(result.textContent, state).toBe(ALL[state].resultLine);
+      expect(before(screen.getByTestId(`${ALL[state].testID}-closing`), result), state).toBe(true);
+      expect(before(result, screen.getByTestId(`${ALL[state].testID}-cost`)), state).toBe(true);
+    }
+    expect(screen.getByTestId('gallery.office-card-closest-seat-result').textContent).not.toMatch(
+      /…/,
+    );
+  });
+
+  it('no result, no row', () => {
+    for (const state of STATE_NAMES) {
+      if ((RESULT_STATE_NAMES as readonly string[]).includes(state)) {
+        continue;
+      }
+      draw(ALL[state]);
+      expect(screen.queryByTestId(`${ALL[state].testID}-result`), state).toBeNull();
+    }
+    // A scored card with no result has its four rows and nothing else in the meta block.
+    const meta = draw(STATES.withMeters).lastElementChild;
+    expect(meta?.children).toHaveLength(4);
+    expect(meta?.textContent).not.toMatch(/Won by|unopposed|unofficial/);
+    // The same card with a result has one row more, and loses it again without one.
+    expect(draw(STATES.wonBy).lastElementChild?.children).toHaveLength(5);
+    expect(draw({ ...STATES.wonBy, resultLine: null }).lastElementChild?.children).toHaveLength(4);
   });
 
   it('two meters side by side', () => {

@@ -2,7 +2,8 @@ import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { FIXTURE_NOW, OFFICE_FIXTURES } from './office-summary.fixtures';
+import { FIXTURE_NOW, LAST_RESULT_FIXTURES, OFFICE_FIXTURES } from './office-summary.fixtures';
+import { presentLastResult } from './present-last-result';
 import { presentMapSheetOffice } from './present-map-sheet-office';
 
 // The closing text is pure and lives in C-DeadlineLine's file. The parts that draw the line load
@@ -27,6 +28,7 @@ describe('presentMapSheetOffice', () => {
       issueName: 'Property taxes',
       title: 'County Treasurer',
       line: 'Fixture Wren County, ZZ · pays $52,900 a year',
+      result: null,
       deadline: { flagLabel: null, text: 'closes Fri, Nov 27' },
       href: '/office/fixture-county-treasurer',
     });
@@ -37,6 +39,7 @@ describe('presentMapSheetOffice', () => {
       issueName: 'Water and land',
       title: 'Water District Board',
       line: 'Fixture Pike Landing, ZZ · pay not known yet',
+      result: null,
       deadline: { flagLabel: '5 days to file', text: 'closes Fri, Nov 20' },
       href: '/office/fixture-water-district-board',
     });
@@ -66,6 +69,38 @@ describe('presentMapSheetOffice', () => {
       presentMapSheetOffice({ ...OFFICE_FIXTURES.known, officeTypeId: 'zz-unknown' }, t, ctx)
         .illustration,
     ).toBe('city-council');
+  });
+
+  it('the result is the last result in words', () => {
+    const wonBy = presentMapSheetOffice(LAST_RESULT_FIXTURES.wonBy, t, ctx);
+    expect(wonBy.result).toBe('Won by 10.4 points (5,400 votes) in 2024.');
+    expect(presentMapSheetOffice(LAST_RESULT_FIXTURES.unopposed, t, ctx).result).toBe(
+      'The winner ran unopposed in 2024.',
+    );
+    for (const office of [
+      ...Object.values(LAST_RESULT_FIXTURES),
+      { ...LAST_RESULT_FIXTURES.wonBy, seats: 3 },
+      ...Object.values(OFFICE_FIXTURES),
+    ]) {
+      expect(presentMapSheetOffice(office, t, ctx).result, office.id).toBe(
+        presentLastResult(office, t, ctx),
+      );
+    }
+    // No result on record: no line, and nothing else of the row changes with one.
+    for (const office of Object.values(OFFICE_FIXTURES)) {
+      expect(presentMapSheetOffice(office, t, ctx).result, office.id).toBeNull();
+    }
+    expect({ ...wonBy, result: null }).toEqual(
+      presentMapSheetOffice(OFFICE_FIXTURES.known, t, ctx),
+    );
+    // An office with no election scheduled still says how its last one went.
+    const noElection = presentMapSheetOffice(
+      { ...OFFICE_FIXTURES.noElection, lastResult: LAST_RESULT_FIXTURES.unopposed.lastResult },
+      t,
+      ctx,
+    );
+    expect(noElection.deadline).toBeNull();
+    expect(noElection.result).toBe('The winner ran unopposed in 2024.');
   });
 
   it('no election, no deadline', () => {

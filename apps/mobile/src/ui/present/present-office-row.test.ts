@@ -2,7 +2,8 @@ import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { FIXTURE_NOW, OFFICE_FIXTURES } from './office-summary.fixtures';
+import { FIXTURE_NOW, LAST_RESULT_FIXTURES, OFFICE_FIXTURES } from './office-summary.fixtures';
+import { presentLastResult } from './present-last-result';
 import { presentOfficeRow } from './present-office-row';
 
 // The closing text is pure and lives in C-DeadlineLine's file. The parts that draw the line load
@@ -29,6 +30,7 @@ function expectRows(): void {
     illustration: 'county-treasurer',
     title: 'County Treasurer',
     line: 'Fixture Wren County, ZZ · pays $52,900 a year',
+    result: null,
     deadline: 'closes Fri, Nov 27',
     flag: null,
     href: '/office/fixture-county-treasurer',
@@ -48,6 +50,7 @@ describe('presentOfficeRow', () => {
       illustration: 'county-treasurer',
       title: 'County Treasurer',
       line: 'Fixture Wren County, ZZ · pays $52,900 a year',
+      result: null,
       deadline: 'closes Fri, Nov 27',
       flag: null,
       href: `/office/${OFFICE_FIXTURES.known.slug}`,
@@ -61,6 +64,28 @@ describe('presentOfficeRow', () => {
       presentOfficeRow({ ...OFFICE_FIXTURES.known, officeTypeId: 'zz-unknown' }, t, ctx)
         .illustration,
     ).toBe('city-council');
+  });
+
+  it('the result is the last result in words', () => {
+    const wonBy = presentOfficeRow(LAST_RESULT_FIXTURES.wonBy, t, ctx);
+    expect(wonBy.result).toBe('Won by 10.4 points (5,400 votes) in 2024.');
+    expect(presentOfficeRow(LAST_RESULT_FIXTURES.unopposed, t, ctx).result).toBe(
+      'The winner ran unopposed in 2024.',
+    );
+    for (const office of [
+      ...Object.values(LAST_RESULT_FIXTURES),
+      { ...LAST_RESULT_FIXTURES.wonBy, seats: 3 },
+      ...Object.values(OFFICE_FIXTURES),
+    ]) {
+      expect(presentOfficeRow(office, t, ctx).result, office.id).toBe(
+        presentLastResult(office, t, ctx),
+      );
+    }
+    // No result on record: no line, and nothing else of the row changes with one.
+    for (const office of Object.values(OFFICE_FIXTURES)) {
+      expect(presentOfficeRow(office, t, ctx).result, office.id).toBeNull();
+    }
+    expect({ ...wonBy, result: null }).toEqual(presentOfficeRow(OFFICE_FIXTURES.known, t, ctx));
   });
 
   it('a flag at seven days or fewer', () => {

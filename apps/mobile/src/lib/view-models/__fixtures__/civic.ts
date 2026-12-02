@@ -1,4 +1,9 @@
-import type { DeclarationDetail, FieldMeta, OfficeSummary } from '@citizenrun/shared';
+import type {
+  DeclarationDetail,
+  FieldMeta,
+  OfficeLastResult,
+  OfficeSummary,
+} from '@citizenrun/shared';
 
 // An invented office for the screens that list offices: the County Treasurer of Fixture County in
 // the state ZZ. Its figures are the reference card's; nothing here is a real place or office.
@@ -9,10 +14,47 @@ function fixtureProof(sourceUrl: string, quote: string): FieldMeta {
   return { sourceUrl, quote, confidence: 'medium', checkedAt: CHECKED_AT, ruleCitation: null };
 }
 
-/** One OfficeSummary with every key of the shape filled; `overrides` replaces whole keys. */
+const TREASURER_ID = '01890000-0000-7000-8000-000000000301';
+
+/** The 2024 general of the offices below that have one on record: certified, with its source. */
+const RESULT_2024 = {
+  electionDate: '2024-11-05',
+  certified: true,
+  sourceUrl: 'https://example.test/fixture-county/results-2024',
+  checkedAt: CHECKED_AT,
+} as const;
+
+// The last general of each fixture office, by the office's id, so a list of three shows the three
+// cases: the city council seat was won by 530 of 4,150 votes, the school board seat had one
+// candidate, and the treasurer, like every other office, has no result on record.
+const LAST_RESULTS: Readonly<Record<string, OfficeLastResult>> = {
+  '01890000-0000-7000-8000-000000000311': {
+    ...RESULT_2024,
+    resultId: '01890000-0000-7000-8000-000000000315',
+    totalVotes: 4150,
+    winnerVotes: 2340,
+    marginVotes: 530,
+    marginPoints: 12.8,
+    contested: true,
+  },
+  '01890000-0000-7000-8000-000000000321': {
+    ...RESULT_2024,
+    resultId: '01890000-0000-7000-8000-000000000325',
+    totalVotes: 1890,
+    winnerVotes: 1890,
+    marginVotes: null,
+    marginPoints: null,
+    contested: false,
+  },
+};
+
+/**
+ * One OfficeSummary with every key of the shape filled; `overrides` replaces whole keys. The last
+ * result is the one on record for the office's id, unless `overrides` gives one.
+ */
 export function fixtureOfficeSummary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
   return {
-    id: '01890000-0000-7000-8000-000000000301',
+    id: TREASURER_ID,
     slug: 'zz-fixture-county-county-treasurer',
     title: 'County Treasurer',
     officeTypeId: 'county-treasurer',
@@ -74,7 +116,7 @@ export function fixtureOfficeSummary(overrides: Partial<OfficeSummary> = {}): Of
     featuredOfficeholder: null,
     featuredHolderSince: null,
     openSeat: null,
-    lastResult: null,
+    lastResult: LAST_RESULTS[overrides.id ?? TREASURER_ID] ?? null,
     fieldMeta: {
       payAnnualCents: fixtureProof(
         'https://example.test/fixture-county/budget',

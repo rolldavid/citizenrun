@@ -28,6 +28,8 @@ export type OfficeCardProps = {
   impact: Omit<MeterProps, 'form' | 'testID'> | null;
   /** The closing line, with the caution sentence. */
   closingLine: string;
+  /** How the last general election went, in words; null leaves the row out. */
+  resultLine: string | null;
   /** Null when neither the fee nor the cost is known and nothing can be said. */
   costLine: string | null;
   source: Omit<SourceLinkProps, 'testID'>;
@@ -59,8 +61,8 @@ function metersOf(
 /**
  * C-OfficeCard: an office in the feed, in a sheet or under a share. One C-CardShell with the
  * office's canvas, the office action row and the meta rows: the two meters, the closing line, the
- * cost line and the source row, which is always there. The header says why the office is shown and
- * never names it: the canvas does.
+ * last result where one is known, the cost line and the source row, which is always there. The
+ * header says why the office is shown and never names it: the canvas does.
  */
 export function OfficeCard({
   header,
@@ -71,6 +73,7 @@ export function OfficeCard({
   ease,
   impact,
   closingLine,
+  resultLine,
   costLine,
   source,
   onOpenMenu,
@@ -117,6 +120,12 @@ export function OfficeCard({
             </View>
           )}
           <DeadlineLine variant="card" text={closingLine} testID={`${testID}-closing`} />
+          {resultLine === null ? null : (
+            // A fact line in the cost line's role: no tag, no color of its own.
+            <Text role="caption" testID={`${testID}-result`}>
+              {resultLine}
+            </Text>
+          )}
           {costLine === null ? null : (
             <Text role="caption" testID={`${testID}-cost`}>
               {costLine}

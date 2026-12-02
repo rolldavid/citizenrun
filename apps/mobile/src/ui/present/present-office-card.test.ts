@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { OfficeActions, OfficeEntry } from '@/lib/view-models/common.types';
 import { closingLineText } from '@/ui/components/deadline-line';
 
+import { presentLastResult } from './present-last-result';
 import { presentOfficeCard } from './present-office-card';
 import type { OfficeCardContext } from './present-office-card';
 
@@ -154,6 +155,40 @@ describe('presentOfficeCard', () => {
       itemKey: 'office:01890000-0000-7000-8000-000000000101',
       testID: 'probe.card',
     });
+  });
+
+  it('the result line is the last result in words', () => {
+    // No result on record: the card has no result row.
+    expect(present().resultLine).toBeNull();
+    const wonBy: OfficeSummary['lastResult'] = {
+      resultId: '01890000-0000-7000-8000-000000000105',
+      electionDate: '2024-11-05',
+      totalVotes: 52000,
+      winnerVotes: 28700,
+      marginVotes: 5400,
+      marginPoints: 10.4,
+      contested: true,
+      certified: true,
+      sourceUrl: 'https://wrencounty.example/results-2024',
+      checkedAt: '2026-11-09T15:00:00.000Z',
+    };
+    expect(present({ lastResult: wonBy }).resultLine).toBe(
+      'Won by 10.4 points (5,400 votes) in 2024.',
+    );
+    const cases: readonly Partial<OfficeSummary>[] = [
+      { lastResult: wonBy },
+      { lastResult: { ...wonBy, certified: false } },
+      { lastResult: wonBy, seats: 3 },
+      { lastResult: { ...wonBy, contested: false, marginVotes: null, marginPoints: null } },
+      { lastResult: { ...wonBy, marginVotes: null, marginPoints: null } },
+    ];
+    for (const over of cases) {
+      expect(present(over).resultLine).toBe(presentLastResult({ ...OFFICE, ...over }, t, ctx));
+    }
+    // The other rows are the same with a result and without one.
+    const { resultLine: _with, ...withResult } = present({ lastResult: wonBy });
+    const { resultLine: _without, ...withoutResult } = present();
+    expect(JSON.stringify(withResult)).toBe(JSON.stringify(withoutResult));
   });
 
   it('the header says why the office is shown and which of the viewer’s issues it decides', () => {

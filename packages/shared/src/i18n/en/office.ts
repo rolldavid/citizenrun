@@ -55,6 +55,25 @@ export const office = {
       payUnknown: '{{place}} · pay not known yet',
     },
   },
+  lastResult: {
+    wonBy_one: 'Won by {{points}} points ({{votes}} vote) in {{year}}.',
+    wonBy_other: 'Won by {{points}} points ({{votes}} votes) in {{year}}.',
+    wonByUnofficial_one: 'Won by {{points}} points ({{votes}} vote) in {{year}}, unofficial.',
+    wonByUnofficial_other: 'Won by {{points}} points ({{votes}} votes) in {{year}}, unofficial.',
+    wonByVotes_one: 'Won by {{votes}} vote in {{year}}.',
+    wonByVotes_other: 'Won by {{votes}} votes in {{year}}.',
+    wonByVotesUnofficial_one: 'Won by {{votes}} vote in {{year}}, unofficial.',
+    wonByVotesUnofficial_other: 'Won by {{votes}} votes in {{year}}, unofficial.',
+    closestSeat_one: 'The closest seat was won by {{points}} points ({{votes}} vote) in {{year}}.',
+    closestSeat_other:
+      'The closest seat was won by {{points}} points ({{votes}} votes) in {{year}}.',
+    closestSeatUnofficial_one:
+      'The closest seat was won by {{points}} points ({{votes}} vote) in {{year}}, unofficial.',
+    closestSeatUnofficial_other:
+      'The closest seat was won by {{points}} points ({{votes}} votes) in {{year}}, unofficial.',
+    unopposed: 'The winner ran unopposed in {{year}}.',
+    unopposedUnofficial: 'The winner ran unopposed in {{year}}, unofficial.',
+  },
   holder: {
     since: 'Holder since {{year}}',
     current: 'Current holder',

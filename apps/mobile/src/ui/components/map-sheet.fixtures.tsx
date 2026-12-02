@@ -16,6 +16,7 @@ const COUNCIL: Office = {
   issueId: null,
   title: 'City Council, Ward 3',
   line: 'Fixture Alder, ZZ · pays $18,400 a year',
+  result: null,
   deadline: { flagLabel: '5 days to file', text: 'closes Fri, Nov 20' },
   href: '/office/fixture-city-council-ward-3',
 };
@@ -25,6 +26,7 @@ const TREASURER: Office = {
   issueId: null,
   title: 'County Treasurer',
   line: 'Fixture Wren County, ZZ · pays about $52,900 a year',
+  result: null,
   deadline: { flagLabel: null, text: 'closes Fri, Nov 27' },
   href: '/office/fixture-county-treasurer',
 };
@@ -34,6 +36,7 @@ const WATER: Office = {
   issueId: null,
   title: 'Water District Board',
   line: 'Fixture Pike Landing, ZZ · pay not known yet',
+  result: null,
   deadline: { flagLabel: null, text: 'filing deadline not known yet' },
   href: '/office/fixture-water-district-board',
 };
@@ -44,6 +47,7 @@ const CLERK: Office = {
   issueId: null,
   title: 'County Clerk',
   line: 'Fixture Wren County, ZZ · pays $61,200 a year',
+  result: null,
   deadline: null,
   href: '/office/fixture-county-clerk',
 };
@@ -53,6 +57,7 @@ const SCHOOLS: Office = {
   issueId: null,
   title: 'School Board',
   line: 'Fixture Alder, ZZ · pays $450 a month',
+  result: null,
   deadline: { flagLabel: null, text: 'opens Mon, Jan 4, 2027' },
   href: '/office/fixture-school-board',
 };
@@ -62,6 +67,7 @@ const FIRE: Office = {
   issueId: null,
   title: 'Fire District Board',
   line: 'Fixture Pike Landing, ZZ · unpaid',
+  result: null,
   deadline: { flagLabel: null, text: 'closed Fri, Nov 6' },
   href: '/office/fixture-fire-district-board',
 };
@@ -139,6 +145,45 @@ export const STATES = {
     ],
     testID: 'gallery.map-sheet-long-titles',
   },
+  // Rows with a last general on record: one more line under the row line.
+  wonBy: {
+    ...SHARED,
+    offices: [
+      { ...COUNCIL, result: 'Won by 12.8 points (530 votes) in 2024.' },
+      { ...TREASURER, result: 'Won by 10.4 points (5,400 votes) in 2024.' },
+      WATER,
+      CLERK,
+      SCHOOLS,
+      FIRE,
+    ],
+    testID: 'gallery.map-sheet-won-by',
+  },
+  // Nobody ran against the winner; the fourth row has no closing line under the sentence.
+  unopposed: {
+    ...SHARED,
+    offices: [
+      { ...COUNCIL, result: 'The winner ran unopposed in 2024.' },
+      TREASURER,
+      WATER,
+      { ...CLERK, result: 'The winner ran unopposed in 2022.' },
+      SCHOOLS,
+      FIRE,
+    ],
+    testID: 'gallery.map-sheet-unopposed',
+  },
+  // A count that is not certified yet says so in the sentence, which wraps and is never cut.
+  wonByUnofficial: {
+    ...SHARED,
+    offices: [
+      { ...COUNCIL, result: 'Won by 12.8 points (530 votes) in 2024, unofficial.' },
+      TREASURER,
+      WATER,
+      CLERK,
+      SCHOOLS,
+      FIRE,
+    ],
+    testID: 'gallery.map-sheet-won-by-unofficial',
+  },
 } as const satisfies Readonly<Record<string, MapSheetProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};
@@ -156,4 +201,7 @@ export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> 
   empty: WELL,
   zoomIn: WELL,
   longTitles: WELL,
+  wonBy: WELL,
+  unopposed: WELL,
+  wonByUnofficial: WELL,
 };

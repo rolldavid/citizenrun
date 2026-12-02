@@ -16,6 +16,8 @@ export type OfficeRowProps = {
   title: string;
   /** One line built by presentOfficeRow: place and pay, or a status the caller words. */
   line: string;
+  /** How the last general election went, in words, under `line`; null draws nothing. */
+  result: string | null;
   /** The closing text (C-DeadlineLine), with its date; null when the row shows none. */
   deadline: string | null;
   /** A C-Flag label when seven days or fewer remain; drawn before `deadline`. */
@@ -46,16 +48,22 @@ function WordSpace(): JSX.Element {
   );
 }
 
+/** A sentence without its full stop: the row's name closes each of its parts itself. */
+function withoutFullStop(sentence: string | null): string | null {
+  return sentence !== null && sentence.endsWith('.') ? sentence.slice(0, -1) : sentence;
+}
+
 /**
  * C-OfficeRow: an office as one row of a list of many. The office's tile, its title over two lines
- * at most, the row line, and under it the closing date after a flag at seven days or fewer; at the
- * right the action, else the tag, else a chevron. It never carries a Run button, a meter, a canvas
- * or a photo, and never a day count without its date.
+ * at most, the row line, the last result where one is known, and under it the closing date after a
+ * flag at seven days or fewer; at the right the action, else the tag, else a chevron. It never
+ * carries a Run button, a meter, a canvas or a photo, and never a day count without its date.
  */
 export function OfficeRow({
   illustration,
   title,
   line,
+  result,
   deadline,
   flag,
   tag,
@@ -70,9 +78,9 @@ export function OfficeRow({
         ? // C-OfficeRow's tag is always outline: a status drawn solid is worded in the line.
           { kind: 'tag', node: <Tag label={tag} variant="outline" /> }
         : { kind: 'chevron' };
-  // The name says what the row prints, in the order it is drawn: the title, the line, then the flag
-  // before the date.
-  const said = [title, line, deadline === null ? null : flag, deadline]
+  // The name says what the row prints, in the order it is drawn: the title, the line, the last
+  // result, then the flag before the date. The result is a sentence, and brings its own full stop.
+  const said = [title, line, withoutFullStop(result), deadline === null ? null : flag, deadline]
     .filter((part): part is string => part !== null && part !== '')
     .join('. ');
 
@@ -90,6 +98,15 @@ export function OfficeRow({
             <Text role="caption" tone="secondary" numberOfLines={1}>
               {line}
             </Text>
+            {result === null ? null : (
+              <>
+                <WordSpace />
+                {/* It wraps: a figure is never cut with an ellipsis. */}
+                <Text role="caption" tone="secondary">
+                  {result}
+                </Text>
+              </>
+            )}
             {deadline === null ? null : (
               <>
                 <WordSpace />
