@@ -1,6 +1,6 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
-import { IL_FIXTURES } from '../__fixtures__/il/index.ts';
+import { IL_FAMILY_FIXTURES, IL_FIXTURES } from '../__fixtures__/il/index.ts';
 import {
   MUNICIPAL_PARTISAN_OFFICES,
   PRECINCT_COMMITTEEPERSON,
@@ -8,10 +8,13 @@ import {
 } from '../__fixtures__/il/offices.ts';
 import { THURSDAY, toDayNumber } from '../dates.ts';
 import { fixtureOffice, runStateRulesSuite } from '../testing/check-fixtures.ts';
-import type { NotYetRolled, RuleDeclaration } from '../testing/check-fixtures.ts';
+import type { NotYetRolled, RuleDeclaration, StateSuiteInput } from '../testing/check-fixtures.ts';
 import type { ContestRef, OfficeRef, TrackKind, TrackOut } from '../types.ts';
 import { assertRunPlanTemplate } from './run-plan-table.ts';
 import { ilRules } from './il.ts';
+import { ilBaseRules } from './il/base.ts';
+import { IL_MUNI_NONPARTISAN_PRIMARY } from './il/municipal.ts';
+import { IL_SCHOOL_COLLEGE_NONPARTISAN } from './il/schools.ts';
 
 const GENERAL_PRIMARY_NEVER_ROLLS =
   'P.A. 103-586 puts the general primary petitions 141 to 134 days before the third Tuesday in March: the Mondays 25 to 31 October and 1 to 7 November, which no State holiday of 10 ILCS 5/1-6(b) reaches (Columbus Day is 8 to 14 October, Veterans Day 11 November); the earlier 113 to 106 days gave Mondays 22 November to 5 December; the 2022 close was fixed on Monday 14 March';
@@ -176,7 +179,64 @@ const partisanOfficeTypes = [
   'city-officer',
 ];
 
-runStateRulesSuite({
+/**
+ * The rules the family parts add (D-950), declared as each family's own test declares them: the
+ * municipal family's nonpartisan consolidated-primary papers and the schools family's community
+ * college trustees' papers. The party family's cases run on the base's `il_precinct_committee`,
+ * declared above; the counties family's fixtures hold contests only.
+ */
+const familyDeclaredRules: readonly RuleDeclaration[] = [
+  {
+    id: 'il.il_muni_nonpartisan_primary.nonpartisan',
+    trackSet: IL_MUNI_NONPARTISAN_PRIMARY,
+    track: 'nonpartisan',
+    rolled: {
+      never: true,
+      fields: ['opensOn', 'closesOn'],
+      reason:
+        'Nonpartisan municipal papers are filed 127 to 120 days (before P.A. 103-600, 99 to 92) before the last Tuesday in February: the Mondays 18 October to 1 November (15 to 29 November), which no State holiday of 10 ILCS 5/1-6(b) reaches',
+    },
+  },
+  {
+    id: 'il.il_muni_nonpartisan_primary.write_in',
+    trackSet: IL_MUNI_NONPARTISAN_PRIMARY,
+    track: 'write_in',
+    rolled: {
+      published: false,
+      contestKinds: ['primary'],
+      fields: [{ field: 'closesOn', weekday: THURSDAY }],
+      direction: 'next_business_day',
+      searchedYears: [2023, 2025, 2027],
+      rollCase: { year: 2043, field: 'closesOn', unrolled: '2042-12-25', expected: '2042-12-26' },
+      reason:
+        "The write-in declaration is due 61 days before the last Tuesday in February, a Thursday from 23 to 29 December; of Chicago's election years Christmas Day first meets it in 2043, and the 2023, 2025 and 2027 calendars show it unmoved",
+    },
+  },
+  {
+    id: 'il.il_school_college_nonpartisan.nonpartisan',
+    trackSet: IL_SCHOOL_COLLEGE_NONPARTISAN,
+    track: 'nonpartisan',
+    rolled: {
+      caseId: 'il-2025-consolidated-communityCollegeTrustee',
+      field: 'opensOn',
+      unrolled: '2024-11-11',
+      direction: 'next_business_day',
+    },
+  },
+  {
+    id: 'il.il_school_college_nonpartisan.write_in',
+    trackSet: IL_SCHOOL_COLLEGE_NONPARTISAN,
+    track: 'write_in',
+    rolled: {
+      never: true,
+      fields: ['closesOn'],
+      reason:
+        'The consolidated election write-in declaration is due 61 days before the first Tuesday in April, a Thursday from 30 January to 5 February that no State holiday of 10 ILCS 5/1-6(b) reaches',
+    },
+  },
+];
+
+const suite: StateSuiteInput = {
   state: 'IL',
   rules: ilRules,
   fixtures: IL_FIXTURES,
@@ -191,6 +251,21 @@ runStateRulesSuite({
   ],
   partisanOfficeTypes,
   partyPrimaryExempt: false,
+};
+
+describe("every family's fixtures reproduce the published calendars", () => {
+  // Every fixture, the families' included, through the composed module under each zone.
+  runStateRulesSuite({
+    ...suite,
+    fixtures: [...IL_FIXTURES, ...IL_FAMILY_FIXTURES],
+    declaredRules: [...declaredRules, ...familyDeclaredRules],
+  });
+});
+
+describe('the base answers as before', () => {
+  // The fixtures the module had before the families, through the base alone: the moved body
+  // answers exactly as the single module did.
+  runStateRulesSuite({ ...suite, rules: ilBaseRules });
 });
 
 function office(

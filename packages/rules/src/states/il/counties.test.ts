@@ -19,15 +19,15 @@ import {
 import type { StateSuiteInput } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef } from '../../types.ts';
-import { ilRules } from '../il.ts';
+import { ilBaseRules } from './base.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import { IL_COUNTY_COOK_GENERAL, ilCountiesPart } from './counties.ts';
 
-const rules = partRulesForTest('IL', ilCountiesPart, (year) => ilRules.holidays(year));
+const rules = partRulesForTest('IL', ilCountiesPart, (year) => ilBaseRules.holidays(year));
 const composed = composeStateRules({
   state: 'IL',
-  holidays: (year) => ilRules.holidays(year),
-  base: ilRules,
+  holidays: (year) => ilBaseRules.holidays(year),
+  base: ilBaseRules,
   parts: [ilCountiesPart],
 });
 
@@ -80,8 +80,8 @@ describe('Illinois counties family rules', () => {
     }
     expect(ilCountiesPart.schedules).toEqual([IL_COUNTY_COOK_GENERAL]);
     // Composed with the base, no id is declared twice and the base's ids are kept.
-    expect(composed.schedules).toEqual([...ilRules.schedules, IL_COUNTY_COOK_GENERAL]);
-    expect(composed.trackSets).toEqual(ilRules.trackSets);
+    expect(composed.schedules).toEqual([...ilBaseRules.schedules, IL_COUNTY_COOK_GENERAL]);
+    expect(composed.trackSets).toEqual(ilBaseRules.trackSets);
   });
 
   it('one track of each kind', () => {
@@ -108,7 +108,7 @@ describe('Illinois counties family rules', () => {
     expect(ilCountiesPart.runPlan('county-commission', 'party_primary', '2026-01-15')).toBeNull();
     for (const track of ['party_primary', 'independent'] as const) {
       const template = composed.runPlan('county-commission', track, '2026-01-15');
-      expect(template).toEqual(ilRules.runPlan('county-commission', track, '2026-01-15'));
+      expect(template).toEqual(ilBaseRules.runPlan('county-commission', track, '2026-01-15'));
       if (template === null) {
         throw new Error(`no ${track} run plan for a county board member`);
       }

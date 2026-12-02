@@ -1,5 +1,10 @@
-// Every Illinois fixture, in file-name order (PIPE-rules-fixtures rule 1).
+// Every Illinois fixture, in file-name order (PIPE-rules-fixtures rule 1), and the fixtures of
+// the office families whose rules parts the module composes (D-950).
 import type { RulesFixture } from '../../types.ts';
+import { IL_COUNTIES_FIXTURES } from './counties/index.ts';
+import { IL_MUNICIPAL_FIXTURES } from './municipal/index.ts';
+import { IL_PARTY_FIXTURES } from './party/index.ts';
+import { IL_SCHOOLS_FIXTURES } from './schools/index.ts';
 import { fixture as generalPrimaryCommittee2022 } from './2022-general-primary-committee.fixtures.ts';
 import { fixture as generalPrimary2022 } from './2022-general-primary.fixtures.ts';
 import { fixture as generalRetention2022 } from './2022-general-retention.fixtures.ts';
@@ -44,4 +49,14 @@ export const IL_FIXTURES: readonly RulesFixture[] = [
   consolidatedPrimaryWriteIn2027,
   consolidatedPrimary2027,
   consolidated2027,
+];
+
+export { IL_COUNTIES_FIXTURES, IL_MUNICIPAL_FIXTURES, IL_PARTY_FIXTURES, IL_SCHOOLS_FIXTURES };
+
+/** The families' fixtures, in the family order (counties, municipal, schools, party). */
+export const IL_FAMILY_FIXTURES: readonly RulesFixture[] = [
+  ...IL_COUNTIES_FIXTURES,
+  ...IL_MUNICIPAL_FIXTURES,
+  ...IL_SCHOOLS_FIXTURES,
+  ...IL_PARTY_FIXTURES,
 ];

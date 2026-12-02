@@ -22,7 +22,16 @@ import type { PilotRun, PilotUnits } from './harness.ts';
 const TODAY = '2026-11-16';
 const NOW = new Date('2026-11-16T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'il', 'statewide.yaml');
-const SINGLE_FILE = join(repoRoot(), 'data', 'templates', 'il.yaml');
+const SINGLE_FILE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'il',
+  'single-file',
+  'zz-il.yaml',
+);
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'il', 'statewide');
 const STATE = 'state:IL';
 

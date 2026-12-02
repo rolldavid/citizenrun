@@ -18,10 +18,10 @@ import type {
 } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef } from '../../types.ts';
-import { ilRules } from '../il.ts';
+import { ilBaseRules } from './base.ts';
 import { IL_MUNI_CHICAGO, IL_MUNI_NONPARTISAN_PRIMARY, ilMunicipalPart } from './municipal.ts';
 
-const rules = partRulesForTest('IL', ilMunicipalPart, (year) => ilRules.holidays(year));
+const rules = partRulesForTest('IL', ilMunicipalPart, (year) => ilBaseRules.holidays(year));
 
 const declaredRules: readonly RuleDeclaration[] = [
   {

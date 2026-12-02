@@ -7,7 +7,7 @@ import type { RuleDeclaration } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
-import { ilRules } from '../il.ts';
+import { ilBaseRules } from './base.ts';
 import {
   IL_PARTY_KEY_CYCLES,
   IL_PARTY_WARD_TOWNSHIP,
@@ -24,14 +24,14 @@ const OFFICIAL_HOSTS = [
 ];
 
 /** The Illinois module's State holidays (10 ILCS 5/1-6(b)). */
-const holidays = (year: number) => ilRules.holidays(year);
+const holidays = (year: number) => ilBaseRules.holidays(year);
 /** The part with the registered module's holidays (D-951). */
 const partRules = partRulesForTest('IL', ilPartyPart, holidays);
 /** The part over the base module, whose `il_precinct_committee` gives the committeepersons' tracks. */
 const composedRules = composeStateRules({
   state: 'IL',
   holidays,
-  base: ilRules,
+  base: ilBaseRules,
   parts: [ilPartyPart],
 });
 
@@ -89,7 +89,7 @@ describe('Illinois party part', () => {
     }
     // No id of the part is one the base module already exports; the fixtures run on each.
     for (const id of ilPartyPart.schedules) {
-      expect(ilRules.schedules).not.toContain(id);
+      expect(ilBaseRules.schedules).not.toContain(id);
       expect(IL_PARTY_FIXTURES.some((f) => f.contests.some((c) => c.office.schedule === id))).toBe(
         true,
       );

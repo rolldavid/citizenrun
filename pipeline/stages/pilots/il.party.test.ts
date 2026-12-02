@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { ilRules } from '@citizenrun/rules/states/il';
+import { ilBaseRules } from '@citizenrun/rules/states/il/base';
 import { ilPartyPart } from '@citizenrun/rules/states/il/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
@@ -25,14 +26,23 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-11-16';
 const NOW = new Date('2026-11-16T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'il', 'party.yaml');
-const SINGLE_FILE = join(repoRoot(), 'data', 'templates', 'il.yaml');
+const SINGLE_FILE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'il',
+  'single-file',
+  'zz-il.yaml',
+);
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'il', 'party');
 const PARTY_KEYS = ['precinct-committeeperson', 'ward-or-township-committeeperson'];
 
 const MODULE: StateRules = composeStateRules({
   state: 'IL',
   holidays: (year) => ilRules.holidays(year),
-  base: ilRules,
+  base: ilBaseRules,
   parts: [ilPartyPart],
 });
 
@@ -75,7 +85,7 @@ beforeAll(async () => {
   rules = composeStateRules({
     state: 'IL',
     holidays: (year) => ilRules.holidays(year),
-    base: ilRules,
+    base: ilBaseRules,
     parts: [ilPartyPart, stubPart(fragment)],
   });
   scratch = await mkdtemp(join(tmpdir(), 'il-party-'));

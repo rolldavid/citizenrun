@@ -19,12 +19,12 @@ import {
 import type { RuleDeclaration, StateSuiteInput } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, TrackOut } from '../../types.ts';
-import { ilRules } from '../il.ts';
+import { ilBaseRules } from './base.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import { IL_SCHOOL_COLLEGE_NONPARTISAN, ilSchoolsPart } from './schools.ts';
 
 /** The part alone, with the registered module's State holidays. */
-const stateHolidays = (year: number) => ilRules.holidays(year);
+const stateHolidays = (year: number) => ilBaseRules.holidays(year);
 const partAlone = partRulesForTest('IL', ilSchoolsPart, stateHolidays);
 /**
  * The part composed with the base module: the trustee's office is elected on the base's
@@ -34,7 +34,7 @@ const rules = composeStateRules({
   state: 'IL',
   holidays: stateHolidays,
   parts: [ilSchoolsPart],
-  base: ilRules,
+  base: ilBaseRules,
 });
 
 const declaredRules: readonly RuleDeclaration[] = [
@@ -102,7 +102,7 @@ describe('IL school and education rules', () => {
     for (const id of [...ilSchoolsPart.schedules, ...ilSchoolsPart.trackSets]) {
       expect(id.startsWith('il_school_'), id).toBe(true);
     }
-    const base = new Set([...ilRules.schedules, ...ilRules.trackSets]);
+    const base = new Set([...ilBaseRules.schedules, ...ilBaseRules.trackSets]);
     for (const id of ilSchoolsPart.trackSets) {
       expect(base.has(id), id).toBe(false);
     }
@@ -137,7 +137,7 @@ describe('IL school and education rules', () => {
   it('run plans pass the shared check', () => {
     // The part adds no run plan: a trustee's plan is the base module's nonpartisan template.
     expect(ilSchoolsPart.runPlanOfficeTypes).toEqual([]);
-    const template = ilRules.runPlan('community-college-board', 'nonpartisan', '2026-11-16');
+    const template = ilBaseRules.runPlan('community-college-board', 'nonpartisan', '2026-11-16');
     expect(template).not.toBeNull();
     if (template !== null) {
       expect(() => {

@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { ilRules } from '@citizenrun/rules/states/il';
+import { ilBaseRules } from '@citizenrun/rules/states/il/base';
 import { ilCountiesPart } from '@citizenrun/rules/states/il/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
@@ -26,7 +27,16 @@ const TODAY = '2026-11-16';
 const NOW = new Date('2026-11-16T12:00:00.000Z');
 const TEMPLATES = join(repoRoot(), 'data', 'templates');
 const FRAGMENT = join(TEMPLATES, 'il', 'counties.yaml');
-const SINGLE_FILE = join(TEMPLATES, 'il.yaml');
+const SINGLE_FILE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'il',
+  'single-file',
+  'zz-il.yaml',
+);
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'il', 'counties');
 
 const COOK_COUNTY = 'census:102545';
@@ -36,7 +46,7 @@ const DEKALB_TOWNSHIP = 'census:162841';
 const composed = composeStateRules({
   state: 'IL',
   holidays: (year) => ilRules.holidays(year),
-  base: ilRules,
+  base: ilBaseRules,
   parts: [ilCountiesPart],
 });
 
@@ -75,7 +85,7 @@ function withStubbedIds(template: StateTemplate, stubbed: readonly string[]): St
   return composeStateRules({
     state: 'IL',
     holidays: (year) => ilRules.holidays(year),
-    base: ilRules,
+    base: ilBaseRules,
     parts: [ilCountiesPart, stubs],
   });
 }

@@ -1,3 +1,6 @@
+# data/templates/il.yaml as it stood when the folder data/templates/il/ became Illinois's
+# template (D-950): the family tests compare the entries they moved with it. Not read by the
+# pipeline.
 schema_version: 1
 state: 'IL'
 name: 'Illinois'
