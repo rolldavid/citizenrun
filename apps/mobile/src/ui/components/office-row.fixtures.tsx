@@ -97,7 +97,7 @@ export const STATES = {
     ...RUNNING,
     illustration: 'water-district-board',
     title:
-      'Fixture Regional Water Quality Control and Groundwater Management District Board of Directors, Seat 4, Lower Basin II',
+      'Fixture Regional Water Quality Control and Groundwater Management District Board of Directors, Seat 4, Lower Basin Ridge',
     line: 'Only you can see this',
     href: '/office/fixture-water-quality-district-seat-4/run',
     testID: 'gallery.office-row-running-long-title',
