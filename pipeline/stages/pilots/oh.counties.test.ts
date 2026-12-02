@@ -303,6 +303,15 @@ describe('Ohio counties fragment', () => {
     expect(after.get('prosecuting-attorney')?.job_restrictions.map((e) => e.kind)).toEqual([
       'outside_employment_ban',
     ]);
+    // Summit's charter: electors of the county, residence for council (sec. 3.01.3), no other office.
+    expect(kinds('summit-council-district')).toEqual([
+      ['registered_voter', 'Summit County Charter sec. 3.01.1'],
+      ['residency', 'Summit County Charter sec. 3.01.3'],
+      ['residency', 'Summit County Charter sec. 3.01.3'],
+    ]);
+    expect(kinds('summit-county-executive')).toEqual([
+      ['registered_voter', 'Summit County Charter sec. 2.01'],
+    ]);
   });
 
   it('each saved unit expands to its offices', () => {

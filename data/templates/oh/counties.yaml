@@ -1012,8 +1012,18 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'elector of the county when the declaration of candidacy is filed'
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'Any candidate for election as County Executive shall be an elector of the County at the time filing of the declaration of candidacy'
+            citation: 'Summit County Charter sec. 2.01'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other employment or public office unless the County Council authorizes it'
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'shall not, except as authorized by the County Council, hold or accept other employment or public office.'
+            citation: 'Summit County Charter sec. 2.01'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1061,8 +1071,23 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'elector of the county when the declaration of candidacy is filed'
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'County Council candidates shall be electors of the County at the time of filing declarations of candidacy'
+            citation: 'Summit County Charter sec. 3.01.1'
+          - kind: 'residency'
+            value: 'resident of the county for at least 60 days before filing'
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'County Council candidates shall be residents of the County for at least sixty (60) days immediately prior to filing of candidacy or appointment to fill a vacancy.'
+            citation: 'Summit County Charter sec. 3.01.3'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other public office and no county employment'
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'shall not hold or accept other public office or be employed by the County.'
+            citation: 'Summit County Charter sec. 3.01.1'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1102,8 +1127,28 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'elector of the county when the declaration of candidacy is filed'
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'County Council candidates shall be electors of the County at the time of filing declarations of candidacy'
+            citation: 'Summit County Charter sec. 3.01.1'
+          - kind: 'residency'
+            value: 'resident of the county for at least 60 days before filing'
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'County Council candidates shall be residents of the County for at least sixty (60) days immediately prior to filing of candidacy or appointment to fill a vacancy.'
+            citation: 'Summit County Charter sec. 3.01.3'
+          - kind: 'residency'
+            value: 'resident of the district for at least 30 days before filing'
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'District County Council candidates shall be residents of the district to be served for at least thirty (30) days immediately prior to filing of candidacy or appointment to fill a vacancy.'
+            citation: 'Summit County Charter sec. 3.01.3'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other public office and no county employment'
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'shall not hold or accept other public office or be employed by the County.'
+            citation: 'Summit County Charter sec. 3.01.1'
         district: null
         wikidata_position: null
         roster_url: null
@@ -1151,8 +1196,18 @@ government_types:
           local: true
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'elector of the county when the declaration of candidacy is filed'
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'Any candidate for election as County Fiscal Officer shall be an elector of the County at the time of the declaration of candidacy'
+            citation: 'Summit County Charter sec. 4.01(2)(c)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other employment or public office unless the County Council authorizes it'
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'shall not, except as authorized by County Council, hold or accept other employment or public office.'
+            citation: 'Summit County Charter sec. 4.01(2)(c)'
         district: null
         wikidata_position: null
         roster_url: null
