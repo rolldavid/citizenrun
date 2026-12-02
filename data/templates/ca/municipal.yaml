@@ -1,0 +1,15 @@
+# California: municipalities (PIPE-template-schema, the municipal fragment).
+schema_version: 1
+state: CA
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=36503
+      quote: Except as otherwise provided in this title, all elective city offices shall be filled by the city electorate at a general municipal election.
+      citation: Cal. Government Code § 36503
+    offices: []
