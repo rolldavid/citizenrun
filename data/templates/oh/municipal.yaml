@@ -16,10 +16,10 @@ government_types:
       - key: village-mayor
         office_type: mayor
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: 1999
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -67,10 +67,10 @@ government_types:
       - key: village-council
         office_type: city-council
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: 1999
-        title: "{jurisdiction} Council"
+        title: '{jurisdiction} Council'
         seats:
           arrangement: at_large
           count:
@@ -135,10 +135,10 @@ government_types:
       - key: village-clerk
         office_type: city-officer
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: 1999
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -181,10 +181,10 @@ government_types:
       - key: village-treasurer
         office_type: city-officer
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: 1999
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -227,10 +227,10 @@ government_types:
       - key: larger-village-mayor
         office_type: mayor
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: 2000
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -274,10 +274,10 @@ government_types:
       - key: larger-village-council
         office_type: city-council
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: 2000
           population_max: null
-        title: "{jurisdiction} Council"
+        title: '{jurisdiction} Council'
         seats:
           arrangement: at_large
           count:
@@ -338,10 +338,10 @@ government_types:
       - key: larger-village-clerk
         office_type: city-officer
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: 2000
           population_max: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -380,10 +380,10 @@ government_types:
       - key: larger-village-treasurer
         office_type: city-officer
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: 2000
           population_max: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -422,10 +422,10 @@ government_types:
       - key: city-mayor
         office_type: mayor
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -464,10 +464,10 @@ government_types:
       - key: city-council-at-large
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council, At Large"
+        title: '{jurisdiction} Council, At Large'
         seats:
           arrangement: at_large
           count:
@@ -516,10 +516,10 @@ government_types:
       - key: city-council-4-wards
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: 24999
-        title: "{jurisdiction} Council, {label}"
+        title: '{jurisdiction} Council, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -568,10 +568,10 @@ government_types:
       - key: city-council-6-wards
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 25000
           population_max: 39999
-        title: "{jurisdiction} Council, {label}"
+        title: '{jurisdiction} Council, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -620,10 +620,10 @@ government_types:
       - key: city-council-7-wards
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 40000
           population_max: 54999
-        title: "{jurisdiction} Council, {label}"
+        title: '{jurisdiction} Council, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -672,10 +672,10 @@ government_types:
       - key: city-council-8-wards
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 55000
           population_max: 69999
-        title: "{jurisdiction} Council, {label}"
+        title: '{jurisdiction} Council, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -724,10 +724,10 @@ government_types:
       - key: city-council-9-wards
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 70000
           population_max: 84999
-        title: "{jurisdiction} Council, {label}"
+        title: '{jurisdiction} Council, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -776,10 +776,10 @@ government_types:
       - key: city-council-10-wards
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 85000
           population_max: 99999
-        title: "{jurisdiction} Council, {label}"
+        title: '{jurisdiction} Council, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -828,10 +828,10 @@ government_types:
       - key: city-council-11-wards
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 100000
           population_max: 114999
-        title: "{jurisdiction} Council, {label}"
+        title: '{jurisdiction} Council, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -880,10 +880,10 @@ government_types:
       - key: city-council-12-wards
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 115000
           population_max: 129999
-        title: "{jurisdiction} Council, {label}"
+        title: '{jurisdiction} Council, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -932,10 +932,10 @@ government_types:
       - key: city-council-13-wards
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 130000
           population_max: 144999
-        title: "{jurisdiction} Council, {label}"
+        title: '{jurisdiction} Council, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -984,10 +984,10 @@ government_types:
       - key: city-council-14-wards
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 145000
           population_max: null
-        title: "{jurisdiction} Council, {label}"
+        title: '{jurisdiction} Council, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1036,10 +1036,10 @@ government_types:
       - key: city-council-president
         office_type: city-officer
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} President of Council"
+        title: '{jurisdiction} President of Council'
         seats:
           arrangement: at_large
           count:
@@ -1078,10 +1078,10 @@ government_types:
       - key: city-auditor
         office_type: city-officer
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Auditor"
+        title: '{jurisdiction} Auditor'
         seats:
           arrangement: at_large
           count:
@@ -1120,10 +1120,10 @@ government_types:
       - key: city-treasurer
         office_type: city-officer
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -1162,10 +1162,10 @@ government_types:
       - key: city-director-of-law
         office_type: city-officer
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Director of Law"
+        title: '{jurisdiction} Director of Law'
         seats:
           arrangement: at_large
           count:
@@ -1215,7 +1215,7 @@ government_types:
       - key: township-trustee
         office_type: township-board
         applies_to: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count:
@@ -1264,7 +1264,7 @@ government_types:
       - key: township-fiscal-officer
         office_type: city-officer
         applies_to: null
-        title: "{jurisdiction} Fiscal Officer"
+        title: '{jurisdiction} Fiscal Officer'
         seats:
           arrangement: at_large
           count:
