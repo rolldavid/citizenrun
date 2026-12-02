@@ -74,7 +74,7 @@ export const OfficeEntrySchema = z.strictObject({
     arrangement: z.enum(['at_large', 'by_district', 'mixed']),
     count: cited(z.int().min(1)).nullable(), // at-large seats
     district_count: cited(z.int().min(1)).nullable(), // by-district seats
-    label_pattern: text(60).nullable(), // 'District {n}'
+    label_pattern: text(60).nullable(), // 'District {n}', or 'District {letter}' for lettered districts (label tokens)
   }),
   body_size: cited(z.int().min(1)).nullable(),
   stagger: z.array(StaggerGroupSchema).max(6), // empty: every seat is elected together; a by_district office carries no group (PIPE-expand step 10)
@@ -103,6 +103,9 @@ export const OfficeEntrySchema = z.strictObject({
     .regex(/^Q\d+$/)
     .nullable(), // statewide offices (D-315)
   roster_url: SafeUrlSchema.nullable(), // statewide offices: the agency's roster page (D-315)
+  // PIPE-template-schema: the entry of a body each unit sets beside the type's other
+  // entries (PIPE-expand step 2); absent: an ordinary entry
+  placeholder: z.literal(true).optional(),
 });
 
 export const GovernmentTypeSchema = z.strictObject({
@@ -111,7 +114,7 @@ export const GovernmentTypeSchema = z.strictObject({
   unit_type_codes: z.array(z.int().min(1).max(5)).nullable(), // narrows by the listing's UNIT_TYPE code
   school_levels: z.array(text(100)).nullable(), // narrows by SCHOOL_LEVEL_DESCRIPTION
   elected: cited(z.boolean()), // false: no offices and no placeholder
-  offices: z.array(OfficeEntrySchema).max(40),
+  offices: z.array(OfficeEntrySchema).max(120), // PIPE-template-schema: 120 (40 before)
 });
 
 export const SpecialDistrictBlockSchema = z.strictObject({
@@ -145,9 +148,32 @@ export const ChamberEntrySchema = z.strictObject({
       // null: one seat per district
       count: cited(z.int().min(2).max(10)),
       arrangement: z.enum(['together', 'positions']), // elected together (one office) or as numbered positions (one office each)
-      position_label_pattern: text(60).nullable(), // 'Position {n}' when arrangement is 'positions'
+      position_label_pattern: text(60).nullable(), // 'Position {n}' when arrangement is 'positions'; 'Position {letter}' where the statute letters them
     })
     .nullable(),
+  // PIPE-template-schema: districts that elect another number of members than
+  // seats_per_district gives; absent: every district follows seats_per_district
+  seats_by_district: z
+    .array(
+      z.strictObject({
+        districts: z.array(text(20)).min(1), // district labels, written as district_groups lists write them ('26A')
+        count: cited(z.int().min(1).max(10)), // 1: one office with one seat; 2 or more: seats_per_district's arrangement ('together' when it is null)
+      }),
+    )
+    .max(20)
+    .optional(),
+  // PIPE-template-schema: districts that overlay two or more SLDL districts and elect
+  // their own members; absent: the chamber has no floterial district
+  floterial_districts: z
+    .array(
+      z.strictObject({
+        label: text(20), // the floterial district as the statute names it
+        components: z.array(text(20)).min(2), // its component districts' labels
+        count: cited(z.int().min(1).max(10)), // members it elects
+      }),
+    )
+    .max(80)
+    .optional(),
   district_groups: z
     .array(
       z.strictObject({
@@ -156,6 +182,9 @@ export const ChamberEntrySchema = z.strictObject({
         districts: z.union([z.enum(['odd', 'even', 'all']), z.array(text(20)).min(1)]),
         every: z.int().min(1).max(12),
         first: z.int().min(1990).max(2100),
+        // PIPE-template-schema: seats of each district elected at one election of
+        // the group (one of two senators); absent: every seat
+        seats_up: z.int().min(1).max(10).optional(),
       }),
     )
     .min(1),
@@ -199,7 +228,8 @@ export const StateTemplateSchema = z.strictObject({
     z.strictObject({
       id: z.string().regex(/^[a-z0-9-]+$/),
       name: text(120),
-      counties: z.array(z.string().regex(/^\d{5}$/)).min(1), // a county GEOID
+      // a county GEOID, or a COUSUB GEOID (PIPE-geometry)
+      counties: z.array(z.string().regex(/^(\d{5}|\d{10})$/)).min(1),
       source_url: SafeUrlSchema,
       quote: text(2000),
       citation: text(300),

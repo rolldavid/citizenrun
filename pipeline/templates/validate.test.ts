@@ -8,7 +8,12 @@ import { ZZ_RULES } from './__fixtures__/zz-rules.ts';
 import { WA_EXAMPLE_RULES } from './__fixtures__/zz-wa-rules.ts';
 import { fillWaExample } from './__fixtures__/zz-wa-worked-example.values.ts';
 import type { TemplateError } from './errors.ts';
-import { STATES_WITHOUT_SLDL, templateOfficeEntries, validateTemplateText } from './validate.ts';
+import {
+  STATES_WITHOUT_SLDL,
+  floterialLabelErrors,
+  templateOfficeEntries,
+  validateTemplateText,
+} from './validate.ts';
 import type { ValidateContext } from './validate.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__');
@@ -47,6 +52,16 @@ function brokenZz(change: (t: Mutable) => void): string {
   const template = parse(zzText) as Mutable; // the fixture parses to a mapping
   change(template);
   return stringify(template);
+}
+
+/** A cited fixture value. */
+function fixtureCited(value: number): Mutable {
+  return {
+    value,
+    source_url: 'https://example.test/zz/code',
+    quote: 'Fixture text: a fixture count.',
+    citation: 'ZZ Fixture Code 40',
+  };
 }
 
 function at(value: unknown, ...keys: (string | number)[]): Mutable {
@@ -238,6 +253,191 @@ describe('validateTemplateText', () => {
     const errors = errorsOf('schema_version: 1\nstate: [ZZ\n', zzContext());
     expect(errors.length).toBeGreaterThan(0);
     expect(errors.every((error) => /^line \d+$/.test(error.path))).toBe(true);
+  });
+
+  it('a district named twice in seats_by_district is refused', () => {
+    const text = brokenZz((t) => {
+      at(t, 'legislature', 1).seats_by_district = [
+        { districts: ['1A'], count: fixtureCited(1) },
+        { districts: ['1A'], count: fixtureCited(1) },
+      ];
+    });
+    const errors = errorsOf(text, zzContext());
+    expect(errors).toEqual([
+      { path: 'legislature.1.seats_by_district.1.districts.0', message: 'district 1A named twice' },
+    ]);
+  });
+
+  it('seats_up on a positions chamber is refused', () => {
+    const text = brokenZz((t) => {
+      at(t, 'legislature', 1, 'district_groups', 0).seats_up = 1;
+    });
+    expect(paths(text, zzContext())).toEqual(['legislature.1.district_groups.0.seats_up']);
+  });
+
+  it('seats_up is accepted below a together count and refused at it or without one', () => {
+    const together = (seatsUp: number) =>
+      brokenZz((t) => {
+        at(t, 'legislature', 1, 'seats_per_district').arrangement = 'together';
+        at(t, 'legislature', 1, 'district_groups', 0).seats_up = seatsUp;
+      });
+    expect(paths(together(1), zzContext())).toEqual([]);
+    expect(paths(together(2), zzContext())).toEqual(['legislature.1.district_groups.0.seats_up']);
+    const single = brokenZz((t) => {
+      at(t, 'legislature', 0, 'district_groups', 0).seats_up = 1;
+    });
+    expect(paths(single, zzContext())).toEqual(['legislature.0.district_groups.0.seats_up']);
+  });
+
+  it('a 27th letter is refused', () => {
+    const lettered = (districts: number) =>
+      brokenZz((t) => {
+        const seats = at(t, 'government_types', 1, 'offices', 0, 'seats');
+        seats.label_pattern = 'Seat {letter}';
+        seats.district_count = fixtureCited(districts);
+      });
+    expect(paths(lettered(26), zzContext())).toEqual([]);
+    const errors = errorsOf(lettered(27), zzContext());
+    expect(errors).toEqual([
+      {
+        path: 'government_types.1.offices.0.seats.label_pattern',
+        message: 'a {letter} pattern serves at most 26 districts',
+      },
+    ]);
+  });
+
+  it('a floterial label equal to an SLDL label is refused', () => {
+    const text = brokenZz((t) => {
+      at(t, 'legislature', 1).floterial_districts = [
+        { label: '2', components: ['1', '2'], count: fixtureCited(1) },
+      ];
+    });
+    expect(paths(text, zzContext())).toEqual([]);
+    expect(errorsOf(text, zzContext({ sldlLabels: new Set(['1', '2']) }))).toEqual([
+      { path: 'legislature.1.floterial_districts.0.label', message: 'floterial_label_taken:2' },
+    ]);
+  });
+
+  it('two floterial items with one label are refused', () => {
+    const text = brokenZz((t) => {
+      at(t, 'legislature', 1).floterial_districts = [
+        { label: 'F1', components: ['1', '2'], count: fixtureCited(1) },
+        { label: 'F1', components: ['2', '3'], count: fixtureCited(1) },
+      ];
+    });
+    expect(paths(text, zzContext())).toEqual(['legislature.1.floterial_districts.1.label']);
+  });
+
+  it('a floterial component outside the SLDL labels is refused', () => {
+    const text = brokenZz((t) => {
+      at(t, 'legislature', 1).floterial_districts = [
+        { label: 'F1', components: ['1', '3'], count: fixtureCited(1) },
+      ];
+    });
+    expect(errorsOf(text, zzContext({ sldlLabels: new Set(['1', '2']) }))).toEqual([
+      {
+        path: 'legislature.1.floterial_districts.0.components.1',
+        message: 'floterial_component_unknown:3',
+      },
+    ]);
+    expect(paths(text, zzContext({ sldlLabels: null }))).toEqual([]);
+    const result = validateTemplateText(text, zzContext());
+    if (!result.ok) {
+      throw new Error('the floterial copy validates without SLDL labels');
+    }
+    expect(floterialLabelErrors(result.template, new Set(['1', '2', '3']))).toEqual([]);
+  });
+
+  it('floterial districts on a senate entry are refused', () => {
+    const text = brokenZz((t) => {
+      at(t, 'legislature', 0).floterial_districts = [
+        { label: 'F1', components: ['1', '2'], count: fixtureCited(1) },
+      ];
+    });
+    expect(paths(text, zzContext())).toEqual(['legislature.0.floterial_districts']);
+  });
+
+  it('a county-union statewide entry needs no position', () => {
+    const text = brokenZz((t) => {
+      (t['county_sets'] as unknown[]).push({ ...at(t, 'county_sets', 0), id: 'c1' });
+      (t['statewide'] as unknown[]).push({
+        ...at(t, 'statewide', 1),
+        key: 'county-union-office',
+        district: { county_union: 'c1' },
+        wikidata_position: null,
+      });
+    });
+    expect(paths(text, zzContext())).toEqual([]);
+  });
+
+  it('a plain statewide entry still needs one', () => {
+    const text = brokenZz((t) => {
+      (t['statewide'] as unknown[]).push({
+        ...at(t, 'statewide', 1),
+        key: 'county-union-office',
+        district: null,
+        wikidata_position: null,
+      });
+    });
+    expect(paths(text, zzContext())).toEqual(['statewide.3.wikidata_position']);
+  });
+
+  it('120 entries validate, 121 fail', () => {
+    const withEntries = (n: number) =>
+      brokenZz((t) => {
+        const sheriff = at(t, 'government_types', 0, 'offices', 1);
+        at(t, 'government_types', 0).offices = Array.from({ length: n }, (_, i) => ({
+          ...structuredClone(sheriff),
+          key: `fixture-office-${String(i + 1)}`,
+        }));
+      });
+    expect(paths(withEntries(120), zzContext())).toEqual([]);
+    expect(paths(withEntries(121), zzContext())).toEqual(['government_types.0.offices']);
+  });
+
+  it('a placeholder entry with a count is refused', () => {
+    const withPlaceholder = (count: unknown) =>
+      brokenZz((t) => {
+        const council = at(t, 'government_types', 1, 'offices', 0);
+        (at(t, 'government_types', 1).offices as unknown[]).push({
+          ...council,
+          key: 'city-council-placeholder',
+          seats: { arrangement: 'at_large', count, district_count: null, label_pattern: null },
+          placeholder: true,
+        });
+      });
+    expect(paths(withPlaceholder(null), zzContext())).toEqual([]);
+    expect(errorsOf(withPlaceholder(fixtureCited(5)), zzContext())).toEqual([
+      {
+        path: 'government_types.1.offices.1.placeholder',
+        message: 'a placeholder entry has no seats.count',
+      },
+    ]);
+  });
+
+  it('an at-large entry without a count still needs one unless it is a placeholder', () => {
+    const text = brokenZz((t) => {
+      at(t, 'government_types', 0, 'offices', 1, 'seats').count = null;
+    });
+    expect(paths(text, zzContext())).toEqual(['government_types.0.offices.1.seats.count']);
+  });
+
+  it('a placeholder entry outside government_types is refused', () => {
+    const text = brokenZz((t) => {
+      const governor = at(t, 'statewide', 0);
+      (t['statewide'] as unknown[]).push({
+        ...governor,
+        key: 'governor-placeholder',
+        seats: { ...at(t, 'statewide', 0, 'seats'), count: null },
+        placeholder: true,
+      });
+    });
+    expect(errorsOf(text, zzContext())).toEqual([
+      {
+        path: 'statewide.3.placeholder',
+        message: 'a placeholder entry sits in a government type',
+      },
+    ]);
   });
 
   it('lists every office entry with its path, scope and owner', () => {
