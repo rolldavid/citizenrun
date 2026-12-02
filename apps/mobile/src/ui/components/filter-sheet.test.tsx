@@ -216,6 +216,9 @@ describe('FilterSheet', () => {
     // A card panel of the filter panel's width on the surface.
     expect(parseFloat(panel.style.width)).toBe(size.filterPanel);
     expect(panel.style.backgroundColor).toBe(written(color.light.surface));
+    // The panel gives way to a place lower than its sections, so its body scrolls inside it.
+    expect(panel.style.flexShrink).toBe('1');
+    expect(panel.style.overflow).toBe('hidden');
     const heading = within(panel).getByRole('heading', { level: 2, name: 'Filters' });
     expect(headingsIn(panel)).toEqual(['Filters', ...SECTION_LABELS]);
     // Focus moves to the heading's place when the panel opens.

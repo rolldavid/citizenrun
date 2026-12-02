@@ -71,8 +71,9 @@ const SCOPES: readonly ExploreScope[] = ['mine', 'state', 'nation'];
 
 const CHIPS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
 const NOTE: ViewStyle = { paddingTop: space.x2 };
-// The panel stands at the top of its row and is never higher than it.
-const PANEL_SLOT: ViewStyle = { alignSelf: 'flex-start', maxHeight: '100%' };
+// The panel stands at the top of its row and is never higher than it: the slot is as high as the
+// row, and the panel gives way inside it.
+const PANEL_SLOT: ViewStyle = { alignSelf: 'stretch', minHeight: 0 };
 
 /** The step an arrow key takes through a section's chips: on to the next, or back to the one before. */
 function stepOf(key: string): 1 | -1 | null {

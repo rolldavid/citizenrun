@@ -208,6 +208,12 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
       page.getByTestId(explore.gridList).getByRole('link', { name: unknownPay }),
       'no card in the result says its pay is not known',
     ).toHaveCount(0);
+    if (desktop) {
+      // The panel is no higher than the screen: its body scrolled to the choice, and nothing else moved.
+      await expect(page.getByTestId(explore.searchField)).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId(explore.filter.id('clear'))).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId(explore.filter.id('close'))).toBeInViewport({ ratio: 1 });
+    }
     await expectNoA11yViolations(page);
     await shot(page, 'explore-filters');
 
