@@ -1,0 +1,59 @@
+# California: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+schema_version: 1
+state: CA
+party_committee:
+  selection:
+    value: primary_ballot
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=7225
+    quote: At every presidential primary election, a county central committee may be elected in each county.
+    citation: Cal. Elections Code § 7225
+  unit: district
+  seats_rule:
+    value: members elected by supervisor district, the number from each district computed from the vote for Governor
+    source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=7200
+    quote: '(a)In each county containing less than five Assembly districts, a county committee shall be elected by supervisor districts, and the number to be elected from any supervisor district shall be determined as follows:'
+    citation: Cal. Elections Code § 7200(a)
+  term_years: null
+  parties:
+    - democratic
+    - republican
+    - american_independent
+    - green
+    - libertarian
+    - peace_and_freedom
+  offices:
+    - key: county-central-committee
+      office_type: party-committee
+      applies_to: null
+      title: '{jurisdiction} County Central Committee Member'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: ca_presidential_primary_committee
+      track_set: ca_party_committee
+      partisan:
+        value: true
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+        quote: (c)The Legislature shall provide for partisan elections for presidential candidates, and political party and party central committees,
+        citation: Cal. Const. art. II, § 5(c)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: other
+          value: nominated by the voters of the Assembly or supervisorial district
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=7227
+          quote: In each county the name of each candidate for member of a committee shall appear upon the ballot only upon the filing of a nomination paper
+          citation: Cal. Elections Code § 7227
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
