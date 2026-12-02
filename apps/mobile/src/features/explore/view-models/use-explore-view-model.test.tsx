@@ -821,6 +821,41 @@ describe('useExploreViewModel', () => {
     expect(dataOf(hook).map.sheet).toBeNull();
   });
 
+  it('the place sheet reads every page of the place', async () => {
+    useRoutes({
+      'GET /v1/offices': (request) =>
+        request.query.cursor === 'second'
+          ? json(200, officePage([WATER, SCHOOL], null))
+          : json(200, { ...officePage([TREASURER, COMMISSION], 4), nextCursor: 'second' }),
+    });
+    const hook = await withMap();
+    act(() => {
+      propsOf(hook).onSelectionChange(
+        {
+          kind: 'district',
+          districtId: 'd-fixture-county',
+          tileId: 9,
+          level: 'county',
+          name: 'Fixture County',
+          officeCount: null,
+          outline: null,
+        },
+        'press',
+      );
+    });
+    await until(() => dataOf(hook).map.sheet?.offices.status === 'end');
+    expect(requests('GET', '/v1/offices').map((request) => request.query)).toEqual([
+      { district: 'd-fixture-county', sort: 'opportunity', limit: '20' },
+      { district: 'd-fixture-county', sort: 'opportunity', limit: '20', cursor: 'second' },
+    ]);
+    expect(dataOf(hook).map.sheet?.offices.items.map((entry) => entry.office.id)).toEqual([
+      TREASURER.id,
+      COMMISSION.id,
+      WATER.id,
+      SCHOOL.id,
+    ]);
+  });
+
   it('hovering a sheet row highlights its district', async () => {
     useRoutes({ 'GET /v1/offices': json(200, officePage([WATER, TREASURER], 2)) });
     const hook = await withMap();

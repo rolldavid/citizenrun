@@ -375,6 +375,17 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     [sheetQuery.data],
   );
   const sheetEntries = useMemo(() => sheetOffices.map(toEntry), [sheetOffices, toEntry]);
+  // The sheet lists every office of the place and asks for no next page itself, so its pages are
+  // read here one after another. A page that fails stops the reading; the rows read stay.
+  const {
+    hasNextPage: sheetHasNext,
+    isFetching: sheetFetching,
+    isFetchNextPageError: sheetNextFailed,
+    fetchNextPage: fetchNextSheetPage,
+  } = sheetQuery;
+  useEffect(() => {
+    if (sheetHasNext && !sheetFetching && !sheetNextFailed) void fetchNextSheetPage();
+  }, [sheetHasNext, sheetFetching, sheetNextFailed, fetchNextSheetPage]);
 
   const closeSearch = useCallback(() => {
     const live = liveRef.current;
