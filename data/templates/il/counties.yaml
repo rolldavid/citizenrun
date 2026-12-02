@@ -1,0 +1,723 @@
+schema_version: 1
+state: 'IL'
+county_pay: 'mixed'
+calendar_pages:
+  - url: 'https://www.cookcountyclerkil.gov/elections/candidates-and-elected-officials/2027-info-candidates'
+    scope: 'county'
+    notes: 'Cook County Clerk: filing periods, caucus certificates and write-in deadlines for the 2027 consolidated elections'
+  - url: 'https://www.cookcountyclerkil.gov/elections/candidates-and-elected-officials/2026-info-candidates'
+    scope: 'county'
+    notes: 'Cook County Clerk: 2026 primary and general election filing dates'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+      quote: '(c) Each county shall elect a sheriff, county clerk and treasurer and may elect or appoint a coroner, recorder, assessor, auditor and such other officers as provided by law or by county ordinance.'
+      citation: 'Ill. Const. art. VII, sec. 4(c)'
+    offices:
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+            quote: '(c) Each county shall elect a sheriff, county clerk and treasurer and may elect or appoint a coroner, recorder, assessor, auditor and such other officers as provided by law or by county ordinance.'
+            citation: 'Ill. Const. art. VII, sec. 4(c)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-17.htm'
+          quote: 'The Sheriff of each county shall be elected at the general election in 1978 and at the general election every 4 years thereafter.'
+          citation: '10 ILCS 5/2A-17'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+          quote: 'Except as changed pursuant to this Section, elected county officers shall be elected for terms of four years at general elections as provided by law.'
+          citation: 'Ill. Const. art. VII, sec. 4(c)'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'United States citizen'
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K3-6001.5.htm'
+            quote: '(1) Is a United States citizen.'
+            citation: '55 ILCS 5/3-6001.5'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year'
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K3-6001.5.htm'
+            quote: '(2) Has been a resident of the county for at least one year.'
+            citation: '55 ILCS 5/3-6001.5'
+          - kind: 'other'
+            value: 'not a convicted felon'
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K3-6001.5.htm'
+            quote: '(3) Is not a convicted felon.'
+            citation: '55 ILCS 5/3-6001.5'
+          - kind: 'other'
+            value: 'certificate of completion of the Minimum Standards Basic Law Enforcement Officers Training Course or a substantially similar program'
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K3-6001.5.htm'
+            quote: '(4) Has a certificate attesting to his or her successful completion of the Minimum Standards Basic Law Enforcement Officers Training Course as prescribed by the Illinois Law Enforcement Training Standards Board or a substantially similar training program of another state or the federal government.'
+            citation: '55 ILCS 5/3-6001.5'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-clerk'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+            quote: '(c) Each county shall elect a sheriff, county clerk and treasurer and may elect or appoint a coroner, recorder, assessor, auditor and such other officers as provided by law or by county ordinance.'
+            citation: 'Ill. Const. art. VII, sec. 4(c)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-16.htm'
+          quote: 'The County Clerk of each county shall be elected at the general election in 1978 and at the general election every 4 years thereafter.'
+          citation: '10 ILCS 5/2A-16'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+          quote: 'Except as changed pursuant to this Section, elected county officers shall be elected for terms of four years at general elections as provided by law.'
+          citation: 'Ill. Const. art. VII, sec. 4(c)'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+            quote: '(c) Each county shall elect a sheriff, county clerk and treasurer and may elect or appoint a coroner, recorder, assessor, auditor and such other officers as provided by law or by county ordinance.'
+            citation: 'Ill. Const. art. VII, sec. 4(c)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-19.htm'
+          quote: 'County Treasurers shall be elected at the general election in 1978 and at the general election every 4 years thereafter.'
+          citation: '10 ILCS 5/2A-19'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+          quote: 'Except as changed pursuant to this Section, elected county officers shall be elected for terms of four years at general elections as provided by law.'
+          citation: 'Ill. Const. art. VII, sec. 4(c)'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'states-attorney'
+        office_type: 'district-attorney'
+        applies_to: null
+        title: "{jurisdiction} State's Attorney"
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+            quote: "A State's Attorney shall be elected in each county in 1972 and every fourth year thereafter for a four year term."
+            citation: 'Ill. Const. art. VI, sec. 19'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+          quote: "A State's Attorney shall be elected in each county in 1972 and every fourth year thereafter for a four year term."
+          citation: 'Ill. Const. art. VI, sec. 19'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+          quote: "A State's Attorney shall be elected in each county in 1972 and every fourth year thereafter for a four year term."
+          citation: 'Ill. Const. art. VI, sec. 19'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'United States citizen and licensed attorney-at-law of Illinois'
+            source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+            quote: "A person shall not be eligible for the office of State's Attorney unless he is a United States citizen and a licensed attorney-at-law of this State."
+            citation: 'Ill. Const. art. VI, sec. 19'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'recorder'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Cook County$).*$'
+          population_min: 60000
+          population_max: null
+        title: '{jurisdiction} Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K3-5001.htm'
+            quote: 'In counties having a population of 60,000 or more inhabitants, there shall be elected a recorder, as provided by law, who shall hold office until a successor is qualified.'
+            citation: '55 ILCS 5/3-5001'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-13.htm'
+          quote: 'In each county which elects a recorder, a recorder shall be elected at the general election in 1980 and at the general election every 4 years thereafter.'
+          citation: '10 ILCS 5/2A-13'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/commission/lrb/con7.htm'
+          quote: 'Except as changed pursuant to this Section, elected county officers shall be elected for terms of four years at general elections as provided by law.'
+          citation: 'Ill. Const. art. VII, sec. 4(c)'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cook-county-board'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cook County$'
+          population_min: null
+          population_max: null
+        title: 'Cook County Board of Commissioners, District {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 17
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K2-6001.htm'
+            quote: 'There shall be elected every 4 years by the legal voters of Cook County 17 county commissioners who shall hold their office respectively for the term of 4 years and until their successors are elected and qualified.'
+            citation: '55 ILCS 5/2-6001'
+          label_pattern: '{n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K2-6001.htm'
+          quote: 'There shall be elected every 4 years by the legal voters of Cook County 17 county commissioners who shall hold their office respectively for the term of 4 years and until their successors are elected and qualified.'
+          citation: '55 ILCS 5/2-6001'
+        term_limit_terms: null
+        schedule: 'il_county_cook_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-board'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!Cook County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'clerk-of-circuit-court'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Clerk of the Circuit Court'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070501050K1.htm'
+            quote: 'One clerk of the circuit court in each county shall be elected as provided by law, and shall hold office until a successor is elected and qualified.'
+            citation: '705 ILCS 105/1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-15.htm'
+          quote: 'The Clerk of the Circuit Court in each county shall be elected at the general election in 1980 and at the general election every 4 years thereafter.'
+          citation: '10 ILCS 5/2A-15'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-15.htm'
+          quote: 'The Clerk of the Circuit Court in each county shall be elected at the general election in 1980 and at the general election every 4 years thereafter.'
+          citation: '10 ILCS 5/2A-15'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-auditor'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: null
+          population_min: 70001
+          population_max: 2999999
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K3-1001.htm'
+            quote: 'In all counties containing less than 3,000,000 and over 70,000 inhabitants by the last federal census, there is created the office of county auditor, whose term of office shall be 4 years and until his or her successor is elected and qualified.'
+            citation: '55 ILCS 5/3-1001'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-14.htm'
+          quote: 'The County Auditor of each county which elects a County Auditor shall be elected at the general election in 1980 and at the general election every 4 years thereafter.'
+          citation: '10 ILCS 5/2A-14'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K3-1001.htm'
+          quote: 'In all counties containing less than 3,000,000 and over 70,000 inhabitants by the last federal census, there is created the office of county auditor, whose term of office shall be 4 years and until his or her successor is elected and qualified.'
+          citation: '55 ILCS 5/3-1001'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cook-board-president'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Cook County$'
+          population_min: null
+          population_max: null
+        title: 'President of the Cook County Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K2-6002.htm'
+            quote: 'the person who shall receive the highest number of such votes shall be declared elected president of said board.'
+            citation: '55 ILCS 5/2-6002'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-22.htm'
+          quote: 'County Commissioners and the President of the County Board of Cook County, and the Chief Executive officer in other home rule counties, shall be elected at the general election in 1978 and at the general election every 4 years thereafter.'
+          citation: '10 ILCS 5/2A-22'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-22.htm'
+          quote: 'County Commissioners and the President of the County Board of Cook County, and the Chief Executive officer in other home rule counties, shall be elected at the general election in 1978 and at the general election every 4 years thereafter.'
+          citation: '10 ILCS 5/2A-22'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cook-county-assessor'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^Cook County$'
+          population_min: null
+          population_max: null
+        title: 'Cook County Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K3-50.htm'
+            quote: 'In all counties with 3,000,000 or more inhabitants, the office of county assessor, heretofore created and established, is hereby continued.'
+            citation: '35 ILCS 200/3-50'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K3-50.htm'
+          quote: 'The county assessor shall be elected as provided in the general election law, at the general election in 1994 and every fourth year thereafter to hold office for a term of 4 years from the first Monday of December, and until a successor is elected and qualified.'
+          citation: '35 ILCS 200/3-50'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1994
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K3-50.htm'
+          quote: 'The county assessor shall be elected as provided in the general election law, at the general election in 1994 and every fourth year thereafter to hold office for a term of 4 years from the first Monday of December, and until a successor is elected and qualified.'
+          citation: '35 ILCS 200/3-50'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cook-board-of-review-1'
+        office_type: 'board-of-review'
+        applies_to:
+          name_pattern: '^Cook County$'
+          population_min: null
+          population_max: null
+        title: 'Cook County Board of Review, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K5-5.htm'
+            quote: 'The board of review shall consist of 3 commissioners, one elected from each election district in the county'
+            citation: '35 ILCS 200/5-5(c)'
+          label_pattern: 'District 1'
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'il_county_cook_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the election district for at least 2 years before the election'
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K5-5.htm'
+            quote: 'No commissioner may be elected or appointed to the board of review unless he or she has resided in the election district he or she seeks to represent for at least 2 years before the date of the election or appointment.'
+            citation: '35 ILCS 200/5-5(c)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other lucrative public office or public employment'
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K5-5.htm'
+            quote: 'The commissioners shall hold no other lucrative public office or public employment.'
+            citation: '35 ILCS 200/5-5(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cook-board-of-review-2'
+        office_type: 'board-of-review'
+        applies_to:
+          name_pattern: '^Cook County$'
+          population_min: null
+          population_max: null
+        title: 'Cook County Board of Review, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K5-5.htm'
+            quote: 'The board of review shall consist of 3 commissioners, one elected from each election district in the county'
+            citation: '35 ILCS 200/5-5(c)'
+          label_pattern: 'District 2'
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'il_county_cook_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the election district for at least 2 years before the election'
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K5-5.htm'
+            quote: 'No commissioner may be elected or appointed to the board of review unless he or she has resided in the election district he or she seeks to represent for at least 2 years before the date of the election or appointment.'
+            citation: '35 ILCS 200/5-5(c)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other lucrative public office or public employment'
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K5-5.htm'
+            quote: 'The commissioners shall hold no other lucrative public office or public employment.'
+            citation: '35 ILCS 200/5-5(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cook-board-of-review-3'
+        office_type: 'board-of-review'
+        applies_to:
+          name_pattern: '^Cook County$'
+          population_min: null
+          population_max: null
+        title: 'Cook County Board of Review, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K5-5.htm'
+            quote: 'The board of review shall consist of 3 commissioners, one elected from each election district in the county'
+            citation: '35 ILCS 200/5-5(c)'
+          label_pattern: 'District 3'
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'il_county_cook_general'
+        track_set: 'il_established_party'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+          quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+          citation: '10 ILCS 5/2A-1.2(b)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the election district for at least 2 years before the election'
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K5-5.htm'
+            quote: 'No commissioner may be elected or appointed to the board of review unless he or she has resided in the election district he or she seeks to represent for at least 2 years before the date of the election or appointment.'
+            citation: '35 ILCS 200/5-5(c)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other lucrative public office or public employment'
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K5-5.htm'
+            quote: 'The commissioners shall hold no other lucrative public office or public employment.'
+            citation: '35 ILCS 200/5-5(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'township'
+    offices:
+      - key: 'township-assessor'
+        office_type: 'county-assessor'
+        applies_to: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm'
+            quote: '(d) At the time of the regular township election provided in the general election law, there shall be elected by ballot one township or multi-township assessor, as the case may be, in the manner provided in the general election law.'
+            citation: '60 ILCS 1/50-5(d)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm'
+          quote: 'The assessor shall hold office for a term of 4 years and until a successor is elected and qualified.'
+          citation: '60 ILCS 1/50-5(d)'
+        term_limit_terms: null
+        schedule: 'il_township'
+        track_set: 'il_township_caucus'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K45-10.htm'
+          quote: '(a) On the first Tuesday in December preceding the date of the regular township election, a caucus shall be held by the voters of each established political party in a township to nominate its candidates for the various offices to be filled at the election.'
+          citation: '60 ILCS 1/45-10(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+county_sets: []

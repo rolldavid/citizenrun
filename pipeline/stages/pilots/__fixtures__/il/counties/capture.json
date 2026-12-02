@@ -1,0 +1,25 @@
+{
+  "state": "IL",
+  "counties": [
+    "17031",
+    "17037"
+  ],
+  "captured_at": "2026-12-02T09:48:35.746Z",
+  "stage1_finished_at": "2026-11-27T06:37:50.965Z",
+  "stage2_finished_at": "2026-12-02T02:14:11.989Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 4,
+    "district_fallbacks": 0,
+    "geometry": 4,
+    "listing": 3,
+    "known_refs": 196
+  },
+  "transformations": [
+    "Kept the rows of the counties 17031, 17037 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut to the state and the units census:102545, census:124840, census:162841: the other units of the two counties exceed the pilot fixture limit."
+  ]
+}
