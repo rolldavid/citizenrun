@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { caRules } from '@citizenrun/rules/states/ca';
+import { caBaseRules } from '@citizenrun/rules/states/ca/base';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -27,7 +28,16 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2023-12-01';
 const NOW = new Date('2023-12-01T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ca', 'party.yaml');
-const SINGLE_FILE = join(repoRoot(), 'data', 'templates', 'ca.yaml');
+const SINGLE_FILE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'ca',
+  'single-file',
+  'zz-ca.yaml',
+);
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ca', 'party');
 
 const PARTIES = [
@@ -82,7 +92,7 @@ beforeAll(async () => {
   rules = composeStateRules({
     state: 'CA',
     holidays: (year) => caRules.holidays(year),
-    base: caRules,
+    base: caBaseRules,
     parts: [stubPart(fragment)],
   });
   scratch = await mkdtemp(join(tmpdir(), 'ca-party-'));

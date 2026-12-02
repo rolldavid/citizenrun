@@ -1,4 +1,6 @@
-# California: offices, elections and filing (PIPE-template-schema).
+# data/templates/ca.yaml as it stood when the folder data/templates/ca/ became California's
+# template (D-950): the family tests compare the entries they moved with it. Not read by the
+# pipeline.
 schema_version: 1
 state: CA
 name: California

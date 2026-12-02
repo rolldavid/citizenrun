@@ -9,17 +9,17 @@ import { composeStateRules } from '../../compose.ts';
 import { runStateRulesSuite } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { OfficeRef } from '../../types.ts';
-import { caRules } from '../ca.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
+import { caBaseRules } from './base.ts';
 import { CA_EQUALIZATION, caStatewidePart } from './statewide.ts';
 
-const caHolidays = (year: number) => caRules.holidays(year);
+const caHolidays = (year: number) => caBaseRules.holidays(year);
 const alone = partRulesForTest('CA', caStatewidePart, caHolidays);
 const composed = composeStateRules({
   state: 'CA',
   holidays: caHolidays,
   parts: [caStatewidePart],
-  base: caRules,
+  base: caBaseRules,
 });
 
 // The part has no track set, so no fixture case and no rule declaration: its fixtures state the
@@ -87,13 +87,13 @@ describe('CA statewide part', () => {
   it('ids carry the family prefix', () => {
     for (const id of [...caStatewidePart.schedules, ...caStatewidePart.trackSets]) {
       expect(id).toMatch(/^ca_/);
-      expect(caRules.schedules).not.toContain(id);
-      expect(caRules.trackSets).not.toContain(id);
+      expect(caBaseRules.schedules).not.toContain(id);
+      expect(caBaseRules.trackSets).not.toContain(id);
     }
     expect(caStatewidePart.schedules).toEqual([CA_EQUALIZATION]);
     // Composed with the registered module, the schedule is the part's and every other id the base's.
-    expect(composed.schedules).toEqual([...caRules.schedules, CA_EQUALIZATION]);
-    expect(composed.trackSets).toEqual(caRules.trackSets);
+    expect(composed.schedules).toEqual([...caBaseRules.schedules, CA_EQUALIZATION]);
+    expect(composed.trackSets).toEqual(caBaseRules.trackSets);
   });
 
   it('one track of each kind', async () => {
@@ -128,6 +128,8 @@ describe('CA statewide part', () => {
         assertRunPlanTemplate(plan, 'CA');
       }).not.toThrow();
     }
-    expect(plan).toEqual(caRules.runPlan('statewide-executive-other', 'nonpartisan', '2026-03-01'));
+    expect(plan).toEqual(
+      caBaseRules.runPlan('statewide-executive-other', 'nonpartisan', '2026-03-01'),
+    );
   });
 });

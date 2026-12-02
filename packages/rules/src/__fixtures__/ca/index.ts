@@ -1,5 +1,7 @@
-// Every California fixture of this folder, in file-name order (PIPE-rules-fixtures rule 1).
+// Every California fixture of this folder, in file-name order (PIPE-rules-fixtures rule 1), and
+// the fixtures of the office families whose rules parts the module composes (D-950).
 import type { RulesFixture } from '../../types.ts';
+import { CA_STATEWIDE_FIXTURES } from './statewide/index.ts';
 import { fixture as primary2016OrangeCounty } from './2016-primary-orange-county.fixtures.ts';
 import { fixture as primary2016 } from './2016-primary.fixtures.ts';
 import { fixture as general2018 } from './2018-general.fixtures.ts';
@@ -33,3 +35,6 @@ export const CA_FIXTURES: readonly RulesFixture[] = [
   primary2026SantaCruz,
   primary2026,
 ];
+
+/** The families' fixtures, in the family order (statewide; the counties part has none). */
+export const CA_FAMILY_FIXTURES: readonly RulesFixture[] = [...CA_STATEWIDE_FIXTURES];

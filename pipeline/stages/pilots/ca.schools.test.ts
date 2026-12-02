@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { caRules } from '@citizenrun/rules/states/ca';
+import { caBaseRules } from '@citizenrun/rules/states/ca/base';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -23,7 +24,16 @@ import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } f
 import type { PilotRun, PilotUnits } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ca', 'schools.yaml');
-const SINGLE_FILE = join(repoRoot(), 'data', 'templates', 'ca.yaml');
+const SINGLE_FILE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'ca',
+  'single-file',
+  'zz-ca.yaml',
+);
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ca', 'schools');
 const TODAY = '2026-12-01';
 const NOW = new Date('2026-12-01T12:00:00.000Z');
@@ -94,7 +104,7 @@ beforeAll(async () => {
     state: 'CA',
     holidays: (year) => caRules.holidays(year),
     parts: [stubbedSectionsPart(fragment.template, caRules)],
-    base: caRules,
+    base: caBaseRules,
   });
   run = await runPilotExpansion({ templatePath, rules, units, today: TODAY, now: NOW });
 }, 120_000);

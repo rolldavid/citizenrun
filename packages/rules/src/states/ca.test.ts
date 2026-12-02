@@ -1,11 +1,14 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
-import { CA_FIXTURES } from '../__fixtures__/ca/index.ts';
+import { CA_FAMILY_FIXTURES, CA_FIXTURES } from '../__fixtures__/ca/index.ts';
 import { WEDNESDAY, daysBefore, isBusinessDay, roll } from '../dates.ts';
 import { runStateRulesSuite } from '../testing/check-fixtures.ts';
-import type { RuleDeclaration } from '../testing/check-fixtures.ts';
+import type { RuleDeclaration, StateSuiteInput } from '../testing/check-fixtures.ts';
 import type { ContestRef, OfficeRef, TrackOut } from '../types.ts';
-import { CA_PARTIES, caRules } from './ca.ts';
+import { caRules } from './ca.ts';
+import { CA_PARTIES, caBaseRules } from './ca/base.ts';
+import { COUNTY_EXECUTIVE } from './ca/counties.ts';
+import { CA_EQUALIZATION } from './ca/statewide.ts';
 import { assertRunPlanTemplate } from './run-plan-table.ts';
 
 /**
@@ -89,7 +92,7 @@ const DECLARED_RULES: readonly RuleDeclaration[] = [
 
 // Every office of a voter-nominated primary files on the one nonpartisan track, so the suite gets no
 // partisan office type with a party primary and an independent case (PIPE-rules-fixtures rule 2).
-runStateRulesSuite({
+const suite: StateSuiteInput = {
   state: 'CA',
   rules: caRules,
   fixtures: CA_FIXTURES,
@@ -103,6 +106,19 @@ runStateRulesSuite({
   ],
   partisanOfficeTypes: [],
   partyPrimaryExempt: true,
+};
+
+describe("every family's fixtures reproduce the published calendars", () => {
+  // Every fixture, the families' included, through the composed module under each zone. The
+  // statewide family's fixtures hold contests only (its part adds a schedule and no track set), so
+  // no family rule is declared; the counties family has no fixture.
+  runStateRulesSuite({ ...suite, fixtures: [...CA_FIXTURES, ...CA_FAMILY_FIXTURES] });
+});
+
+describe('the base answers as before', () => {
+  // The fixtures the module had before the families, through the base alone: the moved body
+  // answers exactly as the single module did.
+  runStateRulesSuite({ ...suite, rules: caBaseRules });
 });
 
 function office(overrides: Partial<OfficeRef>): OfficeRef {
@@ -585,5 +601,69 @@ describe('CA fixtures', () => {
     expect(CA_FIXTURES.length).toBeGreaterThan(0);
     expect(text).not.toContain('2027-11-15');
     expect(text).not.toContain('2027-12-10');
+  });
+});
+
+describe('CA family parts', () => {
+  // The families' "Cases for the state test": the composition and the offices the parts elect.
+  const boardMember = office({
+    templateKey: 'board-of-equalization',
+    officeTypeId: 'statewide-executive-other',
+    schedule: CA_EQUALIZATION,
+    termYears: 4,
+  });
+  const countyExecutive = office({
+    templateKey: 'los-angeles-county-executive',
+    officeTypeId: 'county-executive',
+    jurisdictionKind: 'county',
+    countyGeoid: '06037',
+    schedule: COUNTY_EXECUTIVE,
+    trackSet: 'ca_local_nonpartisan',
+    termYears: 4,
+  });
+  const contestDates = (o: OfficeRef, year: number) =>
+    caRules
+      .contests({ office: o, year })
+      .map((c) => `${c.date} ${c.kind} ${String(c.electsOutright)}`);
+
+  it('the composed module declares each family schedule once, after the base', () => {
+    expect(caRules.schedules).toEqual([
+      ...caBaseRules.schedules,
+      CA_EQUALIZATION,
+      COUNTY_EXECUTIVE,
+    ]);
+    expect(caRules.trackSets).toEqual(caBaseRules.trackSets);
+    expect(caRules.holidays(2026)).toEqual(caBaseRules.holidays(2026));
+  });
+
+  it('the Board of Equalization is elected in gubernatorial years', async () => {
+    await eachZone(() => {
+      // Elections Code § 1000(d), (e): the first Tuesday after the first Monday in June and November.
+      expect(contestDates(boardMember, 2026)).toEqual([
+        '2026-06-02 primary false',
+        '2026-11-03 general false',
+      ]);
+      expect(contestDates(boardMember, 2028)).toEqual([]);
+    });
+  });
+
+  it('the Los Angeles County Executive is elected in presidential years from 2028', async () => {
+    await eachZone(() => {
+      // Charter art. III-B, § 11.2 and Elections Code § 8140: a majority at the March primary elects.
+      expect(contestDates(countyExecutive, 2026)).toEqual([]);
+      expect(contestDates(countyExecutive, 2028)).toEqual([
+        '2028-03-07 primary true',
+        '2028-11-07 general false',
+      ]);
+      // Both file on the base's track sets.
+      expect(
+        caRules
+          .filingTracks({ office: boardMember, contest: PRIMARY_2026 })
+          .map((t) => [t.track, t.opensOn?.value, t.closesOn.value]),
+      ).toEqual([
+        ['nonpartisan', '2026-02-09', '2026-03-06'],
+        ['write_in', '2026-04-06', '2026-05-19'],
+      ]);
+    });
   });
 });

@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { caRules } from '@citizenrun/rules/states/ca';
+import { caBaseRules } from '@citizenrun/rules/states/ca/base';
 import { caStatewidePart } from '@citizenrun/rules/states/ca/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
@@ -22,7 +23,16 @@ import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
 
-const SINGLE_FILE = join(repoRoot(), 'data', 'templates', 'ca.yaml');
+const SINGLE_FILE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'ca',
+  'single-file',
+  'zz-ca.yaml',
+);
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ca', 'statewide.yaml');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ca', 'statewide');
 const TODAY = '2026-12-01';
@@ -49,7 +59,7 @@ const rules: StateRules = composeStateRules({
   state: 'CA',
   holidays,
   parts: [caStatewidePart, stubSections],
-  base: caRules,
+  base: caBaseRules,
 });
 
 /** The keys this fragment added to the single file's statewide entries. */

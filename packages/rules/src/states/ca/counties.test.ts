@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { composeStateRules } from '../../compose.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef } from '../../types.ts';
-import { caRules } from '../ca.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
+import { caBaseRules } from './base.ts';
 import { COUNTY_EXECUTIVE, caCountiesPart } from './counties.ts';
 
 const EXECUTIVE: OfficeRef = {
@@ -26,11 +26,11 @@ const EXECUTIVE: OfficeRef = {
   population: 9757179,
 };
 
-const part = partRulesForTest('CA', caCountiesPart, (year) => caRules.holidays(year));
+const part = partRulesForTest('CA', caCountiesPart, (year) => caBaseRules.holidays(year));
 const composed = composeStateRules({
   state: 'CA',
-  holidays: (year) => caRules.holidays(year),
-  base: caRules,
+  holidays: (year) => caBaseRules.holidays(year),
+  base: caBaseRules,
   parts: [caCountiesPart],
 });
 
@@ -51,7 +51,9 @@ describe('caCountiesPart', () => {
     zoned(() => {
       for (const id of [...caCountiesPart.schedules, ...caCountiesPart.trackSets]) {
         expect(id.startsWith('ca_county_'), id).toBe(true);
-        expect(caRules.schedules.includes(id) || caRules.trackSets.includes(id), id).toBe(false);
+        expect(caBaseRules.schedules.includes(id) || caBaseRules.trackSets.includes(id), id).toBe(
+          false,
+        );
       }
       expect(caCountiesPart.schedules).toEqual(['ca_county_executive']);
       expect(caCountiesPart.trackSets).toEqual([]);
@@ -99,11 +101,11 @@ describe('caCountiesPart', () => {
   it(
     'composed with the base, the base keeps its ids and answers',
     zoned(() => {
-      expect(composed.schedules).toEqual([...caRules.schedules, 'ca_county_executive']);
-      expect(composed.trackSets).toEqual(caRules.trackSets);
+      expect(composed.schedules).toEqual([...caBaseRules.schedules, 'ca_county_executive']);
+      expect(composed.trackSets).toEqual(caBaseRules.trackSets);
       const sheriff = { ...EXECUTIVE, officeTypeId: 'sheriff', schedule: 'ca_county_presidential' };
       expect(composed.contests({ office: sheriff, year: 2028 })).toEqual(
-        caRules.contests({ office: sheriff, year: 2028 }),
+        caBaseRules.contests({ office: sheriff, year: 2028 }),
       );
       expect(composed.contests({ office: EXECUTIVE, year: 2028 }).map((c) => c.date)).toEqual([
         '2028-03-07',
