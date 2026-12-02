@@ -108,7 +108,8 @@ export async function voteviewMemberVotes(
   return out;
 }
 
-async function labelManifests(
+/** The ended or open label manifests that hold an item of one of the texts. */
+export async function labelManifests(
   ctx: RunContext,
   texts: ReadonlySet<string>,
 ): Promise<LabelManifest[]> {

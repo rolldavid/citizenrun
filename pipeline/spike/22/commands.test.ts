@@ -13,6 +13,12 @@ describe('spike-labels', () => {
       draw: 1,
     });
     expect(parse(['--part', 'report', '--draw', '2'])).toEqual({ part: 'report', draw: 2 });
+    expect(parse(['--part', 'reread', '--run', 'local-abc'])).toEqual({
+      part: 'reread',
+      run: 'local-abc',
+      draw: 1,
+    });
+    expect(parse(['--part', 'reread'])).toEqual({ part: 'reread', draw: 1 });
   });
 
   it('anything else is a usage error', () => {
@@ -23,15 +29,17 @@ describe('spike-labels', () => {
     expect(parse(['--part', 'select', '--run', 'local-abc'])).toBeNull();
     expect(parse(['--part', 'report', '--state', 'WA'])).toBeNull();
     expect(parse(['--part', 'report', '--other', 'x'])).toBeNull();
+    expect(parse(['--part', 'reread', '--draw', '2'])).toBeNull();
   });
 
-  it('select and report need the fetcher, submit does not', () => {
+  it('select and report need the fetcher, submit and reread do not', () => {
     const command = spikeLabelsCommand({ aiFor: () => null });
     const needs = (part: string) =>
       command.needsFetcher(parseArgs(['spike-labels', '--part', part]));
     expect(needs('select')).toBe(true);
     expect(needs('report')).toBe(true);
     expect(needs('submit')).toBe(false);
+    expect(needs('reread')).toBe(false);
     expect(command.name).toBe('spike-labels');
   });
 });
