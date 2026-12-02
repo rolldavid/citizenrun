@@ -399,7 +399,7 @@ describe('useOfficeViewModel', () => {
       expect(readyOf(hook.result.current).actions.runState).toBe('running');
     });
     expect(requests('POST', runPath)).toHaveLength(1);
-    expect(requests('POST', runPath)[0]?.body).toBeNull();
+    expect(requests('POST', runPath)[0]?.body).toEqual({});
     expect(readyOf(hook.result.current).office.viewer.declarationId).toBe(declarationId);
     await waitFor(() => {
       expect(routerCalls).toEqual([{ op: 'push', path: `/office/${SLUG}/run` }]);

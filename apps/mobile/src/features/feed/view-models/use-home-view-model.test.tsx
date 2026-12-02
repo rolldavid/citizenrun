@@ -245,7 +245,7 @@ describe('useHomeViewModel', () => {
       expect(dataOf(hook.result.current).offices.items[0]?.actions.runState).toBe('running');
     });
     expect(requests('POST', runPath)).toHaveLength(1);
-    expect(requests('POST', runPath)[0]?.body).toBeNull();
+    expect(requests('POST', runPath)[0]?.body).toEqual({});
     // The other office keeps Run.
     expect(dataOf(hook.result.current).offices.items[1]?.actions.runState).toBe('idle');
     await waitFor(() => {
