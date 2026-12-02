@@ -1,0 +1,444 @@
+# California: counties and county row offices (PIPE-template-schema; the counties fragment, D-950).
+schema_version: 1
+state: CA
+county_pay: local
+government_types:
+  - key: county
+    kind: county
+    unit_type_codes:
+      - 1
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=XI
+      quote: (b)The Legislature shall provide for county powers, an elected county sheriff, an elected district attorney, an elected assessor, and an elected governing body in each county.
+      citation: Cal. Const. art. XI, § 1(b)
+    offices:
+      - key: board-of-supervisors
+        office_type: county-commission
+        applies_to: null
+        title: '{jurisdiction} Supervisor, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=25000
+            quote: (a)Each county shall have a board of supervisors consisting of five members.
+            citation: Cal. Government Code § 25000(a)
+          label_pattern: District {n}
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=25000
+          quote: (a)Each county shall have a board of supervisors consisting of five members.
+          citation: Cal. Government Code § 25000(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=25000
+          quote: Thereafter the term of office of each member shall be four years.
+          citation: Cal. Government Code § 25000(a)
+        term_limit_terms: null
+        schedule: ca_supervisor
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: elected by the supervisorial district the member represents
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=25040
+            quote: Each member of the board of supervisors shall be elected by the district which he represents, and not at large,
+            citation: Cal. Government Code § 25040
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-sheriff
+        office_type: sheriff
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=XI
+            quote: (b)The Legislature shall provide for county powers, an elected county sheriff, an elected district attorney, an elected assessor, and an elected governing body in each county.
+            citation: Cal. Const. art. XI, § 1(b)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=XI
+          quote: (b)The Legislature shall provide for county powers, an elected county sheriff, an elected district attorney, an elected assessor, and an elected governing body in each county.
+          citation: Cal. Const. art. XI, § 1(b)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_presidential
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-district-attorney
+        office_type: district-attorney
+        applies_to: null
+        title: '{jurisdiction} District Attorney'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=XI
+            quote: (b)The Legislature shall provide for county powers, an elected county sheriff, an elected district attorney, an elected assessor, and an elected governing body in each county.
+            citation: Cal. Const. art. XI, § 1(b)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=XI
+          quote: (b)The Legislature shall provide for county powers, an elected county sheriff, an elected district attorney, an elected assessor, and an elected governing body in each county.
+          citation: Cal. Const. art. XI, § 1(b)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_presidential
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-assessor
+        office_type: county-assessor
+        applies_to: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=XI
+            quote: (b)The Legislature shall provide for county powers, an elected county sheriff, an elected district attorney, an elected assessor, and an elected governing body in each county.
+            citation: Cal. Const. art. XI, § 1(b)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%201.&article=XI
+          quote: (b)The Legislature shall provide for county powers, an elected county sheriff, an elected district attorney, an elected assessor, and an elected governing body in each county.
+          citation: Cal. Const. art. XI, § 1(b)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-clerk
+        office_type: county-clerk
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+            quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+            citation: Cal. Government Code § 24009(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+          quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+          citation: Cal. Government Code § 24009(a)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-auditor
+        office_type: county-row-other
+        applies_to: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+            quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+            citation: Cal. Government Code § 24009(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+          quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+          citation: Cal. Government Code § 24009(a)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-treasurer
+        office_type: county-treasurer
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+            quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+            citation: Cal. Government Code § 24009(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+          quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+          citation: Cal. Government Code § 24009(a)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-tax-collector
+        office_type: county-row-other
+        applies_to: null
+        title: '{jurisdiction} Tax Collector'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+            quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+            citation: Cal. Government Code § 24009(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+          quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+          citation: Cal. Government Code § 24009(a)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-recorder
+        office_type: county-row-other
+        applies_to: null
+        title: '{jurisdiction} Recorder'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+            quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+            citation: Cal. Government Code § 24009(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+          quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+          citation: Cal. Government Code § 24009(a)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-public-administrator
+        office_type: county-row-other
+        applies_to: null
+        title: '{jurisdiction} Public Administrator'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+            quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+            citation: Cal. Government Code § 24009(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+          quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+          citation: Cal. Government Code § 24009(a)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-coroner
+        office_type: county-row-other
+        applies_to: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+            quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+            citation: Cal. Government Code § 24009(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=24009
+          quote: (a)Except as provided in subdivision (b), the county officers to be elected by the people are the treasurer, county clerk, auditor, sheriff, tax collector, district attorney, recorder, assessor, public administrator, and coroner.
+          citation: Cal. Government Code § 24009(a)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+county_sets: []
