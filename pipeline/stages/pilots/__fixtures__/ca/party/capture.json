@@ -1,0 +1,25 @@
+{
+  "state": "CA",
+  "counties": [
+    "06011",
+    "06037"
+  ],
+  "captured_at": "2026-12-02T03:44:04.025Z",
+  "stage1_finished_at": "2026-11-27T05:23:47.468Z",
+  "stage2_finished_at": "2026-12-02T02:13:48.702Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 3,
+    "districts": 3,
+    "district_fallbacks": 0,
+    "geometry": 3,
+    "listing": 2,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Cut from the California pilot capture of the same date: the state jurisdiction and district and the county governments of 06011 and 06037 with their county districts.",
+    "Cut every other unit: party committees are made per county from the county districts alone.",
+    "Kept the geometry rows as captured (lookup_wkb already replaced by display_wkb).",
+    "Kept no stage 2 office ref: the party committees read none."
+  ]
+}
