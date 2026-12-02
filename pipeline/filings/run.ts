@@ -1,15 +1,16 @@
 // The filings runner (PIPE-filings, PIPE-runner): which sources are due, the fetch, the parse, the
-// `full`/`none` rule, the stage outputs and change detection, one source at a time. A failed source
-// keeps its last good files and never stops another. No line logs a row value, a name, an office
-// text, a raw key or a URL (D-116).
-import { execFileSync } from 'node:child_process';
+// `full`/`none` rule, the stage outputs and change detection, one source at a time, then one
+// filings-only bundle with every changed source. A failed source keeps its last good files and
+// never stops another. No line logs a row value, a name, an office text, a raw key or a URL (D-116).
 import { createHash } from 'node:crypto';
-import { BFilingSchema, filingRowLooksPersonal } from '@citizenrun/shared';
+import { BFilingSchema, BUNDLE_SCHEMA_REVISION, filingRowLooksPersonal } from '@citizenrun/shared';
 import type { BFiling } from '@citizenrun/shared';
+import { publishFilingsBundle, revisionWritesFilings } from '../bundle/filings-bundle.ts';
+import type { FilingsBundleSource, PublishResult } from '../bundle/filings-bundle.ts';
+import { checkoutGitSha } from '../bundle/publish.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { Fact } from '../lib/facts.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
-import { repoRoot } from '../lib/paths.ts';
 import { StageMetaSchema } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageResult } from '../lib/runner.ts';
 import { FILING_ADAPTERS } from './adapters/index.ts';
@@ -32,6 +33,7 @@ import {
   readFilingsMeta,
   readParts,
   readPublished,
+  readSourceRows,
   readSourceSnapshot,
   rowsSha256,
   sortFilings,
@@ -55,6 +57,8 @@ export type FilingsRunOptions = {
   readonly fromArchive: boolean;
   readonly dryRun: boolean;
   readonly adapters?: readonly FilingAdapter[];
+  /** BUNDLE_SCHEMA_REVISION; only tests set it. */
+  readonly writerRevision?: number;
 };
 
 export type SourceOutcome = {
@@ -67,9 +71,21 @@ export type SourceOutcome = {
   readonly changed: boolean;
 };
 
+/**
+ * What became of the changed sources: `none` when nothing was to publish (no change, or a dry
+ * run), `deferred` below the revision that carries filings, `unreadable` when a changed source's
+ * files did not read back, else the publication's result.
+ */
+export type Publication =
+  | { readonly status: 'none' }
+  | { readonly status: 'deferred' }
+  | { readonly status: 'unreadable' }
+  | PublishResult;
+
 export type FilingsRunResult = {
   readonly outcomes: readonly SourceOutcome[];
   readonly changedSources: readonly string[];
+  readonly publication: Publication;
   readonly exitCode: 0 | 1;
 };
 
@@ -99,19 +115,7 @@ function errorClass(error: unknown): string {
   return error instanceof Error ? error.name.slice(0, 100) : 'UnknownError';
 }
 
-/** The commit the checkout is at, or null outside a git checkout. */
-export function checkoutGitSha(): string | null {
-  try {
-    const out = execFileSync('git', ['rev-parse', 'HEAD'], {
-      cwd: repoRoot(),
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-    return /^[0-9a-f]{40}$/.test(out) ? out : null;
-  } catch {
-    return null;
-  }
-}
+export { checkoutGitSha } from '../bundle/publish.ts';
 
 /**
  * Whether a source is due (D-083): `forced` when named in `--source`; with an open filing window a
@@ -567,7 +571,13 @@ export async function runFilingsDetailed(
   const selected = selectAdapters(opts.adapters ?? FILING_ADAPTERS, opts);
   const states = new Map<string, { files: FileEntry[]; checks: Check[] }>();
   if (selected.length === 0) {
-    return { outcomes: [], changedSources: [], exitCode: 0, states };
+    return {
+      outcomes: [],
+      changedSources: [],
+      publication: { status: 'none' },
+      exitCode: 0,
+      states,
+    };
   }
   const attempts: AttemptsFile = { ...(await readAttempts(ctx.bucket)) };
   const published = await readPublished(ctx.bucket);
@@ -635,14 +645,58 @@ export async function runFilingsDetailed(
     entry.checks.push(...run.checks);
     states.set(adapter.state, entry);
   }
+  const changed = outcomes.filter((outcome) => outcome.outcome === 'full' && outcome.changed);
+  const publication = opts.dryRun ? { status: 'none' as const } : await publish(ctx, changed, opts);
   return {
     outcomes,
-    changedSources: outcomes
-      .filter((outcome) => outcome.outcome === 'full' && outcome.changed)
-      .map((outcome) => outcome.source),
-    exitCode: due && failed ? 1 : 0,
+    changedSources: changed.map((outcome) => outcome.source),
+    publication,
+    exitCode:
+      (due && failed) || publication.status === 'refused' || publication.status === 'unreadable'
+        ? 1
+        : 0,
     states,
   };
+}
+
+/**
+ * One filings-only bundle with every changed source, its rows read back from its stage output and
+ * checked against its record. Below the revision that carries filings nothing is published
+ * and `published.json` stays as it is, so each changed source is published by the first run at
+ * that revision.
+ */
+async function publish(
+  ctx: RunContext,
+  changed: readonly SourceOutcome[],
+  opts: FilingsRunOptions,
+): Promise<Publication> {
+  if (changed.length === 0) {
+    return { status: 'none' };
+  }
+  const writerRevision = opts.writerRevision ?? BUNDLE_SCHEMA_REVISION;
+  if (!revisionWritesFilings(writerRevision)) {
+    ctx.log.info('filings.publish_deferred', {
+      revision: writerRevision,
+      changedSources: changed.length,
+    });
+    return { status: 'deferred' };
+  }
+  const sources: FilingsBundleSource[] = [];
+  for (const outcome of changed) {
+    const read = await readSourceRows(ctx.bucket, outcome.state, outcome.source);
+    if (read === null) {
+      // The run just wrote these files; a mismatch is a defect, so nothing is published.
+      ctx.log.error('filings.publish_unreadable', { source: outcome.source, state: outcome.state });
+      return { status: 'unreadable' };
+    }
+    sources.push({
+      source: outcome.source,
+      state: outcome.state,
+      fetchedAt: read.snapshot.fetched_at,
+      rows: read.rows,
+    });
+  }
+  return publishFilingsBundle(ctx, sources, { writerRevision });
 }
 
 /** Runs every selected adapter that is due, one at a time; exit code 1 when any due source ended `none` (PIPE-runner rule 4). */
@@ -650,8 +704,8 @@ export async function runFilings(
   ctx: RunContext,
   opts: FilingsRunOptions,
 ): Promise<FilingsRunResult> {
-  const { outcomes, changedSources, exitCode } = await runFilingsDetailed(ctx, opts);
-  return { outcomes, changedSources, exitCode };
+  const { outcomes, changedSources, publication, exitCode } = await runFilingsDetailed(ctx, opts);
+  return { outcomes, changedSources, publication, exitCode };
 }
 
 /** The StageResult of one state's run, for `s08Filings`. */

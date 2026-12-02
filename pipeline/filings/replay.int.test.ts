@@ -3,15 +3,18 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { BFilingSchema, BundleManifestSchema } from '@citizenrun/shared';
+import { BFilingSchema, BundleManifestSchema, LoaderInfoSchema } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { defaultCliDeps, main } from '../cli.ts';
+import type { CliDeps } from '../cli.ts';
 import { SnapshotSidecarSchema } from '../crawlers/archiver.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { captureLogger } from '../testing/capture-log.ts';
 import { fakeAdapter, filingsRunContext, fixtureParsedFiling } from '../testing/filings.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import { putRawSnapshot } from './raw-snapshot.ts';
-import { replayFilings } from './replay.ts';
+import { ReplayPublishRangeError, replayFilings, runReplay } from './replay.ts';
 import { mergeParts } from './state-files.ts';
 import { FilingFormatError } from './types.ts';
 import type { FilingAdapter, MultiPartSource, ParseResult, RawPart } from './types.ts';
@@ -281,5 +284,125 @@ describe('replayFilings', () => {
     });
     expect(days).toEqual([]);
     expect(existsSync(join(out, '2027-05-04'))).toBe(false);
+  });
+});
+
+describe('replay --publish', () => {
+  async function withLoader(bucket: DataBucket, revision: number): Promise<void> {
+    await bucket.putJson(
+      bucketKeys.loaderInfo(),
+      { schema_version: 1, schema_revision: revision, updated_at: '2027-05-01T00:00:00.000Z' },
+      LoaderInfoSchema,
+    );
+  }
+
+  it('--publish refuses a range of days', async () => {
+    const { bucket } = await getTestBucket('data');
+    await withLoader(bucket, 3);
+    await store(bucket, 'zz-alpha', '2027-05-03T09:00:00.000Z', ['Alpha One']);
+    const before = await keysOf(bucket);
+    await expect(
+      replayFilings(filingsRunContext({ bucket, now: NOW }), {
+        state: 'ZZ',
+        from: '2027-05-03',
+        to: '2027-05-04',
+        out,
+        adapters: [adapter('zz-alpha')],
+        publish: true,
+        writerRevision: 3,
+      }),
+    ).rejects.toBeInstanceOf(ReplayPublishRangeError);
+    expect(readdirSync(out)).toEqual([]);
+    expect(await keysOf(bucket)).toEqual(before);
+
+    // The command line stops it before reading the environment: exit 2, `replay.publish_one_day`.
+    const { log, lines } = captureLogger();
+    const deps: CliDeps = { ...defaultCliDeps(), makeLogger: () => log };
+    const argv = ['filings', 'replay', '--state', 'ZZ', '--from', '2027-05-03', '--to'];
+    expect(await main([...argv, '2027-05-04', '--out', out, '--publish'], deps)).toBe(2);
+    expect(lines.map((line) => line.parsed.event)).toContain('replay.publish_one_day');
+    expect(await keysOf(bucket)).toEqual(before);
+  });
+
+  it('--publish versions the day at publication time and writes the pointer after the manifest', async () => {
+    const { bucket: base } = await getTestBucket('data');
+    await withLoader(base, 3);
+    await store(base, 'zz-alpha', '2027-05-03T09:00:00.000Z', ['Alpha One', 'Alpha Two']);
+    await store(base, 'zz-beta', '2027-05-04T09:05:00.000Z', ['Beta One']);
+    const writes: string[] = [];
+    const bucket: DataBucket = {
+      ...base,
+      putBytes(key, body, type) {
+        writes.push(key);
+        return base.putBytes(key, body, type);
+      },
+      putJson(key, value, schema) {
+        writes.push(key);
+        return base.putJson(key, value, schema);
+      },
+    };
+    const result = await runReplay(filingsRunContext({ bucket, now: NOW }), {
+      state: 'ZZ',
+      from: '2027-05-03',
+      to: '2027-05-03',
+      out,
+      adapters: [adapter('zz-beta'), adapter('zz-alpha')],
+      publish: true,
+      writerRevision: 3,
+    });
+    const version = '20270601T120000Z-filings';
+    expect(result.exitCode).toBe(0);
+    expect(result.publication).toEqual({ status: 'published', version });
+    expect(writes).toEqual([
+      `bundles/${version}/filings.ndjson.gz`,
+      `bundles/${version}/manifest.json`,
+      'bundles/index/filings.json',
+      bucketKeys.filingsPublished(),
+    ]);
+    const manifest = await base.getJson(`bundles/${version}/manifest.json`, BundleManifestSchema);
+    expect(manifest?.schema_revision).toBe(3);
+    expect(manifest?.created_at).toBe(NOW);
+    // The day's full source only, its fetched_at from the body's sidecar; beta had no body that day.
+    expect(manifest?.filing_sources).toEqual([
+      {
+        source: 'zz-alpha',
+        state: 'ZZ',
+        snapshot: 'full',
+        fetched_at: '2027-05-03T09:00:00.000Z',
+        rows: 2,
+      },
+    ]);
+    // The rows as written to the day's folder.
+    expect(
+      readFileSync(join(out, '2027-05-03', 'filings.ndjson.gz')).equals(
+        Buffer.from((await base.getBytes(`bundles/${version}/filings.ndjson.gz`)) ?? []),
+      ),
+    ).toBe(true);
+    // The local folder keeps the archived day's version.
+    const local = BundleManifestSchema.parse(
+      JSON.parse(readFileSync(join(out, '2027-05-03', 'manifest.json'), 'utf8')),
+    );
+    expect(local.version).toBe('20270503T000000Z-filings');
+  });
+
+  it('--publish below revision 3 exits 1 with revision_too_low', async () => {
+    const { bucket } = await getTestBucket('data');
+    await withLoader(bucket, 2);
+    await store(bucket, 'zz-alpha', '2027-05-03T09:00:00.000Z', ['Alpha One']);
+    const result = await runReplay(filingsRunContext({ bucket, now: NOW }), {
+      state: 'ZZ',
+      from: '2027-05-03',
+      to: '2027-05-03',
+      out,
+      adapters: [adapter('zz-alpha')],
+      publish: true,
+      writerRevision: 2,
+    });
+    expect(result.exitCode).toBe(1);
+    expect(result.publication).toEqual({ status: 'refused', reason: 'revision_too_low' });
+    expect((await keysOf(bucket)).filter((key) => key.startsWith('bundles/'))).toEqual([
+      bucketKeys.loaderInfo(),
+    ]);
+    expect(await keysOf(bucket)).not.toContain(bucketKeys.filingsPublished());
   });
 });

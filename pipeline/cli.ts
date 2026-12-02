@@ -22,7 +22,7 @@ import {
 import type { SampleOptions, SampleResult } from './bundle/sample.ts';
 import { runSnapshots, snapshotsExitCode } from './crawlers/archiver.ts';
 import { FILING_ADAPTERS } from './filings/adapters/index.ts';
-import { replayFilings } from './filings/replay.ts';
+import { runReplay } from './filings/replay.ts';
 import { runFilings } from './filings/run.ts';
 import type { FilingAdapter } from './filings/types.ts';
 import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './forms/collect.ts';
@@ -662,8 +662,9 @@ function filingsCommand(deps: CliDeps): Command {
 }
 
 const REPLAY_USAGE =
-  'filings replay --state <ST> --from <YYYY-MM-DD> --to <YYYY-MM-DD> --out <dir>';
-const REPLAY_FLAGS: ReadonlySet<string> = new Set(['state', 'from', 'to', 'out']);
+  'filings replay --state <ST> --from <YYYY-MM-DD> --to <YYYY-MM-DD> --out <dir> [--publish]';
+const PUBLISH = 'publish';
+const REPLAY_FLAGS: ReadonlySet<string> = new Set(['state', 'from', 'to', 'out', PUBLISH]);
 /** The longest span a replay reads, the raw prefix's retention (D-327). */
 const REPLAY_MAX_DAYS = 400;
 const EVIDENCE_DIR = '.review-evidence';
@@ -729,7 +730,8 @@ function replayCommand(deps: CliDeps): Command {
         state === undefined ||
         from === undefined ||
         to === undefined ||
-        out === undefined
+        out === undefined ||
+        (args.flags.get(PUBLISH) ?? SWITCH_ON) !== SWITCH_ON
       ) {
         console.error(`usage: pnpm run pipeline ${REPLAY_USAGE}`);
         return Promise.resolve(2);
@@ -751,16 +753,22 @@ function replayCommand(deps: CliDeps): Command {
         deps.makeLogger('info').error('replay.bad_args', { reason });
         return Promise.resolve(2);
       }
+      // `--publish` publishes one day per call (PIPE-filings-replay).
+      if (args.flags.has(PUBLISH) && from !== to) {
+        deps.makeLogger('info').error('replay.publish_one_day', { reason: 'range' });
+        return Promise.resolve(2);
+      }
       return Promise.resolve(null);
     },
     async run(ctx, args) {
       const flag = (name: string) => args.flags.get(name) ?? '';
-      const days = await replayFilings(ctx, {
+      const { days, publication, exitCode } = await runReplay(ctx, {
         state: flag('state'),
         from: flag('from'),
         to: flag('to'),
         out: replayOut(flag('out')),
         adapters: deps.filingAdapters,
+        publish: args.flags.has(PUBLISH),
       });
       for (const day of days) {
         const sources = day.sources
@@ -768,7 +776,14 @@ function replayCommand(deps: CliDeps): Command {
           .join(', ');
         console.log(`replay ${day.day}: ${sources}`);
       }
-      return 0;
+      if (publication !== null) {
+        console.log(
+          publication.status === 'published'
+            ? `published ${publication.version}`
+            : `not published: ${publication.reason}`,
+        );
+      }
+      return exitCode;
     },
   };
 }
@@ -1245,7 +1260,8 @@ export async function main(
   const linkOnly =
     saveFixture === null ? null : takeSwitch(saveFixture.argv, ALLOW_LINK_ONLY_FORMS);
   const archive = linkOnly === null ? null : takeSwitch(linkOnly.argv, FROM_ARCHIVE);
-  const replayState = archive === null ? null : takeReplayState(archive.argv);
+  const publish = archive === null ? null : takeSwitch(archive.argv, PUBLISH);
+  const replayState = publish === null ? null : takeReplayState(publish.argv);
   if (
     help === null ||
     check === null ||
@@ -1255,6 +1271,7 @@ export async function main(
     saveFixture === null ||
     linkOnly === null ||
     archive === null ||
+    publish === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -1289,6 +1306,7 @@ export async function main(
       [saveFixture.on, SAVE_FIXTURE],
       [linkOnly.on, ALLOW_LINK_ONLY_FORMS],
       [archive.on, FROM_ARCHIVE],
+      [publish.on, PUBLISH],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

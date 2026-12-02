@@ -1,11 +1,13 @@
 // Stage 10, the bundle writer (PIPE-bundle-writer): files, ATTRIBUTION.md and coverage, then the
-// manifest, then the pointers. Nothing is written on any stop.
+// manifest, then the pointers, then the carried filing sources in published.json. Nothing is
+// written on any stop.
 import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import {
   BDistrictFallbackSchema,
   BDistrictSchema,
   BElectionSchema,
+  BFilingSchema,
   BFilingTrackSchema,
   BFormSchema,
   BGivenNameAliasSchema,
@@ -23,7 +25,6 @@ import {
   BundleManifestSchema,
   BundlePointerSchema,
   FILE_FIRST_REVISION,
-  LoaderInfoSchema,
 } from '@citizenrun/shared';
 import type { BGeometry, BResult, BundleManifest, BundlePointer } from '@citizenrun/shared';
 import { rulesFor as registeredRules } from '@citizenrun/rules';
@@ -31,6 +32,9 @@ import type { StateRules } from '@citizenrun/rules';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { loadSources } from '../lib/data-files.ts';
+import { FILING_ADAPTERS } from '../filings/adapters/index.ts';
+import { readPublished, writePublished } from '../filings/state-files.ts';
+import type { PublishedFile } from '../filings/state-files.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { runStage as runnerRunStage } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
@@ -58,6 +62,9 @@ import {
 } from './checks.ts';
 import type { ManifestCheck } from './checks.ts';
 import { CoverageStatsSchema, coverageStats } from './coverage.ts';
+import { revisionWritesFilings } from './filings-bundle.ts';
+import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
+import type { CarriedSource } from './filings-inputs.ts';
 import { encodeFile } from './files.ts';
 import { planGeometry } from './geometry.ts';
 import { baseStates, readInputs } from './inputs.ts';
@@ -69,6 +76,9 @@ import {
   freshenRows,
   mergeFacts,
 } from './merge.ts';
+import { readLoader, versionStamp } from './publish.ts';
+
+export { versionStamp } from './publish.ts';
 
 export type BundleDeps = {
   /** default: `pnpm --filter @citizenrun/rules test` in the repository root; exit code only, output not logged */
@@ -91,6 +101,8 @@ export type BundleDeps = {
   readonly rulesFor: (state: string) => StateRules | null;
   /** BUNDLE_SCHEMA_REVISION; tests change it */
   readonly writerRevision: number;
+  /** The registered filing adapters, for the coverage's `filing_adapter`; default FILING_ADAPTERS. */
+  readonly filingAdapters?: readonly { readonly id: string; readonly state: string }[];
 };
 
 export type BundleRunResult =
@@ -185,14 +197,6 @@ const OFFICE_ACT_ON = [
   'where_to_file',
 ] as const;
 
-/** `YYYYMMDDTHHMMSSZ` of `now`, in UTC. */
-export function versionStamp(now: Date): string {
-  return now
-    .toISOString()
-    .replace(/[-:]/g, '')
-    .replace(/\.\d{3}Z$/, 'Z');
-}
-
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
 }
@@ -267,33 +271,6 @@ export function defaultBundleDeps(): BundleDeps {
     rulesFor: registeredRules,
     writerRevision: BUNDLE_SCHEMA_REVISION,
   };
-}
-
-type LoaderState = { kind: 'ok' } | { kind: 'missing' } | { kind: 'too_old' };
-
-async function readLoader(ctx: RunContext, writerRevision: number): Promise<LoaderState> {
-  const key = bucketKeys.loaderInfo();
-  const bytes = await ctx.bucket.getBytes(key);
-  if (bytes === null) return { kind: 'missing' };
-  let raw: unknown = null;
-  try {
-    raw = JSON.parse(Buffer.from(bytes).toString('utf8'));
-  } catch {
-    raw = null;
-  }
-  if (raw !== null && typeof raw === 'object' && !Array.isArray(raw)) {
-    const version = (raw as { schema_version?: unknown }).schema_version;
-    if (typeof version === 'number' && version !== BUNDLE_SCHEMA_VERSION) {
-      return { kind: 'too_old' };
-    }
-  }
-  // An index file that fails its schema reads as absent (PIPE-bucket-layout).
-  const info = LoaderInfoSchema.safeParse(raw);
-  if (!info.success) {
-    ctx.log.warn('index_file.invalid', { objectKey: key });
-    return { kind: 'missing' };
-  }
-  return info.data.schema_revision < writerRevision ? { kind: 'too_old' } : { kind: 'ok' };
 }
 
 async function currentGeometry(ctx: RunContext): Promise<BundleManifest | null> {
@@ -464,7 +441,29 @@ export async function runBundle(
       }
     }
   }
-  const inputs = await readInputs(ctx, await baseStates(ctx));
+  const read = await readInputs(ctx, await baseStates(ctx));
+  // Stage 8's carried sources, only at a revision whose files include filings.
+  const withFilings = opts.kind === 'full' && revisionWritesFilings(deps.writerRevision);
+  const inputs = withFilings
+    ? {
+        ...read,
+        states: await Promise.all(
+          read.states.map(async (state) => ({
+            ...state,
+            filings: await readStateFilings(ctx, state.state),
+          })),
+        ),
+      }
+    : read;
+  const carried: CarriedSource[] = inputs.states.flatMap((state) =>
+    withFilings ? [...(state.filings?.sources ?? [])] : [],
+  );
+  carried.sort(
+    (a, b) =>
+      byteOrder(a.snapshot.source, b.snapshot.source) ||
+      byteOrder(a.snapshot.state, b.snapshot.state),
+  );
+  const filingRows = carried.flatMap((source) => source.rows);
 
   // 4. Assembly, deadline notices, facts (stage 6's among them), freshness, "keeps a day job?"
   // and plausibility, per state.
@@ -512,7 +511,7 @@ export async function runBundle(
   const withForms = opts.kind === 'full' && fullFiles.includes('forms');
   const officeTypeIds = withForms ? (await loadReferenceIds(root)).officeTypeIds : null;
   const stepChecks = [
-    personalDataCheck(rows),
+    personalDataCheck(withFilings ? { ...rows, filings: filingRows } : rows),
     integrityCheck(rows, geometryIndex, officeTypeIds),
     ...copyStage1Checks(inputs),
   ];
@@ -630,6 +629,21 @@ export async function runBundle(
       });
       fileRows[name] = encoded.rows;
     }
+    // Every carried source's rows in one file, after the files of revision 2 (B-filings).
+    if (withFilings) {
+      const encoded = encodeFile(filingRows, BFilingSchema, 'filings');
+      const path = 'filings.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      files.push({
+        name: 'filings',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['filings'] = encoded.rows;
+    }
     const rules = new Map<
       string,
       { fixtures: number; passing: boolean; newest_source: string | null } | null
@@ -666,6 +680,20 @@ export async function runBundle(
         's07-money': s07Money.blockingChecks,
         's11-lean': s11Lean.blockingChecks,
       },
+      ...(withFilings
+        ? {
+            filingAdapters: new Map(
+              inputs.states.map((state) => [
+                state.state,
+                filingAdapterCoverage(
+                  state.state,
+                  deps.filingAdapters ?? FILING_ADAPTERS,
+                  state.filings,
+                ),
+              ]),
+            ),
+          }
+        : {}),
     });
     const manifest = BundleManifestSchema.parse({
       format: 'citizenrun-bundle',
@@ -697,7 +725,13 @@ export async function runBundle(
       ].sort((a, b) => byteOrder(a.path, b.path)),
       datasets: unionDatasets(stageMetas(inputs)),
       checks,
-      filing_sources: [],
+      filing_sources: carried.map((source) => ({
+        source: source.snapshot.source,
+        state: source.snapshot.state,
+        snapshot: 'full' as const,
+        fetched_at: source.snapshot.fetched_at,
+        rows: source.rows.length,
+      })),
       two_source_fields: twoSourceFields(rows),
       coverage_path: `../../${bucketKeys.coverage(fullVersion)}`,
       attribution_path: ATTRIBUTION_FILE,
@@ -727,11 +761,23 @@ export async function runBundle(
       );
     }
     if (opts.kind === 'full') {
-      await ctx.bucket.putJson(
-        bucketKeys.pointer('full'),
-        pointer('full', fullVersion),
-        BundlePointerSchema,
-      );
+      const fullPointer = pointer('full', fullVersion);
+      await ctx.bucket.putJson(bucketKeys.pointer('full'), fullPointer, BundlePointerSchema);
+      // After the pointer, each carried source with this version, so an hourly filings run that
+      // finds the same rows publishes nothing (PIPE-bundle-writer step 12).
+      if (carried.length > 0) {
+        const published: PublishedFile = { ...(await readPublished(ctx.bucket)) };
+        for (const source of carried) {
+          published[source.snapshot.source] = {
+            state: source.snapshot.state,
+            rows: source.rows.length,
+            rows_sha256: source.snapshot.rows_sha256,
+            version: fullVersion,
+            published_at: fullPointer.published_at,
+          };
+        }
+        await writePublished(ctx.bucket, published);
+      }
     }
   }
   const published = {

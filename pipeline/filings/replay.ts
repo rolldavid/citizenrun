@@ -1,6 +1,8 @@
 // Replay of archived candidate lists (PIPE-filings-replay, P8-68): one filings-only bundle per day
-// in a local folder, from the bodies under raw/filings/. It reads the bucket and writes nothing to
-// it. A source with no body on a day is `none` for that day and nothing is inferred (D-328).
+// in a local folder, from the bodies under raw/filings/. Without `publish` it reads the bucket and
+// writes nothing to it; with it, for one day, it then publishes that day's `full` sources as a
+// filings-only bundle versioned at publication time. A source with no body on a day is `none` for
+// that day and nothing is inferred (D-328).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { addDays } from '@citizenrun/rules';
@@ -10,6 +12,8 @@ import {
   BundleManifestSchema,
 } from '@citizenrun/shared';
 import type { BFiling, BundleManifest } from '@citizenrun/shared';
+import { publishFilingsBundle } from '../bundle/filings-bundle.ts';
+import type { PublishResult } from '../bundle/filings-bundle.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { FILING_ADAPTERS } from './adapters/index.ts';
@@ -27,17 +31,28 @@ export type ReplayOptions = {
   readonly to: string;
   readonly out: string;
   readonly adapters?: readonly FilingAdapter[];
+  /** `--publish`: publish the day's bundle; only with `from` equal to `to`. */
+  readonly publish?: boolean;
+  /** BUNDLE_SCHEMA_REVISION; only tests set it. */
+  readonly writerRevision?: number;
 };
 
 export type ReplayDay = {
   readonly day: string;
   readonly dir: string;
   readonly sources: readonly { source: string; snapshot: 'full' | 'none'; rows: number }[];
+  /** With `publish`, the day's publication. */
+  readonly publication?: PublishResult;
 };
 
 /** The replay could not run: no git checkout to name in the manifests. */
 export class ReplayGitShaError extends Error {
   override readonly name = 'ReplayGitShaError';
+}
+
+/** `publish` with a range of days: one day per call (`replay.publish_one_day`). */
+export class ReplayPublishRangeError extends Error {
+  override readonly name = 'ReplayPublishRangeError';
 }
 
 function byteOrder(a: string, b: string): number {
@@ -159,6 +174,9 @@ export async function replayFilings(
   ctx: RunContext,
   opts: ReplayOptions,
 ): Promise<readonly ReplayDay[]> {
+  if (opts.publish === true && opts.from !== opts.to) {
+    throw new ReplayPublishRangeError('replay publishes one day per call');
+  }
   const adapters = (opts.adapters ?? FILING_ADAPTERS)
     .filter((adapter) => adapter.state === opts.state)
     .sort((a, b) => byteOrder(a.id, b.id));
@@ -214,6 +232,27 @@ export async function replayFilings(
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'filings.ndjson.gz'), body);
     writeFileSync(join(dir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+    // The day's `full` sources, rows as written, published at publication time so the loader
+    // takes them after any full bundle it has loaded.
+    const publication =
+      opts.publish === true
+        ? await publishFilingsBundle(
+            ctx,
+            sources.flatMap((source) =>
+              source.snapshot === 'full' && source.fetchedAt !== null
+                ? [
+                    {
+                      source: source.source,
+                      state: opts.state,
+                      fetchedAt: source.fetchedAt,
+                      rows: source.rows,
+                    },
+                  ]
+                : [],
+            ),
+            opts.writerRevision === undefined ? {} : { writerRevision: opts.writerRevision },
+          )
+        : undefined;
     days.push({
       day,
       dir,
@@ -222,7 +261,30 @@ export async function replayFilings(
         snapshot: source.snapshot,
         rows: source.rows.length,
       })),
+      ...(publication === undefined ? {} : { publication }),
     });
   }
   return days;
+}
+
+/**
+ * The `filings replay` command: the replayed days and the exit code, 1 when `publish` was asked
+ * and the day's bundle was not published (no body that day gives `nothing_to_publish`).
+ */
+export async function runReplay(
+  ctx: RunContext,
+  opts: ReplayOptions,
+): Promise<{ days: readonly ReplayDay[]; publication: PublishResult | null; exitCode: 0 | 1 }> {
+  const days = await replayFilings(ctx, opts);
+  if (opts.publish !== true) {
+    return { days, publication: null, exitCode: 0 };
+  }
+  const publication =
+    days[0]?.publication ??
+    (await publishFilingsBundle(
+      ctx,
+      [],
+      opts.writerRevision === undefined ? {} : { writerRevision: opts.writerRevision },
+    ));
+  return { days, publication, exitCode: publication.status === 'published' ? 0 : 1 };
 }

@@ -1,5 +1,5 @@
 import { gunzipSync } from 'node:zlib';
-import { BFilingSchema } from '@citizenrun/shared';
+import { BFilingSchema, BundleManifestSchema, LoaderInfoSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -18,6 +18,7 @@ import { buildFilingRows, dueReason, runFilings } from './run.ts';
 import {
   metaFileName,
   readAttempts,
+  readPublished,
   rowsSha256,
   sourceFileKey,
   writePublished,
@@ -549,5 +550,192 @@ describe('the adapter registry', () => {
     }
     const ids = FILING_ADAPTERS.map((registered) => registered.id);
     expect(ids).toEqual([...ids].sort());
+  });
+});
+
+describe('publishing', () => {
+  const R3 = { ...RUN, writerRevision: 3 } as const;
+
+  async function withLoader(revision: number): Promise<ReturnType<typeof memoryBucket>> {
+    const bucket = await windowBucket();
+    await bucket.putJson(
+      bucketKeys.loaderInfo(),
+      { schema_version: 1, schema_revision: revision, updated_at: '2027-05-01T00:00:00.000Z' },
+      LoaderInfoSchema,
+    );
+    return bucket;
+  }
+
+  const bundleKeys = (bucket: ReturnType<typeof memoryBucket>) =>
+    bucket.keys().filter((key) => key.startsWith('bundles/') && key !== bucketKeys.loaderInfo());
+
+  it('changed sources are published once', async () => {
+    const bucket = await withLoader(3);
+    const result = await runFilings(filingsRunContext({ bucket, now: NOW }), {
+      ...R3,
+      adapters: [
+        adapter('zz-alpha', [body(names('Alpha', 2))]),
+        adapter('zz-beta', [body(names('Beta', 3))]),
+      ],
+    });
+    expect(result.exitCode).toBe(0);
+    expect(result.changedSources).toEqual(['zz-alpha', 'zz-beta']);
+    expect(result.publication).toEqual({
+      status: 'published',
+      version: '20270504T092900Z-filings',
+    });
+    const version = '20270504T092900Z-filings';
+    expect(bundleKeys(bucket).sort()).toEqual(
+      [
+        `bundles/${version}/filings.ndjson.gz`,
+        `bundles/${version}/manifest.json`,
+        'bundles/index/filings.json',
+      ].sort(),
+    );
+    const manifest = await bucket.getJson(`bundles/${version}/manifest.json`, BundleManifestSchema);
+    expect(manifest?.filing_sources.map((entry) => [entry.source, entry.rows])).toEqual([
+      ['zz-alpha', 2],
+      ['zz-beta', 3],
+    ]);
+    expect(manifest?.files).toHaveLength(1);
+    expect(manifest?.files[0]?.rows).toBe(5);
+    const published = await readPublished(bucket);
+    expect(Object.keys(published)).toEqual(['zz-alpha', 'zz-beta']);
+    expect(published['zz-alpha']?.version).toBe(version);
+    expect(published['zz-alpha']?.rows_sha256).toBe(
+      rowsSha256(
+        buildFilingRows({ id: 'zz-alpha', state: 'ZZ' }, parseNames(body(names('Alpha', 2)))).rows,
+      ),
+    );
+
+    // The next run finds the same rows: nothing changed, nothing published.
+    const again = await runFilings(filingsRunContext({ bucket, now: '2027-05-04T10:29:00.000Z' }), {
+      ...R3,
+      adapters: [
+        adapter('zz-alpha', [body(names('Alpha', 2))]),
+        adapter('zz-beta', [body(names('Beta', 3))]),
+      ],
+    });
+    expect(again.changedSources).toEqual([]);
+    expect(again.publication).toEqual({ status: 'none' });
+    expect(bundleKeys(bucket)).toHaveLength(3);
+  });
+
+  it('unchanged sources publish nothing', async () => {
+    const bucket = await withLoader(3);
+    const lines = names('Fixture', 3);
+    await writePublished(bucket, {
+      'zz-alpha': {
+        state: 'ZZ',
+        rows: 3,
+        rows_sha256: rowsSha256(
+          buildFilingRows({ id: 'zz-alpha', state: 'ZZ' }, parseNames(body(lines))).rows,
+        ),
+        version: '20270503T092900Z-filings',
+        published_at: NOW,
+      },
+    });
+    const before = await readPublished(bucket);
+    const result = await runFilings(filingsRunContext({ bucket, now: NOW }), {
+      ...R3,
+      adapters: [adapter('zz-alpha', [body(lines)])],
+    });
+    expect(result.outcomes[0]).toMatchObject({ outcome: 'full', changed: false });
+    expect(result.publication).toEqual({ status: 'none' });
+    expect(bundleKeys(bucket)).toEqual([]);
+    expect(await readPublished(bucket)).toEqual(before);
+  });
+
+  it('a refused publication exits 1 and leaves published.json unchanged', async () => {
+    // No loader.json: the deployed loader has not said which revision it accepts.
+    const bucket = await windowBucket();
+    const { log, lines } = captureLogger();
+    const result = await runFilings(filingsRunContext({ bucket, now: NOW, log }), {
+      ...R3,
+      adapters: [adapter('zz-alpha', [body(names('Alpha', 2))])],
+    });
+    expect(result.outcomes[0]).toMatchObject({ outcome: 'full', changed: true });
+    expect(result.publication).toEqual({ status: 'refused', reason: 'loader_missing' });
+    expect(result.exitCode).toBe(1);
+    expect(bundleKeys(bucket)).toEqual([]);
+    expect(bucket.keys()).not.toContain(bucketKeys.filingsPublished());
+    const refused = lines.filter((line) => line.parsed.event === 'filings.publish_refused');
+    expect(refused.map((line) => line.parsed.reason)).toEqual(['loader_missing']);
+
+    // Published.json was not written, so the next run with a loader publishes the source.
+    await bucket.putJson(
+      bucketKeys.loaderInfo(),
+      { schema_version: 1, schema_revision: 3, updated_at: '2027-05-04T10:00:00.000Z' },
+      LoaderInfoSchema,
+    );
+    const next = await runFilings(filingsRunContext({ bucket, now: '2027-05-04T10:29:00.000Z' }), {
+      ...R3,
+      adapters: [adapter('zz-alpha', [body(names('Alpha', 2))])],
+    });
+    expect(next.publication).toMatchObject({ status: 'published' });
+    expect(next.exitCode).toBe(0);
+  });
+
+  it('--dry-run publishes nothing', async () => {
+    const bucket = await withLoader(3);
+    const archived = adapter('zz-alpha', [body(names('Alpha', 2))]);
+    // A first run at revision 2 stores the body without publishing it.
+    await runFilings(filingsRunContext({ bucket, now: '2027-05-03T09:29:00.000Z' }), {
+      ...RUN,
+      writerRevision: 2,
+      adapters: [archived],
+    });
+    const stored = bucket.keys();
+    const dry = filingsRunContext({
+      bucket: {
+        ...bucket,
+        dryRun: true,
+        putBytes: () => Promise.reject(new Error('no write')),
+        putJson: () => Promise.reject(new Error('no write')),
+      },
+      now: NOW,
+    });
+    const result = await runFilings(dry, {
+      ...R3,
+      fromArchive: true,
+      dryRun: true,
+      adapters: [archived],
+    });
+    expect(result.outcomes[0]).toMatchObject({ outcome: 'full', changed: true });
+    expect(result.publication).toEqual({ status: 'none' });
+    expect(result.exitCode).toBe(0);
+    expect(bucket.keys()).toEqual(stored);
+    expect(bundleKeys(bucket)).toEqual([]);
+  });
+
+  it('below revision 3 changed sources are kept, not published, and the run exits 0', async () => {
+    const bucket = await withLoader(2);
+    const { log, lines } = captureLogger();
+    const result = await runFilings(filingsRunContext({ bucket, now: NOW, log }), {
+      ...RUN,
+      writerRevision: 2,
+      adapters: [
+        adapter('zz-alpha', [body(names('Alpha', 2))]),
+        adapter('zz-beta', [body(names('Beta', 1))]),
+      ],
+    });
+    expect(result.exitCode).toBe(0);
+    expect(result.changedSources).toEqual(['zz-alpha', 'zz-beta']);
+    expect(result.publication).toEqual({ status: 'deferred' });
+    expect(bundleKeys(bucket)).toEqual([]);
+    expect(bucket.keys()).not.toContain(bucketKeys.filingsPublished());
+    const deferred = lines.filter((line) => line.parsed.event === 'filings.publish_deferred');
+    expect(deferred.map((line) => line.parsed)).toEqual([
+      expect.objectContaining({ level: 'info', revision: 2, changedSources: 2 }),
+    ]);
+    // The rows wait in the stage output, and the next run still finds them changed.
+    expect(await rowsOf(bucket, 'zz-alpha')).toHaveLength(2);
+    const next = await runFilings(filingsRunContext({ bucket, now: '2027-05-04T10:29:00.000Z' }), {
+      ...RUN,
+      writerRevision: 2,
+      adapters: [adapter('zz-alpha', [body(names('Alpha', 2))])],
+    });
+    expect(next.changedSources).toEqual(['zz-alpha']);
+    expect(next.publication).toEqual({ status: 'deferred' });
   });
 });

@@ -47,6 +47,7 @@ const OFFICEHOLDER_FACT_FIELDS: ReadonlySet<string> = new Set([
   'cash_on_hand_cents',
   'cash_as_of',
   'cash_source_url',
+  'not_running',
 ]);
 
 function isHttps(url: string | null): url is string {
