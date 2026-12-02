@@ -382,6 +382,32 @@ describe('label collect', () => {
     expect(lb?.dropped).toEqual({ no_citation: 1 });
   });
 
+  it('pass B reads a markdown row and counts a line it cannot read by its reason', async () => {
+    const { bucket, labels, sha, ai } = await setup();
+    await run(bucket, labels, ai, [
+      [
+        labelEntry('label_b', sha),
+        {
+          kind: 'lines',
+          lines: [
+            {
+              line: '**defund-israel** | **military-aid-israel** | IL | **reverses** | **clean**',
+              citedText: null,
+            },
+            { line: 'The measure blocks the aid: ', citedText: QUOTE_DIRECTION },
+            {
+              line: '**climate | Climate: emission limits | none | advances | mixed**',
+              citedText: null,
+            },
+          ],
+        },
+      ],
+    ]);
+    const lb = await findings(bucket, sha, 'LB');
+    expect(lb?.lines).toEqual([{ ...LB_LINE }]);
+    expect(lb?.dropped).toEqual({ line_family: 1 });
+  });
+
   it('screen answers map back to measure keys', async () => {
     const bucket = createMemoryBucket();
     const labels = new FixtureLabels();

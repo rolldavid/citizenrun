@@ -13,6 +13,7 @@ import {
   writeOpenMarker,
 } from './batch-files.ts';
 import type { BatchResultLine, Manifest } from './batch-files.ts';
+import { LabelManifestSchema } from './manifest.ts';
 import { fixtureEntry, fixtureSha } from './queue.fixtures.ts';
 
 const ENTRY = fixtureEntry({ text_sha256: fixtureSha('batch') });
@@ -92,6 +93,13 @@ describe('batch files', () => {
     ).toBe(false);
     expect(ManifestSchema.safeParse({ ...MANIFEST, items: [] }).success).toBe(false);
     expect(ManifestSchema.safeParse({ ...MANIFEST, run_id: 'run/1' }).success).toBe(false);
+  });
+
+  it('a label manifest of the current or an earlier label version is read, another is refused', () => {
+    const versions = LabelManifestSchema.shape.prompt_versions;
+    expect(versions.safeParse({ label: 'label-v2', screen: 'screen-v1' }).success).toBe(true);
+    expect(versions.safeParse({ label: 'label-v1', screen: 'screen-v1' }).success).toBe(true);
+    expect(versions.safeParse({ label: 'label-v3', screen: 'screen-v1' }).success).toBe(false);
   });
 
   it('results lines round-trip for each of the four result types and each outcome kind', async () => {

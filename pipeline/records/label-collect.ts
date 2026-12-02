@@ -300,6 +300,8 @@ function passBFindings(
   if (parsed.kind !== 'lines') {
     return { ...base, ...empty, status: 'invalid', lines: [], dropped };
   }
+  // A line in the form of a label whose values were not read is counted by its reason.
+  for (const reason of parsed.rejected) count(dropped, `line_${reason}`);
   const lines: LabelFindingsFile['lines'] = [];
   for (const line of parsed.lines) {
     // The first cited text that grounds is the line's quote; a line with none is dropped.

@@ -372,7 +372,7 @@ describe('the labels queue', () => {
     expect(manifest).toMatchObject({
       purpose: 'labels',
       batch_id: batchId,
-      prompt_versions: { label: 'label-v1', screen: 'screen-v1' },
+      prompt_versions: { label: 'label-v2', screen: 'screen-v1' },
     });
     expect(manifest?.items[0]).toMatchObject({ kind: 'label_a', attempt: 1, basis: 'whole' });
     expect(await bucket.head(pendingKey)).toBeNull();

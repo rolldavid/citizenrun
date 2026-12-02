@@ -1,0 +1,1683 @@
+{
+  "vocabulary": {
+    "issues": [
+      "rent-housing",
+      "utility-bills",
+      "data-centers-ai",
+      "climate",
+      "corporate-subsidies",
+      "property-taxes",
+      "wages-workers",
+      "policing-justice",
+      "healthcare",
+      "medicare-for-all",
+      "schools",
+      "water-land",
+      "transit",
+      "voting-access",
+      "money-in-politics",
+      "nominations",
+      "public-money",
+      "defund-israel",
+      "foreign-wars"
+    ],
+    "families": [
+      "rent-housing.allow-more-homes",
+      "rent-housing.eviction-protections",
+      "rent-housing.limit-rent-increases",
+      "rent-housing.public-housing",
+      "climate.clean-standards",
+      "climate.emission-limits",
+      "climate.fossil-fuel-approvals",
+      "climate.transit-electrification",
+      "medicare-for-all.premium-help",
+      "medicare-for-all.public-option",
+      "medicare-for-all.single-payer",
+      "defund-israel.anti-boycott-laws",
+      "defund-israel.israel-bonds",
+      "defund-israel.military-aid-israel",
+      "foreign-wars.remove-forces-cuba",
+      "foreign-wars.remove-forces-iran",
+      "foreign-wars.remove-forces-lebanon",
+      "foreign-wars.remove-forces-niger",
+      "foreign-wars.remove-forces-somalia",
+      "foreign-wars.remove-forces-syria",
+      "foreign-wars.remove-forces-venezuela"
+    ],
+    "countries": [
+      "IL",
+      "CU",
+      "IR",
+      "LB",
+      "NE",
+      "SO",
+      "SY",
+      "VE"
+    ]
+  },
+  "answers": [
+    {
+      "form": "table row, bold cells, family without its issue prefix",
+      "blocks": [
+        {
+          "text": "**defund-israel** | **military-aid-israel** | IL | **advances** | **clean**\n\nThe measure provides weapons and military aid to Israel. ",
+          "citedTexts": []
+        },
+        {
+          "text": "Procurement, Defense-Wide: For an additional amount for Procurement, Defense-Wide, $5,341,516,000, to remain available until September 30, 2026, to respond to the attacks in Israel: Provided, That of the total amount provided under this heading in this Act, $5,200,000,000, to remain available until September 30, 2026, shall be for the Secretary of Defense to provide to the Government of Israel for the procurement of the Iron Dome, David's Sling, and Iron Beam defense systems to counter short-range rocket threats",
+          "citedTexts": [
+            "Procurement, Defense-Wide\nFor an additional amount for Procurement, Defense-Wide, $5,341,516,000, to remain available until September 30, 2026, to respond to the attacks in Israel: Provided, That of the total amount provided under this heading in this Act, $5,200,000,000, to remain available until September 30, 2026, shall be for the Secretary of Defense to provide to the Government of Israel for the procurement of the Iron Dome, David’s Sling, and Iron Beam defense systems to counter short-range rocket threats: Provided further,  That such funds shall be transferred pursuant to an exchange of letters and are in addition to funds provided pursuant to the U.S.-Israel Iron Dome Procurement Agreement, as amended: Provided further, That nothing under this heading shall be construed to apply to amounts made available in prior appropriations Acts for the procurement of the Iron Dome, David's Sling, and Iron Beam defense systems: Provided further, That such amount is designated by the Congress as an emergency requirement pursuant to section 251(b)(2)(A)(i) of the Balanced Budget and Emergency Deficit Control Act of 1985.\n"
+          ]
+        },
+        {
+          "text": ". It also states that ",
+          "citedTexts": []
+        },
+        {
+          "text": "grants made available for Israel under this heading shall, as agreed by the United States and Israel, be available for advanced weapons systems, of which up to $3,500,000,000 may be available for the procurement in Israel of defense articles and defense services",
+          "citedTexts": [
+            "Emergencies in the Diplomatic and Consular Service\nFor an additional amount for Emergencies in the Diplomatic and Consular Service, $50,000,000, to remain available until September 30, 2025, for emergency evacuation of United States Government personnel and citizens in Israel and in countries in the region impacted by the attacks in Israel: Provided, That such amount is designated by the Congress as an emergency requirement pursuant to section 251(b)(2)(A)(i) of the Balanced Budget and Emergency Deficit Control Act of 1985.\nInternational Security Assistance\nFunds Appropriated to the President\nForeign Military Financing Program\nFor an additional amount for Foreign Military Financing Program, $3,500,000,000, to remain available until September 30, 2025, to respond to the attacks in Israel: Provided, That funds made available under this heading in this Act and prior Acts making appropriations for the Department of State, foreign operations, and related programs for fiscal year 2024, in addition to funds otherwise available for such purposes, may be used by the Department of State for necessary expenses for the general costs of administering military assistance and sales, including management and oversight of such programs and activities: Provided further, That, to the extent that the Government of Israel requests that funds be used for such purposes, grants made available for Israel under this heading shall, as agreed by the United States and Israel, be available for advanced weapons systems, of which up to $3,500,000,000 may be available for the procurement in Israel of defense articles and defense services: Provided further, That any congressional notification requirement applicable to funds made available under this heading for Israel may be waived if a determination is made that extraordinary circumstances exist that impact the national security of the United States: Provided further, That such amount is designated by the Congress as an emergency requirement pursuant to section 251(b)(2)(A)(i) of the Balanced Budget and Emergency Deficit Control Act of 1985.\n"
+          ]
+        },
+        {
+          "text": ".\n\nI see no provision in the other families (housing, climate, health coverage, Israel boycotts or bonds, or forces abroad) that this measure touches. The measure has no offset or rescission, and its emergency designation language is standard appropriations boilerplate. I did not find a separate unrelated rider, so I marked it clean.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "defund-israel",
+            "family": "defund-israel.military-aid-israel",
+            "country": "IL",
+            "direction": "advances",
+            "clean": "clean",
+            "cited": 2
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "labelled fields between pipes, no bold",
+      "blocks": [
+        {
+          "text": "Issue: climate | Family: climate.emission-limits | Country: none | Reverses | Clean\n\nThe measure ",
+          "citedTexts": []
+        },
+        {
+          "text": "disapproves the rule submitted by the Environmental Protection Agency relating to Waste Emissions Charge for Petroleum and Natural Gas Systems: Procedures for Facilitating Compliance, Including Netting and Exemptions (89 Fed. Reg. 91094 (November 18, 2024)), and such rule shall have no force or effect.",
+          "citedTexts": [
+            "That Congress disapproves the rule submitted by the Environmental Protection Agency relating to Waste Emissions Charge for Petroleum and Natural Gas Systems: Procedures for Facilitating Compliance, Including Netting and Exemptions (89 Fed. Reg. 91094 (November 18, 2024)), and such rule shall have no force or effect.  "
+          ]
+        },
+        {
+          "text": " A yes vote would remove a charge on emissions from these systems, so it reverses the family's effect. The measure has no offsets, riders, or other unrelated divisions.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "climate",
+            "family": "climate.emission-limits",
+            "country": null,
+            "direction": "reverses",
+            "clean": "clean",
+            "cited": 1
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "bullet, commas, the cited sentence running on after the fifth field",
+      "blocks": [
+        {
+          "text": "- defund-israel, defund-israel.military-aid-israel, IL, reverses, clean. ",
+          "citedTexts": []
+        },
+        {
+          "text": "That the following proposed foreign military sale to the Government of Israel is prohibited",
+          "citedTexts": [
+            "That the following proposed foreign military sale to the Government of Israel is prohibited:\n(1)\nThe sale of the following defense articles and services described in Transmittal No. "
+          ]
+        },
+        {
+          "text": ", and the sale covers ",
+          "citedTexts": []
+        },
+        {
+          "text": "Thirty-five thousand five hundred twenty nine (35,529) MK 84 or BLU–117 General Purpose (GP) bomb bodies, or a combination of both.",
+          "citedTexts": [
+            "2776(b)(1)), and published in the Congressional Record on March 3, 2025: The following Major Defense Equipment (MDE): Thirty-five thousand five hundred twenty nine (35,529) MK 84 or BLU–117 General Purpose (GP) bomb bodies, or a combination of both. "
+          ]
+        },
+        {
+          "text": " A yes vote would block weapons to Israel, which the rubric calls \"reverses.\" This measure is not on the rubric's list of military-aid measures, but its text matches the family definition.\n\nThe measure touches no other family. It has no offset, rescission, rider, or separate division, so it is clean.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "defund-israel",
+            "family": "defund-israel.military-aid-israel",
+            "country": "IL",
+            "direction": "reverses",
+            "clean": "clean",
+            "cited": 2
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "table row wrapped in one bold run",
+      "blocks": [
+        {
+          "text": "**defund-israel | defund-israel.military-aid-israel | IL | reverses | clean**\n\nA yes vote would block the proposed sale of tank munitions to Israel. ",
+          "citedTexts": []
+        },
+        {
+          "text": "That the following proposed foreign military sale to the Government of Israel is prohibited",
+          "citedTexts": [
+            "That the following proposed foreign military sale to the Government of Israel is prohibited:\n(1)\nThe sale of the following defense articles and services described in Transmittal No. "
+          ]
+        },
+        {
+          "text": ", and the sale covers ",
+          "citedTexts": []
+        },
+        {
+          "text": "Thirty-two thousand seven hundred thirty-nine (32,739) 120mm tank cartridges",
+          "citedTexts": [
+            "2776(b)(1)), and published in the Congressional Record on September 10, 2024: Thirty-two thousand seven hundred thirty-nine (32,739) 120mm tank cartridges, consisting of 120mm M1147 High Explosive Multi-Purpose with Tracer (HEMP–T) cartridges and/or 120mm M830A1 High Explosive Multi-Purpose Anti-Tank (MPAT) with Tracer cartridges. "
+          ]
+        },
+        {
+          "text": ". The rest of the text, including ",
+          "citedTexts": []
+        },
+        {
+          "text": "transportation costs; publications and technical documentation; U.S. Government and contractor engineering, technical, and logistics support services",
+          "citedTexts": [
+            "Also included are various 120mm tank munitions; 120mm munition canisters; transportation costs; publications and technical documentation; U.S. Government and contractor engineering, technical, and logistics support services; and other related elements of logistics and program support."
+          ]
+        },
+        {
+          "text": ", is part of the same sale, so I found no unrelated provisions and marked it clean.\n\nNo other family is touched.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "defund-israel",
+            "family": "defund-israel.military-aid-israel",
+            "country": "IL",
+            "direction": "reverses",
+            "clean": "clean",
+            "cited": 3
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "country written as a name with its code, family without its issue prefix",
+      "blocks": [
+        {
+          "text": "**foreign-wars | remove-forces-iran | Iran (IR) | advances | clean**\n\nThe resolution ",
+          "citedTexts": []
+        },
+        {
+          "text": "directs the President to remove the United States Armed Forces from hostilities within or against Iran, unless explicitly authorized by a declaration of war or a specific authorization for use of military force.",
+          "citedTexts": [
+            "765), Congress hereby directs the President to remove the United States Armed Forces from hostilities within or against Iran, unless explicitly authorized by a declaration of war or a specific authorization for use of military force.\n"
+          ]
+        },
+        {
+          "text": " A yes vote would therefore advance the removal of US forces from hostilities with Iran.\n\nThe measure's rule of construction ",
+          "citedTexts": []
+        },
+        {
+          "text": "preserves defensive actions, including defending against an attack on the United States or its personnel or facilities in other nations, and collecting or sharing intelligence",
+          "citedTexts": [
+            "(b)\nRule of construction\nNothing in this section may be construed to prevent the United States from—\n(1)\ndefending against an attack on the United States or its personnel or facilities in other nations;\n(2)\ncollecting, analyzing, or sharing intelligence, including with partner countries who have been attacked by Iran since February 28, 2026, and other nations and international organizations as appropriate, related to defense from threats from Iran or its proxies; or\n(3)\nassisting partner countries who have been attacked by Iran since February 28, 2026, and other nations—\n(A)\nin intercepting retaliatory attacks upon their territory by Iran or its proxies; or\n(B)\nby providing defensive materiel support for such defensive measures."
+          ]
+        },
+        {
+          "text": ". I read these as limits on the same subject rather than unrelated provisions, so I labeled it clean. It contains no offset, rescission, rider, or separate division.\n\nNo other family is touched.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "foreign-wars",
+            "family": "foreign-wars.remove-forces-iran",
+            "country": "IR",
+            "direction": "advances",
+            "clean": "clean",
+            "cited": 2
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "one labelled field per bulleted line",
+      "blocks": [
+        {
+          "text": "- **Issue:** foreign-wars (Forces abroad)\n- **Family:** foreign-wars.remove-forces-syria (Forces abroad: Syria)\n- **Country:** SY\n- **Direction:** advances\n- **Clean or mixed:** clean\n\nThe operative section says ",
+          "citedTexts": []
+        },
+        {
+          "text": "Congress hereby directs the President to remove United States Armed Forces from hostilities in or affecting Syria by not later than the date that is 30 days after the date of the adoption of this joint resolution (unless the President requests and Congress authorizes a later date), and unless and until a declaration of war or specific authorization for such use of United States Armed Forces has been enacted.",
+          "citedTexts": [
+            "765), Congress hereby directs the President to remove United States Armed Forces from hostilities in or affecting Syria by not later than the date that is 30 days after the date of the adoption of this joint resolution (unless the President requests and Congress authorizes a later date), and unless and until a declaration of war or specific authorization for such use of United States Armed Forces has been enacted.\n"
+          ]
+        },
+        {
+          "text": " A yes vote would therefore advance removal of U.S. forces from hostilities in Syria.\n\nThe measure touches no other family. Its remaining provisions are findings and a rule of construction, ",
+          "citedTexts": []
+        },
+        {
+          "text": "nothing in this joint resolution may be construed as authorizing the use of military force.",
+          "citedTexts": [
+            "1547(a)(1)), nothing in this joint resolution may be construed as authorizing the use of military force."
+          ]
+        },
+        {
+          "text": " These do not add an offset, rescission, rider, or separate division, so the measure is clean.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "foreign-wars",
+            "family": "foreign-wars.remove-forces-syria",
+            "country": "SY",
+            "direction": "advances",
+            "clean": "clean",
+            "cited": 2
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "bold field labels between pipes",
+      "blocks": [
+        {
+          "text": "**Issue:** defund-israel | **Family:** defund-israel.military-aid-israel | **Country:** IL | **Advances** | **Mixed**\n\nThe measure would ",
+          "citedTexts": []
+        },
+        {
+          "text": "provide $3,500,000,000 under the Foreign Military Financing Program \"for assistance for Israel and for related expenses,\" with some funds \"available for advanced weapons systems\"",
+          "citedTexts": [
+            "Funds Appropriated to the President\nForeign Military Financing Program\nFor an additional amount for Foreign Military Financing Program, $3,500,000,000, to remain available until September 30, 2025, for assistance for Israel and for related expenses: Provided, That to the extent that the Government of Israel requests that funds be used for such purposes, grants made available for Israel under this heading in this Act shall, as agreed by the United States and Israel, be available for advanced weapons systems, of which up to $769,300,000 may be available for the procurement in Israel of defense articles and defense services: Provided further, That the limitation in the preceding proviso may be exceeded, if agreed by the United States and Israel, following consultation with the Committees on Appropriations: Provided further, That any congressional notification requirement applicable to funds made available under this heading in this Act for Israel may be waived if the Secretary of State determines that to do so is in the national security interest of the United States: Provided further, That up to $5,000,000 of funds made available under this heading in this Act, in addition to funds otherwise available for such purposes, may be used by the Department of State for necessary expenses for the general costs of administering military assistance and sales, including management and oversight of such programs and activities: Provided further, That such amount is designated by the Congress as being for an emergency requirement pursuant to section 251(b)(2)(A)(i) of the Balanced Budget and Emergency Deficit Control Act of 1985.\n"
+          ]
+        },
+        {
+          "text": ". It also directs that ",
+          "citedTexts": []
+        },
+        {
+          "text": "$4,000,000,000 shall be for the Secretary of Defense to provide to the Government of Israel for the procurement of the Iron Dome and David's Sling defense systems",
+          "citedTexts": [
+            "Procurement, Defense-Wide\nFor an additional amount for Procurement, Defense-Wide, $5,200,000,000, to remain available until September 30, 2026, to respond to the situation in Israel and for related expenses: Provided, That of the total amount provided under this heading in this Act, $4,000,000,000 shall be for the Secretary of Defense to provide to the Government of Israel for the procurement of the Iron Dome and David’s Sling defense systems to counter short-range rocket threats: Provided further, That of the total amount provided under this heading in this Act, $1,200,000,000 shall be for the Secretary of Defense to provide to the Government of Israel for the procurement of the Iron Beam defense system to counter short-range rocket threats: Provided further, That funds in the preceding provisos shall be transferred pursuant to an exchange of letters and are in addition to funds provided pursuant to the U.S.-Israel Iron Dome Procurement Agreement, as amended: Provided further, That nothing under this heading in this Act shall be construed to apply to amounts made available in prior appropriations Acts for the procurement of the Iron Dome and David's Sling defense systems or for the procurement of the Iron Beam defense system: Provided further, That such amount is designated by the Congress as being for an emergency requirement pursuant to section 251(b)(2)(A)(i) of the Balanced Budget and Emergency Deficit Control Act of 1985.\n"
+          ]
+        },
+        {
+          "text": ".\n\nIt is mixed because it also carries unrelated provisions. For example, it includes ",
+          "citedTexts": []
+        },
+        {
+          "text": "$390,000,000 for Federal Emergency Management Agency—Federal Assistance, … for Nonprofit Security Grant Program",
+          "citedTexts": [
+            "Federal Assistance\nFor an additional amount for Federal Emergency Management Agency—Federal Assistance, $390,000,000, of which $160,000,000 shall remain available until September 30, 2025, and $230,000,000 shall remain available until September 30, 2026, for Nonprofit Security Grant Program under section 2009 of the Homeland Security Act of 2002 (6 U.S.C. "
+          ]
+        },
+        {
+          "text": ", and it ends with a ",
+          "citedTexts": []
+        },
+        {
+          "text": "Spending Reduction Account",
+          "citedTexts": [
+            "Spending Reduction Account\n$0.\n"
+          ]
+        },
+        {
+          "text": " line of $0.\n\nNo other rubric family applies. The measure does not touch Israel Bonds, boycott laws, or the forces-abroad families.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "defund-israel",
+            "family": "defund-israel.military-aid-israel",
+            "country": "IL",
+            "direction": "advances",
+            "clean": "mixed",
+            "cited": 4
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "family written as its name with the full id in parentheses",
+      "blocks": [
+        {
+          "text": "**foreign-wars | Forces abroad: Lebanon (foreign-wars.remove-forces-lebanon) | LB | advances | clean**\n\nThe measure directs the President to remove US forces from hostilities in Lebanon: ",
+          "citedTexts": []
+        },
+        {
+          "text": "Congress directs the President to remove the United States Armed Forces from any hostilities in Lebanon by not later than the date that is 7 days after the date of the adoption of this concurrent resolution.",
+          "citedTexts": [
+            "1544(c)), Congress directs the President to remove the United States Armed Forces from any hostilities in Lebanon by not later than the date that is 7 days after the date of the adoption of this concurrent resolution.\n"
+          ]
+        },
+        {
+          "text": " The other provisions are rules of construction that carve out security cooperation and diplomatic facility protection. They don't add unrelated subject matter: ",
+          "citedTexts": []
+        },
+        {
+          "text": "Nothing in this concurrent resolution may be construed to prevent or limit security cooperation with the Lebanese Armed Forces or the protection of diplomatic facilities.",
+          "citedTexts": [
+            "2\nRule of construction relating to certain activities\nNothing in this concurrent resolution may be construed to prevent or limit security cooperation with the Lebanese Armed Forces or the protection of diplomatic facilities.\n"
+          ]
+        },
+        {
+          "text": "\n\nNo other families are touched.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "foreign-wars",
+            "family": "foreign-wars.remove-forces-lebanon",
+            "country": "LB",
+            "direction": "advances",
+            "clean": "clean",
+            "cited": 2
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "bullet, bold labels, issue id with its name in parentheses",
+      "blocks": [
+        {
+          "text": "- **Issue:** foreign-wars (Forces abroad) | **Family:** foreign-wars.remove-forces-somalia | **Country:** SO | **Advances** | **Clean**\n\nThe measure directs the President to ",
+          "citedTexts": []
+        },
+        {
+          "text": "remove all United States Armed Forces, other than United States Armed Forces assigned to protect the United States Embassy, from Somalia by not later than the date that is 365 days after the date of the adoption of this resolution.",
+          "citedTexts": [
+            "1544(c)), Congress directs the President to remove all United States Armed Forces, other than United States Armed Forces assigned to protect the United States Embassy, from Somalia by not later than the date that is 365 days after the date of the adoption of this resolution."
+          ]
+        },
+        {
+          "text": " A yes vote therefore advances removal of US forces from Somalia. The embassy-protection carve-out is part of the same directive, not an unrelated provision, so the measure is clean.\n\nNo other family is touched.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "foreign-wars",
+            "family": "foreign-wars.remove-forces-somalia",
+            "country": "SO",
+            "direction": "advances",
+            "clean": "clean",
+            "cited": 1
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "issue id in another case, family id with its name, labelled country",
+      "blocks": [
+        {
+          "text": "**Climate** | **climate.emission-limits** (Climate: emission limits) | country: none | **reverses** | **mixed**\n\nThe measure blocks use of funds to implement the Paris Agreement: ",
+          "citedTexts": []
+        },
+        {
+          "text": "None of the funds made available by this Act may be used to implement the decision by the United Nations Framework Convention on Climate Change's 21st Conference of Parties in Paris, France, adopted December 12, 2015, commonly known as the Paris Agreement.",
+          "citedTexts": [
+            "None of the funds made available by this Act may be used to implement the decision by the United Nations Framework Convention on Climate Change’s 21st Conference of Parties in Paris, France, adopted December 12, 2015, commonly known as the Paris Agreement.\n"
+          ]
+        },
+        {
+          "text": " A yes vote would therefore remove a greenhouse-gas commitment, which is the family's reverse effect.\n\nThe label is \"mixed\" because the measure is a multi-division appropriations bill with unrelated provisions. It includes a spending-reduction account that ",
+          "citedTexts": []
+        },
+        {
+          "text": "TITLE IX—Additional General Provision Spending reduction account 9001. $0 (increased by $1,000,000,000).",
+          "citedTexts": [
+            "TITLE IX—Additional General Provision\nSpending reduction account\n9001.\n$0 (increased by $1,000,000,000).\n"
+          ]
+        },
+        {
+          "text": "\n\nI did not assign a climate.clean-standards label. Section 9018 bars implementing several executive orders on climate and clean energy, but those orders are not themselves clean-energy or building standards, so the link is too indirect to label.\n\nNo other families are touched. The remaining provisions concern embassies, travel, salaries, Mexico assistance, and terrorist designations, and none falls within a rubric family.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "climate",
+            "family": "climate.emission-limits",
+            "country": null,
+            "direction": "reverses",
+            "clean": "mixed",
+            "cited": 2
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "three labelled bullets after a note",
+      "blocks": [
+        {
+          "text": "**Note:** HB 1589 is a Washington state bill and doesn't match any measure ID in the rubric. These labels are based on its text alone. The text is also cut off mid-sentence at the end, so later provisions aren't visible.\n\n- **Issue:** climate | **Family:** climate.clean-standards | **Country:** none | **Advances** | **Clean**\n  The bill requires utilities to pursue efficiency and electrification. ",
+          "citedTexts": []
+        },
+        {
+          "text": "(e) Achieve two percent of electric load annually with conservation and energy efficiency resources, unless the commission finds that a higher target is cost effective.",
+          "citedTexts": [
+            "(4) By January 1, 2027, and on a timeline set by the commission thereafter, large combination utilities shall file an integrated system plan demonstrating how the large combination utilities' plans are consistent with the requirements of this chapter and any rules and guidance adopted by the commission, and which:(a) Achieve the obligations of all plans consolidated into the integrated system plan;(b) Provide a range of forecasts, for at least the next 20 years, of projected customer demand that takes into account econometric data and addresses changes in the number, type, and efficiency of customer usage;(c) Include scenarios that achieve emissions reductions for both gas and electric operations equal to at least their proportional share of emissions reductions required under RCW  70A.45.020;(d) Include scenarios with emissions reduction targets for both gas and electric operations for each emissions reduction period that account for the interactions between gas and electric systems;(e) Achieve two percent of electric load annually with conservation and energy efficiency resources, unless the commission finds that a higher target is cost effective. "
+          ]
+        },
+        {
+          "text": "\n\n- **Issue:** climate | **Family:** climate.emission-limits | **Country:** none | **Advances** | **Clean**\n  The bill ties utility planning to greenhouse-gas reductions. ",
+          "citedTexts": []
+        },
+        {
+          "text": "(c) Include scenarios that achieve emissions reductions for both gas and electric operations equal to at least their proportional share of emissions reductions required under RCW 70A.45.020",
+          "citedTexts": [
+            "(4) By January 1, 2027, and on a timeline set by the commission thereafter, large combination utilities shall file an integrated system plan demonstrating how the large combination utilities' plans are consistent with the requirements of this chapter and any rules and guidance adopted by the commission, and which:(a) Achieve the obligations of all plans consolidated into the integrated system plan;(b) Provide a range of forecasts, for at least the next 20 years, of projected customer demand that takes into account econometric data and addresses changes in the number, type, and efficiency of customer usage;(c) Include scenarios that achieve emissions reductions for both gas and electric operations equal to at least their proportional share of emissions reductions required under RCW  70A.45.020;(d) Include scenarios with emissions reduction targets for both gas and electric operations for each emissions reduction period that account for the interactions between gas and electric systems;(e) Achieve two percent of electric load annually with conservation and energy efficiency resources, unless the commission finds that a higher target is cost effective. "
+          ]
+        },
+        {
+          "text": ".\n\n- **Issue:** climate | **Family:** climate.transit-electrification | **Country:** none | **Advances** | **Clean**\n  This is a weaker fit, since the family concerns transit and power-switching rather than buildings. The bill does require funded incentives for switching heating to electric equipment. ",
+          "citedTexts": []
+        },
+        {
+          "text": "(i) Include low-income electrification programs that must: (i) Include rebates and incentives to low-income customers and customers experiencing high energy burden for the deployment of high-efficiency electric-only heat pumps in homes and buildings currently heating with wood, oil, propane, electric resistance, or gas",
+          "citedTexts": [
+            "However, the commission may accept a lower level of achievement if it determines that the requirement in this subsection (4)(g) is neither technically nor commercially feasible during the applicable emissions reduction period;(h) Achieve all cost-effective electrification of end uses currently served by natural gas identified through an assessment of alternatives to known and planned gas infrastructure projects, including nonpipeline alternatives, rebates and incentives, and geographically targeted electrification;(i) Include low-income electrification programs that must:(i) Include rebates and incentives to low-income customers and customers experiencing high energy burden for the deployment of high-efficiency electric-only heat pumps in homes and buildings currently heating with wood, oil, propane, electric resistance, or gas;(ii) Provide demonstrated material benefits to low-income participants including, but not limited to, decreased energy burden, the addition of air conditioning, and backup heat sources or energy storage systems, if necessary to protect health and"
+          ]
+        },
+        {
+          "text": ".\n\nNo rent-housing, fossil-fuel-approval, medicare-for-all, Israel, or foreign-wars families apply. The excerpt shows no offset, rider, or unrelated division, so I've marked it clean.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "climate",
+            "family": "climate.clean-standards",
+            "country": null,
+            "direction": "advances",
+            "clean": "clean",
+            "cited": 1
+          },
+          {
+            "issue": "climate",
+            "family": "climate.emission-limits",
+            "country": null,
+            "direction": "advances",
+            "clean": "clean",
+            "cited": 1
+          },
+          {
+            "issue": "climate",
+            "family": "climate.transit-electrification",
+            "country": null,
+            "direction": "advances",
+            "clean": "clean",
+            "cited": 1
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "two bullets, issue written as a name, bold run ending inside the fifth field",
+      "blocks": [
+        {
+          "text": "**H.R. 6500 (Continuing Appropriations and Extensions Act, 2027)**\n\n- **Housing: public and social housing | rent-housing.public-housing | Country: none | Advances | Mixed.** Section 153 lets HUD ",
+          "citedTexts": []
+        },
+        {
+          "text": "use the unobligated balances of amounts made available in prior fiscal years under the heading Department of Housing and Urban Development—Public and Indian Housing—Tenant-Based Rental Assistance... to support additional allocations... only as needed to prevent the termination of rental assistance for families as the result of insufficient funding in the calendar year 2026 funding cycle.",
+          "citedTexts": [
+            "(a)\nNotwithstanding section 106, during fiscal year 2027, the Secretary of Housing and Urban Development may use the unobligated balances of amounts made available in prior fiscal years under the heading Department of Housing and Urban Development—Public and Indian Housing—Tenant-Based Rental Assistance, except amounts made available in paragraphs (4) and (5) under such heading in division D of the Consolidated Appropriations Act, 2026 (Public Law 119–75), to support additional allocations under subparagraph (D) of paragraph (1) of such heading only as needed to prevent the termination of rental assistance for families as the result of insufficient funding in the calendar year 2026 funding cycle.\n"
+          ]
+        },
+        {
+          "text": " Section 156(b) also lets HUD ",
+          "citedTexts": []
+        },
+        {
+          "text": "satisfy the full indebtedness relating to any remaining principal and interest under financial assistance made available under section 201 of the Housing and Community Development Amendments of 1978",
+          "citedTexts": [
+            "(b)\nNotwithstanding section 106, for fiscal years 2027 through 2029, the Secretary of Housing and Urban Development (Secretary) may, through competition, including a first-come, first served competition, satisfy the full indebtedness relating to any remaining principal and interest under financial assistance made available under section 201 of the Housing and Community Development Amendments of 1978 (12 U.S.C. "
+          ]
+        },
+        {
+          "text": ", and it appropriates funds for that purpose. The measure is mixed because it also rescinds housing funds, as noted below.\n\n- **Climate: transit and electrification | climate.transit-electrification | Country: none | Advances | Mixed.** Section 149 keeps certain transit grants available: ",
+          "citedTexts": []
+        },
+        {
+          "text": "amounts made available in division L of the Consolidated Appropriations Act, 2018 (Public Law 115–141) under the heading Department of Transportation—Federal Transit Administration—Capital Investment Grants that were available for obligation through fiscal year 2021 shall remain available through fiscal year 2031",
+          "citedTexts": [
+            "(a)\nNotwithstanding section 106, amounts made available in division L of the Consolidated Appropriations Act, 2018 (Public Law 115–141) under the heading Department of Transportation—Federal Transit Administration—Capital Investment Grants that were available for obligation through fiscal year 2021 shall remain available through fiscal year 2031 for the liquidation of valid obligations incurred in fiscal years 2018 through 2021.\n"
+          ]
+        },
+        {
+          "text": ". Section 148, however, strikes transit grant provisos, so the family is mixed.\n\nNo other family is touched. The eviction, rent-limit, emission, fossil-fuel, health-premium, Israel, and Iran/Cuba/Lebanon/Niger/Somalia/Syria/Venezuela families have no provisions in this measure. Section 153 concerns preventing rental-assistance terminations, which I did not treat as eviction protection.\n\n**Unrelated provisions: yes.** The measure is an appropriations act with rescissions and riders, including:\n- Section 154: ",
+          "citedTexts": []
+        },
+        {
+          "text": "The remaining unobligated balances, as of September 30, 2026, from amounts made available for Department of Housing and Urban Development—Community Planning and Development—Homeless Assistance Grants in division F of the Consolidated Appropriations Act, 2024 (Public Law 118–42) are hereby rescinded",
+          "citedTexts": [
+            "(a)\nThe remaining unobligated balances, as of September 30, 2026, from amounts made available for Department of Housing and Urban Development—Community Planning and Development—Homeless Assistance Grants in division F of the Consolidated Appropriations Act, 2024 (Public Law 118–42) are hereby rescinded, and in addition to amounts otherwise provided by section 101, an amount of additional new budget authority equivalent to the amount rescinded pursuant to this subsection is hereby appropriated on September 30, 2026, for an additional amount for fiscal year 2026, to remain available until September 30, 2027, and shall be available for the same purposes for which such funds were originally appropriated, in addition to other funds as may be available for such purposes.\n"
+          ]
+        },
+        {
+          "text": ".\n- Section 155 rescinds Fair Housing Activities funds (",
+          "citedTexts": []
+        },
+        {
+          "text": "are hereby rescinded",
+          "citedTexts": [
+            "(a)\nThe remaining unobligated balances, as of September 30, 2026, from amounts made available for Department of Housing and Urban Development—Fair Housing and Equal Opportunity—Fair Housing Activities by the Full-Year Continuing Appropriations Act, 2025 (division A of Public Law 119–4) are hereby rescinded, and in addition to amounts otherwise made available by section 101, an amount of additional new budget authority equivalent to the amount rescinded pursuant to this subsection is hereby appropriated on September 30, 2026, for an additional amount for fiscal year 2026, to remain available until September 30, 2027, and shall be available for the same purposes for which such funds were originally appropriated, in addition to other funds as may be available for such purposes.\n"
+          ]
+        },
+        {
+          "text": ").\n- Section 156(a) and (c): ",
+          "citedTexts": []
+        },
+        {
+          "text": "Section 239 of division D of the Consolidated Appropriations Act, 2026 (Public Law 119–75) is hereby repealed and the unobligated balance of amounts made available under such section 239(d) is hereby rescinded.",
+          "citedTexts": [
+            "(a)\nSection 239 of division D of the Consolidated Appropriations Act, 2026 (Public Law 119–75) is hereby repealed and the unobligated balance of amounts made available under such section 239(d) is hereby rescinded.\n"
+          ]
+        },
+        {
+          "text": "\n- Section 151 rescinds Federal Aviation Administration research funds, and Section 150 rescinds highway infrastructure funds.\n\n**Binding: yes.** This is a bill that would become law if enacted.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "rent-housing",
+            "family": "rent-housing.public-housing",
+            "country": null,
+            "direction": "advances",
+            "clean": "mixed",
+            "cited": 2
+          },
+          {
+            "issue": "climate",
+            "family": "climate.transit-electrification",
+            "country": null,
+            "direction": "advances",
+            "clean": "mixed",
+            "cited": 1
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "two bold rows each followed by a colon and prose",
+      "blocks": [
+        {
+          "text": "**rent-housing | rent-housing.public-housing | none | advances | clean**: The measure reauthorizes funding for Native American housing programs. ",
+          "citedTexts": []
+        },
+        {
+          "text": "Section 108 of the Native American Housing Assistance and Self-Determination Act of 1996 (25 U.S.C. 4117) is amended, in the first sentence, by striking 2009 through 2013 and inserting 2024 through 2030.",
+          "citedTexts": [
+            "4117) is amended, in the first sentence, by striking 2009 through 2013 and inserting 2024 through 2030.\n"
+          ]
+        },
+        {
+          "text": "\n\n**rent-housing | rent-housing.eviction-protections | none | advances | clean**: The measure extends a notice period for lease termination. ",
+          "citedTexts": []
+        },
+        {
+          "text": "Section 207 of the Native American Housing Assistance and Self-Determination Act of 1996 (25 U.S.C. 4137) is amended by adding at the end the following: (c) Notice of termination. The notice period described in subsection (a)(3) shall apply to projects and programs funded in part by amounts authorized under this Act.",
+          "citedTexts": [
+            "4137) is amended by adding at the end the following:\n(c)\nNotice of termination\nThe notice period described in subsection (a)(3) shall apply to projects and programs funded in part by amounts authorized under this Act..\n11009.\n"
+          ]
+        },
+        {
+          "text": "\n\nI did not label the other rent-housing families, climate, medicare-for-all, defund-israel, or foreign-wars, because the measure does not touch them. I also did not label rent limits: ",
+          "citedTexts": []
+        },
+        {
+          "text": "Section 203(a)(2) of the Native American Housing Assistance and Self-Determination Act of 1996 (25 U.S.C. 4133(a)(2)) is amended by inserting owned or operated by a recipient and after residing in a dwelling unit.",
+          "citedTexts": [
+            "4133(a)(2)) is amended by inserting owned or operated by a recipient and after residing in a dwelling unit.\n"
+          ]
+        },
+        {
+          "text": " That narrows which units the rent rule covers, but it does not clearly limit or loosen how much rent can rise.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "rent-housing",
+            "family": "rent-housing.public-housing",
+            "country": null,
+            "direction": "advances",
+            "clean": "clean",
+            "cited": 1
+          },
+          {
+            "issue": "rent-housing",
+            "family": "rent-housing.eviction-protections",
+            "country": null,
+            "direction": "advances",
+            "clean": "clean",
+            "cited": 1
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "family written as its name with the bare family slug in parentheses",
+      "blocks": [
+        {
+          "text": "**foreign-wars | Forces abroad: Iran (remove-forces-iran) | IR | advances | mixed**\n\nThe operative directive is that ",
+          "citedTexts": []
+        },
+        {
+          "text": "Congress hereby directs the President to remove the use of United States Armed Forces from hostilities against the Islamic Republic of Iran or any part of its government or military",
+          "citedTexts": [
+            "1544(c)), Congress hereby directs the President to remove the use of United States Armed Forces from hostilities against the Islamic Republic of Iran or any part of its government or military, including potential ground forces in a combat role or used for occupation, by not later than the date that is 30 days after the date described in section 1(6), unless explicitly authorized by a declaration of war or specific authorization for use of military force against Iran.\n"
+          ]
+        },
+        {
+          "text": ". A yes vote would therefore advance the family's effect of removing forces from hostilities with Iran. I labeled it mixed because section 3 adds a carve-out on intelligence activities: ",
+          "citedTexts": []
+        },
+        {
+          "text": "Nothing in this resolution may be construed to influence or disrupt any intelligence, counterintelligence, or investigative activities relating to threats in or emanating from Iran or surrounding countries",
+          "citedTexts": [
+            "Rule of construction relating to intelligence sharing\nNothing in this resolution may be construed to influence or disrupt any intelligence, counterintelligence, or investigative activities relating to threats in or emanating from Iran or surrounding countries conducted by, or in conjunction with, the United States Government involving—\n(1)\nthe collection of intelligence;\n(2)\nthe analysis of intelligence; or\n(3)\nthe sharing of intelligence between the United States and any coalition partner, if the President determines such sharing is appropriate and in the national security interests of the United States.\n"
+          ]
+        },
+        {
+          "text": ". Section 2(b) also keeps some forces in place, including ",
+          "citedTexts": []
+        },
+        {
+          "text": "prevent the United States Armed Forces from maintaining a troop presence in the region for defensive purposes",
+          "citedTexts": [
+            "(b)\nRule of construction\nNothing in this section may be construed to—\n(1)\nprevent the United States from defending itself, its Armed Forces, its diplomatic facilities, or allied states from imminent attack;\n(2)\nprevent the United States Armed Forces from maintaining a troop presence in the region for defensive purposes; or\n(3)\nforce the removal of United States Armed Forces in the region who are not engaged in hostilities against Iran.\n"
+          ]
+        },
+        {
+          "text": ".\n\nThe rubric's member list does not include H.Con.Res. 75, but its text matches this family's scope, so I applied the family's label.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "foreign-wars",
+            "family": "foreign-wars.remove-forces-iran",
+            "country": "IR",
+            "direction": "advances",
+            "clean": "mixed",
+            "cited": 3
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "bullet, slashes, colon after the fifth field",
+      "blocks": [
+        {
+          "text": "- **defund-israel / defund-israel.military-aid-israel / IL / reverses / clean**: ",
+          "citedTexts": []
+        },
+        {
+          "text": "That the following proposed foreign military sale to the Government of Israel is prohibited:",
+          "citedTexts": [
+            "That the following proposed foreign military sale to the Government of Israel is prohibited:\n(1)\nThe sale of the following defense articles and services described in Transmittal No. "
+          ]
+        },
+        {
+          "text": " The resolution covers a specific arms sale, ",
+          "citedTexts": []
+        },
+        {
+          "text": "Fifty thousand four hundred (50,400) M933A1 120mm High Explosive mortar cartridges with M783 fuzes.",
+          "citedTexts": [
+            "2776(b)(1)), and published in the Congressional Record on September 10, 2024: Fifty thousand four hundred (50,400) M933A1 120mm High Explosive mortar cartridges with M783 fuzes. "
+          ]
+        },
+        {
+          "text": " A yes vote would block weapons to Israel, which is the family's reverse effect.\n\nThe measure touches no other family. It has no offset, rider, or other unrelated provisions.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "defund-israel",
+            "family": "defund-israel.military-aid-israel",
+            "country": "IL",
+            "direction": "reverses",
+            "clean": "clean",
+            "cited": 2
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "issue written as a name beside a full family id",
+      "blocks": [
+        {
+          "text": "**Housing costs | rent-housing.allow-more-homes | none | advances | clean**\n\nThis measure, HB 1337 (Washington, 2023), would allow more homes on residential land. It requires that ",
+          "citedTexts": []
+        },
+        {
+          "text": "a city or county must allow at least two accessory dwelling units on all lots that are located in all zoning districts within an urban growth area that allow for single-family homes",
+          "citedTexts": [
+            "A new section is added to chapter  36.70A RCW to read as follows:(1) In addition to ordinances, development regulations, and other official controls adopted or amended to comply with this section and section 3 of this act, a city or county must comply with all of the following policies:(a) The city or county may not assess impact fees on the construction of accessory dwelling units that are greater than 50 percent of the impact fees that would be imposed on the principal unit;(b) The city or county may not require the owner of a lot on which there is an accessory dwelling unit to reside in or occupy the accessory dwelling unit or another housing unit on the same lot;(c) The city or county must allow at least two accessory dwelling units on all lots that are located in all zoning districts within an urban growth area that allow for single-family homes in the following configurations:(i) One attached accessory dwelling unit and one detached accessory dwelling unit;(ii) Two attached accessory dwelling units; or(iii) Two detached accessory dwelling units, which may be comprised of either one or two detached structures;(d) The city or county must permit accessory dwelling units in structures detached from the principal unit;(e) The city or county must allow an accessory dwelling unit on any lot that meets the minimum lot size required for the principal unit;(f) The city or county may not establish a maximum gross floor area requirement for accessory dwelling units that is less than 1,000 square feet;(g) The city or county may not establish roof height limits on an accessory dwelling unit of less than 24 feet, unless the height limitation that applies to the principal unit is less than 24 feet, in which case a city or county may not impose roof height limitation on accessory dwelling units that is less than the height limitation that applies to the principal unit;(h) A city or county may not impose setback requirements, yard coverage limits, tree retention mandates, restrictions on entry door locations, aesthetic requirements, or requirements for design review for accessory dwelling units that are more restrictive than those for principal units;(i) A city or county must allow detached accessory dwelling units to be sited at a lot line if the lot line abuts a public alley, unless the city or county routinely plows snow on the public alley;(j) A city or county must allow accessory dwelling units to be converted from existing structures, including but not limited to detached garages, even if they violate current code requirements for setbacks or lot coverage;(k) A city or county may not prohibit the sale or other conveyance of a condominium unit independently of a principal unit solely on the grounds that the condominium unit was originally built as an accessory dwelling unit; and(l) A city or county may not require public street improvements as a condition of permitting accessory dwelling units."
+          ]
+        },
+        {
+          "text": ". The bill also states that ",
+          "citedTexts": []
+        },
+        {
+          "text": "many cities dedicate the majority of residentially zoned land to single detached houses",
+          "citedTexts": [
+            "(b) Many cities dedicate the majority of residentially zoned land to single detached houses that are increasingly financially out of reach for many households. "
+          ]
+        },
+        {
+          "text": ", and it limits local rules such as minimum lot sizes and floor areas. A yes vote would therefore allow more homes on land now zoned for fewer.\n\nI found no other families this measure touches. It does not set eviction protections, rent limits, public housing funding, clean-energy standards, emission limits, permits for fossil-fuel projects, transit funding, health premium help, public options, Israel-related provisions, or forces abroad. Its climate language appears only in findings, such as ",
+          "citedTexts": []
+        },
+        {
+          "text": "siting accessory dwelling units near transit hubs, employment centers, and public amenities can help to reduce greenhouse gas emissions",
+          "citedTexts": [
+            "(i) Siting accessory dwelling units near transit hubs, employment centers, and public amenities can help to reduce greenhouse gas emissions by increasing walkability, shortening household commutes, and curtailing sprawl."
+          ]
+        },
+        {
+          "text": ", which do not set a standard.\n\nI labeled the measure \"clean\" because it has no offset, rescission, or rider. The other provisions, such as the limits on growth board petitions, relate to the same housing rules. The document is also cut off mid-section at the end (section 9 on condominiums), so the measure's remaining text was not available to review.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "rent-housing",
+            "family": "rent-housing.allow-more-homes",
+            "country": null,
+            "direction": "advances",
+            "clean": "clean",
+            "cited": 3
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "labelled fields between pipes, plain",
+      "blocks": [
+        {
+          "text": "Issue: foreign-wars | Family: foreign-wars.remove-forces-iran | Country: IR | advances | clean\n\n",
+          "citedTexts": []
+        },
+        {
+          "text": "Congress hereby directs the President to terminate the use of United States Armed Forces for hostilities against the Islamic Republic of Iran or any part of its government or military, unless explicitly authorized by a declaration of war or specific authorization for use of military force against Iran.",
+          "citedTexts": [
+            "1546a), and in accordance with the provisions of section 601(b) of the International Security Assistance and Arms Export Control Act of 1976, Congress hereby directs the President to terminate the use of United States Armed Forces for hostilities against the Islamic Republic of Iran or any part of its government or military, unless explicitly authorized by a declaration of war or specific authorization for use of military force against Iran.\n"
+          ]
+        },
+        {
+          "text": " A yes vote would therefore advance this family's effect of removing US forces from hostilities with Iran. The measure has no offset, rescission, rider, or other division, so it is clean.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "foreign-wars",
+            "family": "foreign-wars.remove-forces-iran",
+            "country": "IR",
+            "direction": "advances",
+            "clean": "clean",
+            "cited": 1
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "table row, plain",
+      "blocks": [
+        {
+          "text": "defund-israel | defund-israel.military-aid-israel | IL | reverses | clean\n\nThe measure prohibits a proposed arms sale to Israel: ",
+          "citedTexts": []
+        },
+        {
+          "text": "That the following proposed foreign military sale to the Government of Israel is prohibited",
+          "citedTexts": [
+            "That the following proposed foreign military sale to the Government of Israel is prohibited:\n(1)\nThe sale of the following defense articles and services described in Transmittal No. "
+          ]
+        },
+        {
+          "text": ". The covered items are weapons, including ",
+          "citedTexts": []
+        },
+        {
+          "text": "Two hundred one (201) MK 83 MOD 4/MOD 5 General Purpose 1,000-pound bomb bodies.",
+          "citedTexts": [
+            "2776(b)(1)), and published in the Congressional Record on March 3, 2025: The following Major Defense Equipment (MDE): Two hundred one (201) MK 83 MOD 4/MOD 5 General Purpose 1,000-pound bomb bodies. "
+          ]
+        },
+        {
+          "text": " Because a yes vote would block weapons to Israel, this is \"reverses.\" It has no unrelated provisions such as offsets or riders.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "defund-israel",
+            "family": "defund-israel.military-aid-israel",
+            "country": "IL",
+            "direction": "reverses",
+            "clean": "clean",
+            "cited": 2
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "one labelled field per bold line",
+      "blocks": [
+        {
+          "text": "**Issue:** foreign-wars (Forces abroad)\n**Family:** foreign-wars.remove-forces-iran\n**Country:** IR\n**Direction:** advances\n**Clean or mixed:** clean\n\n",
+          "citedTexts": []
+        },
+        {
+          "text": "Congress hereby directs the President to terminate the use of United States Armed Forces from hostilities against the Islamic Republic of Iran or any part of its government or military, unless explicitly authorized by a declaration of war or specific authorization for use of military force against Iran.",
+          "citedTexts": [
+            "1544(c)), Congress hereby directs the President to terminate the use of United States Armed Forces from hostilities against the Islamic Republic of Iran or any part of its government or military, unless explicitly authorized by a declaration of war or specific authorization for use of military force against Iran.\n"
+          ]
+        },
+        {
+          "text": " A yes vote would advance this family's effect of removing US forces from hostilities with Iran.\n\nThe measure is clean because its other sections stay on the same subject. The intelligence-sharing section is a rule of construction tied to ",
+          "citedTexts": []
+        },
+        {
+          "text": "threats in or emanating from Iran",
+          "citedTexts": [
+            "Rule of construction regarding intelligence sharing\nNothing in this joint resolution may be construed to influence or disrupt any intelligence, counterintelligence, or investigative activities relating to threats in or emanating from Iran conducted by, or in conjunction with, the United States Government involving—\n(1)\nthe collection of intelligence;\n(2)\nthe analysis of intelligence; or\n(3)\nthe sharing of intelligence between the United States and any coalition partner if the President determines such sharing is appropriate and in the national security interests of the United States.\n"
+          ]
+        },
+        {
+          "text": ", and it does not add an unrelated division, rider, offset, or rescission. The measure touches no other family.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "foreign-wars",
+            "family": "foreign-wars.remove-forces-iran",
+            "country": "IR",
+            "direction": "advances",
+            "clean": "clean",
+            "cited": 2
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "bullet, bold issue and family cells, full stop and prose after the fifth field",
+      "blocks": [
+        {
+          "text": "- **climate** | **climate.emission-limits** | none | advances | clean. The bill strikes the bar on state greenhouse-gas requirements for coal plants: ",
+          "citedTexts": []
+        },
+        {
+          "text": "No state agency or political subdivision of the state may adopt or impose a greenhouse gas emission performance standard, or other operating or financial requirement or limitation relating to greenhouse gas emissions, on a coal-fired electric generation facility located in Washington",
+          "citedTexts": [
+            "RCW  80.80.110 and 2011 c 180 s 107 are each amended to read as follows:No state agency or political subdivision of the state may adopt or impose a greenhouse gas emission performance standard, or other operating or financial requirement or limitation relating to greenhouse gas emissions, on a coal-fired electric generation facility located in Washington in operation on or before July 22, 2011, or upon an electric utility's long-term purchase of coal transition power, that is inconsistent with or in addition to the provisions of RCW  80.80.040 or the memorandum of agreement entered into under RCW  80.80.100. "
+          ]
+        },
+        {
+          "text": ", and ",
+          "citedTexts": []
+        },
+        {
+          "text": "This section does not apply after December 31, 2025, to a coal-fired electric generation facility subject to the memorandum of agreement",
+          "citedTexts": [
+            "This section does not apply after December 31, 2025, to a coal-fired electric generation facility subject to the memorandum of agreement entered into under RCW  80.80.100 that remains in operation after December 31, 2025.NEW SECTION.  "
+          ]
+        },
+        {
+          "text": ". A yes vote would therefore allow greenhouse-gas limits on those plants.\n\nNo other family is clearly touched. The coal-plant provisions are emission limits, so they fall under the exclusion from climate.clean-standards.\n\nThe measure also repeals two coal-fired tax exemptions (",
+          "citedTexts": []
+        },
+        {
+          "text": "The following acts or parts of acts are each repealed",
+          "citedTexts": [
+            "The following acts or parts of acts are each repealed:(1) RCW  82.08.811 (Exemptions—Coal used at coal-fired thermal electric generation facility—Application—Demonstration of progress in air pollution control—Notice of emissions violations—Reapplication—Payments on cessation of operation) and 2020 c 20 s 1474 & 1997 c 368 s 4; and(2) RCW  82.12.811 (Exemptions—Coal used at coal-fired thermal electric generation facility—Application—Demonstration of progress in air pollution control—Notice of emissions violations—Reapplication—Payments on cessation of operation) and 2020 c 20 s 1480 & 1997 c 368 s 6.NEW SECTION.  "
+          ]
+        },
+        {
+          "text": "), which fits no rubric family, and it has an emergency clause (",
+          "citedTexts": []
+        },
+        {
+          "text": "takes effect immediately",
+          "citedTexts": [
+            "This act is necessary for the immediate preservation of the public peace, health, or safety, or support of the state government and its existing public institutions, and takes effect immediately.--- END ---"
+          ]
+        },
+        {
+          "text": "). Neither is a rider or offset attached to an unrelated subject, so I have not flagged it as unrelated provisions.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [
+          {
+            "issue": "climate",
+            "family": "climate.emission-limits",
+            "country": null,
+            "direction": "advances",
+            "clean": "clean",
+            "cited": 4
+          }
+        ],
+        "rejected": []
+      }
+    },
+    {
+      "form": "rejected: issue and family written only as names",
+      "blocks": [
+        {
+          "text": "**Climate and energy | Climate: clean-energy and building standards | none | reverses | clean**\n\nA yes vote would block or weaken energy-efficiency standards. The bill would bar the Secretary from prescribing ",
+          "citedTexts": []
+        },
+        {
+          "text": "any new or amended energy conservation standard under this section for a type (or class) of covered product unless the Secretary determines that the establishment and imposition of such energy conservation standard is technologically feasible and economically justified.",
+          "citedTexts": [
+            "(D)\nTechnologically feasible and economically justified\nThe Secretary may not prescribe a new or amended energy conservation standard under this section for a type (or class) of covered product unless the Secretary determines that the establishment and imposition of such energy conservation standard is technologically feasible and economically justified.\n"
+          ]
+        },
+        {
+          "text": " It also lets the Secretary revoke existing standards, and ",
+          "citedTexts": []
+        },
+        {
+          "text": "such energy conservation standard shall have no force or effect",
+          "citedTexts": [
+            "(ii)\nEffect\nNotwithstanding any other provision of this part, if the Secretary determines, based on an evaluation under clause (i), that an energy conservation standard is not technologically feasible or economically justified—\n(I)\nthe Secretary shall publish such determination and such energy conservation standard shall have no force or effect (except that such energy conservation standard shall be considered to be in effect for purposes of section 327); and\n(II)\nthe Secretary may publish a final rule amending the energy conservation standard for the type (or class) of covered product to be technologically feasible and economically justified in accordance with this subsection, which amendment shall apply to such a product that is manufactured after the date that is 3 years after publication of such final rule..\n(d)\nApplicability of Regional standards\nSection 325(o)(6)(E)(ii) of the Energy Policy and Conservation Act (42 U.S.C. "
+          ]
+        },
+        {
+          "text": " if the Secretary later finds it is not technologically feasible or economically justified.\n\nI found no other families this measure touches. It does not set or remove limits on greenhouse-gas emissions as such, and it has no housing, transit, health, Israel, or foreign-forces provisions.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [],
+        "rejected": [
+          "family"
+        ]
+      }
+    },
+    {
+      "form": "rejected: family written only as a name",
+      "blocks": [
+        {
+          "text": "- foreign-wars, Forces abroad: Syria, SY, advances, clean. A yes vote would direct the President to remove US forces from Syria: ",
+          "citedTexts": []
+        },
+        {
+          "text": "Congress directs the President to remove the United States Armed Forces from Syria by not later than the date that is 180 days after the date of the adoption of this concurrent resolution.",
+          "citedTexts": [
+            "1544(c)), Congress directs the President to remove the United States Armed Forces from Syria by not later than the date that is 180 days after the date of the adoption of this concurrent resolution."
+          ]
+        },
+        {
+          "text": "\n\nThe measure touches no other family, and it carries no offset, rescission, rider, or other division.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [],
+        "rejected": [
+          "family"
+        ]
+      }
+    },
+    {
+      "form": "rejected: unclear is not a pass B direction",
+      "blocks": [
+        {
+          "text": "**Issue: climate | Family: climate.fossil-fuel-approvals | Country: none | unclear | mixed**\n\nThe closest rubric family is fossil-fuel approvals, but the measure's oil and gas provisions don't clearly fit its wording, which covers permits for plants, pipelines or export terminals. The measure mainly concerns lease sales and drilling permits. It directs that ",
+          "citedTexts": []
+        },
+        {
+          "text": "the Secretary of the Interior shall immediately resume quarterly onshore oil and gas lease sales",
+          "citedTexts": [
+            "Onshore oil and gas lease sales\n(a)\nRequirement to immediately resume onshore oil and gas lease sales\n(1)\nIn general\nThe Secretary of the Interior shall immediately resume quarterly onshore oil and gas lease sales in compliance with the Mineral Leasing Act.\n"
+          ]
+        },
+        {
+          "text": ", and it creates a ",
+          "citedTexts": []
+        },
+        {
+          "text": "permit-by-rule process under which a leaseholder may receive approval to drill for oil and gas if the leaseholder certifies compliance with such regulations and pays a fee of $5,000",
+          "citedTexts": [
+            "(s)\nFees for permits-by-rule\n(1)\nIn general\nThe Secretary shall establish, by regulation not later than 2 years after the date of enactment of this subsection, a permit-by-rule process under which a leaseholder may receive approval to drill for oil and gas if the leaseholder certifies compliance with such regulations and pays a fee of $5,000. "
+          ]
+        },
+        {
+          "text": ". Because the family's scope doesn't clearly reach these, I label it unclear rather than advances.\n\nThe measure is also mixed, with unrelated provisions. It includes rescissions, such as ",
+          "citedTexts": []
+        },
+        {
+          "text": "the unobligated balance of any amounts made available under section 60401 of Public Law 117–169 is rescinded",
+          "citedTexts": [
+            "Rescission relating to environmental and climate data collection\nThe unobligated balance of any amounts made available under section 60401 of Public Law 117–169 is rescinded.\n"
+          ]
+        },
+        {
+          "text": ", and appropriations, such as ",
+          "citedTexts": []
+        },
+        {
+          "text": "$2,000,000,000, to remain available through September 30, 2034, for construction and associated activities that increase the capacity of existing Bureau of Reclamation surface water storage facilities",
+          "citedTexts": [
+            "Surface water storage enhancement\nIn addition to amounts otherwise available, there is appropriated to the Secretary of the Interior, acting through the Commissioner of Reclamation, for fiscal year 2025, out of any money in the Treasury not otherwise appropriated, $2,000,000,000, to remain available through September 30, 2034, for construction and associated activities that increase the capacity of existing Bureau of Reclamation surface water storage facilities, in a manner as determined by the Secretary: Provided, That, for the purposes of section 203 of the Reclamation Reform Act of 1982 (43 U.S.C. "
+          ]
+        },
+        {
+          "text": ". So has_unrelated_provisions is true.\n\nNo other rubric family is clearly touched. The measure's renewable-energy provisions, such as ",
+          "citedTexts": []
+        },
+        {
+          "text": "an acreage rent in an amount based on the equation described in paragraph (2)",
+          "citedTexts": [
+            "1764(g)), the Secretary shall, subject to paragraph (3) and not later than January 1 of each calendar year, collect from the holder of a right-of-way for a renewable energy project an acreage rent in an amount based on the equation described in paragraph (2).\n"
+          ]
+        },
+        {
+          "text": ", are fees, not clean-energy standards, so I did not label clean-standards.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [],
+        "rejected": [
+          "direction"
+        ]
+      }
+    },
+    {
+      "form": "no line in the form of a label: the answer says no family applies",
+      "blocks": [
+        {
+          "text": "I don't see any rubric family this measure clearly touches, so I'm not assigning any labels.\n\nThe document is Division B of S. 1071, the Military Construction Authorization Act for Fiscal Year 2026. Its housing provisions concern military housing. For example, ",
+          "citedTexts": []
+        },
+        {
+          "text": "the Secretary of the Army may construct or acquire family housing units (including land acquisition and supporting facilities) at the installations or locations, in the number of units, and in the amounts set forth in the following table",
+          "citedTexts": [
+            "Family Housing\n(a)\nConstruction and acquisition\nUsing amounts appropriated pursuant to the authorization of appropriations in section 2103(a) and available for military family housing functions as specified in the funding table in section 4601, the Secretary of the Army may construct or acquire family housing units (including land acquisition and supporting facilities) at the installations or locations, in the number of units, and in the amounts set forth in the following table: Army: Family Housing  CountryInstallationAmount  BelgiumChièvres Air Base$145,042,000 GermanyU.S. "
+          ]
+        },
+        {
+          "text": ". That is defense-facility funding for service members, not the public or social housing that the rent-housing.public-housing family covers. It also doesn't change residential zoning, eviction rules, or rent limits.\n\nThe closest item is the energy material. ",
+          "citedTexts": []
+        },
+        {
+          "text": "Using amounts appropriated pursuant to the authorization of appropriations in section 2403(a) and available for energy conservation projects as specified in the funding table in section 4601, the Secretary of Defense may carry out energy conservation projects",
+          "citedTexts": [
+            "Authorized energy resilience and conservation investment program projects\n(a)\nInside the united states\nUsing amounts appropriated pursuant to the authorization of appropriations in section 2403(a) and available for energy conservation projects as specified in the funding table in section 4601, the Secretary of Defense may carry out energy conservation projects under chapter 173 of title 10, United States Code, for the installations or locations inside the United States, and in the amounts, set forth in the following table: ERCIP Projects: Inside the United States  StateInstallation or LocationAmount  CaliforniaArmed Forces Reserve Center Mountain View$20,600,000 Travis Air Force Base$25,120,000 FloridaMarine Corps Support Facility Blount Island$30,500,000 GuamNaval Base Guam$63,010,000 MassachusettsCape Cod Space Force Station$124,000,000 New MexicoWhite Sands Missile Range$38,500,000 North CarolinaFort Bragg$80,000,000 TexasCamp Swift$19,800,000 Fort Hood$34,500,000 UtahCamp Williams$28,500,000\n(b)\nOutside the united states\nUsing amounts appropriated pursuant to the authorization of appropriations in section 2403(a) and available for energy conservation projects as specified in the funding table in section 4601, the Secretary of Defense may carry out energy conservation projects under chapter 173 of title 10, United States Code, for the installations or locations outside the United States, and in the amounts, set forth in the following table: ERCIP Projects: Outside the United States  CountryInstallation or LocationAmount  GermanyUnited States Army Garrison Ansbach (Storck Barracks)$73,000,000 JapanMarine Corps Air Station Iwakuni$146,800,000\n2403.\n"
+          ]
+        },
+        {
+          "text": ". That authorizes specific projects. It does not set clean-energy, efficiency, or building-emission standards, so I'm not labeling it under climate.clean-standards.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [],
+        "rejected": []
+      }
+    },
+    {
+      "form": "rejected: an issue heading over rows of four fields",
+      "blocks": [
+        {
+          "text": "**Issue: Climate and energy**\n\n- **Family: climate.clean-standards** | Country: none | **Reverses** | Mixed\n  The bill would block a gas-appliance efficiency rule: ",
+          "citedTexts": []
+        },
+        {
+          "text": "The Secretary of Energy may not finalize, implement, administer, or enforce the proposed rule titled Energy Conservation Program: Energy Conservation Standards for Consumer Conventional Cooking Products",
+          "citedTexts": [
+            "Gas kitchen ranges and ovens\nThe Secretary of Energy may not finalize, implement, administer, or enforce the proposed rule titled Energy Conservation Program: Energy Conservation Standards for Consumer Conventional Cooking Products; Supplemental notice of proposed rulemaking and announcement of public meeting (88 Fed. "
+          ]
+        },
+        {
+          "text": ". It also repeals ",
+          "citedTexts": []
+        },
+        {
+          "text": "assistance for latest and zero building energy code adoption",
+          "citedTexts": [
+            "2041) (relating to assistance for latest and zero building energy code adoption).\n"
+          ]
+        },
+        {
+          "text": ".\n\n- **Family: climate.fossil-fuel-approvals** | Country: none | **Advances** | Mixed\n  The bill speeds fossil-fuel permits. ",
+          "citedTexts": []
+        },
+        {
+          "text": "Section 3 of the Natural Gas Act",
+          "citedTexts": [
+            "Unlocking our domestic LNG potential\nSection 3 of the Natural Gas Act (15 U.S.C. "
+          ]
+        },
+        {
+          "text": " is amended so the Commission has ",
+          "citedTexts": []
+        },
+        {
+          "text": "the exclusive authority to approve or deny an application for authorization for the siting, construction, expansion, or operation of a facility to export natural gas",
+          "citedTexts": [
+            "717b) is amended—\n(1)\nby striking subsections (a) through (c);\n(2)\nby redesignating subsections (e) and (f) as subsections (a) and (b), respectively;\n(3)\nby redesignating subsection (d) as subsection (c), and moving such subsection after subsection (b), as so redesignated;\n(4)\nin subsection (a), as so redesignated, by amending paragraph (1) to read as follows: (1) The Federal Energy Regulatory Commission (in this subsection referred to as the Commission) shall have the exclusive authority to approve or deny an application for authorization for the siting, construction, expansion, or operation of a facility to export natural gas from the United States to a foreign country or import natural gas from a foreign country, including an LNG terminal. "
+          ]
+        },
+        {
+          "text": ". It also states that ",
+          "citedTexts": []
+        },
+        {
+          "text": "an applicant for a Federal authorization shall not be required to provide a certification",
+          "citedTexts": [
+            "1341), an applicant for a Federal authorization shall not be required to provide a certification under such section with respect to the Federal authorization.\n"
+          ]
+        },
+        {
+          "text": " under Clean Water Act section 401. Finally, ",
+          "citedTexts": []
+        },
+        {
+          "text": "the Federal Energy Regulatory Commission shall withdraw",
+          "citedTexts": [
+            "(j)\nWithdrawal of policy statements\nThe Federal Energy Regulatory Commission shall withdraw—\n(1)\nthe updated policy statement titled Certification of New Interstate Natural Gas Facilities published in the Federal Register on March 1, 2022 (87 Fed. "
+          ]
+        },
+        {
+          "text": " its 2022 policy statement on certifying new interstate gas facilities.\n\n**Unrelated provisions:** Yes. The bill is an omnibus with many divisions and carries rescissions, for example ",
+          "citedTexts": []
+        },
+        {
+          "text": "the unobligated balance of any amounts made available under section 136 of the Clean Air Act",
+          "citedTexts": [
+            "(b)\nRescission\nThe unobligated balance of any amounts made available under section 136 of the Clean Air Act (42 U.S.C. "
+          ]
+        },
+        {
+          "text": " is rescinded, and ",
+          "citedTexts": []
+        },
+        {
+          "text": "the unobligated balances of any amounts made available under each of sections 50122, 50123, and 50131 of Public Law 117–169",
+          "citedTexts": [
+            "(b)\nRescissions\nThe unobligated balances of any amounts made available under each of sections 50122, 50123, and 50131 of Public Law 117–169 (42 U.S.C. "
+          ]
+        },
+        {
+          "text": " are rescinded. The bill is also labeled ",
+          "citedTexts": []
+        },
+        {
+          "text": "DIVISION A—Increasing American Energy Production, Exports, Infrastructure, and Critical Minerals Processing",
+          "citedTexts": [
+            "DIVISION A—Increasing American Energy Production, Exports, Infrastructure, and Critical Minerals Processing\nDivision A—Increasing American Energy Production, Exports, Infrastructure, and Critical Minerals Processing\nSec. "
+          ]
+        },
+        {
+          "text": ".\n\nNo other families apply. I found no provision on greenhouse-gas emission limits, transit or electrification, housing, rent, eviction, public housing, health coverage, Israel, or forces abroad.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [],
+        "rejected": [
+          "field_count",
+          "field_count",
+          "field_count"
+        ]
+      }
+    },
+    {
+      "form": "rejected: issue and family merged in one field, four fields",
+      "blocks": [
+        {
+          "text": "**Israel: boycott laws** (defund-israel.anti-boycott-laws), country IL, advances, mixed\n\nThe bill would bar institutions from receiving Higher Education Act funds if they engage in a boycott of a \"major strategic partner.\" ",
+          "citedTexts": []
+        },
+        {
+          "text": "The institution will not engage in a nonexpressive commercial boycott of a major strategic partner of the United States.",
+          "citedTexts": [
+            "1094(a)) is amended by adding at the end the following:\n(30)\n(A)\nThe institution will not engage in a nonexpressive commercial boycott of a major strategic partner of the United States.\n"
+          ]
+        },
+        {
+          "text": " The long title names Israel directly: ",
+          "citedTexts": []
+        },
+        {
+          "text": "to prohibit an institution that participates in a nonexpressive commercial boycott of Israel from being eligible for certain funds under that Act",
+          "citedTexts": [
+            "I 119th CONGRESS 2d Session H. R. 4795 IN THE HOUSE OF REPRESENTATIVES AN ACT\nTo amend the Higher Education Act of 1965 to prohibit an institution that participates in a nonexpressive commercial boycott of Israel from being eligible for certain funds under that Act, to require an institution that participates in certain programs under that Act to certify that students are not unreasonably obstructed from participating in academic programs in Israel, and for other purposes.\n"
+          ]
+        },
+        {
+          "text": ". The ineligibility consequence appears in ",
+          "citedTexts": []
+        },
+        {
+          "text": "An institution that does not submit such certification by July 31 of a calendar year shall be ineligible to receive any funds under this title",
+          "citedTexts": [
+            "An institution that does not submit such certification by July 31 of a calendar year shall be ineligible to receive any funds under this title in the first fiscal year that begins after such July 31, including any funds under this title that would otherwise have been available to the institution in such fiscal year for a grant awarded during a previous fiscal year.\n"
+          ]
+        },
+        {
+          "text": ".\n\nI rate it \"mixed\" because the bill also adds an academic-exchange certification requirement and a non-binding sense-of-Congress statement. Those provisions fall under no rubric family. The sense-of-Congress section states that ",
+          "citedTexts": []
+        },
+        {
+          "text": "limitations on cooperative efforts by institutions of higher education... with a major strategic partner... do not serve the security, stability, and economic vitality of the United States",
+          "citedTexts": [
+            "Sense of Congress\nIt is the sense of Congress that limitations on cooperative efforts by institutions of higher education, consortia of such institutions, or partnerships between nonprofit educational organizations and institutions of higher education with a major strategic partner (as defined in section 487(a)(30)) of the United States do not serve the security, stability, and economic vitality of the United States..  "
+          ]
+        },
+        {
+          "text": ". That section is a view, not a binding rule, and it is a separate division from the boycott bar.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [],
+        "rejected": [
+          "field_count"
+        ]
+      }
+    },
+    {
+      "form": "rejected: family written as a name, direction qualified",
+      "blocks": [
+        {
+          "text": "**Climate and energy | Climate: transit and electrification | Country: none | Reverses (weak) | Mixed**\n\nThis is a weak fit. The measure doesn't cut transit funding directly. It does two things that could be read as working against the switch to electric power. It sets a fee on electric vehicles: ",
+          "citedTexts": []
+        },
+        {
+          "text": "\"The Administrator of the Federal Highway Administration shall impose for each year the following registration fee amounts on the owner of a vehicle registered for operation by a State motor vehicle department: (1) $250 for a covered electric vehicle.\"",
+          "citedTexts": [
+            "(a)\nIn general\nThe Administrator of the Federal Highway Administration shall impose for each year the following registration fee amounts on the owner of a vehicle registered for operation by a State motor vehicle department:\n(1)\n$250 for a covered electric vehicle.\n"
+          ]
+        },
+        {
+          "text": " It also rescinds unobligated funds for ",
+          "citedTexts": []
+        },
+        {
+          "text": "low-carbon transportation materials grants",
+          "citedTexts": [
+            "(g)\nRepeal of funding for low-carbon transportation materials grants\nThe unobligated balances of amounts made available to carry out section 179 of title 23, United States Code, (as in effect on the day before the date of enactment of this Act) are permanently rescinded.\n"
+          ]
+        },
+        {
+          "text": " and for ",
+          "citedTexts": []
+        },
+        {
+          "text": "alternative fuel and low-emission aviation technology program",
+          "citedTexts": [
+            "IRA rescissions\n(a)\nRepeal of funding for alternative fuel and low-emission aviation technology program\nThe unobligated balances of amounts made available to carry out section 40007 of Public Law 117–169 (49 U.S.C. 44504 note) (as in effect on the day before the date of enactment of this Act) are permanently rescinded.\n"
+          ]
+        },
+        {
+          "text": ". The rescinded programs are not clearly about electrification, so a reader could reasonably call this unclear instead.\n\nNo other family in the rubric is touched by this text. The provisions on Coast Guard assets, air traffic control, and the Kennedy Center fall outside the rubric.\n\n**Unrelated provisions: yes.** The text is a multi-division bill excerpt. It includes appropriations for Coast Guard assets, ",
+          "citedTexts": []
+        },
+        {
+          "text": "TITLE X—Committee on Transportation and Infrastructure",
+          "citedTexts": [
+            "TITLE X—Committee on Transportation and Infrastructure\n100001.\n"
+          ]
+        },
+        {
+          "text": ", an appropriation for air traffic control, and ",
+          "citedTexts": []
+        },
+        {
+          "text": "IRA rescissions",
+          "citedTexts": [
+            "IRA rescissions\n(a)\nRepeal of funding for alternative fuel and low-emission aviation technology program\nThe unobligated balances of amounts made available to carry out section 40007 of Public Law 117–169 (49 U.S.C. "
+          ]
+        },
+        {
+          "text": ". These are the offsets and rescissions the rubric asks me to flag.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [],
+        "rejected": [
+          "family"
+        ]
+      }
+    },
+    {
+      "form": "rejected: labelled lines that stop at the country",
+      "blocks": [
+        {
+          "text": "**Issue: climate (Climate and energy)**\n**Family: climate.fossil-fuel-approvals (Climate: fossil-fuel plants and pipelines)**\n**Country: none**\n**Advances, mixed.** The bill's Section 2102(b) creates a Natural Gas Act provision for \"covered pipeline activities,\" and it defines a \"covered facility\" as ",
+          "citedTexts": []
+        },
+        {
+          "text": "an existing interstate natural gas pipeline or associated infrastructure, including a compressor station, meter station, regulator station, valve site, launcher, receiver, storage-related facility, or similar facility located within a covered area.",
+          "citedTexts": [
+            "(C)\nCovered facility\nThe term covered facility means an existing interstate natural gas pipeline or associated infrastructure, including a compressor station, meter station, regulator station, valve site, launcher, receiver, storage-related facility, or similar facility located within a covered area.\n"
+          ]
+        },
+        {
+          "text": " The NEPA treatment is the speed-up. ",
+          "citedTexts": []
+        },
+        {
+          "text": "A covered activity and any Federal agency action authorizing that covered activity—",
+          "citedTexts": [
+            "(2)\nEnvironmental review\nA covered activity and any Federal agency action authorizing that covered activity—\n(A)\nshall not be considered a major Federal action under the National Environmental Policy Act of 1969 (42 U.S.C. "
+          ]
+        },
+        {
+          "text": " ",
+          "citedTexts": []
+        },
+        {
+          "text": "(A) shall not be considered a major Federal action under the National Environmental Policy Act of 1969 (42 U.S.C. 4321 et seq.) if the covered activity remains within a covered area;",
+          "citedTexts": [
+            "4321 et seq.) if the covered activity remains within a covered area; and\n(B)\nshall not be considered an undertaking for purposes of section 306108 of title 54, United States Code, if the covered activity remains within a covered area.\n"
+          ]
+        },
+        {
+          "text": " A yes vote would therefore speed permits for existing pipelines. I label it mixed because this pipeline provision sits inside a broad, multi-division bill. The bill's own structure shows this: ",
+          "citedTexts": []
+        },
+        {
+          "text": "DIVISION B—Committee on Energy and Natural Resources TITLE I—Electric transmission",
+          "citedTexts": [
+            "DIVISION B—Committee on Energy and Natural Resources\nTITLE I—Electric transmission\n2101.\n"
+          ]
+        },
+        {
+          "text": ", and it also includes a title on energy permitting and onshore leasing (for example, ",
+          "citedTexts": []
+        },
+        {
+          "text": "Accelerating claims",
+          "citedTexts": [
+            "Accelerating claims\n(a)\nDefinitions\nIn this section:\n(1)\nAuthorization\n(A)\nIn general\nThe term authorization means any lease, right-of-way, easement, permit, approval, order, finding, determination, or other administrative decision that is required or authorized under Federal law (including regulations) to design, plan, site, construct, reconstruct, or commence operations of a project, including any determination by a Federal department or agency that additional authorizations are not necessary.\n"
+          ]
+        },
+        {
+          "text": ").\n\n**Unrelated provisions:** Yes. The measure is an omnibus with multiple divisions and titles, including electric transmission, data-center ratepayer rules, power marketing administration compensation, and Tribal leasing. Its opening line reads ",
+          "citedTexts": []
+        },
+        {
+          "text": "DIVISION B—Committee on Energy and Natural Resources",
+          "citedTexts": [
+            "DIVISION B—Committee on Energy and Natural Resources\nTITLE I—Electric transmission\n2101.\n"
+          ]
+        },
+        {
+          "text": ".\n\nNo other families are touched by the text. The measure has no housing, Medicare, Israel, or foreign-forces provisions. The electric-transmission and data-center provisions do not fit a listed climate family, so I have not labeled them.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [],
+        "rejected": [
+          "field_count"
+        ]
+      }
+    },
+    {
+      "form": "no line in the form of a label: the fields written as sentences",
+      "blocks": [
+        {
+          "text": "**Climate and energy: Climate: clean-energy and building standards** (family climate.clean-standards). Country: none. Reverses. Mixed.\nSection 312 bars funds to implement a DOE rule on clean energy for federal buildings: ",
+          "citedTexts": []
+        },
+        {
+          "text": "None of the funds made available by this Act may be used to finalize, administer, implement, or enforce the final rule entitled \"Clean Energy for New Federal Buildings and Major Renovations of Federal Buildings\" published by the Department of Energy in the Federal Register on May 1, 2024 (89 Fed. Reg. 35384).",
+          "citedTexts": [
+            "None of the funds made available by this Act may be used to finalize, administer, implement, or enforce the final rule entitled “Clean Energy for New Federal Buildings and Major Renovations of Federal Buildings” published by the Department of Energy in the Federal Register on May 1, 2024 (89 Fed. Reg. 35384).\n"
+          ]
+        },
+        {
+          "text": "\n\n**Why \"mixed\":** The bill is an appropriations act carrying riders, transfers, and a rescission unrelated to the families above. For example, ",
+          "citedTexts": []
+        },
+        {
+          "text": "of the unobligated balances from prior year appropriations available under this heading $9,422,000 is hereby rescinded.",
+          "citedTexts": [
+            "), including the acquisition or condemnation of any real property or any facility or for plant or facility acquisition, construction, or expansion, $1,993,060,000, to remain available until expended: Provided,  That of the unobligated balances from prior year appropriations available under this heading $9,422,000 is hereby rescinded.\n"
+          ]
+        },
+        {
+          "text": "\n\nNo other family in the rubric is touched. The bill's appropriations for energy research, Strategic Petroleum Reserve operations, and loan guarantees do not clearly set or remove emission limits, approve fossil-fuel permits, or fund transit or electrification. I have left those unlabeled.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [],
+        "rejected": []
+      }
+    },
+    {
+      "form": "rejected: the direction under an unknown field label",
+      "blocks": [
+        {
+          "text": "- **Issue:** climate (Climate and energy)\n- **Family:** climate.clean-standards (Climate: clean-energy and building standards)\n- **Country:** none\n- **Label:** reverses\n- **Clean or mixed:** clean\n\n",
+          "citedTexts": []
+        },
+        {
+          "text": "That Congress disapproves the rule submitted by the Department of Energy relating to Energy Conservation Program: Energy Conservation Standards for Consumer Furnaces",
+          "citedTexts": [
+            "That Congress disapproves the rule submitted by the Department of Energy relating to Energy Conservation Program: Energy Conservation Standards for Consumer Furnaces (88 Fed. "
+          ]
+        },
+        {
+          "text": ", and ",
+          "citedTexts": []
+        },
+        {
+          "text": "such rule shall have no force or effect.",
+          "citedTexts": [
+            "87502 (December 18, 2023)), and such rule shall have no force or effect.Passed the Senate May 21, 2024.Secretary"
+          ]
+        },
+        {
+          "text": " A yes vote would remove federal energy-efficiency standards for furnaces, so it reverses the family's effect. The measure contains no unrelated provisions, so it is clean.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [],
+        "rejected": [
+          "field_count"
+        ]
+      }
+    },
+    {
+      "form": "rejected: family written as a name, direction unclear",
+      "blocks": [
+        {
+          "text": "**defund-israel | Israel: military aid | IL | unclear | clean**\n\nThe measure is a non-binding resolution that expresses views rather than enacting aid. Its operative clauses say the House ",
+          "citedTexts": []
+        },
+        {
+          "text": "reaffirms the United States’ commitment to Israel’s security, including through security assistance in accordance with the 2016 U.S.-Israel Memorandum of Understanding",
+          "citedTexts": [
+            "1143) and other restrictions in United States law to prevent United States foreign assistance from benefiting terrorists, directly or indirectly;\n(9)\ncondemns Iran’s support for terrorist groups and proxies, including Hamas and Palestinian Islamic Jihad;\n(10)\nurges full enforcement of United States sanctions against Iran to prevent Iran’s funding of terrorist groups, including Hamas and Palestinian Islamic Jihad; and\n(11)\nstands ready to assist Israel with emergency resupply and other security, diplomatic, and intelligence support.  "
+          ]
+        },
+        {
+          "text": " and ",
+          "citedTexts": []
+        },
+        {
+          "text": "stands ready to assist Israel with emergency resupply and other security, diplomatic, and intelligence support.",
+          "citedTexts": [
+            "1143) and other restrictions in United States law to prevent United States foreign assistance from benefiting terrorists, directly or indirectly;\n(9)\ncondemns Iran’s support for terrorist groups and proxies, including Hamas and Palestinian Islamic Jihad;\n(10)\nurges full enforcement of United States sanctions against Iran to prevent Iran’s funding of terrorist groups, including Hamas and Palestinian Islamic Jihad; and\n(11)\nstands ready to assist Israel with emergency resupply and other security, diplomatic, and intelligence support.  "
+          ]
+        },
+        {
+          "text": " Because these are statements of readiness rather than an appropriation or authorization, I labeled the family unclear, not advances.\n\nNo other family is touched. The measure has no rider, offset, or rescission, so it is clean.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [],
+        "rejected": [
+          "family"
+        ]
+      }
+    },
+    {
+      "form": "rejected: slashes with no country field",
+      "blocks": [
+        {
+          "text": "The document is only the bill's table of contents, so these labels rest on section titles. The measure is a large reconciliation act, so it is best read as mixed.\n\n- **climate / climate.emission-limits / reverses / mixed:** The bill would repeal EPA greenhouse-gas standards. ",
+          "citedTexts": []
+        },
+        {
+          "text": "Repeal of EPA rules relating to greenhouse gas and multi-pollutant emissions standards.",
+          "citedTexts": [
+            "Repeal of EPA rules relating to greenhouse gas and multi-pollutant emissions standards.\n"
+          ]
+        },
+        {
+          "text": "\n- **climate / climate.fossil-fuel-approvals / advances / mixed:** The bill speeds fossil-fuel development through permitting and leasing. It includes ",
+          "citedTexts": []
+        },
+        {
+          "text": "Expedited permitting.",
+          "citedTexts": [
+            "Expedited permitting.\n"
+          ]
+        },
+        {
+          "text": " and ",
+          "citedTexts": []
+        },
+        {
+          "text": "Onshore oil and gas lease sales.",
+          "citedTexts": [
+            "Onshore oil and gas lease sales.\n"
+          ]
+        },
+        {
+          "text": " The titles do not confirm that these cover plants, pipelines, or export terminals, so this label is tentative.\n- **climate / climate.transit-electrification / reverses / mixed:** The bill would cut funding for the switch to electric vehicles. ",
+          "citedTexts": []
+        },
+        {
+          "text": "Repeal and rescission relating to clean heavy-duty vehicles.",
+          "citedTexts": [
+            "Repeal and rescission relating to clean heavy-duty vehicles.\n"
+          ]
+        },
+        {
+          "text": "\n- **medicare-for-all / medicare-for-all.premium-help / reverses / mixed:** The bill would cut premium help under the ACA. ",
+          "citedTexts": []
+        },
+        {
+          "text": "Permitting premium tax credit only for certain individuals.",
+          "citedTexts": [
+            "Permitting premium tax credit only for certain individuals.\n"
+          ]
+        },
+        {
+          "text": " and ",
+          "citedTexts": []
+        },
+        {
+          "text": "Disallowing premium tax credit during periods of Medicaid ineligibility due to alien status.",
+          "citedTexts": [
+            "Disallowing premium tax credit during periods of Medicaid ineligibility due to alien status.\n"
+          ]
+        },
+        {
+          "text": "\n\nUnrelated provisions: yes. The measure carries rescissions and other divisions, for example ",
+          "citedTexts": []
+        },
+        {
+          "text": "Rescissions relating to certain Inflation Reduction Act programs.",
+          "citedTexts": [
+            "Rescissions relating to certain Inflation Reduction Act programs.\n"
+          ]
+        },
+        {
+          "text": "\n\nI did not label the other families. The titles give no clear sign of effects on rent limits, public housing, eviction, public options, single payer, Israel, or the Cuba, Iran, Lebanon, Niger, Somalia, Syria, or Venezuela forces families. Clean-standards is also omitted: the clean-energy items are tax credits, which fall outside that family's definition, and the greenhouse-gas standards belong under emission-limits.",
+          "citedTexts": []
+        }
+      ],
+      "expected": {
+        "lines": [],
+        "rejected": [
+          "field_count",
+          "field_count",
+          "field_count",
+          "field_count"
+        ]
+      }
+    }
+  ]
+}

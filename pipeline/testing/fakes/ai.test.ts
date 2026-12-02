@@ -421,6 +421,7 @@ describe('FakeAi and the label kinds', () => {
           citedTexts: [quote],
         },
       ],
+      rejected: [],
     });
     expect(parseIssueScreen(outcomeOf('S'), VOCABULARY.issues, 1)).toEqual({
       kind: 'items',
