@@ -33,3 +33,13 @@ export const COURT_OF_APPEAL: Office = {
   trackSet: 'ca_judicial',
   termYears: 12,
 };
+
+/** A superior court judge, elected countywide for six years (Cal. Const. art. VI, § 16(c)). */
+export const SUPERIOR_COURT: Office = {
+  templateKey: 'superior-court-judge',
+  officeTypeId: 'trial-judge',
+  jurisdictionKind: 'county',
+  schedule: 'ca_judicial',
+  trackSet: 'ca_superior_court',
+  termYears: 6,
+};

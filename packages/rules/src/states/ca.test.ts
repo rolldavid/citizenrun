@@ -1,7 +1,7 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { CA_FIXTURES } from '../__fixtures__/ca/index.ts';
-import { daysBefore, isBusinessDay, roll } from '../dates.ts';
+import { WEDNESDAY, daysBefore, isBusinessDay, roll } from '../dates.ts';
 import { runStateRulesSuite } from '../testing/check-fixtures.ts';
 import type { RuleDeclaration } from '../testing/check-fixtures.ts';
 import type { ContestRef, OfficeRef, TrackOut } from '../types.ts';
@@ -66,6 +66,25 @@ const DECLARED_RULES: readonly RuleDeclaration[] = [
         'The retention declaration closes on 15 August, the day before August 16 of Cal. Const. art. VI, § 16(d)(1); the Secretary of State marks it as not moving to the next business day (Saturday 15 August 2026).',
     },
   },
+  {
+    id: 'ca.ca_superior_court.nonpartisan',
+    trackSet: 'ca_superior_court',
+    track: 'nonpartisan',
+    // The 118th day before a Tuesday primary is a Wednesday: 4 to 10 February before a June
+    // primary, 5 to 11 November before a March one. Veterans Day (Government Code § 6700) is that
+    // Wednesday when the primary falls on 8 March, first in 2044 after the searched years: the
+    // primary of Tuesday 8 March 2044 puts the 118th day on Wednesday 11 November 2043, and
+    // Elections Code § 15 moves it to Thursday 12 November 2043. Worked by hand, never a fixture.
+    rolled: {
+      published: false,
+      fields: [{ field: 'closesOn', weekday: WEDNESDAY }],
+      direction: 'next_business_day',
+      searchedYears: [2016, 2018, 2020, 2024, 2026],
+      rollCase: { year: 2044, field: 'closesOn', unrolled: '2043-11-11', expected: '2043-11-12' },
+      reason:
+        'Elections Code 8023 closes the declaration of intention on the 118th day, a Wednesday that Veterans Day reaches first before the primary of 8 March 2044; no county calendar of 2016 to 2026 shows it moved.',
+    },
+  },
 ];
 
 // Every office of a voter-nominated primary files on the one nonpartisan track, so the suite gets no
@@ -75,7 +94,13 @@ runStateRulesSuite({
   rules: caRules,
   fixtures: CA_FIXTURES,
   declaredRules: DECLARED_RULES,
-  officialHosts: ['sos.ca.gov', 'leginfo.legislature.ca.gov'],
+  officialHosts: [
+    'sos.ca.gov',
+    'leginfo.legislature.ca.gov',
+    'ocvote.gov',
+    'sf.gov',
+    'santacruzcountyca.gov',
+  ],
   partisanOfficeTypes: [],
   partyPrimaryExempt: true,
 });
@@ -311,6 +336,87 @@ describe('CA rules module', () => {
     });
   });
 
+  it('the superior court declaration of intention', async () => {
+    await eachZone(() => {
+      const judge = office({
+        templateKey: 'superior-court-judge',
+        officeTypeId: 'trial-judge',
+        jurisdictionKind: 'county',
+        schedule: 'ca_judicial',
+        trackSet: 'ca_superior_court',
+        termYears: 6,
+      });
+      // Fixtured: the Santa Cruz County checklist for 2 June 2026, "Jan 26 – Feb 4 (E-127 to E-118)",
+      // with no hour; the Orange County handbook for 5 June 2018, to February 7, 2018, 5:00 p.m.
+      const in2026 = caRules.filingTracks({ office: judge, contest: PRIMARY_2026 });
+      expect(in2026.map((t) => t.track)).toEqual(['nonpartisan', 'write_in']);
+      const intention2026 = track(in2026, 'nonpartisan');
+      expect(intention2026.opensOn?.value).toBe('2026-01-26');
+      expect(intention2026.closesOn.value).toBe('2026-02-04');
+      expect(intention2026.closesTime).toBeNull();
+      expect(intention2026.closesOn.citation.citation).toBe('Cal. Elections Code § 8023(a)');
+      const intention2018 = track(
+        caRules.filingTracks({
+          office: judge,
+          contest: { date: '2018-06-05', kind: 'primary', party: null },
+        }),
+        'nonpartisan',
+      );
+      expect(intention2018.opensOn?.value).toBe('2018-01-29');
+      expect(intention2018.closesOn.value).toBe('2018-02-07');
+      expect(intention2018.closesTime?.value).toBe('17:00');
+      expect(intention2018.closesTime?.citation.quote).toContain('5:00 p.m.');
+      // Unfixtured: the primary of 4 June 2030; 127 days before is Monday 28 January, 118 days
+      // before Wednesday 6 February.
+      const [primary2030, general2030] = caRules.contests({ office: judge, year: 2030 });
+      expect(primary2030?.date).toBe('2030-06-04');
+      if (primary2030 !== undefined) {
+        const intention2030 = track(
+          caRules.filingTracks({ office: judge, contest: primary2030 }),
+          'nonpartisan',
+        );
+        expect(intention2030.opensOn?.value).toBe('2030-01-28');
+        expect(intention2030.closesOn.value).toBe('2030-02-06');
+      }
+      // The general files nothing, and a judge with no stated term has no contest (D-923).
+      if (general2030 !== undefined) {
+        expect(caRules.filingTracks({ office: judge, contest: general2030 })).toEqual([]);
+      }
+      expect(
+        caRules.contests({ office: office({ ...judge, termYears: null }), year: 2030 }),
+      ).toEqual([]);
+      // A superior court judge named on the judicial track set files the same way.
+      expect(
+        caRules.filingTracks({
+          office: office({ ...judge, trackSet: 'ca_judicial' }),
+          contest: PRIMARY_2026,
+        }),
+      ).toEqual(in2026);
+    });
+  });
+
+  it('the declaration of intention moves off Veterans Day', async () => {
+    await eachZone(() => {
+      const judge = office({
+        templateKey: 'superior-court-judge',
+        officeTypeId: 'trial-judge',
+        jurisdictionKind: 'county',
+        schedule: 'ca_judicial',
+        trackSet: 'ca_superior_court',
+        termYears: 6,
+      });
+      // Tuesday 8 March 2044: the 118th day before is Wednesday 11 November 2043, Veterans Day.
+      const primary2044: ContestRef = { date: '2044-03-08', kind: 'primary', party: null };
+      expect(caRules.contests({ office: judge, year: 2044 })[0]?.date).toBe('2044-03-08');
+      const intention = track(
+        caRules.filingTracks({ office: judge, contest: primary2044 }),
+        'nonpartisan',
+      );
+      expect(intention.opensOn?.value).toBe('2043-11-02');
+      expect(intention.closesOn.value).toBe('2043-11-12');
+    });
+  });
+
   it('holidays carry citations', async () => {
     await eachZone(() => {
       for (let year = 2026; year <= 2028; year++) {
@@ -433,6 +539,37 @@ describe('CA run plans', () => {
     }
     assertRunPlanTemplate(t, 'CA');
     expect(t.steps.map((s) => s.id)).toEqual(GENERIC.filter((id) => id !== 'register_committee'));
+  });
+
+  it('run plan for a superior court filer', () => {
+    const t = caRules.runPlan('trial-judge', 'nonpartisan', '2026-01-26');
+    expect(t).not.toBeNull();
+    if (t === null) {
+      return;
+    }
+    assertRunPlanTemplate(t, 'CA');
+    expect(t.steps.map((s) => s.id)).toEqual(GENERIC);
+    // The declaration of intention and the fee by the track's close (the 118th day, § 8023(a) and
+    // § 8105(b)); the nomination papers and the declaration of candidacy by the 88th day (§ 8020).
+    expect(t.steps.map((s) => [s.id, s.anchor, s.offsetDays])).toEqual([
+      ['check_eligibility', null, 0],
+      ['choose_ballot_line', null, 0],
+      ['collect_signatures', 'election_date', -88],
+      ['prepare_declaration', 'closes_on', 0],
+      ['register_committee', null, 0],
+      ['pay_filing_fee', 'closes_on', 0],
+      ['file_paperwork', 'election_date', -88],
+      ['confirm_on_ballot', null, 0],
+    ]);
+    const byId = new Map(t.steps.map((s) => [s.id, s]));
+    expect(byId.get('collect_signatures')?.ruleCitation).toBe('Cal. Elections Code § 8020');
+    expect(byId.get('file_paperwork')?.note?.quote).toContain('E-113 – E-88');
+    expect(byId.get('prepare_declaration')?.note?.ruleCitation).toBe(
+      'Cal. Elections Code § 8023(a)',
+    );
+    expect(byId.get('pay_filing_fee')?.note?.ruleCitation).toBe('Cal. Elections Code § 8105(b)');
+    // Before the cited guide's text, no state template.
+    expect(caRules.runPlan('trial-judge', 'nonpartisan', '2020-03-03')).toBeNull();
   });
 
   it('no template before the cited text and none for an unknown track', () => {
