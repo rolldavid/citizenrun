@@ -61,6 +61,14 @@ const ICON_PILL: ViewStyle = {
   borderRadius: radius.full,
 };
 const CORNER: ViewStyle = { position: 'absolute', top: -space.x1, right: space.x2 };
+// The badge stands outside the link, so the link's visible words are its label alone and its name
+// starts with them. It is laid out over the cell as the cell lays out its content: the pill's box
+// with the icon's room, then a twin of the label that keeps the label's room, so the pill sits where
+// the cell's own pill does. The twin is drawn a bar's height below its room, which clips it.
+const CELL_BADGE: ViewStyle = { ...CELL_CONTENT, position: 'absolute', top: 0, left: 0, right: 0 };
+const ICON_BOX: ViewStyle = { width: size.icon.standard, height: size.icon.standard };
+const LABEL_ROOM: ViewStyle = { alignSelf: 'stretch', overflow: 'hidden' };
+const OUT_OF_ROOM: ViewStyle = { transform: [{ translateY: size.tabBar }] };
 
 function iconOf(item: Exclude<TabItem, 'post'>, active: boolean): IconName {
   switch (item) {
@@ -207,11 +215,6 @@ export function TabBar({
                           name={iconOf(item, isActive)}
                           tone={isActive ? 'brand' : 'secondary'}
                         />
-                        {unread > 0 ? (
-                          <View style={CORNER} pointerEvents="none">
-                            <CountBadge count={unread} size="corner" />
-                          </View>
-                        ) : null}
                       </View>
                       <Text
                         role={isActive ? 'captionStrong' : 'caption'}
@@ -225,6 +228,23 @@ export function TabBar({
                 </View>
               )}
             </Pressable>
+            {unread > 0 ? (
+              <View style={CELL_BADGE} pointerEvents="none">
+                <View style={ICON_PILL}>
+                  <View style={ICON_BOX} />
+                  <View style={CORNER}>
+                    <CountBadge count={unread} size="corner" />
+                  </View>
+                </View>
+                <View style={LABEL_ROOM}>
+                  <View style={OUT_OF_ROOM}>
+                    <Text role={isActive ? 'captionStrong' : 'caption'} align="center" hidden>
+                      {label}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            ) : null}
           </View>
         );
       })}
