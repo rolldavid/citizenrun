@@ -4,10 +4,10 @@
 // 14th day, the nonpartisan county and judicial offices whose primary elects a majority winner, the
 // odd-year district and school elections, the retention declarations of the appellate courts, and
 // the superior court candidates' declaration of intention (Elections Code section 8023) from the
-// 127th to the 118th day. The extension of section 8023(b), when an incumbent judge does not file
-// a declaration of intention, is not a track for the same reason as that of section 8022.
-// The extension of Elections Code section 8022, when an incumbent does not file, is not a track: it
-// is known only after the 88th day and reaches the data as a county notice (D-330).
+// 127th to the 118th day. The extension of Elections Code section 8022, when an incumbent does not
+// file, is not a track: it is known only after the 88th day and reaches the data as a county notice
+// (D-330). Nor, for the same reason, is the extension of section 8023(b) when an incumbent judge
+// files no declaration of intention.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import {
   MONDAY,
@@ -769,7 +769,7 @@ const SF_JUDGE_GUIDE =
 /** The day after the last primary an earlier cycle's calendar is cited for. */
 const INTENTION_GUIDE_FROM: IsoDate = '2020-03-04';
 
-/** From 2021, the Department of Elections' guide, which states the window by its days and no hour. */
+/** After the 2020 primary, the Department of Elections' guide, which states the days and no hour. */
 const INTENTION_GUIDE: IntentionText = {
   citation: {
     citation: 'Cal. Elections Code § 8023(a)',
