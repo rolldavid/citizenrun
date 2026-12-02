@@ -7,6 +7,8 @@ import type { BElection, BOffice } from '@citizenrun/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { buildKnownBodies } from '../s02-known.ts';
+import { district, knownInput } from '../s02-known.fixtures.ts';
 import { toRulesOfficeRef } from '../shared/office-ref.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -340,5 +342,83 @@ describe('Louisiana pilot expansion', () => {
     expect(plausible?.passed).toBe(true);
     const deadlines = run.deadlines.checks.find((check) => check.name === 'deadlines');
     expect(deadlines?.detail).toMatch(/\bref_missing=0\b/);
+  });
+
+  it('statute pay where the record has it', async () => {
+    // Written by hand from the record of the pay sources read for this template.
+    const salaries = 'https://legis.la.gov/legis/LawPrint.aspx?d=92688'; // R.S. 36:10
+    const members = 'https://legis.la.gov/legis/LawPrint.aspx?d=84089'; // R.S. 24:31.1
+    const statewide: Readonly<Record<string, readonly [number, string] | null>> = {
+      Governor: [13_000_000, 'R.S. 36:10(A)'],
+      'Lieutenant Governor': [11_500_000, 'R.S. 36:10(B)'],
+      'Secretary of State': [11_500_000, 'R.S. 36:10(B)'],
+      'Attorney General': [11_500_000, 'R.S. 36:10(B)'],
+      'State Treasurer': [11_500_000, 'R.S. 36:10(B)'],
+      'Commissioner of Insurance': [11_500_000, 'R.S. 36:10(B)'],
+    };
+    const offices = officesOf(run, 'state:LA');
+    for (const title of Object.keys(statewide)) {
+      expect(offices.map((office) => office.title)).toContain(title);
+    }
+    for (const office of offices) {
+      const expected = statewide[office.title] ?? null;
+      if (expected === null) {
+        // The Public Service Commission, the elected members of the State Board of Elementary and
+        // Secondary Education and the Supreme Court: no section read states a salary in force.
+        expect(office.pay_kind, office.title).toBeNull();
+        expect(office.field_meta['pay_annual_cents'], office.title).toBeUndefined();
+        continue;
+      }
+      const [amount, citation] = expected;
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_annual_cents],
+        office.title,
+      ).toEqual(['salary', amount, 'year', amount]);
+      expect(office.field_meta['pay_annual_cents']).toMatchObject({
+        source_url: salaries,
+        rule_citation: citation,
+      });
+    }
+    expect(
+      [
+        ...new Set(
+          offices.filter((office) => office.pay_kind === null).map((o) => o.office_type_id),
+        ),
+      ].sort(),
+    ).toEqual(['state-appellate-judge', 'state-education-board', 'utility-commission']);
+
+    // Both chambers from stage 2 over the captured state's SLDU and SLDL districts.
+    const districts = new Map(
+      units.knownRefs
+        .filter((ref) => /^tiger:sld[ul]:22\d{3}$/.test(ref.district_key))
+        .map((ref) => [
+          ref.district_key,
+          district('LA', ref.district_key, ref.district_key, ref.population),
+        ]),
+    );
+    const known = buildKnownBodies(
+      await knownInput({
+        state: 'LA',
+        stateFips: '22',
+        stateName: 'Louisiana',
+        today: '2026-11-16',
+        now: new Date('2026-11-16T12:00:00.000Z'),
+        districts: [...districts.values()],
+        template: run.template,
+        rules: laRules,
+      }),
+    );
+    expect(known.offices.filter((o) => o.office_type_id === 'state-senate')).toHaveLength(39);
+    expect(known.offices.filter((o) => o.office_type_id === 'state-house')).toHaveLength(105);
+    for (const office of known.offices) {
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_annual_cents],
+        office.title,
+      ).toEqual(['salary', 1_680_000, 'year', 1_680_000]);
+      expect(office.field_meta['pay_annual_cents']).toMatchObject({
+        source_url: members,
+        rule_citation: 'R.S. 24:31.1(A)',
+      });
+    }
   });
 });

@@ -1319,7 +1319,13 @@ statewide:
       quote: '(2) All state offices, including legislative, except (a) judicial offices and (b) the office of superintendent of public instruction;'
       citation: RCW 29A.04.110
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 23427500
+      period: year
+      source_url: https://salaries.wa.gov/salary
+      quote: 'Governor | 234,275 | 234,275 | 234,275'
+      citation: "Wash. Citizens' Commission on Salaries for Elected Officials, salary schedule, Current Salary column (Wash. Const. art. XXVIII, sec. 1)"
     pay_range: null
     benefits: null
     eligibility:
@@ -1374,7 +1380,13 @@ statewide:
       quote: '(2) All state offices, including legislative, except (a) judicial offices and (b) the office of superintendent of public instruction;'
       citation: RCW 29A.04.110
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 13432100
+      period: year
+      source_url: https://salaries.wa.gov/salary
+      quote: 'Lieutenant Governor | 134,321 | 134,321 | 134,321'
+      citation: "Wash. Citizens' Commission on Salaries for Elected Officials, salary schedule, Current Salary column (Wash. Const. art. XXVIII, sec. 1)"
     pay_range: null
     benefits: null
     eligibility:
@@ -1429,7 +1441,13 @@ statewide:
       quote: '(2) All state offices, including legislative, except (a) judicial offices and (b) the office of superintendent of public instruction;'
       citation: RCW 29A.04.110
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 15768000
+      period: year
+      source_url: https://salaries.wa.gov/salary
+      quote: 'Secretary of State | 157,680 | 165,564 | 173,842'
+      citation: "Wash. Citizens' Commission on Salaries for Elected Officials, salary schedule, Current Salary column (Wash. Const. art. XXVIII, sec. 1)"
     pay_range: null
     benefits: null
     eligibility:
@@ -1484,7 +1502,13 @@ statewide:
       quote: '(2) All state offices, including legislative, except (a) judicial offices and (b) the office of superintendent of public instruction;'
       citation: RCW 29A.04.110
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 22161400
+      period: year
+      source_url: https://salaries.wa.gov/salary
+      quote: 'Attorney General | 221,614 | 221,614 | 221,614'
+      citation: "Wash. Citizens' Commission on Salaries for Elected Officials, salary schedule, Current Salary column (Wash. Const. art. XXVIII, sec. 1)"
     pay_range: null
     benefits: null
     eligibility:
@@ -1527,7 +1551,13 @@ legislature:
       source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
       quote: '(2) All state offices, including legislative, except (a) judicial offices and (b) the office of superintendent of public instruction;'
       citation: RCW 29A.04.110
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 7249400
+      period: year
+      source_url: https://salaries.wa.gov/salary
+      quote: 'Legislator | 72,494 | 73,944 | 75,423'
+      citation: "Wash. Citizens' Commission on Salaries for Elected Officials, salary schedule, Current Salary column (Wash. Const. art. XXVIII, sec. 1)"
     schedule: wa_state_general
     track_set: wa_filing_week
     powers: []
@@ -1549,15 +1579,15 @@ legislature:
         quote: 'No person, being a member of congress, or holding any civil or military office under the United States or any other power, shall be eligible to be a member of the legislature;'
         citation: 'Wash. Const. art. II, sec. 14'
   - office_type: state-house
-    title: 'State Representative, District {label}'
+    title: 'State Representative, District {label}, {position}'
     seats_per_district:
       count:
         value: 2
         source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=44.05.090'
         quote: 'The house of representatives shall consist of ninety-eight members, two of whom shall be elected from and run at large within each legislative district.'
         citation: RCW 44.05.090
-      arrangement: together
-      position_label_pattern: null
+      arrangement: positions
+      position_label_pattern: 'Position {n}'
     district_groups:
       - group: A
         districts: all
@@ -1574,7 +1604,13 @@ legislature:
       source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110'
       quote: '(2) All state offices, including legislative, except (a) judicial offices and (b) the office of superintendent of public instruction;'
       citation: RCW 29A.04.110
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 7249400
+      period: year
+      source_url: https://salaries.wa.gov/salary
+      quote: 'Legislator | 72,494 | 73,944 | 75,423'
+      citation: "Wash. Citizens' Commission on Salaries for Elected Officials, salary schedule, Current Salary column (Wash. Const. art. XXVIII, sec. 1)"
     schedule: wa_state_general
     track_set: wa_filing_week
     powers: []
