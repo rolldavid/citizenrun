@@ -868,13 +868,13 @@
   publisher: North Carolina State Board of Elections
   url: https://www.ncsbe.gov/results-data/candidate-lists
   terms_url: https://www.nc.gov/disclaimer-terms-use
-  terms_read_on: 2026-11-26
+  terms_read_on: 2026-12-02
   basis: Candidate lists published by the State Board of Elections; the State's website terms permit copying non-image information for non-commercial use, unaltered and with the source cited.
   licence_spdx: null
   attribution: North Carolina State Board of Elections
-  robots_checked_on: 2026-11-26
+  robots_checked_on: 2026-12-02
   ci_status: unknown
-  notes: The terms are the State of North Carolina's, linked from the ncsbe.gov footer. robots.txt of www.ncsbe.gov allows the candidate-lists page.
+  notes: 'Adapter class single_file. List page https://www.ncsbe.gov/results-data/candidate-lists links one Candidate_Listing_<year>.csv per year, served by s3.amazonaws.com under /dl.ncsbe.gov/Elections/<year>/Candidate%20Filing/. Robots, www.ncsbe.gov: /robots.txt answers 200; its one group is User-agent: *, and no Allow or Disallow line matches /results-data/candidate-lists, so the page is allowed. Robots, s3.amazonaws.com: /robots.txt answers 403 (an AccessDenied error, not a challenge page), so every path is allowed (RFC 9309, 4xx). Terms, from the State of North Carolina''s page linked from the ncsbe.gov footer: "Unless otherwise noted on an individual document, the State of North Carolina grants permission to copy and distribute non-image files, documents, and information for non-commercial use, provided they are copied and distributed without alteration and appropriately cite to the source."'
 
 - id: wa-sos
   kind: adapter
@@ -882,13 +882,13 @@
   publisher: Washington Secretary of State
   url: https://voter.votewa.gov/CandidateList.aspx
   terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
-  terms_read_on: 2026-11-26
+  terms_read_on: 2026-12-02
   basis: Records of the Secretary of State, available for public inspection and copying under the Public Records Act (RCW 42.56.070), as the office's privacy policy states; no other terms of use are stated.
   licence_spdx: null
   attribution: null
-  robots_checked_on: 2026-11-26
+  robots_checked_on: 2026-12-02
   ci_status: unknown
-  notes: voter.votewa.gov has no robots.txt (404); its root redirects to a sign-in portal, and CandidateList.aspx is a public page.
+  notes: 'Adapter class form_driven: one Export to CSV per election id of the page''s election list, CandidateList.aspx?e=<election id>. Robots, voter.votewa.gov: /robots.txt answers 404, so every path is allowed (RFC 9309, 4xx), CandidateList.aspx included; the host''s root redirects to a sign-in portal, and CandidateList.aspx is a public page. Terms, from the Secretary of State''s web sites privacy policy: "This is a public domain web site. It is governed by the Public Disclosure Act (RCW 42.56.040-130) which makes this information, and any information you submit to this site, freely available for public inspection and copying." and "Of course, it would be appropriate to give credit to the Office of the Secretary of State as the source of this information."'
 
 - id: la-sos
   kind: adapter
