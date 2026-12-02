@@ -14,6 +14,7 @@ import type { GroundedMark } from '../templates/ground.ts';
 import type { TemplateOutput } from '../templates/output.ts';
 import { validateTemplateText } from '../templates/validate.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
+import type { FederalMarks } from './federal.ts';
 import type { KnownInput, SlugAssigner } from './s02-known.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from './shared/reference.ts';
 import { repoRoot } from './shared/repo.ts';
@@ -155,6 +156,19 @@ export const GROUNDED: GroundedMark = {
   reason: 'grounded',
 };
 
+/** Federal marks, every quote ungrounded unless `overrides` names it. */
+export function federalMarks(overrides: Partial<FederalMarks> = {}): FederalMarks {
+  return {
+    house: UNGROUNDED,
+    senate: UNGROUNDED,
+    house_election_day: UNGROUNDED,
+    senate_election_day: UNGROUNDED,
+    house_pay: UNGROUNDED,
+    senate_pay: UNGROUNDED,
+    ...overrides,
+  };
+}
+
 /** The ZZ fixture template as stage 3 writes it, every quote grounded. */
 export async function zzTemplateOutput(): Promise<TemplateOutput> {
   const text = await readFile(join(TEMPLATE_FIXTURES, 'zz-template.yaml'), 'utf8');
@@ -198,7 +212,7 @@ export async function knownInput(overrides: Partial<KnownInput>): Promise<KnownI
     rules: null,
     openStates: [],
     legislators: [],
-    federalMarks: { house: UNGROUNDED, senate: UNGROUNDED },
+    federalMarks: federalMarks(),
     relevanceDefaults: await loadRelevanceDefaults(repoRoot()),
     parties: await loadParties(),
     assignSlugs: freshSlugs,

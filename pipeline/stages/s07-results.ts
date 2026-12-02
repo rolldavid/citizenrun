@@ -4,7 +4,6 @@
 import { join } from 'node:path';
 import {
   BDistrictSchema,
-  BElectionSchema,
   BGeometrySchema,
   BOfficeSchema,
   RefIdSchema,
@@ -53,6 +52,7 @@ import {
 import type { DateOffices, MapContext, MapOffice, Unmapped } from './s07-results-map.ts';
 import { computeOverlap } from './s07-results-overlap.ts';
 import type { CurrentShape, PastShape } from './s07-results-overlap.ts';
+import { loadStateElections } from './shared/elections-io.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
@@ -369,9 +369,7 @@ async function runState(
     }
   }
   const electionKeys: ReadonlySet<string> = new Set(
-    ((await loadStageRows(ctx, 's04-expand', state, 'elections', BElectionSchema)) ?? []).map(
-      (row) => row.source_key,
-    ),
+    (await loadStateElections(ctx, state)).map((row) => row.source_key),
   );
   const districts = await loadStageRows(ctx, 's01-base', state, 'districts', BDistrictSchema);
   const stateFips = (districts ?? [])

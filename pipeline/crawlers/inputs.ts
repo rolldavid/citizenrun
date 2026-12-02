@@ -1,16 +1,12 @@
 // What the crawl of one state reads: the earlier stages' outputs and the previous page index.
-import {
-  BElectionSchema,
-  BFilingTrackSchema,
-  BJurisdictionSchema,
-  BOfficeSchema,
-} from '@citizenrun/shared';
+import { BFilingTrackSchema, BJurisdictionSchema, BOfficeSchema } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, BJurisdiction, BOffice } from '@citizenrun/shared';
 import type { z } from 'zod';
 import type { PageIndexRow } from '../extract/stage6-files.ts';
 import type { RunContext, StageId } from '../lib/runner.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
+import { loadStateElections } from '../stages/shared/elections-io.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { TemplateOutput } from '../templates/output.ts';
@@ -21,7 +17,7 @@ export type CrawlInputs = {
   readonly jurisdictions: ReadonlyMap<string, BJurisdiction>; // s01-base, s02-coops and s04-expand `jurisdictions` of the state
   readonly offices: readonly BOffice[]; // s02-known, s02-coops and s04-expand `offices`
   readonly officeRefs: readonly OfficeRefRow[]; // the same stages' `office_refs`
-  readonly elections: readonly BElection[]; // s04-expand
+  readonly elections: readonly BElection[]; // s02-known and s04-expand
   readonly tracks: readonly BFilingTrack[]; // s05-deadlines `filing_tracks`
   readonly template: TemplateOutput | null; // s03-templates
   readonly previousIndex: ReadonlyMap<string, PageIndexRow>; // by url
@@ -79,8 +75,7 @@ export async function readCrawlInputs(ctx: RunContext, state: string): Promise<C
     await rowsOf(ctx, OFFICE_STAGES, state, OFFICE_REFS_FILE, OfficeRefRowSchema),
     (ref) => ref.slug,
   );
-  const elections =
-    (await loadStageRows(ctx, 's04-expand', state, 'elections', BElectionSchema)) ?? [];
+  const elections = await loadStateElections(ctx, state);
   const tracks =
     (await loadStageRows(ctx, 's05-deadlines', state, 'filing_tracks', BFilingTrackSchema)) ?? [];
   return {
