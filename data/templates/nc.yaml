@@ -1002,7 +1002,13 @@ statewide:
       quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the State Board no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: Governor Lieutenant Governor All State executive officers'
       citation: G.S. 163-106.2(a)
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 20916500
+      period: year
+      source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2026-41.html
+      quote: 'two hundred nine thousand one hundred sixty-five dollars ($209,165) annually, payable monthly'
+      citation: 'S.L. 2026-41, sec. 41.4(a), rewriting G.S. 147-11(a)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1074,7 +1080,13 @@ statewide:
       quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the State Board no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: Governor Lieutenant Governor All State executive officers'
       citation: G.S. 163-106.2(a)
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17343600
+      period: year
+      source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2026-41.html
+      quote: 'Effective July 1, 2026, the annual salaries for members of the Council of State, payable monthly, are set as follows: Council of State Annual Salary Lieutenant Governor $173,436'
+      citation: 'S.L. 2026-41, sec. 41.4(b)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1146,7 +1158,13 @@ statewide:
       quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the State Board no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: Governor Lieutenant Governor All State executive officers'
       citation: G.S. 163-106.2(a)
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17343600
+      period: year
+      source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2026-41.html
+      quote: 'Effective July 1, 2026, the annual salaries for members of the Council of State, payable monthly, are set as follows: Council of State Annual Salary Lieutenant Governor $173,436 Attorney General 173,436 Secretary of State 173,436'
+      citation: 'S.L. 2026-41, sec. 41.4(b)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1208,7 +1226,13 @@ statewide:
       quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the State Board no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: Governor Lieutenant Governor All State executive officers'
       citation: G.S. 163-106.2(a)
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17343600
+      period: year
+      source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2026-41.html
+      quote: 'Effective July 1, 2026, the annual salaries for members of the Council of State, payable monthly, are set as follows: Council of State Annual Salary Lieutenant Governor $173,436 Attorney General 173,436 Secretary of State 173,436 State Treasurer 173,436 State Auditor 173,436'
+      citation: 'S.L. 2026-41, sec. 41.4(b)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1270,7 +1294,13 @@ statewide:
       quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the State Board no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: Governor Lieutenant Governor All State executive officers'
       citation: G.S. 163-106.2(a)
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17343600
+      period: year
+      source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2026-41.html
+      quote: 'Effective July 1, 2026, the annual salaries for members of the Council of State, payable monthly, are set as follows: Council of State Annual Salary Lieutenant Governor $173,436 Attorney General 173,436 Secretary of State 173,436 State Treasurer 173,436'
+      citation: 'S.L. 2026-41, sec. 41.4(b)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1332,7 +1362,13 @@ statewide:
       quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the State Board no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: Governor Lieutenant Governor All State executive officers'
       citation: G.S. 163-106.2(a)
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17343600
+      period: year
+      source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2026-41.html
+      quote: 'Effective July 1, 2026, the annual salaries for members of the Council of State, payable monthly, are set as follows: Council of State Annual Salary Lieutenant Governor $173,436 Attorney General 173,436 Secretary of State 173,436 State Treasurer 173,436 State Auditor 173,436 Superintendent of Public Instruction 173,436'
+      citation: 'S.L. 2026-41, sec. 41.4(b)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1394,7 +1430,13 @@ statewide:
       quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the State Board no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: Governor Lieutenant Governor All State executive officers'
       citation: G.S. 163-106.2(a)
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17343600
+      period: year
+      source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2026-41.html
+      quote: 'Effective July 1, 2026, the annual salaries for members of the Council of State, payable monthly, are set as follows: Council of State Annual Salary Lieutenant Governor $173,436 Attorney General 173,436'
+      citation: 'S.L. 2026-41, sec. 41.4(b)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1461,7 +1503,13 @@ statewide:
       quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the State Board no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: Governor Lieutenant Governor All State executive officers'
       citation: G.S. 163-106.2(a)
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17343600
+      period: year
+      source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2026-41.html
+      quote: 'Effective July 1, 2026, the annual salaries for members of the Council of State, payable monthly, are set as follows: Council of State Annual Salary Lieutenant Governor $173,436 Attorney General 173,436 Secretary of State 173,436 State Treasurer 173,436 State Auditor 173,436 Superintendent of Public Instruction 173,436 Agriculture Commissioner 173,436'
+      citation: 'S.L. 2026-41, sec. 41.4(b)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1523,7 +1571,13 @@ statewide:
       quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the State Board no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: Governor Lieutenant Governor All State executive officers'
       citation: G.S. 163-106.2(a)
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17343600
+      period: year
+      source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2026-41.html
+      quote: 'Effective July 1, 2026, the annual salaries for members of the Council of State, payable monthly, are set as follows: Council of State Annual Salary Lieutenant Governor $173,436 Attorney General 173,436 Secretary of State 173,436 State Treasurer 173,436 State Auditor 173,436 Superintendent of Public Instruction 173,436 Agriculture Commissioner 173,436 Insurance Commissioner 173,436 Labor Commissioner 173,436'
+      citation: 'S.L. 2026-41, sec. 41.4(b)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1585,7 +1639,13 @@ statewide:
       quote: 'Candidates seeking party primary nominations for the following offices shall file their notice of candidacy with the State Board no earlier than 12:00 noon on the first Monday in December and no later than 12:00 noon on the third Friday in December preceding the primary: Governor Lieutenant Governor All State executive officers'
       citation: G.S. 163-106.2(a)
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 17343600
+      period: year
+      source_url: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2026-41.html
+      quote: 'Effective July 1, 2026, the annual salaries for members of the Council of State, payable monthly, are set as follows: Council of State Annual Salary Lieutenant Governor $173,436 Attorney General 173,436 Secretary of State 173,436 State Treasurer 173,436 State Auditor 173,436 Superintendent of Public Instruction 173,436 Agriculture Commissioner 173,436 Insurance Commissioner 173,436'
+      citation: 'S.L. 2026-41, sec. 41.4(b)'
     pay_range: null
     benefits: null
     eligibility:
