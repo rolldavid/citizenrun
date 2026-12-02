@@ -1,0 +1,25 @@
+{
+  "state": "IL",
+  "counties": [
+    "17031",
+    "17037"
+  ],
+  "captured_at": "2026-12-02T09:44:30.833Z",
+  "stage1_finished_at": "2026-11-27T06:37:50.965Z",
+  "stage2_finished_at": "2026-12-02T02:14:11.989Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 3,
+    "districts": 3,
+    "district_fallbacks": 0,
+    "geometry": 3,
+    "listing": 2,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state's own jurisdiction and district and only the county governments of 17031, 17037 with their districts.",
+    "Cut the counties' other units: party committees are made per county, and Cook's units exceed the size limit.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the party committees read none."
+  ]
+}
