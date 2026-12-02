@@ -1,0 +1,1418 @@
+schema_version: 1
+state: 'IL'
+statewide:
+  - key: 'supreme-court-district-1'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Supreme Court Justice, First District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The Supreme Court shall consist of seven Judges. Three shall be selected from the First Judicial District and one from each of the other Judicial Districts.'
+        citation: 'Ill. Const. art. VI, sec. 3'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_judicial'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-1' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/supreme-court/meet-the-justices/'
+  - key: 'supreme-court-district-1-retention'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Supreme Court Justice, First District (retention)'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The Supreme Court shall consist of seven Judges. Three shall be selected from the First Judicial District and one from each of the other Judicial Districts.'
+        citation: 'Ill. Const. art. VI, sec. 3'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_judicial_retention'
+    track_set: 'il_no_filing'
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'a judge elected to the office, seeking to succeed himself or herself'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(d) Not less than six months before the general election preceding the expiration of his term of office, a Supreme, Appellate or Circuit Judge who has been elected to that office may file in the office of the Secretary of State a declaration of candidacy to succeed himself.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-1' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/supreme-court/meet-the-justices/'
+  - key: 'supreme-court-district-2'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Supreme Court Justice, Second District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The Supreme Court shall consist of seven Judges. Three shall be selected from the First Judicial District and one from each of the other Judicial Districts.'
+        citation: 'Ill. Const. art. VI, sec. 3'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_judicial'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-2' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/supreme-court/meet-the-justices/'
+  - key: 'supreme-court-district-2-retention'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Supreme Court Justice, Second District (retention)'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The Supreme Court shall consist of seven Judges. Three shall be selected from the First Judicial District and one from each of the other Judicial Districts.'
+        citation: 'Ill. Const. art. VI, sec. 3'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_judicial_retention'
+    track_set: 'il_no_filing'
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'a judge elected to the office, seeking to succeed himself or herself'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(d) Not less than six months before the general election preceding the expiration of his term of office, a Supreme, Appellate or Circuit Judge who has been elected to that office may file in the office of the Secretary of State a declaration of candidacy to succeed himself.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-2' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/supreme-court/meet-the-justices/'
+  - key: 'supreme-court-district-3'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Supreme Court Justice, Third District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The Supreme Court shall consist of seven Judges. Three shall be selected from the First Judicial District and one from each of the other Judicial Districts.'
+        citation: 'Ill. Const. art. VI, sec. 3'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_judicial'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-3' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/supreme-court/meet-the-justices/'
+  - key: 'supreme-court-district-3-retention'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Supreme Court Justice, Third District (retention)'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The Supreme Court shall consist of seven Judges. Three shall be selected from the First Judicial District and one from each of the other Judicial Districts.'
+        citation: 'Ill. Const. art. VI, sec. 3'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_judicial_retention'
+    track_set: 'il_no_filing'
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'a judge elected to the office, seeking to succeed himself or herself'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(d) Not less than six months before the general election preceding the expiration of his term of office, a Supreme, Appellate or Circuit Judge who has been elected to that office may file in the office of the Secretary of State a declaration of candidacy to succeed himself.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-3' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/supreme-court/meet-the-justices/'
+  - key: 'supreme-court-district-4'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Supreme Court Justice, Fourth District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The Supreme Court shall consist of seven Judges. Three shall be selected from the First Judicial District and one from each of the other Judicial Districts.'
+        citation: 'Ill. Const. art. VI, sec. 3'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_judicial'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-4' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/supreme-court/meet-the-justices/'
+  - key: 'supreme-court-district-4-retention'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Supreme Court Justice, Fourth District (retention)'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The Supreme Court shall consist of seven Judges. Three shall be selected from the First Judicial District and one from each of the other Judicial Districts.'
+        citation: 'Ill. Const. art. VI, sec. 3'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_judicial_retention'
+    track_set: 'il_no_filing'
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'a judge elected to the office, seeking to succeed himself or herself'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(d) Not less than six months before the general election preceding the expiration of his term of office, a Supreme, Appellate or Circuit Judge who has been elected to that office may file in the office of the Secretary of State a declaration of candidacy to succeed himself.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-4' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/supreme-court/meet-the-justices/'
+  - key: 'supreme-court-district-5'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Supreme Court Justice, Fifth District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The Supreme Court shall consist of seven Judges. Three shall be selected from the First Judicial District and one from each of the other Judicial Districts.'
+        citation: 'Ill. Const. art. VI, sec. 3'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_judicial'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-5' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/supreme-court/meet-the-justices/'
+  - key: 'supreme-court-district-5-retention'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Supreme Court Justice, Fifth District (retention)'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The Supreme Court shall consist of seven Judges. Three shall be selected from the First Judicial District and one from each of the other Judicial Districts.'
+        citation: 'Ill. Const. art. VI, sec. 3'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_judicial_retention'
+    track_set: 'il_no_filing'
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'a judge elected to the office, seeking to succeed himself or herself'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(d) Not less than six months before the general election preceding the expiration of his term of office, a Supreme, Appellate or Circuit Judge who has been elected to that office may file in the office of the Secretary of State a declaration of candidacy to succeed himself.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-5' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/supreme-court/meet-the-justices/'
+  - key: 'appellate-court-district-1'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Appellate Court Justice, First District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 18
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500250K1.htm'
+        quote: '(b) In the first judicial district, 18 appellate court judges shall be elected.'
+        citation: '705 ILCS 25/1(b)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_judicial'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-1' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+  - key: 'appellate-court-district-1-retention'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Appellate Court Justice, First District (retention)'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 18
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500250K1.htm'
+        quote: '(b) In the first judicial district, 18 appellate court judges shall be elected.'
+        citation: '705 ILCS 25/1(b)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_judicial_retention'
+    track_set: 'il_no_filing'
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'a judge elected to the office, seeking to succeed himself or herself'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(d) Not less than six months before the general election preceding the expiration of his term of office, a Supreme, Appellate or Circuit Judge who has been elected to that office may file in the office of the Secretary of State a declaration of candidacy to succeed himself.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-1' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+  - key: 'appellate-court-district-2'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Appellate Court Justice, Second District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500250K1.htm'
+        quote: 'In the second judicial district, 6 appellate court judges shall be elected.'
+        citation: '705 ILCS 25/1(c)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_judicial'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-2' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+  - key: 'appellate-court-district-2-retention'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Appellate Court Justice, Second District (retention)'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500250K1.htm'
+        quote: 'In the second judicial district, 6 appellate court judges shall be elected.'
+        citation: '705 ILCS 25/1(c)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_judicial_retention'
+    track_set: 'il_no_filing'
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'a judge elected to the office, seeking to succeed himself or herself'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(d) Not less than six months before the general election preceding the expiration of his term of office, a Supreme, Appellate or Circuit Judge who has been elected to that office may file in the office of the Secretary of State a declaration of candidacy to succeed himself.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-2' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+  - key: 'appellate-court-district-3'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Appellate Court Justice, Third District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500250K1.htm'
+        quote: 'In the third judicial district, 6 appellate court judges shall be elected.'
+        citation: '705 ILCS 25/1(c)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_judicial'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-3' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+  - key: 'appellate-court-district-3-retention'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Appellate Court Justice, Third District (retention)'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500250K1.htm'
+        quote: 'In the third judicial district, 6 appellate court judges shall be elected.'
+        citation: '705 ILCS 25/1(c)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_judicial_retention'
+    track_set: 'il_no_filing'
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'a judge elected to the office, seeking to succeed himself or herself'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(d) Not less than six months before the general election preceding the expiration of his term of office, a Supreme, Appellate or Circuit Judge who has been elected to that office may file in the office of the Secretary of State a declaration of candidacy to succeed himself.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-3' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+  - key: 'appellate-court-district-4'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Appellate Court Justice, Fourth District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500250K1.htm'
+        quote: 'In the fourth judicial district, 6 appellate court judges shall be elected.'
+        citation: '705 ILCS 25/1(c)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_judicial'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-4' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+  - key: 'appellate-court-district-4-retention'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Appellate Court Justice, Fourth District (retention)'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500250K1.htm'
+        quote: 'In the fourth judicial district, 6 appellate court judges shall be elected.'
+        citation: '705 ILCS 25/1(c)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_judicial_retention'
+    track_set: 'il_no_filing'
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'a judge elected to the office, seeking to succeed himself or herself'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(d) Not less than six months before the general election preceding the expiration of his term of office, a Supreme, Appellate or Circuit Judge who has been elected to that office may file in the office of the Secretary of State a declaration of candidacy to succeed himself.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-4' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+  - key: 'appellate-court-district-5'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Appellate Court Justice, Fifth District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500250K1.htm'
+        quote: 'In the fifth judicial district, 6 appellate court judges shall be elected.'
+        citation: '705 ILCS 25/1(c)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_judicial'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-5' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+  - key: 'appellate-court-district-5-retention'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Illinois Appellate Court Justice, Fifth District (retention)'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500250K1.htm'
+        quote: 'In the fifth judicial district, 6 appellate court judges shall be elected.'
+        citation: '705 ILCS 25/1(c)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 10
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_judicial_retention'
+    track_set: 'il_no_filing'
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'a judge elected to the office, seeking to succeed himself or herself'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(d) Not less than six months before the general election preceding the expiration of his term of office, a Supreme, Appellate or Circuit Judge who has been elected to that office may file in the office of the Secretary of State a declaration of candidacy to succeed himself.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-judicial-district-5' }
+    wikidata_position: null
+    roster_url: 'https://www.illinoiscourts.gov/courts/appellate-court/'
+  - key: 'cook-circuit-judge'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court of Cook County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 94
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500350K2.htm'
+        quote: 'Ninety-four circuit judges shall be elected in the Circuit of Cook County'
+        citation: '705 ILCS 35/2'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_judicial'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-circuit-cook' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'circuit-23-judge-retention'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Twenty-third Circuit (retention)'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500350K2f-11.htm'
+        quote: '(a) The 23rd circuit shall have a total of 7 resident judgeships'
+        citation: '705 ILCS 35/2f-11(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+      citation: 'Ill. Const. art. VI, sec. 10'
+    term_limit_terms: null
+    schedule: 'il_judicial_retention'
+    track_set: 'il_no_filing'
+    partisan:
+      value: false
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'licensed attorney-at-law of Illinois'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'residency'
+        value: 'resident of the unit which selects the judge'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+        citation: 'Ill. Const. art. VI, sec. 11'
+      - kind: 'other'
+        value: 'a judge elected to the office, seeking to succeed himself or herself'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(d) Not less than six months before the general election preceding the expiration of his term of office, a Supreme, Appellate or Circuit Judge who has been elected to that office may file in the office of the Secretary of State a declaration of candidacy to succeed himself.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+        citation: 'Ill. Const. art. VI, sec. 13(b)'
+    district: { county_union: 'il-circuit-23' }
+    wikidata_position: null
+    roster_url: null
+county_sets:
+  - id: 'il-judicial-district-1'
+    name: 'First Judicial District'
+    counties: ['17031']
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500230K10.htm'
+    quote: 'Sec. 10. The First Judicial District consists of the County of Cook.'
+    citation: '705 ILCS 23/10'
+  - id: 'il-judicial-district-2'
+    name: 'Second Judicial District'
+    counties: ['17037', '17089', '17093', '17097', '17111']
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500230K15.htm'
+    quote: 'Beginning on the effective date of this Act, the Second Judicial District consists of the counties of DeKalb, Kendall, Kane, Lake, and McHenry.'
+    citation: '705 ILCS 23/15'
+  - id: 'il-judicial-district-3'
+    name: 'Third Judicial District'
+    counties: ['17011', '17043', '17063', '17075', '17091', '17099', '17197']
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500230K20.htm'
+    quote: 'Beginning on the effective date of this Act, the Third Judicial District consists of the counties of Bureau, LaSalle, Grundy, Iroquois, Kankakee, DuPage and Will.'
+    citation: '705 ILCS 23/20'
+  - id: 'il-judicial-district-4'
+    name: 'Fourth Judicial District'
+    counties: ['17001', '17007', '17009', '17013', '17015', '17017', '17053', '17057', '17061', '17067', '17071', '17073', '17083', '17085', '17095', '17103', '17105', '17107', '17109', '17113', '17117', '17123', '17125', '17129', '17131', '17137', '17141', '17143', '17149', '17155', '17161', '17167', '17169', '17171', '17175', '17177', '17179', '17187', '17195', '17201', '17203']
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500230K25.htm'
+    quote: 'Beginning on the effective date of this Act, the Fourth Judicial District consists of the counties of Jo Daviess, Stephenson, Carroll, Ogle, Lee, Winnebago, Boone, Mercer, Rock Island, Whiteside, Henry, Stark, Putnam, Marshall, Peoria, Tazewell, Adams, Pike, Calhoun, Schuyler, Brown, Cass, Mason, Menard, Morgan, Scott, Greene, Jersey, Macoupin, Sangamon, Logan, McLean, Woodford, Livingston, Ford, Henderson, Warren, Knox, Fulton, McDonough and Hancock.'
+    citation: '705 ILCS 23/25'
+  - id: 'il-judicial-district-5'
+    name: 'Fifth Judicial District'
+    counties: ['17003', '17005', '17019', '17021', '17023', '17025', '17027', '17029', '17033', '17035', '17039', '17041', '17045', '17047', '17049', '17051', '17055', '17059', '17065', '17069', '17077', '17079', '17081', '17087', '17101', '17115', '17119', '17121', '17127', '17133', '17135', '17139', '17145', '17147', '17151', '17153', '17157', '17159', '17163', '17165', '17173', '17181', '17183', '17185', '17189', '17191', '17193', '17199']
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500230K30.htm'
+    quote: 'Beginning on the effective date of this Act, the Fifth Judicial District consists of the counties of DeWitt, Macon, Piatt, Moultrie, Champaign, Douglas, Vermilion, Edgar, Coles, Cumberland, Clark, Christian, Shelby, Montgomery, Fayette, Effingham, Jasper, Clay, Marion, Clinton, Bond, Madison, St. Clair, Washington, Monroe, Randolph, Perry, Crawford, Richland, Lawrence, Wabash, Edwards, Wayne, Jefferson, Franklin, Hamilton, White, Gallatin, Hardin, Saline, Williamson, Jackson, Union, Johnson, Pope, Alexander, Pulaski, and Massac.'
+    citation: '705 ILCS 23/30'
+  - id: 'il-circuit-cook'
+    name: 'Circuit of Cook County'
+    counties: ['17031']
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500350K1.htm'
+    quote: 'The county of Cook shall be one judicial circuit'
+    citation: '705 ILCS 35/1'
+  - id: 'il-circuit-23'
+    name: 'Twenty-third Judicial Circuit'
+    counties: ['17037', '17093']
+    source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500350K1.htm'
+    quote: 'Twenty-third Circuit--The counties of DeKalb and Kendall.'
+    citation: '705 ILCS 35/1'
+government_types:
+  - key: 'county'
+    offices:
+      - key: 'circuit-24-resident-judge'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Monroe|Randolph|Perry|Washington) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Resident Circuit Judge, Twenty-fourth Circuit'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/070500350K2f-12.htm'
+            quote: '(d) The one resident judgeship elected from Monroe County before the 2022 general election shall become a resident judge in Monroe County in the 24th circuit on December 5, 2022, the one resident judgeship elected from Randolph County before the 2022 general election shall become a resident judge in Randolph County in the 24th circuit on December 5, 2022, the one resident judgeship elected from Perry County before the 2022 general election shall become a resident judge in Perry County in the 24th circuit on December 5, 2022, and the one resident judgeship elected from Washington County before the 2022 general election shall become a resident judge in Washington County in the 24th circuit on December 5, 2022.'
+            citation: '705 ILCS 35/2f-12(d)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+          quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
+          citation: 'Ill. Const. art. VI, sec. 10'
+        term_limit_terms: null
+        schedule: 'il_general'
+        track_set: 'il_judicial'
+        partisan:
+          value: true
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+          quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+          citation: '10 ILCS 5/7-12(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'United States citizen'
+            source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+            quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+            citation: 'Ill. Const. art. VI, sec. 11'
+          - kind: 'other'
+            value: 'licensed attorney-at-law of Illinois'
+            source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+            quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+            citation: 'Ill. Const. art. VI, sec. 11'
+          - kind: 'residency'
+            value: 'resident of the unit which selects the judge'
+            source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+            quote: 'No person shall be eligible to be a Judge or Associate Judge unless he is a United States citizen, a licensed attorney-at-law of this State, and a resident of the unit which selects him.'
+            citation: 'Ill. Const. art. VI, sec. 11'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'devotes full time to judicial duties; may not practise law, hold a position of profit or hold another public or party office'
+            source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+            quote: '(b) Judges and Associate Judges shall devote full time to judicial duties. They shall not practice law, hold a position of profit, hold office under the United States or this State or unit of local government or school district or in a political party.'
+            citation: 'Ill. Const. art. VI, sec. 13(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
