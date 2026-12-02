@@ -1,0 +1,11 @@
+{
+  "url": "https://doi.org/10.7910/DVN/NYTPDU",
+  "fetchedAt": "2026-12-01T06:14:44.000Z",
+  "sha256": "85c1b91194f306ef2a1f8d5347e4381d4de0bc6cf9413a747bd48aceb938e80a",
+  "contentType": "text/csv",
+  "originalSha256": "858528efaed22a113b43075809864f47f7e62f872048ee0e890dae64bf6d8bab",
+  "transformations": [
+    "2024-nj-precinct-general.csv of the 2024 by-state release",
+    "kept the header line and the US HOUSE district 005 rows of Bergen precincts named Allendale, Alpine, Englewood or Rockleigh, unchanged"
+  ]
+}
