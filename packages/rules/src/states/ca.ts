@@ -351,9 +351,8 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
       );
     }
     case COUNTY_PRIMARY:
-      return isGubernatorialYear(year) &&
-        year >= COUNTY_OFFICERS_DAY_FIRST_YEAR &&
-        electedOnCycle(office)
+      // § 1300 names the years: the gubernatorial primary (from 2026) and the general after it.
+      return isGubernatorialYear(year) && year >= COUNTY_OFFICERS_DAY_FIRST_YEAR
         ? countyOfficers(year, COUNTY_OFFICERS_DAY)
         : [];
     case COUNTY_PRESIDENTIAL:
