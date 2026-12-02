@@ -1,0 +1,31 @@
+// The April 4, 2023 consolidated election: nonpartisan papers 113 to 106 days before it (10 ILCS 5/10-6(2) before P.A. 103-600).
+import type { RulesFixture } from '../../../types.ts';
+import { COMMUNITY_COLLEGE_TRUSTEE } from './offices.ts';
+
+const FILING =
+  'Tuesday, April 4, 2023 – Consolidated Election … Monday, December 12 – Monday, December 19: Petition filing period for nomination petitions of new political parties, nonpartisan and independent candidates';
+const WRITE_IN =
+  'Thursday, February 2: Last day to file a notarized declaration of intent to be a write–in candidate';
+
+export const fixture: RulesFixture = {
+  state: 'IL',
+  source: {
+    title: 'Cook County Clerk: Tuesday, April 4, 2023 – Consolidated Election, Important Dates',
+    url: 'https://www.cookcountyclerkil.gov/sites/default/files/pdfs/Important%20Dates%20April%204%202023%20Consolidated%20Election.pdf',
+    retrievedOn: '2026-12-02',
+    sha256: 'a62e7e2166d4cdea793b059b01fcff17a1af89b2a795cce8a1cdfcb1177cf69b',
+  },
+  contests: [],
+  cases: [
+    {
+      id: 'il-2023-consolidated-communityCollegeTrustee',
+      office: COMMUNITY_COLLEGE_TRUSTEE,
+      contest: { date: '2023-04-04', kind: 'general', party: null },
+      expect: [
+        { track: 'nonpartisan', opensOn: '2022-12-12', closesOn: '2022-12-19' },
+        { track: 'write_in', closesOn: '2023-02-02' },
+      ],
+      quote: `${FILING} … ${WRITE_IN}`,
+    },
+  ],
+};
