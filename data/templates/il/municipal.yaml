@@ -1,0 +1,1539 @@
+schema_version: 1
+state: IL
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm
+      quote: In all villages and incorporated towns, there shall be elected a president, trustees, and a clerk, except as otherwise provided in this Code.
+      citation: 65 ILCS 5/3.1-15-5
+    offices:
+      - key: chicago-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Chicago city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Mayor"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-5.htm
+            quote: (a) The mayor of the city of Chicago shall be elected in 1943 and quadrennially thereafter in a nonpartisan election.
+            citation: 65 ILCS 20/21-5(a)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-5.htm
+          quote: (b) The mayor shall hold his or her office for 4 years beginning at noon on the third Monday in May following his or her election, and until his or her successor is elected and qualified.
+          citation: 65 ILCS 20/21-5(b)
+        term_limit_terms: null
+        schedule: il_muni_chicago
+        track_set: il_muni_nonpartisan_primary
+        partisan:
+          value: false
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-5.htm
+          quote: (a) The mayor of the city of Chicago shall be elected in 1943 and quadrennially thereafter in a nonpartisan election.
+          citation: 65 ILCS 20/21-5(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the municipality at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chicago-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^Chicago city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Clerk"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm
+            quote: In all cities incorporated under this Code there shall be elected a mayor, alderpersons, a city clerk, and a city treasurer
+            citation: 65 ILCS 5/3.1-15-5
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: il_muni_chicago
+        track_set: il_muni_nonpartisan_primary
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the municipality at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chicago-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^Chicago city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Treasurer"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm
+            quote: In all cities incorporated under this Code there shall be elected a mayor, alderpersons, a city clerk, and a city treasurer
+            citation: 65 ILCS 5/3.1-15-5
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: il_muni_chicago
+        track_set: il_muni_nonpartisan_primary
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the municipality at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: chicago-alderpersons
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Chicago city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Alderperson, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 50
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-22.htm
+            quote: (a) A general election for alderpersons shall be held in the year 1943 and every 4 years thereafter, at which one alderperson shall be elected from each of the 50 wards provided for by this Article.
+            citation: 65 ILCS 20/21-22(a)
+          label_pattern: Ward {n}
+        body_size:
+          value: 50
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-22.htm
+          quote: (a) A general election for alderpersons shall be held in the year 1943 and every 4 years thereafter, at which one alderperson shall be elected from each of the 50 wards provided for by this Article.
+          citation: 65 ILCS 20/21-22(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-22.htm
+          quote: The alderpersons elected shall serve for a term of 4 years beginning at noon on the third Monday in May following the election of city officers, and until their successors are elected and have qualified.
+          citation: 65 ILCS 20/21-22(a)
+        term_limit_terms: null
+        schedule: il_muni_chicago
+        track_set: il_muni_nonpartisan_primary
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-14.htm
+            quote: (a) No member may be elected or appointed to the city council after the effective date of this amendatory Act of the 93rd General Assembly unless he or she has resided in the ward he or she seeks to represent at least one year next preceding the date of the election or appointment.
+            citation: 65 ILCS 20/21-14(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: village-president
+        office_type: mayor
+        applies_to:
+          name_pattern: " village$"
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} President"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm
+            quote: In all villages and incorporated towns, there shall be elected a president, trustees, and a clerk, except as otherwise provided in this Code.
+            citation: 65 ILCS 5/3.1-15-5
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-10.htm
+          quote: The chief executive officer shall hold office for 4 years and until a successor is elected and has qualified,
+          citation: 65 ILCS 5/3.1-15-10
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the municipality at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: village-trustees
+        office_type: city-council
+        applies_to:
+          name_pattern: " village$"
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Board of Trustees"
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-25-5.htm
+            quote: In each village incorporated under this Code, the electors of the village shall elect 6 trustees.
+            citation: 65 ILCS 5/3.1-25-5
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-25-5.htm
+          quote: In each village incorporated under this Code, the electors of the village shall elect 6 trustees.
+          citation: 65 ILCS 5/3.1-25-5
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-25-5.htm
+          quote: The term of office of the trustees shall be 4 years and until their successors are elected and have qualified.
+          citation: 65 ILCS 5/3.1-25-5
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the municipality at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: village-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: " village$"
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Clerk"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm
+            quote: In all villages and incorporated towns, there shall be elected a president, trustees, and a clerk, except as otherwise provided in this Code.
+            citation: 65 ILCS 5/3.1-15-5
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the municipality at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^(?!Chicago city$).* city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Mayor"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm
+            quote: In all cities incorporated under this Code there shall be elected a mayor, alderpersons, a city clerk, and a city treasurer
+            citation: 65 ILCS 5/3.1-15-5
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-10.htm
+          quote: The chief executive officer shall hold office for 4 years and until a successor is elected and has qualified,
+          citation: 65 ILCS 5/3.1-15-10
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the municipality at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^(?!Chicago city$).* city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Clerk"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm
+            quote: In all cities incorporated under this Code there shall be elected a mayor, alderpersons, a city clerk, and a city treasurer
+            citation: 65 ILCS 5/3.1-15-5
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the municipality at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^(?!Chicago city$).* city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Treasurer"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm
+            quote: In all cities incorporated under this Code there shall be elected a mayor, alderpersons, a city clerk, and a city treasurer
+            citation: 65 ILCS 5/3.1-15-5
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the municipality at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: " city$"
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Council"
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-alderpersons-to-3000-a
+        office_type: city-council
+        applies_to:
+          name_pattern: " city$"
+          population_min: null
+          population_max: 3000
+        title: "{jurisdiction} Alderperson, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-15.htm
+            quote: Except as otherwise provided in Section 3.1-20-20, every city shall have one-half as many wards as the total number of alderpersons to which the city is entitled.
+            citation: 65 ILCS 5/3.1-20-15
+          label_pattern: Ward {n}
+        body_size:
+          value: 6
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-10.htm
+          quote: (1) in cities not exceeding 3,000 inhabitants, 6 alderpersons;
+          citation: 65 ILCS 5/3.1-20-10(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-alderpersons-to-3000-b
+        office_type: city-council
+        applies_to:
+          name_pattern: " city$"
+          population_min: null
+          population_max: 3000
+        title: "{jurisdiction} Alderperson, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-15.htm
+            quote: Except as otherwise provided in Section 3.1-20-20, every city shall have one-half as many wards as the total number of alderpersons to which the city is entitled.
+            citation: 65 ILCS 5/3.1-20-15
+          label_pattern: Ward {n}
+        body_size:
+          value: 6
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-10.htm
+          quote: (1) in cities not exceeding 3,000 inhabitants, 6 alderpersons;
+          citation: 65 ILCS 5/3.1-20-10(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-alderpersons-to-15000-a
+        office_type: city-council
+        applies_to:
+          name_pattern: " city$"
+          population_min: 3001
+          population_max: 15000
+        title: "{jurisdiction} Alderperson, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-15.htm
+            quote: Except as otherwise provided in Section 3.1-20-20, every city shall have one-half as many wards as the total number of alderpersons to which the city is entitled.
+            citation: 65 ILCS 5/3.1-20-15
+          label_pattern: Ward {n}
+        body_size:
+          value: 8
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-10.htm
+          quote: (2) in cities exceeding 3,000 but not exceeding 15,000, 8 alderpersons;
+          citation: 65 ILCS 5/3.1-20-10(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-alderpersons-to-15000-b
+        office_type: city-council
+        applies_to:
+          name_pattern: " city$"
+          population_min: 3001
+          population_max: 15000
+        title: "{jurisdiction} Alderperson, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-15.htm
+            quote: Except as otherwise provided in Section 3.1-20-20, every city shall have one-half as many wards as the total number of alderpersons to which the city is entitled.
+            citation: 65 ILCS 5/3.1-20-15
+          label_pattern: Ward {n}
+        body_size:
+          value: 8
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-10.htm
+          quote: (2) in cities exceeding 3,000 but not exceeding 15,000, 8 alderpersons;
+          citation: 65 ILCS 5/3.1-20-10(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-alderpersons-to-20000-a
+        office_type: city-council
+        applies_to:
+          name_pattern: " city$"
+          population_min: 15001
+          population_max: 20000
+        title: "{jurisdiction} Alderperson, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-15.htm
+            quote: Except as otherwise provided in Section 3.1-20-20, every city shall have one-half as many wards as the total number of alderpersons to which the city is entitled.
+            citation: 65 ILCS 5/3.1-20-15
+          label_pattern: Ward {n}
+        body_size:
+          value: 10
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-10.htm
+          quote: (3) in cities exceeding 15,000 but not exceeding 20,000, 10 alderpersons;
+          citation: 65 ILCS 5/3.1-20-10(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-alderpersons-to-20000-b
+        office_type: city-council
+        applies_to:
+          name_pattern: " city$"
+          population_min: 15001
+          population_max: 20000
+        title: "{jurisdiction} Alderperson, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-15.htm
+            quote: Except as otherwise provided in Section 3.1-20-20, every city shall have one-half as many wards as the total number of alderpersons to which the city is entitled.
+            citation: 65 ILCS 5/3.1-20-15
+          label_pattern: Ward {n}
+        body_size:
+          value: 10
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-10.htm
+          quote: (3) in cities exceeding 15,000 but not exceeding 20,000, 10 alderpersons;
+          citation: 65 ILCS 5/3.1-20-10(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-alderpersons-to-50000-a
+        office_type: city-council
+        applies_to:
+          name_pattern: " city$"
+          population_min: 20001
+          population_max: 50000
+        title: "{jurisdiction} Alderperson, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-15.htm
+            quote: Except as otherwise provided in Section 3.1-20-20, every city shall have one-half as many wards as the total number of alderpersons to which the city is entitled.
+            citation: 65 ILCS 5/3.1-20-15
+          label_pattern: Ward {n}
+        body_size:
+          value: 14
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-10.htm
+          quote: (4) in cities exceeding 20,000 but not exceeding 50,000, 14 alderpersons;
+          citation: 65 ILCS 5/3.1-20-10(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-alderpersons-to-50000-b
+        office_type: city-council
+        applies_to:
+          name_pattern: " city$"
+          population_min: 20001
+          population_max: 50000
+        title: "{jurisdiction} Alderperson, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-15.htm
+            quote: Except as otherwise provided in Section 3.1-20-20, every city shall have one-half as many wards as the total number of alderpersons to which the city is entitled.
+            citation: 65 ILCS 5/3.1-20-15
+          label_pattern: Ward {n}
+        body_size:
+          value: 14
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-10.htm
+          quote: (4) in cities exceeding 20,000 but not exceeding 50,000, 14 alderpersons;
+          citation: 65 ILCS 5/3.1-20-10(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-alderpersons-to-70000-a
+        office_type: city-council
+        applies_to:
+          name_pattern: " city$"
+          population_min: 50001
+          population_max: 70000
+        title: "{jurisdiction} Alderperson, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-15.htm
+            quote: Except as otherwise provided in Section 3.1-20-20, every city shall have one-half as many wards as the total number of alderpersons to which the city is entitled.
+            citation: 65 ILCS 5/3.1-20-15
+          label_pattern: Ward {n}
+        body_size:
+          value: 16
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-10.htm
+          quote: (5) in cities exceeding 50,000 but not exceeding 70,000, 16 alderpersons;
+          citation: 65 ILCS 5/3.1-20-10(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-alderpersons-to-70000-b
+        office_type: city-council
+        applies_to:
+          name_pattern: " city$"
+          population_min: 50001
+          population_max: 70000
+        title: "{jurisdiction} Alderperson, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-15.htm
+            quote: Except as otherwise provided in Section 3.1-20-20, every city shall have one-half as many wards as the total number of alderpersons to which the city is entitled.
+            citation: 65 ILCS 5/3.1-20-15
+          label_pattern: Ward {n}
+        body_size:
+          value: 16
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-10.htm
+          quote: (5) in cities exceeding 50,000 but not exceeding 70,000, 16 alderpersons;
+          citation: 65 ILCS 5/3.1-20-10(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-alderpersons-to-90000-a
+        office_type: city-council
+        applies_to:
+          name_pattern: " city$"
+          population_min: 70001
+          population_max: 90000
+        title: "{jurisdiction} Alderperson, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-15.htm
+            quote: Except as otherwise provided in Section 3.1-20-20, every city shall have one-half as many wards as the total number of alderpersons to which the city is entitled.
+            citation: 65 ILCS 5/3.1-20-15
+          label_pattern: Ward {n}
+        body_size:
+          value: 18
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-10.htm
+          quote: (6) in cities exceeding 70,000 but not exceeding 90,000, 18 alderpersons;
+          citation: 65 ILCS 5/3.1-20-10(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-alderpersons-to-90000-b
+        office_type: city-council
+        applies_to:
+          name_pattern: " city$"
+          population_min: 70001
+          population_max: 90000
+        title: "{jurisdiction} Alderperson, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-15.htm
+            quote: Except as otherwise provided in Section 3.1-20-20, every city shall have one-half as many wards as the total number of alderpersons to which the city is entitled.
+            citation: 65 ILCS 5/3.1-20-15
+          label_pattern: Ward {n}
+        body_size:
+          value: 18
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-10.htm
+          quote: (6) in cities exceeding 70,000 but not exceeding 90,000, 18 alderpersons;
+          citation: 65 ILCS 5/3.1-20-10(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-alderpersons-to-500000-a
+        office_type: city-council
+        applies_to:
+          name_pattern: " city$"
+          population_min: 90001
+          population_max: 500000
+        title: "{jurisdiction} Alderperson, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 10
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-15.htm
+            quote: Except as otherwise provided in Section 3.1-20-20, every city shall have one-half as many wards as the total number of alderpersons to which the city is entitled.
+            citation: 65 ILCS 5/3.1-20-15
+          label_pattern: Ward {n}
+        body_size:
+          value: 20
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-10.htm
+          quote: (7) in cities exceeding 90,000 but not exceeding 500,000, 20 alderpersons.
+          citation: 65 ILCS 5/3.1-20-10(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-alderpersons-to-500000-b
+        office_type: city-council
+        applies_to:
+          name_pattern: " city$"
+          population_min: 90001
+          population_max: 500000
+        title: "{jurisdiction} Alderperson, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 10
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-15.htm
+            quote: Except as otherwise provided in Section 3.1-20-20, every city shall have one-half as many wards as the total number of alderpersons to which the city is entitled.
+            citation: 65 ILCS 5/3.1-20-15
+          label_pattern: Ward {n}
+        body_size:
+          value: 20
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-10.htm
+          quote: (7) in cities exceeding 90,000 but not exceeding 500,000, 20 alderpersons.
+          citation: 65 ILCS 5/3.1-20-10(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-20-35.htm
+          quote: All alderpersons thereafter elected shall hold office for a term of 4 years, and until their successors are elected and have qualified,
+          citation: 65 ILCS 5/3.1-20-35(a)
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the ward at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (c) A person is not eligible for the office of alderperson of a ward unless that person has resided in the ward that the person seeks to represent, and a person is not eligible for the office of trustee of a district unless that person has resided in the municipality, at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-president
+        office_type: mayor
+        applies_to:
+          name_pattern: " town$"
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} President"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm
+            quote: In all villages and incorporated towns, there shall be elected a president, trustees, and a clerk, except as otherwise provided in this Code.
+            citation: 65 ILCS 5/3.1-15-5
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-10.htm
+          quote: The chief executive officer shall hold office for 4 years and until a successor is elected and has qualified,
+          citation: 65 ILCS 5/3.1-15-10
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the municipality at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: " town$"
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Clerk"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm
+            quote: In all villages and incorporated towns, there shall be elected a president, trustees, and a clerk, except as otherwise provided in this Code.
+            citation: 65 ILCS 5/3.1-15-5
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the municipality
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+          - kind: residency
+            value: resided in the municipality at least one year before the election
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-10-5.htm
+            quote: (a) A person is not eligible for an elective municipal office unless that person is a qualified elector of the municipality and has resided in the municipality at least one year next preceding the election or appointment,
+            citation: 65 ILCS 5/3.1-10-5(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-trustees
+        office_type: city-council
+        applies_to:
+          name_pattern: " town$"
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Board of Trustees"
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: il_consolidated
+        track_set: il_consolidated_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: township
+    kind: township
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm
+      quote: (b) At the time of the regular township election provided in the general election law, there shall be elected a township supervisor.
+      citation: 60 ILCS 1/50-5(b)
+    offices:
+      - key: township-supervisor
+        office_type: township-board
+        applies_to: null
+        title: "{jurisdiction} Supervisor"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm
+            quote: (b) At the time of the regular township election provided in the general election law, there shall be elected a township supervisor.
+            citation: 60 ILCS 1/50-5(b)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm
+          quote: The supervisor shall hold office for a term of 4 years and until a successor is elected and qualified.
+          citation: 60 ILCS 1/50-5(b)
+        term_limit_terms: null
+        schedule: il_township
+        track_set: il_township_caucus
+        partisan:
+          value: true
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K45-10.htm
+          quote: (a) On the first Tuesday in December preceding the date of the regular township election, a caucus shall be held by the voters of each established political party in a township to nominate its candidates for the various offices to be filled at the election.
+          citation: 60 ILCS 1/45-10(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: legal voter
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K55-5.htm
+            quote: No person is eligible to hold any office unless he or she is a legal voter and has been a resident of the township for one year.
+            citation: 60 ILCS 1/55-5
+          - kind: residency
+            value: resident of the township for one year
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K55-5.htm
+            quote: No person is eligible to hold any office unless he or she is a legal voter and has been a resident of the township for one year.
+            citation: 60 ILCS 1/55-5
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: township-clerk
+        office_type: city-officer
+        applies_to: null
+        title: "{jurisdiction} Clerk"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm
+            quote: (c) At the time of the regular township election provided in the general election law, there shall be elected one township clerk.
+            citation: 60 ILCS 1/50-5(c)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-5.htm
+          quote: The clerk shall hold office for a term of 4 years and until a successor is elected and qualified.
+          citation: 60 ILCS 1/50-5(c)
+        term_limit_terms: null
+        schedule: il_township
+        track_set: il_township_caucus
+        partisan:
+          value: true
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K45-10.htm
+          quote: (a) On the first Tuesday in December preceding the date of the regular township election, a caucus shall be held by the voters of each established political party in a township to nominate its candidates for the various offices to be filled at the election.
+          citation: 60 ILCS 1/45-10(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: legal voter
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K55-5.htm
+            quote: No person is eligible to hold any office unless he or she is a legal voter and has been a resident of the township for one year.
+            citation: 60 ILCS 1/55-5
+          - kind: residency
+            value: resident of the township for one year
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K55-5.htm
+            quote: No person is eligible to hold any office unless he or she is a legal voter and has been a resident of the township for one year.
+            citation: 60 ILCS 1/55-5
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: township-trustees
+        office_type: township-board
+        applies_to: null
+        title: "{jurisdiction} Board of Trustees"
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-40.htm
+            quote: Except in townships organized under Article 15, at the regular township election provided in the general election law there shall be elected 4 members to serve on the township board. They shall be known as township trustees and shall hold their office for a term of 4 years beginning the third Monday of May following their election and until their successors are elected and qualified.
+            citation: 60 ILCS 1/50-40
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-40.htm
+          quote: Except in townships organized under Article 15, at the regular township election provided in the general election law there shall be elected 4 members to serve on the township board. They shall be known as township trustees and shall hold their office for a term of 4 years beginning the third Monday of May following their election and until their successors are elected and qualified.
+          citation: 60 ILCS 1/50-40
+        term_limit_terms: null
+        schedule: il_township
+        track_set: il_township_caucus
+        partisan:
+          value: true
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K45-10.htm
+          quote: (a) On the first Tuesday in December preceding the date of the regular township election, a caucus shall be held by the voters of each established political party in a township to nominate its candidates for the various offices to be filled at the election.
+          citation: 60 ILCS 1/45-10(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: legal voter
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K55-5.htm
+            quote: No person is eligible to hold any office unless he or she is a legal voter and has been a resident of the township for one year.
+            citation: 60 ILCS 1/55-5
+          - kind: residency
+            value: resident of the township for one year
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K55-5.htm
+            quote: No person is eligible to hold any office unless he or she is a legal voter and has been a resident of the township for one year.
+            citation: 60 ILCS 1/55-5
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: highway-commissioner
+        office_type: township-board
+        applies_to: null
+        title: "{jurisdiction} Highway Commissioner"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/060500050K6-112.htm
+            quote: In each road district, except in a county unit road district and except in municipalities that have been created a road district, there shall be elected a highway commissioner in the manner provided in this Code.
+            citation: 605 ILCS 5/6-112
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 1993
+        term_years:
+          value: 4
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/060500050K6-116.htm
+          quote: In each township and consolidated township road district outside Cook County, highway commissioners shall be elected at the election provided for such commissioners by the general election law in 1981 and every 4 years thereafter to hold office for a term of 4 years and until his successor is elected and qualified.
+          citation: 605 ILCS 5/6-116
+        term_limit_terms: null
+        schedule: il_township
+        track_set: il_township_caucus
+        partisan:
+          value: true
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K45-10.htm
+          quote: (a) On the first Tuesday in December preceding the date of the regular township election, a caucus shall be held by the voters of each established political party in a township to nominate its candidates for the various offices to be filled at the election.
+          citation: 60 ILCS 1/45-10(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: legal voter
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/060500050K6-115.htm
+            quote: (a) Except as provided in Section 10-20 of the Township Code or subsections (b) and (c), no person shall be eligible to the office of highway commissioner or clerk unless he shall be a legal voter and has been one year a resident of the district.
+            citation: 605 ILCS 5/6-115(a)
+          - kind: residency
+            value: resident of the road district for one year
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/060500050K6-115.htm
+            quote: (a) Except as provided in Section 10-20 of the Township Code or subsections (b) and (c), no person shall be eligible to the office of highway commissioner or clerk unless he shall be a legal voter and has been one year a resident of the district.
+            citation: 605 ILCS 5/6-115(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
