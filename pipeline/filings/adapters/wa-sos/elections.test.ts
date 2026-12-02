@@ -1,6 +1,6 @@
 import { addDays } from '@citizenrun/rules';
 import { describe, expect, it } from 'vitest';
-import { waParseContext } from './__fixtures__/parse-context.fixtures.ts';
+import { waParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
 import { electionsToExport, resolveWaElection } from './elections.ts';
 
 describe('election labels resolve', () => {

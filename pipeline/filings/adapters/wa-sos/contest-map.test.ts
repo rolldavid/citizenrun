@@ -2,7 +2,7 @@ import type { AllowedFilingRow } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { fixtureFilingRow } from '../../../testing/filings.ts';
 import { normaliseOfficeText } from '../../filing-key.ts';
-import { waParseContext } from './__fixtures__/parse-context.fixtures.ts';
+import { waParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
 import { WA_CONTEST_RULES, resolveOffice } from './contest-map.ts';
 
 /** A row whose office, district and jurisdiction texts are given; every other field a fixture value. */

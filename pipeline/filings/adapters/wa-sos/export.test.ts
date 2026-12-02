@@ -6,7 +6,7 @@ import { listRawSnapshots } from '../../raw-snapshot.ts';
 import { readParts } from '../../state-files.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type { AdapterContext, RawPart } from '../../types.ts';
-import { waParseContext } from './__fixtures__/parse-context.fixtures.ts';
+import { waParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
 import {
   WA_EXPORT_BUTTON_TEXT,
   WA_LIST_URL,
