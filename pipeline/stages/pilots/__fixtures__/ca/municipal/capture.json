@@ -1,24 +1,25 @@
 {
   "state": "CA",
   "counties": [
+    "06001",
     "06037",
     "06067",
     "06073"
   ],
-  "captured_at": "2026-12-02T09:51:36.394Z",
+  "captured_at": "2026-12-02T09:55:00.473Z",
   "stage1_finished_at": "2026-11-27T05:23:47.468Z",
   "stage2_finished_at": "2026-12-02T02:13:48.702Z",
   "census_gus_edition": "2026",
   "rows": {
-    "jurisdictions": 7,
-    "districts": 7,
+    "jurisdictions": 8,
+    "districts": 8,
     "district_fallbacks": 0,
-    "geometry": 7,
-    "listing": 6,
+    "geometry": 8,
+    "listing": 7,
     "known_refs": 174
   },
   "transformations": [
-    "Kept the state jurisdiction and district and 6 units chosen by PID6 in the counties 06037, 06067, 06073.",
+    "Kept the state jurisdiction and district and 7 units chosen by PID6 in the counties 06001, 06037, 06067, 06073.",
     "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
     "Kept every stage 2 office ref of the state."
   ]

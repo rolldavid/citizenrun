@@ -1,6 +1,7 @@
 // California's municipal family (D-950): the fragment `data/templates/ca/municipal.yaml` checked
 // alone, compared with the single file it was copied from, and expanded with `fragmentTemplateForTest`
-// over saved units of Los Angeles, Long Beach, Sacramento, San Diego, South Gate and Isleton. Every expected
+// over saved units of Los Angeles, Long Beach, Oakland, Sacramento, San Diego, South Gate and
+// Isleton. Every expected
 // value below is written by hand from the fragment and its cited sources, never computed by the
 // code under test. Only this family's offices (the city government type) are asserted.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -28,6 +29,7 @@ const NOW = new Date('2026-12-01T12:00:00.000Z');
 
 const LOS_ANGELES = 'census:161174';
 const LONG_BEACH = 'census:161173';
+const OAKLAND = 'census:123093';
 const SACRAMENTO = 'census:161241';
 const SAN_DIEGO = 'census:207598';
 const SOUTH_GATE = 'census:161182';
@@ -151,6 +153,13 @@ describe('CA municipal family', () => {
         ...council('Long Beach City Council Member', 9),
       ] as const),
     );
+    // Oakland: seven council districts and one member at large; no mayor entry (no page read).
+    expect(summary(OAKLAND)).toEqual(
+      byTitle([
+        ['city-council', 'Oakland City Council Member, At Large', 1, false],
+        ...council('Oakland City Council Member', 7),
+      ]),
+    );
     // Sacramento: a mayor citywide and eight council districts.
     expect(summary(SACRAMENTO)).toEqual(
       byTitle([
@@ -184,12 +193,13 @@ describe('CA municipal family', () => {
     // No ward layer is loaded, so each district stands in through the city's own district.
     const districtsOf = (key: string) =>
       officesOf(run, key)
-        .filter((o) => o.office_type_id === 'city-council')
+        .filter((o) => o.office_type_id === 'city-council' && !o.title.endsWith('At Large'))
         .map((o) => [o.seats, o.district_key])
         .sort((a, b) => (String(a[1]) < String(b[1]) ? -1 : 1));
     for (const [key, count] of [
       [LOS_ANGELES, 15],
       [LONG_BEACH, 9],
+      [OAKLAND, 7],
       [SACRAMENTO, 8],
       [SAN_DIEGO, 9],
     ] as const) {
@@ -200,6 +210,12 @@ describe('CA municipal family', () => {
         ]).sort((a, b) => (String(a[1]) < String(b[1]) ? -1 : 1)),
       );
     }
+    // Oakland's member at large stands on the city's place.
+    expect(
+      officesOf(run, OAKLAND)
+        .filter((o) => o.title.endsWith('At Large'))
+        .map((o) => [o.seats, o.district_key, o.body_size]),
+    ).toEqual([[1, 'tiger:place:0653000', 8]]);
     // The placeholder council stands on the city's own TIGER place, not on a ward.
     expect(officesOf(run, ISLETON).map((o) => o.district_key)).toEqual(['tiger:place:0636882']);
     // A citywide office of a by-district city stands on the city's place too.
@@ -256,7 +272,15 @@ describe('CA municipal family', () => {
   it('city offices have no election the state sets', () => {
     // Elections Code § 1301 leaves each city its own election date (schedule ca_local_general), so
     // no city office gets a generated election (D-330).
-    for (const key of [LOS_ANGELES, LONG_BEACH, SACRAMENTO, SAN_DIEGO, SOUTH_GATE, ISLETON]) {
+    for (const key of [
+      LOS_ANGELES,
+      LONG_BEACH,
+      OAKLAND,
+      SACRAMENTO,
+      SAN_DIEGO,
+      SOUTH_GATE,
+      ISLETON,
+    ]) {
       for (const o of officesOf(run, key)) {
         expect(electionsOf(run, o.slug), o.title).toEqual([]);
       }

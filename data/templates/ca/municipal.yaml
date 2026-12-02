@@ -627,6 +627,182 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: fresno-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Fresno city$
+          population_min: null
+          population_max: null
+        title: Mayor of Fresno
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.fresno.gov/cityofficials/
+            quote: The Mayor is elected at- large as the Chief Executive Officer of the City on a non-partisan basis for a four-year term and may serve up to two terms.
+            citation: City of Fresno, City Officials
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.fresno.gov/cityofficials/
+          quote: The Mayor is elected at- large as the Chief Executive Officer of the City on a non-partisan basis for a four-year term and may serve up to two terms.
+          citation: City of Fresno, City Officials
+        term_limit_terms:
+          value: 2
+          source_url: https://www.fresno.gov/cityofficials/
+          quote: The Mayor is elected at- large as the Chief Executive Officer of the City on a non-partisan basis for a four-year term and may serve up to two terms.
+          citation: City of Fresno, City Officials
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: fresno-city-council-member
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Fresno city$
+          population_min: null
+          population_max: null
+        title: Fresno City Council Member, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://www.fresno.gov/cityofficials/
+            quote: There are seven City Council Members elected by district for four-year staggered terms (also on a non-partisan basis and for up to two terms) and rotate serving one-year terms as Council President.
+            citation: City of Fresno, City Officials
+          label_pattern: District {n}
+        body_size:
+          value: 7
+          source_url: https://www.fresno.gov/cityofficials/
+          quote: There are seven City Council Members elected by district for four-year staggered terms (also on a non-partisan basis and for up to two terms) and rotate serving one-year terms as Council President.
+          citation: City of Fresno, City Officials
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.fresno.gov/cityofficials/
+          quote: There are seven City Council Members elected by district for four-year staggered terms (also on a non-partisan basis and for up to two terms) and rotate serving one-year terms as Council President.
+          citation: City of Fresno, City Officials
+        term_limit_terms:
+          value: 2
+          source_url: https://www.fresno.gov/cityofficials/
+          quote: There are seven City Council Members elected by district for four-year staggered terms (also on a non-partisan basis and for up to two terms) and rotate serving one-year terms as Council President.
+          citation: City of Fresno, City Officials
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: oakland-city-council-member-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Oakland city$
+          population_min: null
+          population_max: null
+        title: Oakland City Council Member, At Large
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.oaklandca.gov/Government/City-Council-Leadership
+            quote: The eight members of the City Council are elected directly by the people of Oakland. The Council is made up of one representative from each of seven districts and one at-large representative.
+            citation: City of Oakland, City Council & Leadership
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 8
+          source_url: https://www.oaklandca.gov/Government/City-Council-Leadership
+          quote: The eight members of the City Council are elected directly by the people of Oakland. The Council is made up of one representative from each of seven districts and one at-large representative.
+          citation: City of Oakland, City Council & Leadership
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: oakland-city-council-member
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Oakland city$
+          population_min: null
+          population_max: null
+        title: Oakland City Council Member, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://www.oaklandca.gov/Government/City-Council-Leadership
+            quote: The eight members of the City Council are elected directly by the people of Oakland. The Council is made up of one representative from each of seven districts and one at-large representative.
+            citation: City of Oakland, City Council & Leadership
+          label_pattern: District {n}
+        body_size:
+          value: 8
+          source_url: https://www.oaklandca.gov/Government/City-Council-Leadership
+          quote: The eight members of the City Council are elected directly by the people of Oakland. The Council is made up of one representative from each of seven districts and one at-large representative.
+          citation: City of Oakland, City Council & Leadership
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: south-gate-city-clerk
         office_type: city-officer
         applies_to:
