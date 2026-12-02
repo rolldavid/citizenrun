@@ -1,0 +1,479 @@
+schema_version: 1
+state: 'OH'
+special_districts:
+  - key: 'joint-fire-district'
+    enabling_statute:
+      value: 'R.C. 505.371'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-505.371'
+      quote: 'The governing body of the joint fire district shall be a board of fire district trustees,'
+      citation: 'R.C. 505.371'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-505.371'
+      quote: 'one representative from each board of township trustees'
+      citation: 'R.C. 505.371'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns:
+        - 'joint fire'
+    offices: []
+  - key: 'joint-township-hospital-district'
+    enabling_statute:
+      value: 'R.C. 513.07'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-513.07'
+      quote: 'shall comprise the joint township district hospital board.'
+      citation: 'R.C. 513.07'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-513.07'
+      quote: 'shall comprise the joint township district hospital board.'
+      citation: 'R.C. 513.07'
+    classifier:
+      function_names:
+        - '40 - HOSPITALS'
+      name_patterns:
+        - 'joint township'
+    offices: []
+  - key: 'soil-and-water-conservation-district'
+    enabling_statute:
+      value: 'R.C. 940.05'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.05'
+      quote: 'The board of supervisors of a soil and water conservation district shall consist of five supervisors,'
+      citation: 'R.C. 940.05'
+    elected:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.04'
+      quote: 'Elections of supervisors shall be conducted by the Ohio soil and water conservation commission'
+      citation: 'R.C. 940.04'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns: []
+    offices:
+      - key: 'soil-and-water-supervisor'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.05'
+            quote: 'The board of supervisors of a soil and water conservation district shall consist of five supervisors,'
+            citation: 'R.C. 940.05'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.05'
+          quote: 'The board of supervisors of a soil and water conservation district shall consist of five supervisors,'
+          citation: 'R.C. 940.05'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.04'
+          quote: 'The term of each supervisor shall be for three years.'
+          citation: 'R.C. 940.04'
+        term_limit_terms: null
+        schedule: 'oh_swcd'
+        track_set: 'oh_swcd'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'township-fire-district'
+    enabling_statute:
+      value: 'R.C. 505.37(C)'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-505.37'
+      quote: 'create a fire district of any portions of the township that it considers necessary.'
+      citation: 'R.C. 505.37'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-505.37'
+      quote: 'The board of township trustees of any township may, by resolution, whenever it is expedient and necessary'
+      citation: 'R.C. 505.37'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns:
+        - '^[a-z]+ township fire (district|and rescue district)$'
+    offices: []
+  - key: 'fire-and-ambulance-district'
+    enabling_statute:
+      value: 'R.C. 505.375'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-505.375'
+      quote: 'negotiate an agreement to form a fire and ambulance district for the delivery of both fire and ambulance services'
+      citation: 'R.C. 505.375'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-505.375'
+      quote: 'appointed as provided in the agreement creating the district'
+      citation: 'R.C. 505.375'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns:
+        - 'fire and ambulance district$'
+        - 'ambulance and fire district$'
+    offices: []
+  - key: 'joint-ambulance-district'
+    enabling_statute:
+      value: 'R.C. 505.71'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-505.71'
+      quote: 'create a joint ambulance district comprising the municipal corporations'
+      citation: 'R.C. 505.71'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-505.71'
+      quote: 'one representative appointed by each board of township trustees'
+      citation: 'R.C. 505.71'
+    classifier:
+      function_names:
+        - '32 - HEALTH'
+      name_patterns:
+        - 'joint ambulance district'
+        - 'joint emergency ambulance district'
+    offices: []
+  - key: 'sanitary-district'
+    enabling_statute:
+      value: 'R.C. 6115.10'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-6115.10'
+      quote: 'In no event shall there be more than one director for each county.'
+      citation: 'R.C. 6115.10'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-6115.10'
+      quote: 'the court shall appoint one person who shall be a resident elector within the district.'
+      citation: 'R.C. 6115.10'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '32 - HEALTH'
+      name_patterns:
+        - 'sanitary district$'
+    offices: []
+  - key: 'conservancy-district'
+    enabling_statute:
+      value: 'R.C. 6101.10'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-6101.10'
+      quote: 'the court shall appoint three persons, at least two of whom are residents of counties'
+      citation: 'R.C. 6101.10'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-6101.10'
+      quote: 'the court shall appoint three persons, at least two of whom are residents of counties'
+      citation: 'R.C. 6101.10'
+    classifier:
+      function_names:
+        - '63 - FLOOD CONTROL'
+        - '59 - OTHER NATURAL RESOURCES'
+        - '51 - DRAINAGE'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - 'conservancy dist'
+    offices: []
+  - key: 'soil-and-water-conservation-district-other-function'
+    enabling_statute:
+      value: 'R.C. 940.05'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.05'
+      quote: 'The board of supervisors of a soil and water conservation district shall consist of five supervisors,'
+      citation: 'R.C. 940.05'
+    elected:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.04'
+      quote: 'Elections of supervisors shall be conducted by the Ohio soil and water conservation commission'
+      citation: 'R.C. 940.04'
+    classifier:
+      function_names:
+        - '59 - OTHER NATURAL RESOURCES'
+      name_patterns:
+        - 'soil and water conservation district$'
+    offices:
+      - key: 'soil-and-water-supervisor-other-function'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.05'
+            quote: 'The board of supervisors of a soil and water conservation district shall consist of five supervisors,'
+            citation: 'R.C. 940.05'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.05'
+          quote: 'The board of supervisors of a soil and water conservation district shall consist of five supervisors,'
+          citation: 'R.C. 940.05'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.04'
+          quote: 'The term of each supervisor shall be for three years.'
+          citation: 'R.C. 940.04'
+        term_limit_terms: null
+        schedule: 'oh_swcd'
+        track_set: 'oh_swcd'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'county-park-district'
+    enabling_statute:
+      value: 'R.C. 1545.05'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-1545.05'
+      quote: 'the probate judge shall appoint three commissioners.'
+      citation: 'R.C. 1545.05'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-1545.05'
+      quote: 'their successors shall be appointed by the probate judge for terms of three years.'
+      citation: 'R.C. 1545.05'
+    classifier:
+      function_names:
+        - '61 - PARKS AND RECREATION'
+      name_patterns:
+        - 'county (metropolitan |regional )?park district$'
+        - 'metropolitan parks? district$'
+        - 'metro ?parks'
+        - 'park district of .* county$'
+    offices: []
+  - key: 'township-park-district'
+    enabling_statute:
+      value: 'R.C. 511.18'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-511.18'
+      quote: 'which court, or a judge of the court, shall appoint a board of park commissioners for the township.'
+      citation: 'R.C. 511.18'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-511.18'
+      quote: 'After the adoption of a rescinding resolution, the board of township trustees shall appoint the board of park commissioners.'
+      citation: 'R.C. 511.18'
+    classifier:
+      function_names:
+        - '61 - PARKS AND RECREATION'
+      name_patterns:
+        - 'township park district$'
+        - 'township park commission$'
+    offices: []
+  - key: 'joint-recreation-district'
+    enabling_statute:
+      value: 'R.C. 755.14(C)'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-755.14'
+      quote: 'may, by resolution, establish a joint recreation district, consisting of all the territory of the subdivisions so joined.'
+      citation: 'R.C. 755.14'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-755.14'
+      quote: 'the method of appointing members'
+      citation: 'R.C. 755.14'
+    classifier:
+      function_names:
+        - '61 - PARKS AND RECREATION'
+      name_patterns:
+        - 'joint recreation (district|board)$'
+        - 'joint rec (district|board)$'
+    offices: []
+  - key: 'regional-library-system'
+    enabling_statute:
+      value: 'R.C. 3375.90'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3375.90'
+      quote: 'duly appointed as such representatives by the governing bodies of the participating libraries'
+      citation: 'R.C. 3375.90'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3375.90'
+      quote: 'duly appointed as such representatives by the governing bodies of the participating libraries'
+      citation: 'R.C. 3375.90'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+      name_patterns:
+        - 'regional library system$'
+    offices: []
+  - key: 'public-library'
+    enabling_statute:
+      value: 'R.C. 3375.40'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3375.40'
+      quote: 'Each board of library trustees appointed pursuant to section 3375.06, 3375.10, 3375.12, 3375.15, 3375.22, or 3375.30'
+      citation: 'R.C. 3375.40'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3375.40'
+      quote: 'Each board of library trustees appointed pursuant to section 3375.06, 3375.10, 3375.12, 3375.15, 3375.22, or 3375.30'
+      citation: 'R.C. 3375.40'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+      name_patterns:
+        - '^(?!northwest library district \(norweld\)$).*librar'
+    offices: []
+  - key: 'metropolitan-housing-authority'
+    enabling_statute:
+      value: 'R.C. 3735.27'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3735.27'
+      quote: 'the members of a metropolitan housing authority shall be appointed as follows:'
+      citation: 'R.C. 3735.27'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3735.27'
+      quote: 'the members of a metropolitan housing authority shall be appointed as follows:'
+      citation: 'R.C. 3735.27'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns:
+        - 'metropolitan housing authority$'
+    offices: []
+  - key: 'transportation-improvement-district'
+    enabling_statute:
+      value: 'R.C. 5540.02'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5540.02'
+      quote: 'a transportation improvement district shall be governed by a board of trustees consisting of the following members:'
+      citation: 'R.C. 5540.02'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5540.02'
+      quote: 'a board of trustees consisting of five members appointed by the board of county commissioners.'
+      citation: 'R.C. 5540.02'
+    classifier:
+      function_names:
+        - '44 - HIGHWAYS'
+        - '94 - PUBLIC MASS TRANSIT UTILITY'
+      name_patterns:
+        - 'transportation (improvement|impr) district$'
+    offices: []
+  - key: 'regional-airport-authority'
+    enabling_statute:
+      value: 'R.C. 308.04'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-308.04'
+      quote: 'Within sixty days after a regional airport authority has been created under section 308.03 of the Revised Code,'
+      citation: 'R.C. 308.04'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-308.04'
+      quote: 'the board of trustees for such regional airport authority shall be appointed as provided in the resolution creating it.'
+      citation: 'R.C. 308.04'
+    classifier:
+      function_names:
+        - '01 - AIR TRANSPORTATION'
+      name_patterns:
+        - 'airport.* authority$'
+    offices: []
+  - key: 'regional-transit-authority'
+    enabling_statute:
+      value: 'R.C. 306.32'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-306.32'
+      quote: 'may create a regional transit authority by the adoption of a resolution or ordinance'
+      citation: 'R.C. 306.32'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-306.33'
+      quote: 'the board of trustees for such regional transit authority shall be appointed as provided in this section.'
+      citation: 'R.C. 306.33'
+    classifier:
+      function_names:
+        - '94 - PUBLIC MASS TRANSIT UTILITY'
+      name_patterns:
+        - 'transit authority'
+    offices: []
+  - key: 'port-authority'
+    enabling_statute:
+      value: 'R.C. 4582.03'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-4582.03'
+      quote: 'shall be appointed by the participating political subdivisions'
+      citation: 'R.C. 4582.03'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-4582.03'
+      quote: 'shall be appointed by the county commissioners of the county.'
+      citation: 'R.C. 4582.03'
+    classifier:
+      function_names:
+        - '41 - INDUSTRIAL DEVELOPMENT'
+        - '87 - SEA AND INLAND PORT FACILITIES'
+        - '03 - MISCELLANEOUS COMMERCIAL ACTIVITIES'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+        - '61 - PARKS AND RECREATION'
+      name_patterns:
+        - 'port authority$'
+    offices: []
+  - key: 'solid-waste-management-district'
+    enabling_statute:
+      value: 'R.C. 343.01'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-343.01'
+      quote: 'the board of county commissioners of each county shall do one of the following'
+      citation: 'R.C. 343.01'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-343.01'
+      quote: 'constitute, collectively, the board of directors of the joint district'
+      citation: 'R.C. 343.01'
+    classifier:
+      function_names:
+        - '81 - SOLID WASTE MANAGEMENT'
+      name_patterns:
+        - 'solid waste (management )?dist(rict)?$'
+    offices: []
+  - key: 'regional-solid-waste-management-authority'
+    enabling_statute:
+      value: 'R.C. 343.011'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-343.011'
+      quote: 'procedures for the appointment of a board of trustees of the authority to be comprised of at least the president'
+      citation: 'R.C. 343.011'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-343.011'
+      quote: 'procedures for the appointment of a board of trustees of the authority to be comprised of at least the president'
+      citation: 'R.C. 343.011'
+    classifier:
+      function_names:
+        - '81 - SOLID WASTE MANAGEMENT'
+      name_patterns:
+        - 'solid waste (management )?authority$'
+    offices: []
+  - key: 'regional-council-of-governments'
+    enabling_statute:
+      value: 'R.C. 167.01'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-167.01'
+      quote: 'for establishment of a regional council consisting of such political subdivisions.'
+      citation: 'R.C. 167.01'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-167.01'
+      quote: 'for establishment of a regional council consisting of such political subdivisions.'
+      citation: 'R.C. 167.01'
+    classifier:
+      function_names:
+        - '09 - EDUCATION'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+        - '62 - POLICE PROTECTION'
+        - '03 - MISCELLANEOUS COMMERCIAL ACTIVITIES'
+        - '32 - HEALTH'
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+        - '61 - PARKS AND RECREATION'
+        - '81 - SOLID WASTE MANAGEMENT'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '92 - ELECTRIC POWER UTILITY'
+      name_patterns:
+        - 'council of gov'
+        - 'regional council'
+        - '^northeast ohio public energy council$'
+    offices: []
