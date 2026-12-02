@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { eachZone } from '../testing/zones.ts';
-import type { EaseInputKey, EaseInputRow } from './ease-inputs.ts';
+import { EaseInputsSchema, type EaseInputKey, type EaseInputRow } from './ease-inputs.ts';
 import { EASE_WEIGHTS } from './ease-weights.ts';
 import * as fixtures from './score-office.fixtures.ts';
 import { scoreOffice, type OfficeScoringInput } from './score-office.ts';
@@ -357,6 +357,22 @@ describe('scoreOffice', () => {
       expectNear(scores.scale, 0.75);
       expect(scores.pivot).toBe(1);
       expect(scores.termFactor).toBe(1);
+    });
+  });
+
+  it('a district with no adults gives no votes to win and a finite Ease', async () => {
+    await eachZone(() => {
+      const scores = scoreOffice(
+        { ...fixtures.fixtureOfficeE4, results: [], population18: 0 },
+        EASE_WEIGHTS,
+        fixtures.fixtureNowE4,
+      );
+      expect(scores).toMatchObject({ votesToWin: null, votesLow: null, votesHigh: null });
+      expect(scores.ease).not.toBeNull();
+      expect(scores.ease).toBeLessThan(100);
+      expect(EaseInputsSchema.safeParse(scores.easeInputs).success).toBe(true);
+      const votes = (scores.easeInputs ?? []).find((r) => r.key === 'votes_to_win');
+      expect(votes).toMatchObject({ known: false, contribution: 0 });
     });
   });
 
