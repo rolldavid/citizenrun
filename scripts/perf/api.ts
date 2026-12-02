@@ -7,8 +7,9 @@
 // durations, counts, labels and notes only; it names no account. Importing this file runs nothing.
 import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { cpus, totalmem } from 'node:os';
+import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PERF_ACCOUNT_PATTERN, PerfAccountError, signIn } from './perf-account.ts';
 import type { ApiCall } from './perf-account.ts';
@@ -805,6 +806,12 @@ export function deviceFor(environment: 'local' | 'staging'): DeviceInfo {
   };
 }
 
+/** Writes one record, creating its folder first: a fresh checkout has no perf-results/. */
+export async function writeRecordFile(path: string, text: string): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, text);
+}
+
 const entry = process.argv[1];
 if (entry !== undefined && realpathSync(entry) === fileURLToPath(import.meta.url)) {
   const deps: PerfDeps = {
@@ -815,7 +822,7 @@ if (entry !== undefined && realpathSync(entry) === fileURLToPath(import.meta.url
       }),
     nowMs: () => performance.now(),
     env: process.env,
-    writeFile: (path, text) => writeFile(path, text),
+    writeFile: writeRecordFile,
     print: (line) => {
       console.log(line);
     },
