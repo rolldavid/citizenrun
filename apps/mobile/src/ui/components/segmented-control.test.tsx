@@ -224,6 +224,17 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+// A haptic is dropped when it follows another too closely, and the last one is kept across cases,
+// so each case that plays one starts its clock a minute after the last such case, in any order.
+let clock = Date.UTC(2026, 0, 1);
+
+/** Fakes the date a minute after the previous haptic case's. */
+function freshClock(): void {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  clock += 60_000;
+  vi.setSystemTime(clock);
+}
+
 describe('SegmentedControl', () => {
   it('renders every state', () => {
     const errors = vi.spyOn(console, 'error');
@@ -421,8 +432,7 @@ describe('SegmentedControl', () => {
   });
 
   it('arrow keys and haptic', () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.advanceTimersByTime(1000);
+    freshClock();
     const onChange = vi.fn();
     drawHeld('local', onChange);
     // Right chooses the next cell, plays the selection haptic and takes the focus there.
@@ -450,8 +460,7 @@ describe('SegmentedControl', () => {
   });
 
   it('a press chooses with the haptic, and the chosen cell is pressed to no effect', () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.advanceTimersByTime(1000);
+    freshClock();
     const onChange = vi.fn();
     drawHeld('local', onChange);
     fireEvent.click(cell('local'));
