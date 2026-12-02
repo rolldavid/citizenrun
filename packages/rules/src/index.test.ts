@@ -13,8 +13,27 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(entry.rulesFor('CA')).toBeNull();
-      expect(STATE_MODULES.size).toBe(5);
+      expect(STATE_MODULES.size).toBe(8);
+    });
+  });
+
+  it('rulesFor returns the Illinois, California and Ohio modules', async () => {
+    await eachZone(() => {
+      for (const state of ['IL', 'CA', 'OH']) {
+        const rules = entry.rulesFor(state);
+        expect(rules).not.toBeNull();
+        expect(rules?.state).toBe(state);
+        expect(STATE_MODULES.get(state)).toBe(rules);
+        expect(rules?.schedules.length ?? 0).toBeGreaterThan(0);
+        expect(rules?.trackSets.length ?? 0).toBeGreaterThan(0);
+      }
+      expect([...STATE_MODULES.keys()]).toEqual(['CA', 'IL', 'LA', 'NC', 'OH', 'TX', 'VA', 'WA']);
+    });
+  });
+
+  it('rulesFor returns null for a code with no module', async () => {
+    await eachZone(() => {
+      expect(entry.rulesFor('PR')).toBeNull();
     });
   });
 

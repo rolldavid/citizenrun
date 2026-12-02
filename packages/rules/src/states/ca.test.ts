@@ -49,12 +49,23 @@ const DECLARED_RULES: readonly RuleDeclaration[] = [
         'Elections Code 8020(b) closes on the 88th day before the presidential primary, a Friday from 4 to 11 December or 6 to 12 March, which no holiday of Government Code 6700 or 6701 reaches.',
     },
   },
+  {
+    // The retention declaration of the appellate courts closes on a fixed 15 August, and the
+    // Secretary of State's calendar marks that the date does not move off a weekend or holiday.
+    id: 'ca.ca_judicial.nonpartisan',
+    trackSet: 'ca_judicial',
+    track: 'nonpartisan',
+    rolled: {
+      never: true,
+      fields: ['closesOn'],
+      reason:
+        'Cal. Const. art. VI, 16(d)(1) closes the declaration on the day before August 16, and the Secretary of State marks it unmoved: "*Deadline falls on a weekend or state holiday; it does not move forward to the next business day." (https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-07-general-election-calendar.pdf)',
+    },
+  },
 ];
 
 // Every office of a voter-nominated primary files on the one nonpartisan track, so the suite gets no
 // partisan office type with a party primary and an independent case (PIPE-rules-fixtures rule 2).
-// The retention declaration of the appellate courts closes on a fixed 15 August that no section moves,
-// so its rule is not declared (contract gap 4, second part): its check fails until a ruling.
 runStateRulesSuite({
   state: 'CA',
   rules: caRules,

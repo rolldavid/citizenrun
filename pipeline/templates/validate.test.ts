@@ -440,6 +440,45 @@ describe('validateTemplateText', () => {
     ]);
   });
 
+  it('a placeholder entry in the party committee is admitted, and with a count refused', () => {
+    const withPartyPlaceholder = (count: unknown) =>
+      brokenZz((t) => {
+        const member = at(t, 'party_committee', 'offices', 0);
+        member['seats'] = {
+          arrangement: 'at_large',
+          count,
+          district_count: null,
+          label_pattern: null,
+        };
+        member['placeholder'] = true;
+      });
+    expect(errorsOf(withPartyPlaceholder(null), zzContext())).toEqual([]);
+    expect(errorsOf(withPartyPlaceholder(fixtureCited(1)), zzContext())).toEqual([
+      {
+        path: 'party_committee.offices.0.placeholder',
+        message: 'a placeholder entry has no seats.count',
+      },
+    ]);
+    const special = brokenZz((t) => {
+      const block = at(t, 'special_districts', 0, 'offices', 0);
+      block['seats'] = {
+        arrangement: 'at_large',
+        count: null,
+        district_count: null,
+        label_pattern: null,
+      };
+      block['body_size'] = null;
+      block['stagger'] = [];
+      block['placeholder'] = true;
+    });
+    expect(errorsOf(special, zzContext())).toEqual([
+      {
+        path: 'special_districts.0.offices.0.placeholder',
+        message: 'a placeholder entry sits in a government type',
+      },
+    ]);
+  });
+
   it('lists every office entry with its path, scope and owner', () => {
     const result = validateTemplateText(zzText, zzContext());
     if (!result.ok) {

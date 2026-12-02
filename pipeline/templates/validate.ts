@@ -337,7 +337,8 @@ function placeholderEntryErrors(
   if (entry.stagger.length > 0) {
     errors.push({ path: at, message: 'a placeholder entry has no stagger' });
   }
-  if (scope !== 'government_type') {
+  // A party committee whose member count the code computes per county holds a placeholder too.
+  if (scope !== 'government_type' && scope !== 'party_committee') {
     errors.push({ path: at, message: 'a placeholder entry sits in a government type' });
   }
   return errors;
