@@ -4,11 +4,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SCREEN_FIXTURES, defineScreen, defineStaticScreen } from '@/features/dev/screen-fixtures';
 import type { ScreenRegistryEntry } from '@/features/dev/screen-fixtures';
+import { activityFixtures } from '@/features/activity';
 import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth';
 import { exploreFixtures } from '@/features/explore';
 import { homeFixtures } from '@/features/feed';
 import { officeFixtures } from '@/features/office';
-import { personFixtures } from '@/features/profile';
+import { ownProfileFixtures, personFixtures } from '@/features/profile';
 import { runPlanFixtures } from '@/features/run';
 import {
   handleFixtures,
@@ -21,11 +22,13 @@ import {
   settingsAboutFixtures,
   settingsAccountFixtures,
   settingsAppearanceFixtures,
+  settingsCalendarFixtures,
   settingsDeleteAccountFixtures,
   settingsExportFixtures,
   settingsFixtures,
   settingsIssuesFixtures,
   settingsLocationFixtures,
+  settingsNotificationsFixtures,
   settingsPrivacyFixtures,
   settingsProfileFixtures,
 } from '@/features/settings';
@@ -277,6 +280,8 @@ describe('the registry', () => {
       home: Object.keys(homeFixtures).sort(),
       explore: Object.keys(exploreFixtures).sort(),
       'root-layout': Object.keys(rootFixtures).sort(),
+      activity: Object.keys(activityFixtures).sort(),
+      profile: Object.keys(ownProfileFixtures).sort(),
       'not-found': Object.keys(notFoundFixtures).sort(),
       'system-update': Object.keys(systemUpdateFixtures).sort(),
       'system-error': Object.keys(systemErrorFixtures).sort(),
@@ -301,6 +306,8 @@ describe('the registry', () => {
       'settings-delete-account': Object.keys(settingsDeleteAccountFixtures).sort(),
       'settings-about': Object.keys(settingsAboutFixtures).sort(),
       'settings-location': Object.keys(settingsLocationFixtures).sort(),
+      'settings-notifications': Object.keys(settingsNotificationsFixtures).sort(),
+      'settings-calendar': Object.keys(settingsCalendarFixtures).sort(),
       'office-slug': Object.keys(officeFixtures).sort(),
       'office-slug-run': Object.keys(runPlanFixtures).sort(),
       'c-slug': Object.keys(personFixtures).sort(),
@@ -316,6 +323,7 @@ describe('the registry', () => {
   it('names the shell of each screen', () => {
     expect(SCREEN_FIXTURES.home?.shell).toEqual({ mode: 'app', active: 'home' });
     expect(SCREEN_FIXTURES.settings?.shell).toEqual({ mode: 'app', active: 'profile' });
+    expect(SCREEN_FIXTURES.activity?.shell).toEqual({ mode: 'app', active: 'activity' });
     expect(SCREEN_FIXTURES.welcome?.shell).toEqual({ mode: 'bare' });
     expect(SCREEN_FIXTURES['root-layout']?.shell).toEqual({ mode: 'own' });
     expect(SCREEN_FIXTURES['not-found']?.shell).toBeUndefined();
