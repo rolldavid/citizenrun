@@ -17,7 +17,7 @@ government_types:
           name_pattern: ^Chicago city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -68,7 +68,7 @@ government_types:
           name_pattern: ^Chicago city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -111,7 +111,7 @@ government_types:
           name_pattern: ^Chicago city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -154,7 +154,7 @@ government_types:
           name_pattern: ^Chicago city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -202,10 +202,10 @@ government_types:
       - key: village-president
         office_type: mayor
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} President"
+        title: '{jurisdiction} President'
         seats:
           arrangement: at_large
           count:
@@ -249,10 +249,10 @@ government_types:
       - key: village-trustees
         office_type: city-council
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count:
@@ -300,10 +300,10 @@ government_types:
       - key: village-clerk
         office_type: city-officer
         applies_to:
-          name_pattern: " village$"
+          name_pattern: ' village$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -346,7 +346,7 @@ government_types:
           name_pattern: ^(?!Chicago city$).* city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Mayor"
+        title: '{jurisdiction} Mayor'
         seats:
           arrangement: at_large
           count:
@@ -393,7 +393,7 @@ government_types:
           name_pattern: ^(?!Chicago city$).* city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -436,7 +436,7 @@ government_types:
           name_pattern: ^(?!Chicago city$).* city$
           population_min: null
           population_max: null
-        title: "{jurisdiction} Treasurer"
+        title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
           count:
@@ -476,10 +476,10 @@ government_types:
       - key: city-council
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Council"
+        title: '{jurisdiction} Council'
         seats:
           arrangement: at_large
           count: null
@@ -505,10 +505,10 @@ government_types:
       - key: city-alderpersons-to-3000-a
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: 3000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -556,10 +556,10 @@ government_types:
       - key: city-alderpersons-to-3000-b
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: null
           population_max: 3000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -607,10 +607,10 @@ government_types:
       - key: city-alderpersons-to-15000-a
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 3001
           population_max: 15000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -658,10 +658,10 @@ government_types:
       - key: city-alderpersons-to-15000-b
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 3001
           population_max: 15000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -709,10 +709,10 @@ government_types:
       - key: city-alderpersons-to-20000-a
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 15001
           population_max: 20000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -760,10 +760,10 @@ government_types:
       - key: city-alderpersons-to-20000-b
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 15001
           population_max: 20000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -811,10 +811,10 @@ government_types:
       - key: city-alderpersons-to-50000-a
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 20001
           population_max: 50000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -862,10 +862,10 @@ government_types:
       - key: city-alderpersons-to-50000-b
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 20001
           population_max: 50000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -913,10 +913,10 @@ government_types:
       - key: city-alderpersons-to-70000-a
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 50001
           population_max: 70000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -964,10 +964,10 @@ government_types:
       - key: city-alderpersons-to-70000-b
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 50001
           population_max: 70000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1015,10 +1015,10 @@ government_types:
       - key: city-alderpersons-to-90000-a
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 70001
           population_max: 90000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1066,10 +1066,10 @@ government_types:
       - key: city-alderpersons-to-90000-b
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 70001
           population_max: 90000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1117,10 +1117,10 @@ government_types:
       - key: city-alderpersons-to-500000-a
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 90001
           population_max: 500000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1168,10 +1168,10 @@ government_types:
       - key: city-alderpersons-to-500000-b
         office_type: city-council
         applies_to:
-          name_pattern: " city$"
+          name_pattern: ' city$'
           population_min: 90001
           population_max: 500000
-        title: "{jurisdiction} Alderperson, {label}"
+        title: '{jurisdiction} Alderperson, {label}'
         seats:
           arrangement: by_district
           count: null
@@ -1219,10 +1219,10 @@ government_types:
       - key: town-president
         office_type: mayor
         applies_to:
-          name_pattern: " town$"
+          name_pattern: ' town$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} President"
+        title: '{jurisdiction} President'
         seats:
           arrangement: at_large
           count:
@@ -1266,10 +1266,10 @@ government_types:
       - key: town-clerk
         office_type: city-officer
         applies_to:
-          name_pattern: " town$"
+          name_pattern: ' town$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -1309,10 +1309,10 @@ government_types:
       - key: town-trustees
         office_type: city-council
         applies_to:
-          name_pattern: " town$"
+          name_pattern: ' town$'
           population_min: null
           population_max: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count: null
@@ -1348,7 +1348,7 @@ government_types:
       - key: township-supervisor
         office_type: township-board
         applies_to: null
-        title: "{jurisdiction} Supervisor"
+        title: '{jurisdiction} Supervisor'
         seats:
           arrangement: at_large
           count:
@@ -1395,7 +1395,7 @@ government_types:
       - key: township-clerk
         office_type: city-officer
         applies_to: null
-        title: "{jurisdiction} Clerk"
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
           count:
@@ -1442,7 +1442,7 @@ government_types:
       - key: township-trustees
         office_type: township-board
         applies_to: null
-        title: "{jurisdiction} Board of Trustees"
+        title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
           count:
@@ -1489,7 +1489,7 @@ government_types:
       - key: highway-commissioner
         office_type: township-board
         applies_to: null
-        title: "{jurisdiction} Highway Commissioner"
+        title: '{jurisdiction} Highway Commissioner'
         seats:
           arrangement: at_large
           count:
