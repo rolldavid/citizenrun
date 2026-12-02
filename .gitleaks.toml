@@ -43,6 +43,6 @@ regexes = [
   '''^(key|templateKey): '?(?:[a-z]+|[0-9]+)(?:-(?:[a-z]+|[0-9]+))+'?$''',
 ]
 paths = [
-  '''^data/templates/[a-z]{2}\.yaml$''',
+  '''^data/templates/[a-z]{2}(/[a-z-]+)?\.yaml$''',
   '''^packages/rules/src/states/[a-z]{2}\.test\.ts$''',
 ]
