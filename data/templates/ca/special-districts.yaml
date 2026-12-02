@@ -1,0 +1,1154 @@
+# California: special districts (PIPE-template-schema; the special-districts fragment, D-950).
+schema_version: 1
+state: CA
+special_districts:
+  - key: county-water-district
+    enabling_statute:
+      value: County Water District Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=30500
+      quote: Each district shall have a board of five directors each of whom, whether elected or appointed, shall be a voter of the district.
+      citation: Cal. Water Code § 30500
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=30500
+      quote: Each district shall have a board of five directors each of whom, whether elected or appointed, shall be a voter of the district.
+      citation: Cal. Water Code § 30500
+    classifier:
+      function_names:
+        - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 64 - IRRIGATION
+        - 80 - SEWERAGE
+        - 24 - LOCAL FIRE PROTECTION
+        - 92 - ELECTRIC POWER UTILITY
+      name_patterns:
+        - county water dist
+    offices:
+      - key: county-water-district-director
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=30500
+            quote: Each district shall have a board of five directors each of whom, whether elected or appointed, shall be a voter of the district.
+            citation: Cal. Water Code § 30500
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=30500
+          quote: Each district shall have a board of five directors each of whom, whether elected or appointed, shall be a voter of the district.
+          citation: Cal. Water Code § 30500
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10507
+          quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
+          citation: Cal. Elections Code § 10507
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: municipal-water-district
+    enabling_statute:
+      value: Municipal Water District Law of 1911
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=71250
+      quote: The board of directors shall consist of five members. Each director shall be a resident of the division from which he is elected.
+      citation: Cal. Water Code § 71250
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=71250
+      quote: The board of directors shall consist of five members. Each director shall be a resident of the division from which he is elected.
+      citation: Cal. Water Code § 71250
+    classifier:
+      function_names:
+        - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 64 - IRRIGATION
+        - 80 - SEWERAGE
+        - 24 - LOCAL FIRE PROTECTION
+        - 92 - ELECTRIC POWER UTILITY
+      name_patterns:
+        - municipal water dist
+        - munic water dist
+    offices:
+      - key: municipal-water-district-director
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Director, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=71250
+            quote: The board of directors shall consist of five members. Each director shall be a resident of the division from which he is elected.
+            citation: Cal. Water Code § 71250
+          label_pattern: Division {n}
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=71250
+          quote: The board of directors shall consist of five members. Each director shall be a resident of the division from which he is elected.
+          citation: Cal. Water Code § 71250
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10507
+          quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
+          citation: Cal. Elections Code § 10507
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: irrigation-district
+    enabling_statute:
+      value: Irrigation District Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21550
+      quote: 'Each district shall contain five divisions unless otherwise provided by the more recent of:'
+      citation: Cal. Water Code § 21550
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21551
+      quote: 'Directors shall be elected by the division each represents unless otherwise provided by the more recent of:'
+      citation: Cal. Water Code § 21551
+    classifier:
+      function_names:
+        - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 64 - IRRIGATION
+        - 80 - SEWERAGE
+        - 24 - LOCAL FIRE PROTECTION
+        - 92 - ELECTRIC POWER UTILITY
+      name_patterns:
+        - irrigation dist
+    offices:
+      - key: irrigation-district-director
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Director, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21550
+            quote: 'Each district shall contain five divisions unless otherwise provided by the more recent of:'
+            citation: Cal. Water Code § 21550
+          label_pattern: Division {n}
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21550
+          quote: 'Each district shall contain five divisions unless otherwise provided by the more recent of:'
+          citation: Cal. Water Code § 21550
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10507
+          quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
+          citation: Cal. Elections Code § 10507
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: water-storage-district
+    enabling_statute:
+      value: California Water Storage District Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=41001
+      quote: Each voter may vote in each precinct in which any of the land owned by him is situated and may cast one vote for each one hundred dollars ($100), or fraction thereof, worth of his land, exclusive of improvements, minerals, and mineral rights therein, in the precinct.
+      citation: Cal. Water Code § 41001
+    elected:
+      value: false
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=41001
+      quote: Each voter may vote in each precinct in which any of the land owned by him is situated and may cast one vote for each one hundred dollars ($100), or fraction thereof, worth of his land, exclusive of improvements, minerals, and mineral rights therein, in the precinct.
+      citation: Cal. Water Code § 41001
+    classifier:
+      function_names:
+        - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 64 - IRRIGATION
+        - 80 - SEWERAGE
+        - 24 - LOCAL FIRE PROTECTION
+        - 92 - ELECTRIC POWER UTILITY
+      name_patterns:
+        - water storage dist
+    offices: []
+  - key: healthcare-district
+    enabling_statute:
+      value: Local Health Care District Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32100
+      quote: The elective officers of a local hospital district shall be a board of hospital directors consisting of five members, each of whom shall be a registered voter residing in the district and whose term shall be four years, with the exception of the first board.
+      citation: Cal. Health and Safety Code § 32100
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32100
+      quote: The elective officers of a local hospital district shall be a board of hospital directors consisting of five members, each of whom shall be a registered voter residing in the district and whose term shall be four years, with the exception of the first board.
+      citation: Cal. Health and Safety Code § 32100
+    classifier:
+      function_names:
+        - 40 - HOSPITALS
+        - 32 - HEALTH
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns:
+        - health ?care dist
+        - hospital dist
+        - health dist
+    offices:
+      - key: healthcare-district-director
+        office_type: hospital-district-board
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32100
+            quote: The elective officers of a local hospital district shall be a board of hospital directors consisting of five members, each of whom shall be a registered voter residing in the district and whose term shall be four years, with the exception of the first board.
+            citation: Cal. Health and Safety Code § 32100
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32100
+          quote: The elective officers of a local hospital district shall be a board of hospital directors consisting of five members, each of whom shall be a registered voter residing in the district and whose term shall be four years, with the exception of the first board.
+          citation: Cal. Health and Safety Code § 32100
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32100
+          quote: The elective officers of a local hospital district shall be a board of hospital directors consisting of five members, each of whom shall be a registered voter residing in the district and whose term shall be four years, with the exception of the first board.
+          citation: Cal. Health and Safety Code § 32100
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: community-services-district
+    enabling_statute:
+      value: Community Services District Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61040
+      quote: (a)Except as provided in Section 61040.1, a legislative body of five members known as the board of directors shall govern each district.
+      citation: Cal. Government Code § 61040(a)
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61040
+      quote: (b)No person shall be a candidate for the board of directors unless he or she is a voter of the district or the proposed district.
+      citation: Cal. Government Code § 61040(b)
+    classifier:
+      function_names:
+        - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 64 - IRRIGATION
+        - 80 - SEWERAGE
+        - 24 - LOCAL FIRE PROTECTION
+        - 92 - ELECTRIC POWER UTILITY
+        - 44 - HIGHWAYS
+        - 61 - PARKS AND RECREATION
+        - 81 - SOLID WASTE MANAGEMENT
+        - 62 - POLICE PROTECTION
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+      name_patterns:
+        - community services? dist
+    offices:
+      - key: community-services-district-director
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61040
+            quote: (a)Except as provided in Section 61040.1, a legislative body of five members known as the board of directors shall govern each district.
+            citation: Cal. Government Code § 61040(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61040
+          quote: (a)Except as provided in Section 61040.1, a legislative body of five members known as the board of directors shall govern each district.
+          citation: Cal. Government Code § 61040(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10507
+          quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
+          citation: Cal. Elections Code § 10507
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: cemetery-district
+    enabling_statute:
+      value: Public Cemetery District Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=9021
+      quote: (a)In the case of a district that contains territory in a single county, the board of supervisors shall appoint three or five persons to the board of trustees.
+      citation: Cal. Health and Safety Code § 9021(a)
+    elected:
+      value: false
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=9021
+      quote: (a)In the case of a district that contains territory in a single county, the board of supervisors shall appoint three or five persons to the board of trustees.
+      citation: Cal. Health and Safety Code § 9021(a)
+    classifier:
+      function_names:
+        - 02 - CEMETERIES
+      name_patterns:
+        - cemet
+    offices: []
+  - key: mosquito-abatement-district
+    enabling_statute:
+      value: Mosquito Abatement and Vector Control District Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=2022
+      quote: (a) Each person appointed by a board of supervisors to be a member of a board of trustees shall be a voter in that county and a resident of that portion of the county that is within the district.
+      citation: Cal. Health and Safety Code § 2022(a)
+    elected:
+      value: false
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=2022
+      quote: (a) Each person appointed by a board of supervisors to be a member of a board of trustees shall be a voter in that county and a resident of that portion of the county that is within the district.
+      citation: Cal. Health and Safety Code § 2022(a)
+    classifier:
+      function_names:
+        - 32 - HEALTH
+        - 59 - OTHER NATURAL RESOURCES
+      name_patterns:
+        - mosquito
+        - vector
+    offices: []
+  - key: reclamation-district
+    enabling_statute:
+      value: Reclamation district law (Water Code Division 15)
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=50704
+      quote: (a)If the district has, within the calendar year preceding that in which the election occurs, levied an operation and maintenance assessment pursuant to Article 3 (commencing with Section 51320) of Chapter 2 of Part 7 of this division, then each voter shall be entitled to cast one vote for each dollar’s worth of assessment valuation as shown on that assessment roll for all parcels owned by the voter or his principal.
+      citation: Cal. Water Code § 50704(a)
+    elected:
+      value: false
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=50704
+      quote: (a)If the district has, within the calendar year preceding that in which the election occurs, levied an operation and maintenance assessment pursuant to Article 3 (commencing with Section 51320) of Chapter 2 of Part 7 of this division, then each voter shall be entitled to cast one vote for each dollar’s worth of assessment valuation as shown on that assessment roll for all parcels owned by the voter or his principal.
+      citation: Cal. Water Code § 50704(a)
+    classifier:
+      function_names:
+        - 86 - RECLAMATION
+        - 59 - OTHER NATURAL RESOURCES
+        - 63 - FLOOD CONTROL
+        - 51 - DRAINAGE
+      name_patterns:
+        - reclamation dist
+    offices: []
+  - key: sanitary-district
+    enabling_statute:
+      value: Sanitary district law (Health and Safety Code § 6400 and following)
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=6400
+      quote: “District,” as used in this part, means a district formed pursuant to this part or pursuant to any law which it supersedes.
+      citation: Cal. Health and Safety Code § 6400
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=6464
+      quote: At the election there shall be elected an assessor and the members of the board who shall be resident electors of the district.
+      citation: Cal. Health and Safety Code § 6464
+    classifier:
+      function_names:
+        - 80 - SEWERAGE
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 81 - SOLID WASTE MANAGEMENT
+        - 91 - WATER SUPPLY UTILITY
+      name_patterns:
+        - sanitary dist
+    offices:
+      - key: sanitary-district-director
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=6480
+            quote: (a) The officers of the district are an assessor and five members of the board.
+            citation: Cal. Health and Safety Code § 6480(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=6480
+          quote: (a) The officers of the district are an assessor and five members of the board.
+          citation: Cal. Health and Safety Code § 6480(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=6482
+          quote: Except as to those members of the board who are elected at the election on formation, the term of office of each member of the board is four years and each holds office until the election and qualification of his successors or his resignation or termination of residence within the district.
+          citation: Cal. Health and Safety Code § 6482
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: county-sanitation-district
+    enabling_statute:
+      value: County Sanitation District Act
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=4700
+      quote: This chapter shall be known and cited as the “county sanitation district act.”
+      citation: Cal. Health and Safety Code § 4700
+    elected:
+      value: false
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=4730
+      quote: The governing body of a sanitation district is a board of directors of not less than three members. The presiding officer of the governing body of each city, the whole or part of which is included in the sanitation district, is a member of the board.
+      citation: Cal. Health and Safety Code § 4730
+    classifier:
+      function_names:
+        - 80 - SEWERAGE
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 81 - SOLID WASTE MANAGEMENT
+      name_patterns:
+        - (county|co) sanitation dist
+        - 'sanitation districts of '
+    offices: []
+  - key: municipal-utility-district-power
+    enabling_statute:
+      value: Municipal Utility District Act
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11501
+      quote: This division may be cited as the “Municipal Utility District Act.”
+      citation: Cal. Public Utilities Code § 11501
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11821
+      quote: The first directors are elected at the formation election as provided in Chapter 2. All elections of directors subsequent to the first shall be held at the same time as the general election in the manner provided in this article.
+      citation: Cal. Public Utilities Code § 11821
+    classifier:
+      function_names:
+        - 92 - ELECTRIC POWER UTILITY
+      name_patterns:
+        - municipal utility dist
+        - mun utility dist
+    offices:
+      - key: sacramento-municipal-utility-district-director
+        office_type: public-power-board
+        applies_to:
+          name_pattern: ^Sacramento Municipal Utility District$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Director, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11857.1
+            quote: To effectuate the increase as provided in Section 11857, the board of directors in office on January 1, 1994, shall, by resolution or ordinance adopted within 90 days after that date, divide the territory of the district into seven wards, and fix the boundaries thereof.
+            citation: Cal. Public Utilities Code § 11857.1
+          label_pattern: Ward {n}
+        body_size:
+          value: 7
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11857
+          quote: Notwithstanding any other provision of this chapter, in the Sacramento Municipal Utility District, the number of directors on the district board shall be increased from five to seven as provided in this article.
+          citation: Cal. Public Utilities Code § 11857
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11862
+          quote: Thereafter, at each biennial general election, a number of directors corresponding to the number whose terms of office expire shall be elected for the term of four years.
+          citation: Cal. Public Utilities Code § 11862
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-utility-district-power-director
+        office_type: public-power-board
+        applies_to:
+          name_pattern: ^(?!Sacramento Municipal Utility District$).*$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Director, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11801
+            quote: The government of every district is vested in a board of five directors, one from each ward, together with the other officers mentioned in this division. The directors shall be residents and voters of the respective wards from which they are nominated.
+            citation: Cal. Public Utilities Code § 11801
+          label_pattern: Ward {n}
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11801
+          quote: The government of every district is vested in a board of five directors, one from each ward, together with the other officers mentioned in this division. The directors shall be residents and voters of the respective wards from which they are nominated.
+          citation: Cal. Public Utilities Code § 11801
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11862
+          quote: Thereafter, at each biennial general election, a number of directors corresponding to the number whose terms of office expire shall be elected for the term of four years.
+          citation: Cal. Public Utilities Code § 11862
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: municipal-utility-district
+    enabling_statute:
+      value: Municipal Utility District Act
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11501
+      quote: This division may be cited as the “Municipal Utility District Act.”
+      citation: Cal. Public Utilities Code § 11501
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11821
+      quote: The first directors are elected at the formation election as provided in Chapter 2. All elections of directors subsequent to the first shall be held at the same time as the general election in the manner provided in this article.
+      citation: Cal. Public Utilities Code § 11821
+    classifier:
+      function_names:
+        - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 80 - SEWERAGE
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 64 - IRRIGATION
+      name_patterns:
+        - municipal utility dist
+        - mun utility dist
+    offices:
+      - key: municipal-utility-district-director
+        office_type: water-district-board
+        applies_to:
+          name_pattern: ^(?!East Bay Municipal Utility District$).*$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Director, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11801
+            quote: The government of every district is vested in a board of five directors, one from each ward, together with the other officers mentioned in this division. The directors shall be residents and voters of the respective wards from which they are nominated.
+            citation: Cal. Public Utilities Code § 11801
+          label_pattern: Ward {n}
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11801
+          quote: The government of every district is vested in a board of five directors, one from each ward, together with the other officers mentioned in this division. The directors shall be residents and voters of the respective wards from which they are nominated.
+          citation: Cal. Public Utilities Code § 11801
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11862
+          quote: Thereafter, at each biennial general election, a number of directors corresponding to the number whose terms of office expire shall be elected for the term of four years.
+          citation: Cal. Public Utilities Code § 11862
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: public-utility-district
+    enabling_statute:
+      value: Public Utility District Act
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=15501
+      quote: This division may be cited as “The Public Utility District Act.”
+      citation: Cal. Public Utilities Code § 15501
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=16151
+      quote: The biennial election for the election of directors shall be held on the first Tuesday after the first Monday in November of odd-numbered years. This election is the general district election.
+      citation: Cal. Public Utilities Code § 16151
+    classifier:
+      function_names:
+        - 80 - SEWERAGE
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 91 - WATER SUPPLY UTILITY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 96 - FIRE PROTECTION AND WATER SUPPLY
+        - 61 - PARKS AND RECREATION
+        - 92 - ELECTRIC POWER UTILITY
+        - 24 - LOCAL FIRE PROTECTION
+      name_patterns:
+        - public utilit(y|ies) (dist|dt)
+        - pub util(ity)? dist
+    offices:
+      - key: public-utility-district-director
+        office_type: public-power-board
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=15951
+            quote: Where the district lies entirely in one county the number of directors shall be three, elected at large.
+            citation: Cal. Public Utilities Code § 15951
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=15951
+          quote: Where the district lies entirely in one county the number of directors shall be three, elected at large.
+          citation: Cal. Public Utilities Code § 15951
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10507
+          quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
+          citation: Cal. Elections Code § 10507
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: memorial-district
+    enabling_statute:
+      value: Memorial district law (Military and Veterans Code § 1170 and following)
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1170
+      quote: (a)“District” means a memorial district organized under the provisions of this chapter.
+      citation: Cal. Military and Veterans Code § 1170
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1197
+      quote: The board shall consist of five members who shall be registered electors residing within the district or proposed district at the time of their election and shall be elected by the qualified electors of the district.
+      citation: Cal. Military and Veterans Code § 1197
+    classifier:
+      function_names:
+        - 61 - PARKS AND RECREATION
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns:
+        - memorial dist
+    offices:
+      - key: memorial-district-director
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1197
+            quote: The board shall consist of five members who shall be registered electors residing within the district or proposed district at the time of their election and shall be elected by the qualified electors of the district.
+            citation: Cal. Military and Veterans Code § 1197
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1197
+          quote: The board shall consist of five members who shall be registered electors residing within the district or proposed district at the time of their election and shall be elected by the qualified electors of the district.
+          citation: Cal. Military and Veterans Code § 1197
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10507
+          quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
+          citation: Cal. Elections Code § 10507
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: police-protection-district
+    enabling_statute:
+      value: Police protection district law (Health and Safety Code § 20000 and following)
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=20000
+      quote: “District,” as used in this chapter, means a police protection district formed pursuant to this chapter or pursuant to any law which it supersedes.
+      citation: Cal. Health and Safety Code § 20000
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=20061
+      quote: Except as otherwise provided in this article, all district elections shall be called, held, and conducted in all respects as nearly as practicable in conformity with the Uniform District Election Law.
+      citation: Cal. Health and Safety Code § 20061
+    classifier:
+      function_names:
+        - 62 - POLICE PROTECTION
+      name_patterns:
+        - ^(?!.*serv).*police protect
+    offices:
+      - key: police-protection-district-commissioner
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=20060
+            quote: A district shall be governed by a district board of three commissioners, each of whom shall be a resident of the district.
+            citation: Cal. Health and Safety Code § 20060
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=20060
+          quote: A district shall be governed by a district board of three commissioners, each of whom shall be a resident of the district.
+          citation: Cal. Health and Safety Code § 20060
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10507
+          quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
+          citation: Cal. Elections Code § 10507
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: harbor-district
+    enabling_statute:
+      value: Harbor district law (Harbors and Navigation Code § 6000 and following)
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HNC&sectionNum=6050
+      quote: Each district formed pursuant to this part shall be governed by a board of five harbor commissioners, who shall hold office for the term of four years from 12 o'clock noon on the first Monday after the first day of January succeeding their election, and until their successors are elected and qualified.
+      citation: Cal. Harbors and Navigation Code § 6050
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HNC&sectionNum=6052
+      quote: There shall be an election for harbor commissioners within each district on the first Tuesday after the first Monday of November of each even-numbered year.
+      citation: Cal. Harbors and Navigation Code § 6052
+    classifier:
+      function_names:
+        - 87 - SEA AND INLAND PORT FACILITIES
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns:
+        - harbor dist
+    offices:
+      - key: harbor-district-commissioner
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HNC&sectionNum=6050
+            quote: Each district formed pursuant to this part shall be governed by a board of five harbor commissioners, who shall hold office for the term of four years from 12 o'clock noon on the first Monday after the first day of January succeeding their election, and until their successors are elected and qualified.
+            citation: Cal. Harbors and Navigation Code § 6050
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HNC&sectionNum=6050
+          quote: Each district formed pursuant to this part shall be governed by a board of five harbor commissioners, who shall hold office for the term of four years from 12 o'clock noon on the first Monday after the first day of January succeeding their election, and until their successors are elected and qualified.
+          citation: Cal. Harbors and Navigation Code § 6050
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HNC&sectionNum=6050
+          quote: Each district formed pursuant to this part shall be governed by a board of five harbor commissioners, who shall hold office for the term of four years from 12 o'clock noon on the first Monday after the first day of January succeeding their election, and until their successors are elected and qualified.
+          citation: Cal. Harbors and Navigation Code § 6050
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: airport-district
+    enabling_statute:
+      value: California Airport District Act
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=22001
+      quote: This part may be cited as the “California Airport District Act.”
+      citation: Cal. Public Utilities Code § 22001
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=22402
+      quote: Each district shall hold a general district election, governed by the provisions of the Uniform District Election Law, for the election of directors on the first Tuesday after the first Monday in November of each odd-numbered year.
+      citation: Cal. Public Utilities Code § 22402
+    classifier:
+      function_names:
+        - 01 - AIR TRANSPORTATION
+      name_patterns:
+        - airport dist
+    offices:
+      - key: airport-district-director
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=22401
+            quote: A board of five directors is the governing body of the district. Each director shall be a resident of the district.
+            citation: Cal. Public Utilities Code § 22401
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=22401
+          quote: A board of five directors is the governing body of the district. Each director shall be a resident of the district.
+          citation: Cal. Public Utilities Code § 22401
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10507
+          quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
+          citation: Cal. Elections Code § 10507
+        term_limit_terms: null
+        schedule: ca_udel_odd
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: bay-area-rapid-transit-district
+    enabling_statute:
+      value: San Francisco Bay Area Rapid Transit District Act
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=28500
+      quote: This part is known and may be cited as the “San Francisco Bay Area Rapid Transit District Act.”
+      citation: Cal. Public Utilities Code § 28500
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=28745
+      quote: On and after November 29, 1974, the governing body of the district shall be a board of directors consisting of nine members elected by election districts, except as provided in Section 28752.6.
+      citation: Cal. Public Utilities Code § 28745
+    classifier:
+      function_names:
+        - 94 - PUBLIC MASS TRANSIT UTILITY
+      name_patterns:
+        - ^San Francisco Bay Area Rapid Transit District$
+    offices:
+      - key: bay-area-rapid-transit-district-director
+        office_type: transit-board
+        applies_to: null
+        title: '{jurisdiction} Director, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=28745
+            quote: On and after November 29, 1974, the governing body of the district shall be a board of directors consisting of nine members elected by election districts, except as provided in Section 28752.6.
+            citation: Cal. Public Utilities Code § 28745
+          label_pattern: District {n}
+        body_size:
+          value: 9
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=28745
+          quote: On and after November 29, 1974, the governing body of the district shall be a board of directors consisting of nine members elected by election districts, except as provided in Section 28752.6.
+          citation: Cal. Public Utilities Code § 28745
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=28748.2
+          quote: The term of office of the elected directors shall be four years, except that the term of office of the first elected board shall be either two years or four years.
+          citation: Cal. Public Utilities Code § 28748.2
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: alameda-contra-costa-transit-district
+    enabling_statute:
+      value: Transit District Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=24501
+      quote: This part may be cited as the “Transit District Law.”
+      citation: Cal. Public Utilities Code § 24501
+    elected:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=24830
+      quote: Candidates for the office of director shall be voted upon and elected one from each ward.
+      citation: Cal. Public Utilities Code § 24830
+    classifier:
+      function_names:
+        - 94 - PUBLIC MASS TRANSIT UTILITY
+      name_patterns:
+        - ^Alameda-Contra Costa Transit District$
+    offices:
+      - key: alameda-contra-costa-transit-district-director
+        office_type: transit-board
+        applies_to: null
+        title: '{jurisdiction} Director, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=24801
+            quote: The government of every district is vested in a board of seven directors, elected from wards, together with the other officers mentioned in this part. The directors shall be residents and voters of the respective wards from which they are nominated.
+            citation: Cal. Public Utilities Code § 24801
+          label_pattern: Ward {n}
+        body_size:
+          value: 7
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=24801
+          quote: The government of every district is vested in a board of seven directors, elected from wards, together with the other officers mentioned in this part. The directors shall be residents and voters of the respective wards from which they are nominated.
+          citation: Cal. Public Utilities Code § 24801
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=24862
+          quote: At each biennial general election, a number of directors corresponding to the number whose terms of office expire shall be elected for the term of four years.
+          citation: Cal. Public Utilities Code § 24862
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: housing-authority
+    enabling_statute:
+      value: Housing Authorities Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=34200
+      quote: This chapter may be cited as the Housing Authorities Law.
+      citation: Cal. Health and Safety Code § 34200
+    elected:
+      value: false
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=34271
+      quote: When the governing body of a county adopts such a resolution it shall appoint five persons as commissioners of the authority.
+      citation: Cal. Health and Safety Code § 34271
+    classifier:
+      function_names:
+        - 50 - HOUSING AND COMMUNITY DEVELOPMENT
+      name_patterns:
+        - ^(?!.*(risk|compensation|finance)).*housing auth
+    offices: []
+  - key: pest-abatement-district
+    enabling_statute:
+      value: Pest abatement district law (Health and Safety Code § 2800 and following)
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=2802
+      quote: “District,” as used in this chapter, means any pest abatement district formed pursuant to this chapter or pursuant to any law which it supersedes.
+      citation: Cal. Health and Safety Code § 2802
+    elected:
+      value: false
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=2850
+      quote: Within 30 days after incorporation the board of supervisors shall appoint a board of trustees, consisting of not less than five nor more than nine members to act as the governing body of the district.
+      citation: Cal. Health and Safety Code § 2850
+    classifier:
+      function_names:
+        - 32 - HEALTH
+        - 59 - OTHER NATURAL RESOURCES
+      name_patterns:
+        - pest abatement
+    offices: []
+  - key: citrus-pest-control-district
+    enabling_statute:
+      value: Citrus Pest District Control Law
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=FAC&sectionNum=8401
+      quote: This part shall be known as the Citrus Pest District Control Law.
+      citation: Cal. Food and Agricultural Code § 8401
+    elected:
+      value: false
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=FAC&sectionNum=8501
+      quote: Upon the adoption of the order of organization, the board of supervisors shall immediately appoint a board of directors of five members to administer the affairs of the district.
+      citation: Cal. Food and Agricultural Code § 8501
+    classifier:
+      function_names:
+        - 59 - OTHER NATURAL RESOURCES
+        - 32 - HEALTH
+      name_patterns:
+        - citrus pest
+    offices: []
