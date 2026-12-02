@@ -948,7 +948,9 @@ const IL_RUN_PLANS: RunPlanTable = [
 ];
 
 // ---------------------------------------------------------------------------------------------
-// County pay (D-317): no county officer's pay is computed here (countyPay answers null).
+// County pay (D-317): no county officer's pay is computed here (countyPay answers null). The
+// State's Attorney's salary of 55 ILCS 5/4-2001(a) is the statute's amount "or as set by the
+// Compensation Review Board, whichever is greater", and no official source states the Board's figure.
 
 export const ilRules: StateRules = {
   state: STATE,
