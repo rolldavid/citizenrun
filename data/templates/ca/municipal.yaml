@@ -1,4 +1,4 @@
-# California: municipalities (PIPE-template-schema, the municipal fragment).
+# California: cities (PIPE-template-schema, the municipal fragment).
 schema_version: 1
 state: CA
 government_types:
@@ -12,4 +12,727 @@ government_types:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=36503
       quote: Except as otherwise provided in this title, all elective city offices shall be filled by the city electorate at a general municipal election.
       citation: Cal. Government Code § 36503
-    offices: []
+    offices:
+      - key: los-angeles-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Los Angeles city$
+          population_min: null
+          population_max: null
+        title: Mayor of Los Angeles
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://cd2.lacity.gov/about/your-city-government
+            quote: A Mayor, City Controller, and City Attorney are elected by City residents every four years. Fifteen City Council members representing fifteen districts are elected by the people for four-year terms, for a maximum of three terms.
+            citation: City of Los Angeles, Your City Government
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
+          quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205]. 2 terms maximum.'
+          citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
+        term_limit_terms:
+          value: 2
+          source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
+          quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205]. 2 terms maximum.'
+          citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          kind: salary
+          amount_cents: 31814500
+          period: year
+          source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
+          quote: 'SALARY: $318,145.1'
+          citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: los-angeles-city-council-member
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Los Angeles city$
+          population_min: null
+          population_max: null
+        title: Los Angeles City Council Member, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 15
+            source_url: https://cd2.lacity.gov/about/your-city-government
+            quote: A Mayor, City Controller, and City Attorney are elected by City residents every four years. Fifteen City Council members representing fifteen districts are elected by the people for four-year terms, for a maximum of three terms.
+            citation: City of Los Angeles, Your City Government
+          label_pattern: District {n}
+        body_size:
+          value: 15
+          source_url: https://cd2.lacity.gov/about/your-city-government
+          quote: A Mayor, City Controller, and City Attorney are elected by City residents every four years. Fifteen City Council members representing fifteen districts are elected by the people for four-year terms, for a maximum of three terms.
+          citation: City of Los Angeles, Your City Government
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://cd2.lacity.gov/about/your-city-government
+          quote: A Mayor, City Controller, and City Attorney are elected by City residents every four years. Fifteen City Council members representing fifteen districts are elected by the people for four-year terms, for a maximum of three terms.
+          citation: City of Los Angeles, Your City Government
+        term_limit_terms:
+          value: 3
+          source_url: https://cd2.lacity.gov/about/your-city-government
+          quote: A Mayor, City Controller, and City Attorney are elected by City residents every four years. Fifteen City Council members representing fifteen districts are elected by the people for four-year terms, for a maximum of three terms.
+          citation: City of Los Angeles, Your City Government
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          kind: salary
+          amount_cents: 24472700
+          period: year
+          source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
+          quote: 'SALARY: $244,727.2'
+          citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: los-angeles-city-attorney
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^Los Angeles city$
+          population_min: null
+          population_max: null
+        title: Los Angeles City Attorney
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://cd2.lacity.gov/about/your-city-government
+            quote: A Mayor, City Controller, and City Attorney are elected by City residents every four years. Fifteen City Council members representing fifteen districts are elected by the people for four-year terms, for a maximum of three terms.
+            citation: City of Los Angeles, Your City Government
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
+          quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205]. 2 terms maximum.'
+          citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
+        term_limit_terms:
+          value: 2
+          source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
+          quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205]. 2 terms maximum.'
+          citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          kind: salary
+          amount_cents: 29367200
+          period: year
+          source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
+          quote: 'SALARY: $293,672.1'
+          citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: los-angeles-city-controller
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^Los Angeles city$
+          population_min: null
+          population_max: null
+        title: Los Angeles City Controller
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://cd2.lacity.gov/about/your-city-government
+            quote: A Mayor, City Controller, and City Attorney are elected by City residents every four years. Fifteen City Council members representing fifteen districts are elected by the people for four-year terms, for a maximum of three terms.
+            citation: City of Los Angeles, Your City Government
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
+          quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205]. 2 terms maximum.'
+          citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
+        term_limit_terms:
+          value: 2
+          source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
+          quote: 'TERM OF OFFICE: 4 years, commencing December 14, 2026 [Charter Section 205]. 2 terms maximum.'
+          citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          kind: salary
+          amount_cents: 26920000
+          period: year
+          source_url: https://cityclerk.lacity.org/election/General_Info_Municipal_Election_Candidates_2026.pdf
+          quote: 'SALARY: $269,200.1'
+          citation: City of Los Angeles, Office of the City Clerk, 2026 General Information for Municipal Candidates (L.A. Charter § 205)
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: san-diego-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^San Diego city$
+          population_min: null
+          population_max: null
+        title: Mayor of San Diego
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+            quote: Commencing with the year 1984 the elections to the offices of Mayor and City Attorney shall be held every four (4) years.
+            citation: San Diego City Charter art. II, § 10
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: san-diego-city-council-member
+        office_type: city-council
+        applies_to:
+          name_pattern: ^San Diego city$
+          population_min: null
+          population_max: null
+        title: San Diego City Council Member, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+            quote: For the purpose of electing members of the Council, the City shall be divided into nine Council districts as nearly equal in population as practicable.
+            citation: San Diego City Charter art. II, § 4
+          label_pattern: District {n}
+        body_size:
+          value: 9
+          source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+          quote: For the purpose of electing members of the Council, the City shall be divided into nine Council districts as nearly equal in population as practicable.
+          citation: San Diego City Charter art. II, § 4
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://docs.sandiego.gov/citycharter/Article%20III.pdf
+          quote: (b) Council members shall hold office for the term of four (4) years from and after 10 a.m. on the tenth day of December next succeeding their election and until their successors are elected and qualified.
+          citation: San Diego City Charter art. III, § 12(b)
+        term_limit_terms:
+          value: 2
+          source_url: https://docs.sandiego.gov/citycharter/Article%20III.pdf
+          quote: (c) Notwithstanding any other provision of this Charter, no person shall serve more than two four-year terms as a Council member.
+          citation: San Diego City Charter art. III, § 12(c)
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: san-diego-city-attorney
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^San Diego city$
+          population_min: null
+          population_max: null
+        title: San Diego City Attorney
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+            quote: Commencing with the year 1984 the elections to the offices of Mayor and City Attorney shall be held every four (4) years.
+            citation: San Diego City Charter art. II, § 10
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: sacramento-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Sacramento city$
+          population_min: null
+          population_max: null
+        title: Mayor of Sacramento
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.cityofsacramento.gov/mayor-council
+            quote: The City Council consists of a Mayor, elected by all City voters, and eight Council members, elected to represent separate districts in the City.
+            citation: City of Sacramento, Mayor and City Council
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: sacramento-city-council-member
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Sacramento city$
+          population_min: null
+          population_max: null
+        title: Sacramento City Council Member, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://www.cityofsacramento.gov/mayor-council
+            quote: The City Council consists of a Mayor, elected by all City voters, and eight Council members, elected to represent separate districts in the City.
+            citation: City of Sacramento, Mayor and City Council
+          label_pattern: District {n}
+        body_size:
+          value: 8
+          source_url: https://www.cityofsacramento.gov/mayor-council
+          quote: The City Council consists of a Mayor, elected by all City voters, and eight Council members, elected to represent separate districts in the City.
+          citation: City of Sacramento, Mayor and City Council
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: long-beach-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Long Beach city$
+          population_min: null
+          population_max: null
+        title: Mayor of Long Beach
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.longbeach.gov/officials/
+            quote: There are nine elected council members elected by the constituents of their district and a citywide elected mayor. In addition, there is an elected city attorney, a city prosecutor and a city auditor. Each elected official is elected for a term of four years.
+            citation: City of Long Beach, Long Beach City Officials
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.longbeach.gov/officials/
+          quote: There are nine elected council members elected by the constituents of their district and a citywide elected mayor. In addition, there is an elected city attorney, a city prosecutor and a city auditor. Each elected official is elected for a term of four years.
+          citation: City of Long Beach, Long Beach City Officials
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: long-beach-city-council-member
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Long Beach city$
+          population_min: null
+          population_max: null
+        title: Long Beach City Council Member, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://www.longbeach.gov/officials/
+            quote: There are nine elected council members elected by the constituents of their district and a citywide elected mayor. In addition, there is an elected city attorney, a city prosecutor and a city auditor. Each elected official is elected for a term of four years.
+            citation: City of Long Beach, Long Beach City Officials
+          label_pattern: District {n}
+        body_size:
+          value: 9
+          source_url: https://www.longbeach.gov/officials/
+          quote: There are nine elected council members elected by the constituents of their district and a citywide elected mayor. In addition, there is an elected city attorney, a city prosecutor and a city auditor. Each elected official is elected for a term of four years.
+          citation: City of Long Beach, Long Beach City Officials
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.longbeach.gov/officials/
+          quote: There are nine elected council members elected by the constituents of their district and a citywide elected mayor. In addition, there is an elected city attorney, a city prosecutor and a city auditor. Each elected official is elected for a term of four years.
+          citation: City of Long Beach, Long Beach City Officials
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: long-beach-city-attorney
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^Long Beach city$
+          population_min: null
+          population_max: null
+        title: Long Beach City Attorney
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.longbeach.gov/officials/
+            quote: There are nine elected council members elected by the constituents of their district and a citywide elected mayor. In addition, there is an elected city attorney, a city prosecutor and a city auditor. Each elected official is elected for a term of four years.
+            citation: City of Long Beach, Long Beach City Officials
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.longbeach.gov/officials/
+          quote: There are nine elected council members elected by the constituents of their district and a citywide elected mayor. In addition, there is an elected city attorney, a city prosecutor and a city auditor. Each elected official is elected for a term of four years.
+          citation: City of Long Beach, Long Beach City Officials
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: long-beach-city-prosecutor
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^Long Beach city$
+          population_min: null
+          population_max: null
+        title: Long Beach City Prosecutor
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.longbeach.gov/officials/
+            quote: There are nine elected council members elected by the constituents of their district and a citywide elected mayor. In addition, there is an elected city attorney, a city prosecutor and a city auditor. Each elected official is elected for a term of four years.
+            citation: City of Long Beach, Long Beach City Officials
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.longbeach.gov/officials/
+          quote: There are nine elected council members elected by the constituents of their district and a citywide elected mayor. In addition, there is an elected city attorney, a city prosecutor and a city auditor. Each elected official is elected for a term of four years.
+          citation: City of Long Beach, Long Beach City Officials
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: long-beach-city-auditor
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^Long Beach city$
+          population_min: null
+          population_max: null
+        title: Long Beach City Auditor
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.longbeach.gov/officials/
+            quote: There are nine elected council members elected by the constituents of their district and a citywide elected mayor. In addition, there is an elected city attorney, a city prosecutor and a city auditor. Each elected official is elected for a term of four years.
+            citation: City of Long Beach, Long Beach City Officials
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.longbeach.gov/officials/
+          quote: There are nine elected council members elected by the constituents of their district and a citywide elected mayor. In addition, there is an elected city attorney, a city prosecutor and a city auditor. Each elected official is elected for a term of four years.
+          citation: City of Long Beach, Long Beach City Officials
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: south-gate-city-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^South Gate city$
+          population_min: null
+          population_max: null
+        title: South Gate City Clerk
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.cityofsouthgate.org/Government/Departments/City-Clerks-Office/Elections
+            quote: 'City of South Gate Municipal Election: November 3, 2026 The election will be held for the following offices: Two (2) Members of the City Council City Clerk City Treasurer'
+            citation: City of South Gate, Office of the City Clerk, Elections
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: south-gate-city-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^South Gate city$
+          population_min: null
+          population_max: null
+        title: South Gate City Treasurer
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.cityofsouthgate.org/Government/Departments/City-Treasurer
+            quote: The City Treasurer is elected by the citizens of South Gate every 4 years.
+            citation: City of South Gate, City Treasurer
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.cityofsouthgate.org/Government/Departments/City-Treasurer
+          quote: The City Treasurer is elected by the citizens of South Gate every 4 years.
+          citation: City of South Gate, City Treasurer
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-council-member
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Council Member'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
