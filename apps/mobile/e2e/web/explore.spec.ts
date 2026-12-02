@@ -302,9 +302,25 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
         await page.keyboard.press('Tab');
       }
       expect(await focusIsIn(page, explore.map), 'Tab reaches the map').toBe(true);
-      // Enter presses the centre of the map.
+      // The map is one Tab stop: the next Tab leaves the element that holds focus in the map, and
+      // Shift+Tab comes back to that same element.
+      const stop = await page.evaluateHandle(() => document.activeElement);
+      await page.keyboard.press('Tab');
+      expect(
+        await page.evaluate((element) => document.activeElement !== element, stop),
+        'one Tab leaves the map',
+      ).toBe(true);
+      await page.keyboard.press('Shift+Tab');
+      expect(
+        await page.evaluate((element) => document.activeElement === element, stop),
+        'Shift+Tab comes back to the map',
+      ).toBe(true);
+      await stop.dispose();
+      // Enter presses the centre of the map, the district selected by mouse before, and the side
+      // panel opens with its office cards.
       await page.keyboard.press('Enter');
       await expect(sheet).toBeVisible();
+      await expect(sheet.locator('a[href^="/office/"]').first()).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(sheet).toHaveCount(0);
       await expect(page.getByTestId(explore.gridList)).toBeVisible();
