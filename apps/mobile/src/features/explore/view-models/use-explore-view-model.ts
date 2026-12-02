@@ -3,7 +3,7 @@
 // log, an event, a query key of this file or device storage.
 import { regionOf } from '@citizenrun/shared';
 import type { LngLat, OfficeSummary } from '@citizenrun/shared';
-import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
 import { useOfficeToggles, useRunOffice } from '@/features/office';
@@ -302,6 +302,12 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   );
   const grid = source === 'mix' ? mix : list;
   const gridCells = source === 'mix' ? mixCells : listCells;
+  // The grid decides the screen's state only on the first load. Once it has drawn, a chip or a
+  // filter loads, fails and retries in the results alone: the map, the chips, the search field and
+  // the filter panel stay where they are, and so does focus.
+  const [gridSeen, setGridSeen] = useState(false);
+  if (!gridSeen && grid.data !== undefined) setGridSeen(true);
+  const gridFailed = grid.data === undefined && grid.isError;
   // D-518: the mixed grid carries no total.
   const total = source === 'offices' ? (list.data?.pages[0]?.total ?? null) : null;
 
@@ -685,13 +691,14 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           activeFilterCount: activeFilterCount(filters),
           grid: {
             items: gridCells,
-            status: pagedStatusOf(grid),
+            // A first page that failed after the screen was drawn offers its retry in the results.
+            status: gridFailed ? 'moreFailed' : pagedStatusOf(grid),
             source,
             onEndReached: () => {
               if (grid.hasNextPage && !grid.isFetching) void grid.fetchNextPage();
             },
             onRetryMore: () => {
-              void grid.fetchNextPage();
+              void (grid.data === undefined ? grid.refetch() : grid.fetchNextPage());
             },
           },
           total,
@@ -727,12 +734,21 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           },
         };
 
+  const gridState = querySource(grid);
   const viewState = viewStateOf(
-    [meSource, querySource(issuesQuery), querySource(grid)],
+    gridSeen
+      ? [meSource, querySource(issuesQuery)]
+      : [meSource, querySource(issuesQuery), gridState],
     ready,
     online,
   );
   if (viewState.status !== 'ready') return viewState;
   if (viewState.data === null || me === null) return { status: 'loading' };
-  return { ...viewState, data: viewState.data };
+  // A grid that is loading its first page shows its skeleton cells, not the refreshing mark.
+  const gridRefreshing = grid.data !== undefined && gridState.fetchStatus === 'fetching';
+  return {
+    ...viewState,
+    refreshing: viewState.refreshing || gridRefreshing,
+    data: viewState.data,
+  };
 }

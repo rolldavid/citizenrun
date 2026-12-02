@@ -290,6 +290,69 @@ describe('useExploreViewModel', () => {
     expect(dataOf(hook).grid.source).toBe('mix');
   });
 
+  it('a chip loads in the grid and leaves the screen and its map drawn', async () => {
+    useRoutes({
+      'GET /v1/explore': (request): StubReply =>
+        request.query.issue === 'climate' ? { kind: 'hang' } : json(200, MIX_PAGE),
+    });
+    const statuses: string[] = [];
+    const hook = await withMap({
+      view: 'map',
+      onRender: (vm) => {
+        statuses.push(vm.status);
+      },
+    });
+    const surface = propsOf(hook);
+    statuses.length = 0;
+    act(() => {
+      dataOf(hook).onSelectIssue('climate');
+    });
+    await until(() => requests('GET', '/v1/explore').length === 2);
+    await tick(10);
+    expect(statuses.length).toBeGreaterThan(0);
+    expect(statuses.every((status) => status === 'ready')).toBe(true);
+    const data = dataOf(hook);
+    expect(data.selectedIssueId).toBe('climate');
+    expect(data.mode).toBe('map');
+    expect(data.grid.status).toBe('loading');
+    expect(data.grid.items).toEqual([]);
+    expect(hook.result.current).toMatchObject({ status: 'ready', refreshing: false });
+    // The same map is drawn, coloured by the new issue.
+    expect(propsOf(hook).colorBy).not.toEqual(surface.colorBy);
+  });
+
+  it('a grid that fails after a chip retries in the results', async () => {
+    let failing = true;
+    useRoutes({
+      'GET /v1/explore': (request): StubReply =>
+        request.query.issue === 'climate' && failing
+          ? apiError(500, 'internal')
+          : json(200, MIX_PAGE),
+    });
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).onSelectIssue('climate');
+    });
+    await until(() => dataOf(hook).grid.status === 'moreFailed');
+    expect(hook.result.current.status).toBe('ready');
+    expect(dataOf(hook).grid.items).toEqual([]);
+    failing = false;
+    act(() => {
+      dataOf(hook).grid.onRetryMore();
+    });
+    await until(() => dataOf(hook).grid.status === 'end');
+    expect(dataOf(hook).grid.items.map((cell) => cell.office.office.id)).toEqual([
+      TREASURER.id,
+      WARD_3.id,
+      SCHOOL.id,
+    ]);
+    expect(requests('GET', '/v1/explore').map((request) => request.query)).toEqual([
+      {},
+      { issue: 'climate' },
+      { issue: 'climate' },
+    ]);
+  });
+
   it('a filter switches to the office list', async () => {
     const hook = await loaded();
     act(() => {
