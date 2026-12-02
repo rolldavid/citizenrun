@@ -1,0 +1,47 @@
+schema_version: 1
+state: ZZ
+statewide:
+  - key: trial-judge-east
+    office_type: trial-judge
+    applies_to: null
+    title: Trial Judge, Fixture East Counties
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://example.test/zz/code
+        quote: 'Fixture text: the east judicial district elects two trial judges.'
+        citation: ZZ Fixture Code 15
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: trial judges serve terms of six years.'
+      citation: ZZ Fixture Code 15
+    term_limit_terms: null
+    schedule: zz_state_general
+    track_set: zz_nonpartisan
+    partisan:
+      value: false
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: judges are elected on a nonpartisan ballot.'
+      citation: ZZ Fixture Code 16
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: { county_union: east }
+    wikidata_position: Q4115189
+    roster_url: null
+county_sets:
+  - id: east
+    name: Fixture East Counties
+    counties: ['99001', '99003']
+    source_url: https://example.test/zz/code
+    quote: 'Fixture text: the east judicial district consists of Fixture One County and Fixture Three County.'
+    citation: ZZ Fixture Code 15

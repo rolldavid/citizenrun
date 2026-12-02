@@ -1,0 +1,105 @@
+schema_version: 1
+state: ZZ
+county_pay: statute
+government_types:
+  - key: county
+    kind: county
+    unit_type_codes: [1]
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: each county is governed by a board of commissioners elected by its voters.'
+      citation: ZZ Fixture Code 1
+    offices:
+      - key: county-commissioner
+        office_type: county-commission
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://example.test/zz/code
+            quote: 'Fixture text: the board of commissioners has five members elected at large.'
+            citation: ZZ Fixture Code 2
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://example.test/zz/code
+          quote: 'Fixture text: the board of commissioners has five members elected at large.'
+          citation: ZZ Fixture Code 2
+        stagger:
+          - { group: A, seats: 3, every: 4, first: 2026 }
+          - { group: B, seats: 2, every: 4, first: 2028 }
+        term_years:
+          value: 4
+          source_url: https://example.test/zz/code
+          quote: 'Fixture text: commissioners serve staggered terms of four years.'
+          citation: ZZ Fixture Code 3
+        term_limit_terms: null
+        schedule: zz_county_general
+        track_set: zz_partisan
+        partisan:
+          value: true
+          source_url: https://example.test/zz/code
+          quote: 'Fixture text: county officers are nominated by party primaries.'
+          citation: ZZ Fixture Code 4
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://example.test/zz/code
+            quote: 'Fixture text: the board of commissioners adopts the county zoning ordinance.'
+            citation: ZZ Fixture Code 5
+        pay: { rule: county_pay }
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: sheriff
+        office_type: sheriff
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://example.test/zz/code
+            quote: 'Fixture text: each county elects one sheriff.'
+            citation: ZZ Fixture Code 6
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://example.test/zz/code
+          quote: 'Fixture text: the sheriff serves a term of four years.'
+          citation: ZZ Fixture Code 6
+        term_limit_terms: null
+        schedule: zz_county_general
+        track_set: zz_partisan
+        partisan:
+          value: true
+          source_url: https://example.test/zz/code
+          quote: 'Fixture text: county officers are nominated by party primaries.'
+          citation: ZZ Fixture Code 4
+        powers: []
+        pay:
+          kind: salary
+          amount_cents: 8000000
+          period: year
+          source_url: https://example.test/zz/code
+          quote: 'Fixture text: the sheriff receives an annual salary of 80,000 dollars.'
+          citation: ZZ Fixture Code 7
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

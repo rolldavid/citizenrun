@@ -1,0 +1,153 @@
+schema_version: 1
+state: ZZ
+calendar_pages:
+  - url: https://example.test/zz/calendar
+    scope: state
+    notes: Fixture election calendar
+parties_with_primaries: [democratic, republican]
+statewide:
+  - key: governor
+    office_type: governor
+    applies_to: null
+    title: Governor
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://example.test/zz/code
+        quote: 'Fixture text: the executive power is vested in a governor elected by the voters of the state.'
+        citation: ZZ Fixture Code 12
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: the governor and the treasurer serve terms of four years.'
+      citation: ZZ Fixture Code 12
+    term_limit_terms: null
+    schedule: zz_state_general
+    track_set: zz_partisan
+    partisan:
+      value: true
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: state executive officers are nominated by party primaries.'
+      citation: ZZ Fixture Code 13
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: treasurer
+    office_type: state-treasurer
+    applies_to: null
+    title: State Treasurer
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://example.test/zz/code
+        quote: 'Fixture text: the voters of the state elect one treasurer.'
+        citation: ZZ Fixture Code 14
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: the governor and the treasurer serve terms of four years.'
+      citation: ZZ Fixture Code 12
+    term_limit_terms: null
+    schedule: zz_state_general
+    track_set: zz_partisan
+    partisan:
+      value: true
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: state executive officers are nominated by party primaries.'
+      citation: ZZ Fixture Code 13
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: Q4115189
+    roster_url: null
+legislature:
+  - office_type: state-senate
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - { group: A, districts: odd, every: 4, first: 2026 }
+      - { group: B, districts: even, every: 4, first: 2028 }
+    term_years:
+      value: 4
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: senators serve terms of four years, half of them elected every two years.'
+      citation: ZZ Fixture Code 17
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: members of the legislature are nominated by party primaries.'
+      citation: ZZ Fixture Code 18
+    pay: null
+    schedule: zz_state_general
+    track_set: zz_partisan
+    powers: []
+    eligibility: []
+    job_restrictions: []
+  - office_type: state-house
+    title: 'State Representative, District {label}, {position}'
+    seats_per_district:
+      count:
+        value: 2
+        source_url: https://example.test/zz/code
+        quote: 'Fixture text: each house district elects two representatives, in positions one and two.'
+        citation: ZZ Fixture Code 19
+      arrangement: positions
+      position_label_pattern: 'Position {n}'
+    district_groups:
+      - { group: A, districts: all, every: 2, first: 2026 }
+    term_years:
+      value: 2
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: representatives serve terms of two years.'
+      citation: ZZ Fixture Code 19
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: members of the legislature are nominated by party primaries.'
+      citation: ZZ Fixture Code 18
+    pay: null
+    schedule: zz_state_general
+    track_set: zz_partisan
+    powers: []
+    eligibility: []
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: candidates for Congress are nominated by party primaries.'
+      citation: ZZ Fixture Code 20
+    schedule: zz_state_general
+    track_set: zz_partisan
+  us_senate:
+    partisan:
+      value: true
+      source_url: https://example.test/zz/code
+      quote: 'Fixture text: candidates for Congress are nominated by party primaries.'
+      citation: ZZ Fixture Code 20
+    schedule: zz_state_general
+    track_set: zz_partisan
+eligibility_common: []

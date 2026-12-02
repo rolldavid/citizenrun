@@ -1,0 +1,346 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import { parseYaml } from '../lib/yaml.ts';
+import { loadReferenceIds } from '../stages/shared/reference.ts';
+import { repoRoot } from '../stages/shared/repo.ts';
+import { checkFragment, fragmentPath, mergeFragments, serializeTemplate } from './fragments.ts';
+import type { FragmentFile, MergeResult } from './fragments.ts';
+import { readFragmentFiles } from './load.ts';
+
+const FIXTURES = join(import.meta.dirname, '__fixtures__');
+const FRAGMENTS = join(FIXTURES, 'fragments');
+
+async function zzTemplate(): Promise<unknown> {
+  return parseYaml(await readFile(join(FIXTURES, 'zz-template.yaml'), 'utf8'), 'zz-template.yaml');
+}
+
+async function mergeFolder(name: string): Promise<MergeResult> {
+  return mergeFragments(await readFragmentFiles(join(FRAGMENTS, name)));
+}
+
+function merged(result: MergeResult): Readonly<Record<string, unknown>> {
+  if (!result.ok) {
+    throw new Error(`expected a merge, got ${JSON.stringify(result.errors)}`);
+  }
+  return result.template;
+}
+
+const Keyed = z.array(z.looseObject({ key: z.string() }));
+const Types = z.array(z.looseObject({ key: z.string(), offices: Keyed }));
+const Pages = z.array(z.looseObject({ url: z.string() }));
+
+function header(state = 'ZZ'): string {
+  return `schema_version: 1\nstate: ${state}\n`;
+}
+
+const STATE_YAML: FragmentFile = {
+  file: 'state.yaml',
+  text: `${header()}name: Fixture State\nrules_module: zz\nnotes: null\n`,
+};
+
+function page(url: string): string {
+  return `  - url: ${url}\n    scope: state\n    notes: null\n`;
+}
+
+describe('mergeFragments', () => {
+  it('the fragments of zz merge into zz-template', async () => {
+    const template = merged(await mergeFolder('zz'));
+    expect(template).toEqual(await zzTemplate());
+    expect(Object.keys(template)).toEqual(
+      Object.keys(z.record(z.string(), z.unknown()).parse(await zzTemplate())),
+    );
+  });
+
+  it('fragments merge in the fixed order', () => {
+    // Given out of order: party before statewide; the merge follows FRAGMENT_ORDER.
+    const result = mergeFragments([
+      {
+        file: 'party.yaml',
+        text: `${header()}calendar_pages:\n${page('https://example.test/zz/party')}`,
+      },
+      {
+        file: 'courts.yaml',
+        text: `${header()}calendar_pages:\n${page('https://example.test/zz/courts')}statewide: []\n`,
+      },
+      STATE_YAML,
+      {
+        file: 'statewide.yaml',
+        text: `${header()}calendar_pages:\n${page('https://example.test/zz/a')}${page('https://example.test/zz/b')}eligibility_common: []\n`,
+      },
+    ]);
+    const template = merged(result);
+    expect(Pages.parse(template['calendar_pages']).map((p) => p.url)).toEqual([
+      'https://example.test/zz/a',
+      'https://example.test/zz/b',
+      'https://example.test/zz/courts',
+      'https://example.test/zz/party',
+    ]);
+    expect(template['statewide']).toEqual([]);
+    expect(template['special_districts']).toEqual([]);
+    if (result.ok) {
+      expect(fragmentPath('calendar_pages.2.url', result.provenance)).toBe(
+        'courts.yaml: calendar_pages.0.url',
+      );
+      expect(fragmentPath('calendar_pages.1', result.provenance)).toBe(
+        'statewide.yaml: calendar_pages.1',
+      );
+      expect(fragmentPath('calendar_pages', result.provenance)).toBe('calendar_pages');
+      expect(fragmentPath('name', result.provenance)).toBe('state.yaml: name');
+    }
+  });
+
+  it('statewide entries concatenate in the fixed order with their provenance', async () => {
+    const result = await mergeFolder('zz');
+    const template = merged(result);
+    expect(Keyed.parse(template['statewide']).map((e) => e.key)).toEqual([
+      'governor',
+      'treasurer',
+      'trial-judge-east',
+    ]);
+    if (result.ok) {
+      expect(fragmentPath('statewide.2.term_years.value', result.provenance)).toBe(
+        'courts.yaml: statewide.0.term_years.value',
+      );
+      expect(fragmentPath('government_types.1.offices.0.key', result.provenance)).toBe(
+        'municipal.yaml: government_types.0.offices.0.key',
+      );
+      expect(fragmentPath('party_committee.offices.0', result.provenance)).toBe(
+        'party.yaml: party_committee.offices.0',
+      );
+    }
+  });
+
+  it('an extension entry adds offices to its government type', async () => {
+    const result = await mergeFolder('zz-extension');
+    const template = merged(result);
+    const types = Types.parse(template['government_types']);
+    expect(types).toHaveLength(1);
+    expect(types[0]?.key).toBe('county');
+    expect(types[0]?.offices.map((office) => office.key)).toEqual([
+      'county-commissioner',
+      'sheriff',
+      'county-trial-judge',
+    ]);
+    if (result.ok) {
+      expect(fragmentPath('government_types.0.offices.2.term_years', result.provenance)).toBe(
+        'courts.yaml: government_types.0.offices.0.term_years',
+      );
+      expect(fragmentPath('government_types.0.offices.1.pay', result.provenance)).toBe(
+        'counties.yaml: government_types.0.offices.1.pay',
+      );
+    }
+  });
+
+  it.each([
+    [
+      'bad-extension-no-full',
+      'courts.yaml: government_types.0.key',
+      'no full government type has this key',
+    ],
+    [
+      'bad-two-full-entries',
+      'municipal.yaml: government_types.0.key',
+      'duplicate government type key',
+    ],
+    ['bad-duplicate-statewide', 'courts.yaml: statewide.0.key', 'duplicate office key'],
+    [
+      'bad-duplicate-office',
+      'courts.yaml: government_types.0.offices.0.key',
+      'duplicate office key',
+    ],
+    ['bad-duplicate-county-set', 'courts.yaml: county_sets.0.id', 'duplicate county set id'],
+    [
+      'bad-duplicate-special-district',
+      'special-districts.yaml: special_districts.2.key',
+      'duplicate special district key',
+    ],
+    [
+      'bad-key-not-allowed',
+      'party.yaml: eligibility_common',
+      'the party fragment may not carry this key',
+    ],
+    ['bad-state-differs', 'party.yaml: state', "the state differs from state.yaml's"],
+    [
+      'bad-unknown-file',
+      'notes.yaml: file',
+      'a template folder holds only state.yaml and the family fragments',
+    ],
+  ])('the merge error of %s names the fragment file and path', async (folder, path, message) => {
+    const result = await mergeFolder(folder);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors).toEqual([{ path, message }]);
+    }
+  });
+
+  it('an office type outside the family fails', async () => {
+    const result = await mergeFolder('bad-office-type-family');
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors).toEqual([
+        {
+          path: 'counties.yaml: government_types.0.offices.0.office_type',
+          message:
+            'office type school-board belongs to the schools family, not the counties family',
+        },
+      ]);
+    }
+  });
+
+  it('a full entry of a kind another family owns fails', () => {
+    const result = mergeFragments([
+      STATE_YAML,
+      {
+        file: 'courts.yaml',
+        text: `${header()}government_types:\n  - key: county\n    kind: county\n    unit_type_codes: null\n    school_levels: null\n    elected:\n      value: false\n      source_url: https://example.test/zz/code\n      quote: 'Fixture text: no county government.'\n      citation: ZZ Fixture Code 1\n    offices: []\n`,
+      },
+    ]);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors).toEqual([
+        {
+          path: 'courts.yaml: government_types.0.kind',
+          message: 'a full county entry belongs to the counties fragment',
+        },
+      ]);
+    }
+  });
+
+  it('a folder without state.yaml does not merge', () => {
+    expect(mergeFragments([{ file: 'party.yaml', text: header() }])).toEqual({
+      ok: false,
+      errors: [{ path: 'state.yaml: file', message: 'the folder has no state.yaml' }],
+    });
+  });
+
+  it('a fragment that does not parse is named with its line', () => {
+    const result = mergeFragments([STATE_YAML, { file: 'party.yaml', text: `${header()}a: [\n` }]);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.every((error) => error.path.startsWith('party.yaml: line '))).toBe(true);
+    }
+  });
+
+  it('a shape error inside a government type is named in its fragment', async () => {
+    const files = await readFragmentFiles(join(FRAGMENTS, 'zz'));
+    const broken = files.map((f) =>
+      f.file === 'municipal.yaml'
+        ? { ...f, text: f.text.replace("label_pattern: 'District {n}'", 'label_pattern: 7') }
+        : f,
+    );
+    const result = mergeFragments(broken);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.map((error) => error.path)).toEqual([
+        'municipal.yaml: government_types.0.offices.0.seats.label_pattern',
+      ]);
+    }
+  });
+
+  it('serializes the merged template with the keys in schema order', async () => {
+    const template = merged(await mergeFolder('zz'));
+    const text = serializeTemplate({ notes: template['notes'], ...template });
+    expect(parseYaml(text, 'merged')).toEqual(await zzTemplate());
+    expect(text.split('\n')[0]).toBe('schema_version: 1');
+  });
+});
+
+describe('checkFragment', () => {
+  it('passes each family fragment of zz', async () => {
+    const reference = await loadReferenceIds(repoRoot());
+    for (const family of [
+      'statewide',
+      'counties',
+      'municipal',
+      'special-districts',
+      'courts',
+      'party',
+    ] as const) {
+      const text = await readFile(join(FRAGMENTS, 'zz', `${family}.yaml`), 'utf8');
+      expect(checkFragment(text, family, reference, { state: 'ZZ' }), family).toEqual({ ok: true });
+    }
+  });
+
+  it('fails an office type data/office-types.yaml lacks, and one outside the family', async () => {
+    const reference = await loadReferenceIds(repoRoot());
+    const text = await readFile(join(FRAGMENTS, 'zz', 'counties.yaml'), 'utf8');
+    expect(
+      checkFragment(
+        text.replace('office_type: sheriff', 'office_type: no-such-type'),
+        'counties',
+        reference,
+      ),
+    ).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: 'counties.yaml: government_types.0.offices.1.office_type',
+          message: 'unknown office type',
+        },
+      ],
+    });
+    expect(
+      checkFragment(
+        text.replace('office_type: sheriff', 'office_type: mayor'),
+        'counties',
+        reference,
+      ),
+    ).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: 'counties.yaml: government_types.0.offices.1.office_type',
+          message: 'office type mayor belongs to the municipal family, not the counties family',
+        },
+      ],
+    });
+  });
+
+  it('fails a duplicate key inside the fragment, a foreign key, a placeholder and another state', async () => {
+    const reference = await loadReferenceIds(repoRoot());
+    const text = await readFile(join(FRAGMENTS, 'zz', 'counties.yaml'), 'utf8');
+    expect(
+      checkFragment(
+        text.replace('- key: sheriff', '- key: county-commissioner'),
+        'counties',
+        reference,
+      ),
+    ).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: 'counties.yaml: government_types.0.offices.1.key',
+          message: 'duplicate office key',
+        },
+      ],
+    });
+    expect(checkFragment(`${text}notes: null\n`, 'counties', reference)).toEqual({
+      ok: false,
+      errors: [
+        { path: 'counties.yaml: notes', message: 'the counties fragment may not carry this key' },
+      ],
+    });
+    const placeholder = text.replace("'{jurisdiction} Sheriff'", "'<<placeholder: title>>'");
+    const line = text.split('\n').findIndex((l) => l.includes("'{jurisdiction} Sheriff'")) + 1;
+    expect(checkFragment(placeholder, 'counties', reference)).toEqual({
+      ok: false,
+      errors: [{ path: `counties.yaml: line ${String(line)}`, message: 'placeholder' }],
+    });
+    expect(checkFragment(placeholder, 'counties', reference, { isFixture: true })).toEqual({
+      ok: true,
+    });
+    expect(checkFragment(text, 'counties', reference, { state: 'YY' })).toEqual({
+      ok: false,
+      errors: [{ path: 'counties.yaml: state', message: 'the state differs from the folder name' }],
+    });
+  });
+
+  it('allows a local pension board in a government type of any family', async () => {
+    const reference = await loadReferenceIds(repoRoot());
+    const text = await readFile(join(FRAGMENTS, 'zz', 'counties.yaml'), 'utf8');
+    const pension = text.replace('office_type: sheriff', 'office_type: pension-board');
+    expect(checkFragment(pension, 'counties', reference)).toEqual({ ok: true });
+  });
+});

@@ -1,0 +1,50 @@
+schema_version: 1
+state: YY
+party_committee:
+  selection:
+    value: primary_ballot
+    source_url: https://example.test/zz/code
+    quote: 'Fixture text: precinct committee members are elected on the primary ballot of their party.'
+    citation: ZZ Fixture Code 24
+  unit: precinct
+  seats_rule:
+    value: one per precinct per party
+    source_url: https://example.test/zz/code
+    quote: 'Fixture text: each party elects one precinct committee member in each precinct.'
+    citation: ZZ Fixture Code 24
+  term_years: null
+  parties: [democratic, republican]
+  offices:
+    - key: precinct-committee
+      office_type: party-precinct-committee
+      applies_to: null
+      title: '{jurisdiction} Precinct Committee Member'
+      seats:
+        arrangement: at_large
+        count:
+          value: 1
+          source_url: https://example.test/zz/code
+          quote: 'Fixture text: each party elects one precinct committee member in each precinct.'
+          citation: ZZ Fixture Code 24
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: zz_state_primary
+      track_set: zz_party
+      partisan:
+        value: true
+        source_url: https://example.test/zz/code
+        quote: 'Fixture text: precinct committee members are elected on the primary ballot of their party.'
+        citation: ZZ Fixture Code 24
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
