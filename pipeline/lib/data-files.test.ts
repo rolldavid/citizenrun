@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { TRAINING_LINKS } from '@citizenrun/rules';
 import { BSearchSynonymSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { stringify } from 'yaml';
+import { parse, stringify } from 'yaml';
 import type { z } from 'zod';
 import { renderPhrasesYaml } from '../extract/phrases-draft.ts';
 import { SEED_PHRASES, phraseKey } from './data-files-phrases.ts';
@@ -50,6 +50,7 @@ import type {
   SourceEntry,
 } from './data-files.ts';
 import { dataDir } from './paths.ts';
+import { PIPELINE_STATES } from './states.ts';
 import { DataFileError, parseYamlWith } from './yaml.ts';
 
 function problemsOf<T>(text: string, schema: z.ZodType<T>): readonly string[] {
@@ -985,6 +986,48 @@ describe('data/medsl-office-map.yaml', () => {
     const rows = await loadMedslOfficeMap();
     expect(Object.isFrozen(rows)).toBe(true);
     expect(Object.keys(DATA_FILE_LOADERS)).toContain('medslOfficeMap');
+  });
+
+  it('every entry meets the matching rule, none mapped by judgement', async () => {
+    const types = parse(await readFile(join(dataDir(), 'office-types.yaml'), 'utf8')) as {
+      id: string;
+      name: string;
+      aliases?: string[];
+    }[];
+    /** The one office type whose upper-cased name or alias the string equals, else null. */
+    function ruleType(state: string, office: string): string | null {
+      const key = office
+        .replace(/[^A-Z ]/g, '')
+        .replace(/ +/g, ' ')
+        .trim();
+      if (key === 'STATE HOUSE') return 'state-house';
+      if (state === 'NE' && key === 'STATE LEGISLATURE') return 'state-senate';
+      const hits = types.filter(
+        (type) =>
+          type.name.toUpperCase() === key ||
+          (type.aliases ?? []).some((alias) => alias.toUpperCase() === key),
+      );
+      return hits.length === 1 ? (hits[0]?.id ?? null) : null;
+    }
+    const wrong = (await loadMedslOfficeMap()).filter(
+      (row) => ruleType(row.state, row.office) !== row.office_type_id,
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it('maps the legislature of every state whose MEDSL returns hold one', async () => {
+    const legislative = new Set(
+      (await loadMedslOfficeMap())
+        .filter(
+          (row) => row.office_type_id === 'state-house' || row.office_type_id === 'state-senate',
+        )
+        .map((row) => row.state),
+    );
+    // DC has no legislature; LA, MS and VA elect theirs in odd years; the one MEDSL year read for
+    // MD (2024) has no legislative race; and WA's 2024 legislative rows are LOCAL rows, never read.
+    const without = new Set(['DC', 'LA', 'MD', 'MS', 'VA', 'WA']);
+    const states = PIPELINE_STATES.map((state) => state.code).filter((code) => !without.has(code));
+    expect(states.filter((code) => !legislative.has(code))).toEqual([]);
   });
 
   it('a duplicate state and office pair is refused', async () => {
