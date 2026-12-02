@@ -149,7 +149,7 @@ describe('CalendarList', () => {
       expect(within(root).queryAllByRole('heading'), state).toHaveLength(ALL[state].months.length);
       for (const link of root.querySelectorAll<HTMLElement>('a, [role="link"]')) {
         expect(link.getAttribute('aria-label') ?? '', state).toMatch(
-          /^.+, [A-Z][a-z]{2} \d{1,2}, opens in your browser$/,
+          /^\d{1,2} [A-Z][a-z]{2}, .+, opens in your browser$/,
         );
       }
       // The chevron of a link is decoration.
@@ -215,22 +215,26 @@ describe('CalendarList', () => {
   it('rows read in order', () => {
     const root = draw(STATES.twoMonths);
     const first = within(root).getByTestId('gallery.calendar-list-two-months-nov-2');
-    expect(textsOf(first)).toEqual(['2', 'Mon', 'Filing opens']);
+    // A word space after each part that another follows.
+    expect(textsOf(first)).toEqual(['2', ' ', 'Mon', ' ', 'Filing opens']);
     const deadline = within(root).getByTestId('gallery.calendar-list-two-months-nov-27');
     expect(textsOf(deadline)).toEqual([
       '27',
+      ' ',
       'Fri',
+      ' ',
       'Filing deadline',
+      ' ',
       'Closes at 12:00 noon Eastern',
     ]);
     // The rows of a month in the order given, then the next month.
     expect(root.textContent).toBe(
       'November 2026' +
-        '2MonFiling opens' +
-        '20FriPetitions due' +
-        '27FriFiling deadlineCloses at 12:00 noon Eastern' +
+        '2 Mon Filing opens' +
+        '20 Fri Petitions due' +
+        '27 Fri Filing deadline Closes at 12:00 noon Eastern' +
         'March 2027' +
-        '2TueElection day',
+        '2 Tue Election day',
     );
     // Never a day count, and no time but the one the caller gave.
     expect(root.textContent).not.toMatch(/days? (left|to)/);
@@ -240,7 +244,7 @@ describe('CalendarList', () => {
   it('a dated link', () => {
     const root = draw(STATES.withLinks);
     const link = screen.getByRole('link', {
-      name: 'Filing deadline, Fri 27, opens in your browser',
+      name: '27 Fri, Filing deadline. Closes at 12:00 noon Eastern, opens in your browser',
     });
     expect(link.getAttribute('href')).toBe(ELECTIONS);
     expect(link.getAttribute('data-testid')).toBe('gallery.calendar-list-with-links-nov-27');
@@ -268,9 +272,61 @@ describe('CalendarList', () => {
       ],
       testID: 'probe.calendar',
     });
-    const path = within(inside).getByRole('link', { name: 'Filing deadline, Fri 27' });
+    const path = within(inside).getByRole('link', { name: '27 Fri, Filing deadline' });
     expect(path.getAttribute('href')).toBe('/settings/calendar');
     expect(path.getAttribute('target')).toBeNull();
+  });
+
+  it('a link says the words its row prints, one after another', () => {
+    // The words of a text: letters and digits, apart at anything else.
+    const words = (text: string | null): string[] =>
+      (text ?? '')
+        .toLowerCase()
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter((word) => word !== '');
+    for (const scale of [1, 1.3]) {
+      const root = draw(STATES.withLinks, { textScale: scale });
+      const links = within(root).getAllByRole('link');
+      expect(links).toHaveLength(4);
+      for (const link of links) {
+        // The day, the weekday, the event and the note, then what an outside link adds.
+        const printed = words(link.textContent);
+        expect(words(link.getAttribute('aria-label')).slice(0, printed.length)).toEqual(printed);
+        // Each space is out of the row's layout and hidden from a screen reader.
+        const spaces = [...link.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].filter(
+          (part) => part.textContent === ' ',
+        );
+        expect(spaces.length).toBeGreaterThanOrEqual(2);
+        for (const space of spaces) {
+          expect(space.parentElement?.style.position).toBe('absolute');
+        }
+      }
+    }
+    // A note that ends its sentence is said without the full stop, before what the link adds.
+    const noted = draw({
+      months: [
+        {
+          id: '2026-11',
+          label: 'November 2026',
+          days: [
+            {
+              id: 'nov-27',
+              day: '27',
+              weekday: 'Fri',
+              event: 'Filing deadline',
+              note: 'Closes at 12:00 noon Eastern.',
+              href: ELECTIONS,
+            },
+          ],
+        },
+      ],
+      testID: 'probe.calendar',
+    });
+    const link = within(noted).getByRole('link');
+    expect(link.getAttribute('aria-label')).toBe(
+      '27 Fri, Filing deadline. Closes at 12:00 noon Eastern, opens in your browser',
+    );
+    expect(link.textContent).toBe('27 Fri Filing deadline Closes at 12:00 noon Eastern.');
   });
 
   it('the footer comes last', () => {

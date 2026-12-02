@@ -5,6 +5,7 @@ import type { ViewStyle } from 'react-native';
 
 import { size, space } from '@/ui/tokens';
 
+import { WordSpace } from './fact-row';
 import { Icon } from './icon';
 import { Link } from './link';
 import { Rule } from './rule';
@@ -44,7 +45,13 @@ const NOTE: ViewStyle = { marginTop: space.x1 };
 const CHEVRON: ViewStyle = { marginLeft: space.x3 };
 const FOOTER: ViewStyle = { marginTop: space.x4 };
 
-/** One dated row: the day over its weekday, then the event over its note. */
+/** A sentence's last full stop, which the words said after it in a name replace. */
+const LAST_STOP = /\.$/;
+
+/**
+ * One dated row: the day over its weekday, then the event over its note. Each part stands in a box
+ * of its own, so a word space parts it from the next in the page's text.
+ */
 function DayRow({ day, testID }: { day: CalendarDay; testID: string }): JSX.Element {
   const { t } = useTranslation('common');
   const parts = (
@@ -53,14 +60,17 @@ function DayRow({ day, testID }: { day: CalendarDay; testID: string }): JSX.Elem
         <Text role="numeralTitle" tabular={true}>
           {day.day}
         </Text>
+        <WordSpace />
         <Text role="caption" tone="secondary">
           {day.weekday}
         </Text>
+        <WordSpace />
       </View>
       <View style={EVENT}>
         <Text role="label">{day.event}</Text>
         {day.note === null ? null : (
           <View style={NOTE}>
+            <WordSpace />
             <Text role="caption" tone="primary">
               {day.note}
             </Text>
@@ -76,12 +86,15 @@ function DayRow({ day, testID }: { day: CalendarDay; testID: string }): JSX.Elem
       </View>
     );
   }
+  // A link says everything its row prints, in the order it is drawn: the day, the weekday, the
+  // event, then the note.
+  const said = day.note === null ? day.event : `${day.event}. ${day.note.replace(LAST_STOP, '')}`;
   return (
     <Link
       href={day.href}
       external={day.href.startsWith('https://')}
       variant="bare"
-      label={t('ui.calendar.day', { event: day.event, weekday: day.weekday, day: day.day })}
+      label={t('ui.calendar.day', { event: said, weekday: day.weekday, day: day.day })}
       testID={testID}
     >
       <View style={ROW}>
