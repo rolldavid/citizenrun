@@ -1,14 +1,26 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadReferenceIds } from '../stages/shared/reference.ts';
 import { repoRoot } from '../stages/shared/repo.ts';
 import { ZZ_RULES } from './__fixtures__/zz-rules.ts';
-import { fragmentTemplateForTest } from './testing.ts';
+import { copyFragmentFixture, fragmentTemplateForTest } from './testing.ts';
 import { validateTemplateText } from './validate.ts';
 
-const ZZ = join(import.meta.dirname, '__fixtures__', 'fragments', 'zz');
+let root: string;
+let ZZ: string;
+let EXTENSION: string;
+
+beforeAll(async () => {
+  root = await mkdtemp(join(tmpdir(), 'fragment-test-'));
+  ZZ = await copyFragmentFixture('zz', join(root, 'zz'));
+  EXTENSION = await copyFragmentFixture('zz-extension', join(root, 'zx'));
+});
+
+afterAll(async () => {
+  await rm(root, { recursive: true, force: true });
+});
 
 const STUBBED: Readonly<Record<string, readonly string[]>> = {
   'state.yaml': [
@@ -123,13 +135,7 @@ describe('fragmentTemplateForTest', () => {
   });
 
   it('stubs the full government type an extension entry needs', async () => {
-    const path = join(
-      import.meta.dirname,
-      '__fixtures__',
-      'fragments',
-      'zz-extension',
-      'courts.yaml',
-    );
+    const path = join(EXTENSION, 'courts.yaml');
     const result = await fragmentTemplateForTest(path);
     expect(result.stubbed[0]).toBe('government_types:county');
     expect(result.stubbed).not.toContain('government_types');

@@ -1,6 +1,6 @@
 // Test-only: one family fragment as a whole template, so a family's tests run before its state's
 // folder has state.yaml (D-951). Imported only by tests.
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { stringify } from 'yaml';
 import { z } from 'zod';
@@ -20,6 +20,37 @@ import type { GovernmentType, StateTemplate } from './schema.ts';
 import { STATES_WITHOUT_SLDL } from './validate.ts';
 
 const ZZ_TEMPLATE = join(import.meta.dirname, '__fixtures__', 'zz-template.yaml');
+const FRAGMENT_FIXTURES = join(import.meta.dirname, '__fixtures__', 'fragments');
+/** Hand-written fixture files carry this prefix, which keeps them apart from saved samples. */
+const FIXTURE_PREFIX = 'zz-';
+
+/**
+ * The files of the fragment fixture folder `name` (`__fixtures__/fragments/<name>/`) under their
+ * fragment file names, each stored with the `zz-` prefix of hand-written fixtures.
+ */
+export async function fragmentFixtureFiles(name: string): Promise<readonly FragmentFile[]> {
+  const dir = join(FRAGMENT_FIXTURES, name);
+  const out: FragmentFile[] = [];
+  for (const stored of (await readdir(dir)).sort()) {
+    if (!stored.startsWith(FIXTURE_PREFIX)) {
+      throw new Error(`${name}/${stored} lacks the ${FIXTURE_PREFIX} prefix of a fixture`);
+    }
+    out.push({
+      file: stored.slice(FIXTURE_PREFIX.length),
+      text: await readFile(join(dir, stored), 'utf8'),
+    });
+  }
+  return out;
+}
+
+/** The fragment fixture folder `name` written to the folder `dest` as a template folder. */
+export async function copyFragmentFixture(name: string, dest: string): Promise<string> {
+  await mkdir(dest, { recursive: true });
+  for (const { file, text } of await fragmentFixtureFiles(name)) {
+    await writeFile(join(dest, file), text);
+  }
+  return dest;
+}
 const HEADER_KEYS: ReadonlySet<string> = new Set([
   'schema_version',
   'state',

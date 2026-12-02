@@ -1,4 +1,4 @@
-import { copyFile, cp, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -13,9 +13,9 @@ import {
   listTemplateFolders,
   readTemplateFile,
 } from './load.ts';
+import { copyFragmentFixture } from './testing.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__');
-const FRAGMENTS = join(FIXTURES, 'fragments');
 const ZZ_TEMPLATE = join(FIXTURES, 'zz-template.yaml');
 
 let dir: string;
@@ -29,7 +29,7 @@ afterEach(async () => {
 });
 
 async function copyFolder(name: string, as: string): Promise<void> {
-  await cp(join(FRAGMENTS, name), join(dir, as), { recursive: true });
+  await copyFragmentFixture(name, join(dir, as));
 }
 
 describe('template loader', () => {

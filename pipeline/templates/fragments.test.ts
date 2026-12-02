@@ -7,17 +7,22 @@ import { loadReferenceIds } from '../stages/shared/reference.ts';
 import { repoRoot } from '../stages/shared/repo.ts';
 import { checkFragment, fragmentPath, mergeFragments, serializeTemplate } from './fragments.ts';
 import type { FragmentFile, MergeResult } from './fragments.ts';
-import { readFragmentFiles } from './load.ts';
+import { fragmentFixtureFiles } from './testing.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__');
-const FRAGMENTS = join(FIXTURES, 'fragments');
 
 async function zzTemplate(): Promise<unknown> {
   return parseYaml(await readFile(join(FIXTURES, 'zz-template.yaml'), 'utf8'), 'zz-template.yaml');
 }
 
+async function zzFragment(file: string): Promise<string> {
+  const found = (await fragmentFixtureFiles('zz')).find((f) => f.file === file);
+  if (found === undefined) throw new Error(`no fixture ${file}`);
+  return found.text;
+}
+
 async function mergeFolder(name: string): Promise<MergeResult> {
-  return mergeFragments(await readFragmentFiles(join(FRAGMENTS, name)));
+  return mergeFragments(await fragmentFixtureFiles(name));
 }
 
 function merged(result: MergeResult): Readonly<Record<string, unknown>> {
@@ -224,7 +229,7 @@ describe('mergeFragments', () => {
   });
 
   it('a shape error inside a government type is named in its fragment', async () => {
-    const files = await readFragmentFiles(join(FRAGMENTS, 'zz'));
+    const files = await fragmentFixtureFiles('zz');
     const broken = files.map((f) =>
       f.file === 'municipal.yaml'
         ? { ...f, text: f.text.replace("label_pattern: 'District {n}'", 'label_pattern: 7') }
@@ -258,14 +263,14 @@ describe('checkFragment', () => {
       'courts',
       'party',
     ] as const) {
-      const text = await readFile(join(FRAGMENTS, 'zz', `${family}.yaml`), 'utf8');
+      const text = await zzFragment(`${family}.yaml`);
       expect(checkFragment(text, family, reference, { state: 'ZZ' }), family).toEqual({ ok: true });
     }
   });
 
   it('fails an office type data/office-types.yaml lacks, and one outside the family', async () => {
     const reference = await loadReferenceIds(repoRoot());
-    const text = await readFile(join(FRAGMENTS, 'zz', 'counties.yaml'), 'utf8');
+    const text = await zzFragment('counties.yaml');
     expect(
       checkFragment(
         text.replace('office_type: sheriff', 'office_type: no-such-type'),
@@ -300,7 +305,7 @@ describe('checkFragment', () => {
 
   it('fails a duplicate key inside the fragment, a foreign key, a placeholder and another state', async () => {
     const reference = await loadReferenceIds(repoRoot());
-    const text = await readFile(join(FRAGMENTS, 'zz', 'counties.yaml'), 'utf8');
+    const text = await zzFragment('counties.yaml');
     expect(
       checkFragment(
         text.replace('- key: sheriff', '- key: county-commissioner'),
@@ -339,7 +344,7 @@ describe('checkFragment', () => {
 
   it('allows a local pension board in a government type of any family', async () => {
     const reference = await loadReferenceIds(repoRoot());
-    const text = await readFile(join(FRAGMENTS, 'zz', 'counties.yaml'), 'utf8');
+    const text = await zzFragment('counties.yaml');
     const pension = text.replace('office_type: sheriff', 'office_type: pension-board');
     expect(checkFragment(pension, 'counties', reference)).toEqual({ ok: true });
   });
