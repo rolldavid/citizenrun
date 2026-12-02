@@ -18,15 +18,15 @@ import {
 import type { StateSuiteInput } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef } from '../../types.ts';
-import { ohRules } from '../oh.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
+import { ohBaseRules } from './base.ts';
 import { OH_COUNTY_CHARTER, ohCountiesPart } from './counties.ts';
 
-const rules = partRulesForTest('OH', ohCountiesPart, (year) => ohRules.holidays(year));
+const rules = partRulesForTest('OH', ohCountiesPart, (year) => ohBaseRules.holidays(year));
 const composed = composeStateRules({
   state: 'OH',
-  holidays: (year) => ohRules.holidays(year),
-  base: ohRules,
+  holidays: (year) => ohBaseRules.holidays(year),
+  base: ohBaseRules,
   parts: [ohCountiesPart],
 });
 
@@ -74,8 +74,8 @@ describe('Ohio counties family rules', () => {
     }
     expect(ohCountiesPart.schedules).toEqual([OH_COUNTY_CHARTER]);
     // Composed with the base, no id is declared twice and the base's ids are kept.
-    expect(composed.schedules).toEqual([...ohRules.schedules, OH_COUNTY_CHARTER]);
-    expect(composed.trackSets).toEqual(ohRules.trackSets);
+    expect(composed.schedules).toEqual([...ohBaseRules.schedules, OH_COUNTY_CHARTER]);
+    expect(composed.trackSets).toEqual(ohBaseRules.trackSets);
   });
 
   it('one track of each kind', () => {
@@ -110,7 +110,7 @@ describe('Ohio counties family rules', () => {
     expect(ohCountiesPart.runPlan('county-commission', 'party_primary', '2026-01-15')).toBeNull();
     for (const track of ['party_primary', 'independent'] as const) {
       const template = composed.runPlan('county-commission', track, '2026-01-15');
-      expect(template).toEqual(ohRules.runPlan('county-commission', track, '2026-01-15'));
+      expect(template).toEqual(ohBaseRules.runPlan('county-commission', track, '2026-01-15'));
       if (template === null) {
         throw new Error(`no ${track} run plan for a county council member`);
       }

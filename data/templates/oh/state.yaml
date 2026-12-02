@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'OH'
+name: 'Ohio'
+rules_module: 'oh'
+notes: 'Election years of school board members, of village mayors, clerks and treasurers, of the city officers other than the council and its president, of the judges of the courts of common pleas and their probate divisions, and of soil and water supervisors come from no cited year, so their elections read "not known yet". City school districts take the board placeholder office: R.C. 3313.02 gives their boards a range of sizes, not a count.'

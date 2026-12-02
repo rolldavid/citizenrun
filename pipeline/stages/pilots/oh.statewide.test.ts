@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
-import { ohRules } from '@citizenrun/rules/states/oh';
+import { ohBaseRules } from '@citizenrun/rules/states/oh/base';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -22,7 +22,16 @@ import { chamberEligibility } from '../expand/eligibility.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
 
-const SINGLE_FILE = join(repoRoot(), 'data', 'templates', 'oh.yaml');
+const SINGLE_FILE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'oh',
+  'single-file',
+  'zz-oh.yaml',
+);
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'oh', 'statewide.yaml');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'oh', 'statewide');
 const TODAY = '2026-12-01';
@@ -48,9 +57,9 @@ const stubSections: StateRulesPart = {
 
 const rules: StateRules = composeStateRules({
   state: 'OH',
-  holidays: (year) => ohRules.holidays(year),
+  holidays: (year) => ohBaseRules.holidays(year),
   parts: [stubSections],
-  base: ohRules,
+  base: ohBaseRules,
 });
 
 /** The member-elected trustee seats this fragment added, in order, with their seat counts. */

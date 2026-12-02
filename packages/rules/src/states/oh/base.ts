@@ -1,0 +1,1003 @@
+// Ohio deadline rules (PIPE-rules-api, D-330): the Revised Code's election dates, the 90-day
+// declaration and nonpartisan petition deadlines, the independent candidate's day before the
+// primary, the write-in declaration's 72nd day, and the canvass, with the legal holidays of R.C. 1.14
+// and its next-day rule; the party committees' terms, minor parties' primaries, county officers' pay
+// and the campaign committee's treasurer (D-317, D-318, D-479). Only the helpers of ../dates.ts and
+// the tables below.
+import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
+import {
+  addDays,
+  daysBefore,
+  firstWeekdayAfter,
+  MONDAY,
+  novemberElectionDay,
+  nthWeekdayOfMonth,
+  selectVersion,
+  SUNDAY,
+  THURSDAY,
+  TUESDAY,
+  weekdayOf,
+} from '../../dates.ts';
+import type { Holiday, HolidayCalendar, Versioned } from '../../dates.ts';
+import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
+import type {
+  Citation,
+  Computed,
+  ContestOut,
+  ContestRef,
+  IsoDate,
+  OfficeRef,
+  SignatureRule,
+  StateRules,
+  TrackOut,
+} from '../../types.ts';
+import { selectRunPlan } from '../run-plan-table.ts';
+import type { RunPlanTable } from '../run-plan-table.ts';
+
+const STATE = 'OH';
+
+const ORC = 'https://codes.ohio.gov/ohio-revised-code';
+const ORC_1_14 = `${ORC}/section-1.14`;
+const ORC_3505_32 = `${ORC}/section-3505.32`;
+const ORC_3513_041 = `${ORC}/section-3513.041`;
+const ORC_3513_251 = `${ORC}/section-3513.251`;
+const ORC_3513_253 = `${ORC}/section-3513.253`;
+const ORC_3513_254 = `${ORC}/section-3513.254`;
+const ORC_3513_257 = `${ORC}/section-3513.257`;
+const ORC_3517_10 = `${ORC}/section-3517.10`;
+
+function cite(
+  citation: string,
+  sourceUrl: string,
+  quote: string,
+  validFrom: IsoDate,
+  validTo: IsoDate | null = null,
+): Citation {
+  return { citation, sourceUrl, quote, validFrom, validTo };
+}
+
+/**
+ * One text in force over the versions the official code site lists, each version's page holding
+ * the same words: a citation per version, so a contest cites the version in force on its date.
+ */
+function versions(
+  citation: string,
+  section: string,
+  quote: string,
+  spans: readonly (readonly [IsoDate, IsoDate | null, string])[],
+): readonly Versioned<Citation>[] {
+  return spans.map(([validFrom, validTo, path]) => ({
+    validFrom,
+    validTo,
+    rule: cite(citation, `${ORC}/${section}${path}`, quote, validFrom, validTo),
+  }));
+}
+
+function inForce(table: readonly Versioned<Citation>[], date: IsoDate): Citation {
+  return selectVersion(table, date);
+}
+
+// --- election dates: R.C. 3501.01, as each version listed on the code site reads ---
+
+const R3501_01_SPANS = [
+  ['2019-10-17', '2021-09-29', '/10-17-2019'],
+  ['2021-09-30', '2023-04-06', '/9-30-2021'],
+  ['2023-04-07', '2023-10-02', '/4-7-2023'],
+  ['2023-10-03', '2025-09-29', '/10-3-2023'],
+  ['2025-09-30', '2026-03-19', '/9-30-2025'],
+  ['2026-03-20', '2026-06-15', '/3-20-2026'],
+  ['2026-06-16', null, ''],
+] as const;
+
+const MUNICIPAL_GENERAL = versions(
+  'R.C. 3501.01(B)',
+  'section-3501.01',
+  'means the election held on the first Tuesday after the first Monday in November in each odd-numbered year',
+  R3501_01_SPANS,
+);
+const STATE_GENERAL = versions(
+  'R.C. 3501.01(C)',
+  'section-3501.01',
+  'means the election held on the first Tuesday after the first Monday in November in each even-numbered year',
+  R3501_01_SPANS,
+);
+const PRIMARY_DATE = versions(
+  'R.C. 3501.01(E)(1)',
+  'section-3501.01',
+  'Primary elections shall be held on the first Tuesday after the first Monday in May of each year except in years in which a presidential primary election is held.',
+  R3501_01_SPANS,
+);
+const PRESIDENTIAL_PRIMARY_DATE = versions(
+  'R.C. 3501.01(E)(2)',
+  'section-3501.01',
+  'In years in which a presidential primary election is held, all primary elections shall be held on the third Tuesday after the first Monday in March except as otherwise authorized by a municipal or county charter.',
+  R3501_01_SPANS,
+);
+
+// --- filing: R.C. 3513.05 (the 2014 text and the 2026 text read alike here) ---
+
+const R3513_05_SPANS = [
+  ['2014-02-05', '2026-06-15', '/2-5-2014'],
+  ['2026-06-16', null, ''],
+] as const;
+
+const DECLARATION_DEADLINE = versions(
+  'R.C. 3513.05',
+  'section-3513.05',
+  'not later than four p.m. of the ninetieth day before the day of the primary election',
+  R3513_05_SPANS,
+);
+const DECLARATION_FILED_WITH_COUNTY = versions(
+  'R.C. 3513.05',
+  'section-3513.05',
+  'the petition shall be filed with the board of elections of the county',
+  R3513_05_SPANS,
+);
+const DECLARATION_SIGNERS = versions(
+  'R.C. 3513.05',
+  'section-3513.05',
+  'shall be signed by not less than fifty qualified electors',
+  R3513_05_SPANS,
+);
+const STATEWIDE_SIGNERS: Citation = cite(
+  'R.C. 3513.05',
+  `${ORC}/section-3513.05`,
+  'shall be signed by at least one thousand qualified electors',
+  '2026-06-16',
+);
+/** A minor party's candidate needs half the signers; a committee candidate the same (R.C. 3513.05). */
+const MINOR_PARTY_SIGNERS = versions(
+  'R.C. 3513.05',
+  'section-3513.05',
+  'If the declaration of candidacy declares a candidacy for party nomination or for election as a candidate of a minor party, the minimum number of signatures on such petition is one-half the minimum number provided in this section',
+  R3513_05_SPANS,
+);
+const MINOR_PARTY_STATEWIDE_SIGNERS: Citation = cite(
+  'R.C. 3513.05',
+  `${ORC}/section-3513.05`,
+  'If the declaration of candidacy declares a candidacy for party nomination or for election as a candidate of a minor party, the minimum number of signatures on such petition is one-half the minimum number provided in this section',
+  '2026-06-16',
+);
+const COMMITTEE_SIGNERS: Citation = cite(
+  'R.C. 3513.05',
+  `${ORC}/section-3513.05`,
+  'the petition shall be signed by five qualified electors',
+  '2026-06-16',
+);
+
+// --- independent candidates: R.C. 3513.257 (the text in force from 2021-09-30) ---
+
+const FROM_2021_09_30 = '2021-09-30';
+const INDEPENDENT_DEADLINE = cite(
+  'R.C. 3513.257',
+  ORC_3513_257,
+  'shall file no later than four p.m. of the day before the day of the primary election',
+  FROM_2021_09_30,
+);
+const INDEPENDENT_FILED_WITH_COUNTY = cite(
+  'R.C. 3513.257',
+  ORC_3513_257,
+  'shall be filed with the board of elections for such county',
+  FROM_2021_09_30,
+);
+const INDEPENDENT_STATEWIDE = cite(
+  'R.C. 3513.257(A)',
+  ORC_3513_257,
+  'shall be signed by no less than five thousand qualified electors',
+  FROM_2021_09_30,
+);
+const INDEPENDENT_ONE_PERCENT = cite(
+  'R.C. 3513.257(C)',
+  ORC_3513_257,
+  'shall contain a number of signatures equal to at least one per cent of those electors',
+  FROM_2021_09_30,
+);
+
+// --- nonpartisan petitions and write-ins (the texts in force from 2010-07-02) ---
+
+const FROM_2010_07_02 = '2010-07-02';
+const TOWNSHIP_DEADLINE = cite(
+  'R.C. 3513.253',
+  ORC_3513_253,
+  'not later than four p.m. of the ninetieth day before the day of the general election',
+  FROM_2010_07_02,
+);
+const TOWNSHIP_SIGNERS = cite(
+  'R.C. 3513.253',
+  ORC_3513_253,
+  'twenty-five qualified electors of the township',
+  FROM_2010_07_02,
+);
+const SCHOOL_DEADLINE = cite(
+  'R.C. 3513.254',
+  ORC_3513_254,
+  'not later than four p.m. of the ninetieth day before the day of the general election',
+  FROM_2010_07_02,
+);
+const SCHOOL_FILED_WITH = cite(
+  'R.C. 3513.254',
+  ORC_3513_254,
+  'Nominating petitions shall be filed with the board of elections',
+  FROM_2010_07_02,
+);
+const VILLAGE_DEADLINE = cite(
+  'R.C. 3513.251',
+  ORC_3513_251,
+  'not later than four p.m. of the ninetieth day before the day of the general election',
+  FROM_2010_07_02,
+);
+const VILLAGE_SIGNERS = cite(
+  'R.C. 3513.251',
+  ORC_3513_251,
+  'shall be signed by not less than ten qualified electors of the municipal corporation',
+  FROM_2010_07_02,
+);
+const WRITE_IN_DEADLINE = cite(
+  'R.C. 3513.041',
+  ORC_3513_041,
+  'before four p.m. of the seventy-second day preceding the election at which such candidacy is to be considered',
+  FROM_2010_07_02,
+);
+const WRITE_IN_FILED_WITH = cite(
+  'R.C. 3513.041',
+  ORC_3513_041,
+  'such declaration shall be filed with the board of elections of that county',
+  FROM_2010_07_02,
+);
+
+/** School board signers by the district's population (R.C. 3513.254). */
+const SCHOOL_SIGNERS: readonly {
+  readonly below: number | null;
+  readonly count: number;
+  readonly citation: Citation;
+}[] = [
+  {
+    below: 20_000,
+    count: 25,
+    citation: cite(
+      'R.C. 3513.254',
+      ORC_3513_254,
+      'shall be signed by twenty-five qualified electors of the school district',
+      FROM_2010_07_02,
+    ),
+  },
+  {
+    below: 50_000,
+    count: 75,
+    citation: cite(
+      'R.C. 3513.254',
+      ORC_3513_254,
+      'shall be signed by seventy-five qualified electors of the school district',
+      FROM_2010_07_02,
+    ),
+  },
+  {
+    below: 100_000,
+    count: 150,
+    citation: cite(
+      'R.C. 3513.254',
+      ORC_3513_254,
+      'shall be signed by one hundred fifty qualified electors of the school district',
+      FROM_2010_07_02,
+    ),
+  },
+  {
+    below: null,
+    count: 300,
+    citation: cite(
+      'R.C. 3513.254',
+      ORC_3513_254,
+      'shall be signed by three hundred qualified electors of the school district',
+      FROM_2010_07_02,
+    ),
+  },
+];
+
+// --- computation of time and holidays: R.C. 1.14 (the text in force from 2021-09-30) ---
+
+const R1_14_SPANS = [
+  ['2001-04-10', '2021-09-29', '/4-10-2001'],
+  ['2021-09-30', null, ''],
+] as const;
+const NEXT_DAY = versions(
+  'R.C. 1.14',
+  'section-1.14',
+  'except that, when the last day falls on Sunday or a legal holiday, the act may be done on the next succeeding day that is not Sunday or a legal holiday.',
+  R1_14_SPANS,
+);
+const SUNDAY_HOLIDAY = cite(
+  'R.C. 1.14',
+  ORC_1_14,
+  'If any day designated in this section as a legal holiday falls on Sunday, the next succeeding day is a legal holiday.',
+  FROM_2021_09_30,
+);
+/** Juneteenth is a legal holiday in the text in force from 2021-09-30; the 2001 text has none. */
+const FIRST_JUNETEENTH_YEAR = 2022;
+
+function holidayCite(quote: string): Citation {
+  return cite('R.C. 1.14', ORC_1_14, quote, FROM_2021_09_30);
+}
+
+function dayOf(year: number, month: number, day: number): IsoDate {
+  return `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+type HolidayRule = {
+  readonly name: string;
+  readonly date: (year: number) => IsoDate;
+  readonly citation: Citation;
+  readonly fixed: boolean; // a day of the month, which R.C. 1.14 moves from a Sunday
+  readonly from?: number; // the first year the holiday is listed
+};
+
+// The governor's or the President's appointed days are proclaimed one at a time and are not listed.
+const LEGAL_HOLIDAYS: readonly HolidayRule[] = [
+  {
+    name: "New Year's day",
+    date: (y) => dayOf(y, 1, 1),
+    citation: holidayCite("The first day of January, known as New Year's day;"),
+    fixed: true,
+  },
+  {
+    name: 'Martin Luther King day',
+    date: (y) => nthWeekdayOfMonth(y, 1, MONDAY, 3),
+    citation: holidayCite('The third Monday in January, known as Martin Luther King day;'),
+    fixed: false,
+  },
+  {
+    name: 'Washington-Lincoln day',
+    date: (y) => nthWeekdayOfMonth(y, 2, MONDAY, 3),
+    citation: holidayCite('The third Monday in February, known as Washington-Lincoln day;'),
+    fixed: false,
+  },
+  {
+    name: 'Memorial day',
+    date: (y) => nthWeekdayOfMonth(y, 5, MONDAY, -1),
+    citation: holidayCite('for the commemoration of Memorial day;'),
+    fixed: false,
+  },
+  {
+    name: 'Juneteenth day',
+    date: (y) => dayOf(y, 6, 19),
+    citation: holidayCite('The nineteenth day of June, known as Juneteenth day;'),
+    fixed: true,
+    from: FIRST_JUNETEENTH_YEAR,
+  },
+  {
+    name: 'Independence day',
+    date: (y) => dayOf(y, 7, 4),
+    citation: holidayCite('The fourth day of July, known as Independence day;'),
+    fixed: true,
+  },
+  {
+    name: 'Labor day',
+    date: (y) => nthWeekdayOfMonth(y, 9, MONDAY, 1),
+    citation: holidayCite('The first Monday in September, known as Labor day;'),
+    fixed: false,
+  },
+  {
+    name: 'Columbus day',
+    date: (y) => nthWeekdayOfMonth(y, 10, MONDAY, 2),
+    citation: holidayCite('The second Monday in October, known as Columbus day;'),
+    fixed: false,
+  },
+  {
+    name: "Veterans' day",
+    date: (y) => dayOf(y, 11, 11),
+    citation: holidayCite("The eleventh day of November, known as Veterans' day;"),
+    fixed: true,
+  },
+  {
+    name: 'Thanksgiving day',
+    date: (y) => nthWeekdayOfMonth(y, 11, THURSDAY, 4),
+    citation: holidayCite('The fourth Thursday in November, known as Thanksgiving day;'),
+    fixed: false,
+  },
+  {
+    name: 'Christmas day',
+    date: (y) => dayOf(y, 12, 25),
+    citation: holidayCite('The twenty-fifth day of December, known as Christmas day;'),
+    fixed: true,
+  },
+];
+
+const FIRST_HOLIDAY_YEAR = 1990;
+const LAST_HOLIDAY_YEAR = 2100;
+
+function ohHolidays(year: number): HolidayCalendar {
+  if (!Number.isInteger(year) || year < FIRST_HOLIDAY_YEAR || year > LAST_HOLIDAY_YEAR) {
+    throw new RangeError(`oh: no holiday calendar for ${String(year)}`);
+  }
+  const holidays: Holiday[] = [];
+  for (const rule of LEGAL_HOLIDAYS) {
+    if (rule.from !== undefined && year < rule.from) {
+      continue;
+    }
+    const date = rule.date(year);
+    holidays.push({ date, name: rule.name, citation: rule.citation });
+    if (rule.fixed && weekdayOf(date) === SUNDAY) {
+      holidays.push({
+        date: addDays(date, 1),
+        name: `${rule.name} (next succeeding day)`,
+        citation: SUNDAY_HOLIDAY,
+      });
+    }
+  }
+  holidays.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  return { state: STATE, year, holidays };
+}
+
+function yearOf(d: IsoDate): number {
+  return Number(d.slice(0, 4));
+}
+
+/** A legal holiday of R.C. 1.14 in the calendars of the date's year and its neighbours. */
+function isLegalHoliday(d: IsoDate): boolean {
+  const year = yearOf(d);
+  return [year - 1, year, year + 1]
+    .filter((y) => y >= FIRST_HOLIDAY_YEAR && y <= LAST_HOLIDAY_YEAR)
+    .some((y) => ohHolidays(y).holidays.some((h) => h.date === d));
+}
+
+/** R.C. 1.14: a last day on a Sunday or a legal holiday moves to the next day that is neither. */
+function nextOpenDay(d: IsoDate): IsoDate {
+  let date = d;
+  while (weekdayOf(date) === SUNDAY || isLegalHoliday(date)) {
+    date = addDays(date, 1);
+  }
+  return date;
+}
+
+/** A last day computed by the cited section, moved by R.C. 1.14 (as in force for the contest) when it must be. */
+function lastDay(unrolled: IsoDate, citation: Citation, contestDate: IsoDate): Computed<IsoDate> {
+  const value = nextOpenDay(unrolled);
+  return { value, citation: value === unrolled ? citation : inForce(NEXT_DAY, contestDate) };
+}
+
+// --- schedules, track sets, parties ---
+
+const SCHEDULES = [
+  'oh_primary',
+  'oh_general',
+  'oh_municipal_primary',
+  'oh_municipal_general',
+  'oh_judicial',
+  'oh_township',
+  'oh_school',
+  'oh_swcd',
+  'oh_pension_board',
+  'oh_committee_presidential',
+  'oh_committee_gubernatorial',
+] as const;
+const TRACK_SETS = [
+  'oh_partisan',
+  'oh_nonpartisan',
+  'oh_judicial',
+  'oh_precinct_committee',
+  'oh_swcd',
+  'oh_pension_board',
+] as const;
+
+/** The major parties whose primaries the county board publishes (R.C. 3517.01's major parties). */
+const PRIMARY_PARTIES = ['democratic', 'republican'] as const;
+
+/**
+ * The minor parties a county board's published schedule names as holding a primary in the year
+ * (R.C. 3513.01, 3513.05). A year the table leaves out has no minor party's primary from a source,
+ * so none is generated.
+ */
+const MINOR_PARTY_PRIMARIES: ReadonlyMap<number, readonly string[]> = new Map([
+  [2020, ['green', 'libertarian']],
+  [2022, ['green']],
+]);
+
+function isMinorParty(party: string | null): boolean {
+  return party !== null && !(PRIMARY_PARTIES as readonly string[]).includes(party);
+}
+
+/** Each party's primary of the year: the major parties, then the minor parties of the table. */
+function primaryParties(year: number): readonly string[] {
+  return [...PRIMARY_PARTIES, ...(MINOR_PARTY_PRIMARIES.get(year) ?? [])];
+}
+
+/** Presidential primaries are held every fourth year from 1996 (R.C. 3501.01(E)(2), 3513.12). */
+function isPresidentialYear(year: number): boolean {
+  return year % 4 === 0;
+}
+
+function primaryDay(year: number): { date: IsoDate; citation: Citation } {
+  if (isPresidentialYear(year)) {
+    const firstMondayMarch = nthWeekdayOfMonth(year, 3, MONDAY, 1);
+    const date = addDays(firstWeekdayAfter(firstMondayMarch, TUESDAY), 14);
+    return { date, citation: inForce(PRESIDENTIAL_PRIMARY_DATE, date) };
+  }
+  const date = firstWeekdayAfter(nthWeekdayOfMonth(year, 5, MONDAY, 1), TUESDAY);
+  return { date, citation: inForce(PRIMARY_DATE, date) };
+}
+
+function contest(
+  date: IsoDate,
+  kind: ContestOut['kind'],
+  party: string | null,
+  dateCitation: Citation,
+): ContestOut {
+  return { date, kind, party, dateCitation, electsOutright: false };
+}
+
+function general(year: number, table: readonly Versioned<Citation>[]): ContestOut {
+  const date = novemberElectionDay(year);
+  return contest(date, 'general', null, inForce(table, date));
+}
+
+/** Each party's primary, then the general (D-666). */
+function partisanCycle(year: number, table: readonly Versioned<Citation>[]): ContestOut[] {
+  return [...primaryContests(year), general(year, table)];
+}
+
+/** Each party's primary of an even-numbered year, where party committees are elected (R.C. 3517.03). */
+function primaryContests(year: number): ContestOut[] {
+  const primary = primaryDay(year);
+  return primaryParties(year).map((party) =>
+    contest(primary.date, 'primary', party, primary.citation),
+  );
+}
+
+/**
+ * Controlling committee members serve two or four years as party rules decide, elected at an
+ * even-numbered year's primary (R.C. 3517.03): `oh_primary` every even year (two-year terms),
+ * `oh_committee_presidential` in the years of a presidential primary and
+ * `oh_committee_gubernatorial` in the other even years (four-year terms).
+ */
+function committeeContests(schedule: string, year: number): ContestOut[] {
+  if (year % 2 !== 0) {
+    return [];
+  }
+  if (schedule === 'oh_committee_presidential' && !isPresidentialYear(year)) {
+    return [];
+  }
+  if (schedule === 'oh_committee_gubernatorial' && isPresidentialYear(year)) {
+    return [];
+  }
+  return primaryContests(year);
+}
+
+function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
+  const even = year % 2 === 0;
+  switch (office.schedule) {
+    case 'oh_general':
+    case 'oh_judicial':
+      return even ? partisanCycle(year, STATE_GENERAL) : [];
+    case 'oh_primary':
+    case 'oh_committee_presidential':
+    case 'oh_committee_gubernatorial':
+      return committeeContests(office.schedule, year);
+    case 'oh_municipal_primary':
+      return even ? [] : partisanCycle(year, MUNICIPAL_GENERAL);
+    case 'oh_municipal_general':
+    case 'oh_township':
+    case 'oh_school':
+      return even ? [] : [general(year, MUNICIPAL_GENERAL)];
+    case 'oh_swcd':
+    case 'oh_pension_board':
+      // The district or the system's board sets the date (PIPE-rules-fixtures rule 7).
+      return [];
+    default:
+      throw new RangeError(`oh: unknown schedule ${office.schedule}`);
+  }
+}
+
+// --- filing tracks ---
+
+const SIXTEEN = '16:00';
+
+function emptyTrack(track: TrackOut['track'], closesOn: Computed<IsoDate>): TrackOut {
+  return {
+    track,
+    opensOn: null,
+    closesOn,
+    closesTime: null,
+    petitionOpens: null,
+    petitionDue: null,
+    fee: null,
+    signatures: null,
+    alternatives: [],
+    whereToFile: null,
+    withdrawalDeadline: null,
+  };
+}
+
+/** The office types whose candidacies are submitted to the electors of the entire state. */
+const STATEWIDE_TYPES: ReadonlySet<string> = new Set([
+  'us-senate',
+  'governor',
+  'statewide-executive-other',
+  'attorney-general',
+  'secretary-of-state',
+  'state-treasurer',
+  'state-appellate-judge',
+]);
+
+function isStatewide(office: OfficeRef): boolean {
+  return office.jurisdictionKind === 'state' && STATEWIDE_TYPES.has(office.officeTypeId);
+}
+
+/** County offices and smaller areas file with the county board (R.C. 3513.05, 3513.257). */
+function filesWithCounty(office: OfficeRef): boolean {
+  return office.jurisdictionKind !== 'state';
+}
+
+/** The signers a party candidate's petition needs (R.C. 3513.05); a minor party's need half. */
+function primarySigners(
+  office: OfficeRef,
+  primary: IsoDate,
+  minor: boolean,
+): Computed<SignatureRule> | null {
+  if (isStatewide(office)) {
+    if (primary < STATEWIDE_SIGNERS.validFrom) {
+      return null;
+    }
+    return minor
+      ? { value: { kind: 'fixed', count: 500 }, citation: MINOR_PARTY_STATEWIDE_SIGNERS }
+      : { value: { kind: 'fixed', count: 1000 }, citation: STATEWIDE_SIGNERS };
+  }
+  return minor
+    ? { value: { kind: 'fixed', count: 25 }, citation: inForce(MINOR_PARTY_SIGNERS, primary) }
+    : { value: { kind: 'fixed', count: 50 }, citation: inForce(DECLARATION_SIGNERS, primary) };
+}
+
+/** The declaration of candidacy and petition, due at 4 p.m. on the 90th day before the primary (R.C. 3513.05). */
+function partyPrimaryTrack(
+  office: OfficeRef,
+  contestRef: ContestRef,
+  committee: boolean,
+): TrackOut {
+  const primary = contestRef.date;
+  const citation = inForce(DECLARATION_DEADLINE, primary);
+  const due = lastDay(daysBefore(primary, 90), citation, primary);
+  // A committee candidate of a minor party needs as many signers as a major party's (R.C. 3513.05).
+  const signers: Computed<SignatureRule> | null = committee
+    ? { value: { kind: 'fixed', count: 5 }, citation: COMMITTEE_SIGNERS }
+    : primarySigners(office, primary, isMinorParty(contestRef.party));
+  return {
+    ...emptyTrack('party_primary', due),
+    closesTime: { value: SIXTEEN, citation },
+    // The declaration and the petition are filed together (R.C. 3513.05).
+    petitionDue: due,
+    signatures: committee && primary < COMMITTEE_SIGNERS.validFrom ? null : signers,
+    whereToFile: filesWithCounty(office)
+      ? {
+          value: 'the board of elections of the county',
+          citation: inForce(DECLARATION_FILED_WITH_COUNTY, primary),
+        }
+      : null,
+  };
+}
+
+/** The statement of candidacy and petition, due at 4 p.m. the day before the primary (R.C. 3513.257). */
+function independentTrack(office: OfficeRef, election: IsoDate): TrackOut {
+  const primary = primaryDay(yearOf(election)).date;
+  const due = lastDay(daysBefore(primary, 1), INDEPENDENT_DEADLINE, election);
+  return {
+    ...emptyTrack('independent', due),
+    closesTime: { value: SIXTEEN, citation: INDEPENDENT_DEADLINE },
+    petitionDue: due,
+    signatures: isStatewide(office)
+      ? { value: { kind: 'fixed', count: 5000 }, citation: INDEPENDENT_STATEWIDE }
+      : {
+          value: { kind: 'percent_of_votes', percent: 1, base: 'last_governor' },
+          citation: INDEPENDENT_ONE_PERCENT,
+        },
+    whereToFile: filesWithCounty(office)
+      ? { value: 'the board of elections of the county', citation: INDEPENDENT_FILED_WITH_COUNTY }
+      : null,
+  };
+}
+
+/** The declaration of intent, due before 4 p.m. on the 72nd day before the election (R.C. 3513.041). */
+function writeInTrack(office: OfficeRef, election: IsoDate): TrackOut {
+  const due = lastDay(daysBefore(election, 72), WRITE_IN_DEADLINE, election);
+  return {
+    ...emptyTrack('write_in', due),
+    closesTime: { value: SIXTEEN, citation: WRITE_IN_DEADLINE },
+    whereToFile: filesWithCounty(office)
+      ? { value: 'the board of elections of that county', citation: WRITE_IN_FILED_WITH }
+      : null,
+  };
+}
+
+function schoolSigners(population: number | null): Computed<SignatureRule> | null {
+  if (population === null) {
+    return null;
+  }
+  const row = SCHOOL_SIGNERS.find((r) => r.below === null || population < r.below);
+  return row === undefined
+    ? null
+    : { value: { kind: 'fixed', count: row.count }, citation: row.citation };
+}
+
+/** Nominating petitions due at 4 p.m. on the 90th day before the general (R.C. 3513.251, .253, .254). */
+function nonpartisanTrack(office: OfficeRef, election: IsoDate): TrackOut | null {
+  const unrolled = daysBefore(election, 90);
+  if (office.jurisdictionKind === 'township') {
+    const due = lastDay(unrolled, TOWNSHIP_DEADLINE, election);
+    return {
+      ...emptyTrack('nonpartisan', due),
+      closesTime: { value: SIXTEEN, citation: TOWNSHIP_DEADLINE },
+      petitionDue: due,
+      signatures: { value: { kind: 'fixed', count: 25 }, citation: TOWNSHIP_SIGNERS },
+      whereToFile: { value: 'the board of elections', citation: TOWNSHIP_DEADLINE },
+    };
+  }
+  if (office.jurisdictionKind === 'school_district') {
+    const due = lastDay(unrolled, SCHOOL_DEADLINE, election);
+    return {
+      ...emptyTrack('nonpartisan', due),
+      closesTime: { value: SIXTEEN, citation: SCHOOL_DEADLINE },
+      petitionDue: due,
+      signatures: schoolSigners(office.population),
+      whereToFile: { value: 'the board of elections', citation: SCHOOL_FILED_WITH },
+    };
+  }
+  if (office.jurisdictionKind === 'city') {
+    // R.C. 3513.251 reaches a municipal corporation of fewer than two thousand people.
+    const due = lastDay(unrolled, VILLAGE_DEADLINE, election);
+    return {
+      ...emptyTrack('nonpartisan', due),
+      closesTime: { value: SIXTEEN, citation: VILLAGE_DEADLINE },
+      petitionDue: due,
+      signatures: { value: { kind: 'fixed', count: 10 }, citation: VILLAGE_SIGNERS },
+    };
+  }
+  return null;
+}
+
+function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly TrackOut[] {
+  switch (office.trackSet) {
+    case 'oh_partisan':
+    case 'oh_judicial':
+      if (contestRef.kind === 'primary') {
+        return [
+          partyPrimaryTrack(office, contestRef, false),
+          writeInTrack(office, contestRef.date),
+        ];
+      }
+      if (contestRef.kind === 'general') {
+        return [independentTrack(office, contestRef.date), writeInTrack(office, contestRef.date)];
+      }
+      return [];
+    case 'oh_precinct_committee':
+      return contestRef.kind === 'primary'
+        ? [partyPrimaryTrack(office, contestRef, true), writeInTrack(office, contestRef.date)]
+        : [];
+    case 'oh_nonpartisan': {
+      if (contestRef.kind !== 'general') {
+        return [];
+      }
+      const track = nonpartisanTrack(office, contestRef.date);
+      return track === null
+        ? [writeInTrack(office, contestRef.date)]
+        : [track, writeInTrack(office, contestRef.date)];
+    }
+    case 'oh_swcd':
+    case 'oh_pension_board':
+      return [];
+    default:
+      throw new RangeError(`oh: unknown track set ${office.trackSet}`);
+  }
+}
+
+// --- certification (D-322) ---
+
+const CANVASS_COMPLETE = cite(
+  'R.C. 3505.32',
+  ORC_3505_32,
+  'The board shall complete the canvass not later than the twenty-first day after the day of the election.',
+  '2023-10-03',
+);
+
+function ohCertification(office: OfficeRef, contestRef: ContestRef): Computed<IsoDate> | null {
+  if (office.schedule === 'oh_swcd' || office.schedule === 'oh_pension_board') {
+    return null;
+  }
+  // The text in force before the current version is not read: no date before it (D-322).
+  if (contestRef.date < CANVASS_COMPLETE.validFrom) {
+    return null;
+  }
+  return { value: addDays(contestRef.date, 21), citation: CANVASS_COMPLETE };
+}
+
+// --- run plans (PIPE-runplan-format) ---
+
+/** The earliest filing deadline the fixtures reproduce under these texts. */
+const RUN_PLAN_FROM = '2021-08-04';
+
+/** The campaign committee names a treasurer before it takes a contribution (R.C. 3517.10(D)(1)). */
+const TREASURER_DESIGNATION = {
+  quote:
+    'Prior to receiving a contribution or making an expenditure, every campaign committee, political action committee, legislative campaign fund, political party, or political contributing entity shall appoint a treasurer and shall file, on a form prescribed by the secretary of state, a designation of that appointment,',
+  sourceUrl: ORC_3517_10,
+  ruleCitation: 'R.C. 3517.10(D)(1)',
+};
+
+/**
+ * The generic steps in their order, each with its generic anchor and no note, and the treasurer's
+ * designation directly after the declaration. It is filed before the committee's first contribution,
+ * a date the data does not hold, so it has no anchor.
+ */
+function steps(): RunPlanTemplateStep[] {
+  const out: RunPlanTemplateStep[] = [];
+  for (const step of GENERIC_RUN_PLAN_STEPS) {
+    out.push({ ...step, formKinds: [...step.formKinds], note: null });
+    if (step.id === 'prepare_declaration') {
+      out.push({
+        id: 'register_committee',
+        when: 'always',
+        anchor: null,
+        offsetDays: 0,
+        ruleCitation: null,
+        formKinds: ['finance_registration'],
+        note: TREASURER_DESIGNATION,
+      });
+    }
+  }
+  return out;
+}
+
+function template(): RunPlanTemplate {
+  return {
+    state: STATE,
+    validFrom: RUN_PLAN_FROM,
+    steps: steps(),
+    // No notary fee, paid notice or child care use is cited for Ohio yet (R-007, R-038).
+    notarizationCents: null,
+    requiredAdsCents: null,
+    campaignFundsChildcare: null,
+  };
+}
+
+const OH_RUN_PLANS: RunPlanTable = [
+  {
+    officeTypes: 'all',
+    tracks: ['party_primary', 'independent', 'nonpartisan'],
+    versions: [{ validFrom: RUN_PLAN_FROM, validTo: null, rule: template() }],
+  },
+];
+
+export const ohBaseRules: StateRules = {
+  state: STATE,
+  schedules: SCHEDULES,
+  trackSets: TRACK_SETS,
+  holidays: ohHolidays,
+  contests: ({ office, year }) => ohContests(office, year),
+  filingTracks: ({ office, contest: contestRef }) => ohFilingTracks(office, contestRef),
+  certificationDate: ({ office, contest: contestRef }) => ohCertification(office, contestRef),
+  countyPay: ({ office, year }) => countyPay(office, year),
+  runPlan: (officeTypeId, track, on) => selectRunPlan(OH_RUN_PLANS, officeTypeId, track, on),
+};
+
+// --- county pay (D-317): R.C. 325.03, 325.04, 325.09 and 325.10, increased by R.C. 325.18 ---
+
+const SALARY_TABLES_FROM = '2018-12-27';
+
+/** The largest population of each class, the same in the four sections; null for the last. */
+const CLASS_MAX: readonly (number | null)[] = [55_000, 95_000, 200_000, 400_000, 1_000_000, null];
+
+type SalaryTable = {
+  readonly templateKey: string;
+  readonly citation: Citation; // the section's calendar year 2020 schedule
+  readonly dollars2020: readonly number[]; // by class, in CLASS_MAX's order
+};
+
+function salaryTable(
+  templateKey: string,
+  section: string,
+  officer: string,
+  dollars2020: readonly number[],
+): SalaryTable {
+  return {
+    templateKey,
+    citation: cite(
+      `R.C. ${section}`,
+      `${ORC}/section-${section}`,
+      `Each county ${officer} shall be classified, for salary purposes, according to the population of the county.`,
+      SALARY_TABLES_FROM,
+    ),
+    dollars2020,
+  };
+}
+
+/** Calendar year 2020 compensation by population class, as each section's schedule states it. */
+const SALARY_TABLES: readonly SalaryTable[] = [
+  salaryTable(
+    'county-auditor',
+    '325.03',
+    'auditor',
+    [70_660, 83_129, 93_295, 104_666, 110_913, 114_239],
+  ),
+  salaryTable(
+    'county-treasurer',
+    '325.04',
+    'treasurer',
+    [54_919, 64_681, 74_446, 82_988, 89_090, 92_209],
+  ),
+  salaryTable(
+    'county-recorder',
+    '325.09',
+    'recorder',
+    [52_478, 61_022, 69_566, 79_326, 86_650, 90_461],
+  ),
+  salaryTable(
+    'county-commissioner',
+    '325.10',
+    'commissioner',
+    [53_994, 67_490, 79_761, 93_565, 105_840, 112_403],
+  ),
+];
+
+/** The schedules' year, and the last year R.C. 325.18 increases them. */
+const SALARY_BASE_YEAR = 2020;
+const LAST_INCREASE_YEAR = 2029;
+/** The last year of the one and three-quarters per cent increases; five per cent follow. */
+const LAST_SMALL_INCREASE_YEAR = 2025;
+
+const INCREASE_TO_2025 = cite(
+  'R.C. 325.18(B)',
+  `${ORC}/section-325.18/12-27-2018`,
+  'Beginning in calendar year 2021 and in each calendar year thereafter through calendar year 2028, the salary amounts under sections 325.03, 325.04, 325.08, 325.09, 325.10, 325.14, and 325.15 of the Revised Code shall be increased by one and three-quarters per cent.',
+  SALARY_TABLES_FROM,
+  '2025-09-29',
+);
+const INCREASE_FROM_2026 = cite(
+  'R.C. 325.18(B)(2)',
+  `${ORC}/section-325.18`,
+  'Beginning in calendar year 2026 and in each calendar year thereafter through calendar year 2029, by five per cent.',
+  '2025-09-30',
+);
+
+/**
+ * A class's amount in `year`: the 2020 schedule increased by one and three-quarters per cent in
+ * each year 2021 to 2025 and by five per cent in each year 2026 to 2029, compounded on the
+ * unrounded amount and rounded to the nearest dollar, as the sections' own 2018 to 2020 schedules
+ * are. Exact integer arithmetic: 1.0175 is 407/400 and 1.05 is 21/20.
+ */
+function increasedDollars(dollars2020: number, year: number): number {
+  const small = BigInt(Math.min(year, LAST_SMALL_INCREASE_YEAR) - SALARY_BASE_YEAR);
+  const large = BigInt(Math.max(0, year - LAST_SMALL_INCREASE_YEAR));
+  const numerator = BigInt(dollars2020) * 407n ** small * 21n ** large;
+  const denominator = 400n ** small * 20n ** large;
+  return Number((2n * numerator + denominator) / (2n * denominator));
+}
+
+function payCitation(table: SalaryTable, year: number): Citation {
+  if (year === SALARY_BASE_YEAR) {
+    return table.citation;
+  }
+  return year <= LAST_SMALL_INCREASE_YEAR ? INCREASE_TO_2025 : INCREASE_FROM_2026;
+}
+
+function countyPay(
+  office: OfficeRef,
+  year: number,
+): Computed<{ amountCents: number; period: 'year' | 'month' }> | null {
+  const table = SALARY_TABLES.find((t) => t.templateKey === office.templateKey);
+  // R.C. 325.18 names no increase after 2029, and the schedules before 2020 are not used (D-317).
+  if (
+    table === undefined ||
+    office.population === null ||
+    !Number.isInteger(year) ||
+    year < SALARY_BASE_YEAR ||
+    year > LAST_INCREASE_YEAR
+  ) {
+    return null;
+  }
+  const population = office.population;
+  const index = CLASS_MAX.findIndex((max) => max === null || population <= max);
+  const dollars2020 = table.dollars2020[index];
+  if (dollars2020 === undefined) {
+    return null;
+  }
+  return {
+    value: { amountCents: increasedDollars(dollars2020, year) * 100, period: 'year' },
+    citation: payCitation(table, year),
+  };
+}

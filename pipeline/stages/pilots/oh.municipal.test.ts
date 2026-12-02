@@ -7,7 +7,7 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ohRules } from '@citizenrun/rules/states/oh';
+import { ohBaseRules } from '@citizenrun/rules/states/oh/base';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
@@ -23,7 +23,16 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-12-01';
 const NOW = new Date('2026-12-01T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'oh', 'municipal.yaml');
-const SINGLE_FILE = join(repoRoot(), 'data', 'templates', 'oh.yaml');
+const SINGLE_FILE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'oh',
+  'single-file',
+  'zz-oh.yaml',
+);
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'oh', 'municipal');
 
 const MENDON_VILLAGE = 'census:172532'; // population 613
@@ -67,7 +76,7 @@ beforeAll(async () => {
   await writeFile(templatePath, text);
   run = await runPilotExpansion({
     templatePath,
-    rules: ohRules,
+    rules: ohBaseRules,
     units: await loadPilotUnits(FIXTURE),
     today: TODAY,
     now: NOW,

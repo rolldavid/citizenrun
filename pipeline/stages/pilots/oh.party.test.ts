@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
-import { ohRules } from '@citizenrun/rules/states/oh';
+import { ohBaseRules } from '@citizenrun/rules/states/oh/base';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -22,7 +22,16 @@ import type { PilotRun, PilotUnits } from './harness.ts';
 const TODAY = '2026-11-16';
 const NOW = new Date('2026-11-16T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'oh', 'party.yaml');
-const SINGLE_FILE = join(repoRoot(), 'data', 'templates', 'oh.yaml');
+const SINGLE_FILE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'oh',
+  'single-file',
+  'zz-oh.yaml',
+);
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'oh', 'party');
 
 const FRANKLIN_DEMOCRATIC = 'party:OH:39049:democratic';
@@ -63,8 +72,8 @@ const STUB_PART: StateRulesPart = {
 };
 const rules: StateRules = composeStateRules({
   state: 'OH',
-  holidays: (year) => ohRules.holidays(year),
-  base: ohRules,
+  holidays: (year) => ohBaseRules.holidays(year),
+  base: ohBaseRules,
   parts: [STUB_PART],
 });
 

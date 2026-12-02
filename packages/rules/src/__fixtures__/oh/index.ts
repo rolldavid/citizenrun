@@ -1,5 +1,8 @@
-// Every Ohio fixture, in file-name order (PIPE-rules-fixtures rule 1).
+// Every Ohio fixture of this folder, in file-name order (PIPE-rules-fixtures rule 1), and the
+// fixtures of the office families whose rules parts the module composes (D-950).
 import type { RulesFixture } from '../../types.ts';
+import { OH_COUNTIES_FIXTURES } from './counties/index.ts';
+import { OH_COURTS_FIXTURES } from './courts/index.ts';
 import { fixture as primaryParties2020 } from './2020-primary-parties.fixtures.ts';
 import { fixture as primary2020 } from './2020-primary.fixtures.ts';
 import { fixture as municipalGeneral2021 } from './2021-municipal-general.fixtures.ts';
@@ -32,4 +35,12 @@ export const OH_FIXTURES: readonly RulesFixture[] = [
   general2026,
   primaryParties2026,
   primary2026,
+];
+
+export { OH_COUNTIES_FIXTURES, OH_COURTS_FIXTURES };
+
+/** The families' fixtures, in the family order (counties, courts). */
+export const OH_FAMILY_FIXTURES: readonly RulesFixture[] = [
+  ...OH_COUNTIES_FIXTURES,
+  ...OH_COURTS_FIXTURES,
 ];

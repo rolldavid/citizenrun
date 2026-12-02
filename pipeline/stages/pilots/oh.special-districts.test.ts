@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
-import { ohRules } from '@citizenrun/rules/states/oh';
+import { ohBaseRules } from '@citizenrun/rules/states/oh/base';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -21,7 +21,16 @@ import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './har
 import type { PilotRun, PilotUnits } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'oh', 'special-districts.yaml');
-const SINGLE = join(repoRoot(), 'data', 'templates', 'oh.yaml');
+const SINGLE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'oh',
+  'single-file',
+  'zz-oh.yaml',
+);
 const FIXTURES = join(
   repoRoot(),
   'pipeline',
@@ -60,8 +69,8 @@ const STUBBED_IDS: StateRulesPart = {
 
 const rules: StateRules = composeStateRules({
   state: 'OH',
-  holidays: (year) => ohRules.holidays(year),
-  base: ohRules,
+  holidays: (year) => ohBaseRules.holidays(year),
+  base: ohBaseRules,
   parts: [STUBBED_IDS],
 });
 

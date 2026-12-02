@@ -1,10 +1,12 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
-import { OH_FIXTURES } from '../__fixtures__/oh/index.ts';
+import { OH_FAMILY_FIXTURES, OH_FIXTURES } from '../__fixtures__/oh/index.ts';
 import { runStateRulesSuite } from '../testing/check-fixtures.ts';
-import type { RuleDeclaration } from '../testing/check-fixtures.ts';
+import type { RuleDeclaration, StateSuiteInput } from '../testing/check-fixtures.ts';
 import type { Computed, OfficeRef, TrackOut } from '../types.ts';
 import { ohRules } from './oh.ts';
+import { ohBaseRules } from './oh/base.ts';
+import { OH_COURT_APPEALS } from './oh/courts.ts';
 import { assertRunPlanTemplate } from './run-plan-table.ts';
 
 const declaredRules: readonly RuleDeclaration[] = [
@@ -99,7 +101,66 @@ const partisanOfficeTypes = [
   'state-house',
 ];
 
-runStateRulesSuite({
+const NEVER_ROLLS_DECLARATION =
+  'R.C. 3513.05 makes the declaration due on the 90th day before a Tuesday primary, a Wednesday: 1 to 7 February before a May primary, 16 to 22 December before a March primary; no legal holiday of R.C. 1.14 falls on a Wednesday in those ranges';
+const NEVER_ROLLS_INDEPENDENT =
+  'R.C. 3513.257 makes the petition due the day before the primary, a Monday: 1 to 7 May or 15 to 21 March; no Monday holiday of R.C. 1.14 (third Monday of January or February, last of May, first of September, second of October) falls there';
+
+/**
+ * The rules the courts family's fixtures exercise (D-950), declared as the family's own test
+ * declares them: the judges' papers on the base's `oh_judicial` and the courts part's
+ * `oh_court_appeals`. The counties family's fixtures hold contests only.
+ */
+const familyDeclaredRules: readonly RuleDeclaration[] = [
+  {
+    id: 'oh.oh_judicial.party_primary',
+    trackSet: 'oh_judicial',
+    track: 'party_primary',
+    rolled: { never: true, fields: ['closesOn', 'petitionDue'], reason: NEVER_ROLLS_DECLARATION },
+  },
+  {
+    id: 'oh.oh_judicial.independent',
+    trackSet: 'oh_judicial',
+    track: 'independent',
+    rolled: { never: true, fields: ['closesOn', 'petitionDue'], reason: NEVER_ROLLS_INDEPENDENT },
+  },
+  {
+    id: 'oh.oh_judicial.write_in',
+    trackSet: 'oh_judicial',
+    track: 'write_in',
+    rolled: {
+      caseId: 'oh-2026-primary-common-pleas-write-in',
+      field: 'closesOn',
+      unrolled: '2026-02-22',
+      direction: 'next_business_day',
+    },
+  },
+  {
+    id: 'oh.oh_court_appeals.party_primary',
+    trackSet: OH_COURT_APPEALS,
+    track: 'party_primary',
+    rolled: { never: true, fields: ['closesOn', 'petitionDue'], reason: NEVER_ROLLS_DECLARATION },
+  },
+  {
+    id: 'oh.oh_court_appeals.independent',
+    trackSet: OH_COURT_APPEALS,
+    track: 'independent',
+    rolled: { never: true, fields: ['closesOn', 'petitionDue'], reason: NEVER_ROLLS_INDEPENDENT },
+  },
+  {
+    id: 'oh.oh_court_appeals.write_in',
+    trackSet: OH_COURT_APPEALS,
+    track: 'write_in',
+    rolled: {
+      caseId: 'oh-2026-primary-appeals-write-in',
+      field: 'closesOn',
+      unrolled: '2026-02-22',
+      direction: 'next_business_day',
+    },
+  },
+];
+
+const suite: StateSuiteInput = {
   state: 'OH',
   rules: ohRules,
   fixtures: OH_FIXTURES,
@@ -107,6 +168,26 @@ runStateRulesSuite({
   officialHosts: ['vote.franklincountyohio.gov', 'codes.ohio.gov'],
   partisanOfficeTypes,
   partyPrimaryExempt: false,
+};
+
+describe("every family's fixtures reproduce the published calendars", () => {
+  // Every fixture, the families' included, through the composed module under each zone.
+  runStateRulesSuite({
+    ...suite,
+    fixtures: [...OH_FIXTURES, ...OH_FAMILY_FIXTURES],
+    declaredRules: [...declaredRules, ...familyDeclaredRules],
+    // The counties family's Cuyahoga calendars are the county board's own publications.
+    officialHosts: [...suite.officialHosts, 'boe.cuyahogacounty.gov'],
+    // Judges are nominated at the party primaries and by independents' petitions (R.C. 3513.05,
+    // 3513.257).
+    partisanOfficeTypes: [...partisanOfficeTypes, 'state-appellate-judge', 'trial-judge'],
+  });
+});
+
+describe('the base answers as before', () => {
+  // The fixtures the module had before the families, through the base alone: the moved body
+  // answers exactly as the single module did.
+  runStateRulesSuite({ ...suite, rules: ohBaseRules });
 });
 
 function office(

@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
-import { ohRules } from '@citizenrun/rules/states/oh';
+import { ohBaseRules } from '@citizenrun/rules/states/oh/base';
 import { ohCountiesPart } from '@citizenrun/rules/states/oh/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
@@ -27,7 +27,16 @@ const TODAY = '2026-11-16';
 const NOW = new Date('2026-11-16T12:00:00.000Z');
 const TEMPLATES = join(repoRoot(), 'data', 'templates');
 const FRAGMENT = join(TEMPLATES, 'oh', 'counties.yaml');
-const SINGLE_FILE = join(TEMPLATES, 'oh.yaml');
+const SINGLE_FILE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'oh',
+  'single-file',
+  'zz-oh.yaml',
+);
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'oh', 'counties');
 
 const MERCER_COUNTY = 'census:132376'; // population 42,648
@@ -36,8 +45,8 @@ const CUYAHOGA_COUNTY = 'census:172248';
 
 const composed = composeStateRules({
   state: 'OH',
-  holidays: (year) => ohRules.holidays(year),
-  base: ohRules,
+  holidays: (year) => ohBaseRules.holidays(year),
+  base: ohBaseRules,
   parts: [ohCountiesPart],
 });
 
@@ -80,8 +89,8 @@ function withStubbedIds(template: StateTemplate, stubbed: readonly string[]): St
   };
   return composeStateRules({
     state: 'OH',
-    holidays: (year) => ohRules.holidays(year),
-    base: ohRules,
+    holidays: (year) => ohBaseRules.holidays(year),
+    base: ohBaseRules,
     parts: [ohCountiesPart, stubs],
   });
 }

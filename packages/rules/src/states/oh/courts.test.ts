@@ -6,19 +6,19 @@ import { fixtureOffice, runStateRulesSuite } from '../../testing/check-fixtures.
 import type { RuleDeclaration } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
-import { ohRules } from '../oh.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
+import { ohBaseRules } from './base.ts';
 import { OH_COURT_APPEALS, ohCourtsPart, primaryDay } from './courts.ts';
 
 /** Ohio's legal holidays (R.C. 1.14), the registered module's (D-951). */
-const holidays = (year: number) => ohRules.holidays(year);
+const holidays = (year: number) => ohBaseRules.holidays(year);
 /** The part alone, with the module's holidays. */
 const partRules = partRulesForTest('OH', ohCourtsPart, holidays);
 /** The part over the base module, whose `oh_judicial` schedule gives the courts' contests. */
 const composedRules = composeStateRules({
   state: 'OH',
   holidays,
-  base: ohRules,
+  base: ohBaseRules,
   parts: [ohCourtsPart],
 });
 
@@ -149,8 +149,8 @@ describe('Ohio courts part', () => {
     expect(ohCourtsPart.trackSets).toEqual(['oh_court_appeals']);
     for (const id of [...ohCourtsPart.schedules, ...ohCourtsPart.trackSets]) {
       expect(id.startsWith('oh_court_')).toBe(true);
-      expect(ohRules.trackSets).not.toContain(id);
-      expect(ohRules.schedules).not.toContain(id);
+      expect(ohBaseRules.trackSets).not.toContain(id);
+      expect(ohBaseRules.schedules).not.toContain(id);
       // The fixtures run on each id of the part.
       expect(OH_COURTS_FIXTURES.some((f) => f.cases.some((c) => c.office.trackSet === id))).toBe(
         true,
@@ -183,7 +183,7 @@ describe('Ohio courts part', () => {
     for (const officeTypeId of ['state-appellate-judge', 'trial-judge']) {
       for (const track of tracks) {
         const plan = composedRules.runPlan(officeTypeId, track, '2026-01-01');
-        expect(plan).toEqual(ohRules.runPlan(officeTypeId, track, '2026-01-01'));
+        expect(plan).toEqual(ohBaseRules.runPlan(officeTypeId, track, '2026-01-01'));
         if (plan !== null) {
           expect(() => {
             assertRunPlanTemplate(plan, 'OH');

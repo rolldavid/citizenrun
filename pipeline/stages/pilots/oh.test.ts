@@ -1,13 +1,14 @@
-// Ohio's template expanded in process over the captured rows of Mercer County (39107) and Summit
-// County (39153), a charter county, with the state's own rules module (PIPE-state-unit). Every
-// expected value below is written by hand from data/templates/oh.yaml, the capture's listing rows
-// and the published fixtures of the rules package.
-import { readFile } from 'node:fs/promises';
+// Ohio's template, the folder data/templates/oh/ merged from its family fragments (D-950), expanded
+// in process with the state's own module composed from its family parts (PIPE-state-unit): first
+// over the captured rows of Mercer County (39107) and Summit County (39153), a charter county, then
+// over each family's own saved units. Every expected value below is written by hand from the
+// fragments, the capture's listing rows and the published fixtures of the rules package.
 import { join } from 'node:path';
 import { ohRules } from '@citizenrun/rules/states/oh';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import {
   electionsOf,
@@ -21,7 +22,7 @@ import type { PilotRun, PilotUnits } from './harness.ts';
 
 const TODAY = '2026-11-16';
 const NOW = new Date('2026-11-16T12:00:00.000Z');
-const TEMPLATE = join(repoRoot(), 'data', 'templates', 'oh.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'oh');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'oh');
 
 const MERCER_COUNTY = 'census:132376';
@@ -71,7 +72,7 @@ function electionDates(officeSlug: string): [string, string, string | null][] {
 
 describe('Ohio pilot expansion', () => {
   it('the template validates', async () => {
-    const text = await readFile(TEMPLATE, 'utf8');
+    const text = await readTemplateFile(TEMPLATE);
     const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
     const result = validateTemplateText(text, {
       state: 'OH',
@@ -81,21 +82,50 @@ describe('Ohio pilot expansion', () => {
       isFixture: false,
     });
     expect(result.ok ? [] : result.errors.map((e) => e.path)).toEqual([]);
+    if (result.ok) {
+      // Every schedule and track set an entry names is one the composed module exports.
+      const ids = (entries: readonly { schedule: string; track_set: string }[]) =>
+        entries.flatMap((e) => [e.schedule, e.track_set]);
+      const named = new Set([
+        ...ids(result.template.government_types.flatMap((t) => t.offices)),
+        ...ids(result.template.statewide),
+        ...ids(result.template.legislature),
+        ...ids(result.template.special_districts.flatMap((b) => b.offices)),
+        ...ids(result.template.party_committee.offices),
+      ]);
+      const exported = new Set([...ohRules.schedules, ...ohRules.trackSets]);
+      for (const id of named) {
+        expect(exported.has(id), id).toBe(true);
+      }
+    }
   });
 
   it('expands every government type', () => {
+    // The county officers (R.C. 305.01, 309.01, 311.01, 317.01, 319.01, 321.01, and the counties
+    // fragment's clerk of courts, coroner and engineer), the court of common pleas and its probate division with one judge each (R.C. 2301.02: "In Coshocton, Darke, ...
+    // Mercer, ... one judge"), and the Celina Municipal Court, whose territory is the whole county
+    // (R.C. 1901.08: "In the Celina municipal court, one full-time judge").
     expect(offices(MERCER_COUNTY)).toEqual([
+      ['Celina Municipal Court Judge', 'trial-judge', 1, false],
       ['Mercer County Auditor', 'county-clerk', 1, false],
       ['Mercer County Board of Commissioners', 'county-commission', 3, false],
+      ['Mercer County Clerk of the Court of Common Pleas', 'county-row-other', 1, false],
+      ['Mercer County Coroner', 'county-row-other', 1, false],
+      ['Mercer County Court of Common Pleas Judge', 'trial-judge', 1, false],
+      ['Mercer County Court of Common Pleas, Probate Division Judge', 'trial-judge', 1, false],
+      ['Mercer County Engineer', 'county-row-other', 1, false],
       ['Mercer County Prosecuting Attorney', 'district-attorney', 1, false],
       ['Mercer County Recorder', 'county-row-other', 1, false],
       ['Mercer County Sheriff', 'sheriff', 1, false],
       ['Mercer County Treasurer', 'county-treasurer', 1, false],
     ]);
-    // A village of fewer than two thousand people (R.C. 3513.251): mayor and six council members.
+    // A village of fewer than two thousand people (R.C. 3513.251): mayor, six council members, and
+    // the elected clerk and treasurer (R.C. 733.26, 733.42).
     expect(offices(MENDON_VILLAGE)).toEqual([
+      ['Mendon village Clerk', 'city-officer', 1, false],
       ['Mendon village Council', 'city-council', 6, false],
       ['Mendon village Mayor', 'mayor', 1, false],
+      ['Mendon village Treasurer', 'city-officer', 1, false],
     ]);
     // A local school district: a board of five (R.C. 3313.01).
     expect(offices(FORT_RECOVERY_LOCAL_SCHOOLS)).toEqual([
@@ -105,25 +135,141 @@ describe('Ohio pilot expansion', () => {
     expect(offices(CELINA_CITY_SCHOOLS)).toEqual([
       ['Celina City School District Board of Education', 'school-board', 1, true],
     ]);
-    expect(offices('state:OH').map((o) => o[0])).toEqual([
-      'Governor of Ohio',
-      'Lieutenant Governor of Ohio',
-      'Ohio Attorney General',
-      'Ohio Auditor of State',
-      'Ohio Secretary of State',
-      'Ohio Treasurer of State',
+    // The executive offices, the Supreme Court (Ohio Const. art. IV, sec. 2: a chief justice and
+    // six justices), the two courts of appeals whose county unions hold Mercer (third district)
+    // and Summit (ninth district), and the member-elected pension trustees of the five systems.
+    expect(offices('state:OH')).toEqual([
+      ['Chief Justice of the Supreme Court of Ohio', 'state-appellate-judge', 1, false],
+      ['Governor of Ohio', 'governor', 1, false],
+      ['Judge of the Ninth District Court of Appeals', 'state-appellate-judge', 5, false],
+      ['Judge of the Third District Court of Appeals', 'state-appellate-judge', 4, false],
+      ['Justice of the Supreme Court of Ohio', 'state-appellate-judge', 6, false],
+      ['Lieutenant Governor of Ohio', 'statewide-executive-other', 1, false],
+      ['Ohio Attorney General', 'attorney-general', 1, false],
+      ['Ohio Auditor of State', 'statewide-executive-other', 1, false],
+      [
+        'Ohio Police and Fire Pension Fund Board of Trustees, firefighter members elected by firefighters',
+        'pension-board',
+        2,
+        false,
+      ],
+      [
+        'Ohio Police and Fire Pension Fund Board of Trustees, firefighter retirant member elected by the firefighter retirants',
+        'pension-board',
+        1,
+        false,
+      ],
+      [
+        'Ohio Police and Fire Pension Fund Board of Trustees, police officer members elected by police officers',
+        'pension-board',
+        2,
+        false,
+      ],
+      [
+        'Ohio Police and Fire Pension Fund Board of Trustees, police retirant member elected by the police retirants',
+        'pension-board',
+        1,
+        false,
+      ],
+      ['Ohio Secretary of State', 'secretary-of-state', 1, false],
+      ['Ohio Treasurer of State', 'state-treasurer', 1, false],
+      [
+        'Public Employees Retirement Board, employee members elected by the employee members of the system',
+        'pension-board',
+        5,
+        false,
+      ],
+      [
+        'Public Employees Retirement Board, retirant members elected by the former members of the system',
+        'pension-board',
+        2,
+        false,
+      ],
+      [
+        'School Employees Retirement Board, employee members elected by the members of the system',
+        'pension-board',
+        4,
+        false,
+      ],
+      [
+        'School Employees Retirement Board, retirant members elected by the former members of the system',
+        'pension-board',
+        2,
+        false,
+      ],
+      [
+        'State Highway Patrol Retirement Board, employee-members elected by the contributing members',
+        'pension-board',
+        5,
+        false,
+      ],
+      [
+        'State Highway Patrol Retirement Board, retirant members elected by the service and disability retirants',
+        'pension-board',
+        2,
+        false,
+      ],
+      [
+        'State Teachers Retirement Board, contributing members elected by the members of the system',
+        'pension-board',
+        2,
+        false,
+      ],
+      [
+        'State Teachers Retirement Board, retired teacher member elected at the election for contributing members',
+        'pension-board',
+        1,
+        false,
+      ],
     ]);
   });
 
-  it('a charter county takes the placeholder until its charter offices are written', () => {
-    // Summit County's charter offices are not written yet; the statutory county entries leave it
-    // out by name, so it holds one placeholder office and none of the statutory officers.
-    expect(offices(SUMMIT_COUNTY)).toEqual([['Summit County', 'county-commission', 1, true]]);
+  it('a charter county takes its charter offices', () => {
+    // Summit County's charter: an executive, three council members at large and eight by district,
+    // a fiscal officer, and the clerk of courts, engineer, prosecuting attorney and sheriff it keeps
+    // elected; its court of common pleas has thirteen judges (R.C. 2301.02: "In Summit county,
+    // thirteen judges") and a probate judge.
+    expect(offices(SUMMIT_COUNTY)).toEqual([
+      ['Summit County Clerk of the Court of Common Pleas', 'county-row-other', 1, false],
+      ['Summit County Council, At Large', 'county-commission', 3, false],
+      ...[1, 2, 3, 4, 5, 6, 7, 8].map((n): [string, string, number, boolean] => [
+        `Summit County Council, District ${String(n)}`,
+        'county-commission',
+        1,
+        false,
+      ]),
+      ['Summit County Court of Common Pleas Judge', 'trial-judge', 13, false],
+      ['Summit County Court of Common Pleas, Probate Division Judge', 'trial-judge', 1, false],
+      ['Summit County Engineer', 'county-row-other', 1, false],
+      ['Summit County Executive', 'county-executive', 1, false],
+      ['Summit County Fiscal Officer', 'county-treasurer', 1, false],
+      ['Summit County Prosecuting Attorney', 'district-attorney', 1, false],
+      ['Summit County Sheriff', 'sheriff', 1, false],
+    ]);
   });
 
-  it('a city and a larger village take the placeholder until their plan of government is written', () => {
-    expect(offices(CELINA_CITY)).toEqual([['Celina city', 'city-council', 1, true]]);
-    expect(offices(COLDWATER_VILLAGE)).toEqual([['Coldwater village', 'city-council', 1, true]]);
+  it('a city and a larger village take the offices of their statutory plan', () => {
+    // Celina, a city under the statutory plan (R.C. 731.01(A)): three council members at large and
+    // four by ward, a president of council, the mayor, auditor, treasurer and director of law.
+    expect(offices(CELINA_CITY)).toEqual([
+      ['Celina city Auditor', 'city-officer', 1, false],
+      ['Celina city Council, At Large', 'city-council', 3, false],
+      ['Celina city Council, Ward 1', 'city-council', 1, false],
+      ['Celina city Council, Ward 2', 'city-council', 1, false],
+      ['Celina city Council, Ward 3', 'city-council', 1, false],
+      ['Celina city Council, Ward 4', 'city-council', 1, false],
+      ['Celina city Director of Law', 'city-officer', 1, false],
+      ['Celina city Mayor', 'mayor', 1, false],
+      ['Celina city President of Council', 'city-officer', 1, false],
+      ['Celina city Treasurer', 'city-officer', 1, false],
+    ]);
+    // Coldwater, a village of two thousand or more: mayor, six council members, clerk, treasurer.
+    expect(offices(COLDWATER_VILLAGE)).toEqual([
+      ['Coldwater village Clerk', 'city-officer', 1, false],
+      ['Coldwater village Council', 'city-council', 6, false],
+      ['Coldwater village Mayor', 'mayor', 1, false],
+      ['Coldwater village Treasurer', 'city-officer', 1, false],
+    ]);
   });
 
   it('a township gets three trustees and a fiscal officer', () => {
@@ -209,9 +355,14 @@ describe('Ohio pilot expansion', () => {
       ['party_primary', '2026-02-04', '16:00'],
       ['write_in', '2026-02-23', '16:00'],
     ]);
-    // The other county officers: R.C. 309.01 to 321.01 say "quadrennially" and name no year.
+    // The other county officers: R.C. 309.01 to 321.01 say "quadrennially" and name no year; the
+    // counties family dates them from Franklin County's 2024 schedule, so 2028 in this window.
     const sheriff = officesOf(run, MERCER_COUNTY).find((o) => o.office_type_id === 'sheriff');
-    expect(electionDates(sheriff?.slug ?? '')).toEqual([]);
+    expect(electionDates(sheriff?.slug ?? '')).toEqual([
+      ['2028-03-21', 'primary', 'democratic'],
+      ['2028-03-21', 'primary', 'republican'],
+      ['2028-11-07', 'general', null],
+    ]);
     const trustees = officesOf(run, BLACK_CREEK_TOWNSHIP).find(
       (o) => o.office_type_id === 'township-board',
     );
@@ -225,5 +376,251 @@ describe('Ohio pilot expansion', () => {
     expect(electionDates(swcd?.slug ?? '')).toEqual([]);
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
     expect(run.deadlines.counts['ref_missing']).toBe(0);
+  });
+});
+
+describe('Ohio, every family', () => {
+  const runs = new Map<string, { run: PilotRun; units: PilotUnits }>();
+  const family = (name: string) => {
+    const found = runs.get(name);
+    if (found === undefined) {
+      throw new Error(`no run for ${name}`);
+    }
+    return found;
+  };
+  const keyOf = (name: string, unit: string): string => {
+    const found = family(name).units.jurisdictions.find((j) => j.name === unit);
+    if (found === undefined) {
+      throw new Error(`no unit named ${unit} in ${name}`);
+    }
+    return found.source_key;
+  };
+  const rowsOf = (name: string, key: string) =>
+    officesOf(family(name).run, key)
+      .map((o): [string, string, number, boolean] => [
+        o.title,
+        o.office_type_id,
+        o.seats,
+        o.placeholder,
+      ])
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  const datesOf = (name: string, key: string, title: string) => {
+    const r = family(name).run;
+    const found = officesOf(r, key).filter((o) => o.title === title);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return electionsOf(r, office.slug).map(
+      (e) => `${e.election_date} ${e.kind}${e.party === null ? '' : ` ${e.party}`}`,
+    );
+  };
+  const ELECTED_2026 = [
+    '2026-05-05 primary democratic',
+    '2026-05-05 primary republican',
+    '2026-11-03 general',
+  ];
+  const ELECTED_2028 = [
+    '2028-03-21 primary democratic',
+    '2028-03-21 primary republican',
+    '2028-11-07 general',
+  ];
+
+  beforeAll(async () => {
+    for (const [name, dir] of [
+      ['statewide', 'statewide'],
+      ['counties', 'counties'],
+      ['municipal', 'municipal'],
+      ['schools', 'schools'],
+      ['special-districts first', join('special-districts', 'first')],
+      ['special-districts second', join('special-districts', 'second')],
+      ['courts', 'courts'],
+      ['party', 'party'],
+    ] as const) {
+      const familyUnits = await loadPilotUnits(join(FIXTURE, dir));
+      const familyRun = await runPilotExpansion({
+        templatePath: TEMPLATE,
+        rules: ohRules,
+        units: familyUnits,
+        today: TODAY,
+        now: NOW,
+      });
+      runs.set(name, { run: familyRun, units: familyUnits });
+    }
+  }, 120_000);
+
+  it('statewide: the executive offices at the gubernatorial election and the pension seats', () => {
+    // Ohio Const. art. III, sec. 2: elected in 2022 and every fourth year; the 2026 primary is the
+    // first Tuesday after the first Monday in May (R.C. 3501.01).
+    for (const title of ['Governor of Ohio', 'Ohio Auditor of State', 'Ohio Treasurer of State']) {
+      expect(datesOf('statewide', 'state:OH', title), title).toEqual(ELECTED_2026);
+    }
+    // A seat elected only by a system's members is not a public election: no contest.
+    const pension = rowsOf('statewide', 'state:OH').filter((o) => o[1] === 'pension-board');
+    expect(pension).toHaveLength(12);
+    expect(pension.reduce((sum, o) => sum + o[2], 0)).toBe(29);
+    for (const [title] of pension) {
+      expect(datesOf('statewide', 'state:OH', title), title).toEqual([]);
+    }
+  });
+
+  it("counties: Cuyahoga County's charter offices and their years", () => {
+    const cuyahoga = keyOf('counties', 'Cuyahoga County');
+    expect(rowsOf('counties', cuyahoga).filter((o) => o[1] !== 'trial-judge')).toEqual([
+      ...[1, 10, 11, 2, 3, 4, 5, 6, 7, 8, 9].map((n): [string, string, number, boolean] => [
+        `Cuyahoga County Council, District ${String(n)}`,
+        'county-commission',
+        1,
+        false,
+      ]),
+      ['Cuyahoga County Executive', 'county-executive', 1, false],
+      ['Cuyahoga County Prosecuting Attorney', 'district-attorney', 1, false],
+    ]);
+    // The executive from 2010 and the odd districts in 2026; the even districts and the prosecuting
+    // attorney in 2028 (the counties part's oh_county_charter and the base's schedules).
+    expect(datesOf('counties', cuyahoga, 'Cuyahoga County Executive')).toEqual(ELECTED_2026);
+    expect(datesOf('counties', cuyahoga, 'Cuyahoga County Council, District 11')).toEqual(
+      ELECTED_2026,
+    );
+    expect(datesOf('counties', cuyahoga, 'Cuyahoga County Council, District 10')).toEqual(
+      ELECTED_2028,
+    );
+    expect(datesOf('counties', cuyahoga, 'Cuyahoga County Prosecuting Attorney')).toEqual(
+      ELECTED_2028,
+    );
+  });
+
+  it('municipal: a larger village elects its council by stagger at partisan primaries', () => {
+    const coldwater = keyOf('municipal', 'Coldwater village');
+    const mendon = keyOf('municipal', 'Mendon village');
+    // R.C. 731.09(A): four members in one odd year and two in the next, every fourth year; a
+    // village of two thousand or more nominates at the primary, a smaller one does not (R.C.
+    // 3513.251).
+    expect(datesOf('municipal', coldwater, 'Coldwater village Council')).toEqual([
+      '2025-11-04 general',
+      '2027-05-04 primary democratic',
+      '2027-05-04 primary republican',
+      '2027-11-02 general',
+      '2029-05-08 primary democratic',
+      '2029-05-08 primary republican',
+      '2029-11-06 general',
+    ]);
+    expect(datesOf('municipal', mendon, 'Mendon village Council')).toEqual([
+      '2025-11-04 general',
+      '2027-11-02 general',
+      '2029-11-06 general',
+    ]);
+    // No section names the year of a village mayor: "not known yet".
+    expect(datesOf('municipal', mendon, 'Mendon village Mayor')).toEqual([]);
+  });
+
+  it('schools: five-member boards, the non-operating districts and the city placeholder', () => {
+    // R.C. 3313.01: five members in local and exempted village districts.
+    for (const unit of [
+      'Edison Local (formerly Berlin-Milan) School District',
+      'Middle Bass Local School District',
+      'Coldwater Exempted Village School District',
+    ]) {
+      expect(rowsOf('schools', keyOf('schools', unit)), unit).toEqual([
+        [`${unit} Board of Education`, 'school-board', 5, false],
+      ]);
+    }
+    // R.C. 3313.02 gives a city board a range, not a count: the board's placeholder entry.
+    expect(rowsOf('schools', keyOf('schools', 'Celina City School District'))).toEqual([
+      ['Celina City School District Board of Education', 'school-board', 1, true],
+    ]);
+  });
+
+  it('special districts: the moved and the new blocks', () => {
+    const first = 'special-districts first';
+    const second = 'special-districts second';
+    // R.C. 940.04: five supervisors, for a district listed under either function code.
+    for (const unit of [
+      'Lucas Soil and Water Conservation District',
+      'Lorain Soil and Water Conservation District',
+    ]) {
+      expect(rowsOf(first, keyOf(first, unit)), unit).toEqual([
+        [`${unit} Board of Supervisors`, 'soil-water-conservation-board', 5, false],
+      ]);
+    }
+    // Appointed boards get no office (R.C. 505.371, 513.07); an unclassified district a placeholder.
+    for (const unit of [
+      'Eagle Joint Fire District',
+      'Akron-bath-copley Joint Township Hospital District',
+    ]) {
+      const capture = family(first).units.jurisdictions.some((j) => j.name === unit)
+        ? first
+        : second;
+      expect(rowsOf(capture, keyOf(capture, unit)), unit).toEqual([]);
+    }
+    expect(rowsOf(second, keyOf(second, 'Westfield Fire and Rescue District'))).toEqual([
+      ['Westfield Fire and Rescue District', 'special-district-other', 1, true],
+    ]);
+  });
+
+  it('courts: the courts of appeals on their unions and a whole-county municipal court', () => {
+    // R.C. 2501.01(J): Franklin County is the tenth district; R.C. 2501.02(B) and 2501.012(C): eight
+    // judges.
+    expect(
+      rowsOf('courts', 'state:OH').filter(
+        (o) => o[0] === 'Judge of the Tenth District Court of Appeals',
+      ),
+    ).toEqual([
+      ['Judge of the Tenth District Court of Appeals', 'state-appellate-judge', 8, false],
+    ]);
+    expect(datesOf('courts', 'state:OH', 'Judge of the Tenth District Court of Appeals')).toEqual([
+      ...ELECTED_2026,
+      ...ELECTED_2028,
+    ]);
+    const franklin = keyOf('courts', 'Franklin County');
+    // R.C. 2301.02: twenty-four common pleas judges in Franklin County.
+    expect(
+      rowsOf('courts', franklin).filter(
+        (o) => o[0] === 'Franklin County Court of Common Pleas Judge',
+      ),
+    ).toEqual([['Franklin County Court of Common Pleas Judge', 'trial-judge', 24, false]]);
+    // The Franklin County Municipal Court (R.C. 1901.08): fifteen judges in three stagger groups,
+    // on the nonpartisan odd-year general.
+    expect(
+      rowsOf('courts', franklin).filter((o) => o[0] === 'Franklin County Municipal Court Judge'),
+    ).toEqual([['Franklin County Municipal Court Judge', 'trial-judge', 15, false]]);
+    expect(datesOf('courts', franklin, 'Franklin County Municipal Court Judge')).toEqual([
+      '2025-11-04 general',
+      '2027-11-02 general',
+      '2029-11-06 general',
+    ]);
+  });
+
+  it("party: each county party's committee on its party's terms", () => {
+    // Franklin County's schedules: "Democratic 4-year term, Republican 2-year term".
+    expect(
+      datesOf(
+        'party',
+        'party:OH:39049:democratic',
+        'Franklin County Democratic Party County Central Committee Member',
+      ),
+    ).toEqual(['2028-03-21 primary democratic']);
+    expect(
+      datesOf(
+        'party',
+        'party:OH:39049:republican',
+        'Franklin County Republican Party County Central Committee Member',
+      ),
+    ).toEqual(['2026-05-05 primary republican', '2028-03-21 primary republican']);
+    // Every other county: R.C. 3517.03's even-year primary.
+    expect(
+      datesOf(
+        'party',
+        'party:OH:39107:democratic',
+        'Mercer County Democratic Party County Central Committee Member',
+      ),
+    ).toEqual(['2026-05-05 primary democratic', '2028-03-21 primary democratic']);
+  });
+
+  it('every family run passes the expansion checks', () => {
+    for (const [name, { run: r }] of runs) {
+      expect(r.expand.checks.filter((c) => !c.passed).map((c) => `${name}: ${c.name}`)).toEqual([]);
+      expect(r.deadlines.counts['ref_missing'] ?? 0, name).toBe(0);
+    }
   });
 });

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
-import { ohRules } from '@citizenrun/rules/states/oh';
+import { ohBaseRules } from '@citizenrun/rules/states/oh/base';
 import { ohCourtsPart } from '@citizenrun/rules/states/oh/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
@@ -27,7 +27,16 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-11-16';
 const NOW = new Date('2026-11-16T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'oh', 'courts.yaml');
-const SINGLE_FILE = join(repoRoot(), 'data', 'templates', 'oh.yaml');
+const SINGLE_FILE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'oh',
+  'single-file',
+  'zz-oh.yaml',
+);
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'oh', 'courts');
 
 const CUYAHOGA = 'census:172248';
@@ -163,8 +172,8 @@ function stubPart(fragment: FragmentTemplate, module: StateRules): StateRulesPar
 
 const MODULE: StateRules = composeStateRules({
   state: 'OH',
-  holidays: (year) => ohRules.holidays(year),
-  base: ohRules,
+  holidays: (year) => ohBaseRules.holidays(year),
+  base: ohBaseRules,
   parts: [ohCourtsPart],
 });
 
@@ -177,8 +186,8 @@ beforeAll(async () => {
   fragment = await fragmentTemplateForTest(FRAGMENT);
   rules = composeStateRules({
     state: 'OH',
-    holidays: (year) => ohRules.holidays(year),
-    base: ohRules,
+    holidays: (year) => ohBaseRules.holidays(year),
+    base: ohBaseRules,
     parts: [ohCourtsPart, stubPart(fragment, MODULE)],
   });
   scratch = await mkdtemp(join(tmpdir(), 'oh-courts-'));
