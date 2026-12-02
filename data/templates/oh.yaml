@@ -1,0 +1,1076 @@
+schema_version: 1
+state: 'OH'
+name: 'Ohio'
+rules_module: 'oh'
+county_pay: 'mixed'
+calendar_pages:
+  - url: 'https://vote.franklincountyohio.gov/election-info/2026'
+    scope: 'county'
+    notes: 'Franklin County Board of Elections: the 2026 election schedule with candidate requirements'
+  - url: 'https://vote.franklincountyohio.gov/election-info/2027'
+    scope: 'county'
+    notes: 'Franklin County Board of Elections: the 2027 primary and general schedules'
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes:
+      - 1
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-305.01'
+      quote: 'The board of county commissioners shall consist of three persons who shall be elected as follows:'
+      citation: 'R.C. 305.01'
+    offices:
+      - key: 'county-commissioner'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!(Cuyahoga County|Summit County)$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-305.01'
+            quote: 'The board of county commissioners shall consist of three persons who shall be elected as follows:'
+            citation: 'R.C. 305.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-305.01'
+          quote: 'The board of county commissioners shall consist of three persons who shall be elected as follows:'
+          citation: 'R.C. 305.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+          - group: 'B'
+            seats: 2
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-305.01'
+          quote: 'Thereafter such officers shall hold office for the term of four years and until their successors are elected and qualified.'
+          citation: 'R.C. 305.01'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'for the purpose of nominating persons as candidates of political parties'
+          citation: 'R.C. 3513.01(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-auditor'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^(?!(Cuyahoga County|Summit County)$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-319.01'
+            quote: 'A county auditor shall be chosen quadrennially in each county, who shall hold his office for four years'
+            citation: 'R.C. 319.01'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-319.01'
+          quote: 'A county auditor shall be chosen quadrennially in each county, who shall hold his office for four years'
+          citation: 'R.C. 319.01'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'for the purpose of nominating persons as candidates of political parties'
+          citation: 'R.C. 3513.01(A)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?!(Cuyahoga County|Summit County)$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-321.01'
+            quote: 'A county treasurer shall be elected quadrennially in each county, who shall hold his office for four years'
+            citation: 'R.C. 321.01'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-321.01'
+          quote: 'A county treasurer shall be elected quadrennially in each county, who shall hold his office for four years'
+          citation: 'R.C. 321.01'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'for the purpose of nominating persons as candidates of political parties'
+          citation: 'R.C. 3513.01(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^(?!(Cuyahoga County|Summit County)$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-309.01'
+            quote: 'There shall be elected quadrennially in each county, a prosecuting attorney, who shall hold his office for four years'
+            citation: 'R.C. 309.01'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-309.01'
+          quote: 'There shall be elected quadrennially in each county, a prosecuting attorney, who shall hold his office for four years'
+          citation: 'R.C. 309.01'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'for the purpose of nominating persons as candidates of political parties'
+          citation: 'R.C. 3513.01(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^(?!(Cuyahoga County|Summit County)$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-311.01'
+            quote: 'A sheriff shall be elected quadrennially in each county.'
+            citation: 'R.C. 311.01'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-311.01'
+          quote: 'shall hold office for a term of four years'
+          citation: 'R.C. 311.01'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'for the purpose of nominating persons as candidates of political parties'
+          citation: 'R.C. 3513.01(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-recorder'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!(Cuyahoga County|Summit County)$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-317.01'
+            quote: 'There shall be elected quadrennially in each county a county recorder'
+            citation: 'R.C. 317.01'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-317.01'
+          quote: 'shall hold such office for a period of four years.'
+          citation: 'R.C. 317.01'
+        term_limit_terms: null
+        schedule: 'oh_general'
+        track_set: 'oh_partisan'
+        partisan:
+          value: true
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'for the purpose of nominating persons as candidates of political parties'
+          citation: 'R.C. 3513.01(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'municipality'
+    kind: 'city'
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-733.24'
+      quote: 'The mayor of a village shall be elected for a term of four years,'
+      citation: 'R.C. 733.24'
+    offices:
+      - key: 'village-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: ' village$'
+          population_min: null
+          population_max: 1999
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-733.24'
+            quote: 'The mayor of a village shall be elected for a term of four years,'
+            citation: 'R.C. 733.24'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-733.24'
+          quote: 'The mayor of a village shall be elected for a term of four years,'
+          citation: 'R.C. 733.24'
+        term_limit_terms: null
+        schedule: 'oh_municipal_general'
+        track_set: 'oh_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'or any municipal corporation having a population of less than two thousand,'
+          citation: 'R.C. 3513.01(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'village-council'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: ' village$'
+          population_min: null
+          population_max: 1999
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.09'
+            quote: 'composed of six members, who shall be elected by the electors of the village at large, for terms of four years.'
+            citation: 'R.C. 731.09(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.09'
+          quote: 'composed of six members, who shall be elected by the electors of the village at large, for terms of four years.'
+          citation: 'R.C. 731.09(A)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-731.09'
+          quote: 'composed of six members, who shall be elected by the electors of the village at large, for terms of four years.'
+          citation: 'R.C. 731.09(A)'
+        term_limit_terms: null
+        schedule: 'oh_municipal_general'
+        track_set: 'oh_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'or any municipal corporation having a population of less than two thousand,'
+          citation: 'R.C. 3513.01(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'township'
+    kind: 'township'
+    unit_type_codes:
+      - 3
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-505.01'
+      quote: 'In each township there shall be a board of township trustees consisting of three members.'
+      citation: 'R.C. 505.01'
+    offices:
+      - key: 'township-trustee'
+        office_type: 'township-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-505.01'
+            quote: 'In each township there shall be a board of township trustees consisting of three members.'
+            citation: 'R.C. 505.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-505.01'
+          quote: 'In each township there shall be a board of township trustees consisting of three members.'
+          citation: 'R.C. 505.01'
+        stagger:
+          - group: 'A'
+            seats: 2
+            every: 4
+            first: 1993
+          - group: 'B'
+            seats: 1
+            every: 4
+            first: 1991
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-505.01'
+          quote: 'who shall hold office for a term of four years, commencing on the first day of January next after their election.'
+          citation: 'R.C. 505.01'
+        term_limit_terms: null
+        schedule: 'oh_township'
+        track_set: 'oh_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'Primary elections shall not be held for the nomination of candidates for election as officers of any township,'
+          citation: 'R.C. 3513.01(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'township-fiscal-officer'
+        office_type: 'city-officer'
+        applies_to: null
+        title: '{jurisdiction} Fiscal Officer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-507.01'
+            quote: 'A township fiscal officer shall be elected at the general election in 2007, and quadrennially thereafter in each township,'
+            citation: 'R.C. 507.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-507.01'
+          quote: 'A township fiscal officer shall be elected at the general election in 2007, and quadrennially thereafter in each township,'
+          citation: 'R.C. 507.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2007
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-507.01'
+          quote: 'and the fiscal officer shall hold office for a term of four years commencing on the first day of April next after election.'
+          citation: 'R.C. 507.01'
+        term_limit_terms: null
+        schedule: 'oh_township'
+        track_set: 'oh_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+          quote: 'Primary elections shall not be held for the nomination of candidates for election as officers of any township,'
+          citation: 'R.C. 3513.01(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
+      quote: 'shall be elected at large in their respective districts.'
+      citation: 'R.C. 3313.01'
+    offices:
+      - key: 'board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '(Local|Exempted Village) School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
+            quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
+            citation: 'R.C. 3313.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.01'
+          quote: 'shall consist of five members who shall be electors residing in the territory composing the respective districts'
+          citation: 'R.C. 3313.01'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3313.09'
+          quote: 'each such officer shall hold his office for four years, except as otherwise provided by law'
+          citation: 'R.C. 3313.09'
+        term_limit_terms: null
+        schedule: 'oh_school'
+        track_set: 'oh_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: ' City School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'oh_school'
+        track_set: 'oh_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Ohio'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+        quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+        citation: 'Ohio Const. art. III, sec. 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'No person shall hold the office of governor for a period longer than two successive terms of four years.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Ohio'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+        quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+        citation: 'Ohio Const. art. III, sec. 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'treasurer of state, attorney general, or auditor of state for a period longer than two successive terms of four years.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Ohio Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+        quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+        citation: 'Ohio Const. art. III, sec. 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'treasurer of state, attorney general, or auditor of state for a period longer than two successive terms of four years.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Ohio Attorney General'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+        quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+        citation: 'Ohio Const. art. III, sec. 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'treasurer of state, attorney general, or auditor of state for a period longer than two successive terms of four years.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'treasurer-of-state'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Ohio Treasurer of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+        quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+        citation: 'Ohio Const. art. III, sec. 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'shall hold their offices for four years commencing on the second Monday of January, 1959'
+      citation: 'Ohio Const. art. III, sec. 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'treasurer of state, attorney general, or auditor of state for a period longer than two successive terms of four years.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q7080958'
+    roster_url: 'https://tos.ohio.gov/'
+  - key: 'auditor-of-state'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Ohio Auditor of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+        quote: 'and thereafter shall hold his office for a four year term.'
+        citation: 'Ohio Const. art. III, sec. 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'and thereafter shall hold his office for a four year term.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'and thereafter shall hold his office for a four year term.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'treasurer of state, attorney general, or auditor of state for a period longer than two successive terms of four years.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q7080905'
+    roster_url: 'https://ohioauditor.gov/'
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'odd'
+        every: 4
+        first: 2022
+      - group: 'B'
+        districts: 'even'
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.2'
+      quote: 'senators shall be elected to and hold office for terms of four years.'
+      citation: 'Ohio Const. art. II, sec. 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.2'
+      quote: 'No person shall hold the office of State Senator for a period of longer than two successive terms of four years.'
+      citation: 'Ohio Const. art. II, sec. 2'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    pay: null
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    powers: []
+    eligibility: []
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.2'
+      quote: 'their term of office shall commence on the first day of January next thereafter and continue two years.'
+      citation: 'Ohio Const. art. II, sec. 2'
+    term_limit_terms:
+      value: 4
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.2'
+      quote: 'No person shall hold the office of State Representative for a period longer than four successive terms of two years.'
+      citation: 'Ohio Const. art. II, sec. 2'
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    pay: null
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+    powers: []
+    eligibility: []
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
+      quote: 'for the purpose of nominating persons as candidates of political parties'
+      citation: 'R.C. 3513.01(A)'
+    schedule: 'oh_general'
+    track_set: 'oh_partisan'
+county_sets: []
+special_districts:
+  - key: 'joint-fire-district'
+    enabling_statute:
+      value: 'R.C. 505.371'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-505.371'
+      quote: 'The governing body of the joint fire district shall be a board of fire district trustees,'
+      citation: 'R.C. 505.371'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-505.371'
+      quote: 'one representative from each board of township trustees'
+      citation: 'R.C. 505.371'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns:
+        - 'joint fire'
+    offices: []
+  - key: 'joint-township-hospital-district'
+    enabling_statute:
+      value: 'R.C. 513.07'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-513.07'
+      quote: 'shall comprise the joint township district hospital board.'
+      citation: 'R.C. 513.07'
+    elected:
+      value: false
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-513.07'
+      quote: 'shall comprise the joint township district hospital board.'
+      citation: 'R.C. 513.07'
+    classifier:
+      function_names:
+        - '40 - HOSPITALS'
+      name_patterns:
+        - 'joint township'
+    offices: []
+  - key: 'soil-and-water-conservation-district'
+    enabling_statute:
+      value: 'R.C. 940.05'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.05'
+      quote: 'The board of supervisors of a soil and water conservation district shall consist of five supervisors,'
+      citation: 'R.C. 940.05'
+    elected:
+      value: true
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.04'
+      quote: 'Elections of supervisors shall be conducted by the Ohio soil and water conservation commission'
+      citation: 'R.C. 940.04'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns: []
+    offices:
+      - key: 'soil-and-water-supervisor'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.05'
+            quote: 'The board of supervisors of a soil and water conservation district shall consist of five supervisors,'
+            citation: 'R.C. 940.05'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.05'
+          quote: 'The board of supervisors of a soil and water conservation district shall consist of five supervisors,'
+          citation: 'R.C. 940.05'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.04'
+          quote: 'The term of each supervisor shall be for three years.'
+          citation: 'R.C. 940.04'
+        term_limit_terms: null
+        schedule: 'oh_swcd'
+        track_set: 'oh_swcd'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+    quote: 'Candidates for election as members of the county central committee shall be elected at primaries.'
+    citation: 'R.C. 3517.03'
+  unit: 'precinct'
+  seats_rule:
+    value: 'one member from each election precinct in the county, or one from each ward of each city and each township, as the outgoing committee determines'
+    source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+    quote: 'a county central committee consisting of one member from each election precinct in the county,'
+    citation: 'R.C. 3517.03'
+  term_years: null
+  parties:
+    - 'democratic'
+    - 'republican'
+  offices:
+    - key: 'county-central-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} County Central Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+          quote: 'a county central committee consisting of one member from each election precinct in the county,'
+          citation: 'R.C. 3517.03'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'oh_primary'
+      track_set: 'oh_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+        quote: 'Candidates for election as members of the county central committee shall be elected at primaries.'
+        citation: 'R.C. 3517.03'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+eligibility_common: []
+notes: 'The template-and-rules half of the Ohio unit. Election years of the county officers other than the commissioners, of village and school boards and of soil and water supervisors come from no cited year, so their elections read "not known yet". Charter counties (Cuyahoga, Summit), cities and city school districts take the placeholder office until their own entries are written.'
