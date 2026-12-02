@@ -1,0 +1,507 @@
+schema_version: 1
+state: 'IL'
+calendar_pages:
+  - url: 'https://www.cookcountyclerkil.gov/elections/candidates-and-elected-officials/2027-info-candidates'
+    scope: 'county'
+    notes: 'Cook County Clerk: filing periods, caucus certificates and write-in deadlines for the 2027 consolidated elections'
+  - url: 'https://www.cookcountyclerkil.gov/elections/candidates-and-elected-officials/2026-info-candidates'
+    scope: 'county'
+    notes: 'Cook County Clerk: 2026 primary and general election filing dates'
+parties_with_primaries: ['democratic', 'republican']
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Illinois'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Illinois'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Illinois'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Illinois Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'comptroller'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Illinois Comptroller'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q2996181'
+    roster_url: null
+  - key: 'treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Illinois Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+        citation: 'Ill. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'The Executive Branch shall include a Governor, Lieutenant Governor, Attorney General, Secretary of State, Comptroller and Treasurer elected by the electors of the State.'
+      citation: 'Ill. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q3541365'
+    roster_url: null
+  - key: 'trs-teacher-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Retirement System Board of Trustees, teacher trustees"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-163.htm'
+        quote: '5 persons who, at the time of their election, are teachers as defined in Section 16-106, elected by the contributing members; and 2 annuitant members elected by the annuitants of the System, as provided in Section 16-165.'
+        citation: '40 ILCS 5/16-163'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'trs-annuitant-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Retirement System Board of Trustees, annuitant trustees"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-163.htm'
+        quote: '5 persons who, at the time of their election, are teachers as defined in Section 16-106, elected by the contributing members; and 2 annuitant members elected by the annuitants of the System, as provided in Section 16-165.'
+        citation: '40 ILCS 5/16-163'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'il_pension_board'
+    track_set: 'il_no_filing'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts:
+          [
+            '2',
+            '5',
+            '8',
+            '11',
+            '14',
+            '17',
+            '20',
+            '23',
+            '26',
+            '29',
+            '32',
+            '35',
+            '38',
+            '41',
+            '44',
+            '47',
+            '50',
+            '53',
+            '56',
+            '59',
+          ]
+        every: 2
+        first: 2022
+      - group: 'B'
+        districts:
+          [
+            '3',
+            '6',
+            '9',
+            '12',
+            '15',
+            '18',
+            '21',
+            '24',
+            '27',
+            '30',
+            '33',
+            '36',
+            '39',
+            '42',
+            '45',
+            '48',
+            '51',
+            '54',
+            '57',
+          ]
+        every: 2
+        first: 2022
+      - group: 'C'
+        districts:
+          [
+            '1',
+            '4',
+            '7',
+            '10',
+            '13',
+            '16',
+            '19',
+            '22',
+            '25',
+            '28',
+            '31',
+            '34',
+            '37',
+            '40',
+            '43',
+            '46',
+            '49',
+            '52',
+            '55',
+            '58',
+          ]
+        every: 2
+        first: 2022
+    term_years: null
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    pay: null
+    schedule: 'il_senate'
+    track_set: 'il_established_party'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+      - kind: 'residency'
+        value: 'resident of the district for the two years preceding election or appointment'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 1990
+    term_years:
+      value: 2
+      source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+      quote: '(b) Each Legislative District shall be divided into two Representative Districts. In 1982 and every two years thereafter one Representative shall be elected from each Representative District for a term of two years.'
+      citation: 'Ill. Const. art. IV, sec. 2(b)'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
+      quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
+      citation: '10 ILCS 5/2A-1.2(b)(1)'
+    pay: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+      - kind: 'residency'
+        value: 'resident of the district for the two years preceding election or appointment'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: '(c) To be eligible to serve as a member of the General Assembly, a person must be a United States citizen, at least 21 years old, and for the two years preceding his election or appointment a resident of the district which he is to represent.'
+        citation: 'Ill. Const. art. IV, sec. 2(c)'
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
+      quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
+      citation: '10 ILCS 5/7-12(1)'
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+eligibility_common: []
