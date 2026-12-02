@@ -1,0 +1,105 @@
+schema_version: 1
+state: 'OH'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+    quote: 'Candidates for election as members of the county central committee shall be elected at primaries.'
+    citation: 'R.C. 3517.03'
+  unit: 'precinct'
+  seats_rule:
+    value: 'one member from each election precinct in the county, or one from each ward of each city and each township, as the outgoing committee determines'
+    source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+    quote: 'a county central committee consisting of one member from each election precinct in the county,'
+    citation: 'R.C. 3517.03'
+  term_years: null
+  parties:
+    - 'democratic'
+    - 'republican'
+  offices:
+    - key: 'county-central-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to:
+        name_pattern: '^(?!Franklin County Democratic Party$).*$'
+        population_min: null
+        population_max: null
+      title: '{jurisdiction} County Central Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+          quote: 'a county central committee consisting of one member from each election precinct in the county,'
+          citation: 'R.C. 3517.03'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'oh_primary'
+      track_set: 'oh_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+        quote: 'Candidates for election as members of the county central committee shall be elected at primaries.'
+        citation: 'R.C. 3517.03'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'a member of the party'
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+          quote: 'All the members of such committees shall be members of the party'
+          citation: 'R.C. 3517.03'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+    - key: 'franklin-democratic-county-central-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to:
+        name_pattern: '^Franklin County Democratic Party$'
+        population_min: null
+        population_max: null
+      title: '{jurisdiction} County Central Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+          quote: 'a county central committee consisting of one member from each election precinct in the county,'
+          citation: 'R.C. 3517.03'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: 'https://www.vote.franklincountyohio.gov/getmedia/f2033e28-b791-4516-8b39-bc7df5ff4eb2/2024-Election-Schedule'
+        quote: 'One from each township and city ward (Democratic 4-year term, Republican 2-year term)'
+        citation: 'Franklin County Board of Elections, 2024 Election Schedule, county central committee; R.C. 3517.03'
+      term_limit_terms: null
+      schedule: 'oh_committee_presidential'
+      track_set: 'oh_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+        quote: 'Candidates for election as members of the county central committee shall be elected at primaries.'
+        citation: 'R.C. 3517.03'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'a member of the party'
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
+          quote: 'All the members of such committees shall be members of the party'
+          citation: 'R.C. 3517.03'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
