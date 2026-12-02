@@ -1,0 +1,11 @@
+{
+  "url": "https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv",
+  "fetchedAt": "2026-11-29T17:46:44.686Z",
+  "sha256": "51670af25620884b4ecd6abcac232ed24d275e2cb9aa0a3774ad72e32c213713",
+  "contentType": "text/csv",
+  "originalSha256": "2f1c1b932dff920bc690c3e5fc1813ff4389cb5a28ef0b99d4bb06c9fef09cbe",
+  "transformations": [
+    "the cut file nc-sbe-candidate-listing-2026.csv, with every transformation its sidecar lists",
+    "header contest_name renamed contest_title"
+  ]
+}

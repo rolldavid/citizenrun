@@ -1,0 +1,8 @@
+{
+  "url": "https://s3.amazonaws.com/dl.ncsbe.gov/Elections/layout_candidate_listing.txt",
+  "fetchedAt": "2026-12-02T11:20:55.389Z",
+  "sha256": "98ca785f36799882abbb0869937c1ca8054da1a7b1bf8ca6d3142ab953655b68",
+  "contentType": "text/plain",
+  "originalSha256": "291b7261044ab1495e75fe9fae68fffc84406e3df4305c6633b7bcd2898f47f4",
+  "transformations": ["CRLF line ends converted to LF"]
+}
