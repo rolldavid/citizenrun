@@ -1,0 +1,26 @@
+{
+  "state": "IL",
+  "counties": [
+    "17031",
+    "17051",
+    "17127",
+    "17167"
+  ],
+  "captured_at": "2026-12-02T09:53:30.769Z",
+  "stage1_finished_at": "2026-11-27T06:37:50.965Z",
+  "stage2_finished_at": null,
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 18,
+    "districts": 22,
+    "district_fallbacks": 17,
+    "geometry": 22,
+    "listing": 17,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 17 special districts (one per block of the fragment and one unclassified) and the state jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}
