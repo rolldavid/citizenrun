@@ -1,0 +1,464 @@
+# California: statewide executive offices, the legislature and the federal block (PIPE-template-schema).
+schema_version: 1
+state: CA
+calendar_pages:
+  - url: https://www.sos.ca.gov/elections/upcoming-elections
+    scope: state
+    notes: Each statewide election’s page links its key dates and its complete election calendar
+  - url: https://www.sos.ca.gov/elections/upcoming-elections/general-election-november-3-2026
+    scope: state
+    notes: 'The November 3, 2026 general election: key dates, calendar and certified list of candidates'
+parties_with_primaries:
+  - democratic
+  - republican
+  - american_independent
+  - green
+  - libertarian
+  - peace_and_freedom
+statewide:
+  - key: governor
+    office_type: governor
+    applies_to: null
+    title: Governor
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=V
+        quote: The Governor shall be elected every fourth year at the same time and places as members of the Assembly and hold office from the Monday after January 1 following the election until a successor qualifies.
+        citation: Cal. Const. art. V, § 2
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=V
+      quote: The Governor shall be elected every fourth year at the same time and places as members of the Assembly and hold office from the Monday after January 1 following the election until a successor qualifies.
+      citation: Cal. Const. art. V, § 2
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=V
+      quote: The Governor shall be elected every fourth year at the same time and places as members of the Assembly and hold office from the Monday after January 1 following the election until a successor qualifies.
+      citation: Cal. Const. art. V, § 2
+    term_limit_terms:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=V
+      quote: No Governor may serve more than 2 terms.
+      citation: Cal. Const. art. V, § 2
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    powers: []
+    pay:
+      kind: salary
+      amount_cents: 24592900
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Governor $245,929 $4,918.58 (2%) 6,000
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: resident of California for 5 years
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=V
+        quote: The Governor shall be an elector who has been a citizen of the United States and a resident of this State for 5 years immediately preceding the Governor’s election.
+        citation: Cal. Const. art. V, § 2
+      - kind: other
+        value: United States citizen for 5 years
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=V
+        quote: The Governor shall be an elector who has been a citizen of the United States and a resident of this State for 5 years immediately preceding the Governor’s election.
+        citation: Cal. Const. art. V, § 2
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: lieutenant-governor
+    office_type: statewide-executive-other
+    applies_to: null
+    title: Lieutenant Governor
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+        quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+        citation: Cal. Const. art. V, § 11
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    term_limit_terms:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: No Lieutenant Governor, Attorney General, Controller, Secretary of State, or Treasurer may serve in the same office for more than 2 terms.
+      citation: Cal. Const. art. V, § 11
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    powers: []
+    pay:
+      kind: salary
+      amount_cents: 18444700
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Lieutenant Governor $184,447 $3,688.94 (2%) 6,000
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: attorney-general
+    office_type: attorney-general
+    applies_to: null
+    title: Attorney General
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+        quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+        citation: Cal. Const. art. V, § 11
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    term_limit_terms:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: No Lieutenant Governor, Attorney General, Controller, Secretary of State, or Treasurer may serve in the same office for more than 2 terms.
+      citation: Cal. Const. art. V, § 11
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    powers: []
+    pay:
+      kind: salary
+      amount_cents: 21361700
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Attorney General $213,617 $4,272.34 (2%) 6,000
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: secretary-of-state
+    office_type: secretary-of-state
+    applies_to: null
+    title: Secretary of State
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+        quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+        citation: Cal. Const. art. V, § 11
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    term_limit_terms:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: No Lieutenant Governor, Attorney General, Controller, Secretary of State, or Treasurer may serve in the same office for more than 2 terms.
+      citation: Cal. Const. art. V, § 11
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    powers: []
+    pay:
+      kind: salary
+      amount_cents: 18444700
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Secretary of State $184,447 $3,688.94 (2%) 6,000
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: controller
+    office_type: state-treasurer
+    applies_to: null
+    title: Controller
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+        quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+        citation: Cal. Const. art. V, § 11
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    term_limit_terms:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: No Lieutenant Governor, Attorney General, Controller, Secretary of State, or Treasurer may serve in the same office for more than 2 terms.
+      citation: Cal. Const. art. V, § 11
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    powers: []
+    pay:
+      kind: salary
+      amount_cents: 19674300
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Controller $196,743 $3,934.86 (2%) 6,000
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: Q5021015
+    roster_url: https://www.sco.ca.gov/
+  - key: treasurer
+    office_type: state-treasurer
+    applies_to: null
+    title: Treasurer
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+        quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+        citation: Cal. Const. art. V, § 11
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: The Lieutenant Governor, Attorney General, Controller, Secretary of State, and Treasurer shall be elected at the same time and places and for the same term as the Governor.
+      citation: Cal. Const. art. V, § 11
+    term_limit_terms:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2011.&article=V
+      quote: No Lieutenant Governor, Attorney General, Controller, Secretary of State, or Treasurer may serve in the same office for more than 2 terms.
+      citation: Cal. Const. art. V, § 11
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    powers: []
+    pay:
+      kind: salary
+      amount_cents: 19674300
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Treasurer $196,743 $3,934.86 (2%) 6,000
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: Q5021097
+    roster_url: https://www.treasurer.ca.gov/
+
+legislature:
+  - office_type: state-senate
+    title: State Senator, District {label}
+    seats_per_district: null
+    district_groups:
+      - group: A
+        districts: odd
+        every: 4
+        first: 2026
+      - group: B
+        districts: even
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV
+      quote: (a)(1)The Senate has a membership of 40 Senators elected for 4-year terms, 20 to begin every 2 years.
+      citation: Cal. Const. art. IV, § 2(a)(1)
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    pay:
+      kind: salary
+      amount_cents: 13469400
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Member of the State Senate $134,694 $1,346.94 (1%) 1,714
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    powers: []
+    eligibility:
+      - kind: residency
+        value: resident of the legislative district for one year and of California for 3 years
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV
+        quote: (c)A person is ineligible to be a member of the Legislature unless the person is an elector and has been a resident of the legislative district for one year, and a citizen of the United States and a resident of California for 3 years, immediately preceding the election,
+        citation: Cal. Const. art. IV, § 2(c)
+      - kind: other
+        value: United States citizen
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV
+        quote: (c)A person is ineligible to be a member of the Legislature unless the person is an elector and has been a resident of the legislative district for one year, and a citizen of the United States and a resident of California for 3 years, immediately preceding the election,
+        citation: Cal. Const. art. IV, § 2(c)
+    job_restrictions: []
+  - office_type: state-house
+    title: Member of the Assembly, District {label}
+    seats_per_district: null
+    district_groups:
+      - group: A
+        districts: all
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV
+      quote: (2)The Assembly has a membership of 80 members elected for 2-year terms.
+      citation: Cal. Const. art. IV, § 2(a)(2)
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    pay:
+      kind: salary
+      amount_cents: 13469400
+      period: year
+      source_url: https://elections.cdn.sos.ca.gov/statewide-elections/2026-primary/election-guide/section-03-candidate-filing-information.pdf
+      quote: Member of the Assembly $134,694 $1,346.94 (1%) 857
+      citation: Secretary of State, Candidate Filing Information, June 2, 2026 (salaries effective as of December 1, 2025)
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+    powers: []
+    eligibility:
+      - kind: residency
+        value: resident of the legislative district for one year and of California for 3 years
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV
+        quote: (c)A person is ineligible to be a member of the Legislature unless the person is an elector and has been a resident of the legislative district for one year, and a citizen of the United States and a resident of California for 3 years, immediately preceding the election,
+        citation: Cal. Const. art. IV, § 2(c)
+      - kind: other
+        value: United States citizen
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%202.&article=IV
+        quote: (c)A person is ineligible to be a member of the Legislature unless the person is an elector and has been a resident of the legislative district for one year, and a citizen of the United States and a resident of California for 3 years, immediately preceding the election,
+        citation: Cal. Const. art. IV, § 2(c)
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+  us_senate:
+    partisan:
+      value: true
+      source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%205.&article=II
+      quote: (b)Except as otherwise provided by Section 6, a candidate for a congressional or state elective office may have his or her political party preference, or lack of political party preference, indicated upon the ballot for the office in the manner provided by statute.
+      citation: Cal. Const. art. II, § 5(b)
+    schedule: ca_statewide_primary
+    track_set: ca_voter_nominated
+eligibility_common: []
