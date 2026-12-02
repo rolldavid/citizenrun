@@ -149,7 +149,8 @@ async function expectDeclared(status: 200 | 201): Promise<void> {
   await settle();
 
   expect(runRequests()).toHaveLength(1);
-  expect(runRequests()[0]?.body).toBeNull();
+  // A JSON body is always sent: the API answers 400 to a JSON content type with no body.
+  expect(runRequests()[0]?.body).toEqual({});
   const client = queryClient.get();
   expect(client.getQueryData(getGetDeclarationQueryKey(DETAIL.declaration.id))).toEqual(DETAIL);
   const viewers = cachedViewers();
