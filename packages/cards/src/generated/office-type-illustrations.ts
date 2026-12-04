@@ -25,6 +25,7 @@ export const OFFICE_TYPE_ILLUSTRATION = {
   'county-assessor': 'county-assessor',
   'board-of-review': 'board-of-review',
   'trial-judge': 'trial-judge',
+  'justice-of-the-peace': 'trial-judge',
   'county-row-other': 'county-row-other',
   'school-superintendent': 'school-board',
   mayor: 'mayor',

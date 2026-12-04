@@ -1,5 +1,5 @@
 # The kinds of elected office. Ids are frozen once released; types share an illustration only in the three pairs the list names
-# and for the school superintendent, university regent and township officer, which take a relative's drawing.
+# and for the school superintendent, university regent, township officer and justice of the peace, which take a relative's drawing.
 - id: us-senate
   name: 'U.S. Senator'
   level: federal
@@ -171,6 +171,12 @@
   illustration: trial-judge
   electorate: public
   aliases: ['trial court judge', 'housing judge', 'justice of the peace']
+- id: justice-of-the-peace
+  name: 'Justice of the peace (justice court, elected by precinct)'
+  level: county
+  illustration: trial-judge
+  electorate: public
+  aliases: []
 - id: county-row-other
   name: 'Other county office (coroner, recorder, clerk of court, surveyor, constable)'
   level: county

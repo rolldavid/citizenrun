@@ -1160,7 +1160,7 @@ describe('the migrations', () => {
                  (select count(*)::int from issue_powers) as links,
                  (select count(*)::int from office_types) as types`,
     );
-    expect(counts).toEqual({ powers: 41, blank: 41, links: 78, types: 45 });
+    expect(counts).toEqual({ powers: 41, blank: 41, links: 78, types: 46 });
   });
 
   it('client_errors refuses an unknown platform', async () => {
