@@ -4,7 +4,16 @@ calendar_pages:
   - url: 'https://www.maine.gov/sos/elections-voting/upcoming-elections'
     scope: 'state'
     notes: 'Secretary of State, Bureau of Corporations, Elections and Commissions: upcoming elections, candidate deadlines and petitions'
-parties_with_primaries: []
+# The parties qualified for the 2026 primary (21-A M.R.S. § 301): the Secretary of State's 2026
+# Candidate's Guide to Ballot Access, as the Legislature's law library keeps it
+# (https://lldc.mainelegislature.org/Open/Rpts/kf4920_z99m235_2026.pdf): "As of December 29, 2025,
+# Maine has four (4) parties qualified for the 2026 election: Democratic, Green Independent,
+# Libertarian, and Republican."
+parties_with_primaries:
+  - 'democratic'
+  - 'green_independent'
+  - 'libertarian'
+  - 'republican'
 statewide:
   - key: 'governor'
     office_type: 'governor'
