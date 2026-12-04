@@ -1,0 +1,136 @@
+{
+  "files": {
+    "rows_2024": [],
+    "rows_2026": [
+      {
+        "source_key": "fec:2026:C99999001:C99999101:earmarked_through",
+        "scope": "federal",
+        "cycle": 2026,
+        "channel": "earmarked_through",
+        "election": null,
+        "election_year": null,
+        "position": null,
+        "entity_key": "fec:C99999101",
+        "committee_id": "C99999101",
+        "recipient_committee_id": "C99999001",
+        "candidate_id": null,
+        "state_filer_id": null,
+        "recipient_kind": "campaign",
+        "via_committee_id": null,
+        "via_committee_name": null,
+        "jfc_own_cents": null,
+        "amount_net_cents": 1000000,
+        "gross_cents": 1000000,
+        "voids_cents": 0,
+        "refunds_cents": 0,
+        "refund_source": null,
+        "voids_unloaded_cents": 0,
+        "count": 10,
+        "count_kind": "contributions",
+        "small_group": false,
+        "built_from": "raw_filing",
+        "earmark_text": true,
+        "notice_cents": null,
+        "notices_from": null,
+        "max_single_cents": null,
+        "matched_by_name": false,
+        "through": "2026-09-30",
+        "source_files": [9000101],
+        "source_url": "https://docquery.fec.gov/cgi-bin/forms/C99999101/9000101/",
+        "filer_status": "reconciled",
+        "checked_at": "2026-12-03T10:00:00.000Z"
+      }
+    ],
+    "checks_2024": [],
+    "checks_2026": [
+      {
+        "committeeId": "C99999101",
+        "cycle": 2026,
+        "outcome": "reconciled",
+        "checks": [
+          {
+            "fileNumber": 9000101,
+            "form": "F3XN",
+            "coverageFrom": "2025-01-01",
+            "coverageThrough": "2026-09-30",
+            "amends": null,
+            "line23Cents": 1000000,
+            "rowsCents": 1000000,
+            "rows": 10,
+            "ownCents": 0,
+            "earmarkCents": 1000000,
+            "line16Cents": null,
+            "line16RowsCents": null
+          }
+        ],
+        "through": "2026-09-30",
+        "gapAfter": null,
+        "fileNumbers": [9000101],
+        "ownCents": 0,
+        "earmarkCents": 1000000,
+        "line16Cents": null
+      },
+      {
+        "committeeId": "C99999102",
+        "cycle": 2026,
+        "outcome": "unreconciled",
+        "checks": [
+          {
+            "fileNumber": 9000102,
+            "form": "F3XN",
+            "coverageFrom": "2025-01-01",
+            "coverageThrough": "2026-09-30",
+            "amends": null,
+            "line23Cents": 200000000,
+            "rowsCents": 199999999,
+            "rows": 50,
+            "ownCents": 0,
+            "earmarkCents": 199999999,
+            "line16Cents": null,
+            "line16RowsCents": null
+          }
+        ],
+        "through": "2026-09-30",
+        "gapAfter": null,
+        "fileNumbers": [9000102],
+        "ownCents": 0,
+        "earmarkCents": 199999999,
+        "line16Cents": null
+      }
+    ]
+  },
+  "headers": [
+    {
+      "fileNumber": 9000101,
+      "committeeId": "C99999101",
+      "form": "F3XN",
+      "reportCode": "M10",
+      "coverageFrom": "2025-01-01",
+      "coverageThrough": "2026-09-30",
+      "amends": null,
+      "readAt": "2026-12-03T10:00:00.000Z"
+    },
+    {
+      "fileNumber": 9000102,
+      "committeeId": "C99999102",
+      "form": "F3XN",
+      "reportCode": "M10",
+      "coverageFrom": "2025-01-01",
+      "coverageThrough": "2026-09-30",
+      "amends": null,
+      "readAt": "2026-12-03T10:00:00.000Z"
+    }
+  ],
+  "filingsLog": [
+    {
+      "committeeId": "C99999201",
+      "fileNumber": 9000201,
+      "form": "F3XN",
+      "reportType": "M9",
+      "coverageFrom": "2026-08-01",
+      "coverageThrough": "2026-08-31",
+      "filedOn": "2026-09-20",
+      "seenAt": "2026-09-21T06:00:00.000Z"
+    }
+  ]
+}
