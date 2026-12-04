@@ -1,0 +1,24 @@
+{
+  "state": "NE",
+  "counties": [
+    "31055",
+    "31157"
+  ],
+  "captured_at": "2026-12-04T15:51:08.179Z",
+  "stage1_finished_at": "2026-11-27T08:32:31.780Z",
+  "stage2_finished_at": "2026-12-04T11:38:45.967Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 1,
+    "districts": 3,
+    "district_fallbacks": 0,
+    "geometry": 3,
+    "listing": 0,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 31055, 31157 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut for the party family: kept the state's own jurisdiction and district and the two counties' tiger:county districts with their geometry rows, and no stage 2 office ref."
+  ]
+}
