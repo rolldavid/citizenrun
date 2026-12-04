@@ -1,0 +1,10 @@
+export const SMALL_GROUP_MIN = 5; // L-money-small-group: five contributions, or five people
+export const LAWFUL_MAXIMUM_PEOPLE = 4; // L-money-small-group
+/** Individual limit per election, by two-year period (L-money-small-group). */
+export const INDIVIDUAL_LIMIT_CENTS_BY_CYCLE: Readonly<Record<number, number>> = {
+  2024: 330_000, // $3,300 per election, 2023-24 (fec.gov 2023-2024 contribution limits, read 2026-12-04)
+  2026: 350_000, // $3,500 per election, 2025-26 (fec.gov 2025-2026 contribution limits, read 2026-11-15)
+};
+export const MULTICANDIDATE_LIMIT_CENTS = 500_000; // L-money-limit: $5,000 per election
+export const MEDIAN_MIN_CAMPAIGNS = 10; // L-money-median
+export const ROW_FLOOR_CENTS = 100_000; // L-money-row-order: rows from $1,000

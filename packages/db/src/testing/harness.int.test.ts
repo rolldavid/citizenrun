@@ -182,6 +182,44 @@ describe('the database harness', () => {
     expect(after.filter((row) => row.state === 'ZZ')).toHaveLength(1);
   });
 
+  it('resetDb restores funding_on to off', async () => {
+    const db = getTestDb();
+    await db.execute(sql`update app_flags set enabled = true where key = 'funding_on'`);
+    const { on } = await one<{ on: boolean }>(
+      sql`select enabled as on from app_flags where key = 'funding_on'`,
+    );
+    expect(on).toBe(true);
+    await resetDb();
+    const { enabled } = await one<{ enabled: boolean }>(
+      sql`select enabled from app_flags where key = 'funding_on'`,
+    );
+    expect(enabled).toBe(false);
+  });
+
+  it('resetDb restores every app flag to the migration rows', async () => {
+    const flagsAsText = async (schema = 'public'): Promise<string[]> => {
+      const rows = await getTestDb().execute<{ row: string }>(
+        sql`select row_to_json(f)::text as row from ${sql.identifier(schema)}.app_flags f
+            order by f.key`,
+        'objects',
+      );
+      return rows.map((found) => found.row);
+    };
+    const before = await flagsAsText();
+    expect(before).toHaveLength(11);
+    const db = getTestDb();
+    const admin = await insertUser(db);
+    await db.execute(
+      sql`update app_flags set enabled = false, message = 'Fixture message', updated_by = ${admin.id}
+          where key = 'signups_open'`,
+    );
+    await db.execute(sql`delete from app_flags where key = 'dms_open'`);
+    await resetDb();
+    const after = await flagsAsText();
+    expect(after).toEqual(before);
+    expect(after).toEqual(await flagsAsText(KEPT_ROWS_SCHEMA));
+  });
+
   it('resetDb survives the users cascade', async () => {
     const user = await insertUser(getTestDb());
     await getTestDb().execute(

@@ -73,7 +73,8 @@ const BUNDLES_PREFIX = 'bundles/';
 const FIELD_REPORTS_PREFIX = 'field-reports/';
 // A bundle folder's name (B-manifest "Version"); `index`, a `sample-` version and anything else
 // never match, so they are never deleted.
-const BUNDLE_VERSION = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z-(full|filings|geometry)$/;
+const BUNDLE_VERSION =
+  /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z-(full|filings|geometry|money)$/;
 // A geometry file an earlier geometry version holds, as a geometry manifest names it (B-geometry).
 const EARLIER_GEOMETRY_PATH = /^\.\.\/(\d{8}T\d{6}Z-geometry)\/geometry\/[A-Z]{2}\.ndjson\.gz$/;
 const EXPORT_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;

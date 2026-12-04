@@ -3,6 +3,7 @@ import {
   BDistrictSchema,
   BElectionSchema,
   BFieldReportResolutionSchema,
+  BFilingSchema,
   BFilingTrackSchema,
   BFormSchema,
   BGeometrySchema,
@@ -91,6 +92,24 @@ export const CIVIC_ID_TABLE: { readonly [F in FullFile | 'zip_centroids']: Civic
   forms: 'forms',
   zip_centroids: null,
 };
+
+/**
+ * D-958: the full-bundle files whose load step does not exist yet. A bundle whose revision includes
+ * one may carry it: each line is checked against its row schema and counted as `deferred:<file>`,
+ * and nothing is staged or loaded. A file leaves this list when its load step is built.
+ */
+export const DEFERRED_FILES = ['filings'] as const satisfies readonly BundleFileName[];
+export type DeferredFile = (typeof DEFERRED_FILES)[number];
+
+/** The strict row schema each deferred file is checked against. */
+export const DEFERRED_ROW_SCHEMAS: { readonly [F in DeferredFile]: z.ZodType } = {
+  filings: BFilingSchema,
+};
+
+/** True when `name` is a file of DEFERRED_FILES. */
+export function isDeferredFile(name: string): name is DeferredFile {
+  return (DEFERRED_FILES as readonly string[]).includes(name);
+}
 
 /** True when `name` is a file of FULL_FILES. */
 export function isFullFile(name: string): name is FullFile {

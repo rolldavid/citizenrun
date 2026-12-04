@@ -17,7 +17,7 @@ import { markFieldReportsFixed } from './field-reports.ts';
 import { applyForms } from './forms.ts';
 import { applyGeometry } from './geometry.ts';
 import { evaluateHolds } from './holds.ts';
-import { prepareLoad, recordRejection } from './prepare.ts';
+import { deferredCounts, prepareLoad, recordRejection } from './prepare.ts';
 import type { PreparedLoad } from './prepare.ts';
 import type { BundleReader } from './reader.ts';
 import { clearStaging } from './stage.ts';
@@ -160,6 +160,7 @@ async function countChanges(tx: Tx, prepared: PreparedLoad): Promise<BundleStats
   for (const [file, rows] of Object.entries(prepared.rows)) {
     counts[countKey(file)] = { rows, inserted: 0, updated: 0, retired: 0 };
   }
+  Object.assign(counts, deferredCounts(prepared.deferred));
   // index: bundle_changes_bundle
   const rows = await tx.execute<{ table_name: string; op: string; n: number }>(
     sql`select table_name, op, count(*)::int as n from bundle_changes

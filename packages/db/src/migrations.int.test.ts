@@ -41,6 +41,244 @@ import {
   harnessSettings,
 } from './testing/settings.ts';
 
+// The funding and dispute tables, and every index and constraint name their DDL writes after
+// `create [unique] index` or `constraint` (checks and unique keys), the staging table's included,
+// counted so a missed name fails.
+const FEATURE_TABLES: readonly string[] = [
+  'entity_groups',
+  'donor_entities',
+  'donor_entity_names',
+  'entity_links',
+  'money_scopes',
+  'money_filers',
+  'money_filings',
+  'finance_filer_links',
+  'money_receipts',
+  'money_person_cycles',
+  'money_comparisons',
+  'record_reports',
+  'record_holds',
+  'record_overrides',
+  'label_changes',
+  'record_notices',
+];
+const FEATURE_CONSTRAINTS: readonly string[] = [
+  'entity_groups_source_key_key',
+  'entity_groups_source_key_check',
+  'donor_entities_source_key_key',
+  'donor_entities_fec_committee_id_key',
+  'donor_entities_entity_type_check',
+  'donor_entities_scope_check',
+  'donor_entities_key_form_check',
+  'donor_entities_fec_committee_id_check',
+  'donor_entities_fec_fields_check',
+  'donor_entities_fec_committee_type_check',
+  'donor_entities_fec_designation_check',
+  'donor_entities_fec_org_type_check',
+  'donor_entities_connected_org_check',
+  'donor_entities_connected_org_source_check',
+  'donor_entities_connected_org_relationship_check',
+  'donor_entities_conduit_check',
+  'donor_entities_platform_check',
+  'donor_entities_platform_not_conduit_lobby_check',
+  'donor_entities_major_check',
+  'donor_entities_major_kind_check',
+  'donor_entities_major_cycle_check',
+  'donor_entities_display_name_check',
+  'donor_entities_lda_check',
+  'donor_entity_names_source_check',
+  'entity_links_source_key_key',
+  'entity_links_link_type_check',
+  'entity_links_to_check',
+  'entity_links_not_self_check',
+  'entity_links_to_committee_id_check',
+  'entity_links_cycle_check',
+  'entity_links_share_bp_check',
+  'entity_links_amount_cents_check',
+  'entity_links_shape_check',
+  'entity_links_saved_copy_sha256_check',
+  'entity_links_quote_url_check',
+  'entity_links_source_url_check',
+  'money_scopes_source_key_key',
+  'money_scopes_scope_key',
+  'money_scopes_scope_check',
+  'money_scopes_key_check',
+  'money_scopes_window_rule_check',
+  'money_scopes_federal_check',
+  'money_scopes_state_fields_check',
+  'money_scopes_state_site_url_check',
+  'money_scopes_state_topics_check',
+  'money_scopes_cycles_check',
+  'money_filers_source_key_key',
+  'money_filers_entity_cycle_key',
+  'money_filers_cycle_check',
+  'money_filers_line23_status_check',
+  'money_filers_spend_status_check',
+  'money_filers_itemised_from_check',
+  'money_filers_status_source_check',
+  'money_filers_receipts_mix_check',
+  'money_filers_tolerance_bp_check',
+  'money_filers_notice_check',
+  'money_filers_amounts_check',
+  'money_filings_file_number_check',
+  'money_filings_filer_committee_id_check',
+  'money_filings_form_check',
+  'money_filings_report_code_check',
+  'money_filings_report_name_check',
+  'money_filings_coverage_check',
+  'money_filings_amends_check',
+  'finance_filer_links_source_key_key',
+  'finance_filer_links_scope_check',
+  'finance_filer_links_cycle_check',
+  'finance_filer_links_filer_kind_check',
+  'finance_filer_links_shape_check',
+  'finance_filer_links_fec_candidate_id_check',
+  'finance_filer_links_fec_committee_id_check',
+  'finance_filer_links_state_filer_id_check',
+  'finance_filer_links_designation_check',
+  'finance_filer_links_no_party_check',
+  'finance_filer_links_link_kind_check',
+  'finance_filer_links_campaign_group_check',
+  'finance_filer_links_method_check',
+  'finance_filer_links_name_match_check',
+  'finance_filer_links_reviewed_check',
+  'money_receipts_source_key_key',
+  'money_receipts_row_key',
+  'money_receipts_scope_check',
+  'money_receipts_cycle_check',
+  'money_receipts_channel_check',
+  'money_receipts_election_check',
+  'money_receipts_position_check',
+  'money_receipts_channel_shape_check',
+  'money_receipts_committee_id_check',
+  'money_receipts_recipient_committee_id_check',
+  'money_receipts_candidate_id_check',
+  'money_receipts_recipient_kind_check',
+  'money_receipts_jfc_transfer_check',
+  'money_receipts_via_check',
+  'money_receipts_count_kind_check',
+  'money_receipts_count_check',
+  'money_receipts_small_group_check',
+  'money_receipts_individuals_count_check',
+  'money_receipts_net_check',
+  'money_receipts_parts_check',
+  'money_receipts_refund_source_check',
+  'money_receipts_built_from_check',
+  'money_receipts_source_rules_check',
+  'money_receipts_notice_check',
+  'money_receipts_max_single_check',
+  'money_receipts_election_year_check',
+  'money_receipts_matched_by_name_check',
+  'money_receipts_filer_status_check',
+  'money_receipts_source_url_check',
+  'money_person_cycles_source_key_key',
+  'money_person_cycles_person_key',
+  'money_person_cycles_scope_check',
+  'money_person_cycles_cycle_check',
+  'money_person_cycles_role_check',
+  'money_person_cycles_seat_check',
+  'money_person_cycles_window_check',
+  'money_person_cycles_coverage_check',
+  'money_person_cycles_form3l_check',
+  'money_person_cycles_elections_check',
+  'money_person_cycles_candidate_ids_check',
+  'money_comparisons_source_key_key',
+  'money_comparisons_row_key',
+  'money_comparisons_cycle_check',
+  'money_comparisons_channel_check',
+  'money_comparisons_campaign_group_check',
+  'money_comparisons_shape_check',
+  'money_comparisons_median_check',
+  'money_comparisons_spender_check',
+  'record_reports_channel_check',
+  'record_reports_target_type_check',
+  'record_reports_target_check',
+  'record_reports_target_parts_check',
+  'record_reports_reason_check',
+  'record_reports_status_check',
+  'record_reports_decided_check',
+  'record_reports_resolution_check',
+  'record_reports_source_check_check',
+  'record_reports_check_shape_check',
+  'record_reports_source_url_check',
+  'record_reports_source_host_check',
+  'record_holds_target_type_check',
+  'record_holds_target_check',
+  'record_holds_target_parts_check',
+  'record_holds_placed_by_check',
+  'record_holds_status_check',
+  'record_holds_released_check',
+  'record_holds_release_reason_check',
+  'record_overrides_target_type_check',
+  'record_overrides_target_check',
+  'record_overrides_action_check',
+  'record_overrides_source_url_check',
+  'record_overrides_status_check',
+  'record_overrides_retired_check',
+  'record_overrides_bundle_check',
+  'label_changes_source_key_key',
+  'label_changes_bundle_kind_check',
+  'label_changes_subject_type_check',
+  'label_changes_kind_subject_check',
+  'label_changes_values_check',
+  'label_changes_reason_check',
+  'record_notices_kind_check',
+  'record_notices_addressee_check',
+  'record_notices_shape_check',
+  'record_notices_delivery_check',
+  'record_notices_sent_check',
+  'record_notices_failure_check',
+  'record_notices_contact_ref_check',
+  'record_notices_one_key',
+  'money_records_rows_kind_check',
+];
+const FEATURE_INDEXES: readonly string[] = [
+  'donor_entities_group',
+  'donor_entities_major',
+  'donor_entities_platform',
+  'donor_entities_scope',
+  'donor_entity_names_spelling',
+  'entity_links_from',
+  'entity_links_to',
+  'money_filers_status',
+  'money_filers_spend_status',
+  'money_filings_filer',
+  'finance_filer_links_person',
+  'finance_filer_links_committee',
+  'finance_filer_links_candidate',
+  'finance_filer_links_state_filer',
+  'money_receipts_recipient',
+  'money_receipts_candidate',
+  'money_receipts_state_filer',
+  'money_receipts_entity',
+  'money_person_cycles_election',
+  'record_reports_queue',
+  'record_reports_target',
+  'record_reports_measure',
+  'record_reports_reporter',
+  'record_reports_decided',
+  'record_reports_unexported',
+  'record_holds_one_target',
+  'record_holds_one_measure',
+  'record_holds_active_person',
+  'record_holds_active_measure',
+  'record_holds_active_entity',
+  'record_holds_guard',
+  'record_holds_released',
+  'record_overrides_one_target',
+  'record_overrides_active_person',
+  'record_overrides_active_measure',
+  'record_overrides_retired',
+  'label_changes_recent',
+  'label_changes_measure',
+  'label_changes_entity',
+  'record_notices_run',
+  'record_notices_recent',
+  'money_records_rows_key',
+];
+const FEATURE_CONSTRAINT_COUNT = 168;
+const FEATURE_INDEX_COUNT = 42;
+
 // TEST-migrations: every named object the migrations build. A migration that adds a table adds
 // its objects here.
 const EXPECTED_OBJECTS = {
@@ -61,6 +299,9 @@ const EXPECTED_OBJECTS = {
     'rate_limits',
     'usage_counters',
     'state_rules',
+    'app_flags',
+    'removal_requests',
+    'suppressions',
     'app_events',
     'data_exports',
     'powers',
@@ -102,6 +343,7 @@ const EXPECTED_OBJECTS = {
     'notifications',
     'push_tokens',
     'push_tickets',
+    ...FEATURE_TABLES,
   ],
   indexes: [
     'client_errors_created',
@@ -294,6 +536,7 @@ const EXPECTED_OBJECTS = {
     'push_tickets_ticket_id_key',
     'push_tickets_token',
     'push_tickets_notification',
+    'removal_requests_queue',
   ],
   constraints: [
     'client_errors_platform_check',
@@ -331,6 +574,13 @@ const EXPECTED_OBJECTS = {
     'state_rules_state_check',
     'state_rules_signup_check',
     'state_rules_age_method_check',
+    'app_flags_key_check',
+    'removal_requests_kind_check',
+    'removal_requests_status_check',
+    'removal_requests_requester_check',
+    'removal_requests_target_type_check',
+    'suppressions_target_table_check',
+    'suppressions_reason_check',
     'app_events_platform_check',
     'data_exports_status_check',
     'powers_id_check',
@@ -512,6 +762,28 @@ const EXPECTED_OBJECTS = {
     'notifications_pkey',
     'push_tickets_pkey',
     'push_tickets_ticket_id_key',
+    'entity_groups_pkey',
+    'donor_entities_pkey',
+    'donor_entity_names_pkey',
+    'entity_links_pkey',
+    'money_scopes_pkey',
+    'money_filers_pkey',
+    'money_filings_pkey',
+    'finance_filer_links_pkey',
+    'money_receipts_pkey',
+    'money_person_cycles_pkey',
+    'money_comparisons_pkey',
+    'app_flags_pkey',
+    'removal_requests_pkey',
+    'removal_requests_number_key',
+    'suppressions_pkey',
+    'suppressions_target_key',
+    'record_reports_pkey',
+    'record_holds_pkey',
+    'record_overrides_pkey',
+    'label_changes_pkey',
+    'record_notices_pkey',
+    'money_records_rows_pkey',
   ],
   functions: [
     'os_drop_month_partitions',
@@ -533,6 +805,10 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   uploads_user_id_fkey: 'c',
   data_exports_user_id_fkey: 'c',
   state_rules_updated_by_fkey: 'n',
+  app_flags_updated_by_fkey: 'n',
+  removal_requests_decided_by_fkey: 'n',
+  suppressions_request_id_fkey: 'n',
+  suppressions_created_by_fkey: 'n',
   issue_powers_issue_id_fkey: 'a',
   issue_powers_power_id_fkey: 'a',
   jurisdictions_parent_id_fkey: 'a',
@@ -589,6 +865,34 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   notifications_actor_id_fkey: 'c',
   push_tickets_token_fkey: 'c',
   push_tickets_notification_id_fkey: 'n',
+  donor_entities_group_id_fkey: 'a',
+  donor_entity_names_entity_id_fkey: 'c',
+  entity_links_from_entity_id_fkey: 'a',
+  entity_links_to_entity_id_fkey: 'a',
+  money_filers_entity_id_fkey: 'a',
+  finance_filer_links_person_id_fkey: 'a',
+  money_receipts_entity_id_fkey: 'a',
+  money_person_cycles_person_id_fkey: 'a',
+  money_person_cycles_office_id_fkey: 'a',
+  money_person_cycles_election_id_fkey: 'a',
+  money_comparisons_entity_id_fkey: 'a',
+  record_reports_reporter_id_fkey: 'n',
+  record_reports_removal_request_id_fkey: 'n',
+  record_reports_decided_by_fkey: 'n',
+  record_holds_report_id_fkey: 'n',
+  record_holds_placed_by_user_fkey: 'n',
+  record_holds_released_by_fkey: 'n',
+  record_overrides_report_id_fkey: 'n',
+  record_overrides_created_by_fkey: 'n',
+  record_overrides_retired_by_bundle_id_fkey: 'n',
+  record_overrides_withdrawn_by_fkey: 'n',
+  label_changes_entity_id_fkey: 'a',
+  label_changes_issue_id_fkey: 'a',
+  label_changes_report_id_fkey: 'n',
+  record_notices_entity_id_fkey: 'a',
+  record_notices_issue_id_fkey: 'a',
+  record_notices_person_id_fkey: 'a',
+  record_notices_sent_by_fkey: 'n',
 };
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -716,6 +1020,38 @@ describe('the migrations', () => {
       await namesOf(sql`select distinct conname as name from pg_constraint
         where contype in ('p', 'u') and conname in ${EXPECTED_OBJECTS.keys}`),
     ).toEqual([...EXPECTED_OBJECTS.keys].sort());
+    expect(FEATURE_TABLES).toHaveLength(16);
+    expect(FEATURE_INDEXES).toHaveLength(FEATURE_INDEX_COUNT);
+    expect(FEATURE_CONSTRAINTS).toHaveLength(FEATURE_CONSTRAINT_COUNT);
+    expect(new Set(FEATURE_INDEXES).size).toBe(FEATURE_INDEX_COUNT);
+    expect(new Set(FEATURE_CONSTRAINTS).size).toBe(FEATURE_CONSTRAINT_COUNT);
+    expect(
+      await namesOf(sql`select c.relname as name from pg_class c
+        join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname in ('public', 'staging') and c.relkind in ('i', 'I')
+          and c.relname in ${FEATURE_INDEXES}`),
+    ).toEqual([...FEATURE_INDEXES].sort());
+    expect(
+      await namesOf(sql`select distinct conname as name from pg_constraint
+        where contype in ('c', 'u') and conname in ${FEATURE_CONSTRAINTS}`),
+    ).toEqual([...FEATURE_CONSTRAINTS].sort());
+    // The partial unique indexes and the one key whose nulls are not distinct.
+    const disputeUniques = await rows<{ name: string; indexdef: string }>(
+      sql`select indexname as name, indexdef from pg_indexes
+          where schemaname = 'public'
+            and indexname in ('record_holds_one_measure', 'record_notices_one_key')
+          order by indexname`,
+    );
+    expect(disputeUniques.map((index) => [index.name, index.indexdef])).toEqual([
+      [
+        'record_holds_one_measure',
+        "CREATE UNIQUE INDEX record_holds_one_measure ON public.record_holds USING btree (measure_id) WHERE ((status = 'active'::text) AND (target_type = 'measure_label'::text))",
+      ],
+      [
+        'record_notices_one_key',
+        'CREATE UNIQUE INDEX record_notices_one_key ON public.record_notices USING btree (run_id, kind, body_id, person_id, entity_id, issue_id, addressee) NULLS NOT DISTINCT',
+      ],
+    ]);
     const foreignKeys = await rows<{ name: string; rule: string }>(
       sql`select conname as name, confdeltype::text as rule from pg_constraint
           where contype = 'f' and conname in ${Object.keys(EXPECTED_FOREIGN_KEYS)}`,
@@ -789,6 +1125,9 @@ describe('the migrations', () => {
       { name: 'bundle_rows_pkey', kind: 'i', persistence: 'u' },
       { name: 'district_geometry', kind: 'r', persistence: 'u' },
       { name: 'district_geometry_pkey', kind: 'i', persistence: 'u' },
+      { name: 'money_records_rows', kind: 'r', persistence: 'u' },
+      { name: 'money_records_rows_key', kind: 'i', persistence: 'u' },
+      { name: 'money_records_rows_pkey', kind: 'i', persistence: 'u' },
     ]);
     const [unloggedElsewhere] = await rows<{ n: number }>(
       sql`select count(*)::int as n from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -1201,6 +1540,87 @@ describe('the migrations', () => {
     );
     expect(found).toHaveLength(1);
     expect(found[0]?.indexdef.endsWith('USING btree (created_at)')).toBe(true);
+  });
+
+  it("the feature's switches start off", async () => {
+    const flags = await rows<{ key: string; enabled: boolean }>(
+      sql`select key, enabled from app_flags order by key`,
+    );
+    expect(flags).toHaveLength(11);
+    expect(Object.fromEntries(flags.map((flag) => [flag.key, flag.enabled]))).toEqual({
+      signups_open: true,
+      posting_open: true,
+      uploads_open: true,
+      web_video_open: true,
+      dms_open: true,
+      ai_screening_on: true,
+      feed_events_on: true,
+      feed_features_on: true,
+      safety_registrations_done: false,
+      outside_media_seen: false,
+      funding_on: false,
+    });
+    expect(flags.some((flag) => flag.key === 'records_on' || flag.key === 'topic_lines_on')).toBe(
+      false,
+    );
+  });
+
+  it('widened checks accept the new kinds', async () => {
+    const db = getTestDb();
+    const money = await insertDataBundle(db, { kind: 'money' });
+    expect(money.kind).toBe('money');
+    const unknownKind = await insertDataBundle(db, { kind: 'money_x' }).then(
+      () => null,
+      (caught: unknown) => caught,
+    );
+    expect(databaseError(unknownKind)).toMatchObject({
+      code: CHECK_VIOLATION,
+      constraint: 'data_bundles_kind_check',
+    });
+    await db.execute(
+      sql`insert into removal_requests
+            (id, kind, requester_name, requester_contact, target_type, target_id, due_at)
+          values (${newId()}, 'money', 'Fixture Requester', 'fixture@example.test',
+                  'record_report', ${newId()}, now() + interval '5 days')`,
+    );
+    const [requests] = await rows<{ n: number }>(
+      sql`select count(*)::int as n from removal_requests
+          where kind = 'money' and target_type = 'record_report'`,
+    );
+    expect(requests?.n).toBe(1);
+    const unknownFlag = await db
+      .execute(sql`insert into app_flags (key, enabled) values ('money_on', false)`)
+      .then(
+        () => null,
+        (caught: unknown) => caught,
+      );
+    expect(databaseError(unknownFlag)).toMatchObject({
+      code: CHECK_VIOLATION,
+      constraint: 'app_flags_key_check',
+    });
+  });
+
+  it('suppressions are not widened', async () => {
+    const error = await getTestDb()
+      .execute(
+        sql`insert into suppressions (id, target_table, target_key, reason)
+            values (${newId()}, 'money_receipts', 'fec:2026:C99999801:C99999901:direct', 'other')`,
+      )
+      .then(
+        () => null,
+        (caught: unknown) => caught,
+      );
+    expect(databaseError(error)).toMatchObject({
+      code: CHECK_VIOLATION,
+      constraint: 'suppressions_target_table_check',
+    });
+    const [constraint] = await rows<{ definition: string }>(
+      sql`select pg_get_constraintdef(oid) as definition from pg_constraint
+          where conname = 'suppressions_target_table_check'`,
+    );
+    expect(constraint?.definition).toBe(
+      "CHECK ((target_table = ANY (ARRAY['people'::text, 'offices'::text, 'candidacies'::text, 'officeholders'::text])))",
+    );
   });
 
   it('lock timeout is set', async () => {

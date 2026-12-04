@@ -29,6 +29,7 @@ export type PreparedLoad = {
   readonly manifest: BundleManifest;
   readonly geometry: { readonly staged: boolean; readonly states: readonly string[] };
   readonly rows: Readonly<Partial<Record<StagedFile, number>>>;
+  readonly deferred: StageReport['deferred']; // D-958: counted, never loaded
   readonly gates: readonly GateResult[]; // every gate evaluated, all passed
   readonly assets: readonly AssetRef[];
   readonly stats: BundleStats; // initialStats with counts.rows and gates filled
@@ -46,6 +47,15 @@ function isInvalidManifest(error: unknown): boolean {
   );
 }
 
+/** The `deferred:<file>` entries of stats.counts (D-958): the file's valid lines, nothing loaded. */
+export function deferredCounts(deferred: StageReport['deferred']): BundleStats['counts'] {
+  const counts: BundleStats['counts'] = {};
+  for (const [file, rows] of Object.entries(deferred)) {
+    counts[`deferred:${file}`] = { rows, inserted: 0, updated: 0, retired: 0 };
+  }
+  return counts;
+}
+
 function withCounts(
   stats: BundleStats,
   report: StageReport,
@@ -55,6 +65,7 @@ function withCounts(
   for (const [file, rows] of Object.entries(report.rows)) {
     counts[countKey(file)] = { rows, inserted: 0, updated: 0, retired: 0 };
   }
+  Object.assign(counts, deferredCounts(report.deferred));
   return { ...stats, counts, gates: [...gates] };
 }
 
@@ -162,6 +173,7 @@ export async function prepareLoad(
       manifest,
       geometry,
       rows: report.rows,
+      deferred: report.deferred,
       gates,
       assets: assets.assets,
       stats,

@@ -13,7 +13,8 @@
     "./forms": "./src/forms/index.ts",
     "./testing": "./src/testing/index.ts",
     "./record": "./src/record/index.ts",
-    "./funding": "./src/funding/index.ts"
+    "./funding": "./src/funding/index.ts",
+    "./kinds": "./src/bundle/kinds.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

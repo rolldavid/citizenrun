@@ -16,7 +16,7 @@ import { assetShaFromPath, resolveRelative } from './paths.ts';
 import type { BundleReader } from './reader.ts';
 import type { StageReport } from './stage.ts';
 import type { GateResult } from './stats.ts';
-import { isFullFile, isSideFile } from './tables.ts';
+import { isDeferredFile, isFullFile, isSideFile } from './tables.ts';
 import type { FullFile, SideFile } from './tables.ts';
 
 // The sanity gates of PIPE-loader-gates (CTL-30). Every statement binds the bundle id
@@ -102,12 +102,15 @@ export function checkCompatibility(
   }
   for (const file of manifest.files) {
     // A file of a later revision than the manifest declares is never staged; a file the loader
-    // stages before its own revision (forms, field_report_resolutions) is accepted at the loader's revision.
+    // stages before its own revision (forms, field_report_resolutions) is accepted at the loader's
+    // revision. A deferred file (D-958) is accepted from its own revision on, checked and counted but
+    // not loaded.
     const allowed =
       kind === 'full'
-        ? (isFullFile(file.name) || isSideFile(file.name)) &&
-          Math.min(FILE_FIRST_REVISION[file.name], LOADER_SCHEMA_REVISION) <=
-            manifest.schema_revision
+        ? ((isFullFile(file.name) || isSideFile(file.name)) &&
+            Math.min(FILE_FIRST_REVISION[file.name], LOADER_SCHEMA_REVISION) <=
+              manifest.schema_revision) ||
+          (isDeferredFile(file.name) && FILE_FIRST_REVISION[file.name] <= manifest.schema_revision)
         : file.name === 'geometry' || file.name === 'zip_centroids';
     if (!allowed) {
       return failed(name, `file ${file.name} not supported`);
@@ -442,6 +445,7 @@ export async function sqlGates(
   files: readonly string[],
   report: StageReport = {
     rows: {},
+    deferred: {},
     checksumFailures: [],
     schemaFailures: [],
     personalData: [],

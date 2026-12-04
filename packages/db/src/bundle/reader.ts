@@ -6,7 +6,9 @@ import { Transform } from 'node:stream';
 import type { Readable } from 'node:stream';
 import { createGunzip } from 'node:zlib';
 import { BundleManifestSchema } from '@citizenrun/shared';
+import { KindManifestSchema } from '@citizenrun/shared/kinds';
 import type { BundleManifest } from '@citizenrun/shared';
+import type { KindManifest } from '@citizenrun/shared/kinds';
 import {
   BundleChecksumError,
   BundleManifestTooLargeError,
@@ -35,7 +37,13 @@ export type BundleReader = {
   bytes(path: string, expect: { sha256: string; bytes: number }): Promise<Uint8Array>;
 };
 
+/** A bundle reader that can also read the manifest of a money or records bundle. */
+export type KindBundleReader = BundleReader & {
+  readKindManifest(path: string): Promise<KindManifest>;
+};
+
 export const MANIFEST_MAX_BYTES = 10_000_000; // PIPE-loader
+export const KIND_MANIFEST_MAX_BYTES = 1_000_000; // PIPE-money-loader, PIPE-records-loader
 
 /** Opens the object or file at a path relative to the root manifest's folder. */
 type Opener = (path: string) => Promise<NodeJS.ReadableStream>;
@@ -85,15 +93,23 @@ function matches(hex: string, count: number, expect: { sha256: string; bytes: nu
   return hex === expect.sha256.toLowerCase() && count === expect.bytes;
 }
 
-function makeReader(openPath: Opener): BundleReader {
+/** The JSON at `path`, at most `limit` bytes; throws BundleManifestTooLargeError above it and SyntaxError for bad JSON. */
+async function readJson(openPath: Opener, path: string, limit: number): Promise<unknown> {
+  const { bytes, over } = await readAtMost(await openPath(path), limit);
+  if (over) {
+    throw new BundleManifestTooLargeError(path);
+  }
+  return JSON.parse(bytes.toString('utf8')) as unknown;
+}
+
+function makeReader(openPath: Opener): KindBundleReader {
   return {
     async readManifest(path) {
-      const { bytes, over } = await readAtMost(await openPath(path), MANIFEST_MAX_BYTES);
-      if (over) {
-        throw new BundleManifestTooLargeError(path);
-      }
-      const parsed: unknown = JSON.parse(bytes.toString('utf8'));
-      return BundleManifestSchema.parse(parsed);
+      return BundleManifestSchema.parse(await readJson(openPath, path, MANIFEST_MAX_BYTES));
+    },
+
+    async readKindManifest(path) {
+      return KindManifestSchema.parse(await readJson(openPath, path, KIND_MANIFEST_MAX_BYTES));
     },
 
     lines(path, expect) {
@@ -166,7 +182,7 @@ function makeReader(openPath: Opener): BundleReader {
 }
 
 /** A reader of the `data` bucket; every path is resolved against the folder of `manifestKey` and must stay under bundles/ or assets/. */
-export function bucketReader(storage: DataBucketClient, manifestKey: string): BundleReader {
+export function bucketReader(storage: DataBucketClient, manifestKey: string): KindBundleReader {
   return makeReader(async (path) => {
     const key = resolveRelative(manifestKey, path);
     if (!BUCKET_PREFIXES.some((prefix) => key.startsWith(prefix))) {
@@ -177,7 +193,7 @@ export function bucketReader(storage: DataBucketClient, manifestKey: string): Bu
 }
 
 /** A reader of B-sample on disk; every path is resolved against the folder of `manifestPath` and must stay inside the sample folder (its parent). */
-export function diskReader(manifestPath: string): BundleReader {
+export function diskReader(manifestPath: string): KindBundleReader {
   const folder = dirname(resolve(manifestPath));
   const root = dirname(folder);
   return makeReader(async (path) => {

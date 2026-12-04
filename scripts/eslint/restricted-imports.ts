@@ -78,12 +78,8 @@ const TEST_CODE = [
   'scripts/**',
 ];
 
-// D-578: who may import the record and funding code until its two later rows replace this list.
-const INTERIM_RECORD_IMPORTERS = [
-  'pipeline/**',
-  'packages/shared/src/record/**',
-  'packages/shared/src/funding/**',
-  'scripts/**',
+// CTL-109: the test globs the two records and funding rows admit (01's `TESTS`).
+const FEATURE_TEST_GLOBS = [
   '**/*.test.{ts,tsx}',
   '**/*.int.test.ts',
   '**/*.fixtures.ts',
@@ -93,8 +89,64 @@ const INTERIM_RECORD_IMPORTERS = [
   'apps/mobile/src/test/**',
   'apps/mobile/e2e/**',
 ];
-const RECORD_MESSAGE =
-  'Only the pipeline, tests and the record and funding folders import this code (D-578).';
+
+/** The server code of the records and funding feature, which reads its tables and logic (D-591). */
+const RECORDS_SERVER_FILES = [
+  'apps/api/src/services/records/**',
+  'apps/api/src/services/funding/**',
+  'apps/api/src/services/people/record-keys.ts',
+  'apps/api/src/services/offices/record-pointers.ts',
+  'apps/worker/src/jobs/records/**',
+  'packages/db/src/sql/records.ts',
+  'packages/db/src/sql/funding.ts',
+  'packages/db/src/sql/record-surface.ts',
+  'packages/db/src/records.ts',
+  'packages/db/src/schema/money.ts',
+  'packages/db/src/schema/disputes.ts',
+  'packages/db/src/schema/records.ts',
+  'packages/db/src/bundle/load-money*.ts',
+  'packages/db/src/bundle/money-gates*.ts',
+  'packages/db/src/bundle/load-records*.ts',
+  'packages/db/src/bundle/records-gates*.ts',
+  'packages/db/src/bundle/records-asserts*.ts',
+];
+const RECORDS_SEED_STEP = 'packages/db/src/seed/steps/090-money-records.ts';
+const RECORDS_CIVIC_SQL = 'packages/db/src/sql/civic.ts';
+
+/** Who may import the feature's tables and SQL (CTL-109 rule (a)). */
+const RECORDS_DB_IMPORTERS = [
+  ...RECORDS_SERVER_FILES,
+  RECORDS_SEED_STEP,
+  'apps/worker/src/jobs/account/export.ts',
+  'apps/worker/src/jobs/cleanup/retention.ts',
+  ...FEATURE_TEST_GLOBS,
+];
+
+/** Who may import the feature's shared logic (CTL-109 rule (b)). */
+const RECORDS_SHARED_IMPORTERS = [
+  ...RECORDS_SERVER_FILES,
+  'apps/mobile/src/features/{funding,record,method,review}/**',
+  'apps/mobile/src/ui/present/**',
+  'apps/mobile/src/features/profile/view-models/**',
+  'pipeline/**',
+  'packages/db/src/bundle/**',
+  'packages/shared/src/{bundle,schemas,i18n}/**',
+  'scripts/**',
+  RECORDS_SEED_STEP,
+  'packages/shared/src/record/**',
+  'packages/shared/src/funding/**',
+  ...FEATURE_TEST_GLOBS,
+];
+
+const RECORDS_DB_MESSAGE =
+  'Only the records and funding server code, its loaders, its seed step and tests read these tables (CTL-109).';
+const RECORDS_SHARED_MESSAGE =
+  'Only the records and funding code, the pipeline and tests import this logic; no ranking path does (CTL-109).';
+
+/** A relative path into the feature's schema files from outside their folder. */
+const RECORDS_SCHEMA_PATH = '^\\.{1,2}/(?:.*/)?schema/(?:money|disputes|records)(?:\\.ts)?$';
+/** A relative path into the feature's SQL files from outside their folder. */
+const RECORDS_SQL_PATH = '^\\.{1,2}/(?:.*/)?sql/(?:records|funding|record-surface)(?:\\.ts)?$';
 
 /** The restricted-import table (D-451, INV-14), one entry per row and per "outside" clause. */
 export const ROWS: readonly RestrictedRow[] = [
@@ -566,24 +618,77 @@ export const ROWS: readonly RestrictedRow[] = [
     ],
   },
   {
-    id: 'record-interim',
+    id: 'records-db',
     files: ['**/*'],
-    ignores: INTERIM_RECORD_IMPORTERS,
+    ignores: [...RECORDS_DB_IMPORTERS, RECORDS_CIVIC_SQL],
+    patterns: [
+      { regex: mod('@citizenrun/db/records'), message: RECORDS_DB_MESSAGE },
+      { regex: RECORDS_SCHEMA_PATH, message: RECORDS_DB_MESSAGE },
+      { regex: RECORDS_SQL_PATH, message: RECORDS_DB_MESSAGE },
+    ],
+  },
+  {
+    // The same files reached from their own folder (`./money.ts`).
+    id: 'records-db-schema-folder',
+    files: ['packages/db/src/schema/**'],
+    ignores: RECORDS_DB_IMPORTERS,
     patterns: [
       {
-        regex: mod('@citizenrun/shared/record', '@citizenrun/shared/funding'),
-        message: RECORD_MESSAGE,
+        regex: '^\\./(?:money|disputes|records)(?:\\.ts)?$',
+        message: RECORDS_DB_MESSAGE,
       },
     ],
   },
   {
-    id: 'record-interim-relative',
+    // The entry file by relative path, so the package root never re-exports it.
+    id: 'records-db-entry',
+    files: ['packages/db/src/**'],
+    ignores: RECORDS_DB_IMPORTERS,
+    patterns: [{ regex: '^(?:\\./|(?:\\.\\./)+)records(?:\\.ts)?$', message: RECORDS_DB_MESSAGE }],
+  },
+  {
+    id: 'records-db-sql-folder',
+    files: ['packages/db/src/sql/**'],
+    ignores: [...RECORDS_DB_IMPORTERS, RECORDS_CIVIC_SQL],
+    patterns: [
+      {
+        regex: '^\\./(?:records|funding|record-surface)(?:\\.ts)?$',
+        message: RECORDS_DB_MESSAGE,
+      },
+    ],
+  },
+  {
+    // The office summary reads `record-surface.ts` and nothing else of the feature (D-591).
+    id: 'records-db-civic',
+    files: [RECORDS_CIVIC_SQL],
+    patterns: [
+      { regex: mod('@citizenrun/db/records'), message: RECORDS_DB_MESSAGE },
+      { regex: RECORDS_SCHEMA_PATH, message: RECORDS_DB_MESSAGE },
+      {
+        regex: '^\\.{1,2}/(?:.*/)?(?:sql/)?(?:records|funding)(?:\\.ts)?$',
+        message: RECORDS_DB_MESSAGE,
+      },
+    ],
+  },
+  {
+    id: 'records-shared',
+    files: ['**/*'],
+    ignores: RECORDS_SHARED_IMPORTERS,
+    patterns: [
+      {
+        regex: mod('@citizenrun/shared/record', '@citizenrun/shared/funding'),
+        message: RECORDS_SHARED_MESSAGE,
+      },
+    ],
+  },
+  {
+    id: 'records-shared-relative',
     files: ['packages/shared/src/**'],
-    ignores: INTERIM_RECORD_IMPORTERS,
+    ignores: ['packages/shared/src/{bundle,schemas,i18n,record,funding}/**', ...FEATURE_TEST_GLOBS],
     patterns: [
       {
         group: ['**/record', '**/record/*', '**/funding', '**/funding/*'],
-        message: RECORD_MESSAGE,
+        message: RECORDS_SHARED_MESSAGE,
       },
     ],
   },

@@ -11,6 +11,9 @@ import type { JobDefinition } from '../types.ts';
 
 export const REVERTABLE_LOADS = 7; // PIPE-loader-hold-revert
 
+/** The bundle kinds J-bundle.revert refuses: their loads write no bundle_changes (D-587). */
+export const NOT_REVERTABLE_KINDS: ReadonlySet<string> = new Set(['money', 'records']);
+
 type BundleRow = { id: string; kind: string; status: string; version: string };
 
 /** True when the bundle is among the REVERTABLE_LOADS newest loads of its kind, sample- versions left out (D-458). */
@@ -55,6 +58,11 @@ export const bundleRevert: JobDefinition<'bundle.revert'> = {
       sql`select id, kind, status, version from data_bundles where id = ${payload.bundleId}::uuid`,
       'objects',
     );
+    // These kinds write no bundle_changes: a bad load is undone by reloading an earlier one (D-587).
+    if (row !== undefined && NOT_REVERTABLE_KINDS.has(row.kind)) {
+      ctx.log.warn('bundle.revert_refused', { bundleId: row.id, kind: row.kind });
+      return;
+    }
     if (row?.status === 'reverted') {
       // A retry may follow an attempt that reverted and stopped before its follow-up, so it sends
       // the rescoring again; a first attempt for a bundle reverted earlier sends nothing.
