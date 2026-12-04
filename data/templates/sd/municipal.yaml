@@ -1,0 +1,379 @@
+# South Dakota: municipalities and townships (the municipal fragment, D-950).
+schema_version: 1
+state: SD
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://sdlegislature.gov/api/Statutes/9-13-1.html
+      quote: each municipality must hold an election of officers each year on the first Tuesday after the first Monday in June or the first Tuesday after the first Monday in November
+      citation: SDCL 9-13-1
+    offices:
+      - key: sioux-falls-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Sioux Falls city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.siouxfalls.gov/government/about
+            quote: The mayor is Sioux Falls’ chief elected official, serving a four-year term for up to two consecutive terms.
+            citation: Sioux Falls City Charter
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.siouxfalls.gov/government/about
+          quote: The mayor is Sioux Falls’ chief elected official, serving a four-year term for up to two consecutive terms.
+          citation: Sioux Falls City Charter
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: https://www.siouxfalls.gov/government/about
+          quote: The mayor is Sioux Falls’ chief elected official, serving a four-year term for up to two consecutive terms.
+          citation: Sioux Falls City Charter
+        term_limit_terms:
+          value: 2
+          source_url: https://www.siouxfalls.gov/government/about
+          quote: The mayor is Sioux Falls’ chief elected official, serving a four-year term for up to two consecutive terms.
+          citation: Sioux Falls City Charter
+        schedule: sd_muni_sioux_falls
+        track_set: sd_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
+          quote: Candidates shall run for office without party designation and shall declare whether seeking an at-large or district seat;
+          citation: Sioux Falls City Charter 6.01
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter of the city
+            source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
+            quote: Only the registered voters of the city who have resided in the city for at least six (6) months immediately prior to the date of election shall be eligible to hold the office of council member or mayor.
+            citation: Sioux Falls City Charter 2.02
+          - kind: residency
+            value: resided in the city for at least six months immediately before the election
+            source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
+            quote: Only the registered voters of the city who have resided in the city for at least six (6) months immediately prior to the date of election shall be eligible to hold the office of council member or mayor.
+            citation: Sioux Falls City Charter 2.02
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold any other position with the municipality while in office
+            source_url: https://sdlegislature.gov/api/Statutes/9-14-16.html
+            quote: an elected municipal officer may not hold any other position with the municipality while in office.
+            citation: SDCL 9-14-16
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: sioux-falls-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Sioux Falls city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.siouxfalls.gov/government/about
+            quote: 'The City Council consists of eight councilmembers: Five represent local districts, and three serve citywide, at-large districts.'
+            citation: Sioux Falls City Charter
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.siouxfalls.gov/government/about
+          quote: 'The City Council consists of eight councilmembers: Five represent local districts, and three serve citywide, at-large districts.'
+          citation: Sioux Falls City Charter
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2026
+          - group: B
+            seats: 1
+            every: 4
+            first: 2028
+        term_years:
+          value: 4
+          source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
+          quote: The terms of council members shall be four (4) years
+          citation: Sioux Falls City Charter 2.02
+        term_limit_terms:
+          value: 2
+          source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
+          quote: No council member may serve more than two (2) full or partial terms consecutively,
+          citation: Sioux Falls City Charter 2.02
+        schedule: sd_muni_sioux_falls
+        track_set: sd_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
+          quote: Candidates shall run for office without party designation and shall declare whether seeking an at-large or district seat;
+          citation: Sioux Falls City Charter 6.01
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter of the city
+            source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
+            quote: Only the registered voters of the city who have resided in the city for at least six (6) months immediately prior to the date of election shall be eligible to hold the office of council member or mayor.
+            citation: Sioux Falls City Charter 2.02
+          - kind: residency
+            value: resided in the city for at least six months immediately before the election
+            source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
+            quote: Only the registered voters of the city who have resided in the city for at least six (6) months immediately prior to the date of election shall be eligible to hold the office of council member or mayor.
+            citation: Sioux Falls City Charter 2.02
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold any other position with the municipality while in office
+            source_url: https://sdlegislature.gov/api/Statutes/9-14-16.html
+            quote: an elected municipal officer may not hold any other position with the municipality while in office.
+            citation: SDCL 9-14-16
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: sioux-falls-council-districts
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Sioux Falls city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
+            quote: 'There are five Council Districts:'
+            citation: Sioux Falls Code of Ordinances 38.002
+          label_pattern: District {n}
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
+          quote: The terms of council members shall be four (4) years
+          citation: Sioux Falls City Charter 2.02
+        term_limit_terms:
+          value: 2
+          source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
+          quote: No council member may serve more than two (2) full or partial terms consecutively,
+          citation: Sioux Falls City Charter 2.02
+        schedule: sd_muni_sioux_falls
+        track_set: sd_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
+          quote: Candidates shall run for office without party designation and shall declare whether seeking an at-large or district seat;
+          citation: Sioux Falls City Charter 6.01
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter of the city
+            source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
+            quote: Only the registered voters of the city who have resided in the city for at least six (6) months immediately prior to the date of election shall be eligible to hold the office of council member or mayor.
+            citation: Sioux Falls City Charter 2.02
+          - kind: residency
+            value: resided in the district for at least six months immediately before the election
+            source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
+            quote: Council members representing a district must also have resided in that district for at least six (6) months immediately prior to the date of election.
+            citation: Sioux Falls City Charter 2.02
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not hold any other position with the municipality while in office
+            source_url: https://sdlegislature.gov/api/Statutes/9-14-16.html
+            quote: an elected municipal officer may not hold any other position with the municipality while in office.
+            citation: SDCL 9-14-16
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # The common council, board of commissioners or board of trustees (SDCL 9-1-1): its form, size,
+      # wards and terms are each municipality's own (SDCL 9-7-1, 9-8-1, 9-8-4, 9-9-1, 9-9-3, 9-11-5,
+      # 9-11-11), so a municipality with no entry above gets this placeholder (PIPE-expand step 2).
+      - key: governing-body
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Governing Body'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: sd_muni_municipal
+        track_set: sd_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://sdlegislature.gov/api/Statutes/9-13-21.html
+          quote: The names of the candidates for each office to be voted for in the precinct shall be arranged without any other designation than that of the office for which they are candidates.
+          citation: SDCL 9-13-21
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: township
+    kind: township
+    unit_type_codes:
+      - 3
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://sdlegislature.gov/api/Statutes/8-3-2.html
+      quote: To select such township officers as are required by law to be chosen;
+      citation: SDCL 8-3-2(1)
+    offices:
+      # SDCL 8-3-12 elects one supervisor a year for three years and states no board size, so the
+      # board is the type's placeholder entry (PIPE-expand step 2).
+      - key: township-supervisors
+        office_type: township-board
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: sd_muni_township_meeting
+        track_set: sd_muni_meeting
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: township-clerk
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://sdlegislature.gov/api/Statutes/8-3-13.html
+            quote: At each annual meeting, a clerk and a treasurer shall be elected, and a constable may be elected.
+            citation: SDCL 8-3-13
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: https://sdlegislature.gov/api/Statutes/8-4-7.html
+          quote: All township officers, except as otherwise expressly provided, shall hold their offices for the term of one year and until their successors are elected or appointed and qualified.
+          citation: SDCL 8-4-7
+        term_limit_terms: null
+        schedule: sd_muni_township_meeting
+        track_set: sd_muni_meeting
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified to vote at a township meeting
+            source_url: https://sdlegislature.gov/api/Statutes/8-4-1.html
+            quote: Any person qualified to vote at a township meeting is eligible to any township office.
+            citation: SDCL 8-4-1
+          - kind: residency
+            value: resides in the township
+            source_url: https://sdlegislature.gov/api/Statutes/8-4-1.html
+            quote: No person may hold a township office unless he resides in the township.
+            citation: SDCL 8-4-1
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: township-treasurer
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://sdlegislature.gov/api/Statutes/8-3-13.html
+            quote: At each annual meeting, a clerk and a treasurer shall be elected, and a constable may be elected.
+            citation: SDCL 8-3-13
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 1
+          source_url: https://sdlegislature.gov/api/Statutes/8-4-7.html
+          quote: All township officers, except as otherwise expressly provided, shall hold their offices for the term of one year and until their successors are elected or appointed and qualified.
+          citation: SDCL 8-4-7
+        term_limit_terms: null
+        schedule: sd_muni_township_meeting
+        track_set: sd_muni_meeting
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified to vote at a township meeting
+            source_url: https://sdlegislature.gov/api/Statutes/8-4-1.html
+            quote: Any person qualified to vote at a township meeting is eligible to any township office.
+            citation: SDCL 8-4-1
+          - kind: residency
+            value: resides in the township
+            source_url: https://sdlegislature.gov/api/Statutes/8-4-1.html
+            quote: No person may hold a township office unless he resides in the township.
+            citation: SDCL 8-4-1
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+calendar_pages:
+  - url: https://sdsos.gov/elections-voting/upcoming-elections/municipal-school-information/default.aspx
+    scope: city
+    notes: The Secretary of State's city and school election calendars and municipal petition guides.
