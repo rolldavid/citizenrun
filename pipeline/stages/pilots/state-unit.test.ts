@@ -130,6 +130,7 @@ const PILOT_EXPECT: Readonly<Record<'NC' | 'WA' | 'TX' | 'LA' | 'VA', PilotExpec
       'state-education-board',
       'state-treasurer',
       'statewide-executive-other',
+      'trial-judge',
       'utility-commission',
     ],
     specialDistrictFunctions: [FIRE, HOSPITAL, SOIL, WATER],

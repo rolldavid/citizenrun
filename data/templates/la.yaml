@@ -817,6 +817,11 @@ statewide:
       quote: 'Except as provided in Section 20 of this Article, the governor, lieutenant governor, secretary of state, attorney general, treasurer, commissioner of agriculture, commissioner of insurance, superintendent of education, and commissioner of elections1 each shall be elected for a term of four years by the electors of the state'
       citation: La. Const. art. IV, §3(A)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206439
+      quote: 'The term of each such official shall begin at noon on the second Monday in January next following the election.'
+      citation: 'La. Const. art. IV, §3(A)'
     schedule: la_gubernatorial
     track_set: la_qualifying
     partisan: null
@@ -896,6 +901,11 @@ statewide:
       quote: 'Except as provided in Section 20 of this Article, the governor, lieutenant governor, secretary of state, attorney general, treasurer, commissioner of agriculture, commissioner of insurance, superintendent of education, and commissioner of elections1 each shall be elected for a term of four years by the electors of the state'
       citation: La. Const. art. IV, §3(A)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206439
+      quote: 'The term of each such official shall begin at noon on the second Monday in January next following the election.'
+      citation: 'La. Const. art. IV, §3(A)'
     schedule: la_gubernatorial
     track_set: la_qualifying
     partisan: null
@@ -965,6 +975,11 @@ statewide:
       quote: 'Except as provided in Section 20 of this Article, the governor, lieutenant governor, secretary of state, attorney general, treasurer, commissioner of agriculture, commissioner of insurance, superintendent of education, and commissioner of elections1 each shall be elected for a term of four years by the electors of the state'
       citation: La. Const. art. IV, §3(A)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206439
+      quote: 'The term of each such official shall begin at noon on the second Monday in January next following the election.'
+      citation: 'La. Const. art. IV, §3(A)'
     schedule: la_gubernatorial
     track_set: la_qualifying
     partisan: null
@@ -1039,6 +1054,11 @@ statewide:
       quote: 'Except as provided in Section 20 of this Article, the governor, lieutenant governor, secretary of state, attorney general, treasurer, commissioner of agriculture, commissioner of insurance, superintendent of education, and commissioner of elections1 each shall be elected for a term of four years by the electors of the state'
       citation: La. Const. art. IV, §3(A)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206439
+      quote: 'The term of each such official shall begin at noon on the second Monday in January next following the election.'
+      citation: 'La. Const. art. IV, §3(A)'
     schedule: la_gubernatorial
     track_set: la_qualifying
     partisan: null
@@ -1118,6 +1138,11 @@ statewide:
       quote: 'Except as provided in Section 20 of this Article, the governor, lieutenant governor, secretary of state, attorney general, treasurer, commissioner of agriculture, commissioner of insurance, superintendent of education, and commissioner of elections1 each shall be elected for a term of four years by the electors of the state'
       citation: La. Const. art. IV, §3(A)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206439
+      quote: 'The term of each such official shall begin at noon on the second Monday in January next following the election.'
+      citation: 'La. Const. art. IV, §3(A)'
     schedule: la_gubernatorial
     track_set: la_qualifying
     partisan: null
@@ -1192,6 +1217,11 @@ statewide:
       quote: 'Except as provided in Section 20 of this Article, the governor, lieutenant governor, secretary of state, attorney general, treasurer, commissioner of agriculture, commissioner of insurance, superintendent of education, and commissioner of elections1 each shall be elected for a term of four years by the electors of the state'
       citation: La. Const. art. IV, §3(A)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206439
+      quote: 'The term of each such official shall begin at noon on the second Monday in January next following the election.'
+      citation: 'La. Const. art. IV, §3(A)'
     schedule: la_gubernatorial
     track_set: la_qualifying
     partisan: null
@@ -1331,6 +1361,11 @@ statewide:
       quote: 'Members shall serve terms of four years, which shall be concurrent with the term of the governor.'
       citation: La. Const. art. VIII, §3(B)(1)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206571
+      quote: 'thereafter the successors in office to those members shall be elected and shall take office at the same time as the governor'
+      citation: 'La. Const. art. VIII, §15'
     schedule: la_party_primary_gubernatorial
     track_set: la_party_primary
     partisan:
@@ -3762,6 +3797,11 @@ statewide:
       quote: 'The magistrate judge shall serve a six-year term.'
       citation: R.S. 13:589(A)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=1147386
+      quote: 'The initial election shall occur in the fall of 2020 and the elected term shall begin January 1, 2021.'
+      citation: 'R.S. 13:589(A)'
     schedule: la_trial_court
     track_set: la_qualifying
     partisan: null
@@ -3822,6 +3862,11 @@ legislature:
       quote: '(C) Term. A member of the legislature shall be elected for a four-year term.'
       citation: La. Const. art. III, §4(C)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206420
+      quote: 'Members of the legislature shall take office on the same day as the governor and other officials elected statewide.'
+      citation: 'La. Const. art. III, §5(A)'
     partisan: null
     pay:
       kind: salary
@@ -3881,6 +3926,11 @@ legislature:
       quote: '(C) Term. A member of the legislature shall be elected for a four-year term.'
       citation: La. Const. art. III, §4(C)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=206420
+      quote: 'Members of the legislature shall take office on the same day as the governor and other officials elected statewide.'
+      citation: 'La. Const. art. III, §5(A)'
     partisan: null
     pay:
       kind: salary
