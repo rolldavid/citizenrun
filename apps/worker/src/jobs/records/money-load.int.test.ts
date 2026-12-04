@@ -489,6 +489,21 @@ describe('J-money.load', () => {
     expect(await allJobs()).toEqual([]);
   });
 
+  it('is idempotent', async () => {
+    const bundleId = await loadThroughJob(baseMoneyRows(world), 1);
+    const content = await moneyContent();
+    const stored = await row(bundleId);
+    expect(stored.status).toBe('loaded');
+    const again = await run(bundleId, 'new');
+    const third = await run(bundleId, 'new');
+    expect(again.outcome).toBe('completed');
+    expect(third.outcome).toBe('completed');
+    expect(await row(bundleId)).toEqual(stored);
+    expect(await moneyContent()).toEqual(content);
+    expect(events('bundle.loaded')).toHaveLength(1);
+    expect(await allJobs()).toEqual([]);
+  });
+
   it('the last attempt records load_error', async () => {
     const bundleId = await publish(baseMoneyRows(world), 1);
     await deleteKeys(await getTestBucket('data'), [`bundles/${version(1)}/manifest.json`]);

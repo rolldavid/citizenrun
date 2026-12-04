@@ -100,6 +100,17 @@ describe('J-money.poll', () => {
     expect(await peekQueue('money.load')).toHaveLength(1);
   });
 
+  it('is idempotent', async () => {
+    await point(NEWER);
+    await poll();
+    await poll();
+    const rows = await bundles();
+    expect(rows.map(({ version, status }) => ({ version, status }))).toEqual([
+      { version: NEWER, status: 'loading' },
+    ]);
+    expect(await peekQueue('money.load')).toHaveLength(1);
+  });
+
   it('an older pointer inserts nothing', async () => {
     await loadedMoney(NEWER, NOW);
     await point(OLDER);
