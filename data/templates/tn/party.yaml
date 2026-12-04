@@ -1,0 +1,116 @@
+# Tennessee: party offices and precinct seats, one fragment of the state template
+# (PIPE-template-schema, D-950). The state executive committee members are elected by senatorial
+# district, which spans or splits counties, so each county party carries a placeholder office for
+# each seat it votes on (PIPE-expand steps 2 and 6).
+schema_version: 1
+state: 'TN'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://elect.hamiltontn.gov/Portals/12/Candidate/12%20Qualifications%20for%20Office%20Updated%202017.pdf'
+    quote: "In each party's primary, its voters in each senatorial district shall elect one (1) man and one (1) woman as members of the state executive committee."
+    citation: 'Tenn. Code Ann. 2-13-103'
+  unit: 'district'
+  seats_rule:
+    value: 'one man and one woman per senatorial district per party'
+    source_url: 'https://elect.hamiltontn.gov/Portals/12/Candidate/12%20Qualifications%20for%20Office%20Updated%202017.pdf'
+    quote: "In each party's primary, its voters in each senatorial district shall elect one (1) man and one (1) woman as members of the state executive committee."
+    citation: 'Tenn. Code Ann. 2-13-103'
+  term_years:
+    value: 4
+    source_url: 'https://montgomerytn.gov/storage/departments/election/QUALIFICATIONS.pdf'
+    quote: 'STATE EXECUTIVE COMMITTEE (4 YEAR TERM)'
+    citation: 'Tenn. Code Ann. 2-13-103'
+  parties: ['democratic', 'republican']
+  offices:
+    # One committeeman per senatorial district: a county party votes on as many as the districts
+    # that reach into the county, which no entry counts (08 section 5.6 rule 2).
+    - key: 'state-executive-committeeman'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} State Executive Committeeman'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: 'https://montgomerytn.gov/storage/departments/election/QUALIFICATIONS.pdf'
+        quote: 'STATE EXECUTIVE COMMITTEE (4 YEAR TERM)'
+        citation: 'Tenn. Code Ann. 2-13-103'
+      term_limit_terms: null
+      schedule: 'tn_party_state_executive_committee'
+      track_set: 'tn_party_primary'
+      partisan:
+        value: true
+        source_url: 'https://elect.hamiltontn.gov/Portals/12/Candidate/12%20Qualifications%20for%20Office%20Updated%202017.pdf'
+        quote: "In each party's primary, its voters in each senatorial district shall elect one (1) man and one (1) woman as members of the state executive committee."
+        citation: 'Tenn. Code Ann. 2-13-103'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'a bona fide member of the political party whose election the candidate seeks'
+          source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+          quote: 'T.C.A. § 2-13-104 dictates that all candidates for the general assembly and state executive committee must be bona fide members of the political party whose election they seek'
+          citation: 'Tenn. Code Ann. 2-13-104'
+        - kind: 'other'
+          value: 'a man'
+          source_url: 'https://elect.hamiltontn.gov/Portals/12/Candidate/12%20Qualifications%20for%20Office%20Updated%202017.pdf'
+          quote: "In each party's primary, its voters in each senatorial district shall elect one (1) man and one (1) woman as members of the state executive committee."
+          citation: 'Tenn. Code Ann. 2-13-103'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
+    # One committeewoman per senatorial district, counted as the committeeman is.
+    - key: 'state-executive-committeewoman'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} State Executive Committeewoman'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: 'https://montgomerytn.gov/storage/departments/election/QUALIFICATIONS.pdf'
+        quote: 'STATE EXECUTIVE COMMITTEE (4 YEAR TERM)'
+        citation: 'Tenn. Code Ann. 2-13-103'
+      term_limit_terms: null
+      schedule: 'tn_party_state_executive_committee'
+      track_set: 'tn_party_primary'
+      partisan:
+        value: true
+        source_url: 'https://elect.hamiltontn.gov/Portals/12/Candidate/12%20Qualifications%20for%20Office%20Updated%202017.pdf'
+        quote: "In each party's primary, its voters in each senatorial district shall elect one (1) man and one (1) woman as members of the state executive committee."
+        citation: 'Tenn. Code Ann. 2-13-103'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'a bona fide member of the political party whose election the candidate seeks'
+          source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+          quote: 'T.C.A. § 2-13-104 dictates that all candidates for the general assembly and state executive committee must be bona fide members of the political party whose election they seek'
+          citation: 'Tenn. Code Ann. 2-13-104'
+        - kind: 'other'
+          value: 'a woman'
+          source_url: 'https://elect.hamiltontn.gov/Portals/12/Candidate/12%20Qualifications%20for%20Office%20Updated%202017.pdf'
+          quote: "In each party's primary, its voters in each senatorial district shall elect one (1) man and one (1) woman as members of the state executive committee."
+          citation: 'Tenn. Code Ann. 2-13-103'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
