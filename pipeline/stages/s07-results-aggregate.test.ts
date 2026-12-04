@@ -12,12 +12,14 @@ import type { MedslRow } from '../sources/medsl.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import {
   ContestTally,
+  buildContestResult,
   buildResult,
   dropDuplicateContests,
   dropSpecialsWonByRegularWinner,
   medslKind,
+  retentionResult,
 } from './s07-results-aggregate.ts';
-import type { BuiltContest, ContestInput } from './s07-results-aggregate.ts';
+import type { BuiltContest, ContestInput, RetentionRule } from './s07-results-aggregate.ts';
 import { concurrentTopOffice, emptyDateOffices } from './s07-results-map.ts';
 
 const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
@@ -492,5 +494,212 @@ describe('dropping contests', () => {
     expect(buildResult(contest({ 'Fixture 12 Main Street': 5, 'Fixture B': 1 }), X)).toEqual({
       skip: 'personal_pattern',
     });
+  });
+});
+
+describe('retention results', () => {
+  const SIXTY_AT_LEAST: RetentionRule = { threshold_pct: 60, comparison: 'at_least' };
+  const JUDGE = 'zz-fixture-state-associate-trial-judge-fixture-east-counties';
+
+  /** A retention contest of the fixture judge, its rows tallied as the stage tallies them. */
+  function question(rows: readonly (readonly [candidate: string, votes: number])[]): ContestInput {
+    const tally = new ContestTally(JUDGE, '2028-11-07', 'retention', null);
+    for (const [candidate, votes] of rows) {
+      tally.add({ candidate, votes, writein: false, magnitude: 1, party: null });
+    }
+    return tally.input();
+  }
+
+  function retained(c: ContestInput, rule: RetentionRule | null): BResult {
+    const result = retentionResult(c, rule, X);
+    if (!('row' in result)) throw new Error(`skipped: ${result.skip}`);
+    return result.row;
+  }
+
+  it('YES 600 and NO 400 against 60 at least retain the judge', () => {
+    const row = retained(
+      question([
+        ['YES', 600],
+        ['NO', 400],
+      ]),
+      SIXTY_AT_LEAST,
+    );
+    expect(row).toEqual({
+      source_key: `${JUDGE}|2028-11-07|retention|`,
+      office_key: JUDGE,
+      election_key: null,
+      election_date: '2028-11-07',
+      kind: 'retention',
+      party: null,
+      turnout_class: 'presidential_general',
+      total_votes: 1000,
+      winner_votes: null,
+      margin_votes: null,
+      contested: null,
+      candidates: null,
+      certified: true,
+      source_url: X.sourceUrl,
+      checked_at: CHECKED_AT,
+      yes_votes: 600,
+      no_votes: 400,
+      retained: true,
+    });
+  });
+
+  it('YES 599 and NO 401 against 60 at least do not', () => {
+    const row = retained(
+      question([
+        ['YES', 599],
+        ['NO', 401],
+      ]),
+      SIXTY_AT_LEAST,
+    );
+    expect([row.yes_votes, row.no_votes, row.total_votes, row.retained]).toEqual([
+      599,
+      401,
+      1000,
+      false,
+    ]);
+  });
+
+  it('with no rule more than half retains: YES 501 and NO 499 do, 500 and 500 do not', () => {
+    const half = (yes: number, no: number) =>
+      retained(
+        question([
+          ['YES', yes],
+          ['NO', no],
+        ]),
+        null,
+      ).retained;
+    expect(half(501, 499)).toBe(true);
+    expect(half(500, 500)).toBe(false);
+  });
+
+  it('more_than needs a yes share above the threshold, not at it', () => {
+    const rule: RetentionRule = { threshold_pct: 60, comparison: 'more_than' };
+    const at = (yes: number, no: number) =>
+      retained(
+        question([
+          ['YES', yes],
+          ['NO', no],
+        ]),
+        rule,
+      ).retained;
+    expect(at(600, 400)).toBe(false);
+    expect(at(601, 399)).toBe(true);
+  });
+
+  it('a third candidate is retention_shape', () => {
+    const c = question([
+      ['YES', 600],
+      ['NO', 400],
+      ['FIXTURE CHALLENGER', 10],
+    ]);
+    expect(retentionResult(c, SIXTY_AT_LEAST, X)).toEqual({ skip: 'retention_shape' });
+  });
+
+  it('two yes labels, or a named judge with a yes, are retention_shape', () => {
+    expect(
+      retentionResult(
+        question([
+          ['YES', 600],
+          ['FOR', 400],
+        ]),
+        null,
+        X,
+      ),
+    ).toEqual({ skip: 'retention_shape' });
+    expect(
+      retentionResult(
+        question([
+          ['YES', 600],
+          ['FIXTURE JUDGE', 400],
+        ]),
+        null,
+        X,
+      ),
+    ).toEqual({ skip: 'retention_shape' });
+  });
+
+  it('FOR and AGAINST, and Retain and Not Retain in any case, read as yes and no', () => {
+    const forAgainst = retained(
+      question([
+        ['FOR', 700],
+        ['AGAINST', 300],
+      ]),
+      SIXTY_AT_LEAST,
+    );
+    expect([forAgainst.yes_votes, forAgainst.no_votes, forAgainst.retained]).toEqual([
+      700,
+      300,
+      true,
+    ]);
+    const retainWords = retained(
+      question([
+        ['Not  Retain', 450],
+        ['retain', 550],
+      ]),
+      SIXTY_AT_LEAST,
+    );
+    expect([retainWords.yes_votes, retainWords.no_votes, retainWords.retained]).toEqual([
+      550,
+      450,
+      false,
+    ]);
+  });
+
+  it('under-vote and over-vote rows are no candidate and count nowhere', () => {
+    const row = retained(
+      question([
+        ['YES', 600],
+        ['UNDERVOTES', 75],
+        ['NO', 400],
+        ['OVERVOTES', 3],
+      ]),
+      SIXTY_AT_LEAST,
+    );
+    expect([row.total_votes, row.retained]).toEqual([1000, true]);
+  });
+
+  it('a question nobody answered has no retained value', () => {
+    const row = retained(
+      question([
+        ['YES', 0],
+        ['NO', 0],
+      ]),
+      SIXTY_AT_LEAST,
+    );
+    expect([row.total_votes, row.retained]).toEqual([0, null]);
+  });
+
+  it('the row takes its election key when the bundle has the retention election', () => {
+    const key = `${JUDGE}|2028-11-07|retention|`;
+    const row = retentionResult(
+      question([
+        ['YES', 600],
+        ['NO', 400],
+      ]),
+      SIXTY_AT_LEAST,
+      { ...X, electionKeys: new Set([key]) },
+    );
+    expect('row' in row ? row.row.election_key : null).toBe(key);
+  });
+
+  it('buildContestResult sends a retention contest to retentionResult and any other to buildResult', () => {
+    const yesNo = question([
+      ['YES', 600],
+      ['NO', 400],
+    ]);
+    expect(buildContestResult(yesNo, SIXTY_AT_LEAST, X)).toEqual(
+      retentionResult(yesNo, SIXTY_AT_LEAST, X),
+    );
+    const general = contest({ 'Fixture A': 10, 'Fixture B': 5 });
+    const row = buildContestResult(general, SIXTY_AT_LEAST, X);
+    expect(row).toEqual(buildResult(general, X));
+    expect('row' in row ? [row.row.yes_votes, row.row.no_votes, row.row.retained] : null).toEqual([
+      null,
+      null,
+      null,
+    ]);
   });
 });

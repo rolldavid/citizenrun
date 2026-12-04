@@ -125,7 +125,8 @@ export type ContestInput = {
 };
 
 export type ResultBuild =
-  { row: BResult } | { skip: 'magnitude' | 'tie' | 'personal_pattern' | 'marker' };
+  | { row: BResult }
+  | { skip: 'magnitude' | 'tie' | 'personal_pattern' | 'marker' | 'retention_shape' };
 
 /** A built row with the MEDSL strings of its contest, for the unmapped file. */
 export type BuiltContest = {
@@ -308,8 +309,99 @@ export function buildResult(
     certified: true,
     source_url: x.sourceUrl,
     checked_at: x.checkedAt,
+    yes_votes: null,
+    no_votes: null,
+    retained: null,
   });
   return { row };
+}
+
+/** The yes share a retention rule asks for: a share of the yes and no votes (O-E). */
+export type RetentionRule = {
+  readonly threshold_pct: number;
+  readonly comparison: 'more_than' | 'at_least';
+};
+
+/** With no template rule, a judge is retained by more than half of the yes and no votes. */
+const DEFAULT_RETENTION: RetentionRule = { threshold_pct: 50, comparison: 'more_than' };
+
+/** The candidate labels of a retention question's yes side, upper-cased (PIPE-results-money). */
+export const RETENTION_YES_LABELS: ReadonlySet<string> = new Set(['YES', 'FOR', 'RETAIN']);
+/** The candidate labels of a retention question's no side, upper-cased (PIPE-results-money). */
+export const RETENTION_NO_LABELS: ReadonlySet<string> = new Set(['NO', 'AGAINST', 'NOT RETAIN']);
+
+function retentionLabel(name: string): string {
+  return name.trim().replace(/\s+/g, ' ').toUpperCase();
+}
+
+type ResultContext = {
+  turnoutClass: TurnoutClass;
+  sourceUrl: string;
+  checkedAt: string;
+  electionKeys: ReadonlySet<string>;
+};
+
+/**
+ * PIPE-results-money step 5: a retention contest's B-results row. Its candidates, after the marker
+ * rules, are exactly one yes label and one no label (YES/NO, FOR/AGAINST, RETAIN/NOT RETAIN, any
+ * case); any other list is `retention_shape`. `total_votes` is yes plus no, `retained` whether the
+ * yes share meets the rule (`at_least`: at or above the threshold; `more_than`: above it; no rule:
+ * more than 50), null when nobody voted; winners, margin, candidates and contested are null.
+ */
+export function retentionResult(
+  c: ContestInput,
+  retention: RetentionRule | null,
+  x: ResultContext,
+): ResultBuild {
+  const names = [...c.candidates.keys()];
+  const [yesName] = names.filter((name) => RETENTION_YES_LABELS.has(retentionLabel(name)));
+  const [noName] = names.filter((name) => RETENTION_NO_LABELS.has(retentionLabel(name)));
+  if (names.length !== 2 || yesName === undefined || noName === undefined) {
+    return { skip: 'retention_shape' };
+  }
+  const yesVotes = c.candidates.get(yesName)?.votes ?? 0;
+  const noVotes = c.candidates.get(noName)?.votes ?? 0;
+  const total = yesVotes + noVotes;
+  const rule = retention ?? DEFAULT_RETENTION;
+  // The yes share against the threshold, both sides multiplied by the total.
+  const yesShare = yesVotes * 100;
+  const needed = rule.threshold_pct * total;
+  const retained =
+    total === 0 ? null : rule.comparison === 'at_least' ? yesShare >= needed : yesShare > needed;
+  const sourceKey = resultKey({ slug: c.slug, date: c.date, kind: 'retention', party: null });
+  const row = BResultSchema.parse({
+    source_key: sourceKey,
+    office_key: c.slug,
+    election_key: x.electionKeys.has(sourceKey) ? sourceKey : null,
+    election_date: c.date,
+    kind: 'retention',
+    party: null,
+    turnout_class: x.turnoutClass,
+    total_votes: total,
+    winner_votes: null,
+    margin_votes: null,
+    contested: null,
+    candidates: null,
+    certified: true,
+    source_url: x.sourceUrl,
+    checked_at: x.checkedAt,
+    yes_votes: yesVotes,
+    no_votes: noVotes,
+    retained,
+  });
+  return { row };
+}
+
+/**
+ * A contest's row: a `retention` contest through retentionResult with its office's rule, any other
+ * through buildResult.
+ */
+export function buildContestResult(
+  c: ContestInput,
+  retention: RetentionRule | null,
+  x: ResultContext,
+): ResultBuild {
+  return c.kind === 'retention' ? retentionResult(c, retention, x) : buildResult(c, x);
 }
 
 function winnerNames(row: BResult): readonly string[] {
