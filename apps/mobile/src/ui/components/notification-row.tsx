@@ -1,19 +1,23 @@
 import { assertNever } from '@citizenrun/shared';
+import { useState } from 'react';
 import type { JSX, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { elevationStyle } from '@/ui/elevation';
 import type { IconName } from '@/ui/icons';
+import { usePressMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 import type { ColorToken } from '@/ui/tokens';
 
-import { Avatar } from './avatar';
+import { Avatar, avatarInitials } from './avatar';
 import { AvatarStack, AvatarStackGroundContext } from './avatar-stack';
 import type { AvatarStackProps } from './avatar-stack';
 import { Icon } from './icon';
+import { OverTarget, TouchTold, UNTOUCHED } from './list-row';
 import { Notice } from './notice';
 import { OfficeTile } from './office-tile';
 import { Pressable } from './pressable';
@@ -87,8 +91,52 @@ const UNSEEN = {
   importantForAccessibility: 'no-hide-descendants',
 } as const;
 
+type Leading = NotificationRowProps['leading'];
+type Person = AvatarStackProps['people'][number];
+
+/** True for a person whose avatar prints initials: one with no photo and a name or a handle. */
+function initialed(person: Person): boolean {
+  return person.image === null && avatarInitials(person.name, person.handle) !== '';
+}
+
+// The room of a row's avatar, of one small avatar of a stack, and of a stack of two (C-AvatarStack).
+const AVATAR_ROOM: ViewStyle = { width: size.avatar.sm, height: size.avatar.sm };
+const STACKED_ROOM: ViewStyle = { width: size.avatar.xs, height: size.avatar.xs };
+const STACK_ROOM: ViewStyle = {
+  width: size.avatar.xs * 2 - size.avatarStackOverlap,
+  height: size.avatar.xs,
+};
+
+/**
+ * The room of a leading element that prints initials, an avatar or a stack with one among the two
+ * it draws; null for any other. A target keeps that room, empty, and the avatars lie over it.
+ */
+function roomOfInitials(leading: Leading): ViewStyle | null {
+  switch (leading.kind) {
+    case 'avatar':
+      return initialed(leading) ? AVATAR_ROOM : null;
+    case 'avatars': {
+      const drawn = leading.people.slice(0, 2);
+      if (!drawn.some(initialed)) {
+        return null;
+      }
+      return drawn.length === 2 ? STACK_ROOM : STACKED_ROOM;
+    }
+    case 'office':
+    case 'icon':
+      return null;
+    default:
+      return assertNever(leading);
+  }
+}
+
+/** The ground a row stands on while a pointer is on it, while it is pressed, and at rest. */
+function groundFor(hovered: boolean, pressed: boolean): ColorToken {
+  return pressed ? 'pressedBg' : hovered ? 'hoverBg' : 'surface';
+}
+
 /** What stands before the sentence. Every kind is hidden from screen readers: the sentence names it. */
-function Leading({ leading }: { leading: NotificationRowProps['leading'] }): JSX.Element {
+function LeadingElement({ leading }: { leading: Leading }): JSX.Element {
   switch (leading.kind) {
     case 'avatar':
       return (
@@ -122,7 +170,8 @@ function Leading({ leading }: { leading: NotificationRowProps['leading'] }): JSX
  * is a link, and an action stands beside it as a target of its own, so a press on one never
  * reaches the other. A press is reported once before the address is followed, and a row with a
  * press and no address is a button. A pinned row is an information notice with the pin icon
- * instead, with no age and no dot, and its action under it.
+ * instead, with no age and no dot, and its action under it. An avatar's initials are drawn over
+ * the row's target and never in it, so the target's name holds every word in it.
  */
 export function NotificationRow({
   leading,
@@ -138,6 +187,9 @@ export function NotificationRow({
 }: NotificationRowProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
+  // A row that draws an avatar over its target moves as one with it when pressed.
+  const [touch, tell] = useState(UNTOUCHED);
+  const press = usePressMotion('control', touch.pressed);
   // A row with an address or a press is one target: a link where it leads somewhere, else a button.
   const isTarget = href !== null || onPress !== undefined;
   const role = href === null ? 'button' : 'link';
@@ -175,13 +227,20 @@ export function NotificationRow({
   const said = t('ui.notification.withAge', { text: accessibleText, age: ageLabel });
   const name = unread ? t('ui.row.unread', { label: said }) : said;
   const shadow = elevationStyle(theme.name, 'raised');
-  /** The leading element and the words, on the ground they stand on now. */
-  const main = (ground: ColorToken): ReactNode => (
+  /**
+   * The leading element and the words, on the ground they stand on now; inside a target, the empty
+   * `room` of avatars that lie over it stands in the leading element's place.
+   */
+  const main = (ground: ColorToken, room: ViewStyle | null = null): ReactNode => (
     <View style={MAIN}>
       <View style={LEADING}>
-        <AvatarStackGroundContext.Provider value={ground}>
-          <Leading leading={leading} />
-        </AvatarStackGroundContext.Provider>
+        {room === null ? (
+          <AvatarStackGroundContext.Provider value={ground}>
+            <LeadingElement leading={leading} />
+          </AvatarStackGroundContext.Provider>
+        ) : (
+          <View style={room} />
+        )}
       </View>
       <View style={WORDS}>
         <Text role="body" numberOfLines={3}>
@@ -214,6 +273,17 @@ export function NotificationRow({
       </View>
     );
   }
+  // Avatars that print initials stand over the target, which keeps their room.
+  const room = roomOfInitials(leading);
+  const lettered = room !== null;
+  /** The leading element, over the target, `left` from the start of the box round it. */
+  const over = (left: number): ReactNode => (
+    <OverTarget left={left}>
+      <AvatarStackGroundContext.Provider value={groundFor(touch.hovered, touch.pressed)}>
+        <LeadingElement leading={leading} />
+      </AvatarStackGroundContext.Provider>
+    </OverTarget>
+  );
   if (action !== null) {
     // The link holds the leading element and the words; the action is its sibling in the card.
     return (
@@ -230,39 +300,57 @@ export function NotificationRow({
               radius={radius.small}
               testID={testID}
             >
-              {({ hovered, pressed }) =>
-                main(pressed ? 'pressedBg' : hovered ? 'hoverBg' : 'surface')
-              }
+              {({ hovered, pressed }) => (
+                <>
+                  {lettered ? <TouchTold hovered={hovered} pressed={pressed} tell={tell} /> : null}
+                  {main(groundFor(hovered, pressed), room)}
+                </>
+              )}
             </Pressable>
+            {lettered ? over(0) : null}
           </View>
           {tail}
         </View>
       </View>
     );
   }
-  return (
-    <View style={UNDER}>
-      <Pressable
-        role={role}
-        {...follows}
-        {...reports}
-        label={name}
-        // A row card has a ground of its own, so it paints its fills itself and scales when pressed.
-        hover="none"
-        feedback="move"
-        radius={radius.row}
-        testID={testID}
-      >
-        {({ hovered, pressed }) => {
-          const ground = pressed ? 'pressedBg' : hovered ? 'hoverBg' : 'surface';
-          return (
+  const target = (
+    <Pressable
+      role={role}
+      {...follows}
+      {...reports}
+      label={name}
+      // A row card has a ground of its own, so it paints its fills itself and scales when pressed;
+      // with an avatar over it, it is scaled from outside, so the two move as one.
+      hover="none"
+      feedback={lettered ? 'none' : 'move'}
+      radius={radius.row}
+      testID={testID}
+    >
+      {({ hovered, pressed }) => {
+        const ground = groundFor(hovered, pressed);
+        return (
+          <>
+            {lettered ? <TouchTold hovered={hovered} pressed={pressed} tell={tell} /> : null}
             <View style={[CARD, shadow, { backgroundColor: theme.color[ground] }]}>
-              {main(ground)}
+              {main(ground, room)}
               {tail}
             </View>
-          );
-        }}
-      </Pressable>
+          </>
+        );
+      }}
+    </Pressable>
+  );
+  return (
+    <View style={UNDER}>
+      {lettered ? (
+        <Animated.View style={press.style}>
+          {target}
+          {over(space.rowPadding)}
+        </Animated.View>
+      ) : (
+        target
+      )}
     </View>
   );
 }
