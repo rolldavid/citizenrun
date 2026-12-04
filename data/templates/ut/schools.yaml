@@ -1,0 +1,906 @@
+# Utah: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ut/).
+schema_version: 1
+state: 'UT'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S202_2022050420220504.html'
+      quote: 'Members of a local board of education shall be elected at each regular general election.'
+      citation: 'Utah Code 20A-14-202(1)(h)(i)'
+    offices:
+      - key: 'local-board-of-education'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S203_2025121120260208.html'
+          quote: 'The term of office for an individual elected to a local board of education is four years, beginning on the first Monday in January after the election.'
+          citation: 'Utah Code 20A-14-203(2)(a)'
+        term_limit_terms: null
+        schedule: 'ut_school_board'
+        track_set: 'ut_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
+          quote: 'for a nonpartisan local school board position, nominated for that office.'
+          citation: 'Utah Code 20A-9-403(4)(a)(ii)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the local school board district for one year before the general election'
+            source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S202_2022050420220504.html'
+            quote: 'An individual seeking election to a local school board shall have been a resident of the local school board district in which the person is seeking election for at least one year immediately preceding the day of the general election at which the board position will be filled.'
+            citation: 'Utah Code 20A-14-202(2)(a)'
+          - kind: 'registered_voter'
+            value: 'registered voter in the local school board district'
+            source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S202_2022050420220504.html'
+            quote: 'A member of a local school board shall: (a) be and remain a registered voter in the local school board district from which the member is elected or appointed;'
+            citation: 'Utah Code 20A-14-202(3)(a)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the board while a member'
+            source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S202_2022050420220504.html'
+            quote: 'A member of a local school board may not, during the member''s term in office, also serve as an employee of that board.'
+            citation: 'Utah Code 20A-14-202(4)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+statewide:
+  - key: 'state-board-of-education-district-1'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+        quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+        citation: 'Utah Code 20A-14-101.5(1)'
+      label_pattern: 'District 1'
+    body_size:
+      value: 15
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+      quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+      citation: 'Utah Code 20A-14-101.5(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+      quote: 'voters in the following districts, as designated in the Senate block equivalency file, shall elect a State Board of Education member for a term of four years:'
+      citation: 'Utah Code 20A-14-103(1)(a)'
+    term_limit_terms: null
+    schedule: 'ut_school_state_board'
+    track_set: 'ut_school_state_board'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
+      quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
+      citation: 'Utah Code 20A-14-104.1(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the State Board of Education district for one year as of the election'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A person seeking election to the State Board of Education shall have been a resident of the State Board of Education district in which the person is seeking election for at least one year as of the date of the election.'
+        citation: 'Utah Code 20A-14-103(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered voter in the State Board of Education district'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member shall: (a) be and remain a registered voter in the State Board of Education district from which the member was elected or appointed;'
+        citation: 'Utah Code 20A-14-103(4)(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an employee of the State Board of Education while a member'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        citation: 'Utah Code 20A-14-103(5)'
+    district: null
+    wikidata_position: 'Q22684010'
+    roster_url: 'https://www.schools.utah.gov/board'
+  - key: 'state-board-of-education-district-2'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+        quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+        citation: 'Utah Code 20A-14-101.5(1)'
+      label_pattern: 'District 2'
+    body_size:
+      value: 15
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+      quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+      citation: 'Utah Code 20A-14-101.5(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+      quote: 'voters in the following districts, as designated in the Senate block equivalency file, shall elect a State Board of Education member for a term of four years:'
+      citation: 'Utah Code 20A-14-103(1)(a)'
+    term_limit_terms: null
+    schedule: 'ut_school_state_board'
+    track_set: 'ut_school_state_board'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
+      quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
+      citation: 'Utah Code 20A-14-104.1(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the State Board of Education district for one year as of the election'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A person seeking election to the State Board of Education shall have been a resident of the State Board of Education district in which the person is seeking election for at least one year as of the date of the election.'
+        citation: 'Utah Code 20A-14-103(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered voter in the State Board of Education district'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member shall: (a) be and remain a registered voter in the State Board of Education district from which the member was elected or appointed;'
+        citation: 'Utah Code 20A-14-103(4)(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an employee of the State Board of Education while a member'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        citation: 'Utah Code 20A-14-103(5)'
+    district: null
+    wikidata_position: 'Q22684010'
+    roster_url: 'https://www.schools.utah.gov/board'
+  - key: 'state-board-of-education-district-3'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+        quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+        citation: 'Utah Code 20A-14-101.5(1)'
+      label_pattern: 'District 3'
+    body_size:
+      value: 15
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+      quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+      citation: 'Utah Code 20A-14-101.5(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+      quote: 'voters in the following districts, as designated in the Senate block equivalency file, shall elect a State Board of Education member for a term of four years:'
+      citation: 'Utah Code 20A-14-103(1)(a)'
+    term_limit_terms: null
+    schedule: 'ut_school_state_board'
+    track_set: 'ut_school_state_board'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
+      quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
+      citation: 'Utah Code 20A-14-104.1(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the State Board of Education district for one year as of the election'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A person seeking election to the State Board of Education shall have been a resident of the State Board of Education district in which the person is seeking election for at least one year as of the date of the election.'
+        citation: 'Utah Code 20A-14-103(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered voter in the State Board of Education district'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member shall: (a) be and remain a registered voter in the State Board of Education district from which the member was elected or appointed;'
+        citation: 'Utah Code 20A-14-103(4)(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an employee of the State Board of Education while a member'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        citation: 'Utah Code 20A-14-103(5)'
+    district: null
+    wikidata_position: 'Q22684010'
+    roster_url: 'https://www.schools.utah.gov/board'
+  - key: 'state-board-of-education-district-4'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+        quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+        citation: 'Utah Code 20A-14-101.5(1)'
+      label_pattern: 'District 4'
+    body_size:
+      value: 15
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+      quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+      citation: 'Utah Code 20A-14-101.5(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+      quote: 'voters in the following districts, as designated in the Senate block equivalency file, shall elect a State Board of Education member for a term of four years:'
+      citation: 'Utah Code 20A-14-103(1)(a)'
+    term_limit_terms: null
+    schedule: 'ut_school_state_board'
+    track_set: 'ut_school_state_board'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
+      quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
+      citation: 'Utah Code 20A-14-104.1(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the State Board of Education district for one year as of the election'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A person seeking election to the State Board of Education shall have been a resident of the State Board of Education district in which the person is seeking election for at least one year as of the date of the election.'
+        citation: 'Utah Code 20A-14-103(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered voter in the State Board of Education district'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member shall: (a) be and remain a registered voter in the State Board of Education district from which the member was elected or appointed;'
+        citation: 'Utah Code 20A-14-103(4)(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an employee of the State Board of Education while a member'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        citation: 'Utah Code 20A-14-103(5)'
+    district: null
+    wikidata_position: 'Q22684010'
+    roster_url: 'https://www.schools.utah.gov/board'
+  - key: 'state-board-of-education-district-5'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+        quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+        citation: 'Utah Code 20A-14-101.5(1)'
+      label_pattern: 'District 5'
+    body_size:
+      value: 15
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+      quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+      citation: 'Utah Code 20A-14-101.5(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+      quote: 'voters in the following districts, as designated in the Senate block equivalency file, shall elect a State Board of Education member for a term of four years:'
+      citation: 'Utah Code 20A-14-103(1)(a)'
+    term_limit_terms: null
+    schedule: 'ut_school_state_board'
+    track_set: 'ut_school_state_board'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
+      quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
+      citation: 'Utah Code 20A-14-104.1(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the State Board of Education district for one year as of the election'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A person seeking election to the State Board of Education shall have been a resident of the State Board of Education district in which the person is seeking election for at least one year as of the date of the election.'
+        citation: 'Utah Code 20A-14-103(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered voter in the State Board of Education district'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member shall: (a) be and remain a registered voter in the State Board of Education district from which the member was elected or appointed;'
+        citation: 'Utah Code 20A-14-103(4)(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an employee of the State Board of Education while a member'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        citation: 'Utah Code 20A-14-103(5)'
+    district: null
+    wikidata_position: 'Q22684010'
+    roster_url: 'https://www.schools.utah.gov/board'
+  - key: 'state-board-of-education-district-6'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+        quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+        citation: 'Utah Code 20A-14-101.5(1)'
+      label_pattern: 'District 6'
+    body_size:
+      value: 15
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+      quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+      citation: 'Utah Code 20A-14-101.5(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+      quote: 'voters in the following districts, as designated in the Senate block equivalency file, shall elect a State Board of Education member for a term of four years:'
+      citation: 'Utah Code 20A-14-103(1)(a)'
+    term_limit_terms: null
+    schedule: 'ut_school_state_board'
+    track_set: 'ut_school_state_board'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
+      quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
+      citation: 'Utah Code 20A-14-104.1(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the State Board of Education district for one year as of the election'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A person seeking election to the State Board of Education shall have been a resident of the State Board of Education district in which the person is seeking election for at least one year as of the date of the election.'
+        citation: 'Utah Code 20A-14-103(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered voter in the State Board of Education district'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member shall: (a) be and remain a registered voter in the State Board of Education district from which the member was elected or appointed;'
+        citation: 'Utah Code 20A-14-103(4)(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an employee of the State Board of Education while a member'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        citation: 'Utah Code 20A-14-103(5)'
+    district: null
+    wikidata_position: 'Q22684010'
+    roster_url: 'https://www.schools.utah.gov/board'
+  - key: 'state-board-of-education-district-7'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+        quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+        citation: 'Utah Code 20A-14-101.5(1)'
+      label_pattern: 'District 7'
+    body_size:
+      value: 15
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+      quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+      citation: 'Utah Code 20A-14-101.5(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+      quote: 'voters in the following districts, as designated in the Senate block equivalency file, shall elect a State Board of Education member for a term of four years:'
+      citation: 'Utah Code 20A-14-103(1)(a)'
+    term_limit_terms: null
+    schedule: 'ut_school_state_board'
+    track_set: 'ut_school_state_board'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
+      quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
+      citation: 'Utah Code 20A-14-104.1(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the State Board of Education district for one year as of the election'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A person seeking election to the State Board of Education shall have been a resident of the State Board of Education district in which the person is seeking election for at least one year as of the date of the election.'
+        citation: 'Utah Code 20A-14-103(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered voter in the State Board of Education district'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member shall: (a) be and remain a registered voter in the State Board of Education district from which the member was elected or appointed;'
+        citation: 'Utah Code 20A-14-103(4)(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an employee of the State Board of Education while a member'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        citation: 'Utah Code 20A-14-103(5)'
+    district: null
+    wikidata_position: 'Q22684010'
+    roster_url: 'https://www.schools.utah.gov/board'
+  - key: 'state-board-of-education-district-8'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+        quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+        citation: 'Utah Code 20A-14-101.5(1)'
+      label_pattern: 'District 8'
+    body_size:
+      value: 15
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+      quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+      citation: 'Utah Code 20A-14-101.5(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+      quote: 'voters in the following districts, as designated in the Senate block equivalency file, shall elect a State Board of Education member for a term of four years:'
+      citation: 'Utah Code 20A-14-103(1)(a)'
+    term_limit_terms: null
+    schedule: 'ut_school_state_board'
+    track_set: 'ut_school_state_board'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
+      quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
+      citation: 'Utah Code 20A-14-104.1(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the State Board of Education district for one year as of the election'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A person seeking election to the State Board of Education shall have been a resident of the State Board of Education district in which the person is seeking election for at least one year as of the date of the election.'
+        citation: 'Utah Code 20A-14-103(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered voter in the State Board of Education district'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member shall: (a) be and remain a registered voter in the State Board of Education district from which the member was elected or appointed;'
+        citation: 'Utah Code 20A-14-103(4)(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an employee of the State Board of Education while a member'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        citation: 'Utah Code 20A-14-103(5)'
+    district: null
+    wikidata_position: 'Q22684010'
+    roster_url: 'https://www.schools.utah.gov/board'
+  - key: 'state-board-of-education-district-9'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+        quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+        citation: 'Utah Code 20A-14-101.5(1)'
+      label_pattern: 'District 9'
+    body_size:
+      value: 15
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+      quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+      citation: 'Utah Code 20A-14-101.5(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+      quote: 'voters in the following districts, as designated in the Senate block equivalency file, shall elect a State Board of Education member for a term of four years:'
+      citation: 'Utah Code 20A-14-103(1)(a)'
+    term_limit_terms: null
+    schedule: 'ut_school_state_board'
+    track_set: 'ut_school_state_board'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
+      quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
+      citation: 'Utah Code 20A-14-104.1(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the State Board of Education district for one year as of the election'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A person seeking election to the State Board of Education shall have been a resident of the State Board of Education district in which the person is seeking election for at least one year as of the date of the election.'
+        citation: 'Utah Code 20A-14-103(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered voter in the State Board of Education district'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member shall: (a) be and remain a registered voter in the State Board of Education district from which the member was elected or appointed;'
+        citation: 'Utah Code 20A-14-103(4)(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an employee of the State Board of Education while a member'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        citation: 'Utah Code 20A-14-103(5)'
+    district: null
+    wikidata_position: 'Q22684010'
+    roster_url: 'https://www.schools.utah.gov/board'
+  - key: 'state-board-of-education-district-10'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+        quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+        citation: 'Utah Code 20A-14-101.5(1)'
+      label_pattern: 'District 10'
+    body_size:
+      value: 15
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+      quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+      citation: 'Utah Code 20A-14-101.5(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+      quote: 'voters in the following districts, as designated in the Senate block equivalency file, shall elect a State Board of Education member for a term of four years:'
+      citation: 'Utah Code 20A-14-103(1)(a)'
+    term_limit_terms: null
+    schedule: 'ut_school_state_board'
+    track_set: 'ut_school_state_board'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
+      quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
+      citation: 'Utah Code 20A-14-104.1(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the State Board of Education district for one year as of the election'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A person seeking election to the State Board of Education shall have been a resident of the State Board of Education district in which the person is seeking election for at least one year as of the date of the election.'
+        citation: 'Utah Code 20A-14-103(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered voter in the State Board of Education district'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member shall: (a) be and remain a registered voter in the State Board of Education district from which the member was elected or appointed;'
+        citation: 'Utah Code 20A-14-103(4)(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an employee of the State Board of Education while a member'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        citation: 'Utah Code 20A-14-103(5)'
+    district: null
+    wikidata_position: 'Q22684010'
+    roster_url: 'https://www.schools.utah.gov/board'
+  - key: 'state-board-of-education-district-11'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+        quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+        citation: 'Utah Code 20A-14-101.5(1)'
+      label_pattern: 'District 11'
+    body_size:
+      value: 15
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+      quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+      citation: 'Utah Code 20A-14-101.5(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+      quote: 'voters in the following districts, as designated in the Senate block equivalency file, shall elect a State Board of Education member for a term of four years:'
+      citation: 'Utah Code 20A-14-103(1)(a)'
+    term_limit_terms: null
+    schedule: 'ut_school_state_board'
+    track_set: 'ut_school_state_board'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
+      quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
+      citation: 'Utah Code 20A-14-104.1(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the State Board of Education district for one year as of the election'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A person seeking election to the State Board of Education shall have been a resident of the State Board of Education district in which the person is seeking election for at least one year as of the date of the election.'
+        citation: 'Utah Code 20A-14-103(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered voter in the State Board of Education district'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member shall: (a) be and remain a registered voter in the State Board of Education district from which the member was elected or appointed;'
+        citation: 'Utah Code 20A-14-103(4)(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an employee of the State Board of Education while a member'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        citation: 'Utah Code 20A-14-103(5)'
+    district: null
+    wikidata_position: 'Q22684010'
+    roster_url: 'https://www.schools.utah.gov/board'
+  - key: 'state-board-of-education-district-12'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+        quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+        citation: 'Utah Code 20A-14-101.5(1)'
+      label_pattern: 'District 12'
+    body_size:
+      value: 15
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+      quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+      citation: 'Utah Code 20A-14-101.5(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+      quote: 'voters in the following districts, as designated in the Senate block equivalency file, shall elect a State Board of Education member for a term of four years:'
+      citation: 'Utah Code 20A-14-103(1)(a)'
+    term_limit_terms: null
+    schedule: 'ut_school_state_board'
+    track_set: 'ut_school_state_board'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
+      quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
+      citation: 'Utah Code 20A-14-104.1(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the State Board of Education district for one year as of the election'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A person seeking election to the State Board of Education shall have been a resident of the State Board of Education district in which the person is seeking election for at least one year as of the date of the election.'
+        citation: 'Utah Code 20A-14-103(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered voter in the State Board of Education district'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member shall: (a) be and remain a registered voter in the State Board of Education district from which the member was elected or appointed;'
+        citation: 'Utah Code 20A-14-103(4)(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an employee of the State Board of Education while a member'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        citation: 'Utah Code 20A-14-103(5)'
+    district: null
+    wikidata_position: 'Q22684010'
+    roster_url: 'https://www.schools.utah.gov/board'
+  - key: 'state-board-of-education-district-13'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+        quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+        citation: 'Utah Code 20A-14-101.5(1)'
+      label_pattern: 'District 13'
+    body_size:
+      value: 15
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+      quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+      citation: 'Utah Code 20A-14-101.5(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+      quote: 'voters in the following districts, as designated in the Senate block equivalency file, shall elect a State Board of Education member for a term of four years:'
+      citation: 'Utah Code 20A-14-103(1)(a)'
+    term_limit_terms: null
+    schedule: 'ut_school_state_board'
+    track_set: 'ut_school_state_board'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
+      quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
+      citation: 'Utah Code 20A-14-104.1(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the State Board of Education district for one year as of the election'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A person seeking election to the State Board of Education shall have been a resident of the State Board of Education district in which the person is seeking election for at least one year as of the date of the election.'
+        citation: 'Utah Code 20A-14-103(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered voter in the State Board of Education district'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member shall: (a) be and remain a registered voter in the State Board of Education district from which the member was elected or appointed;'
+        citation: 'Utah Code 20A-14-103(4)(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an employee of the State Board of Education while a member'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        citation: 'Utah Code 20A-14-103(5)'
+    district: null
+    wikidata_position: 'Q22684010'
+    roster_url: 'https://www.schools.utah.gov/board'
+  - key: 'state-board-of-education-district-14'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+        quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+        citation: 'Utah Code 20A-14-101.5(1)'
+      label_pattern: 'District 14'
+    body_size:
+      value: 15
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+      quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+      citation: 'Utah Code 20A-14-101.5(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+      quote: 'voters in the following districts, as designated in the Senate block equivalency file, shall elect a State Board of Education member for a term of four years:'
+      citation: 'Utah Code 20A-14-103(1)(a)'
+    term_limit_terms: null
+    schedule: 'ut_school_state_board'
+    track_set: 'ut_school_state_board'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
+      quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
+      citation: 'Utah Code 20A-14-104.1(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the State Board of Education district for one year as of the election'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A person seeking election to the State Board of Education shall have been a resident of the State Board of Education district in which the person is seeking election for at least one year as of the date of the election.'
+        citation: 'Utah Code 20A-14-103(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered voter in the State Board of Education district'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member shall: (a) be and remain a registered voter in the State Board of Education district from which the member was elected or appointed;'
+        citation: 'Utah Code 20A-14-103(4)(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an employee of the State Board of Education while a member'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        citation: 'Utah Code 20A-14-103(5)'
+    district: null
+    wikidata_position: 'Q22684010'
+    roster_url: 'https://www.schools.utah.gov/board'
+  - key: 'state-board-of-education-district-15'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+        quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+        citation: 'Utah Code 20A-14-101.5(1)'
+      label_pattern: 'District 15'
+    body_size:
+      value: 15
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14_1800010118000101.pdf'
+      quote: 'The State Board of Education shall consist of 15 members, with one member to be elected from each State Board of Education district.'
+      citation: 'Utah Code 20A-14-101.5(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+      quote: 'voters in the following districts, as designated in the Senate block equivalency file, shall elect a State Board of Education member for a term of four years:'
+      citation: 'Utah Code 20A-14-103(1)(a)'
+    term_limit_terms: null
+    schedule: 'ut_school_state_board'
+    track_set: 'ut_school_state_board'
+    partisan:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
+      quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
+      citation: 'Utah Code 20A-14-104.1(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the State Board of Education district for one year as of the election'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A person seeking election to the State Board of Education shall have been a resident of the State Board of Education district in which the person is seeking election for at least one year as of the date of the election.'
+        citation: 'Utah Code 20A-14-103(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered voter in the State Board of Education district'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member shall: (a) be and remain a registered voter in the State Board of Education district from which the member was elected or appointed;'
+        citation: 'Utah Code 20A-14-103(4)(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be an employee of the State Board of Education while a member'
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
+        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        citation: 'Utah Code 20A-14-103(5)'
+    district: null
+    wikidata_position: 'Q22684010'
+    roster_url: 'https://www.schools.utah.gov/board'
