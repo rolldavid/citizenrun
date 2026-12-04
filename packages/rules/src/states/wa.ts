@@ -434,10 +434,12 @@ function certificationDate(office: OfficeRef, contest: ContestRef): Computed<Iso
       return bySecretary
         ? computed(addDays(contest.date, 30), SECRETARY_GENERAL)
         : computed(addDays(contest.date, 21), COUNTY_CANVASS);
-    // No runoff is held, and special elections are never generated (P8-20).
+    // No runoff is held, and special elections are never generated (P8-20). A retention
+    // election is never fileable (L-target-election) and Washington holds none.
     case 'primary_runoff':
     case 'general_runoff':
     case 'special':
+    case 'retention':
       return null;
   }
 }
