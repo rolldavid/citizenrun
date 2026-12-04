@@ -120,6 +120,30 @@ function rowOffices(county: string): [string, string, number, boolean][] {
   ];
 }
 
+/**
+ * The offices one county's own election commission shows it electing besides those: Shelby's
+ * assessor of property on its own cycle and its criminal, juvenile, probate and general sessions
+ * court clerks; Hamilton's criminal and juvenile court clerks.
+ */
+const COUNTY_OWN_KEYS = [
+  'shelby-assessor-of-property',
+  'shelby-criminal-court-clerk',
+  'shelby-juvenile-court-clerk',
+  'shelby-probate-court-clerk',
+  'shelby-general-sessions-court-clerk',
+  'hamilton-criminal-court-clerk',
+  'hamilton-juvenile-court-clerk',
+] as const;
+
+function clerks(county: string, names: readonly string[]): [string, string, number, boolean][] {
+  return names.map((name): [string, string, number, boolean] => [
+    `${county} ${name} Court Clerk`,
+    'county-row-other',
+    1,
+    false,
+  ]);
+}
+
 function districts(prefix: string, count: number): [string, string, number, boolean][] {
   return Array.from({ length: count }, (_, i): [string, string, number, boolean] => [
     `${prefix}, District ${String(i + 1)}`,
@@ -192,14 +216,28 @@ describe('Tennessee counties fragment', () => {
       'county-clerk',
       'assessor-of-property',
       'circuit-court-clerk',
+      ...COUNTY_OWN_KEYS,
     ]);
     expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual([
       TN_COUNTY_COMMISSION,
       TN_COUNTY_PARTISAN,
     ]);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([TN_COUNTY_PARTISAN]);
-    expect(whole.template.county_pay).toBe('mixed');
-    expect(typeof tnCountiesPart.countyPay).toBe('function');
+    expect(whole.template.county_pay).toBe('local');
+    expect(tnCountiesPart.countyPay).toBeUndefined();
+    // The constitutional officers' pay is each county's (8-24-102 sets only a minimum).
+    const officers = offices.filter((o) => o.pay !== null);
+    expect(officers.map((o) => o.key)).toEqual([
+      'county-mayor',
+      'sheriff',
+      'trustee',
+      'register-of-deeds',
+      'county-clerk',
+      'assessor-of-property',
+      'circuit-court-clerk',
+      ...COUNTY_OWN_KEYS,
+    ]);
+    expect(officers.every((o) => o.pay !== null && 'local' in o.pay)).toBe(true);
   });
 
   it('the placeholder commission entry carries no count', async () => {
@@ -223,15 +261,24 @@ describe('Tennessee counties fragment', () => {
   });
 
   it('each saved unit expands to its offices', () => {
-    // Shelby County: thirteen single-member commission districts, by its 2026 sample ballot.
+    // Shelby County: thirteen single-member commission districts, by its 2026 sample ballot, and
+    // the four court clerks its election commission lists (its assessor of property comes from its
+    // own entry, under the same title).
     expect(countyOffices(SHELBY_COUNTY)).toEqual(
-      [...districts('Shelby County Commission', 13), ...rowOffices('Shelby County')].sort(byTitle),
+      [
+        ...districts('Shelby County Commission', 13),
+        ...rowOffices('Shelby County'),
+        ...clerks('Shelby County', ['Criminal', 'Juvenile', 'Probate', 'General Sessions']),
+      ].sort(byTitle),
     );
-    // Hamilton County: eleven, by its 2026 notice of election and sample ballot.
+    // Hamilton County: eleven, by its 2026 notice of election and sample ballot, with its criminal
+    // and juvenile court clerks.
     expect(countyOffices(HAMILTON_COUNTY)).toEqual(
-      [...districts('Hamilton County Commission', 11), ...rowOffices('Hamilton County')].sort(
-        byTitle,
-      ),
+      [
+        ...districts('Hamilton County Commission', 11),
+        ...rowOffices('Hamilton County'),
+        ...clerks('Hamilton County', ['Criminal', 'Juvenile']),
+      ].sort(byTitle),
     );
     // Pickett County: no official source read gives its apportionment, so its county legislative
     // body is the placeholder entry's office.
@@ -296,9 +343,37 @@ describe('Tennessee counties fragment', () => {
     expect(electionDates(PICKETT_COUNTY, 'Pickett County Circuit Court Clerk')).toEqual(
       ELECTED_2026,
     );
-    expect(electionDates(SHELBY_COUNTY, 'Shelby County Assessor of Property')).toEqual(
+    expect(electionDates(HAMILTON_COUNTY, 'Hamilton County Assessor of Property')).toEqual(
       ELECTED_2028,
     );
+  });
+
+  it("a county's own officers follow its own election commission", () => {
+    // Shelby's assessor of property is on its August 6, 2026 ballot, so 2026 and not 2028; one
+    // office of that title, from Shelby's own entry.
+    const shelbyAssessor = officeByTitle(SHELBY_COUNTY, 'Shelby County Assessor of Property');
+    expect(shelbyAssessor.office_type_id).toBe('county-assessor');
+    expect(electionDates(SHELBY_COUNTY, 'Shelby County Assessor of Property')).toEqual(
+      ELECTED_2026,
+    );
+    for (const name of ['Criminal', 'Juvenile', 'Probate']) {
+      const title = `Shelby County ${name} Court Clerk`;
+      expect(electionDates(SHELBY_COUNTY, title), title).toEqual(ELECTED_2026);
+    }
+    // Shelby's general sessions court clerk was elected in August 2024: next in 2028.
+    expect(electionDates(SHELBY_COUNTY, 'Shelby County General Sessions Court Clerk')).toEqual(
+      ELECTED_2028,
+    );
+    for (const name of ['Criminal', 'Juvenile']) {
+      const title = `Hamilton County ${name} Court Clerk`;
+      expect(electionDates(HAMILTON_COUNTY, title), title).toEqual(ELECTED_2026);
+    }
+    // Pickett County elects none of them.
+    expect(
+      officesOf(run, PICKETT_COUNTY).filter((o) =>
+        / (Criminal|Juvenile|Probate|General Sessions) /.test(o.title),
+      ),
+    ).toEqual([]);
   });
 
   it('the qualifying deadline is at noon, with 25 signatures and no fee', () => {
@@ -318,8 +393,12 @@ describe('Tennessee counties fragment', () => {
     const august = electionsOf(run, mayor.slug).find((e) => e.kind === 'general');
     expect(
       tracksOf(run, august?.source_key ?? '').map((t) => [t.track, t.closes_on, t.closes_time]),
-    ).toEqual([['independent', '2026-02-19', '12:00']]);
-    const assessor = officeByTitle(SHELBY_COUNTY, 'Shelby County Assessor of Property');
+    ).toEqual([
+      ['independent', '2026-02-19', '12:00'],
+      // 2-7-133: noon fifty days before Thursday 6 August 2026 is Wednesday 17 June.
+      ['write_in', '2026-06-17', '12:00'],
+    ]);
+    const assessor = officeByTitle(HAMILTON_COUNTY, 'Hamilton County Assessor of Property');
     const march = electionsOf(run, assessor.slug).find((e) => e.kind === 'primary');
     // The second Thursday in December 2027 (2-5-101(a)(3)).
     expect(tracksOf(run, march?.source_key ?? '').map((t) => t.closes_on)).toEqual(['2027-12-09']);

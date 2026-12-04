@@ -7,9 +7,10 @@
 // party may nominate by a method other than a primary, and its county primary may fall in March of
 // a presidential year or in May: the part gives the state default of 2-13-203(e)(3), March in a
 // presidential year as the published calendars show it, and a county's own call arrives as a notice
-// (D-330). The salary table of 8-24-102 has not been read, so `countyPay` gives no amount yet.
+// (D-330). Tenn. Code Ann. 8-24-102 sets only a minimum salary, which the county legislative body
+// may exceed, so the template's `county_pay` is local and this part gives no `countyPay` (D-317).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
-import { THURSDAY, TUESDAY, addDays, nthWeekdayOfMonth, roll } from '../../dates.ts';
+import { THURSDAY, TUESDAY, addDays, daysBefore, nthWeekdayOfMonth, roll } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -39,6 +40,8 @@ const CONSTITUTION =
 const SB0599_2011 = 'https://www.capitol.tn.gov/Bills/107/Bill/SB0599.pdf';
 const HAMILTON_GUIDE =
   'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx';
+/** The Williamson County Election Commission's candidate questions, which name the write-in section. */
+const WILLIAMSON_FAQ = 'https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ';
 
 /** The first year the part serves: the earliest published calendar its fixtures reproduce. */
 const FIRST_SERVED_YEAR = 2022;
@@ -110,6 +113,13 @@ const NO_FEE = cite(
   HAMILTON_GUIDE,
   'The State of Tennessee does not use filing fees.',
 );
+
+const WRITE_IN = cite(
+  'Tenn. Code Ann. 2-7-133',
+  WILLIAMSON_FAQ,
+  'If an individual wishes to become a write-in candidate, they must file a certificate of write-in candidacy no later than 12:00 noon prevailing time fifty (50) days before the date of the election. Otherwise, any other names which are written in for election to an elected office will not be counted in the official results. (See T.C.A. § 2-7-133)',
+);
+const WRITE_IN_DAYS = 50;
 
 /** The statewide political parties whose county primaries the published calendars show. */
 const PRIMARY_PARTIES = ['democratic', 'republican'] as const;
@@ -203,6 +213,29 @@ function track(fields: TrackFields): TrackOut {
   };
 }
 
+/**
+ * The write-in certificate of the regular August election, due by noon fifty days before it
+ * (2-7-133): always a Wednesday from June 12 to 18, on which no legal holiday falls. The county
+ * primary's is not given: before a March primary the fiftieth day is a Monday in mid-January, which
+ * the third Monday in January can be, and no text read says where the deadline then moves.
+ */
+function writeInTrack(electionDate: IsoDate): TrackOut {
+  const closesOn = computed(daysBefore(electionDate, WRITE_IN_DAYS), WRITE_IN);
+  return {
+    track: 'write_in',
+    opensOn: null,
+    closesOn,
+    closesTime: computed('12:00', WRITE_IN),
+    petitionOpens: null,
+    petitionDue: null,
+    fee: null,
+    signatures: null,
+    alternatives: [],
+    whereToFile: null,
+    withdrawalDeadline: null,
+  };
+}
+
 function filingTracks(
   office: OfficeRef,
   contest: ContestRef,
@@ -221,7 +254,10 @@ function filingTracks(
     // Independents for an office on the county primary ballot qualify with the primary candidates.
     const citation =
       deadline.citation === PREVIOUS_BUSINESS_DAY ? deadline.citation : INDEPENDENTS_WITH_PRIMARY;
-    return [track({ track: 'independent', closesOn: computed(deadline.date, citation) })];
+    return [
+      track({ track: 'independent', closesOn: computed(deadline.date, citation) }),
+      writeInTrack(contest.date),
+    ];
   }
   return [];
 }
@@ -337,7 +373,4 @@ export const tnCountiesPart: StateRulesPart = {
   // No canvass or certification section has been read, so no date is computed (D-322).
   certificationDate: () => null,
   runPlan,
-  // The county officials' salaries of 8-24-102 by population class are not read yet (no free copy
-  // of the section was reachable); the offices on `county_pay` read "not known yet" until it is.
-  countyPay: () => null,
 };

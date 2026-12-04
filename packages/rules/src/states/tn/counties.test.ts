@@ -206,6 +206,44 @@ describe('Tennessee counties family rules', () => {
     expect(track.withdrawalDeadline?.citation.citation).toBe('Tenn. Code Ann. 2-5-204(b)(1)');
   });
 
+  it('the write-in certificate is due by noon fifty days before the August election', () => {
+    // 2-7-133, worked by hand: 50 days before Thursday 6 August 2026 is Wednesday 17 June 2026, and
+    // before Thursday 1 August 2024 Wednesday 12 June 2024.
+    const cases: readonly [string, string][] = [
+      ['2026-08-06', '2026-06-17'],
+      ['2024-08-01', '2024-06-12'],
+    ];
+    for (const [august, due] of cases) {
+      const writeIn = trackOf(
+        GREENE_MAYOR,
+        { date: august, kind: 'general', party: null },
+        'write_in',
+      );
+      expect(writeIn.closesOn.value).toBe(due);
+      expect(writeIn.closesTime?.value).toBe('12:00');
+      expect(writeIn.closesOn.citation.citation).toBe('Tenn. Code Ann. 2-7-133');
+      expect([
+        writeIn.fee,
+        writeIn.signatures,
+        writeIn.whereToFile,
+        writeIn.withdrawalDeadline,
+      ]).toEqual([null, null, null, null]);
+    }
+    // The county legislative body's August election takes it too.
+    expect(
+      trackOf(GREENE_COMMISSION, { date: '2026-08-06', kind: 'general', party: null }, 'write_in')
+        .closesOn.value,
+    ).toBe('2026-06-17');
+    // Not for the county primary: its write-in deadline is not given.
+    const primary = rules
+      .filingTracks({
+        office: office(GREENE_MAYOR, 'primary'),
+        contest: { date: '2026-05-05', kind: 'primary', party: 'republican' },
+      })
+      .map((t) => t.track);
+    expect(primary).toEqual(['party_primary']);
+  });
+
   it('county primaries move with the presidential year', () => {
     const mayor = office(GREENE_MAYOR, 'years');
     expect(refs(rules.contests({ office: mayor, year: 2024 }))).toEqual([
@@ -285,7 +323,9 @@ describe('Tennessee counties family rules', () => {
     ]);
   });
 
-  it('gives no county pay until the salary table is read', () => {
+  it('leaves county pay to each county: the part gives no countyPay', () => {
+    // 8-24-102 sets a minimum the county legislative body may exceed, so no amount is the pay.
+    expect(tnCountiesPart.countyPay).toBeUndefined();
     expect(rules.countyPay({ office: office(GREENE_MAYOR, 'pay'), year: 2026 })).toBeNull();
   });
 
