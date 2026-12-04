@@ -2,22 +2,24 @@
   "state": "TN",
   "counties": [
     "47009",
-    "47161"
+    "47161",
+    "47021",
+    "47069"
   ],
-  "captured_at": "2026-12-04T18:03:51.830Z",
+  "captured_at": "2026-12-04T19:35:08.212Z",
   "stage1_finished_at": "2026-11-27T17:49:27.102Z",
   "stage2_finished_at": "2026-12-04T11:39:15.975Z",
   "census_gus_edition": "2026",
   "rows": {
-    "jurisdictions": 7,
-    "districts": 9,
-    "district_fallbacks": 6,
-    "geometry": 9,
-    "listing": 6,
+    "jurisdictions": 9,
+    "districts": 13,
+    "district_fallbacks": 8,
+    "geometry": 13,
+    "listing": 8,
     "known_refs": 0
   },
   "transformations": [
-    "Kept only 6 special districts of the counties 47009 and 47161 (one per block of the fragment and four no block classifies) and the state jurisdiction and district.",
+    "Kept only 8 special districts of the counties 47009, 47161, 47021 and 47069 (one per block of the fragment and four no block classifies) and the state jurisdiction and district.",
     "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
     "Kept no stage 2 office ref: the special districts have none."
   ]
