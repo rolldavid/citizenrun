@@ -1,0 +1,441 @@
+schema_version: 1
+state: NE
+calendar_pages:
+  - url: https://votedouglascounty-ne.gov/city_elections.aspx
+    scope: city
+    notes: The Douglas County Election Commission's page on the City of Omaha's primary and general elections.
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
+      quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
+      citation: Neb. Rev. Stat. 32-557
+    offices:
+      - key: omaha-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Omaha city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-536
+            quote: In a city of the metropolitan class, the mayor and seven city council members shall be elected for terms of four years at the general election pursuant to section 14-201.
+            citation: Neb. Rev. Stat. 32-536
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-536
+          quote: In a city of the metropolitan class, the mayor and seven city council members shall be elected for terms of four years at the general election pursuant to section 14-201.
+          citation: Neb. Rev. Stat. 32-536
+        term_limit_terms: null
+        schedule: ne_muni_omaha
+        track_set: ne_muni_home_rule
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
+          quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
+          citation: Neb. Rev. Stat. 32-557
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: omaha-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Omaha city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-201.03
+            quote: The election commissioner in any county in which is situated a city of the metropolitan class shall divide the city into seven city council districts of compact and contiguous territory.
+            citation: Neb. Rev. Stat. 14-201.03
+          label_pattern: District {n}
+        body_size:
+          value: 7
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-204
+          quote: (1) Each city of the metropolitan class shall elect seven city council members to the city council as provided in section 32-536.
+          citation: Neb. Rev. Stat. 14-204(1)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-536
+          quote: In a city of the metropolitan class, the mayor and seven city council members shall be elected for terms of four years at the general election pursuant to section 14-201.
+          citation: Neb. Rev. Stat. 32-536
+        term_limit_terms: null
+        schedule: ne_muni_omaha
+        track_set: ne_muni_home_rule
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
+          quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
+          citation: Neb. Rev. Stat. 32-557
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-204
+            quote: A candidate for city council member of a city of the metropolitan class shall be a registered voter and a resident of the district from which such candidate seeks election and shall have been a resident in the city and district or any area annexed by the city for six months.
+            citation: Neb. Rev. Stat. 14-204(1)
+          - kind: residency
+            value: resident of the city and the district for six months
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-204
+            quote: A candidate for city council member of a city of the metropolitan class shall be a registered voter and a resident of the district from which such candidate seeks election and shall have been a resident in the city and district or any area annexed by the city for six months.
+            citation: Neb. Rev. Stat. 14-204(1)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: lincoln-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Lincoln city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=15-310
+            quote: The mayor shall be the chief executive officer of a city of the primary class.
+            citation: Neb. Rev. Stat. 15-310
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ne_muni_lincoln
+        track_set: ne_muni_home_rule
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
+          quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
+          citation: Neb. Rev. Stat. 32-557
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: lincoln-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Lincoln city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ne_muni_lincoln
+        track_set: ne_muni_home_rule
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
+          quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
+          citation: Neb. Rev. Stat. 32-557
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: first-class-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^(?!(?:Omaha|Lincoln) city$).* city$
+          population_min: 5001
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-534
+            quote: (1) In a city of the first class except a city having adopted the commissioner or city manager plan of government, a mayor shall be elected at large and council members shall be elected by ward or at large and by ward as provided in section 32-554.
+            citation: Neb. Rev. Stat. 32-534(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-534
+          quote: (2) All elected officers in a city of the first class shall serve for terms of four years or until their successors are elected and qualified.
+          citation: Neb. Rev. Stat. 32-534(2)
+        term_limit_terms: null
+        schedule: ne_muni_city
+        track_set: ne_muni_city_filing
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
+          quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
+          citation: Neb. Rev. Stat. 32-557
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter of the city
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-302.01
+            quote: In any city of the first class except any city having adopted the commissioner or city manager plan of government, the mayor and city council members shall be registered voters of the city and the city council members shall be residents of the ward from which elected if elected by ward and residents of the city if elected at large.
+            citation: Neb. Rev. Stat. 16-302.01
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: first-class-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ^(?!(?:Omaha|Lincoln) city$).* city$
+          population_min: 5001
+          population_max: null
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ne_muni_city
+        track_set: ne_muni_city_filing
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
+          quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
+          citation: Neb. Rev. Stat. 32-557
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: second-class-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: 5000
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-107
+            quote: (1) A mayor of a city of the second class shall be elected in the manner provided in the Election Act.
+            citation: Neb. Rev. Stat. 17-107(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-533
+          quote: All elected officers in a city of the second class shall serve for terms of four years or until their successors are elected and qualified.
+          citation: Neb. Rev. Stat. 32-533
+        term_limit_terms: null
+        schedule: ne_muni_city
+        track_set: ne_muni_city_filing
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
+          quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
+          citation: Neb. Rev. Stat. 32-557
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter of the city
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-107
+            quote: The mayor shall be a resident and registered voter of the city.
+            citation: Neb. Rev. Stat. 17-107(1)
+          - kind: residency
+            value: resident of the city
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-107
+            quote: The mayor shall be a resident and registered voter of the city.
+            citation: Neb. Rev. Stat. 17-107(1)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: second-class-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: 5000
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ne_muni_city
+        track_set: ne_muni_city_filing
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
+          quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
+          citation: Neb. Rev. Stat. 32-557
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: village-board-of-trustees
+        office_type: city-council
+        applies_to:
+          name_pattern: ' village$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ne_muni_village
+        track_set: ne_muni_general_filing
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
+          quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
+          citation: Neb. Rev. Stat. 32-557
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: township
+    kind: township
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-530
+      quote: the officers of the township board shall be elected in counties under township government at the statewide general election in 1994 and every four years thereafter.
+      citation: Neb. Rev. Stat. 32-530
+    offices:
+      - key: township-board
+        office_type: township-board
+        applies_to: null
+        title: '{jurisdiction} Township Board'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-530
+            quote: The three candidates receiving the highest number of votes at the general election shall be the officers of the township board, and the three officers shall determine by majority vote which officer shall serve as township clerk, township treasurer, and chairperson of the township board.
+            citation: Neb. Rev. Stat. 32-530
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-530
+          quote: The three candidates receiving the highest number of votes at the general election shall be the officers of the township board, and the three officers shall determine by majority vote which officer shall serve as township clerk, township treasurer, and chairperson of the township board.
+          citation: Neb. Rev. Stat. 32-530
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-530
+          quote: Except for officers first appointed after the county has adopted township organization, the term of each officer shall be four years or until his or her successor is elected and qualified.
+          citation: Neb. Rev. Stat. 32-530
+        term_limit_terms: null
+        schedule: ne_muni_township
+        track_set: ne_muni_general_filing
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-530
+          quote: The township officers shall be elected on the nonpartisan ballot.
+          citation: Neb. Rev. Stat. 32-530
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the township
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=23-215
+            quote: The county board shall on or before the third Tuesday in December following the adoption of township organization, appoint for each township one town clerk and one treasurer who are qualified electors residing in the township.
+            citation: Neb. Rev. Stat. 23-215
+          - kind: residency
+            value: resides in the township
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=23-215
+            quote: The county board shall on or before the third Tuesday in December following the adoption of township organization, appoint for each township one town clerk and one treasurer who are qualified electors residing in the township.
+            citation: Neb. Rev. Stat. 23-215
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
