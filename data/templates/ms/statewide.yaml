@@ -1,0 +1,925 @@
+schema_version: 1
+state: 'MS'
+calendar_pages:
+  - url: 'https://www.sos.ms.gov/sites/default/files/publications/Election%20Calendar_2026.pdf'
+    scope: 'state'
+    notes: 'Secretary of State: the 2026-2027 election calendar, with the 2027 primary, runoff and general election days'
+  - url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+    scope: 'state'
+    notes: 'Secretary of State: the 2026 Candidate Qualifying Guide, with each office qualifying dates, fees and filing offices'
+parties_with_primaries:
+  - 'republican'
+  - 'democratic'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Mississippi'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'The chief executive power of this State shall be vested in a Governor, who shall hold his office for four (4) years.'
+        citation: 'Miss. Const. art. 5, sec. 116'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'The chief executive power of this State shall be vested in a Governor, who shall hold his office for four (4) years.'
+      citation: 'Miss. Const. art. 5, sec. 116'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'The chief executive power of this State shall be vested in a Governor, who shall hold his office for four (4) years.'
+      citation: 'Miss. Const. art. 5, sec. 116'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'However, no person shall be elected to the office of Governor more than twice,'
+      citation: 'Miss. Const. art. 5, sec. 116'
+    schedule: 'ms_state'
+    track_set: 'ms_partisan'
+    partisan:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      quote: 'Candidates for Governor, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than One Thousand Dollars ($1,000.00) and no more than Five Thousand Dollars ($5,000.00.)'
+      citation: 'Miss. Code Ann. 23-15-297(1)(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'The Governor shall be at least thirty years of age, and shall have been a citizen of the United States twenty years, and shall have resided in this State five years next preceding the day of his election.'
+        citation: 'Miss. Const. art. 5, sec. 117'
+      - kind: 'residency'
+        value: 'resided in Mississippi for the five years before the election'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'The Governor shall be at least thirty years of age, and shall have been a citizen of the United States twenty years, and shall have resided in this State five years next preceding the day of his election.'
+        citation: 'Miss. Const. art. 5, sec. 117'
+      - kind: 'other'
+        value: 'citizen of the United States for twenty years'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'The Governor shall be at least thirty years of age, and shall have been a citizen of the United States twenty years, and shall have resided in this State five years next preceding the day of his election.'
+        citation: 'Miss. Const. art. 5, sec. 117'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Mississippi'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'There shall be a Lieutenant Governor who shall be elected at the same time, in the same manner, and for the same term, and who shall possess the same qualifications as required of the Governor.'
+        citation: 'Miss. Const. art. 5, sec. 128'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'There shall be a Lieutenant Governor who shall be elected at the same time, in the same manner, and for the same term, and who shall possess the same qualifications as required of the Governor.'
+      citation: 'Miss. Const. art. 5, sec. 128'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'but no person who has been elected to the office of Lieutenant Governor for two successive terms shall be eligible to hold that office until one term has intervened.'
+      citation: 'Miss. Const. art. 5, sec. 128'
+    schedule: 'ms_state'
+    track_set: 'ms_partisan'
+    partisan:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
+      citation: 'Miss. Code Ann. 23-15-297(1)(b)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'the same qualifications as the Governor'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'There shall be a Lieutenant Governor who shall be elected at the same time, in the same manner, and for the same term, and who shall possess the same qualifications as required of the Governor.'
+        citation: 'Miss. Const. art. 5, sec. 128'
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'The Governor shall be at least thirty years of age, and shall have been a citizen of the United States twenty years, and shall have resided in this State five years next preceding the day of his election.'
+        citation: 'Miss. Const. art. 5, secs. 117, 128'
+      - kind: 'residency'
+        value: 'resided in Mississippi for the five years before the election'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'The Governor shall be at least thirty years of age, and shall have been a citizen of the United States twenty years, and shall have resided in this State five years next preceding the day of his election.'
+        citation: 'Miss. Const. art. 5, secs. 117, 128'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Mississippi Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'There shall be a Secretary of State, who shall be elected as herein provided.'
+        citation: 'Miss. Const. art. 5, sec. 133'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'There shall be a Secretary of State, who shall be elected as herein provided.'
+      citation: 'Miss. Const. art. 5, sec. 133'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'He shall be at least twenty-five years of age, a citizen of the state five years next preceding the day of his election, and he shall continue in office during the term of four years,'
+      citation: 'Miss. Const. art. 5, sec. 133'
+    term_limit_terms: null
+    schedule: 'ms_state'
+    track_set: 'ms_partisan'
+    partisan:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
+      citation: 'Miss. Code Ann. 23-15-297(1)(b)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'He shall be at least twenty-five years of age, a citizen of the state five years next preceding the day of his election, and he shall continue in office during the term of four years,'
+        citation: 'Miss. Const. art. 5, sec. 133'
+      - kind: 'residency'
+        value: 'citizen of Mississippi for the five years before the election'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'He shall be at least twenty-five years of age, a citizen of the state five years next preceding the day of his election, and he shall continue in office during the term of four years,'
+        citation: 'Miss. Const. art. 5, sec. 133'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Mississippi Attorney General'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'There shall be an Attorney General elected at the same time and in the same manner as the Governor is elected, whose term of office shall be four years and whose compensation shall be fixed by law.'
+        citation: 'Miss. Const. art. 6, sec. 173'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'There shall be an Attorney General elected at the same time and in the same manner as the Governor is elected, whose term of office shall be four years and whose compensation shall be fixed by law.'
+      citation: 'Miss. Const. art. 6, sec. 173'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'There shall be an Attorney General elected at the same time and in the same manner as the Governor is elected, whose term of office shall be four years and whose compensation shall be fixed by law.'
+      citation: 'Miss. Const. art. 6, sec. 173'
+    term_limit_terms: null
+    schedule: 'ms_state'
+    track_set: 'ms_partisan'
+    partisan:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
+      citation: 'Miss. Code Ann. 23-15-297(1)(b)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'the qualifications of a circuit or chancery court judge'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'The qualifications for the Attorney General shall be the same as herein prescribed for judges of the circuit and chancery courts.'
+        citation: 'Miss. Const. art. 6, sec. 173'
+      - kind: 'min_age'
+        value: '26'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'No person shall be eligible to the office of judge of the circuit court or of the chancery court who shall not have been a practicing lawyer for five years and who shall not have attained the age of twenty-six years, and who shall not have been five years a citizen of this State.'
+        citation: 'Miss. Const. art. 6, secs. 154, 173'
+      - kind: 'other'
+        value: 'a practicing lawyer for five years'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'No person shall be eligible to the office of judge of the circuit court or of the chancery court who shall not have been a practicing lawyer for five years and who shall not have attained the age of twenty-six years, and who shall not have been five years a citizen of this State.'
+        citation: 'Miss. Const. art. 6, secs. 154, 173'
+      - kind: 'residency'
+        value: 'citizen of Mississippi for five years'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'No person shall be eligible to the office of judge of the circuit court or of the chancery court who shall not have been a practicing lawyer for five years and who shall not have attained the age of twenty-six years, and who shall not have been five years a citizen of this State.'
+        citation: 'Miss. Const. art. 6, secs. 154, 173'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Mississippi State Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'A State Treasurer and an Auditor of Public Accounts shall be elected as herein provided, who shall hold their office for the term of four (4) years, and shall possess the same qualifications as required for the Secretary of State.'
+        citation: 'Miss. Const. art. 5, sec. 134'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'A State Treasurer and an Auditor of Public Accounts shall be elected as herein provided, who shall hold their office for the term of four (4) years, and shall possess the same qualifications as required for the Secretary of State.'
+      citation: 'Miss. Const. art. 5, sec. 134'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'A State Treasurer and an Auditor of Public Accounts shall be elected as herein provided, who shall hold their office for the term of four (4) years, and shall possess the same qualifications as required for the Secretary of State.'
+      citation: 'Miss. Const. art. 5, sec. 134'
+    term_limit_terms: null
+    schedule: 'ms_state'
+    track_set: 'ms_partisan'
+    partisan:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
+      citation: 'Miss. Code Ann. 23-15-297(1)(b)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'He shall be at least twenty-five years of age, a citizen of the state five years next preceding the day of his election, and he shall continue in office during the term of four years,'
+        citation: 'Miss. Const. art. 5, secs. 133, 134'
+      - kind: 'residency'
+        value: 'citizen of Mississippi for the five years before the election'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'He shall be at least twenty-five years of age, a citizen of the state five years next preceding the day of his election, and he shall continue in office during the term of four years,'
+        citation: 'Miss. Const. art. 5, secs. 133, 134'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q7603597'
+    roster_url: 'https://treasury.ms.gov/about/meet-treasurer-mcrae/'
+  - key: 'state-auditor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Mississippi State Auditor'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'A State Treasurer and an Auditor of Public Accounts shall be elected as herein provided, who shall hold their office for the term of four (4) years, and shall possess the same qualifications as required for the Secretary of State.'
+        citation: 'Miss. Const. art. 5, sec. 134'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'A State Treasurer and an Auditor of Public Accounts shall be elected as herein provided, who shall hold their office for the term of four (4) years, and shall possess the same qualifications as required for the Secretary of State.'
+      citation: 'Miss. Const. art. 5, sec. 134'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'A State Treasurer and an Auditor of Public Accounts shall be elected as herein provided, who shall hold their office for the term of four (4) years, and shall possess the same qualifications as required for the Secretary of State.'
+      citation: 'Miss. Const. art. 5, sec. 134'
+    term_limit_terms: null
+    schedule: 'ms_state'
+    track_set: 'ms_partisan'
+    partisan:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
+      citation: 'Miss. Code Ann. 23-15-297(1)(b)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'He shall be at least twenty-five years of age, a citizen of the state five years next preceding the day of his election, and he shall continue in office during the term of four years,'
+        citation: 'Miss. Const. art. 5, secs. 133, 134'
+      - kind: 'residency'
+        value: 'citizen of Mississippi for the five years before the election'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'He shall be at least twenty-five years of age, a citizen of the state five years next preceding the day of his election, and he shall continue in office during the term of four years,'
+        citation: 'Miss. Const. art. 5, secs. 133, 134'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q7603052'
+    roster_url: 'https://www.osa.ms.gov/'
+  - key: 'commissioner-of-agriculture-and-commerce'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Mississippi Commissioner of Agriculture and Commerce'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+        quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
+        citation: 'Miss. Code Ann. 23-15-193(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    term_limit_terms: null
+    schedule: 'ms_state'
+    track_set: 'ms_partisan'
+    partisan:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
+      citation: 'Miss. Code Ann. 23-15-297(1)(b)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'general knowledge of agriculture, mining, manufacturing, statistics and general industries, and an experienced and practical agriculturist'
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'COMMISSIONER OF AGRICULTURE & COMMERCEA qualified elector with a general knowledge of agriculture, mining, manufacturing, statistics, and general industries and an experienced and practical agriculturist. Must be a resident of the state for five (5) years immediately preceding the day of election.'
+        citation: 'Miss. Code Ann. 69-1-1 (Secretary of State, 2026 Candidate Qualifying Guide)'
+      - kind: 'residency'
+        value: 'resident of Mississippi for the five years before the election'
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'COMMISSIONER OF AGRICULTURE & COMMERCEA qualified elector with a general knowledge of agriculture, mining, manufacturing, statistics, and general industries and an experienced and practical agriculturist. Must be a resident of the state for five (5) years immediately preceding the day of election.'
+        citation: 'Miss. Code Ann. 69-1-1 (Secretary of State, 2026 Candidate Qualifying Guide)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q142231566'
+    roster_url: 'https://www.mdac.ms.gov/'
+  - key: 'commissioner-of-insurance'
+    office_type: 'insurance-commissioner'
+    applies_to: null
+    title: 'Mississippi Commissioner of Insurance'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+        quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
+        citation: 'Miss. Code Ann. 23-15-193(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    term_limit_terms: null
+    schedule: 'ms_state'
+    track_set: 'ms_partisan'
+    partisan:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
+      citation: 'Miss. Code Ann. 23-15-297(1)(b)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'SECRETARY OF STATE, AUDITOR, TREASURER, INSURANCE COMMISSIONER A qualified elector, at least 25 years old, and a citizen of the state five (5) years next preceding the day of election.'
+        citation: 'Miss. Code Ann. 83-1-3 (Secretary of State, 2026 Candidate Qualifying Guide)'
+      - kind: 'residency'
+        value: 'citizen of Mississippi for the five years before the election'
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'SECRETARY OF STATE, AUDITOR, TREASURER, INSURANCE COMMISSIONER A qualified elector, at least 25 years old, and a citizen of the state five (5) years next preceding the day of election.'
+        citation: 'Miss. Code Ann. 83-1-3 (Secretary of State, 2026 Candidate Qualifying Guide)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q142231752'
+    roster_url: 'https://www.mid.ms.gov/'
+  - key: 'public-service-commissioner-northern-district'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, Northern District'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'PUBLIC SERVICE COMMISSIONER A qualified elector, at least 25 years old, a resident of the Supreme Court district in which he/she seeks election, and a citizen of the state five (5) years preceding the day of election.'
+        citation: 'Miss. Code Ann. 77-1-1 (Secretary of State, 2026 Candidate Qualifying Guide)'
+      label_pattern: 'Northern District'
+    body_size:
+      value: 3
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    term_limit_terms: null
+    schedule: 'ms_state_district'
+    track_set: 'ms_partisan'
+    partisan:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
+      citation: 'Miss. Code Ann. 23-15-297(1)(b)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'PUBLIC SERVICE COMMISSIONER A qualified elector, at least 25 years old, a resident of the Supreme Court district in which he/she seeks election, and a citizen of the state five (5) years preceding the day of election.'
+        citation: 'Miss. Code Ann. 77-1-1 (Secretary of State, 2026 Candidate Qualifying Guide)'
+      - kind: 'residency'
+        value: 'resident of the Northern District, a Supreme Court district, and citizen of Mississippi for five years'
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'PUBLIC SERVICE COMMISSIONER A qualified elector, at least 25 years old, a resident of the Supreme Court district in which he/she seeks election, and a citizen of the state five (5) years preceding the day of election.'
+        citation: 'Miss. Code Ann. 77-1-1 (Secretary of State, 2026 Candidate Qualifying Guide)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q6879252'
+    roster_url: 'https://www.psc.ms.gov/'
+  - key: 'public-service-commissioner-central-district'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, Central District'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'PUBLIC SERVICE COMMISSIONER A qualified elector, at least 25 years old, a resident of the Supreme Court district in which he/she seeks election, and a citizen of the state five (5) years preceding the day of election.'
+        citation: 'Miss. Code Ann. 77-1-1 (Secretary of State, 2026 Candidate Qualifying Guide)'
+      label_pattern: 'Central District'
+    body_size:
+      value: 3
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    term_limit_terms: null
+    schedule: 'ms_state_district'
+    track_set: 'ms_partisan'
+    partisan:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
+      citation: 'Miss. Code Ann. 23-15-297(1)(b)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'PUBLIC SERVICE COMMISSIONER A qualified elector, at least 25 years old, a resident of the Supreme Court district in which he/she seeks election, and a citizen of the state five (5) years preceding the day of election.'
+        citation: 'Miss. Code Ann. 77-1-1 (Secretary of State, 2026 Candidate Qualifying Guide)'
+      - kind: 'residency'
+        value: 'resident of the Central District, a Supreme Court district, and citizen of Mississippi for five years'
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'PUBLIC SERVICE COMMISSIONER A qualified elector, at least 25 years old, a resident of the Supreme Court district in which he/she seeks election, and a citizen of the state five (5) years preceding the day of election.'
+        citation: 'Miss. Code Ann. 77-1-1 (Secretary of State, 2026 Candidate Qualifying Guide)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q6879252'
+    roster_url: 'https://www.psc.ms.gov/'
+  - key: 'public-service-commissioner-southern-district'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, Southern District'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'PUBLIC SERVICE COMMISSIONER A qualified elector, at least 25 years old, a resident of the Supreme Court district in which he/she seeks election, and a citizen of the state five (5) years preceding the day of election.'
+        citation: 'Miss. Code Ann. 77-1-1 (Secretary of State, 2026 Candidate Qualifying Guide)'
+      label_pattern: 'Southern District'
+    body_size:
+      value: 3
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    term_limit_terms: null
+    schedule: 'ms_state_district'
+    track_set: 'ms_partisan'
+    partisan:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
+      citation: 'Miss. Code Ann. 23-15-297(1)(b)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'PUBLIC SERVICE COMMISSIONER A qualified elector, at least 25 years old, a resident of the Supreme Court district in which he/she seeks election, and a citizen of the state five (5) years preceding the day of election.'
+        citation: 'Miss. Code Ann. 77-1-1 (Secretary of State, 2026 Candidate Qualifying Guide)'
+      - kind: 'residency'
+        value: 'resident of the Southern District, a Supreme Court district, and citizen of Mississippi for five years'
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'PUBLIC SERVICE COMMISSIONER A qualified elector, at least 25 years old, a resident of the Supreme Court district in which he/she seeks election, and a citizen of the state five (5) years preceding the day of election.'
+        citation: 'Miss. Code Ann. 77-1-1 (Secretary of State, 2026 Candidate Qualifying Guide)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q6879252'
+    roster_url: 'https://www.psc.ms.gov/'
+  - key: 'transportation-commissioner-northern-district'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Transportation Commissioner, Northern District'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'TRANSPORTATION COMMISSIONER A qualified elector and a resident of the Supreme Court district in which he/she seeks election for five (5) years immediately preceding the day of the election.'
+        citation: 'Miss. Code Ann. 65-1-3 (Secretary of State, 2026 Candidate Qualifying Guide)'
+      label_pattern: 'Northern District'
+    body_size:
+      value: 3
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    term_limit_terms: null
+    schedule: 'ms_state_district'
+    track_set: 'ms_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+      quote: 'c. Public Service Commissioner and Transportation Commissioner: i. Republican Party: $2,500.00. ii. All other parties: $500.00.'
+      citation: 'Miss. Code Ann. 23-15-297(1) (Secretary of State, 2026 Candidate Qualifying Guide)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the Northern District, a Supreme Court district, for the five years before the election'
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'TRANSPORTATION COMMISSIONER A qualified elector and a resident of the Supreme Court district in which he/she seeks election for five (5) years immediately preceding the day of the election.'
+        citation: 'Miss. Code Ann. 65-1-3 (Secretary of State, 2026 Candidate Qualifying Guide)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q117355436'
+    roster_url: 'https://mdot.ms.gov/portal/commission'
+  - key: 'transportation-commissioner-central-district'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Transportation Commissioner, Central District'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'TRANSPORTATION COMMISSIONER A qualified elector and a resident of the Supreme Court district in which he/she seeks election for five (5) years immediately preceding the day of the election.'
+        citation: 'Miss. Code Ann. 65-1-3 (Secretary of State, 2026 Candidate Qualifying Guide)'
+      label_pattern: 'Central District'
+    body_size:
+      value: 3
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    term_limit_terms: null
+    schedule: 'ms_state_district'
+    track_set: 'ms_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+      quote: 'c. Public Service Commissioner and Transportation Commissioner: i. Republican Party: $2,500.00. ii. All other parties: $500.00.'
+      citation: 'Miss. Code Ann. 23-15-297(1) (Secretary of State, 2026 Candidate Qualifying Guide)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the Central District, a Supreme Court district, for the five years before the election'
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'TRANSPORTATION COMMISSIONER A qualified elector and a resident of the Supreme Court district in which he/she seeks election for five (5) years immediately preceding the day of the election.'
+        citation: 'Miss. Code Ann. 65-1-3 (Secretary of State, 2026 Candidate Qualifying Guide)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q117355436'
+    roster_url: 'https://mdot.ms.gov/portal/commission'
+  - key: 'transportation-commissioner-southern-district'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Transportation Commissioner, Southern District'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'TRANSPORTATION COMMISSIONER A qualified elector and a resident of the Supreme Court district in which he/she seeks election for five (5) years immediately preceding the day of the election.'
+        citation: 'Miss. Code Ann. 65-1-3 (Secretary of State, 2026 Candidate Qualifying Guide)'
+      label_pattern: 'Southern District'
+    body_size:
+      value: 3
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+      citation: 'Miss. Code Ann. 23-15-193(1)'
+    term_limit_terms: null
+    schedule: 'ms_state_district'
+    track_set: 'ms_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+      quote: 'c. Public Service Commissioner and Transportation Commissioner: i. Republican Party: $2,500.00. ii. All other parties: $500.00.'
+      citation: 'Miss. Code Ann. 23-15-297(1) (Secretary of State, 2026 Candidate Qualifying Guide)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the Southern District, a Supreme Court district, for the five years before the election'
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
+        quote: 'TRANSPORTATION COMMISSIONER A qualified elector and a resident of the Supreme Court district in which he/she seeks election for five (5) years immediately preceding the day of the election.'
+        citation: 'Miss. Code Ann. 65-1-3 (Secretary of State, 2026 Candidate Qualifying Guide)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q117355436'
+    roster_url: 'https://mdot.ms.gov/portal/commission'
+  - key: 'pers-board-elected-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Public Employees' Retirement System Board of Trustees, members elected by the members of the system"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 8
+        source_url: 'https://www.pers.ms.gov/leadership'
+        quote: 'The 10-member PERS Board of Trustees includes the State Treasurer, a gubernatorial appointee who is a member of PERS, two retirees, two state employees, and one representative each of public schools and community colleges, institutions of higher learning, counties, and municipalities. With the exception of the State Treasurer and the gubernatorial appointee, members are elected to staggered six-year terms.'
+        citation: 'Miss. Code Ann. 25-11-15 (Public Employees’ Retirement System, Board of Trustees page)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 10
+      source_url: 'https://www.pers.ms.gov/leadership'
+      quote: 'The 10-member PERS Board of Trustees includes the State Treasurer, a gubernatorial appointee who is a member of PERS, two retirees, two state employees, and one representative each of public schools and community colleges, institutions of higher learning, counties, and municipalities. With the exception of the State Treasurer and the gubernatorial appointee, members are elected to staggered six-year terms.'
+      citation: 'Miss. Code Ann. 25-11-15 (Public Employees’ Retirement System, Board of Trustees page)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.pers.ms.gov/leadership'
+      quote: 'The 10-member PERS Board of Trustees includes the State Treasurer, a gubernatorial appointee who is a member of PERS, two retirees, two state employees, and one representative each of public schools and community colleges, institutions of higher learning, counties, and municipalities. With the exception of the State Treasurer and the gubernatorial appointee, members are elected to staggered six-year terms.'
+      citation: 'Miss. Code Ann. 25-11-15 (Public Employees’ Retirement System, Board of Trustees page)'
+    term_limit_terms: null
+    schedule: 'ms_pension_board'
+    track_set: 'ms_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.pers.ms.gov/leadership'
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'The Senate shall consist of members chosen every four years by the qualified electors of the several districts.'
+      citation: 'Miss. Const. art. 4, sec. 35'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      quote: 'All candidates, upon entering the race for party nominations for office, shall first pay to the proper officer as provided for in Section 23-15-299 for each primary election the following amounts:'
+      citation: 'Miss. Code Ann. 23-15-297(1)(c)'
+    pay:
+      kind: 'salary'
+      amount_cents: 1000000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0900-0999/HB0901IN.htm'
+      quote: 'each Senator and Representative of the Legislature shall receive as compensation at each regular session the sum of Ten Thousand Dollars ($10,000.00)'
+      citation: 'Miss. Code Ann. 5-1-41'
+    schedule: 'ms_legislature'
+    track_set: 'ms_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'No person shall be a Senator who shall not have attained the age of twenty-five years, who shall not have been a qualified elector of the State four years, and who shall not be an actual resident of the district or territory he may be chosen to represent for two years before his election.'
+        citation: 'Miss. Const. art. 4, sec. 42'
+      - kind: 'registered_voter'
+        value: 'qualified elector of Mississippi for four years'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'No person shall be a Senator who shall not have attained the age of twenty-five years, who shall not have been a qualified elector of the State four years, and who shall not be an actual resident of the district or territory he may be chosen to represent for two years before his election.'
+        citation: 'Miss. Const. art. 4, sec. 42'
+      - kind: 'residency'
+        value: 'actual resident of the district for the two years before the election'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'No person shall be a Senator who shall not have attained the age of twenty-five years, who shall not have been a qualified elector of the State four years, and who shall not be an actual resident of the district or territory he may be chosen to represent for two years before his election.'
+        citation: 'Miss. Const. art. 4, sec. 42'
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+      quote: 'The House of Representatives shall consist of members chosen every four years by the qualified electors of the several counties and Representative districts.'
+      citation: 'Miss. Const. art. 4, sec. 34'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      quote: 'All candidates, upon entering the race for party nominations for office, shall first pay to the proper officer as provided for in Section 23-15-299 for each primary election the following amounts:'
+      citation: 'Miss. Code Ann. 23-15-297(1)(c)'
+    pay:
+      kind: 'salary'
+      amount_cents: 1000000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0900-0999/HB0901IN.htm'
+      quote: 'each Senator and Representative of the Legislature shall receive as compensation at each regular session the sum of Ten Thousand Dollars ($10,000.00)'
+      citation: 'Miss. Code Ann. 5-1-41'
+    schedule: 'ms_legislature'
+    track_set: 'ms_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'No person shall be a member of the House of Representatives who shall not have attained the age of twenty-one (21) years, and who shall not be a qualified elector of the State, and who shall not have been a resident citizen of the State for four (4) years, and within the district such person seeks to serve for two (2) years, immediately preceding his election.'
+        citation: 'Miss. Const. art. 4, sec. 41'
+      - kind: 'registered_voter'
+        value: 'qualified elector of Mississippi'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'No person shall be a member of the House of Representatives who shall not have attained the age of twenty-one (21) years, and who shall not be a qualified elector of the State, and who shall not have been a resident citizen of the State for four (4) years, and within the district such person seeks to serve for two (2) years, immediately preceding his election.'
+        citation: 'Miss. Const. art. 4, sec. 41'
+      - kind: 'residency'
+        value: 'resident citizen of Mississippi for four years and of the district for two years, immediately before the election'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'No person shall be a member of the House of Representatives who shall not have attained the age of twenty-one (21) years, and who shall not be a qualified elector of the State, and who shall not have been a resident citizen of the State for four (4) years, and within the district such person seeks to serve for two (2) years, immediately preceding his election.'
+        citation: 'Miss. Const. art. 4, sec. 41'
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      quote: 'Candidates for United States Representative, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
+      citation: 'Miss. Code Ann. 23-15-297(1)(h)'
+    schedule: 'ms_federal'
+    track_set: 'ms_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      quote: 'Candidates for United States Senator, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than One Thousand Dollars ($1,000.00) and no more than Five Thousand Dollars ($5,000.00).'
+      citation: 'Miss. Code Ann. 23-15-297(1)(g)'
+    schedule: 'ms_federal'
+    track_set: 'ms_partisan'
+eligibility_common:
+  - kind: 'registered_voter'
+    value: 'qualified elector (registered voter)'
+    source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+    quote: 'All qualified electors and no others shall be eligible to office, except as otherwise provided in this Constitution;'
+    citation: 'Miss. Const. art. 12, sec. 250'
