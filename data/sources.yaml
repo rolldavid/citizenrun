@@ -369,7 +369,6 @@
     - MEMO_CD
     - MEMO_TEXT
     - SUB_ID
-  credit: false
 
 - id: fec-pas2
   kind: dataset
@@ -409,7 +408,6 @@
     - MEMO_CD
     - MEMO_TEXT
     - SUB_ID
-  credit: false
 
 - id: fec-committee-summary
   kind: dataset
@@ -423,7 +421,7 @@
   attribution: Federal Election Commission
   robots_checked_on: 2026-11-30
   ci_status: unknown
-  notes: 'Verified on 2026-11-30 against committee_summary_2026.csv: comma-separated, every value quoted, one unquoted header line of the 92 columns below, line feed line ends. The header differs from the description page in three names (OTHER_FED_OP_EXP, EXP_PRIOR_YRS_SUBJECT_LIM, TTL_COMMUNICATION_COST). The header has CMTE_TP and CMTE_DSGN. Only CMTE_ID, CMTE_TP, CMTE_DSGN, FED_CAND_CMTE_CONTB (dollars with up to two decimals) and CVG_END_DT (YYYYMMDD) are kept. robots.txt of www.fec.gov allows the file; it redirects to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
+  notes: 'Verified on 2026-11-30 against committee_summary_2026.csv: comma-separated, every value quoted, one unquoted header line of the 92 columns below, line feed line ends. The header differs from the description page in three names (OTHER_FED_OP_EXP, EXP_PRIOR_YRS_SUBJECT_LIM, TTL_COMMUNICATION_COST). The header has CMTE_TP and CMTE_DSGN. Only CMTE_ID, CMTE_TP, CMTE_DSGN, FED_CAND_CMTE_CONTB (dollars with up to two decimals) and CVG_END_DT (YYYYMMDD) are kept. The readers of the funding pipeline also use TTL_RECEIPTS (total receipts), INDV_CONTB (individual contributions), OTH_CMTE_CONTB (contributions from other political committees), PTY_CMTE_CONTB (contributions from party committees) and TTL_DISB (total disbursements), with FED_CAND_CMTE_CONTB the line 23 total and CVG_END_DT the coverage end. robots.txt of www.fec.gov allows the file; it redirects to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, which has no robots.txt.'
   cadence: weekly
   fetch_class: dataset
   fields:
@@ -519,7 +517,6 @@
     - COH_BOY
     - COH_COY
     - ORG_TP
-  credit: false
 
 - id: fec-raw
   kind: dataset
@@ -533,12 +530,11 @@
   attribution: Federal Election Commission
   robots_checked_on: 2026-11-30
   ci_status: unknown
-  notes: 'Posted filings only; the report viewer pages are never fetched. Fields are separated by ASCII 28. robots.txt of docquery.fec.gov, read on 2026-11-30, asks every agent for a crawl delay of 10 seconds and disallows three report viewer paths and no posted file. Filings name individual contributors: they are kept only under raw/fec-filings/ while they are parsed.'
+  notes: "Posted filings only; the report viewer pages are never fetched. Fields are separated by ASCII 28. robots.txt of docquery.fec.gov, read on 2026-11-30, asks every agent for a crawl delay of 10 seconds and disallows three report viewer paths and no posted file. Filings name individual contributors: they are kept only under raw/fec-filings/ while they are parsed. When docquery.fec.gov refuses a posted file, the FEC's daily e-filing zip https://www.fec.gov/files/bulk-downloads/electronic/<YYYYMMDD>.zip of the filing date and of the next day is streamed and only the entry <file number>.fec is read."
   cadence: per_filing
   fetch_class: adapter
   fields:
     - 'F3X, SB23, SA11AI, SA16, SE, SA3L, F1: field positions from data/funding/fec-mapping/mapping.json, versions 8.1 to 8.5'
-  credit: false
 
 - id: fec-rss
   kind: dataset
@@ -562,7 +558,6 @@
     - pubDate
     - guid
     - dc:date
-  credit: false
 
 - id: fec-api
   kind: dataset
@@ -573,7 +568,7 @@
   terms_read_on: 2026-11-30
   basis: Committee filing data published by the FEC; the API's terms ask that the source be identified as openFEC API and forbid commercial use as AI training data.
   licence_spdx: null
-  attribution: null
+  attribution: openFEC API
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Read only with FEC_API_KEY set, sent in the X-Api-Key header and never in a URL; DEMO_KEY is refused. The terms of service and the acceptable use policy (https://github.com/fecgov/FEC/blob/master/ACCEPTABLE-USE-POLICY.md) were read on 2026-11-30. robots.txt of api.open.fec.gov, read on 2026-11-30, disallows /v1/* for every agent, so the fetcher refuses the filings request while it says so and the lookup is skipped. A 429 stops OpenFEC for the run.'
@@ -587,6 +582,424 @@
     - coverage_end_date
     - amendment_indicator
     - receipt_date
+
+- id: fec-cm
+  kind: dataset
+  name: Committee master file
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/cm<yy>.zip
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/committee-master-file-description/ and cm26.zip: pipe-delimited, no header, line feed line ends, 15 fields in the order below; the zip holds one member, cm.txt. The file has no date field. Only CMTE_ID, CMTE_NM, CMTE_DSGN, CMTE_TP, CMTE_FILING_FREQ, ORG_TP, CONNECTED_ORG_NM and CAND_ID are kept; the treasurer and address fields are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  cadence: weekly
+  fetch_class: dataset
+  fields:
+    - CMTE_ID
+    - CMTE_NM
+    - TRES_NM
+    - CMTE_ST1
+    - CMTE_ST2
+    - CMTE_CITY
+    - CMTE_ST
+    - CMTE_ZIP
+    - CMTE_DSGN
+    - CMTE_TP
+    - CMTE_PTY_AFFILIATION
+    - CMTE_FILING_FREQ
+    - ORG_TP
+    - CONNECTED_ORG_NM
+    - CAND_ID
+
+- id: fec-cn
+  kind: dataset
+  name: Candidate master file
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/cn<yy>.zip
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/candidate-master-file-description/ and cn26.zip: pipe-delimited, no header, line feed line ends, 15 fields in the order below; the zip holds one member, cn.txt. The file has no date field. CAND_NAME is read for link matching only and never written to a bundle; the address fields are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  cadence: weekly
+  fetch_class: dataset
+  fields:
+    - CAND_ID
+    - CAND_NAME
+    - CAND_PTY_AFFILIATION
+    - CAND_ELECTION_YR
+    - CAND_OFFICE_ST
+    - CAND_OFFICE
+    - CAND_OFFICE_DISTRICT
+    - CAND_ICI
+    - CAND_STATUS
+    - CAND_PCC
+    - CAND_ST1
+    - CAND_ST2
+    - CAND_CITY
+    - CAND_ST
+    - CAND_ZIP
+
+- id: fec-ccl
+  kind: dataset
+  name: Candidate-committee linkages
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/ccl<yy>.zip
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/candidate-committee-linkage-file-description/ and ccl26.zip: pipe-delimited, no header, line feed line ends, 7 fields in the order below; the zip holds one member, ccl.txt. The file has no date field. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  cadence: weekly
+  fetch_class: dataset
+  fields:
+    - CAND_ID
+    - CAND_ELECTION_YR
+    - FEC_ELECTION_YR
+    - CMTE_ID
+    - CMTE_TP
+    - CMTE_DSGN
+    - LINKAGE_ID
+
+- id: fec-webk
+  kind: dataset
+  name: PAC and party summary
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/webk<yy>.zip
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/pac-and-party-summary-file-description/ and webk26.zip: pipe-delimited, no header, line feed line ends, 27 fields in the order below; the zip holds one member, webk26.txt. CVG_END_DT is MM/DD/YYYY. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  cadence: weekly
+  fetch_class: dataset
+  fields:
+    - CMTE_ID
+    - CMTE_NM
+    - CMTE_TP
+    - CMTE_DSGN
+    - CMTE_FILING_FREQ
+    - TTL_RECEIPTS
+    - TRANS_FROM_AFF
+    - INDV_CONTRIB
+    - OTHER_POL_CMTE_CONTRIB
+    - CAND_CONTRIB
+    - CAND_LOANS
+    - TTL_LOANS_RECEIVED
+    - TTL_DISB
+    - TRANF_TO_AFF
+    - INDV_REFUNDS
+    - OTHER_POL_CMTE_REFUNDS
+    - CAND_LOAN_REPAY
+    - LOAN_REPAY
+    - COH_BOP
+    - COH_COP
+    - DEBTS_OWED_BY
+    - NONFED_TRANS_RECEIVED
+    - CONTRIB_TO_OTHER_CMTE
+    - IND_EXP
+    - PTY_COORD_EXP
+    - NONFED_SHARE_EXP
+    - CVG_END_DT
+
+- id: fec-candidate-summary
+  kind: dataset
+  name: Candidate summary
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/candidate_summary_<yyyy>.csv
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against candidate_summary_2026.csv: comma-separated with quoted values, one header line of the 50 columns below. Coverage_End_Date and Coverage_Start_Date are MM/DD/YYYY. The readers use Total_Receipt (total receipts), Other_Committee_Contribution (contributions from other political committees), Party_Committee_Contribution (contributions from party committees), Individual_Itemized_Contribution, Individual_Unitemized_Contribution and Coverage_End_Date. The header has no OTHER_POL_CMTE_CONTRIB, POL_PTY_CONTRIB or CMTE_REFUNDS (those are the all-candidates file names); its refund columns are Individual_Refund, Party_Committee_Refund, Other_Committee_Refund and Total_Contribution_Refund. The candidate address columns are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  cadence: weekly
+  fetch_class: dataset
+  fields:
+    - Link_Image
+    - Cand_Name
+    - Cand_Id
+    - Cand_Office
+    - Cand_Office_St
+    - Cand_Office_Dist
+    - Cand_Party_Affiliation
+    - Cand_Incumbent_Challenger_Open_Seat
+    - Total_Receipt
+    - Total_Disbursement
+    - Cash_On_Hand_COP
+    - Debt_Owed_By_Committee
+    - Coverage_End_Date
+    - Cand_Street_1
+    - Cand_Street_2
+    - Cand_City
+    - Cand_State
+    - Cand_Zip
+    - Individual_Itemized_Contribution
+    - Individual_Unitemized_Contribution
+    - Individual_Contribution
+    - Other_Committee_Contribution
+    - Party_Committee_Contribution
+    - Cand_Contribution
+    - Total_Contribution
+    - Transfer_From_Other_Auth_Committee
+    - Cand_Loan
+    - Other_Loan
+    - Total_Loan
+    - Offsets_To_Operating_Expenditure
+    - Offsets_To_Fundraising
+    - Offsets_To_Leagal_Accounting
+    - Other_Receipts
+    - Operating_Expenditure
+    - Exempt_Legal_Accounting_Disbursement
+    - Fundraising_Disbursement
+    - Transfer_To_Other_Auth_Committee
+    - Cand_Loan_Repayment
+    - Other_Loan_Repayment
+    - Total_Loan_Repayment
+    - Individual_Refund
+    - Party_Committee_Refund
+    - Other_Committee_Refund
+    - Total_Contribution_Refund
+    - Other_Disbursements
+    - Net_Contribution
+    - Net_Operating_Expenditure
+    - Cash_On_Hand_BOP
+    - Debt_Owe_To_Committee
+    - Coverage_Start_Date
+
+- id: fec-ie
+  kind: dataset
+  name: Independent expenditures (24- and 48-hour reports)
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/independent_expenditure_<yyyy>.csv
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against independent_expenditure_2026.csv: comma-separated with quoted values, one header line of the 23 columns below. The eleven columns read, cand_id, spe_id, sup_opp, exp_amo, exp_date, dissem_dt, file_num, amndt_ind, tran_id, image_num and prev_file_num, are all present. The file has an election field, ele_type, and fec_election_yr. exp_date, receipt_dat and dissem_dt are DD-MON-YY. The payee and purpose columns are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  cadence: weekly
+  fetch_class: dataset
+  fields:
+    - cand_id
+    - cand_name
+    - spe_id
+    - spe_nam
+    - ele_type
+    - can_office_state
+    - can_office_dis
+    - can_office
+    - cand_pty_aff
+    - exp_amo
+    - exp_date
+    - agg_amo
+    - sup_opp
+    - pur
+    - pay
+    - file_num
+    - amndt_ind
+    - tran_id
+    - image_num
+    - receipt_dat
+    - fec_election_yr
+    - prev_file_num
+    - dissem_dt
+
+- id: fec-comm-costs
+  kind: dataset
+  name: Communication costs (Form 7)
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/CommunicationCosts_<yyyy>.csv
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against CommunicationCosts_2026.csv: comma-separated with quoted values, one header line of the 25 columns below. The readers use SUPPORT_OPPOSE_IND (support or oppose), TRANSACTION_AMT (amount), FILE_NUM (file number) and TRAN_ID (transaction id); the file has no election column. TRANSACTION_DT is MMDDYYYY. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  cadence: weekly
+  fetch_class: dataset
+  fields:
+    - CMTE_ID
+    - CMTE_NM
+    - CAND_ID
+    - CAND_NAME
+    - CAND_OFFICE
+    - CAND_STATE
+    - CAND_OFFICE_DISTRICT
+    - CAND_PTY_AFFILIATION
+    - TRANSACTION_DT
+    - TRANSACTION_AMT
+    - TRANSACTION_TP
+    - COMMUNICATION_TP
+    - COMMUNICATION_CLASS
+    - SUPPORT_OPPOSE_IND
+    - IMAGE_NUM
+    - LINE_NUM
+    - FORM_TP_CD
+    - SCHED_TP_CD
+    - TRAN_ID
+    - SUB_ID
+    - FILE_NUM
+    - RPT_YR
+    - CAND_STATE_DESCRIPTION
+    - CAND_PTY_AFFILIATION_DESCRIPTION
+    - PURPOSE
+
+- id: fec-ec
+  kind: dataset
+  name: Electioneering communications (Form 9)
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/ElectioneeringComm_<yyyy>.csv
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Verified on 2026-12-04 against ElectioneeringComm_2026.csv: comma-separated with quoted values, one header line of the 19 columns below. The readers use CALCULATED_CANDIDATE_SHARE. The file has no election column and no file number column (SB_IMAGE_NUM is the image number of the disbursement). DISBURSEMENT_DATE, COMMUNICATION_DATE and PUBLIC_DISBURSEMENT_DATE are DD-MON-YY. The payee columns are dropped. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  cadence: weekly
+  fetch_class: dataset
+  fields:
+    - CANDIDATE_ID
+    - CANDIDATE_NAME
+    - CANDIDATE_OFFICE
+    - CANDIDATE_STATE
+    - CANDIDATE_DISTRICT
+    - COMMITTEE_ID
+    - COMMITTEE_NAME
+    - SB_IMAGE_NUM
+    - PAYEE_NAME
+    - PAYEE_STREET
+    - PAYEE_CITY
+    - PAYEE_STATE
+    - DISBURSEMENT_DESCRIPTION
+    - DISBURSEMENT_DATE
+    - COMMUNICATION_DATE
+    - PUBLIC_DISBURSEMENT_DATE
+    - REPORTED_DISBURSEMENT_AMOUNT
+    - NUMBER_OF_CANDIDATES
+    - CALCULATED_CANDIDATE_SHARE
+
+- id: fec-leadership
+  kind: dataset
+  name: Leadership PACs and sponsors
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/data.fec.gov/leadership<yyyy>.csv
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Path found on 2026-12-04 on the bulk-data page https://www.fec.gov/data/browse-data/?tab=bulk-data (https://www.fec.gov/files/bulk-downloads/data.fec.gov/leadership2026.csv) and verified against that file: comma-separated with quoted values, one header line of the 8 columns below. Coverage_End_Date is DD-MON-YY. Only Committee_Id is kept; the sponsor name is not read. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  cadence: weekly
+  fetch_class: dataset
+  fields:
+    - Committee_Id
+    - Committee_Name
+    - Link_Image
+    - Sponsor_Name
+    - Cash_on_Hand
+    - Coverage_End_Date
+    - Total_Disbursement
+    - Total_Receipt
+
+- id: fec-lobbyist
+  kind: dataset
+  name: Lobbyist and registrant committees
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/data.fec.gov/lobbyist.csv
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Path found on 2026-12-04 on the bulk-data page https://www.fec.gov/data/browse-data/?tab=bulk-data and verified against the file: comma-separated with quoted values, one header line of the 5 columns below, one file for every cycle. Date_Filed is DD-MON-YY. Only Committee_Id and Is_Lobbyist are kept. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  cadence: weekly
+  fetch_class: dataset
+  fields:
+    - Link_Image
+    - Committee_Name
+    - Committee_Id
+    - Date_Filed
+    - Is_Lobbyist
+
+- id: fec-indiv
+  kind: dataset
+  name: Contributions by individuals
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/indiv<yy>.zip
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Streamed, never stored: every name, address, employer, occupation and memo text of a row is read only in memory and dropped. Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/contributions-individuals-file-description/ and indiv26.zip (2,697,230,560 bytes): pipe-delimited, no header, line feed line ends, 21 fields in the order below; the zip holds one member, itcont.txt, read from the front of the stream. TRANSACTION_DT is MMDDYYYY. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  cadence: quarterly
+  fetch_class: dataset
+  fields:
+    - CMTE_ID
+    - AMNDT_IND
+    - RPT_TP
+    - TRANSACTION_PGI
+    - IMAGE_NUM
+    - TRANSACTION_TP
+    - ENTITY_TP
+    - NAME
+    - CITY
+    - STATE
+    - ZIP_CODE
+    - EMPLOYER
+    - OCCUPATION
+    - TRANSACTION_DT
+    - TRANSACTION_AMT
+    - OTHER_ID
+    - TRAN_ID
+    - FILE_NUM
+    - MEMO_CD
+    - MEMO_TEXT
+    - SUB_ID
+
+- id: fec-status
+  kind: dataset
+  name: FEC status page
+  publisher: Federal Election Commission
+  url: https://fecgov.statuspage.io/api/v2/summary.json
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-04
+  basis: "The FEC's public status page of its downloads, data refresh and API; it holds no contributor information."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: "Read only as the FEC's own status of its downloads and API; no row of it is shown. robots.txt of fecgov.statuspage.io, read on 2026-12-04, is User-agent: * Disallow: /api/ Disallow: /embed/, so the fetcher refuses this URL (robots) and no field list could be verified."
+  cadence: per_run
+  fetch_class: api
   credit: false
 
 - id: voteview-rollcalls
@@ -893,6 +1306,8 @@
         checked_on: 2026-12-04,
       }
   validators: { etag: false, last_modified: true, checked_on: 2026-12-04 }
+  cadence: daily
+  fetch_class: adapter
   fields: [County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName]
   notes: "Robots, results.vote.wa.gov and results.votewa.gov: /robots.txt answers 404, so every path is allowed. The export page of an election, https://results.vote.wa.gov/results/<YYYYMMDD>/export.html, links export/<YYYYMMDD>_AllCounties.csv and .xml beside AllState, Measures, Legislative, Judicial, AllStatePrecincts and one file per county (seen for 20251104, answering 200 with Last-Modified). The November 3, 2026 export page, .../results/20261103/export.html, answered 404 on 2026-12-04, and the host's root redirects to a new results application at https://results.votewa.gov/results/public/washington (a rendered page; its exports were not examined), so 2026 elections are not at the url_template: the template serves the elections the old site holds. The AllCounties CSV (20250805, saved on 2026-12-04) has the header County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName."
 
@@ -958,6 +1373,8 @@
   validators: { etag: true, last_modified: false, checked_on: 2026-12-04 }
   hosts: [historical.elections.virginia.gov, va2.elstats.civera.com]
   list_format: csv_file
+  cadence: daily
+  fetch_class: adapter
   fields:
     - contest_id
     - election_id
@@ -2814,3 +3231,115 @@
   notes: 'Not fetched: robots.txt disallows every path.'
   hosts: [elections.il.gov, www.elections.il.gov]
   forbidden: true
+
+- id: lda-gov
+  kind: crawl_host
+  name: Lobbying disclosure filings (LDA.gov)
+  publisher: U.S. Congress lobbying disclosure
+  url: https://lda.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Not fetched (D-331 rule 6): the House Clerk lobbying disclosure files are read instead.'
+  hosts: [lda.gov, www.lda.gov]
+  forbidden: true
+
+- id: lda-senate
+  kind: crawl_host
+  name: Senate lobbying disclosure filings
+  publisher: U.S. Senate Office of Public Records
+  url: https://lda.senate.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Not fetched (D-331 rule 6): the House Clerk lobbying disclosure files are read instead.'
+  hosts: [lda.senate.gov]
+  forbidden: true
+
+- id: littlesis
+  kind: crawl_host
+  name: LittleSis
+  publisher: Public Accountability Initiative
+  url: https://littlesis.org/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Not fetched (D-331 rule 6).'
+  hosts: [littlesis.org, www.littlesis.org]
+  forbidden: true
+
+- id: track-aipac
+  kind: crawl_host
+  name: Track AIPAC
+  publisher: Track AIPAC
+  url: https://www.trackaipac.com/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Not fetched (D-331 rule 6).'
+  hosts: [trackaipac.com, www.trackaipac.com]
+  forbidden: true
+
+- id: legiscan
+  kind: crawl_host
+  name: LegiScan
+  publisher: LegiScan LLC
+  url: https://legiscan.com/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Not fetched (D-331 rule 6).'
+  hosts: [legiscan.com, www.legiscan.com, api.legiscan.com]
+  forbidden: true
+
+- id: opensecrets
+  kind: crawl_host
+  name: OpenSecrets
+  publisher: OpenSecrets
+  url: https://www.opensecrets.org/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Linked from the app; never fetched (D-331 rule 6).'
+  hosts: [opensecrets.org, www.opensecrets.org]
+  link_only: true
+
+- id: followthemoney
+  kind: crawl_host
+  name: FollowTheMoney
+  publisher: FollowTheMoney.org
+  url: https://www.followthemoney.org/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Linked from the app; never fetched (D-331 rule 6).'
+  hosts: [followthemoney.org, www.followthemoney.org]
+  link_only: true

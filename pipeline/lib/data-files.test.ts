@@ -152,7 +152,8 @@ describe('the register files', () => {
   it('records ci_status unknown everywhere and the four state results exports as results hosts', async () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(6);
+    // The six earlier hosts, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC and LegiScan (D-331).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(11);
     expect(
       sources
         .filter((entry) => entry.results_host)

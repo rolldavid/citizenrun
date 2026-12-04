@@ -30,6 +30,7 @@ import {
   loadRubricFiles,
   loadScreenKeywords,
 } from './data-files-records.ts';
+import { validateFundingDir } from './data-files-funding.ts';
 import type { SourceHostRules } from './fetch/hosts.ts';
 import type { FetchClass } from './fetch/types.ts';
 import { dataDir } from './paths.ts';
@@ -143,6 +144,9 @@ const FETCH_CLASSES = [
 
 // --- data/sources.yaml ---
 
+/** The header, field list or element paths of a source, as its first build verified them. */
+const FieldsSchema = z.array(z.string().min(1).max(300)).min(1).max(400);
+
 export const SourceEntrySchema = z.strictObject({
   id: RegisterIdSchema,
   kind: z.enum(SOURCE_KINDS),
@@ -177,9 +181,11 @@ export const SourceEntrySchema = z.strictObject({
   cadence: z.enum(CADENCES).optional(),
   fetch_class: z.enum(FETCH_CLASSES).optional(),
   /** The header, field list or element paths the first build verified, in order. */
-  fields: z.array(z.string().min(1).max(300)).min(1).max(400).optional(),
+  fields: FieldsSchema.optional(),
   /** A dataset whose data no screen shows yet is left out of the credits (B-attribution; CTL-81). */
   credit: z.literal(false).optional(),
+  /** A source the app links to and the pipeline never fetches; the fetcher treats it as forbidden (D-331). */
+  link_only: z.literal(true).optional(),
 });
 export type SourceEntry = z.infer<typeof SourceEntrySchema>;
 
@@ -215,6 +221,30 @@ export const SourcesFileSchema = z
           message: 'a forbidden entry has no fields',
         });
       }
+      if (entry.link_only === true && entry.fields !== undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'fields'],
+          message: 'a link_only entry has no fields',
+        });
+      }
+      // A field-verified dataset states how it is fetched and how often (PIPE-data-registers).
+      if (
+        entry.kind === 'dataset' &&
+        !entry.forbidden &&
+        entry.link_only !== true &&
+        FieldsSchema.safeParse(entry.fields).success
+      ) {
+        for (const field of ['fetch_class', 'cadence'] as const) {
+          if (entry[field] === undefined) {
+            ctx.addIssue({
+              code: 'custom',
+              path: [i, field],
+              message: `a dataset entry needs ${field}`,
+            });
+          }
+        }
+      }
       if (entry.credit === false && entry.kind !== 'dataset') {
         ctx.addIssue({
           code: 'custom',
@@ -223,7 +253,12 @@ export const SourcesFileSchema = z
         });
       }
       // A source that is not read records no terms (PIPE-data-registers).
-      if (!KINDS_WITH_TERMS.has(entry.kind) || entry.forbidden || isNoAdapter) {
+      if (
+        !KINDS_WITH_TERMS.has(entry.kind) ||
+        entry.forbidden ||
+        entry.link_only === true ||
+        isNoAdapter
+      ) {
         return;
       }
       const challenged = entry.kind === 'adapter' ? CHALLENGED.exec(entry.notes ?? '') : null;
@@ -255,12 +290,12 @@ export function sourceHosts(entry: SourceEntry): readonly string[] {
   return entry.hosts ?? [new URL(entry.url).hostname.toLowerCase()];
 }
 
-/** The fetcher's host rules from the register: forbidden hosts and results hosts. */
+/** The fetcher's host rules from the register: forbidden and link-only hosts, and results hosts. */
 export function sourceHostRules(entries: readonly SourceEntry[]): SourceHostRules {
   const collect = (keep: (entry: SourceEntry) => boolean): readonly string[] =>
     Object.freeze([...new Set(entries.filter(keep).flatMap(sourceHosts))]);
   return Object.freeze({
-    forbiddenHosts: collect((entry) => entry.forbidden),
+    forbiddenHosts: collect((entry) => entry.forbidden || entry.link_only === true),
     resultsHosts: collect((entry) => entry.results_host),
   });
 }
@@ -982,6 +1017,37 @@ export async function loadMedslOfficeMap(
   return deepFreeze(rows);
 }
 
+// --- data/funding/ (DATA-funding-*) ---
+
+export {
+  DisplayNamesFileSchema,
+  FUNDING_FILES,
+  FundingScopesFileSchema,
+  GroupsFileSchema,
+  HeldSpendersFileSchema,
+  LinksFileSchema,
+  PlatformsFileSchema,
+  RowCorrectionsFileSchema,
+  RuleMFileSchema,
+  SenateSpecialElectionsFileSchema,
+  TolerancesFileSchema,
+  checkDisplayNames,
+  loadFundingDir,
+  loadFundingFiles,
+} from './data-files-funding.ts';
+export type {
+  DisplayNameEntry,
+  DisplayNameFinding,
+  FundingFiles,
+  GroupEntry,
+  HeldSpenderEntry,
+  LinkEntry,
+  PlatformEntry,
+  RowCorrection,
+  SenateSpecialElection,
+  ToleranceEntry,
+} from './data-files-funding.ts';
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -1009,6 +1075,8 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     rubric: loadRubricFiles,
     screenKeywords: loadScreenKeywords,
     fecMappingSource: loadFecMappingSource,
+    // The ten funding files of DATA-funding-* under data/funding/.
+    funding: validateFundingDir,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */
