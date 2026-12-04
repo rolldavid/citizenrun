@@ -1,0 +1,124 @@
+# South Dakota: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# SDCL 12-5-2 lets each party choose, in its constitution or bylaws, to elect its precinct committeemen and
+# committeewomen at the primary (D-318). The selection is the primary ballot, and the parties are those the
+# Secretary of State's 2024 and 2026 "Offices to be filled" pages show electing them there.
+# The county central committee (party-committee) is made up of those members and others, and elects its own
+# officers (SDCL 12-5-14): no public election, so no entry.
+schema_version: 1
+state: 'SD'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://sdlegislature.gov/api/Statutes/12-5-2.html'
+    quote: 'Each political party may elect precinct committeemen and precinct committeewomen at each primary election.'
+    citation: 'SDCL 12-5-2'
+  unit: 'precinct'
+  seats_rule:
+    value: 'one precinct committeeman and one precinct committeewoman per precinct, for each party whose constitution or bylaws provide for their election at the primary'
+    source_url: 'https://sdlegislature.gov/api/Statutes/12-5-2.html'
+    quote: "Each political party may elect precinct committeemen and precinct committeewomen at each primary election. If a party chooses to elect precinct committeemen and committeewomen at the primary election pursuant to §§ 12-5-4 to 12-5-13, inclusive, the party shall provide for such election in the party's constitution or bylaws."
+    citation: 'SDCL 12-5-2'
+  term_years:
+    value: 2
+    source_url: 'https://sdlegislature.gov/api/Statutes/12-5-13.html'
+    quote: "The person receiving the highest number of votes of his or her party, shall be declared elected precinct committeeman and committeewoman respectively, of their party, and shall hold such position for two years, or until his or her successor is elected unless otherwise provided by the party's Constitution or bylaws."
+    citation: 'SDCL 12-5-13'
+  # The one party the Secretary of State's 2024 and 2026 "Offices to be filled" pages show electing
+  # precinct committee members at the primary; the others choose otherwise under 12-5-2.
+  parties:
+    - 'republican'
+  offices:
+    - key: 'precinct-committeeman'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Precinct Committeeman'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-5-13.html'
+          quote: "The person receiving the highest number of votes of his or her party, shall be declared elected precinct committeeman and committeewoman respectively, of their party, and shall hold such position for two years, or until his or her successor is elected unless otherwise provided by the party's Constitution or bylaws."
+          citation: 'SDCL 12-5-13'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/12-5-13.html'
+        quote: "The person receiving the highest number of votes of his or her party, shall be declared elected precinct committeeman and committeewoman respectively, of their party, and shall hold such position for two years, or until his or her successor is elected unless otherwise provided by the party's Constitution or bylaws."
+        citation: 'SDCL 12-5-13'
+      term_limit_terms: null
+      schedule: 'sd_party_primary'
+      track_set: 'sd_party_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://sdlegislature.gov/api/Statutes/12-5-13.html'
+        quote: "The person receiving the highest number of votes of his or her party, shall be declared elected precinct committeeman and committeewoman respectively, of their party, and shall hold such position for two years, or until his or her successor is elected unless otherwise provided by the party's Constitution or bylaws."
+        citation: 'SDCL 12-5-13'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'residency'
+          value: 'resident of the precinct'
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-5-4.html'
+          quote: 'Is a resident of the precinct'
+          citation: 'SDCL 12-5-4(1)'
+        - kind: 'party_member'
+          value: 'registered as a member of the party named in the statement of candidacy'
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-5-4.html'
+          quote: 'Is registered as a member of the political party named in the statement'
+          citation: 'SDCL 12-5-4(2)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+    - key: 'precinct-committeewoman'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Precinct Committeewoman'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-5-13.html'
+          quote: "The person receiving the highest number of votes of his or her party, shall be declared elected precinct committeeman and committeewoman respectively, of their party, and shall hold such position for two years, or until his or her successor is elected unless otherwise provided by the party's Constitution or bylaws."
+          citation: 'SDCL 12-5-13'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/12-5-13.html'
+        quote: "The person receiving the highest number of votes of his or her party, shall be declared elected precinct committeeman and committeewoman respectively, of their party, and shall hold such position for two years, or until his or her successor is elected unless otherwise provided by the party's Constitution or bylaws."
+        citation: 'SDCL 12-5-13'
+      term_limit_terms: null
+      schedule: 'sd_party_primary'
+      track_set: 'sd_party_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://sdlegislature.gov/api/Statutes/12-5-13.html'
+        quote: "The person receiving the highest number of votes of his or her party, shall be declared elected precinct committeeman and committeewoman respectively, of their party, and shall hold such position for two years, or until his or her successor is elected unless otherwise provided by the party's Constitution or bylaws."
+        citation: 'SDCL 12-5-13'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'residency'
+          value: 'resident of the precinct'
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-5-4.html'
+          quote: 'Is a resident of the precinct'
+          citation: 'SDCL 12-5-4(1)'
+        - kind: 'party_member'
+          value: 'registered as a member of the party named in the statement of candidacy'
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-5-4.html'
+          quote: 'Is registered as a member of the political party named in the statement'
+          citation: 'SDCL 12-5-4(2)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
