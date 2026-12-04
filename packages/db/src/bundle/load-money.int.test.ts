@@ -1,0 +1,681 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { KindBundleStatsSchema, civicId, newId } from '@citizenrun/shared';
+import type { CivicTable } from '@citizenrun/shared';
+import { entitySpellingKey } from '@citizenrun/shared/funding';
+import { sql } from 'drizzle-orm';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { Db } from '../client.ts';
+import type { Enqueue } from '../queue/enqueue.ts';
+import {
+  fixtureEnqueue,
+  getTestDb,
+  insertCandidacy,
+  insertCandidacyFiling,
+  insertElection,
+  insertPerson,
+} from '../testing/index.ts';
+import {
+  FIXTURE_CAMPAIGN,
+  FIXTURE_CONDUIT,
+  FIXTURE_GIVER,
+  FIXTURE_GROUP,
+  FIXTURE_MONEY_CREATED_AT,
+  baseMoneyRows,
+  campaignLink,
+  directReceipt,
+  personCycle,
+  withChange,
+} from './__fixtures__/money/build.ts';
+import type { MoneyFixtureOptions, MoneyFixtureRows } from './__fixtures__/money/build.ts';
+import {
+  FIXTURE_ELECTION_DATE,
+  firstFailedGate,
+  insertMoneyWorld,
+  loadMoneyFixture,
+  snapshotMoney,
+  stagedCount,
+} from './__fixtures__/money/world.ts';
+import type { InsertedMoneyWorld } from './__fixtures__/money/world.ts';
+import type { MoneyLoadResult } from './load-money.ts';
+
+// PIPE-money-loader: loadMoneyBundle on fixture bundles from disk.
+
+const fec = (id: string): string => `fec:${id}`;
+const DIRECT_2026 = String(
+  directReceipt(FIXTURE_GIVER, FIXTURE_CAMPAIGN, 2026, 90000001).source_key,
+);
+const DIRECT_2024 = String(
+  directReceipt(FIXTURE_GIVER, FIXTURE_CAMPAIGN, 2024, 90000002).source_key,
+);
+
+/** The tables a money bundle loads by civic id. */
+const CIVIC_TABLES = [
+  'entity_groups',
+  'donor_entities',
+  'entity_links',
+  'money_scopes',
+  'money_filers',
+  'finance_filer_links',
+  'money_receipts',
+  'money_person_cycles',
+  'money_comparisons',
+  'label_changes',
+] as const satisfies readonly CivicTable[];
+
+let db: Db;
+let dir: string;
+let world: InsertedMoneyWorld;
+let enqueue: Enqueue;
+let second = 0;
+
+beforeEach(async () => {
+  db = getTestDb();
+  dir = await mkdtemp(join(tmpdir(), 'money-load-'));
+  world = await insertMoneyWorld(db);
+  enqueue = await fixtureEnqueue();
+});
+
+afterEach(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+function nextVersion(): string {
+  second += 1;
+  return `20260601T1100${String(second % 60).padStart(2, '0')}Z-money`;
+}
+
+async function load(
+  rows: MoneyFixtureRows,
+  options: { approved?: boolean; fixture?: MoneyFixtureOptions } = {},
+): Promise<{ bundleId: string; result: MoneyLoadResult }> {
+  return loadMoneyFixture(
+    db,
+    dir,
+    { rows, options: { version: nextVersion(), ...options.fixture } },
+    { enqueue, approved: options.approved ?? false },
+  );
+}
+
+async function loaded(
+  rows: MoneyFixtureRows,
+  options: { approved?: boolean; fixture?: MoneyFixtureOptions } = {},
+): Promise<MoneyLoadResult> {
+  const { result } = await load(rows, options);
+  expect(firstFailedGate(result)).toBeNull();
+  expect(result.status).toBe('loaded');
+  return result;
+}
+
+async function one<T>(query: ReturnType<typeof sql>): Promise<T> {
+  const [row] = await db.execute<T & Record<string, unknown>>(query, 'objects');
+  if (row === undefined) {
+    throw new Error('No row.');
+  }
+  return row;
+}
+
+async function countRows(table: string): Promise<number> {
+  return (await one<{ n: number }>(sql`select count(*)::int as n from ${sql.identifier(table)}`)).n;
+}
+
+describe('loadMoneyBundle', () => {
+  it('loads every table', async () => {
+    const rows = baseMoneyRows(world);
+    const { bundleId, result } = await load(rows);
+    expect(result.status).toBe('loaded');
+    for (const table of [...CIVIC_TABLES, 'donor_entity_names', 'money_filings'] as const) {
+      expect(await countRows(table), table).toBe(rows[table].length);
+      expect(result.stats.counts[table]?.rows, table).toBe(rows[table].length);
+      expect(result.stats.counts[table]?.inserted, table).toBe(rows[table].length);
+    }
+    for (const table of CIVIC_TABLES) {
+      const ids = await db.execute<{ id: string; source_key: string }>(
+        sql`select id, source_key from ${sql.identifier(table)}`,
+        'objects',
+      );
+      for (const row of ids) {
+        expect(row.id).toBe(civicId(table, row.source_key));
+      }
+    }
+    const bundle = await one<{ status: string; stats: unknown; loaded_at: Date | null }>(
+      sql`select status, stats, loaded_at from data_bundles where id = ${bundleId}::uuid`,
+    );
+    expect(bundle.status).toBe('loaded');
+    expect(bundle.loaded_at).not.toBeNull();
+    const stats = KindBundleStatsSchema.parse(bundle.stats);
+    expect(Object.keys(stats.files ?? {})).toHaveLength(14);
+    expect(stats.files?.['donor_entities/']).toMatch(/^[0-9a-f]{64}$/);
+    expect([...(stats.parts_loaded ?? [])].sort()).toEqual(Object.keys(stats.files ?? {}).sort());
+    expect(stats.pending_filings).toBe(0);
+    expect(stats.holds).toEqual([]);
+    expect(stats.datasets['fec-cm']).toEqual({
+      edition: '2026-05-31',
+      downloaded_on: '2026-06-01',
+    });
+    expect(await stagedCount(db, bundleId)).toBe(0);
+    const person = await one<{
+      person_id: string;
+      office_id: string | null;
+      election_id: string | null;
+    }>(sql`select person_id, office_id, election_id from money_person_cycles where cycle = 2026`);
+    expect(person).toEqual({
+      person_id: world.personAId,
+      office_id: world.officeId,
+      election_id: world.electionId,
+    });
+  });
+
+  it('the same content twice changes nothing', async () => {
+    await loaded(baseMoneyRows(world));
+    const before = await snapshotMoney(db);
+    const again = await loaded(baseMoneyRows(world));
+    for (const [table, count] of Object.entries(again.stats.counts)) {
+      expect(count.inserted, table).toBe(0);
+      expect(count.updated, table).toBe(0);
+      expect(count.retired, table).toBe(0);
+    }
+    expect(await snapshotMoney(db)).toEqual(before);
+  });
+
+  it('missing rows are deleted, entities and groups retired', async () => {
+    await loaded(baseMoneyRows(world));
+    const without = withChange(world, (rows) => {
+      rows.entity_links = [];
+      rows.money_receipts = rows.money_receipts.filter((row) => row.source_key !== DIRECT_2024);
+      rows.entity_groups = [];
+      rows.donor_entities = rows.donor_entities.map((row) => ({ ...row, group_key: null }));
+    });
+    // The 2024 row is a whole closed cycle gone, which money_gate_14 holds; the admin approved it.
+    const second = await loaded(without, { approved: true });
+    expect(await countRows('entity_links')).toBe(0);
+    expect(
+      (
+        await one<{ n: number }>(
+          sql`select count(*)::int as n from money_receipts where cycle = 2024`,
+        )
+      ).n,
+    ).toBe(0);
+    const group = await one<{ retired_at: Date | null }>(
+      sql`select retired_at from entity_groups where source_key = ${FIXTURE_GROUP}`,
+    );
+    expect(group.retired_at).not.toBeNull();
+    expect(second.stats.counts.entity_groups?.retired).toBe(1);
+    expect(second.stats.counts.entity_links?.retired).toBe(1);
+    expect(second.stats.counts.money_receipts?.retired).toBe(1);
+    await loaded(
+      withChange(world, (rows) => {
+        rows.money_receipts = rows.money_receipts.filter((row) => row.source_key !== DIRECT_2024);
+      }),
+    );
+    const back = await one<{ retired_at: Date | null }>(
+      sql`select retired_at from entity_groups where source_key = ${FIXTURE_GROUP}`,
+    );
+    expect(back.retired_at).toBeNull();
+  });
+
+  it('donor names follow their entity', async () => {
+    await loaded(baseMoneyRows(world));
+    await loaded(
+      withChange(world, (rows) => {
+        rows.donor_entity_names = rows.donor_entity_names
+          .filter((row) => row.entity_key !== fec(FIXTURE_CONDUIT))
+          .concat({
+            source_key: entitySpellingKey(fec(FIXTURE_GIVER), 'FIXTURE PAC 1'),
+            entity_key: fec(FIXTURE_GIVER),
+            spelling: 'FIXTURE PAC 1',
+            source: 'fec_master',
+          });
+      }),
+    );
+    const names = await db.execute<{ spelling: string }>(
+      sql`select n.spelling from donor_entity_names n order by n.spelling`,
+      'objects',
+    );
+    expect(names.map((row) => row.spelling)).toEqual(['FIXTURE PAC 1', 'FIXTURE PAC ONE']);
+  });
+
+  it('pending filing keys are skipped and counted', async () => {
+    const filingKey = `ZZ|fixture-src|${FIXTURE_ELECTION_DATE}|fixture office|Fixture Person`;
+    const personKey = `filing:${filingKey}`;
+    const rows = withChange(world, (r) => {
+      r.finance_filer_links.push(campaignLink(personKey, 'C99999830', 2026));
+      r.money_person_cycles.push(personCycle(personKey, 2026, { linked_committees: [] }));
+      r.money_receipts.push(directReceipt(FIXTURE_GIVER, 'C99999830', 2026, 90000001));
+    });
+    const first = await loaded(rows);
+    expect(first.stats.pending_filings).toBe(3);
+    expect(await countRows('finance_filer_links')).toBe(3);
+    expect(await countRows('money_person_cycles')).toBe(2);
+    expect(await countRows('money_receipts')).toBe(3);
+
+    const filing = await insertCandidacyFiling(db, { filingKey });
+    const candidacy = await one<{ person_id: string }>(
+      sql`select person_id from candidacies where id = ${filing.candidacyId}::uuid`,
+    );
+    const second = await loaded(rows);
+    expect(second.stats.pending_filings).toBe(0);
+    expect(await countRows('finance_filer_links')).toBe(4);
+    expect(await countRows('money_receipts')).toBe(4);
+    const cycle = await one<{ person_id: string }>(
+      sql`select person_id from money_person_cycles where source_key like 'filing:%'`,
+    );
+    expect(cycle.person_id).toBe(candidacy.person_id);
+  });
+
+  it('a merged person resolves to the survivor', async () => {
+    const survivor = await insertPerson(db);
+    await db.execute(
+      sql`update people set merged_into = ${survivor.id}::uuid where id = ${world.personAId}::uuid`,
+    );
+    await loaded(baseMoneyRows(world));
+    const people = await db.execute<{ person_id: string }>(
+      sql`select person_id from finance_filer_links union all select person_id from money_person_cycles`,
+      'objects',
+    );
+    expect(people.length).toBe(5);
+    expect(new Set(people.map((row) => row.person_id))).toEqual(new Set([survivor.id]));
+  });
+
+  it('a label change whose report is gone keeps a null report id', async () => {
+    await loaded(
+      withChange(world, (rows) => {
+        rows.label_changes = rows.label_changes.map((row) => ({ ...row, report_id: newId() }));
+      }),
+    );
+    const change = await one<{ report_id: string | null; bundle_kind: string; entity_id: string }>(
+      sql`select report_id, bundle_kind, entity_id from label_changes`,
+    );
+    expect(change).toEqual({
+      report_id: null,
+      bundle_kind: 'money',
+      entity_id: civicId('donor_entities', fec(FIXTURE_GIVER)),
+    });
+  });
+
+  describe('the race step', () => {
+    it('lowers coverage when one filed candidate is covered and another is not', async () => {
+      await insertCandidacy(db, { personId: world.personAId, electionId: world.electionId });
+      await insertCandidacy(db, { personId: world.personBId, electionId: world.electionId });
+      const result = await loaded(baseMoneyRows(world));
+      expect(result.stats.race_downgrades).toBe(1);
+      const a = await one<{ coverage: string }>(
+        sql`select coverage from money_person_cycles where person_id = ${world.personAId}::uuid and cycle = 2026`,
+      );
+      expect(a.coverage).toBe('race_pending');
+      const old = await one<{ coverage: string }>(
+        sql`select coverage from money_person_cycles where person_id = ${world.personAId}::uuid and cycle = 2024`,
+      );
+      expect(old.coverage).toBe('covered');
+    });
+
+    it('changes nothing when both are covered', async () => {
+      await insertCandidacy(db, { personId: world.personAId, electionId: world.electionId });
+      await insertCandidacy(db, { personId: world.personBId, electionId: world.electionId });
+      const result = await loaded(
+        withChange(world, (rows) => {
+          rows.finance_filer_links.push(campaignLink(world.personB, 'C99999831', 2026));
+          rows.money_person_cycles.push(
+            personCycle(world.personB, 2026, { election_key: world.electionKey }),
+          );
+        }),
+      );
+      expect(result.stats.race_downgrades).toBe(0);
+      const covered = await db.execute<{ coverage: string }>(
+        sql`select coverage from money_person_cycles where cycle = 2026`,
+        'objects',
+      );
+      expect(covered.map((row) => row.coverage)).toEqual(['covered', 'covered']);
+    });
+
+    it('never touches a past election', async () => {
+      const past = await insertElection(db, {
+        officeId: world.officeId,
+        electionDate: '2026-03-03',
+        kind: 'primary',
+        sourceKey: 'zz-fixture-us-house|2026-03-03|primary|',
+      });
+      await insertCandidacy(db, { personId: world.personAId, electionId: past.id });
+      await insertCandidacy(db, { personId: world.personBId, electionId: past.id });
+      const result = await loaded(baseMoneyRows(world));
+      expect(result.stats.race_downgrades).toBe(0);
+    });
+  });
+
+  describe('resolutions', () => {
+    async function insertOverride(targetKey: string, status: 'active' | 'retired' = 'active') {
+      const id = newId();
+      const retired = status === 'retired';
+      await db.execute(
+        sql`insert into record_overrides (id, target_type, target_id, target_key, action, value, status, retired_at, retire_reason)
+            values (${id}::uuid, 'money_row', ${civicId('money_receipts', targetKey)}::uuid, ${targetKey},
+                    'withdraw', '{"target_type":"money_row","action":"withdraw"}'::jsonb, ${status},
+                    ${retired ? '2026-05-01T00:00:00Z' : null}::timestamptz, ${retired ? 'withdrawn' : null})`,
+      );
+      return id;
+    }
+
+    function overrideResolution(id: string, targetKey: string, source: 'repository' | 'bucket') {
+      return {
+        source_key: id,
+        override_id: id,
+        target_type: 'money_row',
+        target_key: targetKey,
+        source,
+      };
+    }
+
+    it('a repository resolution retires its override and a bucket one does not', async () => {
+      await loaded(baseMoneyRows(world));
+      const carried = await insertOverride(DIRECT_2026);
+      const bucket = await insertOverride(DIRECT_2024);
+      const { bundleId, result } = await load(
+        withChange(world, (rows) => {
+          rows.override_resolutions = [
+            overrideResolution(carried, DIRECT_2026, 'repository'),
+            overrideResolution(bucket, DIRECT_2024, 'bucket'),
+          ];
+        }),
+      );
+      expect(result.status).toBe('loaded');
+      expect(result.stats.overrides_retired).toBe(1);
+      expect(result.ignored.overrideResolutions).toBe(0);
+      const rows = await db.execute<{
+        id: string;
+        status: string;
+        retire_reason: string | null;
+        retired_by_bundle_id: string | null;
+      }>(
+        sql`select id, status, retire_reason, retired_by_bundle_id from record_overrides`,
+        'objects',
+      );
+      expect(rows.find((row) => row.id === carried)).toEqual({
+        id: carried,
+        status: 'retired',
+        retire_reason: 'carried_by_bundle',
+        retired_by_bundle_id: bundleId,
+      });
+      expect(rows.find((row) => row.id === bucket)?.status).toBe('active');
+    });
+
+    it('a resolution of an override that is not active is ignored and counted', async () => {
+      await loaded(baseMoneyRows(world));
+      const gone = await insertOverride(DIRECT_2026, 'retired');
+      const result = await loaded(
+        withChange(world, (rows) => {
+          rows.override_resolutions = [overrideResolution(gone, DIRECT_2026, 'repository')];
+        }),
+      );
+      expect(result.stats.overrides_retired).toBe(0);
+      expect(result.ignored.overrideResolutions).toBe(1);
+      const row = await one<{ retire_reason: string }>(
+        sql`select retire_reason from record_overrides where id = ${gone}::uuid`,
+      );
+      expect(row.retire_reason).toBe('withdrawn');
+    });
+
+    async function insertReport(
+      options: { status?: 'open' | 'rejected'; withRequest?: boolean } = {},
+    ) {
+      const requestId = options.withRequest === true ? newId() : null;
+      if (requestId !== null) {
+        await db.execute(
+          sql`insert into removal_requests (id, kind, requester_name, requester_contact, target_type, due_at)
+              values (${requestId}::uuid, 'money', 'Fixture Requester', 'requester@example.test',
+                      'record_report', '2026-06-08T00:00:00Z')`,
+        );
+      }
+      const reportId = newId();
+      const decided = options.status === 'rejected';
+      await db.execute(
+        sql`insert into record_reports (id, channel, removal_request_id, target_type, target_id, target_key,
+                                        source_url, source_host, reason, status, due_at, election_window, decided_at)
+            values (${reportId}::uuid, ${requestId === null ? 'app' : 'support_form'}, ${requestId}::uuid,
+                    'money_row', ${civicId('money_receipts', DIRECT_2026)}::uuid, ${DIRECT_2026},
+                    ${`https://www.fec.gov/data/committee/${FIXTURE_GIVER}/`}, 'www.fec.gov', 'wrong_value',
+                    ${options.status ?? 'open'}, '2026-06-08T00:00:00Z', false,
+                    ${decided ? '2026-05-20T00:00:00Z' : null}::timestamptz)`,
+      );
+      if (requestId !== null) {
+        await db.execute(
+          sql`update removal_requests set target_id = ${reportId}::uuid where id = ${requestId}::uuid`,
+        );
+      }
+      const holdId = newId();
+      if (!decided) {
+        await db.execute(
+          sql`insert into record_holds (id, report_id, target_type, target_id, target_key, placed_by)
+              values (${holdId}::uuid, ${reportId}::uuid, 'money_row', ${civicId('money_receipts', DIRECT_2026)}::uuid,
+                      ${DIRECT_2026}, 'report')`,
+        );
+      }
+      return { reportId, requestId, holdId };
+    }
+
+    function reportResolution(
+      reportId: string,
+      result: 'fixed' | 'not_supported',
+      overrides: Record<string, unknown> = {},
+    ) {
+      return {
+        source_key: reportId,
+        report_id: reportId,
+        target_key: DIRECT_2026,
+        source_check: result === 'fixed' ? 'source_differs' : 'not_supported',
+        official_value: result === 'fixed' ? { amount_net_cents: 450_000, count: 2 } : null,
+        result,
+        checked_at: '2026-06-01T09:00:00.000Z',
+        ...overrides,
+      };
+    }
+
+    it('a fixed resolution upholds the report, releases its hold and decides its request', async () => {
+      await loaded(baseMoneyRows(world));
+      const { reportId, requestId, holdId } = await insertReport({ withRequest: true });
+      const result = await loaded(
+        withChange(world, (rows) => {
+          rows.record_report_resolutions = [reportResolution(reportId, 'fixed')];
+        }),
+      );
+      expect(result.stats.report_resolutions).toBe(1);
+      const report = await one<{
+        status: string;
+        decided_at: Date | null;
+        decided_by: string | null;
+        source_check: string;
+        source_official_value: unknown;
+        source_checked_at: string | null;
+        resolution: string;
+      }>(
+        sql`select status, decided_at, decided_by, source_check, source_official_value, source_checked_at, resolution
+            from record_reports where id = ${reportId}::uuid`,
+      );
+      expect(report.status).toBe('upheld');
+      expect(report.decided_at).not.toBeNull();
+      expect(report.decided_by).toBeNull();
+      expect(report.source_check).toBe('source_differs');
+      expect(report.source_official_value).toEqual({ amount_net_cents: 450_000, count: 2 });
+      expect(new Date(String(report.source_checked_at)).toISOString()).toBe(
+        '2026-06-01T09:00:00.000Z',
+      );
+      expect(report.resolution).toBe('fixed');
+      const hold = await one<{ status: string; release_reason: string }>(
+        sql`select status, release_reason from record_holds where id = ${holdId}::uuid`,
+      );
+      expect(hold).toEqual({ status: 'released', release_reason: 'fixed' });
+      const request = await one<{ status: string; decided_at: Date | null }>(
+        sql`select status, decided_at from removal_requests where id = ${requestId}::uuid`,
+      );
+      expect(request.status).toBe('upheld');
+      expect(request.decided_at).not.toBeNull();
+      const jobs = await db.execute<{ data: unknown }>(
+        sql`select data from pgboss.job where name = 'notify.email'`,
+        'objects',
+      );
+      expect(jobs.map((job) => job.data)).toEqual([{ template: 'removal_outcome', requestId }]);
+    });
+
+    it('not_supported leaves the report open with its check', async () => {
+      await loaded(baseMoneyRows(world));
+      const { reportId, holdId } = await insertReport();
+      const result = await loaded(
+        withChange(world, (rows) => {
+          rows.record_report_resolutions = [reportResolution(reportId, 'not_supported')];
+        }),
+      );
+      expect(result.stats.report_resolutions).toBe(1);
+      const report = await one<{ status: string; source_check: string; resolution: string }>(
+        sql`select status, source_check, resolution from record_reports where id = ${reportId}::uuid`,
+      );
+      expect(report).toEqual({
+        status: 'open',
+        source_check: 'not_supported',
+        resolution: 'not_supported',
+      });
+      const hold = await one<{ status: string }>(
+        sql`select status from record_holds where id = ${holdId}::uuid`,
+      );
+      expect(hold.status).toBe('active');
+    });
+
+    it('a decided report is never changed', async () => {
+      await loaded(baseMoneyRows(world));
+      const { reportId } = await insertReport({ status: 'rejected' });
+      const result = await loaded(
+        withChange(world, (rows) => {
+          rows.record_report_resolutions = [reportResolution(reportId, 'fixed')];
+        }),
+      );
+      expect(result.stats.report_resolutions).toBe(0);
+      expect(result.ignored.reportResolutions).toBe(1);
+      const report = await one<{ status: string; source_check: string | null }>(
+        sql`select status, source_check from record_reports where id = ${reportId}::uuid`,
+      );
+      expect(report).toEqual({ status: 'rejected', source_check: null });
+    });
+
+    it('a resolution whose target key differs is ignored', async () => {
+      await loaded(baseMoneyRows(world));
+      const { reportId } = await insertReport();
+      const result = await loaded(
+        withChange(world, (rows) => {
+          rows.record_report_resolutions = [
+            reportResolution(reportId, 'fixed', { target_key: DIRECT_2024 }),
+          ];
+        }),
+      );
+      expect(result.ignored.reportResolutions).toBe(1);
+      const report = await one<{ status: string; source_check: string | null }>(
+        sql`select status, source_check from record_reports where id = ${reportId}::uuid`,
+      );
+      expect(report).toEqual({ status: 'open', source_check: null });
+    });
+  });
+
+  it('split holds are released after a later build', async () => {
+    await loaded(baseMoneyRows(world));
+    const link2024 = String(campaignLink(world.personA, FIXTURE_CAMPAIGN, 2024).source_key);
+    const link2026 = String(campaignLink(world.personA, FIXTURE_CAMPAIGN, 2026).source_key);
+    const before = newId();
+    const after = newId();
+    for (const [id, key, created] of [
+      [before, link2024, '2026-05-01T00:00:00Z'],
+      [after, link2026, '2026-06-01T11:30:00Z'],
+    ] as const) {
+      await db.execute(
+        sql`insert into record_holds (id, target_type, target_id, person_id, target_key, placed_by, created_at)
+            values (${id}::uuid, 'finance_link', ${civicId('finance_filer_links', key)}::uuid,
+                    ${world.personAId}::uuid, ${key}, 'split', ${created}::timestamptz)`,
+      );
+    }
+    // The bundle's build started at FIXTURE_MONEY_CREATED_AT, between the two holds.
+    expect(FIXTURE_MONEY_CREATED_AT).toBe('2026-06-01T11:00:00.000Z');
+    await loaded(baseMoneyRows(world));
+    const holds = await db.execute<{ id: string; status: string; release_reason: string | null }>(
+      sql`select id, status, release_reason from record_holds`,
+      'objects',
+    );
+    expect(holds.find((row) => row.id === before)).toMatchObject({
+      status: 'released',
+      release_reason: 'recomputed',
+    });
+    expect(holds.find((row) => row.id === after)).toMatchObject({ status: 'active' });
+  });
+
+  it('orphaned holds are counted and kept', async () => {
+    await loaded(baseMoneyRows(world));
+    const holdId = newId();
+    await db.execute(
+      sql`insert into record_holds (id, target_type, target_id, target_key, placed_by)
+          values (${holdId}::uuid, 'money_row', ${civicId('money_receipts', DIRECT_2024)}::uuid, ${DIRECT_2024}, 'admin')`,
+    );
+    const result = await loaded(
+      withChange(world, (rows) => {
+        rows.money_receipts = rows.money_receipts.filter((row) => row.source_key !== DIRECT_2024);
+      }),
+      { approved: true },
+    );
+    expect(result.stats.holds_orphaned).toBe(1);
+    const hold = await one<{ status: string }>(
+      sql`select status from record_holds where id = ${holdId}::uuid`,
+    );
+    expect(hold.status).toBe('active');
+  });
+
+  it('a failed assertion rolls everything back', async () => {
+    await loaded(baseMoneyRows(world));
+    await db.execute(
+      sql`insert into money_receipts (id, source_key, scope, cycle, channel, entity_id, state_filer_id, recipient_kind,
+                                      amount_net_cents, gross_cents, voids_cents, refunds_cents, count, count_kind,
+                                      small_group, built_from, earmark_text, through, source_files, source_url,
+                                      filer_status, checked_at)
+          values (${civicId('money_receipts', 'ZZ:2026:ZZ-1:fec:C99999901:state_direct')}::uuid,
+                  'ZZ:2026:ZZ-1:fec:C99999901:state_direct', 'ZZ', 2026, 'state_direct',
+                  ${civicId('donor_entities', fec(FIXTURE_GIVER))}::uuid, 'ZZ-1', 'campaign',
+                  100000, 100000, 0, 0, null, 'none', false, 'state_file', false, '2026-03-31',
+                  array[90000001]::bigint[], 'https://www.fec.gov/data/', 'complete', now())`,
+    );
+    const before = await snapshotMoney(db);
+    const { bundleId, result } = await load(baseMoneyRows(world));
+    expect(result.status).toBe('rejected');
+    expect(firstFailedGate(result)).toBe('money_gate_01');
+    expect(result.stats.gates.find((gate) => gate.name === 'money_gate_01')?.detail).toBe('1 rows');
+    expect(await snapshotMoney(db)).toEqual(before);
+    expect(await stagedCount(db, bundleId)).toBe(0);
+  });
+
+  it('nothing is enqueued', async () => {
+    await loaded(baseMoneyRows(world));
+    const jobs = await one<{ n: number }>(sql`select count(*)::int as n from pgboss.job`);
+    expect(jobs.n).toBe(0);
+  });
+
+  it("staging is the kind's own", async () => {
+    const otherMoney = newId();
+    const full = newId();
+    await db.execute(
+      sql`insert into staging.money_records_rows (bundle_id, kind, file, part, line, id, source_key, data)
+          values (${otherMoney}::uuid, 'money', 'money_scopes', '', 1, null, 'federal', '{}'::jsonb)`,
+    );
+    await db.execute(
+      sql`insert into staging.bundle_rows (bundle_id, file, line, id, source_key, data)
+          values (${full}::uuid, 'offices', 1, null, 'fixture-office', '{}'::jsonb)`,
+    );
+    await loaded(baseMoneyRows(world));
+    expect(await stagedCount(db, otherMoney)).toBe(0);
+    const kept = await one<{ n: number }>(
+      sql`select count(*)::int as n from staging.bundle_rows where bundle_id = ${full}::uuid`,
+    );
+    expect(kept.n).toBe(1);
+    await db.execute(sql`delete from staging.bundle_rows where bundle_id = ${full}::uuid`);
+  });
+
+  it('a sample version loads through every gate', async () => {
+    const result = await loaded(baseMoneyRows(world), {
+      fixture: { version: 'sample-20261116T120000Z-money' },
+    });
+    expect(result.stats.gates.every((gate) => gate.passed)).toBe(true);
+    expect(result.stats.gates).toHaveLength(18);
+  });
+});

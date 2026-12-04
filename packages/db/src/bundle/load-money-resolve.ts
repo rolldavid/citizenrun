@@ -1,0 +1,244 @@
+import type { MoneyFileName } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import type { Db } from '../client.ts';
+import { MONEY_FAILURES_KEPT } from './load-money-stage.ts';
+import type { GateFailure } from './load-money-stage.ts';
+
+// Step 3 of PIPE-money-loader (F9): person keys resolved through people or candidacy_filings and
+// followed along merged_into; rows resting only on a pending `filing:` key skipped and counted;
+// every other key a staged row names checked by an anti-join over staging.
+
+/** The longest merged_into chain a person key may follow before it fails `references`. */
+export const MONEY_MERGE_CHAIN_MAX = 20;
+
+export type PersonResolution = {
+  /** Person key to the surviving person's id. */
+  readonly resolved: ReadonlyMap<string, string>;
+  /** `filing:` keys with no candidacy_filings row yet. */
+  readonly pending: ReadonlySet<string>;
+  /** Every other key that does not resolve, or whose merge chain is too long. */
+  readonly unknown: ReadonlySet<string>;
+};
+
+/** Resolves person keys by F9: `filing:<filing key>` through candidacy_filings to its candidacy's person, any other key through people.source_key, then along merged_into. */
+export async function resolvePersonKeys(
+  db: Db,
+  keys: readonly string[],
+): Promise<PersonResolution> {
+  const resolved = new Map<string, string>();
+  const pending = new Set<string>();
+  const unknown = new Set<string>();
+  if (keys.length === 0) {
+    return { resolved, pending, unknown };
+  }
+  // index: people_source_key_key, candidacy_filings pkey, people pkey (the chain)
+  const rows = await db.execute<{
+    key: string;
+    is_filing: boolean;
+    filing_known: boolean;
+    person_id: string | null;
+    too_long: boolean;
+  }>(
+    sql`with recursive k as (
+          select distinct unnest(${sql.param([...keys])}::text[]) as key
+        ),
+        direct as (
+          select k.key,
+                 k.key like 'filing:%' as is_filing,
+                 f.filing_key is not null as filing_known,
+                 coalesce(p.id, c.person_id) as person_id
+          from k
+          left join people p on k.key not like 'filing:%' and p.source_key = k.key
+          left join candidacy_filings f on k.key like 'filing:%' and f.filing_key = substr(k.key, 8)
+          left join candidacies c on c.id = f.candidacy_id
+        ),
+        chain as (
+          select d.key, d.person_id, 0 as hops from direct d where d.person_id is not null
+          union all
+          select ch.key, p.merged_into, ch.hops + 1
+          from chain ch
+          join people p on p.id = ch.person_id
+          where p.merged_into is not null and ch.hops <= ${MONEY_MERGE_CHAIN_MAX}
+        ),
+        last as (
+          select distinct on (key) key, person_id, hops from chain order by key, hops desc
+        )
+        select d.key, d.is_filing, d.filing_known, l.person_id,
+               coalesce(l.hops > ${MONEY_MERGE_CHAIN_MAX}, false) as too_long
+        from direct d
+        left join last l on l.key = d.key`,
+    'objects',
+  );
+  for (const row of rows) {
+    if (row.person_id !== null && !row.too_long) {
+      resolved.set(row.key, row.person_id);
+    } else if (row.is_filing && !row.filing_known) {
+      pending.add(row.key);
+    } else {
+      unknown.add(row.key);
+    }
+  }
+  return { resolved, pending, unknown };
+}
+
+/** The staged rows of one file of this bundle, as `alias(line, source_key, data)`. */
+export function staged(bundleId: string, file: MoneyFileName): SQL {
+  return sql`(select s.line, s.source_key, s.data from staging.money_records_rows s
+              where s.bundle_id = ${bundleId}::uuid and s.file = ${file} and s.part = '')`;
+}
+
+/** The distinct person keys of the staged finance links and person cycles. */
+export async function stagedPersonKeys(db: Db, bundleId: string): Promise<string[]> {
+  const rows = await db.execute<{ key: string }>(
+    sql`select distinct s.data ->> 'person_key' as key from staging.money_records_rows s
+        where s.bundle_id = ${bundleId}::uuid
+          and s.file in ('finance_filer_links', 'money_person_cycles')
+        order by 1`,
+    'objects',
+  );
+  return rows.map((row) => row.key);
+}
+
+/** The match between a staged receipt `r` and a staged finance link `l` (T-money_receipts). */
+export const RECEIPT_LINK_MATCH = sql`
+  l.data ->> 'scope' = r.data ->> 'scope'
+  and (l.data ->> 'cycle')::int = (r.data ->> 'cycle')::int
+  and (
+    (r.data ->> 'recipient_committee_id' is not null
+      and l.data ->> 'filer_kind' = 'fec_committee'
+      and l.data ->> 'fec_committee_id' = r.data ->> 'recipient_committee_id')
+    or (r.data ->> 'candidate_id' is not null
+      and l.data ->> 'filer_kind' = 'fec_candidate'
+      and l.data ->> 'fec_candidate_id' = r.data ->> 'candidate_id')
+    or (r.data ->> 'state_filer_id' is not null
+      and l.data ->> 'filer_kind' = 'state_filer'
+      and l.data ->> 'state_filer_id' = r.data ->> 'state_filer_id'))`;
+
+/**
+ * Deletes from staging the links and person cycles whose person key is pending, and every staged
+ * receipt that has a matching staged link and whose matching links are all pending (found before
+ * the links are deleted). Returns how many rows were skipped.
+ */
+export async function skipPendingRows(
+  db: Db,
+  bundleId: string,
+  pending: ReadonlySet<string>,
+): Promise<number> {
+  if (pending.size === 0) {
+    return 0;
+  }
+  const keys = sql.param([...pending]);
+  const [receipts] = await db.execute<{ n: number }>(
+    sql`with gone as (
+          delete from staging.money_records_rows r
+          where r.bundle_id = ${bundleId}::uuid and r.file = 'money_receipts'
+            and exists (select 1 from ${staged(bundleId, 'finance_filer_links')} l where ${RECEIPT_LINK_MATCH})
+            and not exists (select 1 from ${staged(bundleId, 'finance_filer_links')} l
+                            where ${RECEIPT_LINK_MATCH}
+                              and (l.data ->> 'person_key') <> all(${keys}::text[]))
+          returning 1
+        )
+        select count(*)::int as n from gone`,
+    'objects',
+  );
+  const [people] = await db.execute<{ n: number }>(
+    sql`with gone as (
+          delete from staging.money_records_rows s
+          where s.bundle_id = ${bundleId}::uuid
+            and s.file in ('finance_filer_links', 'money_person_cycles')
+            and (s.data ->> 'person_key') = any(${keys}::text[])
+          returning 1
+        )
+        select count(*)::int as n from gone`,
+    'objects',
+  );
+  return (receipts?.n ?? 0) + (people?.n ?? 0);
+}
+
+/** A person map as two parallel arrays, for `unnest(keys, ids) as pm(key, id)`. */
+export function personArrays(persons: ReadonlyMap<string, string>): { keys: SQL; ids: SQL } {
+  const entries = [...persons.entries()];
+  return {
+    keys: sql`${sql.param(entries.map(([key]) => key))}`,
+    ids: sql`${sql.param(entries.map(([, id]) => id))}`,
+  };
+}
+
+/** The first MONEY_FAILURES_KEPT `(file, line)` pairs a query yields, in file and line order, and the total. */
+export async function firstFailures(
+  db: Db,
+  query: SQL,
+): Promise<{ failures: GateFailure[]; total: number }> {
+  const rows = await db.execute<{ file: MoneyFileName; line: number; total: number }>(
+    sql`select f.file, f.line, count(*) over ()::int as total
+        from (select distinct q.file, q.line from (${query}) q) f
+        order by f.file, f.line
+        limit ${MONEY_FAILURES_KEPT}`,
+    'objects',
+  );
+  return {
+    failures: rows.map((row) => ({ file: row.file, line: row.line })),
+    total: rows[0]?.total ?? 0,
+  };
+}
+
+/**
+ * The `references` check of step 3 over the staged rows: every entity, group, office, election
+ * and issue a row names resolves, every person key resolves (unknown keys fail), and no two
+ * staged person cycles resolve to one person, scope and cycle.
+ */
+export async function checkReferences(
+  db: Db,
+  bundleId: string,
+  persons: PersonResolution,
+): Promise<{ failures: GateFailure[]; total: number }> {
+  const b = bundleId;
+  const entityStaged = (column: string): SQL =>
+    sql`exists (select 1 from ${staged(b, 'donor_entities')} e where e.source_key = x.data ->> ${column})`;
+  const { keys, ids } = personArrays(persons.resolved);
+  const unknown = sql.param([...persons.unknown]);
+  const query = sql`
+    select 'donor_entities' as file, x.line from ${staged(b, 'donor_entities')} x
+      where x.data ->> 'group_key' is not null
+        and not exists (select 1 from ${staged(b, 'entity_groups')} g where g.source_key = x.data ->> 'group_key')
+    union all
+    select 'donor_entity_names', x.line from ${staged(b, 'donor_entity_names')} x
+      where not ${entityStaged('entity_key')}
+    union all
+    select 'entity_links', x.line from ${staged(b, 'entity_links')} x
+      where not ${entityStaged('from_entity_key')}
+         or (x.data ->> 'to_entity_key' is not null and not ${entityStaged('to_entity_key')})
+    union all
+    select 'money_filers', x.line from ${staged(b, 'money_filers')} x where not ${entityStaged('entity_key')}
+    union all
+    select 'money_receipts', x.line from ${staged(b, 'money_receipts')} x where not ${entityStaged('entity_key')}
+    union all
+    select 'money_comparisons', x.line from ${staged(b, 'money_comparisons')} x where not ${entityStaged('entity_key')}
+    union all
+    select 'label_changes', x.line from ${staged(b, 'label_changes')} x
+      where (x.data ->> 'entity_key' is not null and not ${entityStaged('entity_key')})
+         or (x.data ->> 'issue_id' is not null
+             and not exists (select 1 from issues i where i.id = x.data ->> 'issue_id'))
+    union all
+    select 'money_person_cycles', x.line from ${staged(b, 'money_person_cycles')} x
+      where (x.data ->> 'office_key' is not null
+             and not exists (select 1 from offices o where o.source_key = x.data ->> 'office_key'))
+         or (x.data ->> 'election_key' is not null
+             and not exists (select 1 from elections e where e.source_key = x.data ->> 'election_key'))
+    union all
+    select x.file, x.line from staging.money_records_rows x
+      where x.bundle_id = ${b}::uuid and x.file in ('finance_filer_links', 'money_person_cycles')
+        and (x.data ->> 'person_key') = any(${unknown}::text[])
+    union all
+    select 'money_person_cycles', x.line
+      from ${staged(b, 'money_person_cycles')} x
+      join unnest(${keys}::text[], ${ids}::uuid[]) as pm(key, id) on pm.key = x.data ->> 'person_key'
+      where exists (
+        select 1 from ${staged(b, 'money_person_cycles')} y
+        join unnest(${keys}::text[], ${ids}::uuid[]) as py(key, id) on py.key = y.data ->> 'person_key'
+        where py.id = pm.id and y.line <> x.line
+          and y.data ->> 'scope' = x.data ->> 'scope'
+          and (y.data ->> 'cycle')::int = (x.data ->> 'cycle')::int)`;
+  return firstFailures(db, query);
+}

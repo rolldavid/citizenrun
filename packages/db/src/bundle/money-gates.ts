@@ -1,0 +1,581 @@
+import { looksPersonal } from '@citizenrun/shared';
+import type { KindManifest, MoneyFileName } from '@citizenrun/shared';
+import { ROW_FLOOR_CENTS, medianCents } from '@citizenrun/shared/funding';
+import { FEC_HOSTS, hostAllowed } from '@citizenrun/shared/record';
+import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import type { Db } from '../client.ts';
+import { MONEY_FAILURES_KEPT, failureDetail } from './load-money-stage.ts';
+import type { GateFailure } from './load-money-stage.ts';
+import { RECEIPT_LINK_MATCH, firstFailures, personArrays, staged } from './load-money-resolve.ts';
+
+export type { GateFailure } from './load-money-stage.ts';
+
+// Steps 4 and 5 of PIPE-money-loader: the gates of PIPE-money-loader-gates over the staged rows
+// (`s.data ->> '<column>'`, cast where compared), each an exported function. Money arithmetic
+// is in numeric so `* 1000` and `* 10000` cannot overflow. A detail names `<file>:<line>` and
+// counts, never a value or a key.
+
+export type MoneyGateResult = {
+  readonly name: string;
+  readonly passed: boolean;
+  readonly detail: string | null;
+  readonly failures: readonly GateFailure[];
+};
+export type MoneyGateContext = {
+  readonly db: Db;
+  readonly bundleId: string;
+  readonly manifest: KindManifest;
+  readonly now: Date;
+  /** Person key to resolved person id. */
+  readonly persons: ReadonlyMap<string, string>;
+};
+
+/** The gates of step 4, in the order they run and are recorded; money_gate_08 is checked by `personal_data` at load. */
+export const MONEY_GATE_ORDER: readonly string[] = [
+  'money_gate_01',
+  'money_gate_02',
+  'money_gate_03',
+  'money_gate_04',
+  'money_gate_05',
+  'money_gate_06',
+  'money_gate_07',
+  'money_gate_09',
+  'money_gate_10',
+  'money_gate_11',
+  'money_gate_12',
+  'money_gate_13',
+  'personal_data',
+];
+
+/** Staged rows read in Node are read in pages of this many lines. */
+export const MONEY_GATE_PAGE_ROWS = 5000;
+/** The largest single expenditure a row may hold: $50 million (money_receipts_max_single_check). */
+const MAX_SINGLE_CENTS = 5_000_000_000;
+
+const CONTRIBUTION_STATUS_CHANNELS = [
+  'direct',
+  'earmarked_through',
+  'via_jfc',
+  'jfc_transfer',
+  'bundled_3l',
+  'state_direct',
+];
+const SPENDING_STATUS_CHANNELS = [
+  'ie_support',
+  'ie_oppose',
+  'comm_cost_support',
+  'comm_cost_oppose',
+  'ec',
+  'state_ie',
+];
+const CONTRIBUTION_CHANNELS = [
+  'direct',
+  'earmarked_through',
+  'via_jfc',
+  'jfc_transfer',
+  'bundled_3l',
+];
+const SPENDING_CHANNELS = [
+  'ie_support',
+  'ie_oppose',
+  'comm_cost_support',
+  'comm_cost_oppose',
+  'ec',
+];
+const STATE_CHANNELS = ['state_direct', 'state_ie'];
+
+function result(name: string, found: { failures: GateFailure[]; total: number }): MoneyGateResult {
+  return found.total === 0
+    ? { name, passed: true, detail: null, failures: [] }
+    : {
+        name,
+        passed: false,
+        detail: failureDetail(found.total, found.failures),
+        failures: found.failures.slice(0, MONEY_FAILURES_KEPT),
+      };
+}
+
+async function sqlGate(c: MoneyGateContext, name: string, query: SQL): Promise<MoneyGateResult> {
+  return result(name, await firstFailures(c.db, query));
+}
+
+/** `('a', 'b')` as a text[] parameter for `= any(...)`. */
+const list = (values: readonly string[]): SQL => sql`${sql.param([...values])}::text[]`;
+
+const rows = (c: MoneyGateContext, file: MoneyFileName): SQL => staged(c.bundleId, file);
+
+/** The staged lines of a file, one page after `after`, in line order. */
+async function pageOf<T extends Record<string, unknown>>(
+  c: MoneyGateContext,
+  file: MoneyFileName,
+  columns: SQL,
+  after: number,
+): Promise<(T & { line: number })[]> {
+  // index: money_records_rows pkey
+  return c.db.execute<T & { line: number }>(
+    sql`select s.line, ${columns} from staging.money_records_rows s
+        where s.bundle_id = ${c.bundleId}::uuid and s.file = ${file} and s.part = ''
+          and s.line > ${after}
+        order by s.line
+        limit ${MONEY_GATE_PAGE_ROWS}`,
+    'objects',
+  );
+}
+
+/** Lines of staged receipts whose source_url is off the money host list of L-record-source-hosts. */
+async function receiptsOffHosts(c: MoneyGateContext): Promise<number[]> {
+  const scopes = await c.db.execute<{ scope: string; hosts: string[] | null }>(
+    sql`select s.data ->> 'scope' as scope, s.data -> 'official_hosts' as hosts
+        from ${rows(c, 'money_scopes')} s`,
+    'objects',
+  );
+  const hostsOf = new Map(scopes.map((scope) => [scope.scope, scope.hosts ?? []]));
+  const off: number[] = [];
+  let after = 0;
+  for (;;) {
+    const page = await pageOf<{ scope: string; url: string }>(
+      c,
+      'money_receipts',
+      sql`s.data ->> 'scope' as scope, s.data ->> 'source_url' as url`,
+      after,
+    );
+    for (const row of page) {
+      const allowed = row.scope === 'federal' ? FEC_HOSTS : (hostsOf.get(row.scope) ?? []);
+      if (!hostAllowed(row.url, allowed)) {
+        off.push(row.line);
+      }
+    }
+    const last = page.at(-1);
+    if (last === undefined || page.length < MONEY_GATE_PAGE_ROWS) {
+      return off;
+    }
+    after = last.line;
+  }
+}
+
+/** money_gate_01: every receipt resolves its entity, its filer, a link of its period and each file number; its link is on an allowed host and its name-match flag agrees with its link. */
+export async function moneyGate01(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const offHosts = await receiptsOffHosts(c);
+  const query = sql`
+    select 'money_receipts' as file, r.line from ${rows(c, 'money_receipts')} r
+    where not exists (select 1 from ${rows(c, 'donor_entities')} e where e.source_key = r.data ->> 'entity_key')
+       or not exists (select 1 from ${rows(c, 'money_filers')} f
+                      where f.data ->> 'entity_key' = r.data ->> 'entity_key'
+                        and (f.data ->> 'cycle')::int = (r.data ->> 'cycle')::int)
+       or not exists (
+         select 1 from ${rows(c, 'finance_filer_links')} l
+         where l.data ->> 'scope' = r.data ->> 'scope'
+           and (l.data ->> 'cycle')::int = (r.data ->> 'cycle')::int
+           and ((r.data ->> 'channel' = any(${list(CONTRIBUTION_CHANNELS)})
+                  and l.data ->> 'filer_kind' = 'fec_committee'
+                  and l.data ->> 'fec_committee_id' = r.data ->> 'recipient_committee_id'
+                  and l.data ->> 'fec_designation' in ('P', 'A', 'D', 'J'))
+             or (r.data ->> 'channel' = any(${list(SPENDING_CHANNELS)})
+                  and l.data ->> 'filer_kind' = 'fec_candidate'
+                  and l.data ->> 'fec_candidate_id' = r.data ->> 'candidate_id')
+             or (r.data ->> 'channel' = any(${list(STATE_CHANNELS)})
+                  and l.data ->> 'state_filer_id' = r.data ->> 'state_filer_id')))
+       or exists (
+         select 1 from jsonb_array_elements_text(
+                         case when jsonb_typeof(r.data -> 'source_files') = 'array'
+                              then r.data -> 'source_files' else '[]'::jsonb end) as n(file_number)
+         where not exists (select 1 from ${rows(c, 'money_filings')} m where m.source_key = n.file_number))
+       or (r.data ->> 'channel' = any(${list(STATE_CHANNELS)})
+           and exists (
+             select 1 from ${rows(c, 'finance_filer_links')} l
+             where l.data ->> 'scope' = r.data ->> 'scope'
+               and (l.data ->> 'cycle')::int = (r.data ->> 'cycle')::int
+               and l.data ->> 'state_filer_id' = r.data ->> 'state_filer_id'
+               and (r.data ->> 'matched_by_name')::boolean <> (l.data ->> 'method' = 'name_match')))
+    union all
+    select 'money_receipts', h.line from unnest(${sql.param(offHosts)}::int[]) as h(line)`;
+  return sqlGate(c, 'money_gate_01', query);
+}
+
+/** money_gate_02: a receipt's giver's status for its channel is neither unreconciled nor held, and equals the row's filer_status. */
+export async function moneyGate02(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const query = sql`
+    select 'money_receipts' as file, r.line
+    from ${rows(c, 'money_receipts')} r
+    join ${rows(c, 'money_filers')} f
+      on f.data ->> 'entity_key' = r.data ->> 'entity_key'
+     and (f.data ->> 'cycle')::int = (r.data ->> 'cycle')::int
+    cross join lateral (
+      select case
+        when r.data ->> 'channel' = any(${list(CONTRIBUTION_STATUS_CHANNELS)}) then f.data ->> 'line23_status'
+        when r.data ->> 'channel' = any(${list(SPENDING_STATUS_CHANNELS)}) then f.data ->> 'spend_status'
+      end as status) st
+    where st.status in ('unreconciled', 'held')
+       or (r.data ->> 'filer_status') is distinct from st.status`;
+  return sqlGate(c, 'money_gate_02', query);
+}
+
+/** money_gate_03: a reconciled filer's raw filings equal their line 23 (or within its recorded tolerance); a complete filer's itemised totals are within 0.1% of its summary. */
+export async function moneyGate03(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const num = (column: string): SQL => sql`(f.data ->> ${column})::numeric`;
+  const query = sql`
+    select 'money_filers' as file, f.line from ${rows(c, 'money_filers')} f
+    where (f.data ->> 'line23_status' = 'reconciled' and exists (
+             select 1 from jsonb_array_elements(
+                             case when jsonb_typeof(f.data -> 'raw_filings') = 'array'
+                                  then f.data -> 'raw_filings' else '[]'::jsonb end) as e(filing)
+             cross join lateral (
+               select (e.filing ->> 'rows_cents')::numeric as rows_cents,
+                      (e.filing ->> 'line23_cents')::numeric as line23_cents,
+                      (e.filing ->> 'rows')::numeric as rows) x
+             where (${num('tolerance_bp')} is null and x.rows_cents <> x.line23_cents)
+                or (${num('tolerance_bp')} is not null
+                    and abs(x.rows_cents - x.line23_cents) * 10000 > ${num('tolerance_bp')} * x.line23_cents)
+                or (x.rows = 0 and x.line23_cents <> 0)))
+       or (f.data ->> 'line23_status' = 'complete'
+           and (${num('line23_summary_cents')} is null or ${num('line23_itemised_cents')} is null
+                or abs(${num('line23_itemised_cents')} - ${num('line23_summary_cents')}) * 1000
+                   > ${num('line23_summary_cents')}))
+       or (f.data ->> 'spend_status' = 'complete'
+           and (${num('ie_summary_cents')} is null or ${num('ie_itemised_cents')} is null
+                or abs(${num('ie_itemised_cents')} - ${num('ie_summary_cents')}) * 1000
+                   > ${num('ie_summary_cents')}))`;
+  return sqlGate(c, 'money_gate_03', query);
+}
+
+/** money_gate_04: the provenance of earmarked, direct and via_jfc rows. */
+export async function moneyGate04(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const query = sql`
+    select 'money_receipts' as file, r.line from ${rows(c, 'money_receipts')} r
+    where (r.data ->> 'channel' = 'earmarked_through'
+           and (r.data ->> 'built_from' <> 'raw_filing' or not (r.data ->> 'earmark_text')::boolean))
+       or (r.data ->> 'channel' = 'direct'
+           and ((r.data ->> 'earmark_text')::boolean
+                or exists (select 1 from ${rows(c, 'donor_entities')} e
+                           where e.source_key = r.data ->> 'entity_key'
+                             and e.data ->> 'fec_designation' = 'J')))
+       or (r.data ->> 'channel' = 'via_jfc'
+           and ((r.data ->> 'earmark_text')::boolean
+                or r.data ->> 'jfc_own_cents' is null
+                or (r.data ->> 'jfc_own_cents')::numeric <= 0))`;
+  return sqlGate(c, 'money_gate_04', query);
+}
+
+/** money_gate_05: no two receipts of one row key, no notice dated within a spender's periodic reports, no single expenditure over $50 million. */
+export async function moneyGate05(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const query = sql`
+    select 'money_receipts' as file, r.line
+    from (select r.line,
+                 count(*) over (partition by r.data ->> 'scope', (r.data ->> 'cycle')::int,
+                                  r.data ->> 'recipient_committee_id', r.data ->> 'candidate_id',
+                                  r.data ->> 'state_filer_id', r.data ->> 'entity_key', r.data ->> 'channel',
+                                  r.data ->> 'election', r.data ->> 'via_committee_id', r.data ->> 'position') as same_row,
+                 count(*) over (partition by r.source_key) as same_key
+          from ${rows(c, 'money_receipts')} r) r
+    where r.same_row > 1 or r.same_key > 1
+    union all
+    select 'money_receipts', r.line from ${rows(c, 'money_receipts')} r
+    join ${rows(c, 'money_filers')} f
+      on f.data ->> 'entity_key' = r.data ->> 'entity_key'
+     and (f.data ->> 'cycle')::int = (r.data ->> 'cycle')::int
+    where r.data ->> 'channel' in ('ie_support', 'ie_oppose')
+      and (r.data ->> 'notice_cents')::numeric > 0
+      and r.data ->> 'notices_from' is not null and f.data ->> 'ie_periodic_through' is not null
+      and (r.data ->> 'notices_from')::date <= (f.data ->> 'ie_periodic_through')::date
+    union all
+    select 'money_receipts', r.line from ${rows(c, 'money_receipts')} r
+    where (r.data ->> 'max_single_cents')::numeric > ${MAX_SINGLE_CENTS}`;
+  return sqlGate(c, 'money_gate_05', query);
+}
+
+/** money_gate_06: a row that is not a small group nets its parts, and a refund names its source. */
+export async function moneyGate06(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const num = (column: string): SQL => sql`(r.data ->> ${column})::numeric`;
+  const query = sql`
+    select 'money_receipts' as file, r.line from ${rows(c, 'money_receipts')} r
+    where (not (r.data ->> 'small_group')::boolean
+           and ${num('amount_net_cents')} is distinct from
+               ${num('gross_cents')} - ${num('voids_cents')} - ${num('refunds_cents')})
+       or (${num('refunds_cents')} > 0 and r.data ->> 'refund_source' is null)`;
+  return sqlGate(c, 'money_gate_06', query);
+}
+
+/** money_gate_07: nothing rests on fewer than five individuals, and a small group links only to the committee's FEC page. */
+export async function moneyGate07(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const query = sql`
+    select 'money_receipts' as file, r.line from ${rows(c, 'money_receipts')} r
+    where ((r.data ->> 'small_group')::boolean
+           and (r.data ->> 'amount_net_cents' is not null or r.data ->> 'gross_cents' is not null
+                or r.data ->> 'voids_cents' is not null or r.data ->> 'refunds_cents' is not null
+                or r.data ->> 'count' is not null or r.data ->> 'source_files' is not null
+                or (r.data ->> 'source_url') is distinct from
+                   'https://www.fec.gov/data/committee/' || (r.data ->> 'committee_id') || '/?cycle=' || (r.data ->> 'cycle')))
+       or (r.data ->> 'channel' = 'earmarked_through' and not (r.data ->> 'small_group')::boolean
+           and (r.data ->> 'count')::numeric < 5)
+    union all
+    select 'money_person_cycles', p.line from ${rows(c, 'money_person_cycles')} p
+    where (p.data ->> 'form3l_lobbyist_count')::numeric < 5
+       or (p.data ->> 'form3l_lobbyist_cents' is not null
+           and coalesce((p.data ->> 'form3l_lobbyist_count')::numeric, 0) < 5)
+    union all
+    select 'money_filers', f.line from ${rows(c, 'money_filers')} f
+    where (f.data ->> 'receipts_individual_contributors')::numeric < 5
+       or (f.data ->> 'receipts_individuals_cents' is not null
+           and coalesce((f.data ->> 'receipts_individual_contributors')::numeric, 0) < 5)`;
+  return sqlGate(c, 'money_gate_07', query);
+}
+
+/** money_gate_09: no named row's giver is a payment platform. */
+export async function moneyGate09(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const query = sql`
+    select 'money_receipts' as file, r.line from ${rows(c, 'money_receipts')} r
+    join ${rows(c, 'donor_entities')} e on e.source_key = r.data ->> 'entity_key'
+    where (e.data ->> 'is_platform')::boolean`;
+  return sqlGate(c, 'money_gate_09', query);
+}
+
+/** money_gate_10 at revision 5: a revision 5 bundle carries no topic links, so there is nothing to check. */
+export function moneyGate10(): Promise<MoneyGateResult> {
+  return Promise.resolve({
+    name: 'money_gate_10',
+    passed: true,
+    detail: 'no entity_topic_links file at revision 5',
+    failures: [],
+  });
+}
+
+/** money_gate_11 at revision 5: no issue has a topic list, so no scope may have its topic lines live. */
+export async function moneyGate11(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const query = sql`
+    select 'money_scopes' as file, s.line from ${rows(c, 'money_scopes')} s
+    where (s.data ->> 'topic_lines_live')::boolean`;
+  return sqlGate(c, 'money_gate_11', query);
+}
+
+/** money_gate_12: every person with rows has a person cycle, a covered federal cycle has a campaign link, and a race is covered for all or none. */
+export async function moneyGate12(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const { keys, ids } = personArrays(c.persons);
+  const query = sql`
+    with pm as (select * from unnest(${keys}::text[], ${ids}::uuid[]) as pm(key, id)),
+    links as (
+      select l.line, l.data, pm.id as person_id from ${rows(c, 'finance_filer_links')} l
+      join pm on pm.key = l.data ->> 'person_key'),
+    cycles as (
+      select p.line, p.data, pm.id as person_id from ${rows(c, 'money_person_cycles')} p
+      join pm on pm.key = p.data ->> 'person_key')
+    select 'money_receipts' as file, r.line from ${rows(c, 'money_receipts')} r
+    join links l on ${RECEIPT_LINK_MATCH}
+      and (r.data ->> 'recipient_committee_id' is null or l.data ->> 'fec_designation' in ('P', 'A', 'D', 'J'))
+    where not exists (
+      select 1 from cycles p
+      where p.person_id = l.person_id
+        and p.data ->> 'scope' = r.data ->> 'scope'
+        and (p.data ->> 'cycle')::int = (r.data ->> 'cycle')::int)
+    union all
+    select 'money_person_cycles', p.line from cycles p
+    where p.data ->> 'scope' = 'federal' and p.data ->> 'coverage' = 'covered'
+      and not exists (
+        select 1 from links l
+        where l.person_id = p.person_id and l.data ->> 'scope' = 'federal'
+          and (l.data ->> 'cycle')::int = (p.data ->> 'cycle')::int
+          and l.data ->> 'fec_designation' in ('P', 'A'))
+    union all
+    select 'money_person_cycles', p.line from ${rows(c, 'money_person_cycles')} p
+    where p.data ->> 'election_key' is not null
+      and exists (select 1 from ${rows(c, 'money_person_cycles')} q
+                  where q.data ->> 'election_key' = p.data ->> 'election_key'
+                    and q.data ->> 'coverage' = 'covered')
+      and exists (select 1 from ${rows(c, 'money_person_cycles')} q
+                  where q.data ->> 'election_key' = p.data ->> 'election_key'
+                    and q.data ->> 'coverage' not in ('covered', 'no_registration'))`;
+  return sqlGate(c, 'money_gate_12', query);
+}
+
+/** The qualifying receipts of a comparison `c`: its entity, cycle and channel, not a small group, at least ROW_FLOOR_CENTS. */
+const QUALIFYING = sql`
+  r.data ->> 'entity_key' = c.data ->> 'entity_key'
+  and (r.data ->> 'cycle')::int = (c.data ->> 'cycle')::int
+  and r.data ->> 'channel' = c.data ->> 'channel'
+  and not (r.data ->> 'small_group')::boolean
+  and (r.data ->> 'amount_net_cents')::numeric >= ${ROW_FLOOR_CENTS}`;
+
+const sameNumber = (stored: number | null, computed: number | null): boolean => stored === computed;
+
+/** money_gate_13: every comparison equals its recomputation from the bundle's receipts and the live officeholders. */
+export async function moneyGate13(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const groups = await c.db.execute<{
+    line: number;
+    campaigns_count: number | null;
+    median_cents: string | null;
+    amounts: string[];
+  }>(
+    sql`select c.line, (c.data ->> 'campaigns_count')::int as campaigns_count,
+               c.data ->> 'median_cents' as median_cents,
+               coalesce((
+                 select array_agg(a.amount::text order by a.amount) from (
+                   select sum((r.data ->> 'amount_net_cents')::numeric) as amount
+                   from ${rows(c, 'money_receipts')} r
+                   where ${QUALIFYING}
+                     and exists (
+                       select 1 from ${rows(c, 'finance_filer_links')} l
+                       where l.data ->> 'filer_kind' = 'fec_committee'
+                         and l.data ->> 'link_kind' = 'campaign'
+                         and l.data ->> 'campaign_group' = c.data ->> 'campaign_group'
+                         and l.data ->> 'fec_committee_id' = r.data ->> 'recipient_committee_id'
+                         and (l.data ->> 'cycle')::int = (c.data ->> 'cycle')::int)
+                   group by r.data ->> 'recipient_committee_id') a), '{}') as amounts
+        from ${rows(c, 'money_comparisons')} c
+        where c.data ->> 'campaign_group' <> 'all'
+        order by c.line`,
+    'objects',
+  );
+  const failing: number[] = [];
+  for (const group of groups) {
+    const amounts = group.amounts.map(Number);
+    const median = group.median_cents === null ? null : Number(group.median_cents);
+    if (
+      !sameNumber(group.campaigns_count, amounts.length) ||
+      !sameNumber(median, medianCents(amounts))
+    ) {
+      failing.push(group.line);
+    }
+  }
+  const { keys, ids } = personArrays(c.persons);
+  // index: officeholders_office (the join), offices pkey
+  const reach = sql`
+    with pm as (select * from unnest(${keys}::text[], ${ids}::uuid[]) as pm(key, id))
+    select 'money_comparisons' as file, c.line from ${rows(c, 'money_comparisons')} c
+    cross join lateral (
+      select
+        count(distinct oh.person_id) filter (where o.office_type_id = 'us-house')::int as house,
+        count(distinct oh.person_id) filter (where o.office_type_id = 'us-senate')::int as senate
+      from officeholders oh
+      join offices o on o.id = oh.office_id and o.retired_at is null
+        and o.office_type_id in ('us-house', 'us-senate')
+      where oh.until is null
+        and oh.person_id in (
+          select pm.id from ${rows(c, 'finance_filer_links')} l
+          join pm on pm.key = l.data ->> 'person_key'
+          where l.data ->> 'filer_kind' = 'fec_committee'
+            and l.data ->> 'fec_designation' in ('P', 'A')
+            and (l.data ->> 'cycle')::int = (c.data ->> 'cycle')::int
+            and exists (select 1 from ${rows(c, 'money_receipts')} r
+                        where ${QUALIFYING}
+                          and r.data ->> 'recipient_committee_id' = l.data ->> 'fec_committee_id'))) n
+    left join ${rows(c, 'money_filers')} f
+      on f.data ->> 'entity_key' = c.data ->> 'entity_key'
+     and (f.data ->> 'cycle')::int = (c.data ->> 'cycle')::int
+    where c.data ->> 'campaign_group' = 'all'
+      and ((c.data ->> 'officeholders_house')::int is distinct from n.house
+           or (c.data ->> 'officeholders_senate')::int is distinct from n.senate
+           or (c.data ->> 'channel' in ('ie_support', 'ie_oppose')
+               and ((c.data ->> 'spender_total_cents')::numeric
+                      is distinct from (f.data ->> 'ie_summary_cents')::numeric
+                    or (c.data ->> 'spender_candidate_count')::int
+                      is distinct from (f.data ->> 'ie_candidate_count')::int)))
+    union all
+    select 'money_comparisons', g.line from unnest(${sql.param(failing)}::int[]) as g(line)`;
+  return sqlGate(c, 'money_gate_13', reach);
+}
+
+/** Every string value of a JSON value, at any depth; object keys are not values. */
+function* strings(value: unknown): Generator<string> {
+  if (typeof value === 'string') {
+    yield value;
+  } else if (Array.isArray(value)) {
+    for (const item of value) {
+      yield* strings(item);
+    }
+  } else if (typeof value === 'object' && value !== null) {
+    for (const item of Object.values(value)) {
+      yield* strings(item);
+    }
+  }
+}
+
+/** `personal_data`: no string of any staged row matches the personal-data patterns (money_gate_08 at load). */
+export async function personalDataGate(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const failures: GateFailure[] = [];
+  let total = 0;
+  let after: { file: string; line: number } = { file: '', line: 0 };
+  for (;;) {
+    // index: money_records_rows pkey
+    const page = await c.db.execute<{ file: MoneyFileName; line: number; data: unknown }>(
+      sql`select s.file, s.line, s.data from staging.money_records_rows s
+          where s.bundle_id = ${c.bundleId}::uuid and s.part = ''
+            and (s.file, s.line) > (${after.file}, ${after.line})
+          order by s.file, s.line
+          limit ${MONEY_GATE_PAGE_ROWS}`,
+      'objects',
+    );
+    for (const row of page) {
+      for (const text of strings(row.data)) {
+        if (looksPersonal(text)) {
+          total += 1;
+          if (failures.length < MONEY_FAILURES_KEPT) {
+            failures.push({ file: row.file, line: row.line });
+          }
+          break;
+        }
+      }
+    }
+    const last = page.at(-1);
+    if (last === undefined || page.length < MONEY_GATE_PAGE_ROWS) {
+      break;
+    }
+    after = { file: last.file, line: last.line };
+  }
+  return result('personal_data', { failures, total });
+}
+
+const GATES: Readonly<Record<string, (c: MoneyGateContext) => Promise<MoneyGateResult>>> = {
+  money_gate_01: moneyGate01,
+  money_gate_02: moneyGate02,
+  money_gate_03: moneyGate03,
+  money_gate_04: moneyGate04,
+  money_gate_05: moneyGate05,
+  money_gate_06: moneyGate06,
+  money_gate_07: moneyGate07,
+  money_gate_09: moneyGate09,
+  money_gate_10: moneyGate10,
+  money_gate_11: moneyGate11,
+  money_gate_12: moneyGate12,
+  money_gate_13: moneyGate13,
+  personal_data: personalDataGate,
+};
+
+/** Runs every gate of MONEY_GATE_ORDER, all of them, in order. */
+export async function runMoneyGates(c: MoneyGateContext): Promise<MoneyGateResult[]> {
+  const results: MoneyGateResult[] = [];
+  for (const name of MONEY_GATE_ORDER) {
+    const gate = GATES[name];
+    if (gate !== undefined) {
+      results.push(await gate(c));
+    }
+  }
+  return results;
+}
+
+/**
+ * money_gate_14, a hold: for each staged scope and each of its cycles below current_cycle, the
+ * staged receipts of that scope and cycle are fewer than 95% of the live ones (none live: no hold).
+ */
+export async function moneyGate14(
+  c: MoneyGateContext,
+): Promise<{ readonly holds: readonly string[] }> {
+  // index: money_receipts_row_key (scope, cycle prefix)
+  const found = await c.db.execute<{ scope: string; cycle: number; staged: number; live: number }>(
+    sql`select sc.data ->> 'scope' as scope, cy.cycle,
+               (select count(*) from ${rows(c, 'money_receipts')} r
+                where r.data ->> 'scope' = sc.data ->> 'scope'
+                  and (r.data ->> 'cycle')::int = cy.cycle)::int as staged,
+               (select count(*) from money_receipts m
+                where m.scope = sc.data ->> 'scope' and m.cycle = cy.cycle)::int as live
+        from ${rows(c, 'money_scopes')} sc
+        cross join lateral (
+          select v::int as cycle from jsonb_array_elements_text(sc.data -> 'cycles') as t(v)) cy
+        where cy.cycle < (sc.data ->> 'current_cycle')::int
+        order by 1, 2`,
+    'objects',
+  );
+  const holds = found
+    .filter((row) => row.live > 0 && row.staged * 100 < row.live * 95)
+    .map((row) => `money_gate_14:${row.scope}:${String(row.cycle)}`);
+  return { holds };
+}
