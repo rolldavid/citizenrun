@@ -39,9 +39,9 @@ function fixtureJson(name: string): unknown {
   return JSON.parse(fixtureText(name)) as unknown;
 }
 
-const PAGE = fixtureText('fixture-page.txt');
-const ENTRY_B: QueueEntry = QueueEntrySchema.parse(fixtureJson('pass-b-entry.json'));
-const PASS_A = FindingsFileSchema.parse(fixtureJson('A.json'));
+const PAGE = fixtureText('zz-fixture-page.txt');
+const ENTRY_B: QueueEntry = QueueEntrySchema.parse(fixtureJson('zz-pass-b-entry.json'));
+const PASS_A = FindingsFileSchema.parse(fixtureJson('zz-A.json'));
 const SHA = ENTRY_B.text_sha256;
 
 type Scripted = { readonly status: number; readonly body: unknown };
@@ -162,7 +162,7 @@ async function otherEntry(bucket: DataBucket, seed: string): Promise<QueueEntry>
 
 describe('runLocalSecondPass', () => {
   it('skipped without an endpoint', async () => {
-    const s = await server({ [CHAT]: [ok('chat-ok.json')] });
+    const s = await server({ [CHAT]: [ok('zz-chat-ok.json')] });
     const memory = await seeded();
     const before = memory.keys();
     const { bucket, calls } = spied(memory);
@@ -225,7 +225,7 @@ describe('runLocalSecondPass', () => {
   });
 
   it('the request', async () => {
-    const s = await server({ [CHAT]: [ok('chat-ok.json')], [SHOW]: [NOT_FOUND] });
+    const s = await server({ [CHAT]: [ok('zz-chat-ok.json')], [SHOW]: [NOT_FOUND] });
     const bucket = await seeded();
     await runLocalSecondPass(fixtureContext(bucket), options({ endpoint: s.endpoint }));
     const chats = s.chats();
@@ -277,7 +277,7 @@ describe('runLocalSecondPass', () => {
   });
 
   it('writes L.json with model and quantisation', async () => {
-    const s = await server({ [CHAT]: [ok('chat-ok.json')], [SHOW]: [ok('ollama-show.json')] });
+    const s = await server({ [CHAT]: [ok('zz-chat-ok.json')], [SHOW]: [ok('zz-ollama-show.json')] });
     const bucket = await seeded();
     const { log, lines } = captureLogger();
     const result = await runLocalSecondPass(
@@ -328,7 +328,7 @@ describe('runLocalSecondPass', () => {
   });
 
   it('records the served model when it differs', async () => {
-    const answer = fixtureJson('chat-ok.json') as Record<string, unknown>;
+    const answer = fixtureJson('zz-chat-ok.json') as Record<string, unknown>;
     const s = await server({
       [CHAT]: [{ status: 200, body: { ...answer, model: 'gemma4:12b-it-q4_K_M' } }],
     });
@@ -339,9 +339,9 @@ describe('runLocalSecondPass', () => {
 
   it('quantisation from llama.cpp', async () => {
     const s = await server({
-      [CHAT]: [ok('chat-ok.json')],
+      [CHAT]: [ok('zz-chat-ok.json')],
       [SHOW]: [NOT_FOUND],
-      [PROPS]: [ok('llamacpp-props.json')],
+      [PROPS]: [ok('zz-llamacpp-props.json')],
     });
     const bucket = await seeded();
     const result = await runLocalSecondPass(
@@ -354,7 +354,7 @@ describe('runLocalSecondPass', () => {
 
   it('quantisation from the default settings of an older llama.cpp', async () => {
     const s = await server({
-      [CHAT]: [ok('chat-ok.json')],
+      [CHAT]: [ok('zz-chat-ok.json')],
       [PROPS]: [
         {
           status: 200,
@@ -368,7 +368,7 @@ describe('runLocalSecondPass', () => {
       await runLocalSecondPass(fixtureContext(bucket), options({ endpoint: s.endpoint })),
     ).toMatchObject({ quantisation: null });
     const t = await server({
-      [CHAT]: [ok('chat-ok.json')],
+      [CHAT]: [ok('zz-chat-ok.json')],
       [PROPS]: [
         {
           status: 200,
@@ -383,7 +383,7 @@ describe('runLocalSecondPass', () => {
   });
 
   it('quantisation not stated', async () => {
-    const s = await server({ [CHAT]: [ok('chat-ok.json')], [SHOW]: [NOT_FOUND] });
+    const s = await server({ [CHAT]: [ok('zz-chat-ok.json')], [SHOW]: [NOT_FOUND] });
     const bucket = await seeded();
     const result = await runLocalSecondPass(
       fixtureContext(bucket),
@@ -395,7 +395,7 @@ describe('runLocalSecondPass', () => {
   });
 
   it('keeps only grounded findings', async () => {
-    const s = await server({ [CHAT]: [ok('chat-ungrounded.json')] });
+    const s = await server({ [CHAT]: [ok('zz-chat-ungrounded.json')] });
     const bucket = await seeded();
     await runLocalSecondPass(fixtureContext(bucket), options({ endpoint: s.endpoint }));
     const file = await readLocalFindings(bucket, SHA);
@@ -406,7 +406,7 @@ describe('runLocalSecondPass', () => {
   });
 
   it('bad output leaves the entry', async () => {
-    for (const name of ['chat-not-json.json', 'chat-wrong-schema.json']) {
+    for (const name of ['zz-chat-not-json.json', 'zz-chat-wrong-schema.json']) {
       const s = await server({ [CHAT]: [ok(name)] });
       const bucket = await seeded();
       const result = await runLocalSecondPass(
@@ -428,7 +428,7 @@ describe('runLocalSecondPass', () => {
     await writeQueue(bucket, [ENTRY_B, second, passAEntry]);
     const queued = await readQueue(bucket);
     const s = await server({
-      [CHAT]: [ok('chat-ok.json'), { status: 500, body: { error: 'model crashed' } }],
+      [CHAT]: [ok('zz-chat-ok.json'), { status: 500, body: { error: 'model crashed' } }],
     });
     const result = await runLocalSecondPass(
       fixtureContext(bucket),
@@ -470,7 +470,7 @@ describe('runLocalSecondPass', () => {
   });
 
   it('dry run sends and writes nothing', async () => {
-    const s = await server({ [CHAT]: [ok('chat-ok.json')] });
+    const s = await server({ [CHAT]: [ok('zz-chat-ok.json')] });
     const memory = await seeded();
     const { bucket, calls } = spied(memory);
     const result = await runLocalSecondPass(
@@ -545,7 +545,7 @@ describe('bake-off mode', () => {
         },
       ]),
     );
-    const s = await server({ [CHAT]: [ok('chat-ok.json')], [SHOW]: [ok('ollama-show.json')] });
+    const s = await server({ [CHAT]: [ok('zz-chat-ok.json')], [SHOW]: [ok('zz-ollama-show.json')] });
     const result = await runLocalSecondPass(
       fixtureContext(bucket),
       options({ endpoint: s.endpoint, texts, labels, out }),
@@ -605,7 +605,7 @@ describe('bake-off mode', () => {
         },
       ]),
     );
-    const s = await server({ [CHAT]: [ok('chat-ok.json')] });
+    const s = await server({ [CHAT]: [ok('zz-chat-ok.json')] });
     expect(
       await runLocalSecondPass(
         fixtureContext(bucket),
@@ -635,7 +635,7 @@ describe('bake-off mode', () => {
       labels,
       jsonl([{ text_sha256: SHA, ref: 'o1', field: 'pay_amount', quote: 'a quote' }]),
     );
-    const s = await server({ [CHAT]: [ok('chat-ok.json')] });
+    const s = await server({ [CHAT]: [ok('zz-chat-ok.json')] });
     const error = await refusal(
       runLocalSecondPass(
         fixtureContext(bucket),
@@ -700,9 +700,9 @@ describe('scoring', () => {
 
 describe('the pure parts', () => {
   it('parseLocalResponse reads the findings of a chat completion', () => {
-    expect(parseLocalResponse(fixtureJson('chat-ok.json'))?.findings).toHaveLength(2);
-    expect(parseLocalResponse(fixtureJson('chat-not-json.json'))).toBeNull();
-    expect(parseLocalResponse(fixtureJson('chat-wrong-schema.json'))).toBeNull();
+    expect(parseLocalResponse(fixtureJson('zz-chat-ok.json'))?.findings).toHaveLength(2);
+    expect(parseLocalResponse(fixtureJson('zz-chat-not-json.json'))).toBeNull();
+    expect(parseLocalResponse(fixtureJson('zz-chat-wrong-schema.json'))).toBeNull();
     expect(parseLocalResponse({ choices: [] })).toBeNull();
     expect(parseLocalResponse('not an object')).toBeNull();
   });

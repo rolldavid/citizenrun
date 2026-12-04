@@ -23,14 +23,14 @@ import {
   fixtureTallies,
   fixtureType,
   noOffices,
-} from './__fixtures__/coverage-report/stats.fixtures.ts';
-import type { StateOverride } from './__fixtures__/coverage-report/stats.fixtures.ts';
+} from './__fixtures__/coverage-report/zz-stats.fixtures.ts';
+import type { StateOverride } from './__fixtures__/coverage-report/zz-stats.fixtures.ts';
 import {
   ZY_SELECTION_CITATION,
   ZZ_SELECTION_CITATION,
   zyTemplateOutput,
   zzTemplateOutput,
-} from './__fixtures__/coverage-report/template-zz.fixtures.ts';
+} from './__fixtures__/coverage-report/zz-template.fixtures.ts';
 import { writeZzBundle, zzBundleRows } from './__fixtures__/coverage-report/zz-bundle.fixtures.ts';
 import {
   CoverageReportError,

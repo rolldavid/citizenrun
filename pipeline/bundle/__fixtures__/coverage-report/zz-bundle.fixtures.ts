@@ -36,7 +36,7 @@ import {
   proof,
   track,
 } from '../../testing/rows.ts';
-import { FIXTURE_AS_OF, FIXTURE_VERSION } from './stats.fixtures.ts';
+import { FIXTURE_AS_OF, FIXTURE_VERSION } from './zz-stats.fixtures.ts';
 
 export const ZZ_ZONE = 'America/Los_Angeles';
 export const ZZ_COUNTY = 'fixture:county:zz-1';
