@@ -56,3 +56,28 @@
   source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-4.html
   quote: The second zone, the eastern standard time zone, includes that part of the United States that is west of 67°30″ W. longitude and east of the boundary line described in § 71.5, and includes all of the State of Maine, but does not include any part of the Commonwealth of Puerto Rico.
   citation: 49 CFR 71.4
+
+- state: NE
+  default: America/Chicago
+  county_overrides:
+    - { county_geoid: '31005', zone: America/Denver }
+    - { county_geoid: '31007', zone: America/Denver }
+    - { county_geoid: '31013', zone: America/Denver }
+    - { county_geoid: '31029', zone: America/Denver }
+    - { county_geoid: '31033', zone: America/Denver }
+    - { county_geoid: '31045', zone: America/Denver }
+    - { county_geoid: '31049', zone: America/Denver }
+    - { county_geoid: '31057', zone: America/Denver }
+    - { county_geoid: '31069', zone: America/Denver }
+    - { county_geoid: '31075', zone: America/Denver }
+    - { county_geoid: '31091', zone: America/Denver }
+    - { county_geoid: '31101', zone: America/Denver }
+    - { county_geoid: '31105', zone: America/Denver }
+    - { county_geoid: '31123', zone: America/Denver }
+    - { county_geoid: '31135', zone: America/Denver }
+    - { county_geoid: '31157', zone: America/Denver }
+    - { county_geoid: '31161', zone: America/Denver }
+    - { county_geoid: '31165', zone: America/Denver }
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-7.html
+  quote: thence south along the range line between Rs. 30 and 31 W. to the southwest corner of sec. 19, T. 33 N., R. 30 W.; thence easterly along section lines to the northeast corner of sec. 29, T. 33 N., R. 30 W.; thence southerly along section lines with their offsets to the northeast corner of sec. 17, T. 32 N., R. 30 W.; thence westerly along section lines to the northwest corner of sec. 18, T. 32 N., R. 30 W.; thence southerly along the range line to the southwest corner of T. 31 N., R. 30 W.; thence easterly along the township line to the northeast corner of T. 30 N., R. 30 W.; thence southerly along the range line to the southwest corner of T. 29 N., R. 29 W.; thence westerly along the township line to the northwest corner of sec. 4, T. 28 N., R. 30 W.; thence southerly along section lines to the southwest corner of sec. 33, T. 28 N., R. 30 W.; thence easterly along the township line to the northeast corner of sec. 4, T. 27 N., R. 30 W.; thence southerly along section lines to the southwest corner of sec. 22, T. 26 N., R. 30 W.; thence easterly along section lines to the southeast corner of sec. 24, T. 26 N., R. 30 W.; thence southerly along the range line to the north line of Thomas County; thence westerly along the north line of Thomas County to the west line of Thomas County; thence south along the west line of Thomas County to the north line of McPherson County; thence west along the north line of McPherson County to the west line of McPherson County; thence south along the west line of McPherson County to the north line of Keith County; thence east along the north line of Keith County to the west line of Lincoln County; thence south along the west line of Lincoln County to the north line of Hayes County; thence west along the north lines of Hayes County to the west line of Hayes County; thence south along the west line of Hayes and Hitchcock Counties to the Nebraska-Kansas boundary.
+  citation: 49 CFR 71.7(c)

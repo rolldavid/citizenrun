@@ -2,6 +2,13 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import * as entry from './index.ts';
 import { STATE_MODULES } from './states/index.ts';
+import { neCountiesPart } from './states/ne/counties.ts';
+import { neCourtsPart } from './states/ne/courts.ts';
+import { neMunicipalPart } from './states/ne/municipal.ts';
+import { nePartyPart } from './states/ne/party.ts';
+import { neSchoolsPart } from './states/ne/schools.ts';
+import { neSpecialDistrictsPart } from './states/ne/special-districts.ts';
+import { neStatewidePart } from './states/ne/statewide.ts';
 
 describe('@citizenrun/rules', () => {
   it('the five pilot states have modules', async () => {
@@ -13,7 +20,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(8);
+      expect(STATE_MODULES.size).toBe(9);
     });
   });
 
@@ -27,7 +34,47 @@ describe('@citizenrun/rules', () => {
         expect(rules?.schedules.length ?? 0).toBeGreaterThan(0);
         expect(rules?.trackSets.length ?? 0).toBeGreaterThan(0);
       }
-      expect([...STATE_MODULES.keys()]).toEqual(['CA', 'IL', 'LA', 'NC', 'OH', 'TX', 'VA', 'WA']);
+      expect([...STATE_MODULES.keys()]).toEqual([
+        'CA',
+        'IL',
+        'LA',
+        'NC',
+        'NE',
+        'OH',
+        'TX',
+        'VA',
+        'WA',
+      ]);
+    });
+  });
+
+  it('rulesFor returns NE', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('NE');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('NE');
+      expect(STATE_MODULES.get('NE')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...neStatewidePart.schedules,
+        ...neCountiesPart.schedules,
+        ...neMunicipalPart.schedules,
+        ...neSchoolsPart.schedules,
+        ...neSpecialDistrictsPart.schedules,
+        ...neCourtsPart.schedules,
+        ...nePartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...neStatewidePart.trackSets,
+        ...neCountiesPart.trackSets,
+        ...neMunicipalPart.trackSets,
+        ...neSchoolsPart.trackSets,
+        ...neSpecialDistrictsPart.trackSets,
+        ...neCourtsPart.trackSets,
+        ...nePartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('ne_legislature');
+      expect(rules?.trackSets).toContain('ne_county_partisan');
     });
   });
 

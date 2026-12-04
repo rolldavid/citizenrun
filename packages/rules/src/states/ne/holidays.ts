@@ -108,16 +108,19 @@ function observed(date: IsoDate): IsoDate {
 
 /**
  * Every holiday whose observed day falls in `year` (New Year's Day of the next year on a Saturday is
- * observed on 31 December of this one). RangeError outside 2022 to 2100.
+ * observed on 31 December of this one). A roll near New Year reads the calendar of the year before
+ * the served years, so 2021 is served too, without Juneteenth, which the list gained only from
+ * 18 April 2022. RangeError outside 2021 to 2100.
  */
 export function neHolidays(year: number): HolidayCalendar {
-  if (!Number.isInteger(year) || year < FIRST_SERVED_YEAR || year > LAST_SERVED_YEAR) {
+  if (!Number.isInteger(year) || year < FIRST_SERVED_YEAR - 1 || year > LAST_SERVED_YEAR) {
     throw new RangeError(`${STATE}: no holiday list for ${String(year)}`);
   }
   const prefix = `${String(year)}-`;
   const holidays = [...statutoryHolidays(year), ...statutoryHolidays(year + 1)]
     .map((holiday) => ({ ...holiday, date: observed(holiday.date) }))
     .filter((holiday) => holiday.date.startsWith(prefix))
+    .filter((holiday) => holiday.citation !== JUNETEENTH || holiday.date >= JUNETEENTH_FROM)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   return { state: STATE, year, holidays };
 }
