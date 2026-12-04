@@ -85,7 +85,9 @@ const PG_CLIENT = [
   'echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"',
 ] as const;
 const YEARLY = '23 6 20 10 *';
-const WEEKLY = '41 5 * * 1';
+const DAILY = '41 5 * * *';
+/** The step that gives housekeeping the UTC weekday, so it keeps running on Mondays only. */
+const WEEKDAY_STEP = 'echo "weekday=$(date -u +%u)" >> "$GITHUB_OUTPUT"';
 const MONTHLY = '13 4 1 * *';
 const READY = "vars.RAILWAY_STAGING_READY == 'true'";
 
@@ -107,7 +109,7 @@ function runs(flow: Workflow, id: string): string[] {
 
 describe('pipeline-base.yml', () => {
   it('pipeline-base.yml has the three crons and no push trigger', () => {
-    expect(base.on.schedule.map((entry) => entry.cron)).toEqual([YEARLY, WEEKLY, MONTHLY]);
+    expect(base.on.schedule.map((entry) => entry.cron)).toEqual([YEARLY, DAILY, MONTHLY]);
     expect(Object.keys(base.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
   });
 
@@ -137,9 +139,9 @@ describe('pipeline-base.yml', () => {
       base: [YEARLY, 'base', 360],
       'base-us': [YEARLY, 'base', 120],
       lean: [YEARLY, 'lean', 360],
-      known: [WEEKLY, 'known', 180],
-      people: [WEEKLY, 'people', 300],
-      housekeeping: [WEEKLY, 'housekeeping', 60],
+      known: [DAILY, 'known', 180],
+      people: [DAILY, 'people', 300],
+      housekeeping: [DAILY, 'housekeeping', 60],
       coops: [MONTHLY, 'coops', 300],
     };
     for (const [id, [cron, command, minutes]] of Object.entries(expected)) {
@@ -199,8 +201,29 @@ describe('pipeline-base.yml', () => {
       'pnpm run pipeline people --state "$STATES"',
       'pnpm run pipeline people --state US',
     ]);
-    expect(runs(base, 'housekeeping')).toEqual(['pnpm run pipeline housekeeping']);
+    expect(runs(base, 'housekeeping')).toEqual([WEEKDAY_STEP, 'pnpm run pipeline housekeeping']);
     expect(runs(base, 'coops')).toEqual(['pnpm run pipeline coops --state "$STATES"']);
+  });
+
+  it('the holder jobs run daily and housekeeping keeps its Monday', () => {
+    for (const id of ['known', 'people', 'housekeeping']) {
+      expect(holds(job(base, id).if, { schedule: DAILY, name: 'schedule', command: '' }), id).toBe(
+        true,
+      );
+    }
+    const steps = job(base, 'housekeeping').steps;
+    const day = steps.find((step) => step.run?.trim() === WEEKDAY_STEP);
+    expect(day?.id).toBe('day');
+    const command = steps.find((step) => step.run?.trim() === 'pnpm run pipeline housekeeping');
+    expect(command?.if).toBe(
+      "${{ github.event_name == 'workflow_dispatch' || steps.day.outputs.weekday == '1' }}",
+    );
+    expect(steps.indexOf(day ?? {})).toBeLessThan(steps.indexOf(command ?? {}));
+    // Only the housekeeping command is gated by the weekday.
+    for (const [id, entry] of Object.entries(base.jobs)) {
+      if (id === 'housekeeping') continue;
+      expect(JSON.stringify(entry), id).not.toContain('steps.day');
+    }
   });
 
   it('every job takes its states from the dispatch input, all by default', () => {
@@ -316,7 +339,7 @@ describe('the lean job of pipeline-base.yml', () => {
     expect(JSON.stringify(lean)).not.toMatch(/FEC_API_KEY|ANTHROPIC|artifact/);
     // It runs on the yearly schedule after base-us, and when base-us was skipped by a dispatch.
     expect(holds(lean.if, { schedule: YEARLY, name: 'schedule', command: '' })).toBe(true);
-    expect(holds(lean.if, { schedule: WEEKLY, name: 'schedule', command: '' })).toBe(false);
+    expect(holds(lean.if, { schedule: DAILY, name: 'schedule', command: '' })).toBe(false);
     expect(
       holds(lean.if, { schedule: YEARLY, name: 'schedule', command: '', planResult: 'failure' }),
     ).toBe(false);
@@ -424,7 +447,11 @@ describe('both pipeline workflows', () => {
         expect(client.length === 0 || entry.services !== undefined, `${file} ${id}`).toBe(true);
         for (const step of steps) {
           expect(step.uses, `${file} ${id}`).toBeUndefined();
-          if (!(PG_CLIENT as readonly string[]).includes(step.run?.trim() ?? '')) {
+          const run = step.run?.trim() ?? '';
+          // Housekeeping's weekday step is the one other command: it keeps housekeeping on Mondays.
+          const weekday =
+            file === 'pipeline-base.yml' && id === 'housekeeping' && run === WEEKDAY_STEP;
+          if (!(PG_CLIENT as readonly string[]).includes(run) && !weekday) {
             expect(step.run, `${file} ${id}`).toMatch(/^pnpm /);
           }
         }
