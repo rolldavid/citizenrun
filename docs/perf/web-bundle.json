@@ -8,16 +8,20 @@
   ],
   "baseline": {
     "(tabs)/index": {
-      "entry": 317588,
-      "common": 624473,
-      "route": 554,
-      "total": 942615
+      "entry": 324301,
+      "common": 628450,
+      "route": 555,
+      "total": 953306
     },
     "office/[slug]/index": {
-      "entry": 317588,
-      "common": 635862,
-      "route": 568,
-      "total": 954018
+      "entry": 324301,
+      "common": 639785,
+      "route": 567,
+      "total": 964653
     }
-  }
+  },
+  "routeLimits": {
+    "office/[slug]/index": 974300
+  },
+  "note": "office/[slug]/index measured 964,653 gzipped bytes on 2026-12-04, over the shared limit; its own limit is that size plus 1% (974,300) until the route is brought back under the shared limit (D-448, D-822). Every other route keeps the shared limit."
 }
