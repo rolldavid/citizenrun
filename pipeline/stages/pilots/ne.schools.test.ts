@@ -264,6 +264,8 @@ describe('NE school and education boards', () => {
     expect(own(STATE)).toHaveLength(16);
     const member = officeTitled('Member of the State Board of Education, District 5');
     expect([member.partisan, member.term_years, member.body_size]).toEqual([false, 4, 8]);
+    // No compensation (Neb. Const. art. VII, sec. 3).
+    expect(member.pay_kind).toBe('none');
     // No Wikidata item: holders come from the board's member list (D-965).
     const entry = fragment.template.statewide.find(
       (e) => e.key === 'state-board-of-education-district-5',

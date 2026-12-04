@@ -1614,7 +1614,13 @@ statewide:
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=VII-3'
+      quote: 'they shall receive no compensation, but shall be reimbursed their actual expense incurred in the performance of their duties.'
+      citation: 'Neb. Const. art. VII, sec. 3'
     pay_range: null
     benefits: null
     eligibility:
@@ -1676,7 +1682,13 @@ statewide:
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=VII-3'
+      quote: 'they shall receive no compensation, but shall be reimbursed their actual expense incurred in the performance of their duties.'
+      citation: 'Neb. Const. art. VII, sec. 3'
     pay_range: null
     benefits: null
     eligibility:
@@ -1738,7 +1750,13 @@ statewide:
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=VII-3'
+      quote: 'they shall receive no compensation, but shall be reimbursed their actual expense incurred in the performance of their duties.'
+      citation: 'Neb. Const. art. VII, sec. 3'
     pay_range: null
     benefits: null
     eligibility:
@@ -1800,7 +1818,13 @@ statewide:
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=VII-3'
+      quote: 'they shall receive no compensation, but shall be reimbursed their actual expense incurred in the performance of their duties.'
+      citation: 'Neb. Const. art. VII, sec. 3'
     pay_range: null
     benefits: null
     eligibility:
@@ -1862,7 +1886,13 @@ statewide:
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=VII-3'
+      quote: 'they shall receive no compensation, but shall be reimbursed their actual expense incurred in the performance of their duties.'
+      citation: 'Neb. Const. art. VII, sec. 3'
     pay_range: null
     benefits: null
     eligibility:
@@ -1924,7 +1954,13 @@ statewide:
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=VII-3'
+      quote: 'they shall receive no compensation, but shall be reimbursed their actual expense incurred in the performance of their duties.'
+      citation: 'Neb. Const. art. VII, sec. 3'
     pay_range: null
     benefits: null
     eligibility:
@@ -1986,7 +2022,13 @@ statewide:
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=VII-3'
+      quote: 'they shall receive no compensation, but shall be reimbursed their actual expense incurred in the performance of their duties.'
+      citation: 'Neb. Const. art. VII, sec. 3'
     pay_range: null
     benefits: null
     eligibility:
@@ -2048,7 +2090,13 @@ statewide:
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=VII-3'
+      quote: 'they shall receive no compensation, but shall be reimbursed their actual expense incurred in the performance of their duties.'
+      citation: 'Neb. Const. art. VII, sec. 3'
     pay_range: null
     benefits: null
     eligibility:
