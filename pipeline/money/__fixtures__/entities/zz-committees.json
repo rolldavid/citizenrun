@@ -1,0 +1,88 @@
+{
+  "about": "Made-up committee tables for the entity tests, over the committees of zz-cm.txt: the summary rows, the organisation pairs of the individual-contributions stream and the affiliated transfers.",
+  "summaries": [
+    {
+      "cycle": 2026,
+      "committeeId": "C99000002",
+      "line23Cents": null,
+      "coverageEnd": "2026-09-30",
+      "totalReceiptsCents": 100000000,
+      "individualContributionsCents": 60000000,
+      "otherCommitteeContributionsCents": 10000000,
+      "partyContributionsCents": 0,
+      "totalDisbursementsCents": 90000000
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99000012",
+      "line23Cents": null,
+      "coverageEnd": "2026-09-30",
+      "totalReceiptsCents": 50000000,
+      "individualContributionsCents": 1000000,
+      "otherCommitteeContributionsCents": 4000000,
+      "partyContributionsCents": 500000,
+      "totalDisbursementsCents": 40000000
+    }
+  ],
+  "orgPairs": [
+    { "recipient": "C99000002", "orgName": "FIXTURE HOLDINGS LLC", "cents": 26600000, "cycle": 2026 },
+    { "recipient": "C99000002", "orgName": "FIXTURE SMALL DONOR CORP", "cents": 2000000, "cycle": 2026 },
+    { "recipient": "C99000012", "orgName": "FIXTURE UNION", "cents": 3000000, "cycle": 2026 }
+  ],
+  "transfers": [
+    {
+      "source": "oth",
+      "cycle": 2026,
+      "committeeId": "C99000003",
+      "reportType": "Q2",
+      "amendment": "N",
+      "electionCode": null,
+      "transactionType": "24G",
+      "entityType": "PAC",
+      "date": "2026-05-01",
+      "amountCents": 25000000,
+      "otherId": "C99000001",
+      "candidateId": null,
+      "fileNumber": 1900101,
+      "memo": false,
+      "earmark": false,
+      "transactionId": null
+    },
+    {
+      "source": "oth",
+      "cycle": 2026,
+      "committeeId": "C99000001",
+      "reportType": "Q2",
+      "amendment": "N",
+      "electionCode": null,
+      "transactionType": "18G",
+      "entityType": "PAC",
+      "date": "2026-05-02",
+      "amountCents": 25000000,
+      "otherId": "C99000003",
+      "candidateId": null,
+      "fileNumber": 1900102,
+      "memo": false,
+      "earmark": false,
+      "transactionId": null
+    },
+    {
+      "source": "oth",
+      "cycle": 2026,
+      "committeeId": "C99000001",
+      "reportType": "Q3",
+      "amendment": "N",
+      "electionCode": null,
+      "transactionType": "24G",
+      "entityType": "PAC",
+      "date": "2026-08-01",
+      "amountCents": 1500000,
+      "otherId": "C99000099",
+      "candidateId": null,
+      "fileNumber": 1900103,
+      "memo": false,
+      "earmark": false,
+      "transactionId": null
+    }
+  ]
+}

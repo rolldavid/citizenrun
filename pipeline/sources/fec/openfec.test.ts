@@ -2,11 +2,17 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { makeFetcher, removeStateDirs, robotsAnswer } from '../../lib/fetch/test-fakes.ts';
-import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createRunContext } from '../../lib/runner.ts';
+import {
+  FIXTURE_ENV,
+  fixtureContext,
+  quietLog,
+} from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
-import { filingsUrl, listF3xFilings } from './openfec.ts';
+import { affiliatedCommitteeNames, committeesUrl, filingsUrl, listF3xFilings } from './openfec.ts';
 
 const DIR = join(import.meta.dirname, '__fixtures__');
+const ENTITY_FIXTURES = join(import.meta.dirname, '..', '..', 'money', '__fixtures__', 'entities');
 const KEY = 'fixture-openfec-key';
 const NOW = new Date('2026-11-30T12:00:00.000Z');
 
@@ -94,5 +100,112 @@ describe('the OpenFEC filing list', () => {
     expect(await listF3xFilings(ctx, KEY, 'C00797670', 2026, state)).toBeNull();
     expect(state.rateLimited).toBe(false);
     expect(transport.pages('api.open.fec.gov')).toEqual([]);
+  });
+});
+
+describe('affiliatedCommitteeNames', () => {
+  const ids = (n: number) =>
+    Array.from({ length: n }, (_, i) => `C99${String(i + 1).padStart(6, '0')}`);
+
+  function keyedContext(
+    fetcher: Parameters<typeof fixtureContext>[0]['fetcher'],
+    bucket: Parameters<typeof fixtureContext>[0]['bucket'],
+    log = quietLog(),
+  ) {
+    return createRunContext({
+      env: { ...FIXTURE_ENV, FEC_API_KEY: KEY },
+      now: NOW,
+      bucket,
+      fetcher,
+      log,
+    });
+  }
+
+  it('with no key, makes no request and says no_key', async () => {
+    const { fetcher, transport, bucket } = await makeFetcher({
+      handler: () => ({ status: 200, body: '{}' }),
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+    expect(await affiliatedCommitteeNames(ctx, ids(3))).toEqual({ skipped: 'no_key' });
+    expect(transport.requests).toEqual([]);
+  });
+
+  it('the key travels in X-Api-Key and never in the URL; NONE and blank read as null', async () => {
+    const body = await readFile(join(ENTITY_FIXTURES, 'zz-openfec-affiliated.json'), 'utf8');
+    expect(body).not.toContain(KEY);
+    const { log, lines } = captureLogger();
+    const { fetcher, transport, bucket } = await makeFetcher({
+      log,
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? robotsAnswer(url)
+          : { status: 200, headers: { 'content-type': 'application/json' }, body },
+    });
+    const ctx = keyedContext(fetcher, bucket, log);
+    const names = await affiliatedCommitteeNames(ctx, ['C99000002', 'C99000001', 'C99000003']);
+    expect(names).toEqual(
+      new Map([
+        ['C99000001', 'FIXTURE MEMBERSHIP ORGANISATION'],
+        ['C99000002', null],
+        ['C99000003', null],
+      ]),
+    );
+    const requests = transport.pages('api.open.fec.gov');
+    expect(requests.map((req) => req.url)).toEqual([
+      committeesUrl(['C99000001', 'C99000002', 'C99000003']),
+    ]);
+    expect(requests[0]?.url).toBe(
+      'https://api.open.fec.gov/v1/committees/?committee_id=C99000001&committee_id=C99000002&committee_id=C99000003&per_page=100',
+    );
+    for (const req of requests) {
+      expect(req.url).not.toContain('api_key');
+      expect(req.url).not.toContain(KEY);
+      expect(req.headers['X-Api-Key']).toBe(KEY);
+    }
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain(KEY);
+  });
+
+  it('120 ids make two calls, of 100 and 20 ids', async () => {
+    const { fetcher, transport, bucket } = await makeFetcher({
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? robotsAnswer(url)
+          : {
+              status: 200,
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({
+                results: url.searchParams
+                  .getAll('committee_id')
+                  .map((id) => ({ committee_id: id, affiliated_committee_name: 'NONE' })),
+              }),
+            },
+    });
+    const names = await affiliatedCommitteeNames(keyedContext(fetcher, bucket), ids(120));
+    const requests = transport.pages('api.open.fec.gov');
+    expect(
+      requests.map((req) => new URL(req.url).searchParams.getAll('committee_id').length),
+    ).toEqual([100, 20]);
+    expect(names instanceof Map ? names.size : null).toBe(120);
+  });
+
+  it('a 429 stops the later calls of the run', async () => {
+    const { fetcher, transport, bucket } = await makeFetcher({
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? robotsAnswer(url)
+          : { status: 429, body: 'OVER_RATE_LIMIT' },
+    });
+    const ctx = keyedContext(fetcher, bucket);
+    expect(await affiliatedCommitteeNames(ctx, ids(250))).toEqual({ skipped: 'rate_limited' });
+    const sent = transport.pages('api.open.fec.gov');
+    expect(sent.length).toBeGreaterThan(0);
+    // Only the first call's ids were asked for: the 429 stopped the second and third calls.
+    expect(
+      sent.every((req) =>
+        new URL(req.url).searchParams.getAll('committee_id').includes('C99000001'),
+      ),
+    ).toBe(true);
+    expect(await affiliatedCommitteeNames(ctx, ids(3))).toEqual({ skipped: 'rate_limited' });
+    expect(transport.pages('api.open.fec.gov')).toHaveLength(sent.length);
   });
 });
