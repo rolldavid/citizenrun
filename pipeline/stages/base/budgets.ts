@@ -1,8 +1,11 @@
-// Unit budgets (PIPE-budgets, P8-14): loaded only from a government-finance file with one
-// column of each unit's total expenditure and one of a unit id equal to the listing's PID6.
+// Unit budgets (PIPE-budgets, P8-14): a school district's from the school finance file (D-942);
+// every other unit's only from a government-finance file with one column of each unit's total
+// expenditure and one of a unit id equal to the listing's PID6.
 import type { Readable } from 'node:stream';
 import type { FieldMetaRow } from '@citizenrun/shared';
 import { readDelimited } from '../../lib/csv.ts';
+import type { SchoolBudget } from '../../sources/school-finance.ts';
+import type { UnitKind } from './listing.ts';
 
 export const GOV_FINANCE_DATASET = 'gov-finance';
 export const GOV_FINANCE_YEAR = 2022;
@@ -80,12 +83,24 @@ export async function readBudgets(
   return { budgets, reason: headed ? null : 'an empty file', skipped };
 }
 
-/** The budget fields of a unit's row: the file's total in cents and the census year, or null. */
+/**
+ * The budget fields of a unit's row, or null. A school district (an independent or a dependent
+ * school system of the listing) takes its own figure and fiscal year from the school finance
+ * file, never its parent's; every other unit takes the government-finance file's total and the
+ * census year.
+ */
 export function budgetFields(
   budgets: ReadonlyMap<string, Budget>,
-  pid6: string,
+  schoolBudgets: ReadonlyMap<string, SchoolBudget>,
+  unit: { readonly pid6: string; readonly kind: UnitKind },
 ): { budget_cents: number | null; budget_year: number | null; meta: FieldMetaRow | null } {
-  const found = budgets.get(pid6);
+  if (unit.kind === 'school_district') {
+    const school = schoolBudgets.get(unit.pid6);
+    return school === undefined
+      ? { budget_cents: null, budget_year: null, meta: null }
+      : { budget_cents: school.cents, budget_year: school.year, meta: school.meta };
+  }
+  const found = budgets.get(unit.pid6);
   return found === undefined
     ? { budget_cents: null, budget_year: null, meta: null }
     : { budget_cents: found.cents, budget_year: GOV_FINANCE_YEAR, meta: found.meta };
