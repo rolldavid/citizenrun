@@ -69,3 +69,85 @@ export function amendmentOf(recordType: string): FilingHeader['amendment'] {
   const last = recordType.trim().toUpperCase().slice(-1);
   return last === 'A' || last === 'T' ? last : 'N';
 }
+
+/** The header fields `readFilingHeader` reads; the caller knows the file number it asked for. */
+export type FilingHeaderFields = Omit<FilingHeader, 'fileNumber'>;
+
+const SEPARATOR = '\u001c';
+const YYYYMMDD = /^(\d{4})(\d{2})(\d{2})$/;
+
+/** The first `count` lines, split on '\n' only with one trailing '\r' removed, empty lines skipped. */
+function firstLines(bytes: Uint8Array, count: number): string[] {
+  const decoder = new TextDecoder('utf-8', { fatal: false });
+  const out: string[] = [];
+  let start = 0;
+  while (out.length < count && start < bytes.length) {
+    let end = bytes.indexOf(0x0a, start);
+    if (end < 0) {
+      end = bytes.length;
+    }
+    const text = decoder.decode(bytes.subarray(start, end));
+    const line = text.endsWith('\r') ? text.slice(0, -1) : text;
+    if (line !== '') {
+      out.push(line);
+    }
+    start = end + 1;
+  }
+  return out;
+}
+
+/** `YYYY-MM-DD`, null for an empty field, undefined for a value that is not a real date. */
+function headerDate(value: string | undefined): string | null | undefined {
+  const text = (value ?? '').trim();
+  if (text === '') {
+    return null;
+  }
+  const match = YYYYMMDD.exec(text);
+  if (match === null) {
+    return undefined;
+  }
+  const iso = `${match[1] ?? ''}-${match[2] ?? ''}-${match[3] ?? ''}`;
+  const date = new Date(`${iso}T00:00:00.000Z`);
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== iso ? undefined : iso;
+}
+
+/**
+ * Reads only the HDR line and the form's first line (PIPE-fec-reader rule 6): the form, the
+ * amendment indicator, the report code, the coverage dates and the file number amended. No line
+ * after the form line is decoded, so no row of the filing is read.
+ */
+export function readFilingHeader(
+  bytes: Uint8Array,
+  mapping: FecMapping,
+): FilingHeaderFields | { error: 'version_unsupported' | 'malformed_line' } {
+  const [hdrText, formText] = firstLines(bytes, 2);
+  if (hdrText === undefined || formText === undefined) {
+    return { error: 'malformed_line' };
+  }
+  const hdr = parseHdr(hdrText.split(SEPARATOR), mapping);
+  if ('error' in hdr) {
+    return hdr;
+  }
+  const fields = formText.split(SEPARATOR);
+  const formCode = (fields[0] ?? '').trim();
+  const names = fieldsFor(mapping, formCode, hdr.version) ?? [];
+  const value = (name: string): string | undefined => {
+    const at = names.indexOf(name);
+    return at < 0 ? undefined : fields[at];
+  };
+  const coverageFrom = headerDate(value('coverage_from_date'));
+  const coverageThrough = headerDate(value('coverage_through_date'));
+  if (coverageFrom === undefined || coverageThrough === undefined) {
+    return { error: 'malformed_line' };
+  }
+  const reportCode = (value('report_code') ?? '').trim();
+  return {
+    version: hdr.version,
+    form: formOf(formCode),
+    amendment: amendmentOf(formCode),
+    reportType: reportCode === '' ? null : reportCode,
+    coverageFrom,
+    coverageThrough,
+    amendsFileNumber: hdr.amendsFileNumber,
+  };
+}
