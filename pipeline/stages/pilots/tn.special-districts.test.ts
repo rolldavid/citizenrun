@@ -30,8 +30,10 @@ const FIXTURE = join(
 );
 
 // One saved unit per block of the fragment.
+const INDIAN_CREEK_WATERSHED = 'census:134961'; // 63 - FLOOD CONTROL
 const BLOUNT_SOIL = 'census:156841'; // 88 - SOIL AND WATER CONSERVATION
 const STEWART_SOIL = 'census:157067'; // 99 - OTHER MULTI-FUNCTION DISTRICTS
+const CHEATHAM_RAILROAD = 'census:156856'; // 03 - MISCELLANEOUS COMMERCIAL ACTIVITIES
 // And four that no block classifies.
 const BLOUNT_FIRE = 'census:218156'; // 24 - LOCAL FIRE PROTECTION
 const TUCKALEECHEE_UTILITY = 'census:156842'; // 91 - WATER SUPPLY UTILITY
@@ -127,8 +129,10 @@ describe('Tennessee special districts', () => {
       ...tnSpecialDistrictsPart.trackSets,
     ]);
     expect(template.special_districts.map((b) => [b.key, b.elected.value])).toEqual([
+      ['watershed-district', false],
       ['soil-and-water-conservation-district', false],
       ['soil-and-water-conservation-district-other-function', false],
+      ['railroad-authority', false],
     ]);
   });
 
@@ -138,6 +142,15 @@ describe('Tennessee special districts', () => {
     // office or a placeholder, whichever listing function it carries.
     expect(offices(BLOUNT_SOIL)).toEqual([]);
     expect(offices(STEWART_SOIL)).toEqual([]);
+  });
+
+  it('each saved unit expands to its offices: an appointed board gets none', () => {
+    // 69-6-122(d)(2)(A): watershed district directors are "appointed or reappointed" as the
+    // board's bylaws provide; 7-56-203(a)(2)(A): a railroad authority's board is the member
+    // governments' mayors and members "selected by the governing body" of each. Both blocks are
+    // `elected: false`, so neither unit gets an office or a placeholder.
+    expect(offices(INDIAN_CREEK_WATERSHED)).toEqual([]);
+    expect(offices(CHEATHAM_RAILROAD)).toEqual([]);
   });
 
   it('a utility district follows its selection rule', () => {
@@ -163,8 +176,10 @@ describe('Tennessee special districts', () => {
 
   it('elections follow the schedules: no special district has a contest', () => {
     for (const key of [
+      INDIAN_CREEK_WATERSHED,
       BLOUNT_SOIL,
       STEWART_SOIL,
+      CHEATHAM_RAILROAD,
       BLOUNT_FIRE,
       TUCKALEECHEE_UTILITY,
       NORTH_STEWART_UTILITY,

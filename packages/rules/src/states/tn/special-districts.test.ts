@@ -1,7 +1,7 @@
 // Tennessee's special-district part alone (D-950). The family has no public election: soil and
-// water conservation district supervisors are elected by landowners and every other kind is a
-// placeholder, so the part exports no schedule, no track set and no run plan, and no fixture holds
-// a contest of this family.
+// water conservation district supervisors are elected by landowners, watershed district directors
+// and railroad authority boards are appointed, and every other kind is a placeholder, so the part
+// exports no schedule, no track set and no run plan, and no fixture holds a contest of this family.
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import {
