@@ -21,10 +21,11 @@ function row(
 }
 
 /**
- * One case per rule. The inquiry's list has not been read (its office texts are not known yet), so
- * each case takes an office's title and its parish or municipality from the context; the school
- * board and municipal council seats, whose context offices stand for the whole body, take the
- * office forms the rules name.
+ * One case per rule. The export's forms (`OfficeTitle` and `OfficeTitleDescription` as the saved copy
+ * writes them) are used for the seats the saved copy lists, with the district number of an office in
+ * the context; the other cases take an office's title and its parish or municipality from the
+ * context; the school board and municipal council seats, whose context offices stand for the whole
+ * body, take the office forms the rules name.
  */
 const CASES: readonly {
   rule: string;
@@ -49,6 +50,28 @@ const CASES: readonly {
     jurisdiction: 'Louisiana',
     date: '2026-11-03',
     slug: 'la-louisiana-u-s-representative-congressional-district-1',
+  },
+  {
+    rule: 'us-house',
+    office: 'U. S. Representative',
+    district: '1st Congressional District',
+    jurisdiction: null,
+    date: '2026-11-03',
+    slug: 'la-louisiana-u-s-representative-congressional-district-1',
+  },
+  {
+    rule: 'state-senate',
+    office: 'State Senator',
+    district: '1st Senatorial District',
+    jurisdiction: null,
+    slug: 'la-louisiana-state-senate-district-1',
+  },
+  {
+    rule: 'municipal',
+    office: 'Councilman',
+    district: 'District  B, City of Abbeville',
+    jurisdiction: 'City of Abbeville',
+    slug: 'la-abbeville-city',
   },
   {
     rule: 'state-senate',

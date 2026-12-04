@@ -1,0 +1,19 @@
+{
+  "url": "https://voterportal.sos.la.gov/candidateinquiry",
+  "fetchedAt": "2026-12-04T11:39:16.000Z",
+  "sha256": "aedae30b9f8627adbe67b636243989543433d27441f18c4d56cc43cb7bfb0f40",
+  "contentType": "text/csv",
+  "originalSha256": "8a9bc965df22705b2a0bd89bf5950c9a02a538fd923c76be16838d906cf4d940",
+  "transformations": [
+    "kept the header line and data rows 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 16, 17, 18, 20, 21, 23, 24, 25 of 26, in file order",
+    "column Address overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column City overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column State overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Zip overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Address Mismatch overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Phone overwritten with 555-0100 in every kept row",
+    "column Email Address overwritten with fixture@example.test in every kept row",
+    "columns Race and Gender emptied in every kept row",
+    "CRLF line ends converted to LF"
+  ]
+}

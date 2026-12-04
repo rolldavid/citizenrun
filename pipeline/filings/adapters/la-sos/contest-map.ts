@@ -1,6 +1,7 @@
 // Louisiana's contest map (PIPE-filings contest maps): a candidate inquiry row's office text placed on
 // the offices of the state's stage outputs. The rules are written over the titles of Louisiana's
-// stage-output offices; the inquiry's own office texts replace them once its list has been read.
+// stage-output offices, and the forms the inquiry's export writes (its `OfficeTitle` followed by its
+// `OfficeTitleDescription`, as `U. S. Representative 5th Congressional District`).
 // Each rule reads `normaliseOfficeText` of the office and district texts; a parish office is placed
 // within the parish the row names (a parish is a county in the Census listing, compared with the
 // word "Parish" removed). A rule places a row only when exactly one office qualifies (an office with
@@ -25,6 +26,16 @@ function named(m: RegExpExecArray, group: string): string {
 /** `District 4`, `, District 4` after an office's name. */
 const DISTRICT = String.raw`,? district (?<n>\d{1,3})`;
 
+/** The export's own form after an office's name: `5th Congressional District`, `14th Senatorial District`. */
+function ordinalDistrict(kind: string): string {
+  return String.raw` (?<o>\d{1,3})(?:st|nd|rd|th) ${kind} district`;
+}
+
+/** The seat number a rule read: `District 4` or `4th ... District`. */
+function seatNumber(m: RegExpExecArray): number {
+  return Number(named(m, 'n') || named(m, 'o'));
+}
+
 /** The one qualifying office's slug: alone, or the only one with an election on the row's date; else null. */
 function pickOne(
   offices: readonly ContestOffice[],
@@ -47,7 +58,7 @@ function pickOne(
 /** A seat of a state-wide body by its TIGER district: `tiger:<layer>:22` and the number padded to `width` digits. */
 function numberedSeat(officeTypeId: string, layer: 'cd' | 'sldu' | 'sldl', width: number) {
   return (m: RegExpExecArray, row: AllowedFilingRow, parse: ParseContext): string | null => {
-    const districtKey = `tiger:${layer}:${STATE_FIPS}${String(Number(named(m, 'n'))).padStart(width, '0')}`;
+    const districtKey = `tiger:${layer}:${STATE_FIPS}${String(seatNumber(m)).padStart(width, '0')}`;
     return pickOne(
       parse.offices.filter(
         (office) => office.officeTypeId === officeTypeId && office.districtKey === districtKey,
@@ -163,13 +174,13 @@ export const LA_CONTEST_RULES: readonly ContestRule[] = [
   {
     id: 'us-house',
     test: rx(
-      String.raw`(?:u\.? ?s\.?|united states) representative(?:,? congressional)?${DISTRICT}`,
+      String.raw`(?:u\.? ?s\.?|united states) representative(?:(?:,? congressional)?${DISTRICT}|${ordinalDistrict('congressional')})`,
     ),
     resolve: numberedSeat('us-house', 'cd', 2),
   },
   {
     id: 'state-senate',
-    test: rx(String.raw`state senator${DISTRICT}`),
+    test: rx(String.raw`state senator(?:${DISTRICT}|${ordinalDistrict('senatorial')})`),
     resolve: numberedSeat('state-senate', 'sldu', 3),
   },
   {
