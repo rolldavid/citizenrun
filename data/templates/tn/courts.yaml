@@ -1,11 +1,300 @@
 # Tennessee courts family (D-950): the courts of Shelby County that its election commission lists
-# on the ballot. Every other court is not yet written; see the family record.
+# on the ballot, and the 32 judicial districts as county unions for the offices elected by district.
+# The appellate courts and the other districts' courts wait on the code's own text.
 schema_version: 1
 state: TN
 calendar_pages:
   - url: https://www.electionsshelbytn.gov/upcoming-elections/
     scope: county
     notes: "Shelby County Election Commission: key dates and offices of each election, the county's judicial offices among them"
+county_sets:
+  - id: 'court-judicial-district-1'
+    name: 'Judicial District 1'
+    counties:
+      - '47019'
+      - '47091'
+      - '47171'
+      - '47179'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 1 (Carter, Johnson, Unicoi, and Washington)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-2'
+    name: 'Judicial District 2'
+    counties:
+      - '47163'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 2 (Sullivan)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-3'
+    name: 'Judicial District 3'
+    counties:
+      - '47059'
+      - '47063'
+      - '47067'
+      - '47073'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 3 (Greene, Hamblen, Hancock, and Hawkins)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-4'
+    name: 'Judicial District 4'
+    counties:
+      - '47029'
+      - '47057'
+      - '47089'
+      - '47155'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 4 (Cocke, Grainger, Jefferson, and Sevier)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-5'
+    name: 'Judicial District 5'
+    counties:
+      - '47009'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 5 (Blount)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-6'
+    name: 'Judicial District 6'
+    counties:
+      - '47093'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 6 (Knox)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-7'
+    name: 'Judicial District 7'
+    counties:
+      - '47001'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 7 (Anderson)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-8'
+    name: 'Judicial District 8'
+    counties:
+      - '47013'
+      - '47025'
+      - '47049'
+      - '47151'
+      - '47173'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 8 (Campbell, Claiborne, Fentress, Scott, and Union)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-9'
+    name: 'Judicial District 9'
+    counties:
+      - '47105'
+      - '47121'
+      - '47129'
+      - '47145'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 9 (Loudon, Meigs, Morgan, and Roane)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-10'
+    name: 'Judicial District 10'
+    counties:
+      - '47011'
+      - '47107'
+      - '47123'
+      - '47139'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 10 (Bradley, McMinn, Monroe, and Polk)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-11'
+    name: 'Judicial District 11'
+    counties:
+      - '47065'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 11 (Hamilton)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-12'
+    name: 'Judicial District 12'
+    counties:
+      - '47007'
+      - '47051'
+      - '47061'
+      - '47115'
+      - '47143'
+      - '47153'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 12 (Bledsoe, Franklin, Grundy, Marion, Rhea, and Sequatchie)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-13'
+    name: 'Judicial District 13'
+    counties:
+      - '47027'
+      - '47035'
+      - '47041'
+      - '47133'
+      - '47137'
+      - '47141'
+      - '47185'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 13 (Clay, Cumberland, DeKalb, Overton, Pickett, Putnam, and White)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-14'
+    name: 'Judicial District 14'
+    counties:
+      - '47031'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 14 (Coffee)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-15'
+    name: 'Judicial District 15'
+    counties:
+      - '47087'
+      - '47111'
+      - '47159'
+      - '47169'
+      - '47189'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 15 (Jackson, Macon, Smith, Trousdale, and Wilson)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-16'
+    name: 'Judicial District 16'
+    counties:
+      - '47015'
+      - '47149'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 16 (Cannon and Rutherford)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-17'
+    name: 'Judicial District 17'
+    counties:
+      - '47003'
+      - '47103'
+      - '47117'
+      - '47127'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 17 (Bedford, Lincoln, Marshall, and Moore)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-18'
+    name: 'Judicial District 18'
+    counties:
+      - '47165'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 18 (Sumner)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-19'
+    name: 'Judicial District 19'
+    counties:
+      - '47125'
+      - '47147'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 19 (Montgomery and Robertson)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-20'
+    name: 'Judicial District 20'
+    counties:
+      - '47037'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 20 (Davidson)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-21'
+    name: 'Judicial District 21'
+    counties:
+      - '47187'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 21 (Williamson)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-22'
+    name: 'Judicial District 22'
+    counties:
+      - '47055'
+      - '47099'
+      - '47119'
+      - '47181'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 22 (Giles, Lawrence, Maury, and Wayne)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-23'
+    name: 'Judicial District 23'
+    counties:
+      - '47021'
+      - '47043'
+      - '47083'
+      - '47085'
+      - '47161'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 23 (Cheatham, Dickson, Houston, Humphreys, and Stewart)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-24'
+    name: 'Judicial District 24'
+    counties:
+      - '47005'
+      - '47017'
+      - '47039'
+      - '47071'
+      - '47079'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 24 (Benton, Carroll, Decatur, Hardin, and Henry)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-25'
+    name: 'Judicial District 25'
+    counties:
+      - '47047'
+      - '47069'
+      - '47097'
+      - '47109'
+      - '47167'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 25 (Fayette, Hardeman, Lauderdale, McNairy, and Tipton)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-26'
+    name: 'Judicial District 26'
+    counties:
+      - '47023'
+      - '47077'
+      - '47113'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 26 (Chester, Henderson, and Madison)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-27'
+    name: 'Judicial District 27'
+    counties:
+      - '47131'
+      - '47183'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 27 (Obion and Weakley)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-28'
+    name: 'Judicial District 28'
+    counties:
+      - '47033'
+      - '47053'
+      - '47075'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 28 (Crockett, Gibson, and Haywood)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-29'
+    name: 'Judicial District 29'
+    counties:
+      - '47045'
+      - '47095'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 29 (Dyer and Lake)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-30'
+    name: 'Judicial District 30'
+    counties:
+      - '47157'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 30 (Shelby)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-31'
+    name: 'Judicial District 31'
+    counties:
+      - '47175'
+      - '47177'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 31 (Van Buren and Warren)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
+  - id: 'court-judicial-district-32'
+    name: 'Judicial District 32'
+    counties:
+      - '47081'
+      - '47101'
+      - '47135'
+    source_url: 'https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWCMap2025.pdf'
+    quote: 'District 32 (Hickman, Lewis, and Perry)'
+    citation: 'Tenn. Code Ann. 16-2-506; Comptroller of the Treasury, Judicial District (Counties) for Fiscal Year 2025'
 government_types:
   - key: county
     offices:
@@ -19,17 +308,17 @@ government_types:
         seats:
           arrangement: at_large
           count:
-            value: 9
-            source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
-            quote: 'Circuit Court Judge, Division I Circuit Court Judge, Division II Circuit Court Judge, Division III Circuit Court Judge, Division IV Circuit Court Judge, Division V Circuit Court Judge, Division VI Circuit Court Judge, Division VII Circuit Court Judge, Division VIII Circuit Court Judge, Division IX'
-            citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+            value: 8
+            source_url: https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWC2026Update.pdf
+            quote: 'Public Chapter 977 (2024) eliminated one division of the circuit court and one division of the criminal court in the 30th Judicial District (Shelby County), effective September 1, 2024.'
+            citation: '2024 Tenn. Pub. Acts ch. 977, as the Comptroller of the Treasury reports it: the 9 divisions on the August 4, 2022 ballot less the one eliminated'
           district_count: null
           label_pattern: null
         body_size:
-          value: 9
-          source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
-          quote: 'Circuit Court Judge, Division I Circuit Court Judge, Division II Circuit Court Judge, Division III Circuit Court Judge, Division IV Circuit Court Judge, Division V Circuit Court Judge, Division VI Circuit Court Judge, Division VII Circuit Court Judge, Division VIII Circuit Court Judge, Division IX'
-          citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+          value: 8
+          source_url: https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWC2026Update.pdf
+          quote: 'Public Chapter 977 (2024) eliminated one division of the circuit court and one division of the criminal court in the 30th Judicial District (Shelby County), effective September 1, 2024.'
+          citation: '2024 Tenn. Pub. Acts ch. 977, as the Comptroller of the Treasury reports it: the 9 divisions on the August 4, 2022 ballot less the one eliminated'
         stagger: []
         term_years:
           value: 8
@@ -169,17 +458,17 @@ government_types:
         seats:
           arrangement: at_large
           count:
-            value: 10
-            source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
-            quote: 'Criminal Court Judge, Division I Criminal Court Judge, Division II Criminal Court Judge, Division III Criminal Court Judge, Division IV Criminal Court Judge, Division V Criminal Court Judge, Division VI Criminal Court Judge, Division VII Criminal Court Judge, Division VIII Criminal Court Judge, Division IX Criminal Court Judge, Division X'
-            citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+            value: 9
+            source_url: https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWC2026Update.pdf
+            quote: 'Public Chapter 977 (2024) eliminated one division of the circuit court and one division of the criminal court in the 30th Judicial District (Shelby County), effective September 1, 2024.'
+            citation: '2024 Tenn. Pub. Acts ch. 977, as the Comptroller of the Treasury reports it: the 10 divisions on the August 4, 2022 ballot less the one eliminated'
           district_count: null
           label_pattern: null
         body_size:
-          value: 10
-          source_url: https://www.electionsshelbytn.gov/wp-content/uploads/2025/09/Key-Dates-and-Offices-to-be-Elected-August-2022-Election-with-Arlington-and-Revised-Senate-Date_0.pdf
-          quote: 'Criminal Court Judge, Division I Criminal Court Judge, Division II Criminal Court Judge, Division III Criminal Court Judge, Division IV Criminal Court Judge, Division V Criminal Court Judge, Division VI Criminal Court Judge, Division VII Criminal Court Judge, Division VIII Criminal Court Judge, Division IX Criminal Court Judge, Division X'
-          citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 4, 2022'
+          value: 9
+          source_url: https://comptroller.tn.gov/content/dam/cot/orea/advanced-search/2026/JWC2026Update.pdf
+          quote: 'Public Chapter 977 (2024) eliminated one division of the circuit court and one division of the criminal court in the 30th Judicial District (Shelby County), effective September 1, 2024.'
+          citation: '2024 Tenn. Pub. Acts ch. 977, as the Comptroller of the Treasury reports it: the 10 divisions on the August 4, 2022 ballot less the one eliminated'
         stagger: []
         term_years:
           value: 8
