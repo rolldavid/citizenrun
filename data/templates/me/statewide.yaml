@@ -60,7 +60,7 @@ statewide:
       - kind: 'min_age'
         value: '30'
         source_url: 'https://legislature.maine.gov/doc/10674'
-        quote: 'The Governor shall, at the commencement of the Governor''s term, be not less than 30 years of age'
+        quote: "The Governor shall, at the commencement of the Governor's term, be not less than 30 years of age"
         citation: 'Me. Const. art. V, pt. 1, § 4'
       - kind: 'other'
         value: 'a citizen of the United States for at least 15 years'
@@ -123,7 +123,7 @@ legislature:
       - kind: 'residency'
         value: 'a resident of Maine for one year, and of the district for the 3 months before the election and during the term'
         source_url: 'https://legislature.maine.gov/doc/10674'
-        quote: 'have been a resident in this State one year; and for the 3 months next preceding the time of this person''s election shall have been, and, during the period for which elected, shall continue to be a resident in the district which that person represents.'
+        quote: "have been a resident in this State one year; and for the 3 months next preceding the time of this person's election shall have been, and, during the period for which elected, shall continue to be a resident in the district which that person represents."
         citation: 'Me. Const. art. IV, pt. 1, § 4; art. IV, pt. 2, § 6'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -172,7 +172,7 @@ legislature:
       - kind: 'residency'
         value: 'a resident of Maine for one year, and of the district for the 3 months before the election and during the term'
         source_url: 'https://legislature.maine.gov/doc/10674'
-        quote: 'have been a resident in this State one year; and for the 3 months next preceding the time of this person''s election shall have been, and, during the period for which elected, shall continue to be a resident in the district which that person represents.'
+        quote: "have been a resident in this State one year; and for the 3 months next preceding the time of this person's election shall have been, and, during the period for which elected, shall continue to be a resident in the district which that person represents."
         citation: 'Me. Const. art. IV, pt. 1, § 4'
     job_restrictions:
       - kind: 'outside_employment_ban'
