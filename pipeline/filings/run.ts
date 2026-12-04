@@ -392,6 +392,8 @@ async function writeStateMeta(
     entries: readonly FileEntry[];
     checks: readonly Check[];
     startedAt: string;
+    /** The checkout's commit, read once by a caller that writes many states. */
+    gitSha?: string | null;
   },
 ): Promise<void> {
   const { state, entries } = input;
@@ -404,7 +406,7 @@ async function writeStateMeta(
     run_id: ctx.runId,
     started_at: input.startedAt,
     finished_at: new Date().toISOString(),
-    git_sha: checkoutGitSha(),
+    git_sha: input.gitSha === undefined ? checkoutGitSha() : input.gitSha,
     files: [...(previous?.files ?? []).filter((file) => !own.has(file.name)), ...entries].sort(
       (a, b) => byteOrder(a.name, b.name),
     ),
@@ -478,8 +480,15 @@ async function writeNationalSource(
       }),
     );
   }
+  const gitSha = checkoutGitSha();
   for (const [state, entries] of written) {
-    await writeStateMeta(ctx, { state, entries, checks: input.checks, startedAt: input.startedAt });
+    await writeStateMeta(ctx, {
+      state,
+      entries,
+      checks: input.checks,
+      startedAt: input.startedAt,
+      gitSha,
+    });
   }
   return written;
 }
