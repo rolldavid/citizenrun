@@ -38,6 +38,12 @@ const STATUTES_2024 = 'https://www.revisor.mn.gov/statutes/2024/cite/';
 export const MN_SCHOOL_GENERAL = 'mn_school_general';
 /** The August primary (205A.03) and the general election: a district that chose a primary. */
 export const MN_SCHOOL_PRIMARY_GENERAL = 'mn_school_primary_general';
+/**
+ * A board no source read sizes or dates: whether it holds a primary and in which year it is
+ * elected are the board's choices (205A.03, 205A.04, subd. 3), and no term is written for its
+ * placeholder office, so the schedule gives no contest (D-330, D-923).
+ */
+export const MN_SCHOOL_UNKNOWN = 'mn_school_unknown';
 /** The affidavit of candidacy of a district with no primary (205A.06, subd. 1a, second sentence). */
 export const MN_SCHOOL_NONPARTISAN = 'mn_school_nonpartisan';
 /** The affidavit of candidacy of a district with a primary (205A.06, subd. 1a, first sentence). */
@@ -219,6 +225,8 @@ function contestsFor(office: OfficeRef, year: number): readonly ContestOut[] {
   switch (office.schedule) {
     case MN_SCHOOL_GENERAL:
       return [contest(generalDate(year), 'general', GENERAL_DATE)];
+    case MN_SCHOOL_UNKNOWN:
+      return [];
     case MN_SCHOOL_PRIMARY_GENERAL:
       return [
         contest(primaryDate(year), 'primary', PRIMARY_DATE),
@@ -314,7 +322,7 @@ function runPlanFor(
 
 export const mnSchoolsPart: StateRulesPart = {
   family: 'schools',
-  schedules: [MN_SCHOOL_GENERAL, MN_SCHOOL_PRIMARY_GENERAL],
+  schedules: [MN_SCHOOL_GENERAL, MN_SCHOOL_PRIMARY_GENERAL, MN_SCHOOL_UNKNOWN],
   trackSets: [MN_SCHOOL_NONPARTISAN, MN_SCHOOL_PRIMARY_NONPARTISAN],
   runPlanOfficeTypes: ['school-board'],
   contests: ({ office, year }) => contestsFor(office, year),

@@ -29,6 +29,7 @@ import {
   MN_SCHOOL_NONPARTISAN,
   MN_SCHOOL_PRIMARY_GENERAL,
   MN_SCHOOL_PRIMARY_NONPARTISAN,
+  MN_SCHOOL_UNKNOWN,
   mnSchoolsPart,
 } from './schools.ts';
 
@@ -111,7 +112,11 @@ describe('MN school and education rules', () => {
 
   it('ids carry the family prefix', () => {
     // That the fragment names each of them is the expansion test's case.
-    expect(mnSchoolsPart.schedules).toEqual([MN_SCHOOL_GENERAL, MN_SCHOOL_PRIMARY_GENERAL]);
+    expect(mnSchoolsPart.schedules).toEqual([
+      MN_SCHOOL_GENERAL,
+      MN_SCHOOL_PRIMARY_GENERAL,
+      MN_SCHOOL_UNKNOWN,
+    ]);
     expect(mnSchoolsPart.trackSets).toEqual([MN_SCHOOL_NONPARTISAN, MN_SCHOOL_PRIMARY_NONPARTISAN]);
     for (const id of [...mnSchoolsPart.schedules, ...mnSchoolsPart.trackSets]) {
       expect(id.startsWith('mn_school_'), id).toBe(true);
@@ -205,6 +210,11 @@ describe('MN school and education rules', () => {
       expect(c.electsOutright).toBe(false);
     }
     expect(() => rules.contests({ office: board, year: 2015 })).toThrow(RangeError);
+    // A board no source sizes or dates: no contest in any year.
+    const unknown = fixtureOffice('MN', { ...SCHOOL_BOARD, schedule: MN_SCHOOL_UNKNOWN }, 'hand');
+    for (const year of [2026, 2027, 2028]) {
+      expect(rules.contests({ office: unknown, year })).toEqual([]);
+    }
   });
 
   it('Minneapolis candidates file with the city', () => {

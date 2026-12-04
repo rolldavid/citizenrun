@@ -180,13 +180,9 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years:
-          value: 4
-          source_url: 'https://www.revisor.mn.gov/statutes/cite/123B.09'
-          quote: 'The term of office of a member shall be four years commencing on the first Monday in January and until a successor qualifies.'
-          citation: 'Minn. Stat. 123B.09, subd. 1'
+        term_years: null
         term_limit_terms: null
-        schedule: 'mn_school_general'
+        schedule: 'mn_school_unknown'
         track_set: 'mn_school_nonpartisan'
         partisan:
           value: false
