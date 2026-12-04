@@ -1003,6 +1003,72 @@ describe('expandState', () => {
     expect(out.elections.filter((e) => e.office_key === council[0]?.slug)).toHaveLength(0);
     expect(out.counts['election_years_unknown']).toBe(9);
   });
+  /** Two-year council terms, so the odd-year schedule gives the districts their elections (D-923). */
+  const twoYearTerms = (council: OfficeEntry) => {
+    if (council.term_years !== null) {
+      council.term_years = { ...council.term_years, value: 2 };
+    }
+  };
+
+  it('a two-member by-district entry gives each district one office with two seats', async () => {
+    const out = await expandState(
+      await input({
+        templateEdit: (t) => {
+          const council = t.government_types[1]?.offices[0];
+          if (council?.seats.district_count !== null && council !== undefined) {
+            twoYearTerms(council);
+            council.seats.per_district = 2;
+            council.seats.district_count = {
+              ...council.seats.district_count,
+              value: 5,
+              quote:
+                'Fixture text: the council has ten members, two elected from each of five districts.',
+            };
+          }
+        },
+      }),
+    );
+    const council = out.offices.filter((o) => o.office_type_id === 'city-council');
+    expect(council.map((o) => [o.title, o.district_key, o.seats])).toEqual(
+      [1, 2, 3, 4, 5].map((n) => [
+        `Fixture City City Council, District ${String(n)}`,
+        `parent_fallback:census:990002:district-${String(n)}`,
+        2,
+      ]),
+    );
+    expect(council.reduce((sum, o) => sum + o.seats, 0)).toBe(10);
+    // Step 10 unchanged: an unstaggered district office is up whole at its next general.
+    expect(council.map((o) => o.seats_up_next)).toEqual([2, 2, 2, 2, 2]);
+    expect(out.elections.filter((e) => e.office_key === council[0]?.slug)).toHaveLength(3);
+    expect(council[0]?.field_meta['seats']).toMatchObject({
+      quote: 'Fixture text: the council has ten members, two elected from each of five districts.',
+      rule_citation: 'ZZ Fixture Code 9',
+    });
+    const refs = out.officeRefs.filter((r) => r.office_type_id === 'city-council');
+    expect(refs.map((r) => [r.seats, r.template_seats])).toEqual(
+      Array.from({ length: 5 }, () => [2, 2]),
+    );
+  });
+
+  it('a by-district entry without per_district elects one member per district', async () => {
+    const out = await expandState(
+      await input({
+        templateEdit: (t) => {
+          const council = t.government_types[1]?.offices[0];
+          if (council !== undefined) {
+            twoYearTerms(council);
+          }
+        },
+      }),
+    );
+    const council = out.offices.filter((o) => o.office_type_id === 'city-council');
+    expect(council.map((o) => [o.district_key, o.seats, o.seats_up_next])).toEqual([
+      ['parent_fallback:census:990002:district-1', 1, 1],
+      ['parent_fallback:census:990002:district-2', 1, 1],
+      ['parent_fallback:census:990002:district-3', 1, 1],
+    ]);
+  });
+
   it('letter labels reach district offices', async () => {
     const out = await expandState(
       await input({
