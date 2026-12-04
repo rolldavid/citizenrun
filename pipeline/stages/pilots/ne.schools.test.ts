@@ -28,7 +28,8 @@ const NOW = new Date('2026-12-04T12:00:00.000Z');
 const OMAHA = 'census:180854'; // 03, Omaha Public Schools (Douglas): Class V
 const LINCOLN = 'census:117497'; // 03, Lincoln Public Schools (Lancaster): Class IV
 const MILLARD = 'census:212171'; // 03, Millard Public Schools (Douglas)
-const ESU_19 = 'census:180857'; // 05, Educational Serv Unit 19 (Douglas)
+const ESU_3 = 'census:117456'; // 05, Educational Serv Unit 3 (Douglas)
+const ESU_19 = 'census:180857'; // 05, Educational Serv Unit 19 (Douglas): one member district
 const METRO_CC = 'census:108812'; // 04, Metropolitan Community College Area (Douglas)
 const SOUTHEAST_CC = 'census:180957'; // 04, Southeast Community College Area (Lancaster)
 const STATE = 'state:NE';
@@ -185,11 +186,19 @@ describe('NE school and education boards', () => {
       ),
     );
     // An educational service unit's board is elected by election districts each unit sets
-    // (79-1217(1)): the type has no entry, so the unit gets PIPE-expand step 3's placeholder.
+    // (79-1217(1), 79-1217.01): the type's placeholder entry gives the unit one placeholder office
+    // that keeps the board's schedule and track set (PIPE-expand step 2).
+    expect(own(ESU_3)).toEqual([
+      ['school-board', 'Educational Serv Unit 3 Board', 1, true, `county_approx:${ESU_3}`],
+    ]);
+    expect(officeTitled('Educational Serv Unit 3 Board').partisan).toBe(false);
+    // A unit with one member school district is governed by that district's board (79-1217(1)):
+    // no entry applies, so it gets PIPE-expand step 3's placeholder, with no elections.
     expect(own(ESU_19)).toEqual([
       ['school-board', 'Educational Serv Unit 19', 1, true, `county_approx:${ESU_19}`],
     ]);
-    // A community college board: the one member elected at large (32-514).
+    // A community college board: one member elected at large and two from each of the five
+    // election districts (32-514, 85-1512): one office of two seats per district (D-965).
     expect(own(METRO_CC)).toEqual([
       [
         'community-college-board',
@@ -198,14 +207,30 @@ describe('NE school and education boards', () => {
         false,
         `county_approx:${METRO_CC}`,
       ],
+      ...[1, 2, 3, 4, 5].map(
+        (n) =>
+          [
+            'community-college-board',
+            `Metropolitan Community College Area Board of Governors, District ${String(n)}`,
+            2,
+            false,
+            `parent_fallback:${METRO_CC}:district-${String(n)}`,
+          ] as const,
+      ),
     ]);
-    expect(own(SOUTHEAST_CC).map(([, title]) => title)).toEqual([
-      'Southeast Community College Area Board of Governors, At Large',
+    expect(own(METRO_CC).reduce((sum, [, , seats]) => sum + seats, 0)).toBe(11);
+    expect(own(SOUTHEAST_CC).map(([, title, seats]) => [title, seats])).toEqual([
+      ['Southeast Community College Area Board of Governors, At Large', 1],
+      ...[1, 2, 3, 4, 5].map((n) => [
+        `Southeast Community College Area Board of Governors, District ${String(n)}`,
+        2,
+      ]),
     ]);
   });
 
-  it('eight regents, one from each district', () => {
-    expect(own(STATE)).toEqual(
+  it('eight regents and eight State Board members, one from each district', () => {
+    const regents = own(STATE).filter(([type]) => type === 'university-regent');
+    expect(regents).toEqual(
       [1, 2, 3, 4, 5, 6, 7, 8].map(
         (n) =>
           [
@@ -223,6 +248,30 @@ describe('NE school and education boards', () => {
     expect(regent.body_size).toBe(8);
     // No compensation (85-104).
     expect(regent.pay_kind).toBe('none');
+    // The State Board of Education: eight members, one from each district (79-310, 79-311).
+    expect(own(STATE).filter(([type]) => type === 'state-education-board')).toEqual(
+      [1, 2, 3, 4, 5, 6, 7, 8].map(
+        (n) =>
+          [
+            'state-education-board',
+            `Member of the State Board of Education, District ${String(n)}`,
+            1,
+            false,
+            `parent_fallback:${STATE}:state-board-of-education-district-${String(n)}`,
+          ] as const,
+      ),
+    );
+    expect(own(STATE)).toHaveLength(16);
+    const member = officeTitled('Member of the State Board of Education, District 5');
+    expect([member.partisan, member.term_years, member.body_size]).toEqual([false, 4, 8]);
+    // No Wikidata item: holders come from the board's member list (D-965).
+    const entry = fragment.template.statewide.find(
+      (e) => e.key === 'state-board-of-education-district-5',
+    );
+    expect([entry?.wikidata_position, entry?.roster_url]).toEqual([
+      null,
+      'https://www.education.ne.gov/stateboard/members/',
+    ]);
   });
 
   it('the boards are nonpartisan with four-year terms', () => {
@@ -261,10 +310,28 @@ describe('NE school and education boards', () => {
       ['2028-11-07', 'general', null],
     ]);
     expect(elections('Regent of the University of Nebraska, District 3')).toEqual([]);
+    // State Board: districts 5 to 8 in 1994 and each four years, 1 to 4 in 1996 (32-511).
+    expect(elections('Member of the State Board of Education, District 5')).toEqual([
+      ['2026-05-12', 'primary', null],
+      ['2026-11-03', 'general', null],
+    ]);
+    expect(elections('Member of the State Board of Education, District 1')).toEqual([
+      ['2028-05-09', 'primary', null],
+      ['2028-11-07', 'general', null],
+    ]);
+    // A service unit board at each even year's general, with no primary (32-515, 32-606(2)).
+    expect(elections('Educational Serv Unit 3 Board')).toEqual([
+      ['2026-11-03', 'general', null],
+      ['2028-11-07', 'general', null],
+    ]);
     // The Class IV board's date is the city's (32-544), the community college members' years are
-    // not given (32-514), and the service unit's placeholder has no schedule: no election.
+    // not given (32-514), and the single-district service unit's placeholder has no schedule: no
+    // election.
     expect(elections('Lincoln Public Schools Board of Education, District 1')).toEqual([]);
     expect(elections('Metropolitan Community College Area Board of Governors, At Large')).toEqual(
+      [],
+    );
+    expect(elections('Metropolitan Community College Area Board of Governors, District 1')).toEqual(
       [],
     );
     expect(elections('Educational Serv Unit 19')).toEqual([]);
@@ -282,6 +349,42 @@ describe('NE school and education boards', () => {
     ).toEqual([
       ['incumbent', '2026-01-05', '2026-02-17'],
       ['nonpartisan', '2026-01-05', '2026-03-02'],
+      ['write_in', '2026-01-05', '2026-05-01'],
+    ]);
+  });
+
+  it('a service unit board files for the general alone, with the Secretary of State', () => {
+    const office = officeTitled('Educational Serv Unit 3 Board');
+    const general = electionsOf(run, office.slug).find((e) => e.election_date === '2026-11-03');
+    expect(general).toBeDefined();
+    if (general === undefined) {
+      return;
+    }
+    // 32-606(2): incumbents by July 15, others by August 1 (a Saturday in 2026, so Monday 3 August,
+    // 32-206(3)); 32-615(1): the write-in affidavit by the second Friday before the election.
+    expect(
+      tracksOf(run, general.source_key).map((t) => [t.track, t.opens_on, t.closes_on]),
+    ).toEqual([
+      ['incumbent', '2026-01-05', '2026-07-15'],
+      ['nonpartisan', '2026-01-05', '2026-08-03'],
+      ['write_in', '2026-01-05', '2026-10-23'],
+    ]);
+  });
+
+  it('the general takes a petition and a write-in', () => {
+    const office = officeTitled('Member of the State Board of Education, District 5');
+    const general = electionsOf(run, office.slug).find((e) => e.election_date === '2026-11-03');
+    expect(general).toBeDefined();
+    if (general === undefined) {
+      return;
+    }
+    // Nonpartisan petitions by September 1 (32-617(1)); the write-in affidavit by the second Friday
+    // before the election (32-615(1)).
+    expect(
+      tracksOf(run, general.source_key).map((t) => [t.track, t.opens_on, t.closes_on]),
+    ).toEqual([
+      ['independent', null, '2026-09-01'],
+      ['write_in', '2026-01-05', '2026-10-23'],
     ]);
   });
 });

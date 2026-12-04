@@ -1039,7 +1039,44 @@ government_types:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1217'
       quote: 'the educational service unit board, except the board of an educational service unit with only one member school district, shall be composed of one member elected to represent each election district established pursuant to section 79-1217.01.'
       citation: 'Neb. Rev. Stat. 79-1217(1)'
-    offices: []
+    offices:
+      # Each board sets its own election districts (79-1217.01), so the board is every unit's
+      # placeholder office with its elections and filing deadlines (validator rule 3). Units 18 and
+      # 19 have one member school district each and are governed by that district's school board
+      # (79-1217(1)): no entry applies to them.
+      - key: 'esu-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!Educational Serv Unit 1[89]$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ne_school_esu'
+        track_set: 'ne_school_general_filing'
+        partisan:
+          value: false
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
+          quote: 'Board members shall be elected on the nonpartisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-515'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
   - key: 'community-college-area'
     kind: 'school_district'
     unit_type_codes: null
@@ -1093,6 +1130,65 @@ government_types:
             value: 'resident of the community college area for six months'
             source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-1512'
             quote: 'To be eligible for membership on the board, a person shall be a registered voter and shall have been a resident of the area for six months'
+            citation: 'Neb. Rev. Stat. 85-1512'
+          - kind: 'other'
+            value: 'not an elected or appointed member of any other board relating to education'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-1512'
+            quote: 'No person shall be eligible for membership on a community college board of governors who is an elected or appointed member of any other board relating to education.'
+            citation: 'Neb. Rev. Stat. 85-1512'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the community college area'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-1512'
+            quote: 'No member of a community college board of governors shall be employed by the community college area for which he or she serves as a board member.'
+            citation: 'Neb. Rev. Stat. 85-1512'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'community-college-district-members'
+        office_type: 'community-college-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Governors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-1512'
+            quote: 'Each board shall divide the community college area into five election districts as nearly equal in population as may be practicable'
+            citation: 'Neb. Rev. Stat. 85-1512'
+          label_pattern: 'District {n}'
+          # D-965; Neb. Rev. Stat. 32-514: "Two members of the board shall be elected from each election district".
+          per_district: 2
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-514'
+          quote: 'Board members shall be elected for four-year terms.'
+          citation: 'Neb. Rev. Stat. 32-514'
+        term_limit_terms: null
+        schedule: 'ne_school_board'
+        track_set: 'ne_school_state_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-514'
+          quote: 'Board members shall be elected on the nonpartisan ballot.'
+          citation: 'Neb. Rev. Stat. 32-514'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-1512'
+            quote: 'To be eligible for membership on the board, a person shall be a registered voter and shall have been a resident of the area for six months and, for members representing a district, a resident of the district for six months.'
+            citation: 'Neb. Rev. Stat. 85-1512'
+          - kind: 'residency'
+            value: 'resident of the area and of the district for six months'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-1512'
+            quote: 'To be eligible for membership on the board, a person shall be a registered voter and shall have been a resident of the area for six months and, for members representing a district, a resident of the district for six months.'
             citation: 'Neb. Rev. Stat. 85-1512'
           - kind: 'other'
             value: 'not an elected or appointed member of any other board relating to education'
@@ -1485,3 +1581,499 @@ statewide:
     district: null
     wikidata_position: 'Q130203714'
     roster_url: 'https://nebraska.edu/regents'
+  - key: 'state-board-of-education-district-1'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Member of the State Board of Education, District 1'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-311'
+        quote: 'Each district shall be entitled to one member on the board.'
+        citation: 'Neb. Rev. Stat. 79-311(1)'
+      label_pattern: 'State Board of Education District 1'
+    body_size:
+      value: 8
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-310'
+      quote: 'The State Board of Education shall be composed of eight members who shall be elected as provided in section 32-511.'
+      citation: 'Neb. Rev. Stat. 79-310'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    term_limit_terms: null
+    schedule: 'ne_school_state_board'
+    track_set: 'ne_school_state_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall be elected on the nonpartisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'residency'
+        value: 'resident of the state for six months and of the district for six months before the election'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'other'
+        value: 'not actively engaged in the teaching profession'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'No person shall be eligible to membership on the State Board of Education (1) who is actively engaged in the teaching profession,'
+        citation: 'Neb. Rev. Stat. 79-313(1)'
+      - kind: 'other'
+        value: 'not the holder of a state office or a member of a state board or commission that is not advisory'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: '(2) who is a holder of any state office or a member of a state board or commission unless the board or commission is limited to an advisory capacity,'
+        citation: 'Neb. Rev. Stat. 79-313(2)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://www.education.ne.gov/stateboard/members/'
+  - key: 'state-board-of-education-district-2'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Member of the State Board of Education, District 2'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-311'
+        quote: 'Each district shall be entitled to one member on the board.'
+        citation: 'Neb. Rev. Stat. 79-311(1)'
+      label_pattern: 'State Board of Education District 2'
+    body_size:
+      value: 8
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-310'
+      quote: 'The State Board of Education shall be composed of eight members who shall be elected as provided in section 32-511.'
+      citation: 'Neb. Rev. Stat. 79-310'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    term_limit_terms: null
+    schedule: 'ne_school_state_board'
+    track_set: 'ne_school_state_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall be elected on the nonpartisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'residency'
+        value: 'resident of the state for six months and of the district for six months before the election'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'other'
+        value: 'not actively engaged in the teaching profession'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'No person shall be eligible to membership on the State Board of Education (1) who is actively engaged in the teaching profession,'
+        citation: 'Neb. Rev. Stat. 79-313(1)'
+      - kind: 'other'
+        value: 'not the holder of a state office or a member of a state board or commission that is not advisory'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: '(2) who is a holder of any state office or a member of a state board or commission unless the board or commission is limited to an advisory capacity,'
+        citation: 'Neb. Rev. Stat. 79-313(2)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://www.education.ne.gov/stateboard/members/'
+  - key: 'state-board-of-education-district-3'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Member of the State Board of Education, District 3'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-311'
+        quote: 'Each district shall be entitled to one member on the board.'
+        citation: 'Neb. Rev. Stat. 79-311(1)'
+      label_pattern: 'State Board of Education District 3'
+    body_size:
+      value: 8
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-310'
+      quote: 'The State Board of Education shall be composed of eight members who shall be elected as provided in section 32-511.'
+      citation: 'Neb. Rev. Stat. 79-310'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    term_limit_terms: null
+    schedule: 'ne_school_state_board'
+    track_set: 'ne_school_state_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall be elected on the nonpartisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'residency'
+        value: 'resident of the state for six months and of the district for six months before the election'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'other'
+        value: 'not actively engaged in the teaching profession'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'No person shall be eligible to membership on the State Board of Education (1) who is actively engaged in the teaching profession,'
+        citation: 'Neb. Rev. Stat. 79-313(1)'
+      - kind: 'other'
+        value: 'not the holder of a state office or a member of a state board or commission that is not advisory'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: '(2) who is a holder of any state office or a member of a state board or commission unless the board or commission is limited to an advisory capacity,'
+        citation: 'Neb. Rev. Stat. 79-313(2)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://www.education.ne.gov/stateboard/members/'
+  - key: 'state-board-of-education-district-4'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Member of the State Board of Education, District 4'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-311'
+        quote: 'Each district shall be entitled to one member on the board.'
+        citation: 'Neb. Rev. Stat. 79-311(1)'
+      label_pattern: 'State Board of Education District 4'
+    body_size:
+      value: 8
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-310'
+      quote: 'The State Board of Education shall be composed of eight members who shall be elected as provided in section 32-511.'
+      citation: 'Neb. Rev. Stat. 79-310'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    term_limit_terms: null
+    schedule: 'ne_school_state_board'
+    track_set: 'ne_school_state_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall be elected on the nonpartisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'residency'
+        value: 'resident of the state for six months and of the district for six months before the election'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'other'
+        value: 'not actively engaged in the teaching profession'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'No person shall be eligible to membership on the State Board of Education (1) who is actively engaged in the teaching profession,'
+        citation: 'Neb. Rev. Stat. 79-313(1)'
+      - kind: 'other'
+        value: 'not the holder of a state office or a member of a state board or commission that is not advisory'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: '(2) who is a holder of any state office or a member of a state board or commission unless the board or commission is limited to an advisory capacity,'
+        citation: 'Neb. Rev. Stat. 79-313(2)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://www.education.ne.gov/stateboard/members/'
+  - key: 'state-board-of-education-district-5'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Member of the State Board of Education, District 5'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-311'
+        quote: 'Each district shall be entitled to one member on the board.'
+        citation: 'Neb. Rev. Stat. 79-311(1)'
+      label_pattern: 'State Board of Education District 5'
+    body_size:
+      value: 8
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-310'
+      quote: 'The State Board of Education shall be composed of eight members who shall be elected as provided in section 32-511.'
+      citation: 'Neb. Rev. Stat. 79-310'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    term_limit_terms: null
+    schedule: 'ne_school_state_board'
+    track_set: 'ne_school_state_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall be elected on the nonpartisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'residency'
+        value: 'resident of the state for six months and of the district for six months before the election'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'other'
+        value: 'not actively engaged in the teaching profession'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'No person shall be eligible to membership on the State Board of Education (1) who is actively engaged in the teaching profession,'
+        citation: 'Neb. Rev. Stat. 79-313(1)'
+      - kind: 'other'
+        value: 'not the holder of a state office or a member of a state board or commission that is not advisory'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: '(2) who is a holder of any state office or a member of a state board or commission unless the board or commission is limited to an advisory capacity,'
+        citation: 'Neb. Rev. Stat. 79-313(2)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://www.education.ne.gov/stateboard/members/'
+  - key: 'state-board-of-education-district-6'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Member of the State Board of Education, District 6'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-311'
+        quote: 'Each district shall be entitled to one member on the board.'
+        citation: 'Neb. Rev. Stat. 79-311(1)'
+      label_pattern: 'State Board of Education District 6'
+    body_size:
+      value: 8
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-310'
+      quote: 'The State Board of Education shall be composed of eight members who shall be elected as provided in section 32-511.'
+      citation: 'Neb. Rev. Stat. 79-310'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    term_limit_terms: null
+    schedule: 'ne_school_state_board'
+    track_set: 'ne_school_state_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall be elected on the nonpartisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'residency'
+        value: 'resident of the state for six months and of the district for six months before the election'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'other'
+        value: 'not actively engaged in the teaching profession'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'No person shall be eligible to membership on the State Board of Education (1) who is actively engaged in the teaching profession,'
+        citation: 'Neb. Rev. Stat. 79-313(1)'
+      - kind: 'other'
+        value: 'not the holder of a state office or a member of a state board or commission that is not advisory'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: '(2) who is a holder of any state office or a member of a state board or commission unless the board or commission is limited to an advisory capacity,'
+        citation: 'Neb. Rev. Stat. 79-313(2)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://www.education.ne.gov/stateboard/members/'
+  - key: 'state-board-of-education-district-7'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Member of the State Board of Education, District 7'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-311'
+        quote: 'Each district shall be entitled to one member on the board.'
+        citation: 'Neb. Rev. Stat. 79-311(1)'
+      label_pattern: 'State Board of Education District 7'
+    body_size:
+      value: 8
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-310'
+      quote: 'The State Board of Education shall be composed of eight members who shall be elected as provided in section 32-511.'
+      citation: 'Neb. Rev. Stat. 79-310'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    term_limit_terms: null
+    schedule: 'ne_school_state_board'
+    track_set: 'ne_school_state_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall be elected on the nonpartisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'residency'
+        value: 'resident of the state for six months and of the district for six months before the election'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'other'
+        value: 'not actively engaged in the teaching profession'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'No person shall be eligible to membership on the State Board of Education (1) who is actively engaged in the teaching profession,'
+        citation: 'Neb. Rev. Stat. 79-313(1)'
+      - kind: 'other'
+        value: 'not the holder of a state office or a member of a state board or commission that is not advisory'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: '(2) who is a holder of any state office or a member of a state board or commission unless the board or commission is limited to an advisory capacity,'
+        citation: 'Neb. Rev. Stat. 79-313(2)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://www.education.ne.gov/stateboard/members/'
+  - key: 'state-board-of-education-district-8'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Member of the State Board of Education, District 8'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-311'
+        quote: 'Each district shall be entitled to one member on the board.'
+        citation: 'Neb. Rev. Stat. 79-311(1)'
+      label_pattern: 'State Board of Education District 8'
+    body_size:
+      value: 8
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-310'
+      quote: 'The State Board of Education shall be composed of eight members who shall be elected as provided in section 32-511.'
+      citation: 'Neb. Rev. Stat. 79-310'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    term_limit_terms: null
+    schedule: 'ne_school_state_board'
+    track_set: 'ne_school_state_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
+      quote: 'The members shall be elected on the nonpartisan ballot.'
+      citation: 'Neb. Rev. Stat. 32-511'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'residency'
+        value: 'resident of the state for six months and of the district for six months before the election'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'unless he or she is a citizen of the United States, a resident of the state for a period of at least six months, and a resident of the district from which he or she is elected for a period of at least six months immediately preceding his or her election.'
+        citation: 'Neb. Rev. Stat. 79-313(3)'
+      - kind: 'other'
+        value: 'not actively engaged in the teaching profession'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: 'No person shall be eligible to membership on the State Board of Education (1) who is actively engaged in the teaching profession,'
+        citation: 'Neb. Rev. Stat. 79-313(1)'
+      - kind: 'other'
+        value: 'not the holder of a state office or a member of a state board or commission that is not advisory'
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-313'
+        quote: '(2) who is a holder of any state office or a member of a state board or commission unless the board or commission is limited to an advisory capacity,'
+        citation: 'Neb. Rev. Stat. 79-313(2)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://www.education.ne.gov/stateboard/members/'

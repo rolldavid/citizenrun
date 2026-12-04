@@ -34,3 +34,38 @@ export function regent(district: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8): FixtureOffice {
     population: null,
   };
 }
+
+/** A member of the State Board of Education from `district`: papers filed with the Secretary of State. */
+export function stateBoard(district: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8): FixtureOffice {
+  return {
+    templateKey: `state-board-of-education-district-${String(district)}`,
+    officeTypeId: 'state-education-board',
+    jurisdictionKind: 'state',
+    schedule: 'ne_school_state_board',
+    trackSet: 'ne_school_state_nonpartisan',
+    termYears: 4,
+    staggerGroup: null,
+    countyGeoid: null,
+    partisan: false,
+    payAnnualCents: null,
+    population: null,
+  };
+}
+
+/**
+ * A member of an educational service unit board (the type's placeholder entry): papers for the
+ * general election ballot alone, filed with the Secretary of State.
+ */
+export const ESU_BOARD_MEMBER: FixtureOffice = {
+  templateKey: 'esu-board',
+  officeTypeId: 'school-board',
+  jurisdictionKind: 'school_district',
+  schedule: 'ne_school_esu',
+  trackSet: 'ne_school_general_filing',
+  termYears: null,
+  staggerGroup: null,
+  countyGeoid: null,
+  partisan: false,
+  payAnnualCents: null,
+  population: null,
+};
