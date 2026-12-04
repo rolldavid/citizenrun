@@ -5,7 +5,9 @@
 // (23-15-213(2)), with the runoff 23-15-213(4) holds when no candidate has a majority. No section
 // read requires a majority for a county officer at the general election, so a county officer's
 // general has no runoff. The sheriff's salary follows the county's population (25-3-25(1)); every
-// other county officer's pay is left to the crawl (D-317).
+// other county officer's pay is left to the crawl (D-317). The qualifying fees are 23-15-297's, the
+// independent petitions 23-15-359's, and the results are final when the county executive committee
+// or the county election commission certifies them, within ten days of the election (D-322).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -23,6 +25,7 @@ import type {
   Citation,
   Computed,
   ContestOut,
+  FeeRule,
   ContestRef,
   IsoDate,
   OfficeRef,
@@ -39,6 +42,14 @@ const CONSTITUTION =
   'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf';
 const HB1048_2021 =
   'https://billstatus.ls.state.ms.us/documents/2021/html/HB/1000-1099/HB1048SG.htm';
+const SB2358_2022 =
+  'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm';
+const HB1035_2024 =
+  'https://billstatus.ls.state.ms.us/documents/2024/html/HB/1000-1099/HB1035SG.htm';
+const HB811_2025_INTRODUCED =
+  'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0800-0899/HB0811IN.htm';
+const COUNTY_HANDBOOK =
+  'https://www.sos.ms.gov/content/documents/elections/County%20Elections%20Handbook_Final.pdf';
 const SB2144_2024 =
   'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm';
 const SB2311_2024 =
@@ -276,26 +287,187 @@ const QUALIFYING: readonly Versioned<Qualifying>[] = [
   },
 ];
 
-// The independent petition (23-15-359(1)(f), (1)(g) and (4)), cited from the text Laws 2025, H.B.
-// 293 sets out; before that act's day the part gives no count and no petition date of its own.
-const COUNTY_SIGNERS = cite(
-  'Miss. Code Ann. § 23-15-359(1)(f)',
-  HB293_2025,
-  '(f) For an office elected by the qualified electors of a county, not less than fifty (50) qualified electors.',
-  HB293_IN_FORCE,
+// The independent petition (23-15-359(1)(f), (1)(g) and (4)). Laws 2024, H.B. 1035 (in force July 1,
+// 2024) took the justice court districts out of paragraph (g) and left (f) and (4) as they were; the
+// Legislature's printing of the section in 2025 House Bill 811, as introduced, gives the text between
+// that act and Laws 2025, H.B. 293 (in force July 1, 2025), which the part cites from then on.
+const HB1035_IN_FORCE: IsoDate = '2024-07-01';
+type Petition = {
+  readonly county: Citation;
+  readonly district: Citation;
+  readonly due: Citation;
+};
+const PETITION_COUNTY_QUOTE =
+  '(f) For an office elected by the qualified electors of a county, not less than fifty (50) qualified electors.';
+const PETITION_DISTRICT_QUOTE =
+  '(g) For an office elected by the qualified electors of a supervisors district, not less than fifteen (15) qualified electors.';
+const PETITION_DUE_QUOTE =
+  '(4) Petitions for offices described in paragraphs (f) and (g) of subsection (1) of this section shall be filed with the proper circuit clerk by no later than 5:00 p.m. on the same date by which candidates are required to pay the fee provided for in Section 23-15-297;';
+
+function petition(
+  sourceUrl: string,
+  note: string,
+  districtQuote: string,
+  validFrom: IsoDate,
+  validTo: IsoDate | null,
+): Petition {
+  const at = (paragraph: string, quote: string): Citation =>
+    cite(`Miss. Code Ann. § 23-15-359${paragraph}${note}`, sourceUrl, quote, validFrom, validTo);
+  return {
+    county: at('(1)(f)', PETITION_COUNTY_QUOTE),
+    district: at('(1)(g)', districtQuote),
+    due: at('(4)', PETITION_DUE_QUOTE),
+  };
+}
+
+/** The first year the part gives the petition: the 2023 cycle, whose guide states the same counts. */
+const PETITION_FROM: IsoDate = '2023-01-01';
+const PETITIONS: readonly Versioned<Petition>[] = [
+  {
+    validFrom: PETITION_FROM,
+    validTo: '2024-06-30',
+    rule: petition(
+      HB1035_2024,
+      ' (before Laws 2024, H.B. 1035)',
+      '(g) For an office elected by the qualified electors of a supervisors district or justice court district, not less than fifteen (15) qualified electors.',
+      PETITION_FROM,
+      '2024-06-30',
+    ),
+  },
+  {
+    validFrom: HB1035_IN_FORCE,
+    validTo: '2025-06-30',
+    rule: petition(
+      HB811_2025_INTRODUCED,
+      ' (as printed in 2025 House Bill 811, as introduced)',
+      PETITION_DISTRICT_QUOTE,
+      HB1035_IN_FORCE,
+      '2025-06-30',
+    ),
+  },
+  {
+    validFrom: HB293_IN_FORCE,
+    validTo: null,
+    rule: petition(HB293_2025, '', PETITION_DISTRICT_QUOTE, HB293_IN_FORCE, null),
+  },
+];
+
+// The qualifying fees (23-15-297 as Laws 2022, S.B. 2358 sets it out, in force July 1, 2022): a party
+// candidate's fee in subsection (1), an independent's in subsection (3). Laws 2024, H.B. 1035 took the
+// justice court judges out of the surveyors' and coroners' paragraphs and changed no amount. Before
+// July 1, 2022 the part gives no fee.
+const SB2358_IN_FORCE: IsoDate = '2022-07-01';
+const FEE_CENTS = 100_00;
+const FEE_COUNTY_QUOTE =
+  'Candidates for sheriff, chancery clerk, circuit clerk, tax assessor, tax collector, county attorney, county superintendent of education and board of supervisors, One Hundred Dollars ($100.00).';
+const FEE_SURVEYOR_BEFORE_QUOTE =
+  'Candidates for county surveyor, county coroner, justice court judge and constable, One Hundred Dollars ($100.00).';
+const FEE_SURVEYOR_QUOTE =
+  'Candidates for county surveyor, county coroner and constable, One Hundred Dollars ($100.00).';
+type Fees = { readonly party: Citation; readonly independent: Citation };
+
+function fees(
+  party: string,
+  independent: string,
+  note: string,
+  sourceUrl: string,
+  quote: string,
+  validFrom: IsoDate,
+  validTo: IsoDate | null,
+): Fees {
+  return {
+    party: cite(`Miss. Code Ann. § 23-15-297${party}${note}`, sourceUrl, quote, validFrom, validTo),
+    independent: cite(
+      `Miss. Code Ann. § 23-15-297${independent}${note}`,
+      sourceUrl,
+      quote,
+      validFrom,
+      validTo,
+    ),
+  };
+}
+
+const FEES_COUNTY = fees(
+  '(1)(e)',
+  '(3)(d)',
+  '',
+  SB2358_2022,
+  FEE_COUNTY_QUOTE,
+  SB2358_IN_FORCE,
+  null,
 );
-const DISTRICT_SIGNERS = cite(
-  'Miss. Code Ann. § 23-15-359(1)(g)',
-  HB293_2025,
-  '(g) For an office elected by the qualified electors of a supervisors district, not less than fifteen (15) qualified electors.',
-  HB293_IN_FORCE,
+const FEES_SURVEYOR_CORONER: readonly Versioned<Fees>[] = [
+  {
+    validFrom: SB2358_IN_FORCE,
+    validTo: '2024-06-30',
+    rule: fees(
+      '(1)(f)',
+      '(3)(e)',
+      ' (before Laws 2024, H.B. 1035)',
+      SB2358_2022,
+      FEE_SURVEYOR_BEFORE_QUOTE,
+      SB2358_IN_FORCE,
+      '2024-06-30',
+    ),
+  },
+  {
+    validFrom: HB1035_IN_FORCE,
+    validTo: null,
+    rule: fees('(1)(f)', '(3)(e)', '', HB1035_2024, FEE_SURVEYOR_QUOTE, HB1035_IN_FORCE, null),
+  },
+];
+/** The template keys of the offices 23-15-297(1)(f) and (3)(e) name. */
+const SURVEYOR_CORONER_KEYS: ReadonlySet<string> = new Set(['surveyor', 'coroner']);
+
+/** The fee a county officer's candidate pays by the qualifying deadline, or null before S.B. 2358. */
+function feeFor(
+  office: OfficeRef,
+  filer: 'party' | 'independent',
+  on: IsoDate,
+): Computed<FeeRule> | null {
+  if (on < SB2358_IN_FORCE) {
+    return null;
+  }
+  const rule = SURVEYOR_CORONER_KEYS.has(office.templateKey)
+    ? selectVersion(FEES_SURVEYOR_CORONER, on)
+    : FEES_COUNTY;
+  return computed({ kind: 'fixed', cents: FEE_CENTS }, rule[filer]);
+}
+
+// Certification (D-322), as the Secretary of State's County Election Handbook (rev. October 2020;
+// its revision of 12/24/2025 repeats the words) states the canvass sections: the county executive committee declares the nominees within ten days
+// of a primary (23-15-597, 23-15-599), and the county election commission delivers the certificates
+// of election within ten days after a general election (23-15-601, 23-15-603).
+const CERTIFY_DAYS = 10;
+const CERTIFY_FROM: IsoDate = '2023-01-01';
+const CERTIFY_PRIMARY = cite(
+  'Miss. Code Ann. §§ 23-15-597, 23-15-599',
+  COUNTY_HANDBOOK,
+  'After all affidavit ballots are processed, the Executive Committee will declare the results, and announce the names of those candidates to be submitted to the second primary and the names of the nominees for county and county district offices within ten (10) calendar days of the Primary Election.',
+  CERTIFY_FROM,
 );
-const PETITION_DUE = cite(
-  'Miss. Code Ann. § 23-15-359(4)',
-  HB293_2025,
-  '(4) Petitions for offices described in paragraphs (f) and (g) of subsection (1) of this section shall be filed with the proper circuit clerk by no later than 5:00 p.m. on the same date by which candidates are required to pay the fee provided for in Section 23-15-297;',
-  HB293_IN_FORCE,
+const CERTIFY_GENERAL = cite(
+  'Miss. Code Ann. §§ 23-15-601, 23-15-603',
+  COUNTY_HANDBOOK,
+  'On the day following the general or special election, the Election Commission shall canvass the returns from all voting precincts, and within ten (10) days after the election, shall deliver a certificate to each person receiving the highest number of votes.',
+  CERTIFY_FROM,
 );
+
+function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  if (contest.date < CERTIFY_FROM) {
+    return null;
+  }
+  switch (contest.kind) {
+    case 'primary':
+    case 'primary_runoff':
+      return computed(addDays(contest.date, CERTIFY_DAYS), CERTIFY_PRIMARY);
+    case 'general':
+    case 'general_runoff':
+      return computed(addDays(contest.date, CERTIFY_DAYS), CERTIFY_GENERAL);
+    case 'special':
+      return null;
+  }
+}
 
 // The election commissioner's petition (23-15-213(3)): by 5:00 p.m. on February 1 of the election
 // year, with no clause that moves the day off a weekend or holiday.
@@ -485,12 +657,12 @@ type TrackFields = Pick<
   'track' | 'opensOn' | 'closesOn' | 'petitionDue' | 'signatures' | 'whereToFile'
 >;
 
-function track(fields: TrackFields, fivePm: Citation): TrackOut {
+function track(fields: TrackFields, fivePm: Citation, fee: Computed<FeeRule> | null): TrackOut {
   return {
     ...fields,
     closesTime: computed('17:00', fivePm),
     petitionOpens: null,
-    fee: null,
+    fee,
     alternatives: [],
     withdrawalDeadline: null,
   };
@@ -502,8 +674,8 @@ function qualifyingDeadline(year: number, month: number, holidays: StateHolidays
 }
 
 /** A supervisor is elected by the voters of a supervisors district, every other officer by the county's. */
-function signersFor(office: OfficeRef): Citation {
-  return office.officeTypeId === 'county-commission' ? DISTRICT_SIGNERS : COUNTY_SIGNERS;
+function bySupervisorsDistrict(office: OfficeRef): boolean {
+  return office.officeTypeId === 'county-commission';
 }
 
 function countyTracks(
@@ -533,26 +705,29 @@ function countyTracks(
           ),
         },
         rule.party,
+        feeFor(office, 'party', deadline),
       ),
     ];
   }
-  const petition = contest.date >= HB293_IN_FORCE;
-  const signers = signersFor(office);
-  const count = signers === DISTRICT_SIGNERS ? 15 : 50;
+  const petition = deadline >= PETITION_FROM ? selectVersion(PETITIONS, deadline) : null;
+  const district = bySupervisorsDistrict(office);
+  const signers = petition === null ? null : district ? petition.district : petition.county;
+  const count = district ? 15 : 50;
   return [
     track(
       {
         track: 'independent',
         opensOn: computed(`${String(year)}-01-01`, rule.independent),
         closesOn: computed(deadline, rule.independent),
-        petitionDue: petition ? computed(deadline, PETITION_DUE) : null,
-        signatures: petition ? computed({ kind: 'fixed', count }, signers) : null,
+        petitionDue: petition === null ? null : computed(deadline, petition.due),
+        signatures: signers === null ? null : computed({ kind: 'fixed', count }, signers),
         whereToFile: computed(
           "the circuit clerk of the candidate's county of residence",
           rule.independent,
         ),
       },
       rule.independent,
+      feeFor(office, 'independent', deadline),
     ),
   ];
 }
@@ -577,6 +752,8 @@ function commissionTracks(contest: ContestRef): readonly TrackOut[] {
         whereToFile: computed('the clerk of the board of supervisors', rule.signers),
       },
       rule.deadline,
+      // 23-15-213(3) asks the commissioners for a petition and no fee; 23-15-297 does not name them.
+      null,
     ),
   ];
 }
@@ -695,7 +872,7 @@ function runPlan(
   if (filer === 'party_primary') {
     return plan(MARCH_1_FROM, note(rule.party), null, note(rule.party));
   }
-  const petition = on >= HB293_IN_FORCE ? note(PETITION_DUE) : null;
+  const petition = on >= PETITION_FROM ? note(selectVersion(PETITIONS, on).due) : null;
   return plan(MARCH_1_FROM, null, petition, note(rule.independent));
 }
 
@@ -706,8 +883,7 @@ export const msCountiesPart: StateRulesPart = {
   runPlanOfficeTypes: MS_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // The canvass sections were not read; no certification date is computed (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => certificationDate(contest),
   runPlan,
   countyPay: ({ office, year }) => countyPay(office, year),
 };

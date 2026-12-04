@@ -51,7 +51,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the supervisors district for two years before the general election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two years prior to the general election.'
+            citation: 'Miss. Code Ann. § 19-3-3; Miss. Const. art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two years prior to the general election.'
+            citation: 'Miss. Code Ann. § 19-3-3; Miss. Const. art. 12, § 250; Miss. Code Ann. § 23-15-300'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -89,7 +99,22 @@ government_types:
           rule: 'county_pay'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for two years on the day before the election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'Not a defaulter to the state or any county or municipality or to the United States and a qualified elector. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Code Ann. § 19-25-3; Miss. Const. art. 5, §§ 135, 138; Miss. Code Ann. § 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'Not a defaulter to the state or any county or municipality or to the United States and a qualified elector. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Code Ann. § 19-25-3; Miss. Const. art. 5, §§ 135, 138; Miss. Code Ann. § 23-15-300'
+          - kind: 'other'
+            value: 'not a defaulter to the state, any county or municipality, or the United States'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'Not a defaulter to the state or any county or municipality or to the United States and a qualified elector. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Code Ann. § 19-25-3; Miss. Const. art. 5, §§ 135, 138; Miss. Code Ann. § 23-15-300'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -126,7 +151,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for two years on the day before the election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Const. art. 5, §§ 135, 138; art. 6, § 168; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Const. art. 5, §§ 135, 138; art. 6, § 168; art. 12, § 250; Miss. Code Ann. § 23-15-300'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -163,7 +198,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for two years on the day before the election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Const. art. 5, §§ 135, 138; art. 6, § 168; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Const. art. 5, §§ 135, 138; art. 6, § 168; art. 12, § 250; Miss. Code Ann. § 23-15-300'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -200,7 +245,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for two years on the day before the election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Const. art. 5, §§ 135, 138; art. 6, § 168; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Const. art. 5, §§ 135, 138; art. 6, § 168; art. 12, § 250; Miss. Code Ann. § 23-15-300'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -237,7 +292,27 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A resident of the county for at least two (2) years prior to the general election of the county in which he/she seeks election, a qualified elector, at least 21 years of age, and possessing a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. § 19-21-103; Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'residency'
+            value: 'resident of the county for two years before the general election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A resident of the county for at least two (2) years prior to the general election of the county in which he/she seeks election, a qualified elector, at least 21 years of age, and possessing a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. § 19-21-103; Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A resident of the county for at least two (2) years prior to the general election of the county in which he/she seeks election, a qualified elector, at least 21 years of age, and possessing a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. § 19-21-103; Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'other'
+            value: 'high school diploma or its equivalent'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A resident of the county for at least two (2) years prior to the general election of the county in which he/she seeks election, a qualified elector, at least 21 years of age, and possessing a high school diploma or its equivalent.'
+            citation: 'Miss. Code Ann. § 19-21-103; Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -274,7 +349,22 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for two years on the day before the election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A registered land surveyor and a qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Code Ann. § 19-27-1; Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A registered land surveyor and a qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Code Ann. § 19-27-1; Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'other'
+            value: 'registered land surveyor'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A registered land surveyor and a qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Code Ann. § 19-27-1; Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -311,7 +401,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the supervisors district for two years before the general election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -348,7 +448,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the supervisors district for two years before the general election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -385,7 +495,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the supervisors district for two years before the general election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -422,7 +542,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the supervisors district for two years before the general election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -459,7 +589,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the supervisors district for two years before the general election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county and a resident in the district in which he or she seeks election for at least two (2) years prior to the general election.'
+            citation: 'Miss. Code Ann. §§ 23-15-213, 23-15-300'
         job_restrictions: []
         district: null
         wikidata_position: null

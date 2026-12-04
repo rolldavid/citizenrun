@@ -254,6 +254,39 @@ describe('Mississippi counties fragment', () => {
     ]);
   });
 
+  it('the qualifying fee and the eligibility rows', () => {
+    // 23-15-297(1)(e) and (3)(d): $100 for the sheriff's party and independent filers; the
+    // commissioners' petition (23-15-213(3)) carries no fee.
+    const sheriff = officeByTitle(HINDS_COUNTY, 'Hinds County Sheriff');
+    const sheriffTracks = electionsOf(run, sheriff.slug)
+      .filter((e) => e.kind === 'primary' || e.kind === 'general')
+      .flatMap((e) => tracksOf(run, e.source_key))
+      .map((t) => [t.track, t.fee_cents]);
+    expect(sheriffTracks).toEqual([
+      ['party_primary', 10_000],
+      ['party_primary', 10_000],
+      ['independent', 10_000],
+    ]);
+    const commissioner = officeByTitle(
+      HINDS_COUNTY,
+      'Hinds County Election Commissioner, District 4',
+    );
+    const commission = electionsOf(run, commissioner.slug).find((e) => e.kind === 'general');
+    expect(tracksOf(run, commission?.source_key ?? '').map((t) => t.fee_cents)).toEqual([null]);
+    // The 2023 Candidate Qualifying Guide's qualifications, each office's own rows.
+    const coroner = officeByTitle(ISSAQUENA_COUNTY, 'Issaquena County Coroner');
+    expect(coroner.eligibility?.map((e) => [e.kind, e.value])).toEqual(
+      expect.arrayContaining([
+        ['min_age', '21'],
+        ['other', 'high school diploma or its equivalent'],
+      ]),
+    );
+    const surveyor = officeByTitle(JACKSON_COUNTY, 'Jackson County Surveyor');
+    expect(surveyor.eligibility?.map((e) => [e.kind, e.value])).toEqual(
+      expect.arrayContaining([['other', 'registered land surveyor']]),
+    );
+  });
+
   it("the sheriff's salary follows the county's population", () => {
     // 25-3-25(1)(a) for more than 100,000, (e) for not more than 12,500; no other county officer's
     // pay is computed.
