@@ -10,7 +10,7 @@ import type { Me } from '@citizenrun/shared';
 
 export const LOCAL_BASE_URL = 'http://localhost:8080';
 export const LOCAL_DATABASES = { standin: 'citizenrun_standin', seeded: 'citizenrun_e2e' } as const;
-/** A phone value of the X-OS-Client pattern. */
+/** A phone value of the `X-OS-Client` header's pattern. */
 export const PHONE_CLIENT = 'ios/1.0.0';
 /** The review accounts of TC-32. */
 export const REVIEW_ACCOUNT_PATTERN = /^(perf_01|load_(0[1-9]|[1-4][0-9]|50))@example\.test$/;
