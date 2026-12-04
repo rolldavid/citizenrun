@@ -82,7 +82,7 @@ export type LaSosExportDeps = Pick<
 >;
 
 /**
- * The host's robots.txt read with letter case ignored (WP1's finding: the portal answers several
+ * The host's robots.txt read with letter case ignored (the portal answers several
  * spellings of a path): true refuses a request to the host whose path any group for our token, or
  * else `*`, disallows once both are lower-cased. Other hosts are left to the session.
  */
