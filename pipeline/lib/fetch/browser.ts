@@ -30,6 +30,8 @@ const ABORTED_TYPES: ReadonlySet<string> = new Set(['image', 'font', 'media']);
 export type RouteRequest = {
   readonly url: string;
   readonly resourceType: string;
+  /** Whether the page that made the request has closed; read once the host slot is granted. */
+  readonly pageClosed?: () => boolean;
 };
 
 /** The parts of the fetcher the route decision uses. */
@@ -40,6 +42,8 @@ export type RouteAbortReason =
   | 'not_https'
   | 'forbidden'
   | 'refused_path'
+  | 'other_host'
+  | 'page_closed'
   | 'robots'
   | 'robots_unavailable'
   | 'challenge'
@@ -61,14 +65,16 @@ export type RefusePath = (host: string, path: string) => boolean;
 
 /**
  * The route handler's decision for one request: aborted when it is an image, font or media
- * request, not https, to a forbidden host, a path `refusePath` refuses or a path robots.txt refuses;
- * otherwise it continues once the host's slot is granted, and `release` gives the slot back when the
- * request ends.
+ * request, not https, to a host outside `hosts` (when given), to a forbidden host, a path
+ * `refusePath` refuses or a path robots.txt refuses; otherwise it continues once the host's slot is
+ * granted, and `release` gives the slot back when the request ends. A request whose page closed while
+ * it waited for the slot gives the slot back at once and is aborted.
  */
 export async function decideRoute(
   request: RouteRequest,
   deps: RouteDeps,
   refusePath?: RefusePath,
+  hosts?: ReadonlySet<string>,
 ): Promise<RouteDecision> {
   if (ABORTED_TYPES.has(request.resourceType)) {
     return abort('resource_type');
@@ -83,6 +89,9 @@ export async function decideRoute(
     return abort('not_https');
   }
   const host = url.hostname.toLowerCase();
+  if (hosts !== undefined && !hosts.has(host)) {
+    return abort('other_host');
+  }
   if (deps.isForbidden(host)) {
     return abort('forbidden');
   }
@@ -103,6 +112,11 @@ export async function decideRoute(
   }
   try {
     const release = await deps.acquireHostSlot(host);
+    if (request.pageClosed?.() === true) {
+      // Nothing will report this request finished, so the slot would be held until it times out.
+      release();
+      return abort('page_closed');
+    }
     return { action: 'continue', release };
   } catch (error) {
     if (error instanceof DailyCapError) {
@@ -138,7 +152,9 @@ export function mainDocumentError(reason: RouteAbortReason | 'failed'): BrowserE
     case 'not_https':
       return new BrowserExportError('disallowed', reason);
     case 'forbidden':
+    case 'other_host':
       return new BrowserExportError('disallowed', 'blocked_host');
+    case 'page_closed':
     case 'resource_type':
     case 'failed':
       return new BrowserExportError('error', 'load');
@@ -259,6 +275,8 @@ export interface FormBrowserSession extends BrowserSession {
     state: string;
     choices: readonly Choice[];
     buttonText: string;
+    /** Controls pressed by their visible text, in order, after the choices and before the export control. */
+    presses?: readonly string[];
   }): Promise<ExportResult>;
   readTablePages(
     opts: { pageUrl: string; state: string } & TablePagesOptions,
@@ -274,6 +292,10 @@ export interface FormPage {
   selectOption(select: string, value: string): Promise<void>;
   /** Whether the page has an enabled control whose visible text is `text`. */
   hasControl(text: string): Promise<boolean>;
+  /** Waits for a control whose visible text is `text` to be on the page; returns when it is or the wait ends. */
+  waitForControl(text: string): Promise<void>;
+  /** Waits for an element `selector` matches to be on the page; returns when it is or the wait ends. */
+  waitFor(selector: string): Promise<void>;
   /** Presses the control whose visible text is `text` and waits for the page to settle. */
   press(text: string): Promise<void>;
   /** Presses the control whose visible text is `text` and returns the download it starts. */
@@ -339,19 +361,29 @@ export async function chooseOptions(page: FormPage, choices: readonly Choice[]):
   }
 }
 
-/** Chooses the options, then presses the export control and returns its download. */
+/** Presses each control in order, each once it is on the page (a list the page loads after a choice). */
+export async function pressInOrder(page: FormPage, presses: readonly string[]): Promise<void> {
+  for (const text of presses) {
+    await page.waitForControl(text);
+    await page.press(text);
+  }
+}
+
+/** Chooses the options, presses the `presses` controls in order, then presses the export control and returns its download. */
 export async function exportAfterChoicesOn(
   page: FormPage,
   choices: readonly Choice[],
   buttonText: string,
+  presses: readonly string[] = [],
 ): Promise<ExportResult> {
   await chooseOptions(page, choices);
+  await pressInOrder(page, presses);
   return page.pressForDownload(buttonText);
 }
 
 /**
- * Chooses the options, presses the `presses` controls in order, chooses the page size, then keeps
- * the table page by page, pressing the page's own next control while it is there. A press that
+ * Chooses the options, presses the `presses` controls in order (each once it is on the page, then
+ * waits for the table to appear), chooses the page size, then keeps the table page by page, pressing the page's own next control while it is there. A press that
  * leaves the table as it was ends the reading; a table that still has a next page after `maxPages`
  * pages is `max_pages`, so a list is never cut short without a word.
  */
@@ -363,8 +395,11 @@ export async function readTablePagesOn(
     throw new RangeError('maxPages is a whole number of at least 1');
   }
   await chooseOptions(page, opts.choices);
-  for (const text of opts.presses ?? []) {
-    await page.press(text);
+  const presses = opts.presses ?? [];
+  await pressInOrder(page, presses);
+  if (presses.length > 0) {
+    // A pressed control may load the table after the press has settled.
+    await page.waitFor(opts.table);
   }
   if (opts.pageSize !== null) {
     await chooseOptions(page, [opts.pageSize]);
@@ -398,6 +433,26 @@ function hostOf(url: string): string {
   }
 }
 
+/** Whether the page that made `request` has closed (false when the request has no page). */
+function pageOfRequestClosed(request: Request): boolean {
+  try {
+    return request.frame().page().isClosed();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The download a press starts: on the page itself, or in a pop-up the press opens (a form posted to
+ * a new window). Rejects only when neither gives one.
+ */
+export function downloadOnPageOrPopup<D>(
+  onPage: Promise<D>,
+  popup: Promise<{ download(): Promise<D> }>,
+): Promise<D> {
+  return Promise.any([onPage, popup.then((opened) => opened.download())]);
+}
+
 function isMainDocument(request: Request): boolean {
   try {
     return request.isNavigationRequest() && request.frame().parentFrame() === null;
@@ -428,14 +483,17 @@ async function readCapped(
 
 /**
  * Opens one headless Chromium context with the fetcher's user agent, downloads accepted and no
- * stored state. A request `refusePath` refuses is aborted and ends the step as robots.txt does. The
+ * stored state. A request `refusePath` refuses is aborted and ends the step as robots.txt does. With
+ * `hosts`, a request to any other host (a page's analytics) is aborted without being sent. The
  * caller closes the session.
  */
 export async function openBrowserSession(
   fetcher: PipelineFetcher,
   log: Logger,
-  opts: { refusePath?: RefusePath } = {},
+  opts: { refusePath?: RefusePath; hosts?: readonly string[] } = {},
 ): Promise<FormBrowserSession> {
+  const hosts =
+    opts.hosts === undefined ? undefined : new Set(opts.hosts.map((host) => host.toLowerCase()));
   const browser: Browser = await chromium.launch({ headless: true });
   let context: BrowserContext;
   try {
@@ -493,9 +551,14 @@ export async function openBrowserSession(
     let decision: RouteDecision;
     try {
       decision = await decideRoute(
-        { url: request.url(), resourceType: request.resourceType() },
+        {
+          url: request.url(),
+          resourceType: request.resourceType(),
+          pageClosed: () => pageOfRequestClosed(request),
+        },
         fetcher,
         opts.refusePath,
+        hosts,
       );
     } catch {
       if (main) {
@@ -668,8 +731,22 @@ export async function openBrowserSession(
       throw new BrowserExportError('error', 'export_control');
     }
     // Never typed into: the control is pressed as a visitor presses it (7.1 rule 2).
-    const waiting = page.waitForEvent('download', { timeout: DOWNLOAD_TIMEOUT_MS });
+    const popups: Page[] = [];
+    const waiting = downloadOnPageOrPopup(
+      page.waitForEvent('download', { timeout: DOWNLOAD_TIMEOUT_MS }),
+      page.waitForEvent('popup', { timeout: DOWNLOAD_TIMEOUT_MS }).then((popup) => {
+        popups.push(popup);
+        return {
+          download: () => popup.waitForEvent('download', { timeout: DOWNLOAD_TIMEOUT_MS }),
+        };
+      }),
+    );
     waiting.catch(() => undefined);
+    const closePopups = async (): Promise<void> => {
+      for (const popup of popups) {
+        await popup.close().catch(() => undefined);
+      }
+    };
     try {
       await control.click();
     } catch {
@@ -679,6 +756,7 @@ export async function openBrowserSession(
     try {
       download = await waiting;
     } catch {
+      await closePopups();
       if (refusedPath()) {
         throw new BrowserExportError('disallowed', 'robots');
       }
@@ -687,8 +765,13 @@ export async function openBrowserSession(
         ? new BrowserExportError('error', 'no_download')
         : mainDocumentError(refused);
     }
-    const stream = await download.createReadStream();
-    const bytes = await readCapped(stream, EXPORT_MAX_BYTES);
+    let bytes: Uint8Array | null;
+    try {
+      const stream = await download.createReadStream();
+      bytes = await readCapped(stream, EXPORT_MAX_BYTES);
+    } finally {
+      await closePopups();
+    }
     if (bytes === null) {
       await download.cancel();
       await download.delete().catch(() => undefined);
@@ -721,6 +804,28 @@ export async function openBrowserSession(
     async hasControl(text) {
       const control = await findControl(page, text);
       return control !== null && !(await isOff(control));
+    },
+    async waitForControl(text) {
+      await page
+        .getByRole('button', { name: text })
+        .or(page.getByRole('link', { name: text }))
+        .or(page.getByText(text, { exact: true }))
+        .or(page.getByTitle(text, { exact: true }))
+        .first()
+        .waitFor({ state: 'attached', timeout: PAGE_LOAD_TIMEOUT_MS })
+        .catch(() => undefined);
+      await checkPage(page, state);
+    },
+    async waitFor(selector) {
+      try {
+        await page
+          .locator(selector)
+          .first()
+          .waitFor({ state: 'attached', timeout: PAGE_LOAD_TIMEOUT_MS });
+      } catch {
+        // A table that never appears is reported by the read that follows.
+      }
+      await checkPage(page, state);
     },
     async press(text) {
       const control = await findControl(page, text);
@@ -769,10 +874,10 @@ export async function openBrowserSession(
       }
     },
 
-    async exportAfterChoices({ pageUrl, state, choices, buttonText }) {
+    async exportAfterChoices({ pageUrl, state, choices, buttonText, presses }) {
       const page = await loadPage(pageUrl, state);
       try {
-        return await exportAfterChoicesOn(formPage(page, state), choices, buttonText);
+        return await exportAfterChoicesOn(formPage(page, state), choices, buttonText, presses);
       } finally {
         await closePage(page);
       }

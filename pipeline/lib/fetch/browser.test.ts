@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BrowserExportError,
   decideRoute,
+  downloadOnPageOrPopup,
   electionIdsFromHtml,
   exportAfterChoicesOn,
   mainDocumentError,
@@ -153,6 +154,65 @@ describe('decideRoute', () => {
     expect(released).toBe(1);
   });
 
+  it('a request whose page closed while it waited gives its slot back at once', async () => {
+    // Regression: such a request held its host's slot until the hold limit, stalling the next page.
+    const { routeDeps, calls } = deps({});
+    let closed = false;
+    const decision = await decideRoute(
+      {
+        url: 'https://a.example.test/CandidateInquiry/StatewideCandidate/OfficeList',
+        resourceType: 'xhr',
+        pageClosed: () => closed,
+      },
+      routeDeps,
+    );
+    expect(decision.action).toBe('continue');
+    if (decision.action === 'continue') {
+      decision.release();
+    }
+    expect(calls.released).toBe(1);
+    closed = true;
+    expect(
+      await decideRoute(
+        {
+          url: 'https://a.example.test/GetClientIpAddress',
+          resourceType: 'xhr',
+          pageClosed: () => closed,
+        },
+        routeDeps,
+      ),
+    ).toEqual({ action: 'abort', reason: 'page_closed' });
+    expect(calls.slots).toEqual(['a.example.test', 'a.example.test']);
+    expect(calls.released).toBe(2);
+    expect(mainDocumentError('page_closed')).toMatchObject({ result: 'error', reason: 'load' });
+  });
+
+  it('with a host list, a request to any other host is aborted before robots.txt is asked', async () => {
+    const { routeDeps, calls } = deps({});
+    const hosts = new Set(['portal.example.test']);
+    expect(
+      await decideRoute(
+        { url: 'https://analytics.example.test/collect', resourceType: 'ping' },
+        routeDeps,
+        undefined,
+        hosts,
+      ),
+    ).toEqual({ action: 'abort', reason: 'other_host' });
+    expect(calls.robots).toEqual([]);
+    expect(calls.slots).toEqual([]);
+    const own = await decideRoute(
+      { url: 'https://PORTAL.example.test/candidateinquiry', resourceType: 'document' },
+      routeDeps,
+      undefined,
+      hosts,
+    );
+    expect(own.action).toBe('continue');
+    expect(mainDocumentError('other_host')).toMatchObject({
+      result: 'disallowed',
+      reason: 'blocked_host',
+    });
+  });
+
   it('a daily cap aborts the request', async () => {
     const { routeDeps } = deps({
       slot: (host) => Promise.reject(new DailyCapError(host)),
@@ -214,8 +274,8 @@ async function thrown(step: () => Promise<unknown>): Promise<unknown> {
 }
 
 /**
- * A fake page: `views` are the page's HTML, one per state; choosing an option or pressing `Next`
- * moves to the state `move` names. It records every call, so a test sees what was chosen and pressed.
+ * A fake page: `views` are the page's HTML, one per state; choosing an option, pressing a control
+ * or waiting moves to the state `move` names. It records every call, so a test sees what was chosen and pressed.
  */
 function fakePage(opts: {
   views: Record<string, string>;
@@ -236,6 +296,16 @@ function fakePage(opts: {
     },
     hasControl(text) {
       return Promise.resolve((opts.controls?.(view) ?? []).includes(text));
+    },
+    waitForControl(text) {
+      calls.push(`wait for ${text}`);
+      view = opts.move?.(view, `wait for ${text}`) ?? view;
+      return Promise.resolve();
+    },
+    waitFor(selector) {
+      calls.push(`wait ${selector}`);
+      view = opts.move?.(view, `wait ${selector}`) ?? view;
+      return Promise.resolve();
     },
     press(text) {
       calls.push(`press ${text}`);
@@ -348,6 +418,42 @@ describe('exportAfterChoices', () => {
     ).toMatchObject({ result: 'error', reason: 'select_option' });
     expect(calls).toEqual([]);
   });
+
+  it('presses the given controls in order, each once it is on the page, before the export control', async () => {
+    const { page, calls } = fakePage({ views: { form: FORM }, start: 'form', download });
+    const result = await exportAfterChoicesOn(
+      page,
+      [{ select: '#ElectionId', value: '345' }],
+      'Export to CSV',
+      ['Select All', 'View Candidates for Selected Race(s)'],
+    );
+    expect(result).toBe(download);
+    expect(calls).toEqual([
+      'select #ElectionId=345',
+      'wait for Select All',
+      'press Select All',
+      'wait for View Candidates for Selected Race(s)',
+      'press View Candidates for Selected Race(s)',
+      'download Export to CSV',
+    ]);
+  });
+
+  it('takes the download from the page or from a pop-up the press opens', async () => {
+    const never = new Promise<never>(() => undefined);
+    const fromPopup = await downloadOnPageOrPopup(
+      Promise.reject(new Error('no download on the page')),
+      Promise.resolve({ download: () => Promise.resolve('popup file') }),
+    );
+    expect(fromPopup).toBe('popup file');
+    const fromPage = await downloadOnPageOrPopup(Promise.resolve('page file'), never);
+    expect(fromPage).toBe('page file');
+    await expect(
+      downloadOnPageOrPopup(
+        Promise.reject(new Error('no download')),
+        Promise.reject(new Error('no pop-up')),
+      ),
+    ).rejects.toBeInstanceOf(AggregateError);
+  });
 });
 
 describe('readTablePages', () => {
@@ -398,13 +504,18 @@ describe('readTablePages', () => {
   it('presses the given controls in order after the choices and before the first table read', async () => {
     const chooser = `${FORM}<a>Select All</a><button>View Candidates for Selected Race(s)</button>`;
     const pressMove = (view: string, step: string): string => {
-      if (view === 'form' && step === '#ElectionId=344') return 'chooser';
+      if (view === 'form' && step === '#ElectionId=344') return 'loading';
+      // The office list arrives while the page waits for its first control.
+      if (view === 'loading' && step === 'wait for Select All') return 'chooser';
       if (view === 'chooser' && step === 'press Select All') return 'checked';
-      if (view === 'checked' && step === 'press View Candidates for Selected Race(s)') return 'p1';
+      if (view === 'checked' && step === 'press View Candidates for Selected Race(s)')
+        return 'pending';
+      // The table arrives only after the press has settled, while the read waits for it.
+      if (view === 'pending' && step === 'wait #results') return 'p1';
       return move(view, step);
     };
     const { page, calls } = fakePage({
-      views: { ...views, chooser, checked: chooser },
+      views: { ...views, loading: FORM, chooser, checked: chooser, pending: chooser },
       start: 'form',
       move: pressMove,
       controls: (view) => (view === 'p1' || view === 'p2' ? ['Next'] : []),
@@ -419,15 +530,18 @@ describe('readTablePages', () => {
     });
     expect(calls).toEqual([
       'select #ElectionId=344',
+      'wait for Select All',
       'press Select All',
+      'wait for View Candidates for Selected Race(s)',
       'press View Candidates for Selected Race(s)',
+      'wait #results',
       'press Next',
       'press Next',
     ]);
     expect(pages.map((p) => p.html.includes('Fixture One'))).toEqual([true, false, false]);
     expect(pages).toHaveLength(3);
 
-    // With no presses given, nothing is pressed before the first read.
+    // With no presses given, nothing is pressed or waited for before the first read.
     const plain = fakePage({ views, start: 'p3', move, controls: () => [] });
     await readTablePagesOn(plain.page, {
       choices: [],
@@ -438,6 +552,25 @@ describe('readTablePages', () => {
       maxPages: 1,
     });
     expect(plain.calls).toEqual([]);
+  });
+
+  it('a table that loads after its press is read once it appears, not before', async () => {
+    // Regression: the read used to take the page as the press left it, before the list arrived.
+    const pending = `${FORM}<button>View</button><div id="content"></div>`;
+    const { page } = fakePage({
+      views: { pending, p1: views.p1 },
+      start: 'pending',
+      move: (view, step) => (view === 'pending' && step === 'wait #results' ? 'p1' : view),
+    });
+    const pages = await readTablePagesOn(page, {
+      choices: [],
+      presses: ['View'],
+      table: '#results',
+      pageSize: null,
+      nextText: null,
+      maxPages: 1,
+    });
+    expect(pages[0]?.html).toContain('Fixture One');
   });
 
   it('stops when a press leaves the table as it was, and refuses to cut a longer table short', async () => {
