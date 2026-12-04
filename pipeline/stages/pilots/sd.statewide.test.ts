@@ -170,6 +170,14 @@ describe('SD statewide family', () => {
     const numbered = labels.filter((l) => /^\d+$/.test(l)).map(Number);
     expect(numbered).toHaveLength(33);
     expect(numbered.includes(26) || numbered.includes(28)).toBe(false);
+    // Stage 2's own seat counts agree: one for each lettered district, two for the others.
+    const seats = new Map(
+      units.knownRefs
+        .filter((r) => r.office_type_id === 'state-house')
+        .map((r) => [label(r.district_key), r.seats]),
+    );
+    expect(['26A', '26B', '28A', '28B'].map((l) => seats.get(l))).toEqual([1, 1, 1, 1]);
+    expect(new Set(numbered.map((n) => seats.get(String(n))))).toEqual(new Set([2]));
     const senate = fragment.template.legislature.find((c) => c.office_type === 'state-senate');
     expect(senate?.seats_per_district).toBeNull();
   });
