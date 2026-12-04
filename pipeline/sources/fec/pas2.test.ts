@@ -134,7 +134,7 @@ describe('the money reader of pas2', () => {
   });
 
   it('a 24A row that is not earmarked keeps its transaction id', async () => {
-    // The milestone 3 excerpt's first line: C00799031|N|MY|P2024|...|24A|ORG|...|-2406|H0IL07167|EFC0AC7FBD57E4E16B3B|1909209|||...
+    // The excerpt's first line: C00799031|N|MY|P2024|...|24A|ORG|...|-2406|H0IL07167|EFC0AC7FBD57E4E16B3B|1909209|||...
     const rows = await collect(
       parseCommitteeTxns(
         linesOf(await fixtureText('oth26.excerpt.txt')),

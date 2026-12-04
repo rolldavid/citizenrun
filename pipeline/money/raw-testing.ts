@@ -32,7 +32,7 @@ export const MAPPING = loadFecMapping(repoRoot());
 export const RAW_FIXTURES = join(import.meta.dirname, '__fixtures__', 'raw');
 const READER_FIXTURES = join(import.meta.dirname, '..', 'sources', 'fec-raw', '__fixtures__');
 
-/** The milestone 3 fixtures reused by path. */
+/** The raw reader's fixtures reused by path. */
 const IN_READER_FOLDER: ReadonlySet<string> = new Set(['C00797670_2032495', 'C00247403_1918206']);
 
 export const JOSH_FOR_JERSEY = 'C00573949';
