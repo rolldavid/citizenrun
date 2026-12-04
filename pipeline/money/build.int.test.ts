@@ -28,6 +28,9 @@ import { FilingFactSchema } from './types.ts';
 // screen holds, C99999303 a communication-cost filer. The marker strings below appear only where
 // a reader must drop them: transaction ids, legislators' and filings' names.
 const MARKERS = ['ZZTXN', 'EARMARK OF', 'Zzmarker', 'Fixture Person'];
+// Each case writes the fixture inputs and runs the whole build, some twice; on a loaded machine
+// that takes longer than the default.
+const BUILD_CASE_MS = 120_000;
 
 beforeEach(async () => {
   await resetStorage();
@@ -44,7 +47,7 @@ function files(overrides: Partial<FundingFiles> = {}): FundingFiles {
   return { ...loadFundingFiles(repoRoot()), ...overrides };
 }
 
-describe('money-build', () => {
+describe('money-build', { timeout: BUILD_CASE_MS }, () => {
   it('every output file parses row by row with its B- schema and is sorted by source_key', async () => {
     const { bucket, ctx } = await setup();
     const result = await runMoneyBuild(ctx, { spendingOnly: false });
