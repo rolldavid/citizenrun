@@ -1,0 +1,10 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/ccl26.zip",
+  "fetchedAt": "2026-12-04T18:13:10.536Z",
+  "sha256": "bd30d04ac1f23b0c915ee70c21eb4a055cd739cc6e36d665cbddc6da9c8e46bc",
+  "contentType": "text/plain",
+  "originalSha256": "648c494eccea844e6338d657aeba50211d3f1c883be5770710a445e98cf76154",
+  "transformations": [
+    "cut to 22 rows in file order, byte for byte: the first 20, those of C00797670 C00441949 C00247403 C00799031 C00710848 C00573949 C00004036, three of designation J, two of U"
+  ]
+}

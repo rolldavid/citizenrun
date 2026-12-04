@@ -1,0 +1,11 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/cn26.zip",
+  "fetchedAt": "2026-12-04T18:13:10.536Z",
+  "sha256": "ce47015f88129726818d454984862e08a78d163290af49c0b1ed5671b9625368",
+  "contentType": "text/plain",
+  "originalSha256": "65c3f95cfd0bddb3bbd5e61a4fa08f6e4deed0c3aa38b11adeabda6bcbab15d5",
+  "transformations": [
+    "redacted: the mailing address fields of 26 rows replaced with 123 Fixture St, Testville, ZZ, 00000",
+    "cut to 26 rows in file order: the first 20, those whose CAND_PCC is C00573949 or another listed PAC, three Senate, two presidential"
+  ]
+}

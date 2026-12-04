@@ -2,7 +2,16 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadSources } from '../../lib/data-files.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
-import { OTH_FIELDS, readOthLines } from './oth.ts';
+import { FieldCountError, newReadCounts } from '../../money/bulk-format.ts';
+import {
+  collect,
+  fieldsOf,
+  fixtureText,
+  linesOf,
+  streetAddressesIn,
+  withShortFirstLine,
+} from '../../money/bulk-test-support.ts';
+import { OTH_FIELDS, parseCommitteeTxns, readOthLines } from './oth.ts';
 import type { OthRow } from './oth.ts';
 
 const FILE = join(import.meta.dirname, '__fixtures__', 'oth26.excerpt.txt');
@@ -77,5 +86,102 @@ describe('the oth reader', () => {
     for (const row of rows) {
       expect(['COM', 'PAC', 'PTY', 'CCM', 'ORG']).toContain(row.entityType);
     }
+  });
+});
+
+describe('the money reader of oth', () => {
+  async function othRows(name: string, counts = newReadCounts()) {
+    return collect(
+      parseCommitteeTxns(linesOf(await fixtureText(name)), 'oth', 2026, await fieldsOf('fec-oth'), {
+        counts,
+      }),
+    );
+  }
+
+  it('the saved excerpt parses with the expected fields', async () => {
+    const counts = newReadCounts();
+    const rows = await othRows('oth-26.txt', counts);
+    // 47 lines: two 15J memo rows and one 24K memo row are dropped.
+    expect(rows).toHaveLength(44);
+    expect(counts).toMatchObject({ lines: 47, badRows: 0, memoDropped: 3 });
+    // C00573949|N|Q2|P|...|18G|PAC|...|06182025|201|C00868190|9758315|1903277||...: a JFC transfer.
+    expect(rows.find((row) => row.transactionType === '18G')).toEqual({
+      source: 'oth',
+      cycle: 2026,
+      committeeId: 'C00573949',
+      reportType: 'Q2',
+      amendment: 'N',
+      electionCode: 'P',
+      transactionType: '18G',
+      entityType: 'PAC',
+      date: '2025-06-18',
+      amountCents: 20_100,
+      otherId: 'C00868190',
+      candidateId: null,
+      fileNumber: 1_903_277,
+      memo: false,
+      earmark: false,
+      transactionId: null,
+    });
+    // C00573949|N|YE|P2026|...|22Z|PAC|...|12312025|1000|C00066472|...|1943218||: a refund.
+    expect(rows.find((row) => row.transactionType === '22Z')).toMatchObject({
+      committeeId: 'C00573949',
+      amountCents: 100_000,
+      otherId: 'C00066472',
+      fileNumber: 1_943_218,
+    });
+  });
+
+  it('an 18J memo row is kept and a 15J memo row is dropped', async () => {
+    const rows = await othRows('oth-26.txt');
+    // C00430991|N|Q3|P|...|18J|PAC|...|08292025|450|C00833319|8925631J|1920281|X||...
+    expect(rows.filter((row) => row.transactionType === '18J')).toContainEqual(
+      expect.objectContaining({
+        committeeId: 'C00430991',
+        memo: true,
+        amountCents: 45_000,
+        otherId: 'C00833319',
+        date: '2025-08-29',
+        fileNumber: 1_920_281,
+      }),
+    );
+    expect(rows.filter((row) => row.transactionType === '18J')).toHaveLength(2);
+    expect(rows.some((row) => row.transactionType === '15J')).toBe(false);
+    expect(rows.filter((row) => row.memo).every((row) => row.transactionType === '18J')).toBe(true);
+  });
+
+  it('a 24K row with EARMARK in MEMO_TEXT has earmark true and transactionId null', async () => {
+    const rows = await othRows('oth-26.txt');
+    const earmarked = rows.filter((row) => row.committeeId === 'C00797670' && row.earmark);
+    expect(earmarked.length).toBe(33);
+    for (const row of earmarked) {
+      expect(row).toMatchObject({ transactionType: '24K', transactionId: null });
+    }
+    const marker = await othRows('zz-oth-marker.txt');
+    expect(marker[0]).toMatchObject({ transactionType: '24K', earmark: true, transactionId: null });
+  });
+
+  it('an oth excerpt whose NAME and MEMO_TEXT hold a marker string produces output with no marker anywhere', async () => {
+    const rows = await othRows('zz-oth-marker.txt');
+    // Five lines: the 15J memo is dropped; the 24E keeps its transaction id, which holds no marker.
+    expect(rows.map((row) => row.transactionType)).toEqual(['24K', '24E', '18J', '24K']);
+    expect(rows[1]?.transactionId).toBe('FIXTURE-TRAN-2');
+    expect(JSON.stringify(rows)).not.toContain('FIXTUREMARKER');
+    expect(JSON.stringify(rows)).not.toMatch(/Fixture Person|Testville/);
+  });
+
+  it('a line with one field fewer fails the file', async () => {
+    const text = withShortFirstLine(await fixtureText('oth-26.txt'));
+    const error = await collect(
+      parseCommitteeTxns(linesOf(text), 'oth', 2026, await fieldsOf('fec-oth')),
+    ).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(FieldCountError);
+    expect(error).toMatchObject({ lineNumber: 1, expected: 21, found: 20 });
+    expect((error as Error).message).not.toContain('VICTORY');
+  });
+
+  it('no street-address pattern appears in any output row', async () => {
+    expect(streetAddressesIn(await othRows('oth-26.txt'))).toEqual([]);
+    expect(streetAddressesIn(await othRows('zz-oth-marker.txt'))).toEqual([]);
   });
 });

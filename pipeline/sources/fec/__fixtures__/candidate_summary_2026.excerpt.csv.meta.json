@@ -1,0 +1,11 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/candidate_summary_2026.csv",
+  "fetchedAt": "2026-12-04T18:15:12.522Z",
+  "sha256": "b31cde6e5e287e5f9ee25f9e6c5e55d389c7ab7c5021a368880189735bebf6cc",
+  "contentType": "text/csv",
+  "originalSha256": "1fe77dc86f9fbb8b035b785d2cb36ddb521290feb07c3d9e474ff1df85c870d7",
+  "transformations": [
+    "redacted: the mailing address of 16 rows replaced with 123 Fixture St, Testville, ZZ, 00000, those rows re-quoted",
+    "cut to the header and 16 rows in file order: the first 10 and up to six New Jersey district 05 candidates"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/ElectioneeringComm_2026.csv",
+  "fetchedAt": "2026-12-04T18:15:12.522Z",
+  "sha256": "d8287ec3d4017ecfe8f885e0c8da0354e223b516ce6e1b48ca98226db2d61068",
+  "contentType": "text/csv",
+  "originalSha256": "203e6145e1f6b66c802b3520f6cc277fa9fee036a090df9a9053b01432e6681a",
+  "transformations": [
+    "cut to the header and the first 15 rows, each byte for byte"
+  ]
+}
