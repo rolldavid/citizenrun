@@ -1,0 +1,26 @@
+{
+  "state": "SD",
+  "counties": [
+    "46005",
+    "46011",
+    "46047",
+    "46079"
+  ],
+  "captured_at": "2026-12-04T17:04:07.167Z",
+  "stage1_finished_at": "2026-11-27T11:19:53.785Z",
+  "stage2_finished_at": null,
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 15,
+    "districts": 19,
+    "district_fallbacks": 14,
+    "geometry": 19,
+    "listing": 14,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 14 special districts (one per block of the fragment and six no block classifies) and the state jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}
