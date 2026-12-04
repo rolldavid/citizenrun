@@ -4,7 +4,7 @@
 //   tsx scripts/smoke/run-alerts.ts seeded --database-url <url> --stack-log <path> --work-dir <dir> --address-start <n> --out <path> [--dry-run]
 // Exit codes: 0 every check ok, 1 a check failed, 2 an argument error, 3 a precondition, 4 a
 // transport or psql error. It prints the report and one-line errors only, and never a token, a
-// code, an address or a feed URL (00 section 11). Importing this file runs nothing.
+// code, an address or a feed URL. Importing this file runs nothing.
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdir, open, stat, writeFile } from 'node:fs/promises';
@@ -480,7 +480,7 @@ export const SQL = {
       t.petition_due, e.election_date
     from filing_tracks t join elections e on e.id = t.election_id
     where e.id = :'election' and t.track = :'track'`,
-  // L-forms-match (03b section 4.16), in E-FORM-01's order.
+  // L-forms-match, in E-FORM-01's order.
   formsForDeclaration: `select f.id, f.sha256
     from declarations d
     join offices o on o.id = d.office_id

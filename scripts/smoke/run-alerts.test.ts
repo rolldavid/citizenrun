@@ -30,7 +30,7 @@ const STAGING = [
   '--address-start',
   '171',
   '--out',
-  '/tmp/m04-staging-standin.json',
+  '/tmp/staging-standin.json',
 ];
 const SEEDED = [
   'seeded',
