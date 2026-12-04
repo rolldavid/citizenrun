@@ -95,3 +95,25 @@
   source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-4.html
   quote: The second zone, the eastern standard time zone, includes that part of the United States that is west of 67°30″ W. longitude and east of the boundary line described in § 71.5, and includes all of the State of Maine, but does not include any part of the Commonwealth of Puerto Rico.
   citation: 49 CFR 71.4
+
+- state: SD
+  default: America/Chicago
+  county_overrides:
+    - { county_geoid: '46007', zone: America/Denver }
+    - { county_geoid: '46019', zone: America/Denver }
+    - { county_geoid: '46031', zone: America/Denver }
+    - { county_geoid: '46033', zone: America/Denver }
+    - { county_geoid: '46041', zone: America/Denver }
+    - { county_geoid: '46047', zone: America/Denver }
+    - { county_geoid: '46055', zone: America/Denver }
+    - { county_geoid: '46063', zone: America/Denver }
+    - { county_geoid: '46071', zone: America/Denver }
+    - { county_geoid: '46081', zone: America/Denver }
+    - { county_geoid: '46093', zone: America/Denver }
+    - { county_geoid: '46102', zone: America/Denver }
+    - { county_geoid: '46103', zone: America/Denver }
+    - { county_geoid: '46105', zone: America/Denver }
+    - { county_geoid: '46137', zone: America/Denver }
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-7.html
+  quote: From the junction of the North Dakota-South Dakota boundary with the Missouri River southerly along the main channel of that river to the crossing of the original Chicago & North Western Railway near Pierre; thence southwesterly to the northern boundary of Jones County at the northeast corner of the NE 1, Sec. 6, T. 2 N., R. 30 E.; thence west along the northern boundary of Jones County; thence south along the western boundaries of Jones, Mellette and Todd Counties to the South Dakota-Nebraska boundary.
+  citation: 49 CFR 71.7(b)

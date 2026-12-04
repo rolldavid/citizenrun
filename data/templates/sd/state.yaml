@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'SD'
+name: 'South Dakota'
+rules_module: 'sd'
+notes: 'Municipalities and school districts choose a June or November election day each year by resolution and townships elect their officers at the annual township meeting (SDCL 9-13-1, 13-7-10, 8-3-1), so those offices read "not known yet" for their election dates.'
