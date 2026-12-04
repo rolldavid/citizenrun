@@ -395,4 +395,36 @@ describe('LA rules cases', () => {
       }
     });
   });
+
+  it('null where no amount is stated', async () => {
+    // Every county pay entry of the template: R.S. 13:5521 states no sheriff's amount, R.S.
+    // 47:1907(A)(1)'s assessor schedule is a ceiling in each of its three population bands
+    // ($88,290, $98,290, $108,290), and a coroner is paid fees (R.S. 13:5706).
+    const entries: readonly (readonly [templateKey: string, officeTypeId: string])[] = [
+      ['sheriff', 'sheriff'],
+      ['assessor', 'county-assessor'],
+      ['coroner', 'county-row-other'],
+      ['ebr-sheriff', 'sheriff'],
+      ['ebr-assessor', 'county-assessor'],
+      ['ebr-coroner', 'county-row-other'],
+      ['lafayette-sheriff', 'sheriff'],
+      ['lafayette-assessor', 'county-assessor'],
+      ['lafayette-coroner', 'county-row-other'],
+    ];
+    await eachZone(() => {
+      for (const [templateKey, officeTypeId] of entries) {
+        for (const population of [null, 30_000, 100_000, 300_000]) {
+          for (const year of [2025, 2026, 2027]) {
+            const parish = office(officeTypeId, 'la_gubernatorial', 'la_qualifying', {
+              templateKey,
+              jurisdictionKind: 'county',
+              countyGeoid: '22033',
+              population,
+            });
+            expect(laRules.countyPay({ office: parish, year })).toBeNull();
+          }
+        }
+      }
+    });
+  });
 });

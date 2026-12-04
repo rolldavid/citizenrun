@@ -1382,6 +1382,9 @@ export const laRules: StateRules = {
       citation: PROMULGATION,
     };
   },
+  // D-317, D-902: no section states the amount a sheriff, assessor or coroner is paid. R.S.
+  // 13:5521(A)(1) says only that a sheriff's pay "may only be increased by legislative act"; R.S.
+  // 47:1907(A)(1)'s schedule is a ceiling ("not to exceed"); a coroner is paid fees (R.S. 13:5706).
   countyPay: () => null,
   runPlan: (officeTypeId, track, on) => selectRunPlan(LA_RUN_PLANS, officeTypeId, track, on),
 };
