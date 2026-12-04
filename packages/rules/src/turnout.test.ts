@@ -1,6 +1,7 @@
 import type { TurnoutClass } from '@citizenrun/shared';
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
+import { novemberElectionDay } from './dates.ts';
 import { classifyTurnout, MAJORITY_PRIMARY_STATES } from './turnout.ts';
 import type { ConcurrentTopOffice, TurnoutInput } from './turnout.ts';
 
@@ -145,6 +146,20 @@ describe('classifyTurnout', () => {
       );
       // A November general that is not on election day is a standalone election.
       expect(classifyTurnout(input('2027-11-09', 'NC', 'general', null, 'local'))).toBe(
+        'standalone_local',
+      );
+    });
+  });
+
+  it('a retention election takes the class of a general on its date', async () => {
+    await eachZone(() => {
+      expect(
+        classifyTurnout(input(novemberElectionDay(2028), 'ZZ', 'retention', null, 'president')),
+      ).toBe('presidential_general');
+      expect(classifyTurnout(input('2027-04-06', 'ZZ', 'retention', null, 'local'))).toBe(
+        'spring_local',
+      );
+      expect(classifyTurnout(input('2027-09-14', 'ZZ', 'retention', null, null))).toBe(
         'standalone_local',
       );
     });

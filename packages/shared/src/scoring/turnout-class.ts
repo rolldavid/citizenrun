@@ -10,5 +10,6 @@ export type TurnoutClass =
   | 'spring_with_presidential_primary'
   | 'runoff';
 
-/** The values of elections_kind_check (D-322). */
-export type ElectionKind = 'primary' | 'general' | 'primary_runoff' | 'general_runoff' | 'special';
+/** The values of elections_kind_check (D-322); `retention` asks whether a sitting judge stays (O-E). */
+export type ElectionKind =
+  'primary' | 'general' | 'primary_runoff' | 'general_runoff' | 'special' | 'retention';

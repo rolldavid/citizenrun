@@ -215,6 +215,47 @@ describe('targetElection', () => {
     });
   });
 
+  it('a retention election is never fileable nor the target', async () => {
+    await eachZone(() => {
+      const retention = election('ret', '2028-11-07', 'retention', null, null);
+      for (const today of ['2027-11-15', '2028-11-01']) {
+        for (const decidedIn of ['primary', 'general'] as const) {
+          const result = targetElection([retention], decidedIn, null, ZONE, noonIn(today));
+          expect(result.nextFileable).toBeNull();
+          expect(result.target).toBeNull();
+          expect(result.filingClosed).toBe(true);
+        }
+      }
+    });
+  });
+
+  it('a pool of a retention and a general picks the general', async () => {
+    await eachZone(() => {
+      const retention = election('ret', '2028-11-07', 'retention', null, null);
+      const general = election('gen', '2028-11-07', 'general', null, '2028-06-30');
+      const result = targetElection(
+        [retention, general],
+        'general',
+        null,
+        ZONE,
+        noonIn('2027-11-15'),
+      );
+      expect(result.nextFileable?.id).toBe('gen');
+      expect(result.target?.id).toBe('gen');
+      expect(result.filingClosed).toBe(false);
+      // Once the general's filing has closed, the pool is the coming elections and still not the retention.
+      const closed = targetElection(
+        [retention, general],
+        'primary',
+        'democratic',
+        ZONE,
+        noonIn('2028-08-01'),
+      );
+      expect(closed.filingClosed).toBe(true);
+      expect(closed.target?.id).toBe('gen');
+    });
+  });
+
   it('a primary decided with no matching party falls to the null-party primary', async () => {
     await eachZone(() => {
       const open = election('open', '2028-03-07', 'primary', null, '2027-12-13');

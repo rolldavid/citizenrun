@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { looksPersonal } from './personal-data.ts';
-import { ROW_FIXTURES } from './rows.fixtures.ts';
+import { RETENTION_RESULT_FIXTURE, ROW_FIXTURES } from './rows.fixtures.ts';
 import {
   BDistrictFallbackSchema,
   BDistrictSchema,
@@ -20,7 +20,7 @@ import {
   BSearchSynonymSchema,
   BZipCentroidSchema,
 } from './schemas.ts';
-import { BUNDLE_SCHEMA_REVISION, LOADER_SCHEMA_REVISION } from './common.ts';
+import { BUNDLE_SCHEMA_REVISION, FieldMetaRowSchema, LOADER_SCHEMA_REVISION } from './common.ts';
 import { filesOfRevision } from './manifest.ts';
 
 type FileKind = keyof typeof ROW_FIXTURES;
@@ -96,6 +96,8 @@ const URL_FIELDS: readonly [FileKind, readonly (string | number)[]][] = [
   ['people', ['photo', 'source_url']],
   ['people', ['photo', 'license_url']],
   ['officeholders', ['cash_source_url']],
+  ['officeholders', ['field_meta', 'since', 'second_source_url']],
+  ['officeholders', ['field_meta', 'term_end', 'conflict', 0, 'source_url']],
   ['results', ['source_url']],
 ];
 
@@ -252,6 +254,100 @@ describe('bundle row schemas', () => {
     expect(passes('results', rowWith('results', ['candidates'], many(200)))).toBe(true);
     expect(passes('results', rowWith('results', ['candidates'], many(201)))).toBe(false);
     expect(passes('results', rowWith('results', ['candidates'], null))).toBe(true);
+  });
+
+  it('an officeholder carries its term end with the proof of since and term_end', () => {
+    const holder = BOfficeholderSchema.parse(ROW_FIXTURES.officeholders);
+    expect(holder.term_end).toBe('2027-12-06');
+    expect(holder.field_meta.term_end?.conflict).toHaveLength(1);
+    expect(holder.field_meta.since?.second_source_url).toBe(
+      'https://example.test/fixture-constitution',
+    );
+    expect(passes('officeholders', rowWith('officeholders', ['term_end'], null))).toBe(true);
+    expect(passes('officeholders', rowWith('officeholders', ['term_end'], '6 Dec 2027'))).toBe(
+      false,
+    );
+  });
+
+  it('an officeholder field_meta holds since and term_end only', () => {
+    const party = {
+      source_url: 'https://example.test/fixture-party',
+      quote: 'Fixture party',
+      confidence: 'medium',
+      checked_at: '2026-11-16T03:00:00.000Z',
+    };
+    const fieldMeta = { ...ROW_FIXTURES.officeholders.field_meta, party };
+    expect(passes('officeholders', rowWith('officeholders', ['field_meta'], fieldMeta))).toBe(
+      false,
+    );
+    expect(passes('officeholders', rowWith('officeholders', ['field_meta'], {}))).toBe(true);
+  });
+
+  it('an officeholder row of an earlier revision parses with no term end and no proof', () => {
+    const earlier: Record<string, unknown> = { ...ROW_FIXTURES.officeholders };
+    delete earlier.term_end;
+    delete earlier.field_meta;
+    const holder = BOfficeholderSchema.parse(earlier);
+    expect(holder.term_end).toBeNull();
+    expect(holder.field_meta).toEqual({});
+  });
+
+  it('a retention result with yes, no and retained parses', () => {
+    const row = BResultSchema.parse(RETENTION_RESULT_FIXTURE);
+    expect(row).toMatchObject({ kind: 'retention', yes_votes: 640, no_votes: 360, retained: true });
+    expect(BResultSchema.safeParse({ ...RETENTION_RESULT_FIXTURE, yes_votes: -1 }).success).toBe(
+      false,
+    );
+    expect(BResultSchema.safeParse({ ...RETENTION_RESULT_FIXTURE, retained: 'yes' }).success).toBe(
+      false,
+    );
+  });
+
+  it('a result that is not a retention carries no yes, no or retained', () => {
+    expect(passes('results', rowWith('results', ['yes_votes'], 10))).toBe(false);
+    expect(passes('results', rowWith('results', ['no_votes'], 10))).toBe(false);
+    expect(passes('results', rowWith('results', ['retained'], false))).toBe(false);
+    const earlier: Record<string, unknown> = { ...ROW_FIXTURES.results };
+    delete earlier.yes_votes;
+    delete earlier.no_votes;
+    delete earlier.retained;
+    expect(BResultSchema.parse(earlier)).toMatchObject({
+      yes_votes: null,
+      no_votes: null,
+      retained: null,
+    });
+  });
+
+  it('a field proof carries an agreeing second source and at most five conflicts', () => {
+    const conflict = {
+      value: '2027-12-01',
+      source_url: 'https://example.test/fixture-other',
+      quote: 'Fixture other value',
+      checked_at: '2026-11-16T03:00:00.000Z',
+    };
+    const proof = {
+      source_url: 'https://example.test/fixture-source',
+      quote: 'Fixture value',
+      confidence: 'medium',
+      checked_at: '2026-11-16T03:00:00.000Z',
+      second_source_url: 'https://example.test/fixture-second',
+      conflict: [conflict, { ...conflict, source_url: null, quote: null }],
+    };
+    expect(FieldMetaRowSchema.safeParse(proof).success).toBe(true);
+    const six = Array.from({ length: 6 }, () => ({ ...conflict }));
+    expect(FieldMetaRowSchema.safeParse({ ...proof, conflict: six }).success).toBe(false);
+    expect(
+      FieldMetaRowSchema.safeParse({ ...proof, second_source_url: 'http://x.test/' }).success,
+    ).toBe(false);
+    expect(
+      FieldMetaRowSchema.safeParse({ ...proof, conflict: [{ ...conflict, extra: 'x' }] }).success,
+    ).toBe(false);
+    expect(
+      FieldMetaRowSchema.safeParse({
+        ...proof,
+        conflict: [{ ...conflict, value: 'x'.repeat(501) }],
+      }).success,
+    ).toBe(false);
   });
 
   it('the schema revision is 2 and the loader accepts it', () => {
