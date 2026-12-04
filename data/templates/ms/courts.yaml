@@ -17,7 +17,7 @@ statewide:
     body_size:
       value: 3
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
-      quote: "In Supreme Court District Number 1: Position Number 1 shall be that office for which the term ends in January 1966; Position Number 2 shall be that office for which the term ends in January 1965; and Position Number 3 shall be that office for which the term ends in January 1969."
+      quote: 'In Supreme Court District Number 1: Position Number 1 shall be that office for which the term ends in January 1966; Position Number 2 shall be that office for which the term ends in January 1965; and Position Number 3 shall be that office for which the term ends in January 1969.'
       citation: Miss. Code Ann. § 23-15-993
     stagger:
       - group: A
@@ -47,7 +47,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector of the Supreme Court District in which election is sought, at least thirty (30) years of age, a practicing attorney and a citizen of the state for five (5) years preceding the day of election.
         citation: Miss. Const. art. VI, § 150
@@ -77,7 +77,7 @@ statewide:
     body_size:
       value: 3
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
-      quote: "In District Number 2: Position Number 1 shall be that office for which the term ends in January 1972; Position Number 2 shall be that office for which the term ends in January 1969; and Position Number 3 shall be for that office for which the term ends in January 1973."
+      quote: 'In District Number 2: Position Number 1 shall be that office for which the term ends in January 1972; Position Number 2 shall be that office for which the term ends in January 1969; and Position Number 3 shall be for that office for which the term ends in January 1973.'
       citation: Miss. Code Ann. § 23-15-993
     stagger:
       - group: A
@@ -111,7 +111,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector of the Supreme Court District in which election is sought, at least thirty (30) years of age, a practicing attorney and a citizen of the state for five (5) years preceding the day of election.
         citation: Miss. Const. art. VI, § 150
@@ -141,7 +141,7 @@ statewide:
     body_size:
       value: 3
       source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
-      quote: "In District Number 3: Position Number 1 shall be that office for which the term ends in January 1969; Position Number 2 shall be that office for which the term ends in January 1969; and Position Number 3 shall be that office for which the term ends in January 1965."
+      quote: 'In District Number 3: Position Number 1 shall be that office for which the term ends in January 1969; Position Number 2 shall be that office for which the term ends in January 1969; and Position Number 3 shall be that office for which the term ends in January 1965.'
       citation: Miss. Code Ann. § 23-15-993
     stagger:
       - group: A
@@ -171,7 +171,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "30"
+        value: '30'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector of the Supreme Court District in which election is sought, at least thirty (30) years of age, a practicing attorney and a citizen of the state for five (5) years preceding the day of election.
         citation: Miss. Const. art. VI, § 150
@@ -223,7 +223,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -280,7 +280,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -337,7 +337,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -394,7 +394,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -451,7 +451,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -508,7 +508,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -565,7 +565,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -622,7 +622,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -679,7 +679,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -736,7 +736,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -793,7 +793,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -850,7 +850,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -907,7 +907,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -964,7 +964,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -1021,7 +1021,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -1078,7 +1078,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -1135,7 +1135,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -1192,7 +1192,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -1249,7 +1249,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -1306,7 +1306,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -1363,7 +1363,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -1420,7 +1420,7 @@ statewide:
     benefits: null
     eligibility:
       - kind: min_age
-        value: "26"
+        value: '26'
         source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
         quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
         citation: Miss. Const. art. VI, § 154
@@ -1443,305 +1443,305 @@ county_sets:
   - id: court-supreme-district-1
     name: Supreme Court District 1
     counties:
-      - "28011"
-      - "28021"
-      - "28029"
-      - "28049"
-      - "28051"
-      - "28053"
-      - "28055"
-      - "28063"
-      - "28069"
-      - "28075"
-      - "28079"
-      - "28089"
-      - "28099"
-      - "28101"
-      - "28103"
-      - "28121"
-      - "28123"
-      - "28125"
-      - "28133"
-      - "28149"
-      - "28151"
-      - "28163"
+      - '28011'
+      - '28021'
+      - '28029'
+      - '28049'
+      - '28051'
+      - '28053'
+      - '28055'
+      - '28063'
+      - '28069'
+      - '28075'
+      - '28079'
+      - '28089'
+      - '28099'
+      - '28101'
+      - '28103'
+      - '28121'
+      - '28123'
+      - '28125'
+      - '28133'
+      - '28149'
+      - '28151'
+      - '28163'
     source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
     quote: The counties of Bolivar, Claiborne, Copiah, Hinds, Holmes, Humphreys, Issaquena, Jefferson, Kemper, Lauderdale, Leake, Madison, Neshoba, Newton, Noxubee, Rankin, Scott, Sharkey, Sunflower, Warren, Washington and Yazoo shall constitute the First District.
     citation: Miss. Code Ann. § 9-3-1
   - id: court-supreme-district-2
     name: Supreme Court District 2
     counties:
-      - "28001"
-      - "28005"
-      - "28023"
-      - "28031"
-      - "28035"
-      - "28037"
-      - "28039"
-      - "28041"
-      - "28045"
-      - "28047"
-      - "28059"
-      - "28061"
-      - "28065"
-      - "28067"
-      - "28073"
-      - "28077"
-      - "28085"
-      - "28091"
-      - "28109"
-      - "28111"
-      - "28113"
-      - "28127"
-      - "28129"
-      - "28131"
-      - "28147"
-      - "28153"
-      - "28157"
+      - '28001'
+      - '28005'
+      - '28023'
+      - '28031'
+      - '28035'
+      - '28037'
+      - '28039'
+      - '28041'
+      - '28045'
+      - '28047'
+      - '28059'
+      - '28061'
+      - '28065'
+      - '28067'
+      - '28073'
+      - '28077'
+      - '28085'
+      - '28091'
+      - '28109'
+      - '28111'
+      - '28113'
+      - '28127'
+      - '28129'
+      - '28131'
+      - '28147'
+      - '28153'
+      - '28157'
     source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
     quote: The counties of Adams, Amite, Clarke, Covington, Forrest, Franklin, George, Greene, Hancock, Harrison, Jackson, Jasper, Jefferson Davis, Jones, Lamar, Lawrence, Lincoln, Marion, Pearl River, Perry, Pike, Simpson, Smith, Stone, Walthall, Wayne, and Wilkinson shall constitute the Second District.
     citation: Miss. Code Ann. § 9-3-1
   - id: court-supreme-district-3
     name: Supreme Court District 3
     counties:
-      - "28003"
-      - "28007"
-      - "28009"
-      - "28013"
-      - "28015"
-      - "28017"
-      - "28019"
-      - "28025"
-      - "28027"
-      - "28033"
-      - "28043"
-      - "28057"
-      - "28071"
-      - "28081"
-      - "28083"
-      - "28087"
-      - "28093"
-      - "28095"
-      - "28097"
-      - "28105"
-      - "28107"
-      - "28115"
-      - "28117"
-      - "28119"
-      - "28135"
-      - "28137"
-      - "28139"
-      - "28141"
-      - "28143"
-      - "28145"
-      - "28155"
-      - "28159"
-      - "28161"
+      - '28003'
+      - '28007'
+      - '28009'
+      - '28013'
+      - '28015'
+      - '28017'
+      - '28019'
+      - '28025'
+      - '28027'
+      - '28033'
+      - '28043'
+      - '28057'
+      - '28071'
+      - '28081'
+      - '28083'
+      - '28087'
+      - '28093'
+      - '28095'
+      - '28097'
+      - '28105'
+      - '28107'
+      - '28115'
+      - '28117'
+      - '28119'
+      - '28135'
+      - '28137'
+      - '28139'
+      - '28141'
+      - '28143'
+      - '28145'
+      - '28155'
+      - '28159'
+      - '28161'
     source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
     quote: The counties of Alcorn, Attala, Benton, Calhoun, Carroll, Chickasaw, Choctaw, Clay, Coahoma, DeSoto, Grenada, Itawamba, Lafayette, Lee, Leflore, Lowndes, Marshall, Monroe, Montgomery, Oktibbeha, Panola, Pontotoc, Prentiss, Quitman, Tallahatchie, Tate, Tippah, Tishomingo, Tunica, Union, Webster, Winston and Yalobusha, shall constitute the Third District.
     citation: Miss. Code Ann. § 9-3-1
   - id: court-circuit-district-1
     name: First Circuit Court District
     counties:
-      - "28003"
-      - "28057"
-      - "28081"
-      - "28095"
-      - "28115"
-      - "28117"
-      - "28141"
+      - '28003'
+      - '28057'
+      - '28081'
+      - '28095'
+      - '28115'
+      - '28117'
+      - '28141'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The First Circuit Court District is composed of the following counties: (a) Alcorn County; (b) Itawamba County; (c) Lee County; (d) Monroe County; (e) Pontotoc County; (f) Prentiss County; and (g) Tishomingo County."
+    quote: 'The First Circuit Court District is composed of the following counties: (a) Alcorn County; (b) Itawamba County; (c) Lee County; (d) Monroe County; (e) Pontotoc County; (f) Prentiss County; and (g) Tishomingo County.'
     citation: Miss. Code Ann. § 9-7-5
   - id: court-circuit-district-2
     name: Second Circuit Court District
     counties:
-      - "28045"
-      - "28047"
-      - "28131"
+      - '28045'
+      - '28047'
+      - '28131'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The Second Circuit Court District is composed of the following counties: (a) Hancock County; (b) Harrison County; and (c) Stone County."
+    quote: 'The Second Circuit Court District is composed of the following counties: (a) Hancock County; (b) Harrison County; and (c) Stone County.'
     citation: Miss. Code Ann. § 9-7-9
   - id: court-circuit-district-3
     name: Third Circuit Court District
     counties:
-      - "28009"
-      - "28013"
-      - "28017"
-      - "28071"
-      - "28093"
-      - "28139"
-      - "28145"
+      - '28009'
+      - '28013'
+      - '28017'
+      - '28071'
+      - '28093'
+      - '28139'
+      - '28145'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The Third Circuit Court District is composed of the following counties: (a) Benton County; (b) Calhoun County; (c) Chickasaw County; (d) Lafayette County; (e) Marshall County; (f) Tippah County; and (g) Union County."
+    quote: 'The Third Circuit Court District is composed of the following counties: (a) Benton County; (b) Calhoun County; (c) Chickasaw County; (d) Lafayette County; (e) Marshall County; (f) Tippah County; and (g) Union County.'
     citation: Miss. Code Ann. § 9-7-13
   - id: court-circuit-district-4
     name: Fourth Circuit Court District
     counties:
-      - "28083"
-      - "28133"
-      - "28151"
+      - '28083'
+      - '28133'
+      - '28151'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "Circuit Court District shall be composed of the following counties: (a) Leflore County; (b) Sunflower County; and (c) Washington County."
+    quote: 'Circuit Court District shall be composed of the following counties: (a) Leflore County; (b) Sunflower County; and (c) Washington County.'
     citation: Miss. Code Ann. § 9-7-15
   - id: court-circuit-district-5
     name: Fifth Circuit Court District
     counties:
-      - "28007"
-      - "28015"
-      - "28019"
-      - "28043"
-      - "28097"
-      - "28155"
-      - "28159"
+      - '28007'
+      - '28015'
+      - '28019'
+      - '28043'
+      - '28097'
+      - '28155'
+      - '28159'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The Fifth Circuit Court District is composed of the following counties: (a) Attala County; (b) Carroll County; (c) Choctaw County; (d) Grenada County; (e) Montgomery County; (f) Webster County; and (g) Winston County."
+    quote: 'The Fifth Circuit Court District is composed of the following counties: (a) Attala County; (b) Carroll County; (c) Choctaw County; (d) Grenada County; (e) Montgomery County; (f) Webster County; and (g) Winston County.'
     citation: Miss. Code Ann. § 9-7-19
   - id: court-circuit-district-6
     name: Sixth Circuit Court District
     counties:
-      - "28001"
-      - "28005"
-      - "28037"
-      - "28113"
-      - "28157"
+      - '28001'
+      - '28005'
+      - '28037'
+      - '28113'
+      - '28157'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The Sixth Circuit Court District is composed of the following counties:"
+    quote: 'The Sixth Circuit Court District is composed of the following counties:'
     citation: Miss. Code Ann. § 9-7-21
   - id: court-circuit-district-7
     name: Seventh Circuit Court District
     counties:
-      - "28021"
-      - "28049"
-      - "28063"
+      - '28021'
+      - '28049'
+      - '28063'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
     quote: The Seventh Circuit Court District shall be Claiborne, Hinds
     citation: Miss. Code Ann. § 9-7-23
   - id: court-circuit-district-8
     name: Eighth Circuit Court District
     counties:
-      - "28079"
-      - "28099"
-      - "28101"
-      - "28123"
+      - '28079'
+      - '28099'
+      - '28101'
+      - '28123'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The Eighth Circuit Court District is composed of the following counties: (a) Leake County; (b) Neshoba County; (c) Newton County; and (d) Scott County."
+    quote: 'The Eighth Circuit Court District is composed of the following counties: (a) Leake County; (b) Neshoba County; (c) Newton County; and (d) Scott County.'
     citation: Miss. Code Ann. § 9-7-27
   - id: court-circuit-district-9
     name: Ninth Circuit Court District
     counties:
-      - "28055"
-      - "28125"
-      - "28149"
+      - '28055'
+      - '28125'
+      - '28149'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The Ninth Circuit Court District is composed of the following counties: (a) Issaquena County; (b) Sharkey County; and (c) Warren County."
+    quote: 'The Ninth Circuit Court District is composed of the following counties: (a) Issaquena County; (b) Sharkey County; and (c) Warren County.'
     citation: Miss. Code Ann. § 9-7-29
   - id: court-circuit-district-10
     name: Tenth Circuit Court District
     counties:
-      - "28023"
-      - "28069"
-      - "28075"
+      - '28023'
+      - '28069'
+      - '28075'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The Tenth Circuit Court District is composed of the following counties:"
+    quote: 'The Tenth Circuit Court District is composed of the following counties:'
     citation: Miss. Code Ann. § 9-7-31
   - id: court-circuit-district-11
     name: Eleventh Circuit Court District
     counties:
-      - "28011"
-      - "28027"
-      - "28119"
-      - "28143"
+      - '28011'
+      - '28027'
+      - '28119'
+      - '28143'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The Eleventh Circuit Court District is composed of the following counties: (a) Bolivar County; (b) Coahoma County; (c) Quitman County; and (d) Tunica County."
+    quote: 'The Eleventh Circuit Court District is composed of the following counties: (a) Bolivar County; (b) Coahoma County; (c) Quitman County; and (d) Tunica County.'
     citation: Miss. Code Ann. § 9-7-33
   - id: court-circuit-district-12
     name: Twelfth Circuit Court District
     counties:
-      - "28035"
-      - "28111"
+      - '28035'
+      - '28111'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The Twelfth Circuit Court District is composed of the following counties: (a) Forrest County; and (b) Perry County."
+    quote: 'The Twelfth Circuit Court District is composed of the following counties: (a) Forrest County; and (b) Perry County.'
     citation: Miss. Code Ann. § 9-7-35
   - id: court-circuit-district-13
     name: Thirteenth Circuit Court District
     counties:
-      - "28031"
-      - "28061"
-      - "28127"
-      - "28129"
+      - '28031'
+      - '28061'
+      - '28127'
+      - '28129'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The Thirteenth Circuit Court District is composed of the following counties: (a) Covington County; (b) Jasper County; (c) Simpson County; and (d) Smith County."
+    quote: 'The Thirteenth Circuit Court District is composed of the following counties: (a) Covington County; (b) Jasper County; (c) Simpson County; and (d) Smith County.'
     citation: Miss. Code Ann. § 9-7-37
   - id: court-circuit-district-14
     name: Fourteenth Circuit Court District
     counties:
-      - "28029"
-      - "28065"
-      - "28077"
-      - "28085"
+      - '28029'
+      - '28065'
+      - '28077'
+      - '28085'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The Fourteenth Circuit Court District is composed of the following counties:"
+    quote: 'The Fourteenth Circuit Court District is composed of the following counties:'
     citation: Miss. Code Ann. § 9-7-39
   - id: court-circuit-district-15
     name: Fifteenth Circuit Court District
     counties:
-      - "28073"
-      - "28091"
-      - "28109"
-      - "28147"
+      - '28073'
+      - '28091'
+      - '28109'
+      - '28147'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The Fifteenth Circuit Court District is composed of the following counties:"
+    quote: 'The Fifteenth Circuit Court District is composed of the following counties:'
     citation: Miss. Code Ann. § 9-7-41
   - id: court-circuit-district-16
     name: Sixteenth Circuit Court District
     counties:
-      - "28025"
-      - "28087"
-      - "28103"
-      - "28105"
+      - '28025'
+      - '28087'
+      - '28103'
+      - '28105'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The Sixteenth Circuit Court District is composed of the following counties: (a) Clay County; (b) Lowndes County; (c) Noxubee County; and (d) Oktibbeha County."
+    quote: 'The Sixteenth Circuit Court District is composed of the following counties: (a) Clay County; (b) Lowndes County; (c) Noxubee County; and (d) Oktibbeha County.'
     citation: Miss. Code Ann. § 9-7-43
   - id: court-circuit-district-17
     name: Seventeenth Circuit Court District
     counties:
-      - "28107"
-      - "28135"
-      - "28137"
-      - "28161"
+      - '28107'
+      - '28135'
+      - '28137'
+      - '28161'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The Seventeenth Circuit Court District shall be composed of the following counties: (a) Panola County; (b) Tallahatchie County; (c) Tate County; and (d) Yalobusha County."
+    quote: 'The Seventeenth Circuit Court District shall be composed of the following counties: (a) Panola County; (b) Tallahatchie County; (c) Tate County; and (d) Yalobusha County.'
     citation: Miss. Code Ann. § 9-7-45
   - id: court-circuit-district-18
     name: Eighteenth Circuit Court District
     counties:
-      - "28039"
-      - "28041"
-      - "28067"
-      - "28153"
+      - '28039'
+      - '28041'
+      - '28067'
+      - '28153'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "is composed of the following counties: (a) George County; (b) Greene County; (c) Jones County; and (d) Wayne County. (2) There shall be two (2) judges for the Eighteenth Circuit Court District."
+    quote: 'is composed of the following counties: (a) George County; (b) Greene County; (c) Jones County; and (d) Wayne County. (2) There shall be two (2) judges for the Eighteenth Circuit Court District.'
     citation: Miss. Code Ann. § 9-7-47
   - id: court-circuit-district-19
     name: Nineteenth Circuit Court District
     counties:
-      - "28059"
+      - '28059'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
     quote: The Nineteenth Circuit Court District
     citation: Miss. Code Ann. § 9-7-49
   - id: court-circuit-district-20
     name: Twentieth Circuit Court District
     counties:
-      - "28089"
-      - "28121"
+      - '28089'
+      - '28121'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
-    quote: "The Twentieth Circuit Court District is composed of the following counties: (a) Madison County; and (b) Rankin County."
+    quote: 'The Twentieth Circuit Court District is composed of the following counties: (a) Madison County; and (b) Rankin County.'
     citation: Miss. Code Ann. § 9-7-53
   - id: court-circuit-district-21
     name: Twenty-first Circuit Court District
     counties:
-      - "28033"
+      - '28033'
     source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
     quote: Court District shall be composed of DeSoto County.
     citation: Miss. Code Ann. § 9-7-63
@@ -1751,7 +1751,7 @@ government_types:
       - key: justice-court-judge
         office_type: justice-of-the-peace
         applies_to: null
-        title: "{jurisdiction} Justice Court Judge"
+        title: '{jurisdiction} Justice Court Judge'
         seats:
           arrangement: at_large
           count: null
