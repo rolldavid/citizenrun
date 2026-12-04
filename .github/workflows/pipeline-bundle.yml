@@ -45,3 +45,22 @@ jobs:
           KIND: ${{ inputs.kind || 'full' }}
           STATES: ${{ inputs.states || 'all' }}
         run: pnpm run pipeline bundle --kind "$KIND" --state "$STATES"
+
+  freshness:
+    # The day's freshness report to the home (PIPE-freshness); report only, so it never blocks a bundle.
+    needs: bundle
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 30
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm run pipeline freshness --out "$RUNNER_TEMP/freshness.json"

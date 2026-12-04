@@ -53,6 +53,7 @@ import { fetchStateDir } from './lib/fetch/host-lock.ts';
 import { nodeTransport } from './lib/fetch/transport.ts';
 import { userAgent } from './lib/fetch/user-agent.ts';
 import { HOME_COPY_SOURCE, HomeCopyError, assertRemoteTarget, homeCopy } from './lib/home-copy.ts';
+import { readSources, runFreshness } from './lib/freshness.ts';
 import { housekeeping } from './lib/housekeeping.ts';
 import { runLocalFetch } from './lib/local-fetch.ts';
 import { repoRoot } from './lib/paths.ts';
@@ -595,6 +596,58 @@ const FILINGS_USAGE =
   'filings [--source <id[,id]>] [--state <ST,ST|all>] [--from-archive] [--dry-run]';
 const FROM_ARCHIVE = 'from-archive';
 
+const FRESHNESS = 'freshness';
+const FRESHNESS_USAGE = 'freshness [--check] [--source ID,ID] [--state ST,ST|all] [--out PATH]';
+const CHECK = 'check';
+const FRESHNESS_FLAGS: ReadonlySet<string> = new Set([CHECK, 'source', 'out']);
+
+/**
+ * `freshness` (PIPE-freshness): the report of every source's last fetch and every field family's
+ * age, from the home alone. With `--check`, one line per failing source and family row (and per
+ * unscheduled source, which never fails) and exit 1 when any failed.
+ */
+const freshnessCommand: Command = {
+  name: FRESHNESS,
+  usage: FRESHNESS_USAGE,
+  needsFetcher: () => false,
+  async beforeEnv(args) {
+    const sources = sourceList(args);
+    const out = args.flags.get('out');
+    if (
+      [...args.flags.keys()].some((flag) => !FRESHNESS_FLAGS.has(flag)) ||
+      (args.flags.get(CHECK) ?? SWITCH_ON) !== SWITCH_ON ||
+      out === '' ||
+      sources === undefined
+    ) {
+      console.error(`usage: pnpm run pipeline ${FRESHNESS_USAGE}`);
+      return 2;
+    }
+    const known = new Set((await readSources()).map((entry) => entry.id));
+    const unknown = (sources ?? []).filter((id) => !known.has(id));
+    if (unknown.length > 0) {
+      console.error(`freshness: not a read source of data/sources.yaml: ${unknown.join(', ')}`);
+      return 2;
+    }
+    return null;
+  },
+  async run(ctx, args) {
+    const result = await runFreshness(ctx, {
+      check: args.flags.has(CHECK),
+      sources: sourceList(args) ?? null,
+      states: args.states ?? 'all',
+      out: args.flags.get('out') ?? null,
+    });
+    for (const line of result.lines) {
+      console.log(line);
+    }
+    const { summary } = result.report;
+    console.log(
+      `freshness: ${String(result.report.sources.length)} sources, ${String(summary.stale)} stale, ${String(summary.never_fetched)} never fetched, ${String(summary.schedule_below_target)} below target, ${String(summary.unscheduled)} unscheduled; ${String(summary.past_target)} fields past target`,
+    );
+    return result.exitCode;
+  },
+};
+
 /** The `--source` list, or null when it is not given; undefined when it is not a list of ids. */
 function sourceList(args: ParsedArgs): readonly string[] | null | undefined {
   const value = args.flags.get('source');
@@ -1038,6 +1091,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       },
     },
     wavesCommand,
+    freshnessCommand,
     filingsCommand(deps),
     replayCommand(deps),
   ];
@@ -1324,7 +1378,10 @@ export async function main(
     throw error;
   }
   const name = args.command.join(' ');
-  if (check.on) {
+  if (check.on && name === FRESHNESS) {
+    // `freshness --check` reads the switch as its flag `check`.
+    args = { ...args, flags: new Map([...args.flags, [CHECK, SWITCH_ON]]) };
+  } else if (check.on) {
     if (name !== 'templates' || args.states !== null || args.dryRun || args.flags.size > 0) {
       console.error(`usage: pnpm run pipeline ${TEMPLATES_CHECK_USAGE}`);
       return 2;

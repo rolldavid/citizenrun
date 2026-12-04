@@ -247,6 +247,37 @@ describe('coverageStats', () => {
     expect(zzStats?.quotes_ungrounded).toBe(1);
   });
 
+  it('the freshness group counts a past-target field', () => {
+    const stats = coverageStats(input(bundleInputs([zz()])));
+    const zzStats = stats.states['ZZ'];
+    // The three office proofs are dated long before NOW: past the daily target of official pages.
+    const old = zzStats?.freshness.official_pages;
+    expect(old?.fields).toBeGreaterThanOrEqual(3);
+    expect(old?.past_target).toBe(old?.fields);
+    expect(zzStats?.freshness.holders).toEqual({ fields: 0, past_target: 0 });
+    expect(zzStats?.conflicts).toBe(0);
+
+    // A proof checked an hour before the build is within its target.
+    const recent = new Date(NOW.getTime() - 3_600_000).toISOString();
+    const fresh = stateInputs({
+      base: zz().base,
+      expand: {
+        meta: stageMeta('s04-expand'),
+        offices: [
+          office('zz-fresh', {
+            pay_annual_cents: 100,
+            field_meta: { pay_annual_cents: proof({ checked_at: recent }) },
+          }),
+        ],
+      },
+    });
+    const freshStats = coverageStats(
+      input(bundleInputs([fresh]), { conflicts: new Map([['ZZ', 3]]) }),
+    ).states['ZZ'];
+    expect(freshStats?.freshness.official_pages).toEqual({ fields: 1, past_target: 0 });
+    expect(freshStats?.conflicts).toBe(3);
+  });
+
   it('CoverageStatsSchema refuses a state entry carrying filing_adapters or results_export', () => {
     const stats = coverageStats(input(bundleInputs([zz()])));
     const entry = stats.states['ZZ'];
