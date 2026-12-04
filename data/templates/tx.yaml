@@ -10114,6 +10114,11 @@ statewide:
       quote: The Governor elected at the general election in 1974, and thereafter, shall be installed on the first Tuesday after the organization of the Legislature, or as soon thereafter as practicable, and shall hold his office for the term of four years, or until his successor shall be duly installed.
       citation: Tex. Const. art. 4, § 4
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 1 }
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+      quote: 'shall be installed on the first Tuesday after the organization of the Legislature, or as soon thereafter as practicable'
+      citation: "Tex. Const. art. 4, § 4; Gov't Code § 301.001"
     schedule: tx_state_general
     track_set: tx_partisan
     partisan:
@@ -10184,6 +10189,11 @@ statewide:
       quote: There shall also be a Lieutenant Governor, who shall be chosen at every election for Governor by the same voters, in the same manner, continue in office for the same time, and possess the same qualifications.
       citation: Tex. Const. art. 4, § 16(a)
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 1 }
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+      quote: 'continue in office for the same time'
+      citation: 'Tex. Const. art. 4, § 16(a)'
     schedule: tx_state_general
     track_set: tx_partisan
     partisan:
@@ -42814,6 +42824,11 @@ legislature:
       quote: The Senators shall be chosen by the qualified voters for the term of four years
       citation: Tex. Const. art. 3, § 3
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.301.htm
+      quote: 'The legislature shall convene at the seat of government in regular session at 12 noon on the second Tuesday in January of each odd-numbered year.'
+      citation: "Tex. Const. art. 3, §§ 3, 4; Gov't Code § 301.001"
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
@@ -42890,6 +42905,11 @@ legislature:
       quote: The Members of the House of Representatives shall be chosen by the qualified voters for the term of two years.
       citation: Tex. Const. art. 3, § 4
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.301.htm
+      quote: 'The legislature shall convene at the seat of government in regular session at 12 noon on the second Tuesday in January of each odd-numbered year.'
+      citation: "Tex. Const. art. 3, §§ 3, 4; Gov't Code § 301.001"
     partisan:
       value: true
       source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
