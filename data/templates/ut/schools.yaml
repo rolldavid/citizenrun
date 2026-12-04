@@ -57,7 +57,7 @@ government_types:
           - kind: 'outside_employment_ban'
             value: 'may not be an employee of the board while a member'
             source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S202_2022050420220504.html'
-            quote: 'A member of a local school board may not, during the member''s term in office, also serve as an employee of that board.'
+            quote: "A member of a local school board may not, during the member's term in office, also serve as an employee of that board."
             citation: 'Utah Code 20A-14-202(4)'
         district: null
         wikidata_position: null
@@ -115,7 +115,7 @@ statewide:
       - kind: 'outside_employment_ban'
         value: 'may not be an employee of the State Board of Education while a member'
         source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
-        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        quote: "A State Board of Education member may not, during the member's term of office, also serve as an employee of the State Board of Education."
         citation: 'Utah Code 20A-14-103(5)'
     district: null
     wikidata_position: 'Q22684010'
@@ -171,7 +171,7 @@ statewide:
       - kind: 'outside_employment_ban'
         value: 'may not be an employee of the State Board of Education while a member'
         source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
-        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        quote: "A State Board of Education member may not, during the member's term of office, also serve as an employee of the State Board of Education."
         citation: 'Utah Code 20A-14-103(5)'
     district: null
     wikidata_position: 'Q22684010'
@@ -227,7 +227,7 @@ statewide:
       - kind: 'outside_employment_ban'
         value: 'may not be an employee of the State Board of Education while a member'
         source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
-        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        quote: "A State Board of Education member may not, during the member's term of office, also serve as an employee of the State Board of Education."
         citation: 'Utah Code 20A-14-103(5)'
     district: null
     wikidata_position: 'Q22684010'
@@ -283,7 +283,7 @@ statewide:
       - kind: 'outside_employment_ban'
         value: 'may not be an employee of the State Board of Education while a member'
         source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
-        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        quote: "A State Board of Education member may not, during the member's term of office, also serve as an employee of the State Board of Education."
         citation: 'Utah Code 20A-14-103(5)'
     district: null
     wikidata_position: 'Q22684010'
@@ -339,7 +339,7 @@ statewide:
       - kind: 'outside_employment_ban'
         value: 'may not be an employee of the State Board of Education while a member'
         source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
-        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        quote: "A State Board of Education member may not, during the member's term of office, also serve as an employee of the State Board of Education."
         citation: 'Utah Code 20A-14-103(5)'
     district: null
     wikidata_position: 'Q22684010'
@@ -395,7 +395,7 @@ statewide:
       - kind: 'outside_employment_ban'
         value: 'may not be an employee of the State Board of Education while a member'
         source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
-        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        quote: "A State Board of Education member may not, during the member's term of office, also serve as an employee of the State Board of Education."
         citation: 'Utah Code 20A-14-103(5)'
     district: null
     wikidata_position: 'Q22684010'
@@ -451,7 +451,7 @@ statewide:
       - kind: 'outside_employment_ban'
         value: 'may not be an employee of the State Board of Education while a member'
         source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
-        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        quote: "A State Board of Education member may not, during the member's term of office, also serve as an employee of the State Board of Education."
         citation: 'Utah Code 20A-14-103(5)'
     district: null
     wikidata_position: 'Q22684010'
@@ -507,7 +507,7 @@ statewide:
       - kind: 'outside_employment_ban'
         value: 'may not be an employee of the State Board of Education while a member'
         source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
-        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        quote: "A State Board of Education member may not, during the member's term of office, also serve as an employee of the State Board of Education."
         citation: 'Utah Code 20A-14-103(5)'
     district: null
     wikidata_position: 'Q22684010'
@@ -563,7 +563,7 @@ statewide:
       - kind: 'outside_employment_ban'
         value: 'may not be an employee of the State Board of Education while a member'
         source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
-        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        quote: "A State Board of Education member may not, during the member's term of office, also serve as an employee of the State Board of Education."
         citation: 'Utah Code 20A-14-103(5)'
     district: null
     wikidata_position: 'Q22684010'
@@ -619,7 +619,7 @@ statewide:
       - kind: 'outside_employment_ban'
         value: 'may not be an employee of the State Board of Education while a member'
         source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
-        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        quote: "A State Board of Education member may not, during the member's term of office, also serve as an employee of the State Board of Education."
         citation: 'Utah Code 20A-14-103(5)'
     district: null
     wikidata_position: 'Q22684010'
@@ -675,7 +675,7 @@ statewide:
       - kind: 'outside_employment_ban'
         value: 'may not be an employee of the State Board of Education while a member'
         source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
-        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        quote: "A State Board of Education member may not, during the member's term of office, also serve as an employee of the State Board of Education."
         citation: 'Utah Code 20A-14-103(5)'
     district: null
     wikidata_position: 'Q22684010'
@@ -731,7 +731,7 @@ statewide:
       - kind: 'outside_employment_ban'
         value: 'may not be an employee of the State Board of Education while a member'
         source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
-        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        quote: "A State Board of Education member may not, during the member's term of office, also serve as an employee of the State Board of Education."
         citation: 'Utah Code 20A-14-103(5)'
     district: null
     wikidata_position: 'Q22684010'
@@ -787,7 +787,7 @@ statewide:
       - kind: 'outside_employment_ban'
         value: 'may not be an employee of the State Board of Education while a member'
         source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
-        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        quote: "A State Board of Education member may not, during the member's term of office, also serve as an employee of the State Board of Education."
         citation: 'Utah Code 20A-14-103(5)'
     district: null
     wikidata_position: 'Q22684010'
@@ -843,7 +843,7 @@ statewide:
       - kind: 'outside_employment_ban'
         value: 'may not be an employee of the State Board of Education while a member'
         source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
-        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        quote: "A State Board of Education member may not, during the member's term of office, also serve as an employee of the State Board of Education."
         citation: 'Utah Code 20A-14-103(5)'
     district: null
     wikidata_position: 'Q22684010'
@@ -899,7 +899,7 @@ statewide:
       - kind: 'outside_employment_ban'
         value: 'may not be an employee of the State Board of Education while a member'
         source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S103_2026050620260506.html'
-        quote: 'A State Board of Education member may not, during the member''s term of office, also serve as an employee of the State Board of Education.'
+        quote: "A State Board of Education member may not, during the member's term of office, also serve as an employee of the State Board of Education."
         citation: 'Utah Code 20A-14-103(5)'
     district: null
     wikidata_position: 'Q22684010'
