@@ -1,9 +1,10 @@
-// Mississippi's courts (D-950, D-951): the nonpartisan elections of the Supreme Court, the circuit
-// and chancery courts, the county courts and the justice courts. Every judge files a statement of
-// intent and pays the assessment by 5:00 p.m. on February 1 of the election year, moved to the next
-// business day when February 1 is a Saturday, Sunday or legal holiday, and not before January 1
-// (Miss. Code Ann. § 23-15-977). The judges stand at the November general election with no party,
-// and a second election follows when no candidate has a majority (§ 23-15-981).
+// Mississippi's courts (D-950, D-951): the nonpartisan elections of the Supreme Court, the Court of
+// Appeals, the circuit and chancery courts, the county courts and the justice courts. Every judge
+// files a statement of intent and pays the assessment by 5:00 p.m. on February 1 of the election
+// year, moved to the next business day when February 1 is a Saturday, Sunday or legal holiday, and
+// not before January 1 (Miss. Code Ann. § 23-15-977). The judges stand at the November general
+// election with no party, and a second election follows when no candidate has a majority
+// (§ 23-15-981).
 import { addDays, isBusinessDay, novemberElectionDay, roll, selectVersion } from '../../dates.ts';
 import type { HolidayCalendar, Versioned } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
@@ -37,6 +38,7 @@ const HB1_2026 = `${BILLS}/2026/html/HB/0001-0099/HB0001SG.htm`;
 const SB2138_2026 = `${BILLS}/2026/html/SB/2100-2199/SB2138IN.htm`;
 const HB1549_2024 = `${BILLS}/2024/html/HB/1500-1599/HB1549IN.htm`;
 const HB1262_2024 = `${BILLS}/2024/html/HB/1200-1299/HB1262IN.htm`;
+const HB1435_2024 = `${BILLS}/2024/html/HB/1400-1499/HB1435IN.htm`;
 
 /**
  * The first contest date the part serves: § 23-15-977 as 2021 Laws, H.B. 1048 left it, in force from
@@ -150,15 +152,39 @@ const APPELLATE_DATE = cite(
   FIRST_SERVED_DATE,
 );
 const APPEALS_DATE = cite(
-  'Miss. Code Ann. § 9-4-5(1)',
+  'Miss. Code Ann. § 9-4-5(2)(c)',
   HB1262_2024,
-  'An election shall be held on the first Tuesday after the first Monday in November 1994, to elect the ten (10) judges of the Court of Appeals',
+  'In the year prior to the expiration of the term of an incumbent, and likewise each eighth year thereafter, an election shall be held in the manner provided in this section in the district from which the incumbent Court of Appeals judge was elected',
   FIRST_SERVED_DATE,
 );
+
+/**
+ * The years in which each Court of Appeals district elects one of its two positions: the year before
+ * the term § 9-4-5(2)(a) names for the position ends, and each eighth year after (§ 9-4-5(2)(c)).
+ */
+const APPEALS_FIRST_YEARS: Readonly<Record<string, readonly [number, number]>> = {
+  'court-of-appeals-judge-district-1': [1998, 2002],
+  'court-of-appeals-judge-district-2': [2002, 2000],
+  'court-of-appeals-judge-district-3': [2000, 1998],
+  'court-of-appeals-judge-district-4': [1998, 2002],
+  'court-of-appeals-judge-district-5': [2002, 2000],
+};
+
+/** Whether the office's Court of Appeals district elects a position in `year`; null for another office. */
+function appealsElects(templateKey: string, year: number): boolean | null {
+  const firsts = APPEALS_FIRST_YEARS[templateKey];
+  return firsts === undefined ? null : firsts.some((first) => (year - first) % 8 === 0);
+}
 const TRIAL_DATE = cite(
   'Miss. Code Ann. § 23-15-1015',
   HB1549_2024,
   'On Tuesday after the first Monday in November 1986, and every four (4) years thereafter and concurrently with the election for representatives in Congress, there shall be held an election in every county for judges of the several circuit and chancery court districts.',
+  FIRST_SERVED_DATE,
+);
+const COUNTY_COURT_DATE = cite(
+  'Miss. Code Ann. § 9-9-5(1)',
+  HB1435_2024,
+  'The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.',
   FIRST_SERVED_DATE,
 );
 const JUSTICE_DATE = cite(
@@ -225,16 +251,25 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     return [];
   }
   switch (office.schedule) {
-    case MS_COURT_APPELLATE:
+    case MS_COURT_APPELLATE: {
       if (year % 2 !== 0) {
         return [];
       }
+      const appeals = appealsElects(office.templateKey, year);
+      if (appeals === null) {
+        return generalAndRunoff(date, APPELLATE_DATE);
+      }
+      return appeals ? generalAndRunoff(date, APPEALS_DATE) : [];
+    }
+    case MS_COURT_TRIAL:
+      if ((year - 1986) % 4 !== 0) {
+        return [];
+      }
+      // A county judge is elected at the time circuit judges are (§ 9-9-5).
       return generalAndRunoff(
         date,
-        office.templateKey.startsWith('court-of-appeals') ? APPEALS_DATE : APPELLATE_DATE,
+        office.jurisdictionKind === 'county' ? COUNTY_COURT_DATE : TRIAL_DATE,
       );
-    case MS_COURT_TRIAL:
-      return (year - 1986) % 4 === 0 ? generalAndRunoff(date, TRIAL_DATE) : [];
     case MS_COURT_JUSTICE: {
       if (year < FIRST_JUSTICE_YEAR || (year - 2023) % 4 !== 0) {
         return [];
@@ -298,6 +333,20 @@ function fixedFee(cents: number, citation: Citation | null): Computed<FeeRule> |
   return citation === null ? null : { value: { kind: 'fixed', cents }, citation };
 }
 
+/** The office created by 2026 Laws, H.B. 1 (Miss. Code Ann. § 9-5-13 from 2027). */
+export const THIRD_CHANCERY_PLACE_THREE = 'chancellor-district-3-place-3';
+/**
+ * H.B. 1 section 2: the act was approved after January 23, 2026, so the 2026 candidates for Place
+ * Three filed by 5:00 p.m. on May 1, 2026. The section gives no first day for filing.
+ */
+const PLACE_THREE_2026 = cite(
+  '2026 Laws, H.B. 1, § 2',
+  HB1_2026,
+  'any candidate for the office of chancellor for Place Three of the Third Chancery Court District in Section 1 of this act that takes office from and after January 1, 2027, shall file their intent to be a candidate no later than 5:00 p.m. on May 1, 2026, and qualify as otherwise provided in Section 23-15-977 for candidates for judicial office.',
+  '2026-03-17',
+  '2026-12-31',
+);
+
 /** The judicial candidate's statement of intent and assessment (§ 23-15-977). */
 function nonpartisanTrack(office: OfficeRef, election: IsoDate, holidays: StateHolidays): TrackOut {
   const text = selectVersion(QUALIFYING, election);
@@ -317,6 +366,24 @@ function nonpartisanTrack(office: OfficeRef, election: IsoDate, holidays: StateH
     justice: fixedFee(10_000, text.feeJustice),
   };
   const statewide = filer === 'appellate' || filer === 'circuit';
+  if (office.templateKey === THIRD_CHANCERY_PLACE_THREE && year === 2026) {
+    return {
+      track: 'nonpartisan',
+      opensOn: null,
+      closesOn: { value: '2026-05-01', citation: PLACE_THREE_2026 },
+      closesTime: { value: FIVE_PM, citation: PLACE_THREE_2026 },
+      petitionOpens: null,
+      petitionDue: null,
+      fee: fee[filer],
+      signatures: null,
+      alternatives: [],
+      whereToFile: {
+        value: 'the State Board of Election Commissioners',
+        citation: text.stateBoard,
+      },
+      withdrawalDeadline: null,
+    };
+  }
   return {
     track: 'nonpartisan',
     opensOn: { value: opens, citation: text.opens },
@@ -418,7 +485,9 @@ export const msCourtsPart: StateRulesPart = {
   runPlanOfficeTypes: RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // The canvass and certification sections were not read: no certification date (D-322).
+  // § 23-15-603 has the county election commissioners send their certified statements within ten
+  // days and the Secretary of State tabulate them, with no day by which the result is final: no
+  // certification date (D-322).
   certificationDate: () => null,
   runPlan,
 };
