@@ -1,6 +1,6 @@
 // The FEC adapter (PIPE-adapter-fec, P8-51): the all-candidates file of the current two-year cycle,
 // read for its House and Senate candidates. Every row is a registered campaign committee
-// (`committee_registered`, R-002), never a filing for office. The file holds no address, phone or
+// (`committee_registered`), never a filing for office. The file holds no address, phone or
 // email; no money column is read here (D-324). The adapter reads no environment variable and makes no
 // request but the bulk file's, which needs no key: no FEC API request is made.
 import { novemberElectionDay } from '@citizenrun/rules';
@@ -58,7 +58,7 @@ export function fecFile(urlTemplate: string, cycle: number): { url: string; file
   };
 }
 
-/** The 50 states and the District of Columbia; territories are not loaded (R-013). */
+/** The 50 states and the District of Columbia; territories are not loaded. */
 const LOADED_STATES: ReadonlySet<string> = new Set(PIPELINE_STATES.map((state) => state.code));
 
 const DISALLOWED: ReadonlySet<string> = new Set([

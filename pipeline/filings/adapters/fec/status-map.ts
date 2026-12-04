@@ -1,8 +1,8 @@
 // Status and party of the FEC all-candidates file (PIPE-adapter-fec). The file has no status column:
-// a row means a campaign committee is registered (R-002). Its party column holds the FEC's party codes.
+// a row means a campaign committee is registered. Its party column holds the FEC's party codes.
 import { PRESENCE_STATUS } from '../../status-map.ts';
 
-/** Every row's status: a registered campaign committee, never a filing for office (R-002). */
+/** Every row's status: a registered campaign committee, never a filing for office. */
 export const FEC_STATUS = PRESENCE_STATUS.FEC;
 
 /**

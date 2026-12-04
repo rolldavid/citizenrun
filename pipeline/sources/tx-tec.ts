@@ -1,4 +1,4 @@
-// The Texas Ethics Commission's campaign-finance database (PIPE-state-finance, D-324, R-002): the
+// The Texas Ethics Commission's campaign-finance database (PIPE-state-finance, D-324): the
 // ending balance of each candidate-and-officeholder filer's newest report as officeholder cash, and
 // campaign treasurer appointments as `committee_registered` filings. Cash is the balance the filer
 // reported; nothing here adds amounts. The zip names contributors and filers' addresses: only the filer
