@@ -149,11 +149,16 @@ describe('the register files', () => {
     await expect(validateDataFiles()).resolves.toBeUndefined();
   });
 
-  it('records ci_status unknown everywhere and no results host', async () => {
+  it('records ci_status unknown everywhere and the four state results exports as results hosts', async () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
     expect(sources.filter((entry) => entry.forbidden)).toHaveLength(6);
-    expect(sources.some((entry) => entry.results_host)).toBe(false);
+    expect(
+      sources
+        .filter((entry) => entry.results_host)
+        .map((entry) => entry.id)
+        .sort(),
+    ).toEqual(['la-results', 'nc-enrs', 'va-results', 'wa-results']);
   });
 });
 
@@ -332,7 +337,15 @@ describe('sourceHostRules', () => {
     expect(rules.forbiddenHosts).toContain('www.ncsl.org');
     expect(rules.forbiddenHosts).toContain('elections.il.gov');
     expect(rules.forbiddenHosts).not.toContain('www2.census.gov');
-    expect(rules.resultsHosts).toEqual([]);
+    // The hosts of the four state results exports, refused on election night (7.1 rule 6).
+    expect([...rules.resultsHosts].sort()).toEqual([
+      'historical.elections.virginia.gov',
+      'results.vote.wa.gov',
+      'results.votewa.gov',
+      's3-us-west-2.amazonaws.com',
+      's3.amazonaws.com',
+      'voterportal.sos.la.gov',
+    ]);
   });
 
   it('takes the host of the url when an entry gives no hosts', () => {
@@ -532,6 +545,161 @@ describe('the adapter and reason fields of a source', () => {
     expect(
       problemsOf(sourceYaml({ ...noAdapter, reason: 'no_copy' }), SourcesFileSchema),
     ).not.toEqual([]);
+  });
+});
+
+describe('the optional fields of a source row', () => {
+  const county = {
+    kind: 'adapter',
+    adapter: 'none',
+    reason: 'pdf_only',
+    state: 'TX',
+    county_geoid: "'48201'",
+  };
+  const normalAdapter = {
+    kind: 'adapter',
+    state: 'TX',
+    list_format: 'html_table',
+    export_control: 'Export to CSV',
+  };
+
+  it('accepts a source recorded as not read', () => {
+    expect(problemsOf(sourceYaml(county), SourcesFileSchema)).toEqual([]);
+    const [entry] = parseYamlWith(sourceYaml(county), 'data/fixture.yaml', SourcesFileSchema);
+    expect(entry).toMatchObject({
+      adapter: 'none',
+      reason: 'pdf_only',
+      state: 'TX',
+      county_geoid: '48201',
+    });
+  });
+
+  it('requires a reason with adapter none', () => {
+    const withoutReason: Record<string, string> = { ...county };
+    delete withoutReason.reason;
+    const problems = problemsOf(sourceYaml(withoutReason), SourcesFileSchema);
+    expect(problems).toEqual([expect.stringMatching(/\[0\]\.reason .*reason/)]);
+  });
+
+  it('refuses a reason without adapter none', () => {
+    expect(problemsOf(sourceYaml(normalAdapter), SourcesFileSchema)).toEqual([]);
+    expect(
+      problemsOf(sourceYaml({ ...normalAdapter, reason: 'robots' }), SourcesFileSchema),
+    ).toEqual([expect.stringMatching(/\[0\]\.reason /)]);
+  });
+
+  it('a none row with nothing read parses', () => {
+    const nothingRead = {
+      ...county,
+      reason: 'not_reachable',
+      terms_url: 'null',
+      terms_read_on: 'null',
+      robots_checked_on: 'null',
+      licence_spdx: 'null',
+      attribution: 'null',
+    };
+    expect(problemsOf(sourceYaml(nothingRead), SourcesFileSchema)).toEqual([]);
+    // The same row read as a normal adapter needs its terms.
+    const read: Record<string, string> = { ...nothingRead };
+    delete read.adapter;
+    delete read.reason;
+    expect(problemsOf(sourceYaml(read), SourcesFileSchema)).toHaveLength(3);
+  });
+
+  it('refuses an http robots url', () => {
+    const decision = (url: string): string =>
+      `\n  robots_decisions: [{ url: '${url}', decision: allowed, rule: null, checked_on: '2027-01-04' }]`;
+    expect(
+      problemsOf(
+        `${sourceYaml(normalAdapter)}${decision('https://example.test/x')}`,
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+    const http = problemsOf(
+      `${sourceYaml(normalAdapter)}${decision('http://example.test/x')}`,
+      SourcesFileSchema,
+    );
+    expect(http.length).toBeGreaterThan(0);
+    for (const problem of http) {
+      expect(problem).toMatch(/\[0\]\.robots_decisions\[0\]\.url /);
+    }
+    // A decision outside the three, and a missing date, are refused too.
+    expect(
+      problemsOf(
+        `${sourceYaml(normalAdapter)}\n  robots_decisions: [{ url: 'https://example.test/x', decision: maybe, rule: null, checked_on: '2027-01-04' }]`,
+        SourcesFileSchema,
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('refuses an unknown key', () => {
+    expect(problemsOf(`${sourceYaml(normalAdapter)}\n  foo: 1`, SourcesFileSchema)).toEqual([
+      expect.stringMatching(/\[0\]\.foo /),
+    ]);
+  });
+
+  it('refuses a url template placeholder it does not know', () => {
+    const template = (value: string): string => `${sourceYaml()}\n  url_template: '${value}'`;
+    expect(
+      problemsOf(template('https://example.test/{yyyy}/weball{yy}.zip'), SourcesFileSchema),
+    ).toEqual([]);
+    expect(
+      problemsOf(template('https://example.test/{yyyy_mm_dd}/r_{yyyymmdd}.zip'), SourcesFileSchema),
+    ).toEqual([]);
+    expect(problemsOf(template('https://example.test/{month}.zip'), SourcesFileSchema)).toEqual([
+      expect.stringMatching(/\[0\]\.url_template .*placeholders/),
+    ]);
+    expect(problemsOf(template('https://example.test/{yyyy.zip'), SourcesFileSchema)).toHaveLength(
+      1,
+    );
+    expect(problemsOf(template('http://example.test/{yyyy}.zip'), SourcesFileSchema)).toHaveLength(
+      1,
+    );
+  });
+
+  it('checks the list format, the validators and the files of a zip', () => {
+    const extra = [
+      '  list_format: zip_csv',
+      "  validators: { etag: true, last_modified: false, checked_on: '2027-01-04' }",
+      '  files: [{ name: filers.csv, columns: [filerIdent, filerName] }, { name: readme.txt, columns: [] }]',
+    ].join('\n');
+    expect(problemsOf(`${sourceYaml()}\n${extra}`, SourcesFileSchema)).toEqual([]);
+    expect(problemsOf(`${sourceYaml()}\n  list_format: pdf`, SourcesFileSchema)).toHaveLength(1);
+    expect(
+      problemsOf(
+        `${sourceYaml()}\n  validators: { etag: true, checked_on: '2027-01-04' }`,
+        SourcesFileSchema,
+      ),
+    ).toHaveLength(1);
+    expect(problemsOf(`${sourceYaml()}\n  county_geoid: '4820'`, SourcesFileSchema)).toHaveLength(
+      1,
+    );
+    expect(problemsOf(`${sourceYaml()}\n  state: Texas`, SourcesFileSchema)).toHaveLength(1);
+    expect(problemsOf(`${sourceYaml()}\n  state: US`, SourcesFileSchema)).toEqual([]);
+  });
+
+  it('the repository file parses', async () => {
+    const sources = await loadSources();
+    const ids = sources.map((entry) => entry.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const entry of sources) {
+      // A host that challenged the terms check keeps the schema's challenged form (its notes say so).
+      const challenged = (entry.notes ?? '').startsWith('Host challenged the check on ');
+      if (
+        entry.kind === 'adapter' &&
+        entry.adapter === undefined &&
+        !entry.forbidden &&
+        !challenged
+      ) {
+        expect(entry.terms_url, entry.id).not.toBeNull();
+        expect(entry.terms_read_on, entry.id).not.toBeNull();
+      }
+    }
+    // Every county of a county-level list is in the state the row names.
+    for (const entry of sources.filter((row) => row.county_geoid !== undefined)) {
+      expect(entry.state, entry.id).toBe('TX');
+      expect(entry.county_geoid?.startsWith('48'), entry.id).toBe(true);
+    }
   });
 });
 

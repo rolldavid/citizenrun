@@ -31,6 +31,11 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Federal Election Commission: https://www.fec.gov/
 - Voting and Election Science Team, 2020, "2020 Precinct-Level Election Results", https://doi.org/10.7910/DVN/K7760H, Harvard Dataverse, V49; CC BY 4.0: https://doi.org/
 - MIT Election Data and Science Lab, 2018, "County Presidential Election Returns 2000-2024", https://doi.org/10.7910/DVN/VOQCHQ, Harvard Dataverse, V20: https://doi.org/
+- Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
+- North Carolina State Board of Elections: https://s3.amazonaws.com/
+- Washington Secretary of State: https://results.vote.wa.gov/
+- Louisiana Secretary of State: https://voterportal.sos.la.gov/
+- Virginia Department of Elections: https://historical.elections.virginia.gov/
 - The unitedstates project, images: https://unitedstates.github.io/
 - Library of Congress: https://api.congress.gov/
 - Wikimedia Foundation: https://en.wikipedia.org/

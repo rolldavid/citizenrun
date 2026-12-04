@@ -67,6 +67,71 @@ const NO_ADAPTER_REASONS = [
   'not_reachable',
 ] as const;
 
+/** The placeholders a source's URL template may hold (PIPE-data-registers). */
+const URL_TEMPLATE_PLACEHOLDERS: Readonly<Record<string, string>> = {
+  '{yyyy}': '2028',
+  '{yy}': '28',
+  '{yyyymmdd}': '20281107',
+  '{yyyy_mm_dd}': '2028_11_07',
+};
+/** What a source's reader reads (PIPE-data-registers). */
+const LIST_FORMATS = [
+  'csv_file',
+  'xlsx_file',
+  'html_table',
+  'csv_export',
+  'rendered_table',
+  'zip_csv',
+] as const;
+
+/**
+ * A URL that changes per cycle or per election date: https, with placeholders only from
+ * `URL_TEMPLATE_PLACEHOLDERS`, and a safe URL once they are filled in.
+ */
+const UrlTemplateSchema = z
+  .string()
+  .max(SOURCE_URL_MAX)
+  .superRefine((value, ctx) => {
+    const unknown = (value.match(/\{[^}]*\}?/g) ?? []).filter(
+      (placeholder) => !Object.hasOwn(URL_TEMPLATE_PLACEHOLDERS, placeholder),
+    );
+    if (unknown.length > 0 || value.replace(/\{[^}]*\}/g, '').includes('}')) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `placeholders are only ${Object.keys(URL_TEMPLATE_PLACEHOLDERS).join(', ')}`,
+      });
+      return;
+    }
+    let filled = value;
+    for (const [placeholder, sample] of Object.entries(URL_TEMPLATE_PLACEHOLDERS)) {
+      filled = filled.replaceAll(placeholder, sample);
+    }
+    if (!SafeUrlSchema.safeParse(filled).success) {
+      ctx.addIssue({ code: 'custom', message: 'not a safe https URL once filled in' });
+    }
+  });
+
+/** One URL the code requests, with the robots.txt line that decides it (7.1 rule 1). */
+const RobotsDecisionSchema = z.strictObject({
+  url: SafeUrlSchema,
+  decision: z.enum(['allowed', 'disallowed', 'absent']),
+  rule: text(500).nullable(),
+  checked_on: IsoDateSchema,
+});
+
+/** Whether a URL answered with `ETag` or `Last-Modified` (7.1 rule 4). */
+const ValidatorsSchema = z.strictObject({
+  etag: z.boolean(),
+  last_modified: z.boolean(),
+  checked_on: IsoDateSchema,
+});
+
+/** One file of a zip and its header columns (PIPE-state-finance). */
+const ZipFileSchema = z.strictObject({
+  name: text(300),
+  columns: z.array(z.string().min(1).max(300)).max(400),
+});
+
 /** How often a dataset is read (PIPE-data-registers). */
 const CADENCES = ['daily', 'weekly', 'monthly', 'quarterly', 'per_filing', 'per_run'] as const;
 const FETCH_CLASSES = [
@@ -95,8 +160,20 @@ export const SourceEntrySchema = z.strictObject({
   hosts: z.array(HostnameSchema).min(1).max(10).optional(),
   forbidden: z.boolean().default(false),
   results_host: z.boolean().default(false),
+  /** The state a source serves; `US` for a national source. */
+  state: z.union([StateCodeSchema, z.literal('US')]).optional(),
+  /** The county of a county-level list. */
+  county_geoid: GeoidCountySchema.optional(),
   adapter: z.literal('none').optional(),
   reason: z.enum(NO_ADAPTER_REASONS).optional(),
+  url_template: UrlTemplateSchema.optional(),
+  list_format: z.enum(LIST_FORMATS).optional(),
+  /** The visible text of the export control a visitor clicks, as written on the page. */
+  export_control: text(200).optional(),
+  robots_decisions: z.array(RobotsDecisionSchema).min(1).max(50).optional(),
+  validators: ValidatorsSchema.optional(),
+  /** The files of a zip and their header columns. */
+  files: z.array(ZipFileSchema).min(1).max(100).optional(),
   cadence: z.enum(CADENCES).optional(),
   fetch_class: z.enum(FETCH_CLASSES).optional(),
   /** The header, field list or element paths the first build verified, in order. */

@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { BrowserExportError, decideRoute, electionIdsFromHtml } from './browser.ts';
-import type { RouteDecision, RouteDeps } from './browser.ts';
+import {
+  BrowserExportError,
+  decideRoute,
+  electionIdsFromHtml,
+  exportAfterChoicesOn,
+  mainDocumentError,
+  readSelectOptionsOn,
+  readTablePagesOn,
+  selectOptionsFromHtml,
+} from './browser.ts';
+import type { ExportResult, FormPage, RouteDecision, RouteDeps } from './browser.ts';
 import { DailyCapError } from './rate.ts';
 
 type Robots = Awaited<ReturnType<RouteDeps['robotsFor']>>;
@@ -191,5 +200,237 @@ describe('electionIdsFromHtml', () => {
 
   it('a page without an election list has no ids', () => {
     expect(electionIdsFromHtml('<select name="county"></select>', null, 2026)).toEqual([]);
+  });
+});
+
+/** What a fake page's step threw, or null. */
+async function thrown(step: () => Promise<unknown>): Promise<unknown> {
+  try {
+    await step();
+    return null;
+  } catch (error) {
+    return error;
+  }
+}
+
+/**
+ * A fake page: `views` are the page's HTML, one per state; choosing an option or pressing `Next`
+ * moves to the state `move` names. It records every call, so a test sees what was chosen and pressed.
+ */
+function fakePage(opts: {
+  views: Record<string, string>;
+  start: string;
+  move?: (view: string, step: string) => string;
+  controls?: (view: string) => readonly string[];
+  download?: ExportResult;
+}) {
+  let view = opts.start;
+  const calls: string[] = [];
+  const page: FormPage = {
+    url: () => `https://portal.example.test/list?view=${view}`,
+    content: () => Promise.resolve(opts.views[view] ?? ''),
+    selectOption(select, value) {
+      calls.push(`select ${select}=${value}`);
+      view = opts.move?.(view, `${select}=${value}`) ?? view;
+      return Promise.resolve();
+    },
+    hasControl(text) {
+      return Promise.resolve((opts.controls?.(view) ?? []).includes(text));
+    },
+    press(text) {
+      calls.push(`press ${text}`);
+      view = opts.move?.(view, `press ${text}`) ?? view;
+      return Promise.resolve();
+    },
+    pressForDownload(text) {
+      calls.push(`download ${text}`);
+      return opts.download === undefined
+        ? Promise.reject(new BrowserExportError('error', 'no_download'))
+        : Promise.resolve(opts.download);
+    },
+  };
+  return { page, calls, view: () => view };
+}
+
+const FORM = `
+  <select id="ElectionId" name="ElectionId">
+    <option value="351">10/09/2027</option>
+    <option value="345" selected>12/12/2026</option>
+    <option value="344">  11/03/2026 </option>
+  </select>
+  <select id="scope"><option value="S">Statewide</option><option value="P">Parish</option></select>`;
+
+describe('refusePath', () => {
+  it('a refused path is aborted before robots.txt is asked, and ends the step as robots does', async () => {
+    const { routeDeps, calls } = deps({});
+    const refuse = (host: string, path: string): boolean =>
+      host === 'portal.example.test' &&
+      path.toLowerCase().startsWith('/candidateinquiry/statewide/');
+    expect(
+      await decideRoute(
+        {
+          url: 'https://portal.example.test/CANDIDATEINQUIRY/Statewide/Export?id=1',
+          resourceType: 'document',
+        },
+        routeDeps,
+        refuse,
+      ),
+    ).toEqual({ action: 'abort', reason: 'refused_path' });
+    expect(calls.robots).toEqual([]);
+    expect(calls.slots).toEqual([]);
+    // A path it does not refuse goes on to robots.txt and the host slot.
+    const allowed = await decideRoute(
+      {
+        url: 'https://portal.example.test/CandidateInquiry/StatewideCandidate/List',
+        resourceType: 'xhr',
+      },
+      routeDeps,
+      refuse,
+    );
+    expect(allowed.action).toBe('continue');
+    expect(calls.robots).toEqual([
+      'https://portal.example.test/CandidateInquiry/StatewideCandidate/List',
+    ]);
+    expect(mainDocumentError('refused_path')).toMatchObject({
+      result: 'disallowed',
+      reason: 'robots',
+    });
+  });
+});
+
+describe('readSelectOptions', () => {
+  it('lists the options of a select with their labels as shown, in page order', async () => {
+    const { page, calls } = fakePage({ views: { form: FORM }, start: 'form' });
+    expect(await readSelectOptionsOn(page, '#ElectionId')).toEqual([
+      { value: '351', label: '10/09/2027' },
+      { value: '345', label: '12/12/2026' },
+      { value: '344', label: '11/03/2026' },
+    ]);
+    // Reading the options chooses nothing.
+    expect(calls).toEqual([]);
+    expect(await thrown(() => readSelectOptionsOn(page, '#missing'))).toMatchObject({
+      result: 'error',
+      reason: 'select',
+    });
+    // A selector that finds an element that is not a select is refused too.
+    expect(() => selectOptionsFromHtml('<div id="x"></div>', '#x')).toThrow(BrowserExportError);
+  });
+});
+
+describe('exportAfterChoices', () => {
+  const download: ExportResult = {
+    bytes: new TextEncoder().encode('fixture'),
+    suggestedName: 'list.csv',
+    finalUrl: 'https://portal.example.test/export',
+    status: 200,
+  };
+
+  it('chooses each option in order, then presses the export control', async () => {
+    const { page, calls } = fakePage({ views: { form: FORM }, start: 'form', download });
+    const result = await exportAfterChoicesOn(
+      page,
+      [
+        { select: '#ElectionId', value: '344' },
+        { select: '#scope', value: 'S' },
+      ],
+      'Export to CSV',
+    );
+    expect(result).toBe(download);
+    expect(calls).toEqual(['select #ElectionId=344', 'select #scope=S', 'download Export to CSV']);
+  });
+
+  it('a value the select does not offer is never typed in, and nothing is pressed', async () => {
+    const { page, calls } = fakePage({ views: { form: FORM }, start: 'form', download });
+    expect(
+      await thrown(() =>
+        exportAfterChoicesOn(page, [{ select: '#ElectionId', value: '999' }], 'Export to CSV'),
+      ),
+    ).toMatchObject({ result: 'error', reason: 'select_option' });
+    expect(calls).toEqual([]);
+  });
+});
+
+describe('readTablePages', () => {
+  const table = (rows: string): string =>
+    `${FORM}<table id="results"><tr><th>Name</th></tr>${rows}</table>`;
+  const views = {
+    form: FORM,
+    p1: table('<tr><td>Fixture One</td></tr>'),
+    p2: table('<tr><td>Fixture Two</td></tr>'),
+    p3: table('<tr><td>Fixture Three</td></tr>'),
+  };
+  const move = (view: string, step: string): string => {
+    if (step === '#pageSize=100') return 'p1';
+    if (step === 'press Next') return view === 'p1' ? 'p2' : view === 'p2' ? 'p3' : view;
+    return view;
+  };
+  const withPageSize = `${FORM}<select id="pageSize"><option value="10">10</option><option value="100">100</option></select>`;
+
+  it('chooses the options and the page size, then keeps each page of the table until no next control', async () => {
+    const { page, calls } = fakePage({
+      views: { ...views, form: withPageSize },
+      start: 'form',
+      move,
+      controls: (view) => (view === 'p3' ? [] : ['Next']),
+    });
+    const pages = await readTablePagesOn(page, {
+      choices: [{ select: '#ElectionId', value: '345' }],
+      table: '#results',
+      pageSize: { select: '#pageSize', value: '100' },
+      nextText: 'Next',
+      maxPages: 10,
+    });
+    expect(calls).toEqual([
+      'select #ElectionId=345',
+      'select #pageSize=100',
+      'press Next',
+      'press Next',
+    ]);
+    expect(pages.map((p) => p.url)).toEqual([
+      'https://portal.example.test/list?view=p1',
+      'https://portal.example.test/list?view=p2',
+      'https://portal.example.test/list?view=p3',
+    ]);
+    expect(pages[0]?.html).toMatch(/^<table id="results">.*Fixture One.*<\/table>$/s);
+    expect(pages[2]?.html).toContain('Fixture Three');
+  });
+
+  it('stops when a press leaves the table as it was, and refuses to cut a longer table short', async () => {
+    const stuck = fakePage({ views, start: 'p3', move, controls: () => ['Next'] });
+    const pages = await readTablePagesOn(stuck.page, {
+      choices: [],
+      table: '#results',
+      pageSize: null,
+      nextText: 'Next',
+      maxPages: 5,
+    });
+    expect(pages).toHaveLength(1);
+    expect(stuck.calls).toEqual(['press Next']);
+
+    const long = fakePage({ views, start: 'p1', move, controls: () => ['Next'] });
+    expect(
+      await thrown(() =>
+        readTablePagesOn(long.page, {
+          choices: [],
+          table: '#results',
+          pageSize: null,
+          nextText: 'Next',
+          maxPages: 2,
+        }),
+      ),
+    ).toMatchObject({ result: 'error', reason: 'max_pages' });
+
+    const none = fakePage({ views, start: 'form' });
+    expect(
+      await thrown(() =>
+        readTablePagesOn(none.page, {
+          choices: [],
+          table: '#results',
+          pageSize: null,
+          nextText: null,
+          maxPages: 1,
+        }),
+      ),
+    ).toMatchObject({ result: 'error', reason: 'table' });
   });
 });
