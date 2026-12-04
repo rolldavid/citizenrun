@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { JSX, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -55,6 +55,11 @@ const FILL: ViewStyle = {
 };
 /** How often the scroller reports where it is, in milliseconds: once a frame. */
 const SCROLL_REPORT_MS = 16;
+
+// The rows that were drawn away while one of their tabs held the focus, by test id. A screen that
+// keeps its tabs at the top of each tab's own list draws the row again when the tab changes; the
+// row drawn in its place in the same pass takes the focus back, on its active tab.
+const leftWithFocus = new Set<string>();
 
 /** The tab a key leads to from the tab at `from`, round from each end to the other; null for any other key. */
 function tabFor(key: string, from: number, count: number): number | null {
@@ -178,7 +183,8 @@ function TabCell({ tab, selected, focusable, target, testID, onPress }: TabCellP
  * blue pill; the others are plain words. The row is a single Tab stop: Left and Right choose the
  * tab before or after, round from each end to the other, and Home and End the first and the last.
  * A row too long for its column scrolls sideways and keeps the active tab wholly in view. The
- * fill fades in place and never travels; tabs never move between screens.
+ * fill fades in place and never travels; tabs never move between screens. A row drawn again while
+ * it holds the focus keeps it.
  */
 export function Tabs({ tabs, active, onChange, label, testID }: TabsProps): JSX.Element {
   const cells = useRef<(ViewInstance | null)[]>([]);
@@ -197,6 +203,27 @@ export function Tabs({ tabs, active, onChange, label, testID }: TabsProps): JSX.
   useEffect(() => {
     showTab(row.current, active);
   }, [active]);
+  // True while one of the row's tabs holds the focus.
+  const holdsFocus = useRef(false);
+  const stopCell = useRef(stop);
+  useLayoutEffect(() => {
+    stopCell.current = stop;
+  }, [stop]);
+  useLayoutEffect(() => {
+    if (leftWithFocus.delete(testID)) {
+      cells.current[stopCell.current]?.focus();
+    }
+    return () => {
+      if (!holdsFocus.current) {
+        return;
+      }
+      leftWithFocus.add(testID);
+      // Only a row drawn in the same pass takes the focus back: one drawn later starts without it.
+      queueMicrotask(() => {
+        leftWithFocus.delete(testID);
+      });
+    };
+  }, [testID]);
 
   const onKeyDown = (event: KeyGroupKey): void => {
     const index = tabFor(event.key, stop, tabs.length);
@@ -229,7 +256,15 @@ export function Tabs({ tabs, active, onChange, label, testID }: TabsProps): JSX.
       }}
     >
       <KeyGroup role="tablist" accessibilityLabel={label} testID={testID} onKeyDown={onKeyDown}>
-        <View style={ROW}>
+        <View
+          style={ROW}
+          onFocus={() => {
+            holdsFocus.current = true;
+          }}
+          onBlur={() => {
+            holdsFocus.current = false;
+          }}
+        >
           {tabs.map((tab, index) => (
             <View
               key={tab.id}

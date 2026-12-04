@@ -119,6 +119,22 @@ function drawHeld(state: StateName, onChange: (id: string) => void = () => undef
   renderWithProviders(<Held fixture={ALL[state]} onChange={onChange} />);
 }
 
+/**
+ * A row of tabs held as a screen holds it whose tabs stand inside each tab's own section: a change
+ * draws the whole row again in place of the one that was there.
+ */
+function Redrawn({ fixture }: { fixture: TabsProps }): JSX.Element {
+  const [active, setActive] = useState(fixture.active);
+  return <Tabs key={active} {...fixture} active={active} onChange={setActive} />;
+}
+
+function drawRedrawn(state: StateName): void {
+  cleanup();
+  drawn.views = [];
+  drawn.scrollers = [];
+  renderWithProviders(<Redrawn fixture={ALL[state]} />);
+}
+
 function tab(state: StateName, id: string): HTMLElement {
   return screen.getByTestId(`${ALL[state].testID}-${id}`);
 }
@@ -429,6 +445,41 @@ describe('Tabs', () => {
     expect(fireEvent.keyDown(tab('withPosts', 'bookmarks'), { key: 'Tab' })).toBe(true);
     expect(fireEvent.keyDown(tab('withPosts', 'bookmarks'), { key: 'ArrowDown' })).toBe(true);
     expect(onChange).toHaveBeenCalledTimes(5);
+  });
+
+  it('a row drawn again keeps the focus it held', async () => {
+    drawRedrawn('withPosts');
+    // A key changes the tab, the screen draws the row again, and focus stands on the new active tab.
+    const left = focus(tab('withPosts', 'bookmarks'));
+    fireEvent.keyDown(left, { key: 'ArrowRight' });
+    expect(left.isConnected).toBe(false);
+    expect(tab('withPosts', 'posts').getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(tab('withPosts', 'posts'));
+    // The next key is read from there.
+    fireEvent.keyDown(tab('withPosts', 'posts'), { key: 'ArrowRight' });
+    expect(tab('withPosts', 'running').getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(tab('withPosts', 'running'));
+
+    // A press on a tab that holds the focus keeps it too.
+    focus(tab('withPosts', 'bookmarks'));
+    fireEvent.click(tab('withPosts', 'bookmarks'));
+    expect(document.activeElement).toBe(tab('withPosts', 'bookmarks'));
+
+    // A row that did not hold the focus takes none.
+    act(() => {
+      tab('withPosts', 'bookmarks').blur();
+    });
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.click(tab('withPosts', 'running'));
+    expect(tab('withPosts', 'running').getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(document.body);
+
+    // A row that went away with the focus hands it to no row drawn later.
+    focus(tab('withPosts', 'running'));
+    cleanup();
+    await Promise.resolve();
+    drawHeld('withPosts');
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('one pill, and it fades in place', () => {
