@@ -16,7 +16,7 @@ government_types:
       - key: 'county-board-of-education'
         office_type: 'school-board'
         applies_to:
-          name_pattern: '^(?!(Chickasaw|Humphreys|Noxubee|Tishomingo) County ).* County (School District|Schools)$'
+          name_pattern: '^(?!(Chickasaw|Humphreys|Noxubee|Tishomingo) County ).* County (School District|Schools)$|^Alcorn School District$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Education, {label}'
