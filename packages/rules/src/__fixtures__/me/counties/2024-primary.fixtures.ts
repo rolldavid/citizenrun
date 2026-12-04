@@ -1,6 +1,7 @@
 // The county offices' 2024-06-11 primary, as the Secretary of State's 2024 Candidate's Guide to
-// Ballot Access publishes its petition and write-in deadlines (PIPE-rules-fixtures). June 1, 2024 was a Saturday, so the non-party petitions were due Monday 3 June (21-A M.R.S. §6).
-// One party-primary case per partisan county office type (R-016).
+// Ballot Access publishes its petition and write-in deadlines (PIPE-rules-fixtures). June 1, 2024
+// was a Saturday, so the non-party petitions were due Monday 3 June (21-A M.R.S. §6). One
+// party-primary case per partisan county office type.
 import type { RulesFixture } from '../../../types.ts';
 import { GUIDE_2024 } from './calendars.ts';
 import { CUMBERLAND_OFFICES } from './offices.ts';

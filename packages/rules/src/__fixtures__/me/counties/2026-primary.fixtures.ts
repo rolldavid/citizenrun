@@ -1,6 +1,7 @@
 // The county offices' 2026-06-09 primary, as the Secretary of State's 2026 Candidate's Guide to
-// Ballot Access publishes its petition and write-in deadlines (PIPE-rules-fixtures). March 15, 2026 was a Sunday, so the primary petitions were due Monday 16 March (21-A M.R.S. §6).
-// One party-primary case per partisan county office type (R-016).
+// Ballot Access publishes its petition and write-in deadlines (PIPE-rules-fixtures). March 15, 2026
+// was a Sunday, so the primary petitions were due Monday 16 March (21-A M.R.S. §6). One
+// party-primary case per partisan county office type.
 import type { RulesFixture } from '../../../types.ts';
 import { GUIDE_2026 } from './calendars.ts';
 import { CUMBERLAND_OFFICES } from './offices.ts';

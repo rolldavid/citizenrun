@@ -43,7 +43,7 @@ import {
   meCountiesPart,
 } from './counties.ts';
 
-// The family test runs on the federal list (README "Rules parts" item 4); the state's own holidays
+// The family test runs on the federal list (D-950); the state's own holidays
 // are the statewide family's.
 const rules = partRulesForTest('ME', meCountiesPart);
 

@@ -1,7 +1,8 @@
 // The county offices' 2024-11-05 general election, as the Secretary of State's 2024 Candidate's
-// Guide to Ballot Access publishes its petition and write-in deadlines (PIPE-rules-fixtures).
-// June 1, 2024 was a Saturday, so the non-party petitions were due Monday 3 June (21-A M.R.S. §6). One independent case per partisan county office type (R-016), and Somerset
-// County's non-partisan commissioners, whose candidates file as non-party candidates do.
+// Guide to Ballot Access publishes its petition and write-in deadlines (PIPE-rules-fixtures). June
+// 1, 2024 was a Saturday, so the non-party petitions were due Monday 3 June (21-A M.R.S. §6). One
+// independent case per partisan county office type, and Somerset County's non-partisan
+// commissioners, whose candidates file as non-party candidates do.
 import type { RulesFixture } from '../../../types.ts';
 import { GUIDE_2024 } from './calendars.ts';
 import { CUMBERLAND_OFFICES, SOMERSET_DISTRICT_1 } from './offices.ts';

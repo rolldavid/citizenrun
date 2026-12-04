@@ -1,7 +1,8 @@
 // The county offices' 2022-11-08 general election, as the Secretary of State's 2022 Candidate's
-// Guide to Ballot Access publishes its petition and write-in deadlines (PIPE-rules-fixtures).
-// March 15, June 1 and the 60th day before each election fell on weekdays. One independent case per partisan county office type (R-016), and Somerset
-// County's non-partisan commissioners, whose candidates file as non-party candidates do.
+// Guide to Ballot Access publishes its petition and write-in deadlines (PIPE-rules-fixtures). March
+// 15, June 1 and the 60th day before each election fell on weekdays. One independent case per
+// partisan county office type, and Somerset County's non-partisan commissioners, whose candidates
+// file as non-party candidates do.
 import type { RulesFixture } from '../../../types.ts';
 import { GUIDE_2022 } from './calendars.ts';
 import { CUMBERLAND_OFFICES, SOMERSET_DISTRICT_1 } from './offices.ts';

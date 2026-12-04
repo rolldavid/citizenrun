@@ -1,7 +1,8 @@
 // The county offices' 2026-11-03 general election, as the Secretary of State's 2026 Candidate's
-// Guide to Ballot Access publishes its petition and write-in deadlines (PIPE-rules-fixtures).
-// March 15, 2026 was a Sunday, so the primary petitions were due Monday 16 March (21-A M.R.S. §6). One independent case per partisan county office type (R-016), and Somerset
-// County's non-partisan commissioners, whose candidates file as non-party candidates do.
+// Guide to Ballot Access publishes its petition and write-in deadlines (PIPE-rules-fixtures). March
+// 15, 2026 was a Sunday, so the primary petitions were due Monday 16 March (21-A M.R.S. §6). One
+// independent case per partisan county office type, and Somerset County's non-partisan
+// commissioners, whose candidates file as non-party candidates do.
 import type { RulesFixture } from '../../../types.ts';
 import { GUIDE_2026 } from './calendars.ts';
 import { CUMBERLAND_OFFICES, SOMERSET_DISTRICT_1 } from './offices.ts';
