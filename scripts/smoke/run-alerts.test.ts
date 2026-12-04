@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { SmokeArgsError } from './lib.ts';
-import { checkPlan, main, parseRunAlertsArgs } from './run-alerts.ts';
+import { psqlArgs, SmokeArgsError } from './lib.ts';
+import { checkPlan, main, parseRunAlertsArgs, SQL } from './run-alerts.ts';
 
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const STANDIN_DB = 'postgresql://citizenrun:citizenrun@localhost:5432/citizenrun_standin';
@@ -180,5 +180,20 @@ describe('run-alerts', () => {
       'feed',
       'withdraw',
     ]);
+  });
+});
+
+describe('the queries', () => {
+  it('every query names its values in a form psql accepts', () => {
+    const names = new Set<string>();
+    for (const sql of Object.values(SQL)) {
+      for (const match of sql.matchAll(/:'([^']+)'/g)) {
+        names.add(match[1] ?? '');
+      }
+    }
+    expect(names.size).toBeGreaterThan(0);
+    for (const name of names) {
+      expect(() => psqlArgs(SEEDED_DB, { [name]: 'x' }), name).not.toThrow();
+    }
   });
 });

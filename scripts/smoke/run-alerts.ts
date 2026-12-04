@@ -444,7 +444,7 @@ function calendarHeaderFailures(headers: Headers, what: string): string[] {
 // ---------------------------------------------------------------------------------------------------
 // SQL. Every statement is a select, run read-only through psql with its values as variables.
 
-const SQL = {
+export const SQL = {
   loadedPublishedBundles: `select count(*)::int as n from data_bundles
     where kind = 'full' and status = 'loaded' and version not like 'sample-%'`,
   pilotStatesWithForms: `select count(distinct state)::int as n from forms
@@ -549,7 +549,7 @@ const SQL = {
     where name = 'notify.email' and data->>'template' = :'template' and data->>'notificationId' = :'nid'`,
   publicDeclarationRows: `select id, user_id, pushed_at from notifications
     where type = 'public_declaration' and actor_id = :'d' and target->>'office_id' = :'office'
-      and user_id in (:'f1', :'f2')`,
+      and user_id in (:'night_follower', :'day_follower')`,
   ticketExists: `select count(*)::int as n from push_tickets where id = :'ticket'`,
   deadlineChangedRow: `select id, pinned, dedupe_key, target, pushed_at from notifications
     where user_id = :'d' and type = 'deadline_changed'`,
@@ -1119,8 +1119,8 @@ function seededChecks(
           const rows = await query<Row>(SQL.publicDeclarationRows, {
             d: u.d,
             office: c.office_id,
-            f1: u.f1,
-            f2: u.f2,
+            night_follower: u.f1,
+            day_follower: u.f2,
           });
           const f2Row = rows.find((row) => row.user_id === u.f2);
           const tickets =
