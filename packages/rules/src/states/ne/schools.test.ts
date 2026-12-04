@@ -174,7 +174,6 @@ describe('NE school and education rules', () => {
     });
   });
 
-
   it('the state test runs the cases the federal list cannot', () => {
     // 32-615(1): the second Friday before 10 May 2022 was Arbor Day, 29 April (25-2221), so the
     // calendar published Monday 2 May; on the federal list the part gives the 29th.
