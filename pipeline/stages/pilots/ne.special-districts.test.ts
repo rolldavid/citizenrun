@@ -36,12 +36,12 @@ const LANCASTER_RURAL_WATER = 'census:151799';
 const THIRTY_MILE_IRRIGATION = 'census:247714';
 const GOTHENBURG_HOSPITAL = 'census:151558';
 const LANCASTER_HOSPITAL_AUTHORITY = 'census:221737';
-const DOUGLAS_SID_520 = 'census:221257';
+const DOUGLAS_SID_405 = 'census:195295';
 const LINCOLN_HOUSING = 'census:151795';
 const OMAHA_AIRPORT = 'census:151613';
 const LINCOLN_AIRPORT = 'census:190845';
 const HALL_COUNTY_AIRPORT = 'census:190842';
-const DAWSON_DRAINAGE_1 = 'census:108600';
+const DAWSON_DRAINAGE_4 = 'census:151549';
 const HIDDEN_VALLEY_ROAD = 'census:251637';
 // And four that no block classifies.
 const PAPIO_MISSOURI_NRD = 'census:151677';
@@ -209,8 +209,8 @@ describe('Nebraska special districts', () => {
     for (const key of [
       LANCASTER_RURAL_WATER,
       THIRTY_MILE_IRRIGATION,
-      DOUGLAS_SID_520,
-      DAWSON_DRAINAGE_1,
+      DOUGLAS_SID_405,
+      DAWSON_DRAINAGE_4,
       LANCASTER_HOSPITAL_AUTHORITY,
       LINCOLN_HOUSING,
       OMAHA_AIRPORT,
