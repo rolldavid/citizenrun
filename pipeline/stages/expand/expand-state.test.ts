@@ -642,6 +642,66 @@ describe('expandState', () => {
     expect([council.pay_kind, council.pay_annual_cents]).toEqual([null, null]);
   });
 
+  it("a county_pay entry takes the rules' pay", async () => {
+    const citation = {
+      citation: 'ZZ Fixture Appropriation Act, Item 9',
+      sourceUrl: 'https://example.test/zz/appropriation',
+      quote: 'Fixture text: the annual salary of each county commissioner is $50,000.',
+      validFrom: '2026-07-01',
+      validTo: '2027-06-30',
+    };
+    const asked: number[] = [];
+    const rules = {
+      ...ZZ_RULES,
+      countyPay: ({ office: ref, year }: Parameters<typeof ZZ_RULES.countyPay>[0]) => {
+        asked.push(year);
+        return ref.officeTypeId === 'county-commission'
+          ? { value: { amountCents: 5_000_000, period: 'year' as const }, citation }
+          : null;
+      },
+    };
+    // A mixed state's entry maps a cited answer to the four pay columns (D-902).
+    const mixed = (t: StateTemplate) => {
+      t.county_pay = 'mixed';
+    };
+    const out = await expandState(await input({ rules, templateEdit: mixed }));
+    const commission = office(out, 'zz-fixture-county-board-of-commissioners');
+    expect(commission).toMatchObject({
+      pay_kind: 'salary',
+      pay_amount_cents: 5_000_000,
+      pay_period: 'year',
+      pay_annual_cents: 5_000_000,
+    });
+    expect(commission.field_meta['pay_annual_cents']).toMatchObject({
+      rule_citation: 'ZZ Fixture Appropriation Act, Item 9',
+      source_url: 'https://example.test/zz/appropriation',
+      quote: citation.quote,
+    });
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked.every((year) => year === 2026)).toBe(true);
+    // An entry whose rules answer null reads "not known yet".
+    const unknown = await expandState(
+      await input({ rules: { ...ZZ_RULES, countyPay: () => null }, templateEdit: mixed }),
+    );
+    const unpaid = office(unknown, 'zz-fixture-county-board-of-commissioners');
+    expect([unpaid.pay_kind, unpaid.pay_amount_cents, unpaid.pay_annual_cents]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+    expect(unpaid.field_meta['pay_annual_cents']).toBeUndefined();
+    // A state whose county pay is local takes no rules' pay.
+    const local = await expandState(
+      await input({
+        rules,
+        templateEdit: (t) => {
+          t.county_pay = 'local';
+        },
+      }),
+    );
+    expect(office(local, 'zz-fixture-county-board-of-commissioners').pay_annual_cents).toBeNull();
+  });
+
   it("the staggered commission's seats up next is 2 in 2028", async () => {
     const out = await expandState(await input());
     expect(office(out, 'zz-fixture-county-board-of-commissioners').seats_up_next).toBe(2);

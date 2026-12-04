@@ -344,11 +344,109 @@ describe('VA rules module', () => {
     });
   });
 
-  it('county pay is not known yet', async () => {
+  it('county pay where the statute states it', async () => {
+    const officer = (templateKey: string, population: number): OfficeRef =>
+      office({ templateKey, officeTypeId: 'county-assessor', population });
+    // Appropriation Act, 2026 Spec. Sess. I, ch. 1, Item 63 A: one population per band, the first
+    // year's salary (August 1, 2026 to June 30, 2027).
+    const commissioners: readonly (readonly [population: number, dollars: number])[] = [
+      [5_000, 83_495],
+      [15_000, 92_778],
+      [30_000, 103_085],
+      [55_000, 114_535],
+      [85_000, 127_263],
+      [130_000, 141_398],
+      [210_000, 148_846],
+      [400_000, 169_143],
+    ];
     await eachZone(() => {
+      for (const templateKey of [
+        'county-commissioner-of-revenue',
+        'city-commissioner-of-revenue',
+      ]) {
+        for (const [population, dollars] of commissioners) {
+          const pay = vaRules.countyPay({ office: officer(templateKey, population), year: 2026 });
+          expect(pay?.value).toEqual({ amountCents: dollars * 100, period: 'year' });
+          expect(pay?.citation).toMatchObject({
+            citation: 'Appropriation Act, 2026 Va. Acts Spec. Sess. I, ch. 1, Item 63 A',
+            sourceUrl: 'https://budget.lis.virginia.gov/get/budget/5311/HB30/',
+            validFrom: '2026-08-01',
+            validTo: '2027-06-30',
+          });
+          expect(
+            pay?.citation.quote.startsWith(
+              'The annual salaries of county or city commissioners of the revenue shall be as hereinafter prescribed',
+            ),
+          ).toBe(true);
+          expect(pay?.citation.quote.endsWith(`$${dollars.toLocaleString('en-US')}`)).toBe(true);
+        }
+      }
+      // The second year, July 1, 2027 to June 30, 2028: the quote runs through the band's row.
+      const second = vaRules.countyPay({
+        office: officer('county-commissioner-of-revenue', 55_000),
+        year: 2027,
+      });
+      expect(second?.value).toEqual({ amountCents: 11_854_400, period: 'year' });
+      expect(second?.citation).toMatchObject({ validFrom: '2027-07-01', validTo: '2028-06-30' });
+      expect(second?.citation.quote.endsWith('40,000-69,999 $114,535 $118,544')).toBe(true);
+      // Items 65 A.1 and 66 A.1 in the top band, which no aggregate population can change.
+      const clerk = vaRules.countyPay({
+        office: officer('county-clerk-of-circuit-court', 400_000),
+        year: 2026,
+      });
+      expect(clerk?.value).toEqual({ amountCents: 19_630_300, period: 'year' });
+      expect(clerk?.citation.citation).toBe(
+        'Appropriation Act, 2026 Va. Acts Spec. Sess. I, ch. 1, Item 65 A.1',
+      );
+      expect(clerk?.citation.quote.endsWith('250,000 and above $196,303')).toBe(true);
       expect(
-        vaRules.countyPay({ office: office({ officeTypeId: 'sheriff' }), year: 2027 }),
-      ).toBeNull();
+        vaRules.countyPay({ office: officer('city-clerk-of-circuit-court', 400_000), year: 2027 })
+          ?.value,
+      ).toEqual({ amountCents: 20_317_400, period: 'year' });
+      const treasurer = vaRules.countyPay({
+        office: officer('county-treasurer', 400_000),
+        year: 2026,
+      });
+      expect(treasurer?.value).toEqual({ amountCents: 16_914_300, period: 'year' });
+      expect(treasurer?.citation.citation).toBe(
+        'Appropriation Act, 2026 Va. Acts Spec. Sess. I, ch. 1, Item 66 A.1',
+      );
+    });
+  });
+
+  it('null where no amount is stated', async () => {
+    const officer = (templateKey: string, population: number | null): OfficeRef =>
+      office({ templateKey, officeTypeId: 'county-assessor', population });
+    await eachZone(() => {
+      const none = (templateKey: string, population: number | null, year = 2026): void => {
+        expect(vaRules.countyPay({ office: officer(templateKey, population), year })).toBeNull();
+      };
+      // A sheriff's table turns on the office's duties (Item 60 A.1), a city treasurer's on whether
+      // it collects taxes (Item 66 A.2), and an attorney for the Commonwealth serving two localities
+      // adds $1,000 (Item 64 A.2).
+      for (const population of [5_000, 55_000, 400_000]) {
+        none('county-sheriff', population);
+        none('city-sheriff', population);
+        none('city-treasurer', population);
+        none('county-commonwealths-attorney', population);
+        none('city-commonwealths-attorney', population);
+      }
+      // A clerk or treasurer for two localities takes their aggregate population: below the top
+      // band the band is not known.
+      none('county-clerk-of-circuit-court', 130_000);
+      none('city-clerk-of-circuit-court', 5_000);
+      none('county-treasurer', 210_000);
+      // Near a band edge the Act's population (Item 67 A.1) could fall in the next band.
+      for (const population of [9_500, 10_500, 66_000, 240_000, 260_000]) {
+        none('county-commissioner-of-revenue', population);
+      }
+      none('county-clerk-of-circuit-court', 260_000);
+      // No population, a year the Act does not cover, an office the Act does not pay.
+      none('county-commissioner-of-revenue', null);
+      none('county-commissioner-of-revenue', 55_000, 2025);
+      none('county-commissioner-of-revenue', 55_000, 2028);
+      none('county-commission', 55_000);
+      none('henrico-board-of-supervisors-varina', 400_000);
     });
   });
 

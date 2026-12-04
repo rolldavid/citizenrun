@@ -1562,6 +1562,38 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: va-law-lis
+  kind: crawl_host
+  name: 'Code of Virginia and Constitution of Virginia (Legislative Information System)'
+  publisher: 'Virginia Division of Legislative Automated Systems'
+  url: https://law.lis.virginia.gov/
+  terms_url: null
+  terms_read_on: 2026-12-04
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Virginia Division of Legislative Automated Systems'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Serves the Code of Virginia and Constitution of Virginia sections the Virginia template and rules module cite. Robots, 2026-12-04: /robots.txt answers 200; its User-agent: * group has only a Crawl-delay of 10, and its only Disallow is for GPTBot, so every path is allowed. Terms, 2026-12-04: no terms page; the home page links only the Legislative Information System privacy policy (https://lis.virginia.gov/privacy, a page that needs JavaScript and shows no text without it).'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: va-budget-lis
+  kind: crawl_host
+  name: 'Virginia State Budget (Legislative Information System)'
+  publisher: 'Virginia Division of Legislative Automated Systems'
+  url: https://budget.lis.virginia.gov/
+  terms_url: null
+  terms_read_on: 2026-12-04
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Virginia Division of Legislative Automated Systems'
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: 'Serves the Appropriation Act chapters (the chapter PDF under /get/budget/) the Virginia rules module cites for constitutional officers'' salaries. Robots, 2026-12-04: /robots.txt answers 200 with the site''s HTML home page, which holds no rules, so every path is allowed. Terms, 2026-12-04: no terms page; the footer reads "© Copyright Commonwealth of Virginia, 2026. All rights reserved." and links only the Legislative Information System privacy policy (https://lis.virginia.gov/privacy, a page that needs JavaScript and shows no text without it). The item pages (/item/...) wrap their text in a form that the text extractor removes, so the chapter PDF is the page cited.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: va-scb
   kind: crawl_host
   name: 'Virginia Compensation Board'
