@@ -1,0 +1,224 @@
+// South Dakota's party family (the precinct committeemen and committeewomen) checked as its own
+// fragment, before the state's folder has state.yaml. Every expected value below is written by hand
+// from data/templates/sd/party.yaml, SDCL 12-2-1, 12-5-2, 12-5-4 and 12-5-13 and the family's part.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { sdPartyPart } from '@citizenrun/rules/states/sd/party';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { PartyCommittee } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import type { FragmentTemplate } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-12-04';
+const NOW = new Date('2026-12-04T12:00:00.000Z');
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'sd', 'party.yaml');
+const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'sd', 'party');
+
+/** Minnehaha County and Pennington County, the two counties of the saved capture. */
+const COUNTIES = [
+  ['46099', 'Minnehaha County'],
+  ['46103', 'Pennington County'],
+] as const;
+const SEATS = [
+  ['precinct-committeeman', 'Precinct Committeeman'],
+  ['precinct-committeewoman', 'Precinct Committeewoman'],
+] as const;
+
+/**
+ * The ids of the sections fragmentTemplateForTest takes from the fixture template, which no South
+ * Dakota part of this family exports: a stand-in part gives them no contest and no track, so the
+ * merged fragment validates and expands with the family's part.
+ */
+function stubPart(fragment: FragmentTemplate): StateRulesPart {
+  const t = fragment.template;
+  const entries = [
+    ...t.legislature,
+    t.federal.us_house,
+    t.federal.us_senate,
+    ...t.statewide,
+    ...t.government_types.flatMap((g) => g.offices),
+    ...t.special_districts.flatMap((s) => s.offices),
+  ];
+  const own = (id: string) => id.startsWith('sd_party_');
+  return {
+    family: 'fixture-sections',
+    schedules: [...new Set(entries.map((e) => e.schedule).filter((id) => !own(id)))],
+    trackSets: [...new Set(entries.map((e) => e.track_set).filter((id) => !own(id)))],
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+}
+
+let fragmentText: string;
+let committee: PartyCommittee;
+let fragment: FragmentTemplate;
+let rules: StateRules;
+let run: PilotRun;
+let scratch: string;
+
+beforeAll(async () => {
+  fragmentText = await readFile(FRAGMENT, 'utf8');
+  committee = (parseYaml(fragmentText, 'party.yaml') as { party_committee: PartyCommittee })
+    .party_committee;
+  fragment = await fragmentTemplateForTest(FRAGMENT);
+  rules = composeStateRules({
+    state: 'SD',
+    holidays: (year) => ({ state: 'SD', year, holidays: federalHolidays(year) }),
+    parts: [sdPartyPart, stubPart(fragment)],
+  });
+  scratch = await mkdtemp(join(tmpdir(), 'sd-party-'));
+  const templatePath = join(scratch, 'sd.yaml');
+  await writeFile(templatePath, fragment.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(UNITS),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(scratch, { recursive: true, force: true });
+});
+
+describe('South Dakota party family', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    expect(checkFragment(fragmentText, 'party', { officeTypeIds }, { state: 'SD' })).toEqual({
+      ok: true,
+    });
+    // Merged with the fixture sections, it validates with the family's part.
+    const validated = validateTemplateText(fragment.text, {
+      state: 'SD',
+      officeTypeIds,
+      powerIds,
+      rules,
+      isFixture: false,
+    });
+    expect(validated.ok ? [] : validated.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+  });
+
+  it('every id of the part is named by the fragment', () => {
+    const named = committee.offices.flatMap((o) => [o.schedule, o.track_set]);
+    for (const id of [...sdPartyPart.schedules, ...sdPartyPart.trackSets]) {
+      expect(named).toContain(id);
+    }
+    for (const id of named) {
+      expect(id.startsWith('sd_party_')).toBe(true);
+    }
+  });
+
+  it('party committees follow the code', () => {
+    // 12-5-2: each party may elect its precinct committee members at the primary (contract gap 3's
+    // default: the primary ballot, with the parties an official publication shows doing so).
+    expect(committee.selection.value).toBe('primary_ballot');
+    expect(committee.selection.citation).toBe('SDCL 12-5-2');
+    expect(committee.seats_rule.quote).toContain("in the party's constitution or bylaws");
+    expect(committee.unit).toBe('precinct');
+    expect(committee.term_years?.value).toBe(2);
+    expect(committee.parties).toEqual(['republican']);
+    expect(committee.offices.map((o) => [o.key, o.office_type, o.seats.count?.value])).toEqual([
+      ['precinct-committeeman', 'party-precinct-committee', 1],
+      ['precinct-committeewoman', 'party-precinct-committee', 1],
+    ]);
+    for (const entry of committee.offices) {
+      expect(entry.placeholder).toBeUndefined();
+      expect(entry.eligibility.map((e) => [e.kind, e.citation])).toEqual([
+        ['residency', 'SDCL 12-5-4(1)'],
+        ['party_member', 'SDCL 12-5-4(2)'],
+      ]);
+    }
+  });
+
+  it('each saved unit expands to its offices', () => {
+    const parties = run.expand.jurisdictions
+      .filter((j) => j.kind === 'party')
+      .map((j) => [j.source_key, j.name]);
+    // One jurisdiction per county of the capture, for the one listed party.
+    expect(parties).toEqual(
+      COUNTIES.map(([geoid, county]) => [
+        `party:SD:${geoid}:republican`,
+        `${county} Republican Party`,
+      ]),
+    );
+    for (const [geoid, county] of COUNTIES) {
+      const key = `party:SD:${geoid}:republican`;
+      const offices = officesOf(run, key).map((o) => [
+        o.title,
+        o.office_type_id,
+        o.seats,
+        o.term_years,
+        o.party_selection,
+        o.district_key,
+      ]);
+      expect(offices, key).toEqual(
+        SEATS.map(([, title]) => [
+          `${county} Republican Party ${title}`,
+          'party-precinct-committee',
+          1,
+          2,
+          'primary_ballot',
+          `county_approx:${key}`,
+        ]),
+      );
+    }
+    const district = run.expand.districts.find(
+      (d) => d.source_key === 'county_approx:party:SD:46099:republican',
+    );
+    expect(district?.geometry_quality).toBe('county_approx');
+    expect(district?.level).toBe('special');
+    // The family's offices only.
+    const partyKeys = run.expand.officeRefs
+      .filter((r) => r.jurisdiction_kind === 'party')
+      .map((r) => r.template_key);
+    expect([...new Set(partyKeys)].sort()).toEqual(SEATS.map(([key]) => key));
+  });
+
+  it('the seats are elected at each primary in the window', () => {
+    // Window 2025-10-30 to 2029-12-03: the primaries of 2 June 2026 and 6 June 2028 (12-2-1).
+    for (const [geoid] of COUNTIES) {
+      for (const office of officesOf(run, `party:SD:${geoid}:republican`)) {
+        expect(
+          electionsOf(run, office.slug).map((e) => [e.election_date, e.kind, e.party]),
+        ).toEqual([
+          ['2026-06-02', 'primary', 'republican'],
+          ['2028-06-06', 'primary', 'republican'],
+        ]);
+      }
+    }
+  });
+
+  it('the statement of candidacy is filed with the county auditor by the last Tuesday in March', () => {
+    const [office] = officesOf(run, 'party:SD:46103:republican');
+    const elections = electionsOf(run, office?.slug ?? '');
+    // 12-5-4: 31 March 2026 and 28 March 2028; no opening day, hour, fee or signatures.
+    expect(
+      elections.map((e) =>
+        tracksOf(run, e.source_key).map((t) => [
+          t.track,
+          t.opens_on,
+          t.closes_on,
+          t.closes_time,
+          t.where_to_file,
+        ]),
+      ),
+    ).toEqual([
+      [['party_primary', null, '2026-03-31', null, 'the county auditor']],
+      [['party_primary', null, '2028-03-28', null, 'the county auditor']],
+    ]);
+  });
+});
