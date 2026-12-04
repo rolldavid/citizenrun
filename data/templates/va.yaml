@@ -3599,6 +3599,11 @@ legislature:
       quote: The Senate of Virginia consists of 40 members. Each member is elected for a term of four years
       citation: Senate of Virginia, Virginia Government in Brief, Organization of the Senate
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: wed }, year_offset: 1 }
+      source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-214/
+      quote: 'The members of the Senate of Virginia shall be elected at the general election in November 1995, and every four years thereafter for terms of four years, to begin on the second Wednesday in January succeeding their election.'
+      citation: 'Va. Code § 24.2-214'
     partisan:
       value: true
       source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2023-candidate-bulletins/2023-11-07_Gen_Bulletin_HoD_SoV.pdf
@@ -3670,6 +3675,11 @@ legislature:
       quote: The term of office for a member of the House of Delegates is two years.
       citation: Senate of Virginia, Virginia Government in Brief, Organization of the House
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: wed }, year_offset: 1 }
+      source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-215/
+      quote: 'The members of the House of Delegates shall be elected at the general election in November 1995, and every two years thereafter for terms of two years, to begin on the second Wednesday in January succeeding their election.'
+      citation: 'Va. Code § 24.2-215'
     partisan:
       value: true
       source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_House_of_Del_rev_1-28-25.pdf
