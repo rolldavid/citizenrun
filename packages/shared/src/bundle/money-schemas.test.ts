@@ -1,0 +1,1241 @@
+import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import * as kindsCommon from './kinds-common.ts';
+import {
+  BLabelChangeSchema,
+  BOverrideResolutionSchema,
+  BRecordReportResolutionSchema,
+} from './kinds-common.ts';
+import * as moneySchemas from './money-schemas.ts';
+import {
+  BDonorEntityNameSchema,
+  BDonorEntitySchema,
+  BEntityGroupSchema,
+  BEntityLinkSchema,
+  BFinanceFilerLinkSchema,
+  BMoneyComparisonSchema,
+  BMoneyFilerSchema,
+  BMoneyFilingSchema,
+  BMoneyPersonCycleSchema,
+  BMoneyReceiptSchema,
+  BMoneyScopeSchema,
+  MONEY_FILES_R5,
+  MONEY_ROW_SCHEMAS,
+} from './money-schemas.ts';
+import { RecordOverrideExportRowSchema } from './record-override-export.ts';
+import { RecordReportExportRowSchema } from './record-report-export.ts';
+
+// Fixture rows: committee ids C999999nn, candidate H0ZZ00000, state ZZ; no real person or committee.
+const AT = '2026-11-16T12:00:00.000Z';
+const DAY = '2026-11-01';
+const FILING_URL = 'https://docquery.fec.gov/cgi-bin/forms/C99999901/90000001/';
+const UUID_A = '0190f5c2-0000-7000-8000-000000000001';
+const UUID_B = '0190f5c2-0000-7000-8000-000000000002';
+
+const ENTITY_GROUP = { source_key: 'group:fixture-group', name: 'FIXTURE GROUP', reviewed_on: DAY };
+
+const DONOR_ENTITY = {
+  source_key: 'fec:C99999901',
+  entity_type: 'fec_committee',
+  scope: 'federal',
+  fec_committee_id: 'C99999901',
+  name_as_filed: 'FIXTURE PAC',
+  display_name: null,
+  display_name_on: null,
+  fec_committee_type: 'Q',
+  fec_designation: 'U',
+  fec_org_type: 'C',
+  connected_org_name: 'FIXTURE CORP',
+  connected_org_source: 'bulk_cm',
+  connected_org_relationship: 'connected_organization',
+  is_lobbyist_registrant: false,
+  is_conduit: false,
+  conduit_basis: null,
+  is_platform: false,
+  platform_basis: null,
+  is_major: true,
+  major_channel: 'direct',
+  major_cycle: 2026,
+  major_amount_cents: 60_000_000,
+  group_key: 'group:fixture-group',
+  lda_registrant_ids: null,
+  lda_registrant_name: null,
+  lda_issue_codes: null,
+  reviewed_on: DAY,
+  field_meta: {
+    name_as_filed: {
+      source_url: 'https://www.fec.gov/data/committee/C99999901/',
+      quote: 'C99999901 FIXTURE PAC',
+      confidence: 'high',
+      checked_at: AT,
+    },
+  },
+};
+
+const DONOR_NAME = {
+  source_key: 'fec:C99999901|FIXTURE PAC',
+  entity_key: 'fec:C99999901',
+  spelling: 'FIXTURE PAC',
+  source: 'fec_master',
+};
+
+const ENTITY_LINK = {
+  source_key: 'fec:C99999902|funded_by|org:fixture-org|2026',
+  link_type: 'funded_by',
+  from_entity_key: 'fec:C99999902',
+  to_entity_key: 'org:fixture-org',
+  to_committee_id: null,
+  to_name: null,
+  cycle: 2026,
+  amount_cents: 500_000,
+  share_bp: 2500,
+  quote: null,
+  quote_url: null,
+  quote_read_on: null,
+  saved_copy_sha256: null,
+  source_url: FILING_URL,
+  reviewed_on: DAY,
+};
+
+const RULE_M = {
+  direct_cents: 50_000_000,
+  independent_cents: 100_000_000,
+  earmarked_cents: 100_000_000,
+  window: 'current_or_previous_cycle',
+  kept_for: 'cycle_and_next',
+  excluded: ['party', 'candidate', 'leadership_pac', 'platform'],
+};
+const FEDERAL_SCOPE = {
+  source_key: 'federal',
+  scope: 'federal',
+  topic_lines_live: false,
+  topics_matched_on: null,
+  cycles: [2024, 2026],
+  current_cycle: 2026,
+  through: '2026-10-31',
+  periods: [
+    { cycle: 2024, summary_through: '2024-12-31', spending_through: '2024-12-31' },
+    { cycle: 2026, summary_through: '2026-09-30', spending_through: '2026-10-31' },
+  ],
+  window_rule: 'fec_period',
+  rule_m: RULE_M,
+  official_hosts: null,
+  totals_as_filed: false,
+  state_site_url: null,
+  checked_at: AT,
+};
+const STATE_SCOPE = {
+  ...FEDERAL_SCOPE,
+  source_key: 'ZZ',
+  scope: 'ZZ',
+  cycles: [2025],
+  current_cycle: 2025,
+  through: null,
+  periods: [{ cycle: 2025, summary_through: null, spending_through: null }],
+  window_rule: 'latest_campaign',
+  rule_m: null,
+  official_hosts: ['*.example.test'],
+  totals_as_filed: true,
+  state_site_url: 'https://money.example.test/search',
+};
+
+const RAW_FILING_1 = {
+  file_number: 90_000_001,
+  form: 'F3X',
+  coverage_from: '2026-01-01',
+  coverage_through: '2026-03-31',
+  amends: null,
+  line23_cents: 500_000,
+  rows_cents: 500_000,
+  rows: 3,
+  own_cents: 300_000,
+  earmark_cents: 200_000,
+};
+const RAW_FILING_2 = {
+  ...RAW_FILING_1,
+  file_number: 90_000_002,
+  coverage_from: '2026-04-01',
+  coverage_through: '2026-06-30',
+};
+const MONEY_FILER = {
+  source_key: 'fec:C99999901|2026',
+  entity_key: 'fec:C99999901',
+  cycle: 2026,
+  line23_summary_cents: 1_000_000,
+  line23_summary_through: '2026-06-30',
+  line23_itemised_cents: 1_000_000,
+  itemised_from: 'raw',
+  itemised_through: '2026-06-30',
+  line23_status: 'reconciled',
+  ie_summary_cents: null,
+  ie_summary_through: null,
+  ie_itemised_cents: null,
+  ie_periodic_through: null,
+  ie_notice_cents: null,
+  ie_candidate_count: null,
+  spend_status: null,
+  refunds_reported_cents: null,
+  receipts_cents: 2_000_000,
+  receipts_individuals_cents: null,
+  receipts_orgs_cents: null,
+  receipts_individual_contributors: null,
+  tolerance_bp: 50,
+  raw_filings: [RAW_FILING_1, RAW_FILING_2],
+  file_numbers: [90_000_001, 90_000_002],
+  checked_at: AT,
+};
+
+const MONEY_FILING = {
+  source_key: '90000001',
+  file_number: 90_000_001,
+  filer_committee_id: 'C99999901',
+  form: 'F3X',
+  report_code: 'Q1',
+  report_name: 'APRIL QUARTERLY',
+  coverage_from: '2026-01-01',
+  coverage_through: '2026-03-31',
+  amends: null,
+  checked_at: AT,
+};
+
+const FINANCE_LINK = {
+  source_key: 'bioguide:X000001|C99999903|2026',
+  person_key: 'bioguide:X000001',
+  scope: 'federal',
+  cycle: 2026,
+  filer_kind: 'fec_committee',
+  fec_candidate_id: 'H0ZZ00000',
+  fec_committee_id: 'C99999903',
+  state_filer_id: null,
+  committee_name: 'FIXTURE FOR CONGRESS',
+  fec_committee_type: 'H',
+  fec_designation: 'P',
+  link_kind: 'campaign',
+  campaign_group: 'house',
+  method: 'candidate_master_match',
+  reviewed_on: DAY,
+  checked_at: AT,
+};
+const STATE_FINANCE_LINK = {
+  ...FINANCE_LINK,
+  source_key: 'bioguide:X000001|ZZ:FIX001|2025',
+  scope: 'ZZ',
+  cycle: 2025,
+  filer_kind: 'state_filer',
+  fec_candidate_id: null,
+  fec_committee_id: null,
+  state_filer_id: 'FIX001',
+  fec_committee_type: null,
+  fec_designation: null,
+  campaign_group: null,
+  method: 'state_rule',
+};
+
+const RECEIPT = {
+  source_key: 'fec:2026:C99999903:C99999901:earmarked_through',
+  scope: 'federal',
+  cycle: 2026,
+  channel: 'earmarked_through',
+  election: null,
+  election_year: null,
+  position: null,
+  entity_key: 'fec:C99999901',
+  committee_id: 'C99999901',
+  recipient_committee_id: 'C99999903',
+  candidate_id: null,
+  state_filer_id: null,
+  recipient_kind: 'campaign',
+  via_committee_id: null,
+  via_committee_name: null,
+  jfc_own_cents: null,
+  amount_net_cents: 2_500_000,
+  gross_cents: 2_600_000,
+  voids_cents: 0,
+  refunds_cents: 100_000,
+  refund_source: 'recipient_22z',
+  voids_unloaded_cents: 0,
+  count: 41,
+  count_kind: 'contributions',
+  small_group: false,
+  built_from: 'raw_filing',
+  earmark_text: true,
+  notice_cents: null,
+  notices_from: null,
+  max_single_cents: 330_000,
+  matched_by_name: false,
+  through: '2026-06-30',
+  source_files: [90_000_001],
+  source_url: FILING_URL,
+  filer_status: 'reconciled',
+  checked_at: AT,
+};
+const IE_RECEIPT = {
+  ...RECEIPT,
+  source_key: 'fec:2026:H0ZZ00000:C99999901:ie_support:general',
+  channel: 'ie_support',
+  election: 'general',
+  election_year: 2026,
+  recipient_committee_id: null,
+  recipient_kind: null,
+  candidate_id: 'H0ZZ00000',
+  amount_net_cents: 100_000,
+  gross_cents: 100_000,
+  refunds_cents: 0,
+  refund_source: null,
+  count: null,
+  count_kind: 'none',
+  built_from: 'bulk_pas2',
+  earmark_text: false,
+};
+const DIRECT_RECEIPT = {
+  ...RECEIPT,
+  source_key: 'fec:2026:C99999903:C99999901:direct',
+  channel: 'direct',
+  earmark_text: false,
+};
+const SMALL_GROUP = {
+  ...RECEIPT,
+  amount_net_cents: null,
+  gross_cents: null,
+  voids_cents: null,
+  refunds_cents: null,
+  refund_source: null,
+  voids_unloaded_cents: null,
+  count: null,
+  count_kind: 'none',
+  small_group: true,
+  source_files: null,
+};
+
+const PERSON_CYCLE = {
+  source_key: 'bioguide:X000001|federal|2026',
+  person_key: 'bioguide:X000001',
+  scope: 'federal',
+  cycle: 2026,
+  office_key: 'fixture-office',
+  election_key: null,
+  role: 'officeholder',
+  seat_class: null,
+  seat_up_in_cycle: null,
+  next_election_year: null,
+  window_first_cycle: 2026,
+  window_from: null,
+  window_to: null,
+  linked_committees: [{ committee_id: 'C99999903', designation: 'P', link_kind: 'campaign' }],
+  candidate_ids: ['H0ZZ00000'],
+  candidate_ids_checked: true,
+  campaign_report_filed: true,
+  elections_in_cycle: 2,
+  total_receipts_cents: 5_000_000,
+  committee_money_cents: 1_000_000,
+  type_breakdown: [
+    { fec_kind: 'party', cents: 100_000 },
+    { fec_kind: 'pac_corporation', cents: 900_000 },
+  ],
+  lobbyist_pac_cents: null,
+  individual_itemised_cents: null,
+  individual_unitemised_cents: null,
+  form3l_lobbyist_count: null,
+  form3l_lobbyist_cents: null,
+  platform_totals: [],
+  coverage: 'covered',
+  through: '2026-06-30',
+  checked_at: AT,
+};
+const STATE_PERSON_CYCLE = {
+  ...PERSON_CYCLE,
+  source_key: 'bioguide:X000001|ZZ|2025',
+  scope: 'ZZ',
+  cycle: 2025,
+  window_first_cycle: 2025,
+  window_from: '2024-01-01',
+  window_to: '2025-12-31',
+  linked_committees: [{ filer_id: 'FIX001', link_kind: 'campaign' }],
+  candidate_ids: [],
+  type_breakdown: null,
+};
+
+const COMPARISON = {
+  source_key: 'fec:C99999901|2026|earmarked_through|house',
+  entity_key: 'fec:C99999901',
+  cycle: 2026,
+  channel: 'earmarked_through',
+  campaign_group: 'house',
+  campaigns_count: 12,
+  median_cents: 250_000,
+  officeholders_house: null,
+  officeholders_senate: null,
+  spender_total_cents: null,
+  spender_candidate_count: null,
+  spender_through: null,
+  checked_at: AT,
+};
+const COMPARISON_ALL = {
+  ...COMPARISON,
+  source_key: 'fec:C99999901|2026|ie_support|all',
+  channel: 'ie_support',
+  campaign_group: 'all',
+  campaigns_count: null,
+  median_cents: null,
+  officeholders_house: 3,
+  officeholders_senate: 1,
+  spender_total_cents: 400_000,
+  spender_candidate_count: 2,
+  spender_through: '2026-10-31',
+};
+
+const LABEL_CHANGE = {
+  source_key: 'entity_display_name|fec:C99999901|2026-11-16|1',
+  subject_type: 'entity_display_name',
+  subject_key: 'fec:C99999901',
+  measure_key: null,
+  entity_key: 'fec:C99999901',
+  issue_id: null,
+  old_value: null,
+  new_value: { display_name: 'Fixture PAC' },
+  reason: 'owner_review',
+  report_id: null,
+  changed_on: '2026-11-16',
+};
+const OVERRIDE_RESOLUTION = {
+  source_key: UUID_A,
+  override_id: UUID_A,
+  target_type: 'money_row',
+  target_key: RECEIPT.source_key,
+  source: 'repository',
+};
+const REPORT_RESOLUTION = {
+  source_key: UUID_B,
+  report_id: UUID_B,
+  target_key: RECEIPT.source_key,
+  source_check: 'source_differs',
+  official_value: { amount_net_cents: 2_500_000, count: 41 },
+  result: 'fixed',
+  checked_at: AT,
+};
+
+const VALID: Record<(typeof MONEY_FILES_R5)[number], unknown> = {
+  entity_groups: ENTITY_GROUP,
+  donor_entities: DONOR_ENTITY,
+  donor_entity_names: DONOR_NAME,
+  entity_links: ENTITY_LINK,
+  money_scopes: FEDERAL_SCOPE,
+  money_filers: MONEY_FILER,
+  money_filings: MONEY_FILING,
+  finance_filer_links: FINANCE_LINK,
+  money_receipts: RECEIPT,
+  money_person_cycles: PERSON_CYCLE,
+  money_comparisons: COMPARISON,
+  label_changes: LABEL_CHANGE,
+  override_resolutions: OVERRIDE_RESOLUTION,
+  record_report_resolutions: REPORT_RESOLUTION,
+};
+
+/** The issue messages of a failed parse; [] when it passes. */
+function messages(schema: z.ZodType, row: unknown): string[] {
+  const result = schema.safeParse(row);
+  return result.success ? [] : result.error.issues.map((i) => i.message);
+}
+
+describe('key sets equal the columns', () => {
+  // Each table's columns minus id, created_at and retired_at, with uuid references named by key.
+  const COLUMNS: [string, { shape: object }, string[]][] = [
+    ['entity_groups', BEntityGroupSchema, ['source_key', 'name', 'reviewed_on']],
+    [
+      'donor_entities',
+      BDonorEntitySchema,
+      [
+        'source_key',
+        'entity_type',
+        'scope',
+        'fec_committee_id',
+        'name_as_filed',
+        'display_name',
+        'display_name_on',
+        'fec_committee_type',
+        'fec_designation',
+        'fec_org_type',
+        'connected_org_name',
+        'connected_org_source',
+        'connected_org_relationship',
+        'is_lobbyist_registrant',
+        'is_conduit',
+        'conduit_basis',
+        'is_platform',
+        'platform_basis',
+        'is_major',
+        'major_channel',
+        'major_cycle',
+        'major_amount_cents',
+        'group_key',
+        'lda_registrant_ids',
+        'lda_registrant_name',
+        'lda_issue_codes',
+        'reviewed_on',
+        'field_meta',
+      ],
+    ],
+    [
+      'donor_entity_names',
+      BDonorEntityNameSchema,
+      ['entity_key', 'spelling', 'source', 'source_key'],
+    ],
+    [
+      'entity_links',
+      BEntityLinkSchema,
+      [
+        'source_key',
+        'link_type',
+        'from_entity_key',
+        'to_entity_key',
+        'to_committee_id',
+        'to_name',
+        'cycle',
+        'amount_cents',
+        'share_bp',
+        'quote',
+        'quote_url',
+        'quote_read_on',
+        'saved_copy_sha256',
+        'source_url',
+        'reviewed_on',
+      ],
+    ],
+    [
+      'money_scopes',
+      BMoneyScopeSchema,
+      [
+        'source_key',
+        'scope',
+        'topic_lines_live',
+        'topics_matched_on',
+        'cycles',
+        'current_cycle',
+        'through',
+        'periods',
+        'window_rule',
+        'rule_m',
+        'official_hosts',
+        'totals_as_filed',
+        'state_site_url',
+        'checked_at',
+      ],
+    ],
+    [
+      'money_filers',
+      BMoneyFilerSchema,
+      [
+        'source_key',
+        'entity_key',
+        'cycle',
+        'line23_summary_cents',
+        'line23_summary_through',
+        'line23_itemised_cents',
+        'itemised_from',
+        'itemised_through',
+        'line23_status',
+        'ie_summary_cents',
+        'ie_summary_through',
+        'ie_itemised_cents',
+        'ie_periodic_through',
+        'ie_notice_cents',
+        'ie_candidate_count',
+        'spend_status',
+        'refunds_reported_cents',
+        'receipts_cents',
+        'receipts_individuals_cents',
+        'receipts_orgs_cents',
+        'receipts_individual_contributors',
+        'tolerance_bp',
+        'raw_filings',
+        'file_numbers',
+        'checked_at',
+      ],
+    ],
+    [
+      'money_filings',
+      BMoneyFilingSchema,
+      [
+        'file_number',
+        'filer_committee_id',
+        'form',
+        'report_code',
+        'report_name',
+        'coverage_from',
+        'coverage_through',
+        'amends',
+        'checked_at',
+        'source_key',
+      ],
+    ],
+    [
+      'finance_filer_links',
+      BFinanceFilerLinkSchema,
+      [
+        'source_key',
+        'person_key',
+        'scope',
+        'cycle',
+        'filer_kind',
+        'fec_candidate_id',
+        'fec_committee_id',
+        'state_filer_id',
+        'committee_name',
+        'fec_committee_type',
+        'fec_designation',
+        'link_kind',
+        'campaign_group',
+        'method',
+        'reviewed_on',
+        'checked_at',
+      ],
+    ],
+    [
+      'money_receipts',
+      BMoneyReceiptSchema,
+      [
+        'source_key',
+        'scope',
+        'cycle',
+        'channel',
+        'election',
+        'election_year',
+        'position',
+        'entity_key',
+        'committee_id',
+        'recipient_committee_id',
+        'candidate_id',
+        'state_filer_id',
+        'recipient_kind',
+        'via_committee_id',
+        'via_committee_name',
+        'jfc_own_cents',
+        'amount_net_cents',
+        'gross_cents',
+        'voids_cents',
+        'refunds_cents',
+        'refund_source',
+        'voids_unloaded_cents',
+        'count',
+        'count_kind',
+        'small_group',
+        'built_from',
+        'earmark_text',
+        'notice_cents',
+        'notices_from',
+        'max_single_cents',
+        'matched_by_name',
+        'through',
+        'source_files',
+        'source_url',
+        'filer_status',
+        'checked_at',
+      ],
+    ],
+    [
+      'money_person_cycles',
+      BMoneyPersonCycleSchema,
+      [
+        'source_key',
+        'person_key',
+        'scope',
+        'cycle',
+        'office_key',
+        'election_key',
+        'role',
+        'seat_class',
+        'seat_up_in_cycle',
+        'next_election_year',
+        'window_first_cycle',
+        'window_from',
+        'window_to',
+        'linked_committees',
+        'candidate_ids',
+        'candidate_ids_checked',
+        'campaign_report_filed',
+        'elections_in_cycle',
+        'total_receipts_cents',
+        'committee_money_cents',
+        'type_breakdown',
+        'lobbyist_pac_cents',
+        'individual_itemised_cents',
+        'individual_unitemised_cents',
+        'form3l_lobbyist_count',
+        'form3l_lobbyist_cents',
+        'platform_totals',
+        'coverage',
+        'through',
+        'checked_at',
+      ],
+    ],
+    [
+      'money_comparisons',
+      BMoneyComparisonSchema,
+      [
+        'source_key',
+        'entity_key',
+        'cycle',
+        'channel',
+        'campaign_group',
+        'campaigns_count',
+        'median_cents',
+        'officeholders_house',
+        'officeholders_senate',
+        'spender_total_cents',
+        'spender_candidate_count',
+        'spender_through',
+        'checked_at',
+      ],
+    ],
+    // label_changes: its columns minus id, created_at and bundle_kind.
+    [
+      'label_changes',
+      BLabelChangeSchema,
+      [
+        'source_key',
+        'subject_type',
+        'subject_key',
+        'measure_key',
+        'entity_key',
+        'issue_id',
+        'old_value',
+        'new_value',
+        'reason',
+        'report_id',
+        'changed_on',
+      ],
+    ],
+  ];
+
+  it.each(COLUMNS)('%s', (_table, schema, columns) => {
+    expect(Object.keys(schema.shape).sort()).toEqual([...columns].sort());
+  });
+});
+
+describe('no private field exists', () => {
+  const PRIVATE = [
+    'transaction',
+    'tran_id',
+    'memo',
+    'purpose',
+    'contributor_name',
+    'individual_name',
+    'employer',
+    'occupation',
+    'address',
+    'lobbyist_name',
+    'treasurer',
+    'contact',
+    'email',
+    'phone',
+    'street',
+    'zip',
+  ];
+  /** Every property name anywhere in the schema, nested objects, arrays and unions included. */
+  function propertyNames(node: unknown, out: Set<string>): Set<string> {
+    if (Array.isArray(node)) {
+      node.forEach((child) => propertyNames(child, out));
+    } else if (typeof node === 'object' && node !== null) {
+      for (const [key, value] of Object.entries(node)) {
+        if (key === 'properties' && typeof value === 'object' && value !== null) {
+          Object.keys(value).forEach((name) => out.add(name));
+        }
+        propertyNames(value, out);
+      }
+    }
+    return out;
+  }
+  const exported: Record<string, unknown> = {
+    ...moneySchemas,
+    ...kindsCommon,
+    RecordReportExportRowSchema,
+    RecordOverrideExportRowSchema,
+  };
+  const schemas = Object.entries(exported).filter(
+    (entry): entry is [string, z.ZodType] => entry[1] instanceof z.ZodType,
+  );
+
+  it('the walk reaches nested keys', () => {
+    const names = propertyNames(
+      z.toJSONSchema(BMoneyFilerSchema, { unrepresentable: 'any' }),
+      new Set(),
+    );
+    expect(names.has('earmark_cents')).toBe(true);
+    expect(schemas.length).toBeGreaterThan(30);
+  });
+
+  it.each(schemas)('%s', (_name, schema) => {
+    const names = [...propertyNames(z.toJSONSchema(schema, { unrepresentable: 'any' }), new Set())];
+    expect(names.filter((name) => PRIVATE.some((word) => name.includes(word)))).toEqual([]);
+  });
+});
+
+describe('one valid row per schema parses', () => {
+  it.each(MONEY_FILES_R5.map((file) => [file]))('%s', (file) => {
+    expect(messages(MONEY_ROW_SCHEMAS[file], VALID[file])).toEqual([]);
+  });
+
+  it('the other valid forms parse', () => {
+    expect(messages(BMoneyScopeSchema, STATE_SCOPE)).toEqual([]);
+    expect(messages(BFinanceFilerLinkSchema, STATE_FINANCE_LINK)).toEqual([]);
+    expect(messages(BMoneyReceiptSchema, IE_RECEIPT)).toEqual([]); // D-583 item 1
+    expect(messages(BMoneyReceiptSchema, DIRECT_RECEIPT)).toEqual([]);
+    expect(messages(BMoneyReceiptSchema, SMALL_GROUP)).toEqual([]);
+    expect(messages(BMoneyPersonCycleSchema, STATE_PERSON_CYCLE)).toEqual([]);
+    expect(messages(BMoneyComparisonSchema, COMPARISON_ALL)).toEqual([]);
+  });
+
+  it('MONEY_ROW_SCHEMAS has one strict schema per file', () => {
+    expect(Object.keys(MONEY_ROW_SCHEMAS)).toEqual([...MONEY_FILES_R5]);
+    for (const file of MONEY_FILES_R5) {
+      const row = VALID[file] as Record<string, unknown>;
+      expect(MONEY_ROW_SCHEMAS[file].safeParse({ ...row, extra: 1 }).success).toBe(false);
+    }
+  });
+});
+
+type Case = [string, z.ZodType, unknown];
+function failsWith(cases: Case[]): void {
+  it.each(cases)('%s', (name, schema, row) => {
+    expect(messages(schema, row)).toEqual([name]);
+  });
+}
+
+describe('donor entity refinements', () => {
+  const PLATFORM = { is_platform: true, platform_basis: 'recipient_count' };
+  failsWith([
+    [
+      'donor_entities_key_form_check',
+      BDonorEntitySchema,
+      { ...DONOR_ENTITY, source_key: 'fec:C99999902' },
+    ],
+    [
+      'donor_entities_key_form_check',
+      BDonorEntitySchema,
+      {
+        ...DONOR_ENTITY,
+        entity_type: 'organisation',
+        source_key: 'org:fixture-org',
+        fec_committee_type: null,
+        fec_designation: null,
+        fec_org_type: null,
+        is_lobbyist_registrant: null,
+        is_conduit: null,
+        is_platform: null,
+        is_major: null,
+        major_channel: null,
+        major_cycle: null,
+        major_amount_cents: null,
+        field_meta: {},
+      },
+    ],
+    [
+      'donor_entities_fec_fields_check',
+      BDonorEntitySchema,
+      { ...DONOR_ENTITY, is_lobbyist_registrant: true },
+    ],
+    [
+      'donor_entities_connected_org_check',
+      BDonorEntitySchema,
+      { ...DONOR_ENTITY, connected_org_source: null },
+    ],
+    ['donor_entities_conduit_check', BDonorEntitySchema, { ...DONOR_ENTITY, is_conduit: true }],
+    [
+      'donor_entities_platform_check',
+      BDonorEntitySchema,
+      { ...DONOR_ENTITY, platform_basis: 'own_words' },
+    ],
+    [
+      'donor_entities_platform_not_conduit_lobby_check',
+      BDonorEntitySchema,
+      { ...DONOR_ENTITY, ...PLATFORM },
+    ],
+    ['donor_entities_major_check', BDonorEntitySchema, { ...DONOR_ENTITY, major_channel: null }],
+    [
+      'donor_entities_major_kind_check',
+      BDonorEntitySchema,
+      { ...DONOR_ENTITY, fec_designation: 'P' },
+    ],
+    [
+      'donor_entities_display_name_check',
+      BDonorEntitySchema,
+      { ...DONOR_ENTITY, display_name: 'Fixture PAC' },
+    ],
+    [
+      'donor_entities_lda_check',
+      BDonorEntitySchema,
+      { ...DONOR_ENTITY, lda_registrant_ids: ['400000001'] },
+    ],
+    [
+      'field_meta has an entry for a null column',
+      BDonorEntitySchema,
+      {
+        ...DONOR_ENTITY,
+        fec_org_type: null,
+        field_meta: {
+          ...DONOR_ENTITY.field_meta,
+          fec_org_type: DONOR_ENTITY.field_meta.name_as_filed,
+        },
+      },
+    ],
+    [
+      'field_meta names a column that carries no proof',
+      BDonorEntitySchema,
+      { ...DONOR_ENTITY, field_meta: { scope: DONOR_ENTITY.field_meta.name_as_filed } },
+    ],
+  ]);
+
+  it('a state donor keyed by its own scope parses, and by another scope fails', () => {
+    const state = {
+      ...DONOR_ENTITY,
+      entity_type: 'state_donor',
+      scope: 'ZZ',
+      source_key: 'state:ZZ:fixture-donor',
+      fec_committee_id: null,
+      fec_committee_type: null,
+      fec_designation: null,
+      fec_org_type: null,
+      is_lobbyist_registrant: null,
+      is_conduit: null,
+      is_platform: null,
+      is_major: null,
+      major_channel: null,
+      major_cycle: null,
+      major_amount_cents: null,
+    };
+    expect(messages(BDonorEntitySchema, state)).toEqual([]);
+    expect(
+      messages(BDonorEntitySchema, { ...state, source_key: 'state:YY:fixture-donor' }),
+    ).toEqual(['donor_entities_key_form_check']);
+  });
+});
+
+describe('name and link refinements', () => {
+  failsWith([
+    [
+      'source_key must be <entity key>|<spelling>',
+      BDonorEntityNameSchema,
+      { ...DONOR_NAME, source_key: 'fec:C99999901|FIXTURE' },
+    ],
+    ['entity_links_to_check', BEntityLinkSchema, { ...ENTITY_LINK, to_name: 'FIXTURE ORG' }],
+    [
+      'entity_links_not_self_check',
+      BEntityLinkSchema,
+      { ...ENTITY_LINK, to_entity_key: 'fec:C99999902' },
+    ],
+    ['entity_links_shape_check', BEntityLinkSchema, { ...ENTITY_LINK, share_bp: null }],
+    ['entity_links_amount_cents_check', BEntityLinkSchema, { ...ENTITY_LINK, amount_cents: 0 }],
+  ]);
+
+  it('a transfer to a committee that is not an entity parses', () => {
+    const transfer = {
+      ...ENTITY_LINK,
+      link_type: 'transfer_to',
+      to_entity_key: null,
+      to_committee_id: 'C99999909',
+      to_name: 'FIXTURE COMMITTEE',
+      share_bp: null,
+    };
+    expect(messages(BEntityLinkSchema, transfer)).toEqual([]);
+  });
+});
+
+describe('scope refinements', () => {
+  failsWith([
+    [
+      'periods must list every cycle, in cycles order',
+      BMoneyScopeSchema,
+      { ...FEDERAL_SCOPE, periods: [...FEDERAL_SCOPE.periods].reverse() },
+    ],
+    [
+      'state_site_url must be on one of official_hosts',
+      BMoneyScopeSchema,
+      { ...STATE_SCOPE, state_site_url: 'https://money.example.org/search' },
+    ],
+    ['money_scopes_key_check', BMoneyScopeSchema, { ...FEDERAL_SCOPE, source_key: 'ZZ' }],
+    ['money_scopes_federal_check', BMoneyScopeSchema, { ...FEDERAL_SCOPE, rule_m: null }],
+    [
+      'money_scopes_state_fields_check',
+      BMoneyScopeSchema,
+      { ...FEDERAL_SCOPE, totals_as_filed: true },
+    ],
+    [
+      'money_scopes_state_topics_check',
+      BMoneyScopeSchema,
+      { ...STATE_SCOPE, topic_lines_live: true },
+    ],
+    ['money_scopes_cycles_check', BMoneyScopeSchema, { ...FEDERAL_SCOPE, current_cycle: 2028 }],
+    [
+      'a federal cycle is even',
+      BMoneyScopeSchema,
+      {
+        ...FEDERAL_SCOPE,
+        cycles: [2025],
+        current_cycle: 2025,
+        periods: [{ cycle: 2025, summary_through: null, spending_through: null }],
+      },
+    ],
+  ]);
+});
+
+describe('filer and filing refinements', () => {
+  failsWith([
+    [
+      'money_filers_status_source_check',
+      BMoneyFilerSchema,
+      { ...MONEY_FILER, itemised_from: 'bulk' },
+    ],
+    [
+      'money_filers_receipts_mix_check',
+      BMoneyFilerSchema,
+      { ...MONEY_FILER, receipts_individuals_cents: 100_000 },
+    ],
+    ['money_filers_notice_check', BMoneyFilerSchema, { ...MONEY_FILER, ie_notice_cents: 5000 }],
+    [
+      'raw_filings must be in coverage_from order',
+      BMoneyFilerSchema,
+      { ...MONEY_FILER, raw_filings: [RAW_FILING_2, RAW_FILING_1] },
+    ],
+    [
+      'source_key must be the file number',
+      BMoneyFilingSchema,
+      { ...MONEY_FILING, source_key: '90000002' },
+    ],
+    ['money_filings_report_name_check', BMoneyFilingSchema, { ...MONEY_FILING, report_name: null }],
+    [
+      'money_filings_coverage_check',
+      BMoneyFilingSchema,
+      { ...MONEY_FILING, coverage_from: '2026-04-01' },
+    ],
+    ['money_filings_amends_check', BMoneyFilingSchema, { ...MONEY_FILING, amends: 90_000_001 }],
+  ]);
+});
+
+describe('finance link refinements', () => {
+  failsWith([
+    ['finance_filer_links_cycle_check', BFinanceFilerLinkSchema, { ...FINANCE_LINK, cycle: 2025 }],
+    [
+      'finance_filer_links_shape_check',
+      BFinanceFilerLinkSchema,
+      { ...FINANCE_LINK, committee_name: null },
+    ],
+    [
+      'finance_filer_links_link_kind_check',
+      BFinanceFilerLinkSchema,
+      { ...FINANCE_LINK, link_kind: 'leadership_pac', campaign_group: null },
+    ],
+    [
+      'finance_filer_links_campaign_group_check',
+      BFinanceFilerLinkSchema,
+      { ...FINANCE_LINK, link_kind: 'jfc', fec_designation: 'J' },
+    ],
+    [
+      'finance_filer_links_name_match_check',
+      BFinanceFilerLinkSchema,
+      {
+        ...STATE_FINANCE_LINK,
+        method: 'name_match',
+        scope: 'WA',
+        source_key: 'bioguide:X000001|WA:FIX001|2025',
+      },
+    ],
+    [
+      'finance_filer_links_reviewed_check',
+      BFinanceFilerLinkSchema,
+      { ...FINANCE_LINK, reviewed_on: null },
+    ],
+  ]);
+
+  it('a Louisiana name_match link parses', () => {
+    const louisiana = {
+      ...STATE_FINANCE_LINK,
+      scope: 'LA',
+      method: 'name_match',
+      reviewed_on: null,
+    };
+    expect(messages(BFinanceFilerLinkSchema, louisiana)).toEqual([]);
+  });
+});
+
+describe('receipt refinements', () => {
+  const VIA = {
+    ...DIRECT_RECEIPT,
+    channel: 'via_jfc',
+    via_committee_id: 'C99999904',
+    via_committee_name: 'FIXTURE VICTORY FUND',
+    jfc_own_cents: 10_000,
+  };
+  failsWith([
+    ['money_receipts_individuals_count_check', BMoneyReceiptSchema, { ...RECEIPT, count: 4 }],
+    [
+      'money_receipts_small_group_check',
+      BMoneyReceiptSchema,
+      { ...SMALL_GROUP, amount_net_cents: 2_500_000 },
+    ],
+    [
+      'money_receipts_net_check',
+      BMoneyReceiptSchema,
+      { ...RECEIPT, refunds_cents: 0, refund_source: null },
+    ],
+    [
+      'money_receipts_refund_source_check',
+      BMoneyReceiptSchema,
+      { ...RECEIPT, refunds_cents: 10_000, refund_source: null, amount_net_cents: 2_590_000 },
+    ],
+    [
+      'money_receipts_source_rules_check',
+      BMoneyReceiptSchema,
+      { ...RECEIPT, built_from: 'bulk_pas2' },
+    ],
+    [
+      'money_receipts_election_year_check',
+      BMoneyReceiptSchema,
+      { ...DIRECT_RECEIPT, election_year: 2026 },
+    ],
+    [
+      'money_receipts_max_single_check',
+      BMoneyReceiptSchema,
+      { ...RECEIPT, max_single_cents: 5_000_000_001 },
+    ],
+    ['money_receipts_cycle_check', BMoneyReceiptSchema, { ...RECEIPT, cycle: 2025 }],
+    [
+      'money_receipts_channel_shape_check',
+      BMoneyReceiptSchema,
+      { ...RECEIPT, candidate_id: 'H0ZZ00000' },
+    ],
+    [
+      'money_receipts_jfc_transfer_check',
+      BMoneyReceiptSchema,
+      {
+        ...DIRECT_RECEIPT,
+        channel: 'jfc_transfer',
+        built_from: 'bulk_oth',
+        recipient_kind: 'leadership_pac',
+      },
+    ],
+    ['money_receipts_via_check', BMoneyReceiptSchema, { ...VIA, jfc_own_cents: 0 }],
+    [
+      'money_receipts_via_check',
+      BMoneyReceiptSchema,
+      { ...DIRECT_RECEIPT, via_committee_name: 'FIXTURE' },
+    ],
+    ['money_receipts_count_check', BMoneyReceiptSchema, { ...IE_RECEIPT, count: 3 }],
+    [
+      'money_receipts_notice_check',
+      BMoneyReceiptSchema,
+      { ...RECEIPT, notice_cents: 5000, notices_from: '2026-09-01' },
+    ],
+    [
+      'money_receipts_matched_by_name_check',
+      BMoneyReceiptSchema,
+      { ...RECEIPT, matched_by_name: true },
+    ],
+  ]);
+
+  it('an ie_support row from bulk_pas2 parses (D-583 item 1), and a via_jfc row with its committee', () => {
+    expect(messages(BMoneyReceiptSchema, IE_RECEIPT)).toEqual([]);
+    expect(messages(BMoneyReceiptSchema, VIA)).toEqual([]);
+    expect(
+      messages(BMoneyReceiptSchema, {
+        ...IE_RECEIPT,
+        notice_cents: 5000,
+        notices_from: '2026-09-01',
+      }),
+    ).toEqual([]);
+  });
+});
+
+describe('person cycle refinements', () => {
+  failsWith([
+    [
+      'money_person_cycles_cycle_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, window_first_cycle: 2028 },
+    ],
+    [
+      'money_person_cycles_cycle_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, cycle: 2025, window_first_cycle: 2025 },
+    ],
+    ['money_person_cycles_seat_check', BMoneyPersonCycleSchema, { ...PERSON_CYCLE, seat_class: 2 }],
+    [
+      'money_person_cycles_window_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, window_from: '2025-01-01' },
+    ],
+    [
+      'money_person_cycles_form3l_check',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, form3l_lobbyist_count: 5 },
+    ],
+    [
+      'money_person_cycles_candidate_ids_check',
+      BMoneyPersonCycleSchema,
+      { ...STATE_PERSON_CYCLE, candidate_ids: ['H0ZZ00000'] },
+    ],
+    [
+      'linked_committees must be the committee form for federal and the filer form otherwise',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, linked_committees: STATE_PERSON_CYCLE.linked_committees },
+    ],
+    [
+      'type_breakdown must follow the fec_kind order, each kind once',
+      BMoneyPersonCycleSchema,
+      {
+        ...PERSON_CYCLE,
+        type_breakdown: [
+          { fec_kind: 'party', cents: 1 },
+          { fec_kind: 'party', cents: 2 },
+        ],
+      },
+    ],
+    [
+      'type_breakdown must follow the fec_kind order, each kind once',
+      BMoneyPersonCycleSchema,
+      { ...PERSON_CYCLE, type_breakdown: [...PERSON_CYCLE.type_breakdown].reverse() },
+    ],
+    [
+      'a state scope has no platform totals',
+      BMoneyPersonCycleSchema,
+      {
+        ...STATE_PERSON_CYCLE,
+        platform_totals: [
+          { entity_key: 'fec:C99999905', amount_cents: 100, contribution_count: 5 },
+        ],
+      },
+    ],
+  ]);
+});
+
+describe('comparison refinements', () => {
+  failsWith([
+    [
+      'money_comparisons_shape_check',
+      BMoneyComparisonSchema,
+      { ...COMPARISON_ALL, campaigns_count: 12 },
+    ],
+    [
+      'money_comparisons_median_check',
+      BMoneyComparisonSchema,
+      { ...COMPARISON, campaigns_count: 9 },
+    ],
+    [
+      'money_comparisons_spender_check',
+      BMoneyComparisonSchema,
+      { ...COMPARISON_ALL, channel: 'earmarked_through' },
+    ],
+    [
+      'money_comparisons_spender_check',
+      BMoneyComparisonSchema,
+      { ...COMPARISON_ALL, spender_candidate_count: null },
+    ],
+  ]);
+});
+
+describe('resolution and label rows of the money file list', () => {
+  it('parse with the shared schemas', () => {
+    expect(BOverrideResolutionSchema.safeParse(OVERRIDE_RESOLUTION).success).toBe(true);
+    expect(BRecordReportResolutionSchema.safeParse(REPORT_RESOLUTION).success).toBe(true);
+    expect(BLabelChangeSchema.safeParse(LABEL_CHANGE).success).toBe(true);
+  });
+});
