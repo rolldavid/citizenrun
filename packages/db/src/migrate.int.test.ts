@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, inject, it } from 'vitest';
 import { runMigrations } from './migrator.ts';
+import { scratchDatabaseName } from './testing/names.ts';
 import {
   connectHarnessClient,
   databaseUrlFor,
@@ -47,7 +48,7 @@ function runCommand(variables: readonly string[]): Promise<Exit> {
 describe('the migrate command', () => {
   it('exits 0 when there is nothing to do', async () => {
     const { databaseUrl } = harnessSettings();
-    const name = `os_mig_${inject('harness').runId}_cmd`;
+    const name = scratchDatabaseName(inject('harness').stamp, inject('harness').runId, 'mig_cmd');
     const admin = await connectHarnessClient(databaseUrl, 'os-test-migrate');
     try {
       await admin.query(`create database ${admin.escapeIdentifier(name)}`);
