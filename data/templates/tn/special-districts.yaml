@@ -1,0 +1,36 @@
+schema_version: 1
+state: 'TN'
+special_districts:
+  - key: 'soil-and-water-conservation-district'
+    enabling_statute:
+      value: 'Tenn. Code Ann. 43-14-201 to 43-14-215 (Soil and Water Conservation Districts Law)'
+      source_url: 'https://capitol.tn.gov/Bills/112/Bill/HB0764.pdf'
+      quote: 'This part is known and may be cited as the "Soil and Water Conservation Districts Law."'
+      citation: 'Tenn. Code Ann. 43-14-201'
+    elected:
+      value: false
+      source_url: 'https://capitol.tn.gov/Bills/112/Bill/HB0764.pdf'
+      quote: 'Only landowners within the district are eligible to vote in the election.'
+      citation: 'Tenn. Code Ann. 43-14-214(b)(5)'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns: []
+    offices: []
+  - key: 'soil-and-water-conservation-district-other-function'
+    enabling_statute:
+      value: 'Tenn. Code Ann. 43-14-201 to 43-14-215 (Soil and Water Conservation Districts Law)'
+      source_url: 'https://capitol.tn.gov/Bills/112/Bill/HB0764.pdf'
+      quote: 'This part is known and may be cited as the "Soil and Water Conservation Districts Law."'
+      citation: 'Tenn. Code Ann. 43-14-201'
+    elected:
+      value: false
+      source_url: 'https://capitol.tn.gov/Bills/112/Bill/HB0764.pdf'
+      quote: 'Only landowners within the district are eligible to vote in the election.'
+      citation: 'Tenn. Code Ann. 43-14-214(b)(5)'
+    classifier:
+      function_names:
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - 'soil conservation district$'
+    offices: []
