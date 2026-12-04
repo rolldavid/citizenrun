@@ -309,6 +309,49 @@ describe('deadline-change detection', () => {
     ]);
   });
 
+  it('a stored election an earlier load retired is not announced again', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    // The first load moved the election's date: the old row was retired and its tracks removed,
+    // and the row under the new date carries the track.
+    const retired = await insertElection(
+      db,
+      { officeId: office.id, kind: 'general', electionDate: '2027-11-02', retiredAt: NOW },
+      CTX,
+    );
+    const current = await insertElection(
+      db,
+      { officeId: office.id, kind: 'general', electionDate: '2027-11-09' },
+      CTX,
+    );
+    await insertFilingTrack(db, { electionId: current.id }, CTX);
+    const declaration = await insertDeclaration(
+      db,
+      { officeId: office.id, electionId: retired.id },
+      CTX,
+    );
+
+    // A later full bundle carries the same data as the live rows, and not the retired election.
+    const unchanged = newId();
+    await stageLive(unchanged);
+    await unstage(unchanged, 'elections', retired.sourceKey);
+    expect(await detectDeadlineChanges(db, unchanged, FULL, NOW)).toEqual([]);
+
+    // A change to the election the declaration moves to is still announced.
+    const moved = newId();
+    await stageLive(moved);
+    await unstage(moved, 'elections', retired.sourceKey);
+    await move(moved, 'elections', current.sourceKey, 'election_date', '2027-11-16');
+    expect(await detectDeadlineChanges(db, moved, FULL, NOW)).toEqual([
+      {
+        declarationId: declaration.id,
+        officeId: office.id,
+        electionId: current.id,
+        changes: [{ field: 'election_date', old: '2027-11-09', new: '2027-11-16', formId: null }],
+      },
+    ]);
+  });
+
   it('a runoff is never the compared election', async () => {
     const db = getTestDb();
     const office = await insertOffice(db);

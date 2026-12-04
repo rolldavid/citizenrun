@@ -400,11 +400,15 @@ export async function detectDeadlineChanges(
     const chosen = new Map<string, ElectionRow | null>();
     for (const d of page) {
       const today = localDateTimeIn(d.timezone ?? FALLBACK_ZONE, now).date;
+      const stored = d.election_id === null ? null : (byId.get(d.election_id) ?? null);
+      // A stored election an earlier load retired is no longer the plan's: the declaration moves to
+      // the next fileable election when it is next read (L-ballot-select rule 5), so that is the one
+      // compared, and the retirement is not announced again by every later load.
       chosen.set(
         d.id,
-        d.election_id === null
+        d.election_id === null || stored?.retired === true
           ? nextFileable(byOffice.get(d.office_id) ?? [], today)
-          : (byId.get(d.election_id) ?? null),
+          : stored,
       );
     }
     const compareElections = [
