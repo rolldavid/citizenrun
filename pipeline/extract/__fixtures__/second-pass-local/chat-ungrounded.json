@@ -1,0 +1,16 @@
+{
+  "id": "chatcmpl-fixture-2",
+  "object": "chat.completion",
+  "created": 1795190400,
+  "model": "gemma4:12b",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"findings\":[{\"field\":\"o1.pay_amount\",\"value\":\"52900\",\"quote\":\"Each member of the Board of Supervisors receives an annual salary of $52,900.\"},{\"field\":\"o1.filing_closes\",\"value\":\"2027-03-04\",\"quote\":\"Filing for the board closes at the clerk's office on March 4, 2027.\"},{\"field\":\"c1.filing_closes\",\"value\":\"2027-03-05\",\"quote\":\"Candidates for the Board of Supervisors must file their declaration of candidacy with the County Clerk by March 4, 2027.\"}]}"
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}
