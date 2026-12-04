@@ -1,0 +1,11 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2024/cm24.zip",
+  "fetchedAt": "2026-12-04T18:27:34.396Z",
+  "sha256": "185fbd8cdb7ff7578c18dec5d4c6fa177b06680f4c7de27db0823fcd89c56684",
+  "contentType": "text/plain",
+  "originalSha256": "2af4fcef1cae621a973fcbe0e70b86cbc497f345efbaeaebe3cb2883a353b780",
+  "transformations": [
+    "redacted: replaced TRES_NM with Fixture Person, CMTE_ST1 with 123 Fixture St, CMTE_ST2 with an empty value, CMTE_CITY with Testville and CMTE_ZIP with 00000 on all 1 rows",
+    "cut to 1 rows: the row of C00799031"
+  ]
+}

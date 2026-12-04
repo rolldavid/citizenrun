@@ -1,0 +1,10 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2024/ccl24.zip",
+  "fetchedAt": "2026-12-04T18:27:55.578Z",
+  "sha256": "09c2bd868025f7830739a1807990e3391273e7a27d0367616b2b243a0763943f",
+  "contentType": "text/plain",
+  "originalSha256": "112562fde504ca480732a73ee55268ded05e0ca8e6b92eb0c92453e82f1bbd9e",
+  "transformations": [
+    "cut to 1 rows: every link of C00458679"
+  ]
+}
