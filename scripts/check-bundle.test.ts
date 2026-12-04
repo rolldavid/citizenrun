@@ -334,6 +334,29 @@ describe('check-bundle', () => {
     expect(bundleProblems([measure(499999)], 500000)).toEqual([]);
   });
 
+  it("a route's own limit replaces the shared one for that route alone, and update keeps it", async () => {
+    const config = BundleConfigSchema.parse({
+      ...CONFIG,
+      routes: ['index', 'explore'],
+      routeLimits: { index: 510000 },
+      note: 'The index route is over the shared limit until it is brought back under it.',
+    });
+    const explore = { ...measure(505000), route: 'explore' };
+    expect(
+      bundleProblems([measure(505000), explore], config.limitBytes, config.routeLimits),
+    ).toEqual(['route explore: 505000 gzipped bytes, the limit is under 500000 (D-448, D-822)']);
+    expect(bundleProblems([measure(510000)], config.limitBytes, config.routeLimits)).toEqual([
+      'route index: 510000 gzipped bytes, the limit is under 510000 (D-448, D-822)',
+    ]);
+    writeFixtureExport();
+    const configPath = join(root, 'web-bundle.json');
+    writeFileSync(configPath, JSON.stringify(config));
+    await writeBaseline(configPath, config, measureBundle(distDir, root, CONFIG));
+    const written = BundleConfigSchema.parse(JSON.parse(readFileSync(configPath, 'utf8')));
+    expect(written.routeLimits).toEqual({ index: 510000 });
+    expect(written.note).toBe(config.note);
+  });
+
   it('a lazy module in a shared chunk the route loads fails', () => {
     writeFixtureExport({ smallShared: ['/packages/shared/src/small.ts', `/${MAPLIBRE_MODULE}`] });
     const measures = measureBundle(distDir, root, CONFIG);
