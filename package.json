@@ -40,7 +40,8 @@
     "check:i18n": "tsx scripts/check-i18n.ts",
     "check:gen": "tsx scripts/check-gen.ts",
     "check:db": "pnpm --filter @citizenrun/db run check",
-    "pipeline": "pnpm --dir pipeline run cli"
+    "pipeline": "pnpm --dir pipeline run cli",
+    "release:money-guard": "tsx scripts/release/money-guard.ts"
   },
   "devDependencies": {
     "typescript": "catalog:",

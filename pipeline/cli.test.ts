@@ -175,6 +175,10 @@ describe('the command line', () => {
         'money-conduits',
         'money-raw',
         'money-build',
+        'money-bundle',
+        'money-window',
+        'money-exports pull',
+        'promote',
       ].sort(),
     );
   });
