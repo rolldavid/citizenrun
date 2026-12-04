@@ -62,6 +62,7 @@ const PILOT_EXPECT: Readonly<Record<'NC' | 'WA' | 'TX' | 'LA' | 'VA', PilotExpec
       'secretary-of-state',
       'state-treasurer',
       'statewide-executive-other',
+      'trial-judge',
     ],
     specialDistrictFunctions: [WATER, SOIL, HOSPITAL],
     partySelection: 'party_meeting',

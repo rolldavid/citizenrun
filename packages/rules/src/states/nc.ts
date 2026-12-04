@@ -551,6 +551,7 @@ const SCHEDULES = [
   'nc_municipal_runoff',
   'nc_school',
   'nc_soil_water',
+  'nc_trial_court',
   'nc_no_public_election',
 ] as const;
 const TRACK_SETS = ['nc_partisan', 'nc_nonpartisan', 'nc_municipal', 'nc_soil_water'] as const;
@@ -700,6 +701,46 @@ function countyOfficerContests(office: OfficeRef, year: number): ContestOut[] {
   return stateCycle(office, year, cycle.citation);
 }
 
+// --- trial judges, by template key (D-923) ---
+
+/**
+ * G.S. 163-1(a) elects superior and district court judges "at the regular election for members of
+ * the General Assembly immediately preceding the termination of each regular term", and no statute
+ * names the years of a district's seats, with one exception: G.S. 7A-133(b5) names District Court
+ * District 21's. A key with no cycle here gets no contest, and its dates read "not known yet".
+ */
+const GS_7A_133 = `${GS}/Chapter_7A/GS_7A-133.html`;
+const DISTRICT_21_FIRST = cite(
+  'N.C.G.S. § 7A-133(b5)(1)',
+  GS_7A_133,
+  '(1) In 2020, and every four years thereafter, the district court judgeship requiring a resident of Anson County shall be elected, and a district court judgeship requiring a resident of Richmond County shall be elected.',
+  FROM_2020_CYCLE,
+);
+const DISTRICT_21_SECOND = cite(
+  'N.C.G.S. § 7A-133(b5)(2)',
+  GS_7A_133,
+  '(2) In 2022, and every four years thereafter, the district court judgeship requiring a resident of Scotland County shall be elected, and a district court judgeship requiring a resident of Richmond County shall be elected.',
+  FROM_2020_CYCLE,
+);
+const TRIAL_COURT_CYCLES: ReadonlyMap<string, readonly Cycle[]> = new Map([
+  [
+    'district-court-district-21',
+    [
+      { first: 2020, every: 4, last: null, citation: DISTRICT_21_FIRST },
+      { first: 2022, every: 4, last: null, citation: DISTRICT_21_SECOND },
+    ],
+  ],
+]);
+
+/** The contests of a trial court's seats in `year`: none unless its key's cycles name the year. */
+function trialCourtContests(office: OfficeRef, year: number): ContestOut[] {
+  const match = TRIAL_COURT_CYCLES.get(office.templateKey)?.find(
+    (c) =>
+      year >= c.first && (c.last === null || year <= c.last) && (year - c.first) % c.every === 0,
+  );
+  return match === undefined ? [] : stateCycle(office, year, match.citation);
+}
+
 type MunicipalYear = { readonly elected: boolean; readonly citation: Citation | null };
 
 /** Whether a municipal office is elected in `year`, and the charter text that says so when keyed. */
@@ -726,6 +767,8 @@ function ncContests(office: OfficeRef, year: number): readonly ContestOut[] {
       return year % 2 === 0 ? stateCycle(office, year, GENERAL_BIENNIAL) : [];
     case 'nc_state_general_quadrennial':
       return year % 4 === 0 ? stateCycle(office, year, GENERAL_QUADRENNIAL) : [];
+    case 'nc_trial_court':
+      return trialCourtContests(office, year);
     case 'nc_school':
       return year % 2 === 0 ? [contest(primaryDay(year), 'general', null, SCHOOL_BOARD_DATE)] : [];
     case 'nc_soil_water':
@@ -1068,6 +1111,7 @@ function ncCertification(office: OfficeRef, contestRef: ContestRef): Computed<Is
   switch (office.schedule) {
     case 'nc_state_general':
     case 'nc_state_general_quadrennial':
+    case 'nc_trial_court':
       if (office.jurisdictionKind === 'county') {
         return after(date, 10, COUNTY_CANVASS);
       }
