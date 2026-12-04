@@ -51,6 +51,15 @@ describe('template families', () => {
     expect(familyOfOfficeType('us-house')).toBeNull();
   });
 
+  it('elected superintendents and university regents are schools entries', async () => {
+    const ids = await officeTypeIds();
+    for (const id of ['school-superintendent', 'university-regent']) {
+      expect(ids, id).toContain(id);
+      expect(FAMILY_OFFICE_TYPES.schools, id).toContain(id);
+      expect(familyOfOfficeType(id), id).toBe('schools');
+    }
+  });
+
   it('every template key is carried by some fragment', () => {
     const carried = new Set([
       'schema_version',
