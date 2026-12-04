@@ -174,7 +174,7 @@ export function materialChangeQuery(bundleId: string): SQL {
       where r.bundle_id = ${b} and r.file = 'results'
         and not exists (select 1 from results l where l.id = r.id)
       group by 1),
-    child_changes as (
+    child_changes as materialized (
       select office_key from changed_elections
       union select office_key from new_results
       union select office_key from changed_tracks
@@ -184,8 +184,9 @@ export function materialChangeQuery(bundleId: string): SQL {
     select o.id as office_id, o.state
     from so
     join offices o on o.source_key = so.source_key
+    left join child_changes c on c.office_key = so.source_key   -- union: one row per office key at most
     where o.retired_at is null
-      and ((${direct}) or exists (select 1 from child_changes c where c.office_key = so.source_key))`;
+      and ((${direct}) or c.office_key is not null)`;
 }
 
 async function futureDeadlines(
@@ -224,9 +225,9 @@ async function officesChanged(
 ): Promise<{ state: string; c: number; d: number }[]> {
   // index: offices_state_rank (state, live offices)
   return db.execute<{ state: string; c: number; d: number }>(
-    sql`with m as (${materialChangeQuery(bundleId)})
+    sql`with m as materialized (${materialChangeQuery(bundleId)})
         select o.state::text as state,
-               (count(*) filter (where exists (select 1 from m where m.office_id = o.id)))::int as c,
+               (count(*) filter (where o.id in (select m.office_id from m)))::int as c,
                count(*)::int as d
         from offices o
         where o.retired_at is null
