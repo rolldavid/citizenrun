@@ -113,6 +113,10 @@ function splitFactKey(key: string): [string, string, string] {
 /** The office columns a placeholder office never carries (B-offices, D-956). */
 const PLACEHOLDER_NULL_FIELDS = [
   'pay_annual_cents',
+  'pay_kind',
+  'pay_amount_cents',
+  'pay_period',
+  'pay_change_note',
   'filing_fee_cents',
   'signatures_required',
   'where_to_file',

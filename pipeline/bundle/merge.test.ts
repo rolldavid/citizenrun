@@ -345,6 +345,30 @@ describe('placeholder offices', () => {
     });
   });
 
+  it('drops every pay column of a placeholder office, per-meeting pay included', () => {
+    const template = placeholder({
+      pay_kind: 'per_meeting',
+      pay_amount_cents: 7_500,
+      pay_period: 'meeting',
+      pay_change_note: 'Raised by ordinance.',
+      field_meta: { pay_amount_cents: proof() },
+    });
+    const out = mergeFacts(rowsWith({ offices: [template] }), [], PLACEHOLDER_ORIGINS, NOW);
+    expect(out.rows.offices[0]).toMatchObject({
+      pay_kind: null,
+      pay_amount_cents: null,
+      pay_period: null,
+      pay_change_note: null,
+    });
+    expect(out.rows.offices[0]?.field_meta['pay_amount_cents']).toBeUndefined();
+    expect(out.dropped).toEqual({
+      'placeholder_dropped:pay_kind:s04-expand': 1,
+      'placeholder_dropped:pay_amount_cents:s04-expand': 1,
+      'placeholder_dropped:pay_period:s04-expand': 1,
+      'placeholder_dropped:pay_change_note:s04-expand': 1,
+    });
+  });
+
   it('drops nothing when no placeholder office has such a value', () => {
     const out = mergeFacts(
       rowsWith({ offices: [placeholder(), office(SLUG)] }),
