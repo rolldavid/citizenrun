@@ -1,0 +1,737 @@
+schema_version: 1
+state: 'UT'
+county_pay: 'local'
+calendar_pages: []
+county_sets: []
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+      quote: 'The elected officers of a county are:'
+      citation: 'Utah Code 17-66-102'
+    offices:
+      - key: 'county-commission'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!(Cache|Grand|Morgan|Salt Lake|Summit|Tooele|Wasatch) County$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commission'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter62/C17-62-S201_2026050620260506.html'
+            quote: 'A county commission consisting of three members shall govern each county operating under the county commission form of government.'
+            citation: 'Utah Code 17-62-201(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter62/C17-62-S201_2026050620260506.html'
+          quote: 'A county commission consisting of three members shall govern each county operating under the county commission form of government.'
+          citation: 'Utah Code 17-62-201(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter62/C17-62-S201_2026050620260506.html'
+          quote: 'the term of office of each county commission member is four years;'
+          citation: 'Utah Code 17-62-201(4)(a)'
+        term_limit_terms: null
+        schedule: 'ut_county_partisan'
+        track_set: 'ut_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
+          quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
+          citation: 'Utah Code 20A-1-201.5(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'United States citizen'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a United States citizen;'
+            citation: 'Utah Code 17-66-201(1)(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year as of the date of the election'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'except as provided in Section 20A-1-509.2 with respect to the office of county attorney or district attorney, as of the date of the election, have been a resident for at least one year of the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(b)'
+          - kind: 'registered_voter'
+            value: 'registered voter in the county'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a registered voter in the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(c)'
+          - kind: 'registered_voter'
+            value: 'registered voter of the county for at least one year before the election'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter64/C17-64-S201_2025110620251206.html'
+            quote: "have been a registered voter for at least one year immediately before the member's election."
+            citation: 'Utah Code 17-64-201(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-legislative-body'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Legislative Body'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ut_county_partisan'
+        track_set: 'ut_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
+          quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
+          citation: 'Utah Code 20A-1-201.5(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^(Cache|Salt Lake) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter62/C17-62-S203_2025120620251206.html'
+            quote: 'an elected county executive; and'
+            citation: 'Utah Code 17-62-203(2)(a)(ii)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter62/C17-62-S203_2025120620251206.html'
+          quote: 'an elected county executive; and'
+          citation: 'Utah Code 17-62-203(2)(a)(ii)'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ut_county_partisan'
+        track_set: 'ut_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
+          quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
+          citation: 'Utah Code 20A-1-201.5(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'United States citizen'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a United States citizen;'
+            citation: 'Utah Code 17-66-201(1)(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year as of the date of the election'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'except as provided in Section 20A-1-509.2 with respect to the office of county attorney or district attorney, as of the date of the election, have been a resident for at least one year of the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(b)'
+          - kind: 'registered_voter'
+            value: 'registered voter in the county'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a registered voter in the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-assessor'
+        office_type: 'county-assessor'
+        applies_to: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+            quote: 'the county assessor, with powers and duties described in Chapter 67, County Assessor;'
+            citation: 'Utah Code 17-66-102(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+          quote: 'the county assessor, with powers and duties described in Chapter 67, County Assessor;'
+          citation: 'Utah Code 17-66-102(2)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2020
+        term_years:
+          value: 4
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
+          citation: 'Utah Code 17-66-202(1)(a)'
+        term_limit_terms: null
+        schedule: 'ut_county_partisan'
+        track_set: 'ut_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
+          quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
+          citation: 'Utah Code 20A-1-201.5(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'United States citizen'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a United States citizen;'
+            citation: 'Utah Code 17-66-201(1)(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year as of the date of the election'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'except as provided in Section 20A-1-509.2 with respect to the office of county attorney or district attorney, as of the date of the election, have been a resident for at least one year of the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(b)'
+          - kind: 'registered_voter'
+            value: 'registered voter in the county'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a registered voter in the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(c)'
+          - kind: 'other'
+            value: 'meets the qualifications for filing of Utah Code 17-67-201'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'if the individual is filing a declaration of candidacy for the office of county assessor, meet the qualifications for filing described in Section 17-67-201.'
+            citation: 'Utah Code 17-66-201(1)(e)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^(?!Salt Lake County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+            quote: 'the county attorney and a district attorney in a county which is part of a prosecution district, with powers and duties described in Chapter 68, County and District Attorney;'
+            citation: 'Utah Code 17-66-102(3)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+          quote: 'the county attorney and a district attorney in a county which is part of a prosecution district, with powers and duties described in Chapter 68, County and District Attorney;'
+          citation: 'Utah Code 17-66-102(3)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2014
+        term_years:
+          value: 4
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
+          citation: 'Utah Code 17-66-202(1)(a)'
+        term_limit_terms: null
+        schedule: 'ut_county_partisan'
+        track_set: 'ut_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
+          quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
+          citation: 'Utah Code 20A-1-201.5(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'United States citizen'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a United States citizen;'
+            citation: 'Utah Code 17-66-201(1)(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year as of the date of the election'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'except as provided in Section 20A-1-509.2 with respect to the office of county attorney or district attorney, as of the date of the election, have been a resident for at least one year of the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(b)'
+          - kind: 'registered_voter'
+            value: 'registered voter in the county'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a registered voter in the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(c)'
+          - kind: 'other'
+            value: 'attorney licensed to practice law in Utah and an active member of the Utah State Bar in good standing'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter68/C17-68-S202_2025110620251206.html'
+            quote: 'an active member of the Utah State Bar in good standing;'
+            citation: 'Utah Code 17-68-202(1)(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Salt Lake County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+            quote: 'the county attorney and a district attorney in a county which is part of a prosecution district, with powers and duties described in Chapter 68, County and District Attorney;'
+            citation: 'Utah Code 17-66-102(3)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+          quote: 'the county attorney and a district attorney in a county which is part of a prosecution district, with powers and duties described in Chapter 68, County and District Attorney;'
+          citation: 'Utah Code 17-66-102(3)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2014
+        term_years:
+          value: 4
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
+          citation: 'Utah Code 17-66-202(1)(a)'
+        term_limit_terms: null
+        schedule: 'ut_county_partisan'
+        track_set: 'ut_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
+          quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
+          citation: 'Utah Code 20A-1-201.5(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'United States citizen'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a United States citizen;'
+            citation: 'Utah Code 17-66-201(1)(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year as of the date of the election'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'except as provided in Section 20A-1-509.2 with respect to the office of county attorney or district attorney, as of the date of the election, have been a resident for at least one year of the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(b)'
+          - kind: 'registered_voter'
+            value: 'registered voter in the county'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a registered voter in the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(c)'
+          - kind: 'other'
+            value: 'attorney licensed to practice law in Utah and an active member of the Utah State Bar in good standing'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter68/C17-68-S202_2025110620251206.html'
+            quote: 'an active member of the Utah State Bar in good standing;'
+            citation: 'Utah Code 17-68-202(1)(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-auditor'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+            quote: 'the county auditor, with powers and duties described in Chapter 69, County Auditor;'
+            citation: 'Utah Code 17-66-102(4)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+          quote: 'the county auditor, with powers and duties described in Chapter 69, County Auditor;'
+          citation: 'Utah Code 17-66-102(4)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2014
+        term_years:
+          value: 4
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
+          citation: 'Utah Code 17-66-202(1)(a)'
+        term_limit_terms: null
+        schedule: 'ut_county_partisan'
+        track_set: 'ut_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
+          quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
+          citation: 'Utah Code 20A-1-201.5(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'United States citizen'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a United States citizen;'
+            citation: 'Utah Code 17-66-201(1)(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year as of the date of the election'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'except as provided in Section 20A-1-509.2 with respect to the office of county attorney or district attorney, as of the date of the election, have been a resident for at least one year of the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(b)'
+          - kind: 'registered_voter'
+            value: 'registered voter in the county'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a registered voter in the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-clerk'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+            quote: 'the county clerk, with powers and duties described in Chapter 70, County Clerk;'
+            citation: 'Utah Code 17-66-102(5)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+          quote: 'the county clerk, with powers and duties described in Chapter 70, County Clerk;'
+          citation: 'Utah Code 17-66-102(5)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2014
+        term_years:
+          value: 4
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
+          citation: 'Utah Code 17-66-202(1)(a)'
+        term_limit_terms: null
+        schedule: 'ut_county_partisan'
+        track_set: 'ut_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
+          quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
+          citation: 'Utah Code 20A-1-201.5(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'United States citizen'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a United States citizen;'
+            citation: 'Utah Code 17-66-201(1)(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year as of the date of the election'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'except as provided in Section 20A-1-509.2 with respect to the office of county attorney or district attorney, as of the date of the election, have been a resident for at least one year of the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(b)'
+          - kind: 'registered_voter'
+            value: 'registered voter in the county'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a registered voter in the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-recorder'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+            quote: 'the county recorder, with powers and duties described in Chapter 71, County Recorder;'
+            citation: 'Utah Code 17-66-102(6)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+          quote: 'the county recorder, with powers and duties described in Chapter 71, County Recorder;'
+          citation: 'Utah Code 17-66-102(6)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2020
+        term_years:
+          value: 4
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
+          citation: 'Utah Code 17-66-202(1)(a)'
+        term_limit_terms: null
+        schedule: 'ut_county_partisan'
+        track_set: 'ut_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
+          quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
+          citation: 'Utah Code 20A-1-201.5(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'United States citizen'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a United States citizen;'
+            citation: 'Utah Code 17-66-201(1)(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year as of the date of the election'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'except as provided in Section 20A-1-509.2 with respect to the office of county attorney or district attorney, as of the date of the election, have been a resident for at least one year of the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(b)'
+          - kind: 'registered_voter'
+            value: 'registered voter in the county'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a registered voter in the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+            quote: 'the county sheriff, with powers and duties described in Chapter 72, County Sheriff;'
+            citation: 'Utah Code 17-66-102(7)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+          quote: 'the county sheriff, with powers and duties described in Chapter 72, County Sheriff;'
+          citation: 'Utah Code 17-66-102(7)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2014
+        term_years:
+          value: 4
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
+          citation: 'Utah Code 17-66-202(1)(a)'
+        term_limit_terms: null
+        schedule: 'ut_county_partisan'
+        track_set: 'ut_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
+          quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
+          citation: 'Utah Code 20A-1-201.5(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'United States citizen'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a United States citizen;'
+            citation: 'Utah Code 17-66-201(1)(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year as of the date of the election'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'except as provided in Section 20A-1-509.2 with respect to the office of county attorney or district attorney, as of the date of the election, have been a resident for at least one year of the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(b)'
+          - kind: 'registered_voter'
+            value: 'registered voter in the county'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a registered voter in the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-surveyor'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+            quote: 'the county surveyor, with powers and duties described in Chapter 73, County Surveyor; and'
+            citation: 'Utah Code 17-66-102(8)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+          quote: 'the county surveyor, with powers and duties described in Chapter 73, County Surveyor; and'
+          citation: 'Utah Code 17-66-102(8)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2020
+        term_years:
+          value: 4
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
+          citation: 'Utah Code 17-66-202(1)(a)'
+        term_limit_terms: null
+        schedule: 'ut_county_partisan'
+        track_set: 'ut_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
+          quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
+          citation: 'Utah Code 20A-1-201.5(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'United States citizen'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a United States citizen;'
+            citation: 'Utah Code 17-66-201(1)(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year as of the date of the election'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'except as provided in Section 20A-1-509.2 with respect to the office of county attorney or district attorney, as of the date of the election, have been a resident for at least one year of the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(b)'
+          - kind: 'registered_voter'
+            value: 'registered voter in the county'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a registered voter in the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+            quote: 'the county treasurer, with powers and duties described in Chapter 74, County Treasurer.'
+            citation: 'Utah Code 17-66-102(9)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S102_2025110620251206.html'
+          quote: 'the county treasurer, with powers and duties described in Chapter 74, County Treasurer.'
+          citation: 'Utah Code 17-66-102(9)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2020
+        term_years:
+          value: 4
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
+          citation: 'Utah Code 17-66-202(1)(a)'
+        term_limit_terms: null
+        schedule: 'ut_county_partisan'
+        track_set: 'ut_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
+          quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
+          citation: 'Utah Code 20A-1-201.5(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'United States citizen'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a United States citizen;'
+            citation: 'Utah Code 17-66-201(1)(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year as of the date of the election'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'except as provided in Section 20A-1-509.2 with respect to the office of county attorney or district attorney, as of the date of the election, have been a resident for at least one year of the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(b)'
+          - kind: 'registered_voter'
+            value: 'registered voter in the county'
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S201_2026050620260506.html'
+            quote: 'be a registered voter in the county, district, precinct, or prosecution district in which the individual seeks office;'
+            citation: 'Utah Code 17-66-201(1)(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
