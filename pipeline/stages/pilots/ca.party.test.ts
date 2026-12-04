@@ -15,7 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -147,14 +147,15 @@ describe('California party family', () => {
   });
 
   it('the moved entries are unchanged', async () => {
-    const single = StateTemplateSchema.parse(
-      parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'ca.yaml'),
-    ).party_committee;
+    const single = asWritten(
+      StateTemplateSchema.parse(parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'ca.yaml'))
+        .party_committee,
+    );
     const fragmentBlock = parseYaml(await readFile(FRAGMENT, 'utf8'), 'party.yaml') as {
       party_committee: unknown;
     };
     expect(fragmentBlock.party_committee).toEqual(single);
-    expect(fragment.template.party_committee).toEqual(single);
+    expect(asWritten(fragment.template.party_committee)).toEqual(single);
   });
 
   it('each saved unit expands to its offices', () => {

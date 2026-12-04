@@ -2,6 +2,7 @@ import type { ContestOut, StateRules } from '@citizenrun/rules';
 import { describe, expect, it } from 'vitest';
 import { ZZ_RULES } from '../../templates/__fixtures__/zz-rules.ts';
 import { HOUSE_ELECTION_DAY, SENATE_ELECTION_DAY } from '../federal.ts';
+import { tracksFor } from '../deadlines/tracks.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { buildElections } from './elections.ts';
 
@@ -120,5 +121,57 @@ describe('buildElections beyond the window', () => {
   it('a Senate office of stage 4 gets nothing more', () => {
     const out = build([{ ...SENATE, origin: 's04-expand' }]);
     expect(out.elections.map((e) => e.election_date)).toEqual(['2026-11-03']);
+  });
+});
+
+describe('buildElections for a retention office', () => {
+  /** The ZZ template's associate judge, who stands for retention (zz-template.yaml). */
+  const JUDGE = ref('zz-fixture-state-associate-trial-judge-fixture-east-counties', {
+    origin: 's04-expand',
+    template_key: 'associate-judge-east',
+    office_type_id: 'trial-judge',
+    district_key: 'county_union:ZZ:east',
+    partisan: false,
+    schedule: 'zz_retention',
+    track_set: 'zz_nonpartisan',
+    term_years: 2,
+  });
+
+  function judgeElections() {
+    return buildElections({
+      refs: [{ ref: JUDGE, statewide: true }],
+      rules: ZZ_RULES,
+      state: 'ZZ',
+      today: TODAY,
+      now: NOW,
+      newestRetrievedOn: null,
+    });
+  }
+
+  it("the ZZ retention contests are elections of kind retention on the state general's dates", () => {
+    const out = judgeElections();
+    expect(out.elections.map((e) => [e.source_key, e.kind, e.party, e.turnout_class])).toEqual([
+      [`${JUDGE.slug}|2026-11-03|retention|`, 'retention', null, 'midterm_general'],
+      [`${JUDGE.slug}|2028-11-07|retention|`, 'retention', null, 'presidential_general'],
+    ]);
+    expect(out.elections[1]?.field_meta['election_date']?.rule_citation).toBe(
+      'ZZ Fixture Code 119',
+    );
+    expect(out.yearsUnknown).toBe(0);
+  });
+
+  it('a retention election has no filing track', () => {
+    for (const election of judgeElections().elections) {
+      expect(
+        tracksFor({
+          election,
+          ref: JUDGE,
+          state: 'ZZ',
+          rules: ZZ_RULES,
+          now: NOW,
+          newestRetrievedOn: null,
+        }),
+      ).toEqual({ kept: [], implausible: [] });
+    }
   });
 });

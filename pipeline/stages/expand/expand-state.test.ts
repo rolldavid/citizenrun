@@ -209,6 +209,14 @@ describe('expandState', () => {
         false,
         null,
       ],
+      [
+        'zz-fixture-state-associate-trial-judge-fixture-east-counties',
+        'Associate Trial Judge, Fixture East Counties',
+        1,
+        'county_union:ZZ:east',
+        false,
+        null,
+      ],
       ['zz-fixture-state-governor', 'Governor', 1, 'tiger:state:99', false, null],
       ['zz-fixture-state-state-treasurer', 'State Treasurer', 1, 'tiger:state:99', false, null],
       [
@@ -404,7 +412,12 @@ describe('expandState', () => {
     }
     add('zz-state-senator-district-1', PARTISAN_EVEN.slice(0, 3));
     add('zz-state-senator-district-2', PARTISAN_EVEN.slice(3));
-    expect(elections).toHaveLength(30);
+    // The associate judge's two-year term matches its retention schedule.
+    add('zz-fixture-state-associate-trial-judge-fixture-east-counties', [
+      ['2026-11-03', 'retention', null, 'midterm_general'],
+      ['2028-11-07', 'retention', null, 'presidential_general'],
+    ]);
+    expect(elections).toHaveLength(32);
     expect(out.elections.map((e) => [e.source_key, e.kind, e.party, e.turnout_class])).toEqual(
       elections.sort((a, b) => Buffer.compare(Buffer.from(a[0]), Buffer.from(b[0]))),
     );
@@ -412,18 +425,18 @@ describe('expandState', () => {
     expect(check(out, 'slug_unique')?.passed).toBe(true);
     expect(check(out, 'template_pattern')?.passed).toBe(true);
     expect(out.counts).toMatchObject({
-      offices: 18,
+      offices: 19,
       placeholder: 1,
       inactive_unit_skipped: 0,
       seats_vs_body: 0,
       stagger_by_district_unmapped: 0,
       rules_missing: 0,
-      elections: 30,
+      elections: 32,
       union_population_unknown: 0,
       election_years_unknown: 9,
     });
     expect(check(out, 'expand')?.detail).toBe(
-      'offices=18 placeholder=1 inactive_unit_skipped=0 unit_without_district=0 seats_vs_body=0 stagger_by_district_unmapped=0 rules_missing=0 elections=30 union_population_unknown=0 election_years_unknown=9',
+      'offices=19 placeholder=1 inactive_unit_skipped=0 unit_without_district=0 seats_vs_body=0 stagger_by_district_unmapped=0 rules_missing=0 elections=32 union_population_unknown=0 election_years_unknown=9',
     );
   });
 
@@ -465,6 +478,10 @@ describe('expandState', () => {
       add(slug, PARTISAN_EVEN);
     }
     add('zz-fixture-state-trial-judge-fixture-east-counties', NONPARTISAN_EVEN);
+    add('zz-fixture-state-associate-trial-judge-fixture-east-counties', [
+      ['2026-11-03', 'retention', null, 'midterm_general'],
+      ['2028-11-07', 'retention', null, 'presidential_general'],
+    ]);
     for (const n of [1, 2, 3]) {
       add(`zz-fixture-city-city-council-district-${String(n)}`, LOCAL_ODD);
     }
@@ -833,7 +850,7 @@ describe('expandState', () => {
   it('without rules there are no elections', async () => {
     const out = await expandState(await input({ rules: null }));
     expect(out.elections).toEqual([]);
-    expect(out.offices).toHaveLength(18);
+    expect(out.offices).toHaveLength(19);
     expect(out.counts['rules_missing']).toBe(1);
     expect(office(out, 'zz-fixture-county-board-of-commissioners').pay_annual_cents).toBeNull();
     expect(office(out, 'zz-fixture-county-board-of-commissioners').seats_up_next).toBeNull();
