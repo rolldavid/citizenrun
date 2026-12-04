@@ -1,0 +1,11 @@
+{
+  "url": "https://www.elections.virginia.gov/casting-a-ballot/candidate-list/",
+  "fetchedAt": "2026-12-04T05:25:37.000Z",
+  "sha256": "f9a667fbfde566666b78f9b27d22dec9237c147cd8450144b2b9cdeae2074e00",
+  "contentType": "text/csv",
+  "originalSha256": "1d5d9f32c2388c67fac9fc56ae77690295ca87f9d2173a298c950d766fbd8133",
+  "transformations": [
+    "the cut file va-elections-2026-12-04.csv, with every transformation its sidecar lists",
+    "header Candidate Name renamed Candidate Full Name"
+  ]
+}

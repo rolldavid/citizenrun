@@ -1,0 +1,12 @@
+{
+  "url": "https://www.elections.virginia.gov/casting-a-ballot/candidate-list/",
+  "fetchedAt": "2026-12-04T05:20:19.297Z",
+  "sha256": "0a20ffdaec5da49dc99e04b77a9b9582343a264ea7a7c502f8fc3d922f7e8f4a",
+  "contentType": "text/html",
+  "originalSha256": "586b710ce8952259ad74f3c123976e3f7bfe9cb5d6cfd0f0a110cdd23d24a440",
+  "transformations": [
+    "CRLF line ends converted to LF",
+    "the office contact email in the footer overwritten with fixture@example.test",
+    "the office street address in the footer overwritten with 123 Fixture St"
+  ]
+}
