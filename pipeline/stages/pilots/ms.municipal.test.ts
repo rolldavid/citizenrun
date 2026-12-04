@@ -150,6 +150,9 @@ describe('Mississippi municipal family', () => {
     for (const key of [JACKSON, CLINTON, EDWARDS, LEARNED]) {
       const mayor = officeTyped(key, 'mayor');
       expect(datesOf(mayor?.slug ?? ''), key).toEqual(CYCLE_2029);
+      // The board's placeholder keeps the schedule its entry names (PIPE-expand step 2).
+      const board = officeTyped(key, 'city-council');
+      expect(datesOf(board?.slug ?? ''), key).toEqual(CYCLE_2029);
     }
   });
 
