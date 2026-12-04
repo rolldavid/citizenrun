@@ -338,6 +338,9 @@ describe('coverageStats', () => {
       certified: true,
       source_url: 'https://example.test/zz/results',
       checked_at: '2026-11-01T00:00:00.000Z',
+      yes_votes: null,
+      no_votes: null,
+      retained: null,
     });
     const base = input(bundleInputs([zz()]));
     const withResults = (slugs: readonly string[]): CoverageInput => ({
