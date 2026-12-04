@@ -1,0 +1,200 @@
+schema_version: 1
+state: 'ME'
+calendar_pages:
+  - url: 'https://www.maine.gov/sos/elections-voting/upcoming-elections'
+    scope: 'state'
+    notes: 'Secretary of State, Bureau of Corporations, Elections and Commissions: upcoming elections, candidate deadlines and petitions'
+parties_with_primaries: []
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Maine'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://legislature.maine.gov/doc/10674'
+        quote: 'The supreme executive power of this State shall be vested in a Governor.'
+        citation: 'Me. Const. art. V, pt. 1, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://legislature.maine.gov/doc/10674'
+      quote: 'The supreme executive power of this State shall be vested in a Governor.'
+      citation: 'Me. Const. art. V, pt. 1, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://legislature.maine.gov/doc/10674'
+      quote: 'The Governor shall be elected by the qualified electors, and shall hold the office for 4 years from the first Wednesday after the first Tuesday of January next following the election'
+      citation: 'Me. Const. art. V, pt. 1, § 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://legislature.maine.gov/doc/10674'
+      quote: 'The person who has served 2 consecutive popular elective 4-year terms of office as Governor shall be ineligible to succeed himself or herself.'
+      citation: 'Me. Const. art. V, pt. 1, § 2'
+    schedule: 'me_primary_general'
+    track_set: 'me_party'
+    partisan:
+      value: true
+      source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec339.html'
+      quote: 'The primary election shall be held on the 2nd Tuesday of June of each general election year and is considered to be a separate election for each party which takes part in it.'
+      citation: '21-A M.R.S. § 339'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 12500000
+      period: 'year'
+      source_url: 'https://legislature.maine.gov/statutes/2/title2sec1.html'
+      quote: 'Beginning the first Wednesday of January 2027, the Governor is entitled to receive an annual salary of $125,000.'
+      citation: '2 M.R.S. § 1'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://legislature.maine.gov/doc/10674'
+        quote: 'The Governor shall, at the commencement of the Governor''s term, be not less than 30 years of age'
+        citation: 'Me. Const. art. V, pt. 1, § 4'
+      - kind: 'other'
+        value: 'a citizen of the United States for at least 15 years'
+        source_url: 'https://legislature.maine.gov/doc/10674'
+        quote: 'a citizen of the United States for at least 15 years'
+        citation: 'Me. Const. art. V, pt. 1, § 4'
+      - kind: 'residency'
+        value: 'a resident of Maine for 5 years, and at the time of election and during the term'
+        source_url: 'https://legislature.maine.gov/doc/10674'
+        quote: 'have been 5 years a resident of the State; and at the time of election and during the term for which elected, be a resident of said State.'
+        citation: 'Me. Const. art. V, pt. 1, § 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no person holding an office or place under the United States, Maine or any other power may assume the office of Governor'
+        source_url: 'https://legislature.maine.gov/doc/10674'
+        quote: 'No person holding any office or place under the United States, this State, or any other power, shall assume the office of Governor'
+        citation: 'Me. Const. art. V, pt. 1, § 5'
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://legislature.maine.gov/doc/10674'
+      quote: 'The Senate shall consist of an odd number of Senators, not less than 31 nor more than 35, elected at the same time and for the same term as Representatives'
+      citation: 'Me. Const. art. IV, pt. 2, § 1'
+    term_limit_terms:
+      value: 4
+      source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec553.html'
+      quote: 'A person may not serve more than 4 consecutive terms as a state Senator.'
+      citation: '21-A M.R.S. § 553(1)'
+    partisan:
+      value: true
+      source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec339.html'
+      quote: 'The primary election shall be held on the 2nd Tuesday of June of each general election year and is considered to be a separate election for each party which takes part in it.'
+      citation: '21-A M.R.S. § 339'
+    pay: null
+    schedule: 'me_primary_general'
+    track_set: 'me_party'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://legislature.maine.gov/doc/10674'
+        quote: 'The Senators shall be 25 years of age at the commencement of the term, for which they are elected, and in all other respects their qualifications shall be the same as those of the Representatives.'
+        citation: 'Me. Const. art. IV, pt. 2, § 6'
+      - kind: 'other'
+        value: 'a citizen of the United States for 5 years'
+        source_url: 'https://legislature.maine.gov/doc/10674'
+        quote: 'have been 5 years a citizen of the United States'
+        citation: 'Me. Const. art. IV, pt. 1, § 4; art. IV, pt. 2, § 6'
+      - kind: 'residency'
+        value: 'a resident of Maine for one year, and of the district for the 3 months before the election and during the term'
+        source_url: 'https://legislature.maine.gov/doc/10674'
+        quote: 'have been a resident in this State one year; and for the 3 months next preceding the time of this person''s election shall have been, and, during the period for which elected, shall continue to be a resident in the district which that person represents.'
+        citation: 'Me. Const. art. IV, pt. 1, § 4; art. IV, pt. 2, § 6'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'a justice or judge, the Attorney General, a district attorney, the Treasurer, the Adjutant General, a judge or register of probate, a register of deeds, a sheriff or deputy or a clerk of the judicial courts may not be a member of the Legislature'
+        source_url: 'https://legislature.maine.gov/doc/10674'
+        quote: 'No person holding the office of Justice of the Supreme Judicial Court, or of any inferior court, Attorney General, district attorney, Treasurer of the State, Adjutant General, judge of probate, register of probate, register of deeds, sheriffs or their deputies, clerks of the judicial courts, shall be a member of the Legislature'
+        citation: 'Me. Const. art. IX, § 2'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://legislature.maine.gov/doc/10674'
+      quote: 'The House of Representatives shall consist of 151 members, to be elected by the qualified electors, and hold their office 2 years from the day next preceding the first Wednesday in December following the general election.'
+      citation: 'Me. Const. art. IV, pt. 1, § 2'
+    term_limit_terms:
+      value: 4
+      source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec553.html'
+      quote: 'A person may not serve more than 4 consecutive terms as a member of the state House of Representatives.'
+      citation: '21-A M.R.S. § 553(2)'
+    partisan:
+      value: true
+      source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec339.html'
+      quote: 'The primary election shall be held on the 2nd Tuesday of June of each general election year and is considered to be a separate election for each party which takes part in it.'
+      citation: '21-A M.R.S. § 339'
+    pay: null
+    schedule: 'me_primary_general'
+    track_set: 'me_party'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://legislature.maine.gov/doc/10674'
+        quote: 'have arrived at the age of 21 years'
+        citation: 'Me. Const. art. IV, pt. 1, § 4'
+      - kind: 'other'
+        value: 'a citizen of the United States for 5 years'
+        source_url: 'https://legislature.maine.gov/doc/10674'
+        quote: 'have been 5 years a citizen of the United States'
+        citation: 'Me. Const. art. IV, pt. 1, § 4'
+      - kind: 'residency'
+        value: 'a resident of Maine for one year, and of the district for the 3 months before the election and during the term'
+        source_url: 'https://legislature.maine.gov/doc/10674'
+        quote: 'have been a resident in this State one year; and for the 3 months next preceding the time of this person''s election shall have been, and, during the period for which elected, shall continue to be a resident in the district which that person represents.'
+        citation: 'Me. Const. art. IV, pt. 1, § 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'a justice or judge, the Attorney General, a district attorney, the Treasurer, the Adjutant General, a judge or register of probate, a register of deeds, a sheriff or deputy or a clerk of the judicial courts may not be a member of the Legislature'
+        source_url: 'https://legislature.maine.gov/doc/10674'
+        quote: 'No person holding the office of Justice of the Supreme Judicial Court, or of any inferior court, Attorney General, district attorney, Treasurer of the State, Adjutant General, judge of probate, register of probate, register of deeds, sheriffs or their deputies, clerks of the judicial courts, shall be a member of the Legislature'
+        citation: 'Me. Const. art. IX, § 2'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec335.html'
+      quote: 'For a candidate for Representative to Congress, at least 1,000 and not more than 1,250 voters;'
+      citation: '21-A M.R.S. § 335(5)(C)'
+    schedule: 'me_primary_general'
+    track_set: 'me_party'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec335.html'
+      quote: 'For a candidate for United States Senator, at least 2,000 and not more than 2,500 voters;'
+      citation: '21-A M.R.S. § 335(5)(B)'
+    schedule: 'me_primary_general'
+    track_set: 'me_party'
+eligibility_common: []
