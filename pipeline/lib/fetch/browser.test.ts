@@ -395,6 +395,51 @@ describe('readTablePages', () => {
     expect(pages[2]?.html).toContain('Fixture Three');
   });
 
+  it('presses the given controls in order after the choices and before the first table read', async () => {
+    const chooser = `${FORM}<a>Select All</a><button>View Candidates for Selected Race(s)</button>`;
+    const pressMove = (view: string, step: string): string => {
+      if (view === 'form' && step === '#ElectionId=344') return 'chooser';
+      if (view === 'chooser' && step === 'press Select All') return 'checked';
+      if (view === 'checked' && step === 'press View Candidates for Selected Race(s)') return 'p1';
+      return move(view, step);
+    };
+    const { page, calls } = fakePage({
+      views: { ...views, chooser, checked: chooser },
+      start: 'form',
+      move: pressMove,
+      controls: (view) => (view === 'p1' || view === 'p2' ? ['Next'] : []),
+    });
+    const pages = await readTablePagesOn(page, {
+      choices: [{ select: '#ElectionId', value: '344' }],
+      presses: ['Select All', 'View Candidates for Selected Race(s)'],
+      table: '#results',
+      pageSize: null,
+      nextText: 'Next',
+      maxPages: 10,
+    });
+    expect(calls).toEqual([
+      'select #ElectionId=344',
+      'press Select All',
+      'press View Candidates for Selected Race(s)',
+      'press Next',
+      'press Next',
+    ]);
+    expect(pages.map((p) => p.html.includes('Fixture One'))).toEqual([true, false, false]);
+    expect(pages).toHaveLength(3);
+
+    // With no presses given, nothing is pressed before the first read.
+    const plain = fakePage({ views, start: 'p3', move, controls: () => [] });
+    await readTablePagesOn(plain.page, {
+      choices: [],
+      presses: [],
+      table: '#results',
+      pageSize: null,
+      nextText: 'Next',
+      maxPages: 1,
+    });
+    expect(plain.calls).toEqual([]);
+  });
+
   it('stops when a press leaves the table as it was, and refuses to cut a longer table short', async () => {
     const stuck = fakePage({ views, start: 'p3', move, controls: () => ['Next'] });
     const pages = await readTablePagesOn(stuck.page, {

@@ -236,6 +236,11 @@ export type TablePagesOptions = {
   /** The visible text of the page's own next control, or null when the table is one page. */
   nextText: string | null;
   maxPages: number;
+  /**
+   * Controls pressed by their visible text, in order, after the choices and before the first table
+   * read (an office chooser's "Select All", then its view control). None when absent.
+   */
+  presses?: readonly string[];
 };
 
 /**
@@ -345,10 +350,10 @@ export async function exportAfterChoicesOn(
 }
 
 /**
- * Chooses the options and the page size, then keeps the table page by page, pressing the page's own
- * next control while it is there. A press that leaves the table as it was ends the reading; a table
- * that still has a next page after `maxPages` pages is `max_pages`, so a list is never cut short
- * without a word.
+ * Chooses the options, presses the `presses` controls in order, chooses the page size, then keeps
+ * the table page by page, pressing the page's own next control while it is there. A press that
+ * leaves the table as it was ends the reading; a table that still has a next page after `maxPages`
+ * pages is `max_pages`, so a list is never cut short without a word.
  */
 export async function readTablePagesOn(
   page: FormPage,
@@ -357,10 +362,13 @@ export async function readTablePagesOn(
   if (!Number.isInteger(opts.maxPages) || opts.maxPages < 1) {
     throw new RangeError('maxPages is a whole number of at least 1');
   }
-  await chooseOptions(
-    page,
-    opts.pageSize === null ? opts.choices : [...opts.choices, opts.pageSize],
-  );
+  await chooseOptions(page, opts.choices);
+  for (const text of opts.presses ?? []) {
+    await page.press(text);
+  }
+  if (opts.pageSize !== null) {
+    await chooseOptions(page, [opts.pageSize]);
+  }
   const pages: TablePage[] = [];
   for (;;) {
     const html = tableHtmlFrom(await page.content(), opts.table);
