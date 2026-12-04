@@ -1,0 +1,1794 @@
+schema_version: 1
+state: MS
+statewide:
+  - key: supreme-court-justice-district-1
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Justice of the Supreme Court of Mississippi, First District
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
+        quote: The three (3) offices in each of the three (3) Supreme Court districts shall be designated Position Number 1, Position Number 2 and Position Number 3,
+        citation: Miss. Code Ann. § 23-15-993
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
+      quote: "In Supreme Court District Number 1: Position Number 1 shall be that office for which the term ends in January 1966; Position Number 2 shall be that office for which the term ends in January 1965; and Position Number 3 shall be that office for which the term ends in January 1969."
+      citation: Miss. Code Ann. § 23-15-993
+    stagger:
+      - group: A
+        seats: 2
+        every: 8
+        first: 2020
+      - group: B
+        seats: 1
+        every: 8
+        first: 2024
+    term_years:
+      value: 8
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
+      quote: The term of office of judges of the Supreme Court shall be eight (8) years.
+      citation: Miss. Code Ann. § 23-15-991
+    term_limit_terms: null
+    schedule: ms_court_appellate
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "30"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector of the Supreme Court District in which election is sought, at least thirty (30) years of age, a practicing attorney and a citizen of the state for five (5) years preceding the day of election.
+        citation: Miss. Const. art. VI, § 150
+      - kind: other
+        value: a practicing attorney and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector of the Supreme Court District in which election is sought, at least thirty (30) years of age, a practicing attorney and a citizen of the state for five (5) years preceding the day of election.
+        citation: Miss. Const. art. VI, § 150
+    job_restrictions: []
+    district:
+      county_union: court-supreme-district-1
+    wikidata_position: null
+    roster_url: null
+  - key: supreme-court-justice-district-2
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Justice of the Supreme Court of Mississippi, Second District
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
+        quote: The three (3) offices in each of the three (3) Supreme Court districts shall be designated Position Number 1, Position Number 2 and Position Number 3,
+        citation: Miss. Code Ann. § 23-15-993
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
+      quote: "In District Number 2: Position Number 1 shall be that office for which the term ends in January 1972; Position Number 2 shall be that office for which the term ends in January 1969; and Position Number 3 shall be for that office for which the term ends in January 1973."
+      citation: Miss. Code Ann. § 23-15-993
+    stagger:
+      - group: A
+        seats: 1
+        every: 8
+        first: 2024
+      - group: B
+        seats: 1
+        every: 8
+        first: 2026
+      - group: C
+        seats: 1
+        every: 8
+        first: 2028
+    term_years:
+      value: 8
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
+      quote: The term of office of judges of the Supreme Court shall be eight (8) years.
+      citation: Miss. Code Ann. § 23-15-991
+    term_limit_terms: null
+    schedule: ms_court_appellate
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "30"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector of the Supreme Court District in which election is sought, at least thirty (30) years of age, a practicing attorney and a citizen of the state for five (5) years preceding the day of election.
+        citation: Miss. Const. art. VI, § 150
+      - kind: other
+        value: a practicing attorney and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector of the Supreme Court District in which election is sought, at least thirty (30) years of age, a practicing attorney and a citizen of the state for five (5) years preceding the day of election.
+        citation: Miss. Const. art. VI, § 150
+    job_restrictions: []
+    district:
+      county_union: court-supreme-district-2
+    wikidata_position: null
+    roster_url: null
+  - key: supreme-court-justice-district-3
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Justice of the Supreme Court of Mississippi, Third District
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
+        quote: The three (3) offices in each of the three (3) Supreme Court districts shall be designated Position Number 1, Position Number 2 and Position Number 3,
+        citation: Miss. Code Ann. § 23-15-993
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
+      quote: "In District Number 3: Position Number 1 shall be that office for which the term ends in January 1969; Position Number 2 shall be that office for which the term ends in January 1969; and Position Number 3 shall be that office for which the term ends in January 1965."
+      citation: Miss. Code Ann. § 23-15-993
+    stagger:
+      - group: A
+        seats: 2
+        every: 8
+        first: 2024
+      - group: B
+        seats: 1
+        every: 8
+        first: 2028
+    term_years:
+      value: 8
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
+      quote: The term of office of judges of the Supreme Court shall be eight (8) years.
+      citation: Miss. Code Ann. § 23-15-991
+    term_limit_terms: null
+    schedule: ms_court_appellate
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "30"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector of the Supreme Court District in which election is sought, at least thirty (30) years of age, a practicing attorney and a citizen of the state for five (5) years preceding the day of election.
+        citation: Miss. Const. art. VI, § 150
+      - kind: other
+        value: a practicing attorney and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector of the Supreme Court District in which election is sought, at least thirty (30) years of age, a practicing attorney and a citizen of the state for five (5) years preceding the day of election.
+        citation: Miss. Const. art. VI, § 150
+    job_restrictions: []
+    district:
+      county_union: court-supreme-district-3
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-1
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the First Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 4
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: four (4) judges for the First Circuit Court District.
+        citation: Miss. Code Ann. § 9-7-7
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: four (4) judges for the First Circuit Court District.
+      citation: Miss. Code Ann. § 9-7-7
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-1
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-2
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Second Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 4
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: four (4) judges for the Second Circuit Court District.
+        citation: Miss. Code Ann. § 9-7-11
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: four (4) judges for the Second Circuit Court District.
+      citation: Miss. Code Ann. § 9-7-11
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-2
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-3
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Third Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: three (3) judges for the Third Circuit Court District.
+        citation: Miss. Code Ann. § 9-7-14
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: three (3) judges for the Third Circuit Court District.
+      citation: Miss. Code Ann. § 9-7-14
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-3
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-4
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Fourth Circuit Court District, {label}
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 4
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: There shall be four (4) circuit judges for the Fourth Circuit Court District. One (1) circuit judge shall be elected from each subdistrict.
+        citation: Miss. Code Ann. § 9-7-17
+      label_pattern: Subdistrict 4-{n}
+    body_size:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: There shall be four (4) circuit judges for the Fourth Circuit Court District. One (1) circuit judge shall be elected from each subdistrict.
+      citation: Miss. Code Ann. § 9-7-17
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-4
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-5
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Fifth Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: two (2) judges for the Fifth Circuit Court District.
+        citation: Miss. Code Ann. § 9-7-20
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: two (2) judges for the Fifth Circuit Court District.
+      citation: Miss. Code Ann. § 9-7-20
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-5
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-6
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Sixth Circuit Court District, {label}
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 3
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: three (3) judges for the Sixth Circuit Court District. The * * * three (3) judgeships shall be separate and distinct. One (1) judge shall be elected from each subdistrict.
+        citation: Miss. Code Ann. § 9-7-21
+      label_pattern: Subdistrict 6-{n}
+    body_size:
+      value: 3
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: three (3) judges for the Sixth Circuit Court District. The * * * three (3) judgeships shall be separate and distinct. One (1) judge shall be elected from each subdistrict.
+      citation: Miss. Code Ann. § 9-7-21
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-6
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-7
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Seventh Circuit Court District, {label}
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 6
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: six (6) circuit judges for the Seventh Circuit Court District. The judgeships shall be separate and distinct. One (1) judge shall be elected from each subdistrict.
+        citation: Miss. Code Ann. § 9-7-25
+      label_pattern: Subdistrict 7-{n}
+    body_size:
+      value: 6
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: six (6) circuit judges for the Seventh Circuit Court District. The judgeships shall be separate and distinct. One (1) judge shall be elected from each subdistrict.
+      citation: Miss. Code Ann. § 9-7-25
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-7
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-8
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Eighth Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: two (2) judges for the Eighth Circuit Court District.
+        citation: Miss. Code Ann. § 9-7-27
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: two (2) judges for the Eighth Circuit Court District.
+      citation: Miss. Code Ann. § 9-7-27
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-8
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-9
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Ninth Circuit Court District, {label}
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1700-1799/HB1712IN.htm
+        quote: There shall be two (2) judges for the Ninth Circuit Court District. One (1) judge shall be elected from each subdistrict.
+        citation: Miss. Code Ann. § 9-7-30
+      label_pattern: Subdistrict 9-{n}
+    body_size:
+      value: 2
+      source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1700-1799/HB1712IN.htm
+      quote: There shall be two (2) judges for the Ninth Circuit Court District. One (1) judge shall be elected from each subdistrict.
+      citation: Miss. Code Ann. § 9-7-30
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-9
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-10
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Tenth Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: two (2) judges for the Tenth Circuit Court District.
+        citation: Miss. Code Ann. § 9-7-32
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: two (2) judges for the Tenth Circuit Court District.
+      citation: Miss. Code Ann. § 9-7-32
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-10
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-11
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Eleventh Circuit Court District, {label}
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 3
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: There shall be three (3) judges for the Eleventh Circuit Court District. One (1) judge shall be elected from each subdistrict.
+        citation: Miss. Code Ann. § 9-7-34
+      label_pattern: Subdistrict 11-{n}
+    body_size:
+      value: 3
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: There shall be three (3) judges for the Eleventh Circuit Court District. One (1) judge shall be elected from each subdistrict.
+      citation: Miss. Code Ann. § 9-7-34
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-11
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-12
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Twelfth Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: two (2) judges for the Twelfth Circuit Court District.
+        citation: Miss. Code Ann. § 9-7-35
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: two (2) judges for the Twelfth Circuit Court District.
+      citation: Miss. Code Ann. § 9-7-35
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-12
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-13
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Thirteenth Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: two (2) judges for the Thirteenth Circuit Court District.
+        citation: Miss. Code Ann. § 9-7-37
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: two (2) judges for the Thirteenth Circuit Court District.
+      citation: Miss. Code Ann. § 9-7-37
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-13
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-14
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Fourteenth Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: There shall be two (2) judges for the Fourteenth Circuit Court District.
+        citation: Miss. Code Ann. § 9-7-39
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: There shall be two (2) judges for the Fourteenth Circuit Court District.
+      citation: Miss. Code Ann. § 9-7-39
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-14
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-15
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Fifteenth Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: three (3) judges for the Fifteenth Circuit Court District.
+        citation: Miss. Code Ann. § 9-7-42
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: three (3) judges for the Fifteenth Circuit Court District.
+      citation: Miss. Code Ann. § 9-7-42
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-15
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-16
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Sixteenth Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: three (3) judges for the Sixteenth Circuit Court District.
+        citation: Miss. Code Ann. § 9-7-44
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: three (3) judges for the Sixteenth Circuit Court District.
+      citation: Miss. Code Ann. § 9-7-44
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-16
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-17
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Seventeenth Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: two (2) circuit judges for the Seventeenth Circuit Court District.
+        citation: Miss. Code Ann. § 9-7-46
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: two (2) circuit judges for the Seventeenth Circuit Court District.
+      citation: Miss. Code Ann. § 9-7-46
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-17
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-18
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Eighteenth Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: There shall be two (2) judges for the Eighteenth Circuit Court District.
+        citation: Miss. Code Ann. § 9-7-47
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: There shall be two (2) judges for the Eighteenth Circuit Court District.
+      citation: Miss. Code Ann. § 9-7-47
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-18
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-19
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Nineteenth Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 4
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: four (4) judges for the Nineteenth Circuit Court District.
+        citation: Miss. Code Ann. § 9-7-51
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: four (4) judges for the Nineteenth Circuit Court District.
+      citation: Miss. Code Ann. § 9-7-51
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-19
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-20
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Twentieth Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: three (3) judges for the Twentieth Circuit Court District.
+        citation: Miss. Code Ann. § 9-7-54
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: three (3) judges for the Twentieth Circuit Court District.
+      citation: Miss. Code Ann. § 9-7-54
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-20
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-21
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Twenty-first Circuit Court District
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: The judges to fill Place One, Place Two and Place Three shall be elected from within the district.
+        citation: Miss. Code Ann. § 9-7-64
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The judges to fill Place One, Place Two and Place Three shall be elected from within the district.
+      citation: Miss. Code Ann. § 9-7-64
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-21
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-district-21-subdistrict
+    office_type: trial-judge
+    applies_to: null
+    title: Judge of the Twenty-first Circuit Court District, {label}
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: Place Four shall be a subdistrict denominated as 21-1.
+        citation: Miss. Code Ann. § 9-7-64
+      label_pattern: Subdistrict 21-{n}
+    body_size:
+      value: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: Place Four shall be a subdistrict denominated as 21-1.
+      citation: Miss. Code Ann. § 9-7-64
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
+      citation: Miss. Code Ann. § 9-7-1
+    term_limit_terms: null
+    schedule: ms_court_trial
+    track_set: ms_court_nonpartisan
+    partisan:
+      value: false
+      source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+      quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
+      citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: "26"
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: other
+        value: a practicing attorney for five years and a citizen of the state for five years preceding the day of election
+        source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+        quote: A qualified elector, at least twenty-six (26) years of age, a practicing attorney for five (5) years, and a citizen of the state for five (5) years preceding the day of election. Miss. Const. of 1890, Art. VI, § 154.
+        citation: Miss. Const. art. VI, § 154
+      - kind: residency
+        value: a resident of the circuit court district by the date the candidate qualifies
+        source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+        quote: shall be a resident of the circuit court district in which he or she seeks to serve by the date on which the person qualifies as a candidate for the judicial office.
+        citation: Miss. Code Ann. § 9-7-1
+    job_restrictions: []
+    district:
+      county_union: court-circuit-district-21
+    wikidata_position: null
+    roster_url: null
+county_sets:
+  - id: court-supreme-district-1
+    name: Supreme Court District 1
+    counties:
+      - "28011"
+      - "28021"
+      - "28029"
+      - "28049"
+      - "28051"
+      - "28053"
+      - "28055"
+      - "28063"
+      - "28069"
+      - "28075"
+      - "28079"
+      - "28089"
+      - "28099"
+      - "28101"
+      - "28103"
+      - "28121"
+      - "28123"
+      - "28125"
+      - "28133"
+      - "28149"
+      - "28151"
+      - "28163"
+    source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
+    quote: The counties of Bolivar, Claiborne, Copiah, Hinds, Holmes, Humphreys, Issaquena, Jefferson, Kemper, Lauderdale, Leake, Madison, Neshoba, Newton, Noxubee, Rankin, Scott, Sharkey, Sunflower, Warren, Washington and Yazoo shall constitute the First District.
+    citation: Miss. Code Ann. § 9-3-1
+  - id: court-supreme-district-2
+    name: Supreme Court District 2
+    counties:
+      - "28001"
+      - "28005"
+      - "28023"
+      - "28031"
+      - "28035"
+      - "28037"
+      - "28039"
+      - "28041"
+      - "28045"
+      - "28047"
+      - "28059"
+      - "28061"
+      - "28065"
+      - "28067"
+      - "28073"
+      - "28077"
+      - "28085"
+      - "28091"
+      - "28109"
+      - "28111"
+      - "28113"
+      - "28127"
+      - "28129"
+      - "28131"
+      - "28147"
+      - "28153"
+      - "28157"
+    source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
+    quote: The counties of Adams, Amite, Clarke, Covington, Forrest, Franklin, George, Greene, Hancock, Harrison, Jackson, Jasper, Jefferson Davis, Jones, Lamar, Lawrence, Lincoln, Marion, Pearl River, Perry, Pike, Simpson, Smith, Stone, Walthall, Wayne, and Wilkinson shall constitute the Second District.
+    citation: Miss. Code Ann. § 9-3-1
+  - id: court-supreme-district-3
+    name: Supreme Court District 3
+    counties:
+      - "28003"
+      - "28007"
+      - "28009"
+      - "28013"
+      - "28015"
+      - "28017"
+      - "28019"
+      - "28025"
+      - "28027"
+      - "28033"
+      - "28043"
+      - "28057"
+      - "28071"
+      - "28081"
+      - "28083"
+      - "28087"
+      - "28093"
+      - "28095"
+      - "28097"
+      - "28105"
+      - "28107"
+      - "28115"
+      - "28117"
+      - "28119"
+      - "28135"
+      - "28137"
+      - "28139"
+      - "28141"
+      - "28143"
+      - "28145"
+      - "28155"
+      - "28159"
+      - "28161"
+    source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
+    quote: The counties of Alcorn, Attala, Benton, Calhoun, Carroll, Chickasaw, Choctaw, Clay, Coahoma, DeSoto, Grenada, Itawamba, Lafayette, Lee, Leflore, Lowndes, Marshall, Monroe, Montgomery, Oktibbeha, Panola, Pontotoc, Prentiss, Quitman, Tallahatchie, Tate, Tippah, Tishomingo, Tunica, Union, Webster, Winston and Yalobusha, shall constitute the Third District.
+    citation: Miss. Code Ann. § 9-3-1
+  - id: court-circuit-district-1
+    name: First Circuit Court District
+    counties:
+      - "28003"
+      - "28057"
+      - "28081"
+      - "28095"
+      - "28115"
+      - "28117"
+      - "28141"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The First Circuit Court District is composed of the following counties: (a) Alcorn County; (b) Itawamba County; (c) Lee County; (d) Monroe County; (e) Pontotoc County; (f) Prentiss County; and (g) Tishomingo County."
+    citation: Miss. Code Ann. § 9-7-5
+  - id: court-circuit-district-2
+    name: Second Circuit Court District
+    counties:
+      - "28045"
+      - "28047"
+      - "28131"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The Second Circuit Court District is composed of the following counties: (a) Hancock County; (b) Harrison County; and (c) Stone County."
+    citation: Miss. Code Ann. § 9-7-9
+  - id: court-circuit-district-3
+    name: Third Circuit Court District
+    counties:
+      - "28009"
+      - "28013"
+      - "28017"
+      - "28071"
+      - "28093"
+      - "28139"
+      - "28145"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The Third Circuit Court District is composed of the following counties: (a) Benton County; (b) Calhoun County; (c) Chickasaw County; (d) Lafayette County; (e) Marshall County; (f) Tippah County; and (g) Union County."
+    citation: Miss. Code Ann. § 9-7-13
+  - id: court-circuit-district-4
+    name: Fourth Circuit Court District
+    counties:
+      - "28083"
+      - "28133"
+      - "28151"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "Circuit Court District shall be composed of the following counties: (a) Leflore County; (b) Sunflower County; and (c) Washington County."
+    citation: Miss. Code Ann. § 9-7-15
+  - id: court-circuit-district-5
+    name: Fifth Circuit Court District
+    counties:
+      - "28007"
+      - "28015"
+      - "28019"
+      - "28043"
+      - "28097"
+      - "28155"
+      - "28159"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The Fifth Circuit Court District is composed of the following counties: (a) Attala County; (b) Carroll County; (c) Choctaw County; (d) Grenada County; (e) Montgomery County; (f) Webster County; and (g) Winston County."
+    citation: Miss. Code Ann. § 9-7-19
+  - id: court-circuit-district-6
+    name: Sixth Circuit Court District
+    counties:
+      - "28001"
+      - "28005"
+      - "28037"
+      - "28113"
+      - "28157"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The Sixth Circuit Court District is composed of the following counties:"
+    citation: Miss. Code Ann. § 9-7-21
+  - id: court-circuit-district-7
+    name: Seventh Circuit Court District
+    counties:
+      - "28021"
+      - "28049"
+      - "28063"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: The Seventh Circuit Court District shall be Claiborne, Hinds
+    citation: Miss. Code Ann. § 9-7-23
+  - id: court-circuit-district-8
+    name: Eighth Circuit Court District
+    counties:
+      - "28079"
+      - "28099"
+      - "28101"
+      - "28123"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The Eighth Circuit Court District is composed of the following counties: (a) Leake County; (b) Neshoba County; (c) Newton County; and (d) Scott County."
+    citation: Miss. Code Ann. § 9-7-27
+  - id: court-circuit-district-9
+    name: Ninth Circuit Court District
+    counties:
+      - "28055"
+      - "28125"
+      - "28149"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The Ninth Circuit Court District is composed of the following counties: (a) Issaquena County; (b) Sharkey County; and (c) Warren County."
+    citation: Miss. Code Ann. § 9-7-29
+  - id: court-circuit-district-10
+    name: Tenth Circuit Court District
+    counties:
+      - "28023"
+      - "28069"
+      - "28075"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The Tenth Circuit Court District is composed of the following counties:"
+    citation: Miss. Code Ann. § 9-7-31
+  - id: court-circuit-district-11
+    name: Eleventh Circuit Court District
+    counties:
+      - "28011"
+      - "28027"
+      - "28119"
+      - "28143"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The Eleventh Circuit Court District is composed of the following counties: (a) Bolivar County; (b) Coahoma County; (c) Quitman County; and (d) Tunica County."
+    citation: Miss. Code Ann. § 9-7-33
+  - id: court-circuit-district-12
+    name: Twelfth Circuit Court District
+    counties:
+      - "28035"
+      - "28111"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The Twelfth Circuit Court District is composed of the following counties: (a) Forrest County; and (b) Perry County."
+    citation: Miss. Code Ann. § 9-7-35
+  - id: court-circuit-district-13
+    name: Thirteenth Circuit Court District
+    counties:
+      - "28031"
+      - "28061"
+      - "28127"
+      - "28129"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The Thirteenth Circuit Court District is composed of the following counties: (a) Covington County; (b) Jasper County; (c) Simpson County; and (d) Smith County."
+    citation: Miss. Code Ann. § 9-7-37
+  - id: court-circuit-district-14
+    name: Fourteenth Circuit Court District
+    counties:
+      - "28029"
+      - "28065"
+      - "28077"
+      - "28085"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The Fourteenth Circuit Court District is composed of the following counties:"
+    citation: Miss. Code Ann. § 9-7-39
+  - id: court-circuit-district-15
+    name: Fifteenth Circuit Court District
+    counties:
+      - "28073"
+      - "28091"
+      - "28109"
+      - "28147"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The Fifteenth Circuit Court District is composed of the following counties:"
+    citation: Miss. Code Ann. § 9-7-41
+  - id: court-circuit-district-16
+    name: Sixteenth Circuit Court District
+    counties:
+      - "28025"
+      - "28087"
+      - "28103"
+      - "28105"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The Sixteenth Circuit Court District is composed of the following counties: (a) Clay County; (b) Lowndes County; (c) Noxubee County; and (d) Oktibbeha County."
+    citation: Miss. Code Ann. § 9-7-43
+  - id: court-circuit-district-17
+    name: Seventeenth Circuit Court District
+    counties:
+      - "28107"
+      - "28135"
+      - "28137"
+      - "28161"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The Seventeenth Circuit Court District shall be composed of the following counties: (a) Panola County; (b) Tallahatchie County; (c) Tate County; and (d) Yalobusha County."
+    citation: Miss. Code Ann. § 9-7-45
+  - id: court-circuit-district-18
+    name: Eighteenth Circuit Court District
+    counties:
+      - "28039"
+      - "28041"
+      - "28067"
+      - "28153"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "is composed of the following counties: (a) George County; (b) Greene County; (c) Jones County; and (d) Wayne County. (2) There shall be two (2) judges for the Eighteenth Circuit Court District."
+    citation: Miss. Code Ann. § 9-7-47
+  - id: court-circuit-district-19
+    name: Nineteenth Circuit Court District
+    counties:
+      - "28059"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: The Nineteenth Circuit Court District
+    citation: Miss. Code Ann. § 9-7-49
+  - id: court-circuit-district-20
+    name: Twentieth Circuit Court District
+    counties:
+      - "28089"
+      - "28121"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: "The Twentieth Circuit Court District is composed of the following counties: (a) Madison County; and (b) Rankin County."
+    citation: Miss. Code Ann. § 9-7-53
+  - id: court-circuit-district-21
+    name: Twenty-first Circuit Court District
+    counties:
+      - "28033"
+    source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+    quote: Court District shall be composed of DeSoto County.
+    citation: Miss. Code Ann. § 9-7-63
+government_types:
+  - key: county
+    offices:
+      - key: justice-court-judge
+        office_type: justice-of-the-peace
+        applies_to: null
+        title: "{jurisdiction} Justice Court Judge"
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1000-1099/HB1035SG.htm
+          quote: All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.
+          citation: Miss. Code Ann. § 23-15-193
+        term_limit_terms: null
+        schedule: ms_court_justice
+        track_set: ms_court_nonpartisan
+        partisan:
+          value: false
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1000-1099/HB1035SG.htm
+          quote: The board of supervisors shall establish single member election districts in the county for the nonpartisan election of each of the justice court judges
+          citation: Miss. Code Ann. § 9-11-2(2)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: a resident of the county for at least two years before the general election
+            source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+            quote: A qualified elector and a resident of the county in which he or she seeks election for at least two (2) years prior to the general election, a high school graduate or its equivalent, and completion of a course of training required by law within six months of the beginning of the term of office.
+            citation: Miss. Code Ann. § 9-11-3
+          - kind: other
+            value: a high school graduate or its equivalent, with the training course of law completed within six months of the start of the term
+            source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
+            quote: A qualified elector and a resident of the county in which he or she seeks election for at least two (2) years prior to the general election, a high school graduate or its equivalent, and completion of a course of training required by law within six months of the beginning of the term of office.
+            citation: Miss. Code Ann. § 9-11-3
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
