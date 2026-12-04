@@ -57,7 +57,12 @@ government_types:
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
           quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
           citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
-        powers: []
+        powers:
+          - power: jail-and-patrol
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter16/section15.2-1609/
+            quote: 'He shall enforce the law or see that it is enforced in the locality from which he is elected; assist in the judicial process as provided by general law; and be charged with the custody, feeding and care of all prisoners confined in the county or city jail.'
+            citation: 'Va. Code § 15.2-1609'
         pay:
           rule: county_pay
         pay_range: null
@@ -110,7 +115,12 @@ government_types:
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
           quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
           citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
-        powers: []
+        powers:
+          - power: charging-decisions
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter16/section15.2-1627/
+            quote: 'including the duty of prosecuting all warrants, indictments or informations charging a felony, and he may in his discretion, prosecute Class 1, 2 and 3 misdemeanors, or any other violation, the conviction of which carries a penalty of confinement in jail, or a fine of $500 or more, or both such confinement and fine.'
+            citation: 'Va. Code § 15.2-1627(B)'
         pay:
           rule: county_pay
         pay_range: null
@@ -166,7 +176,12 @@ government_types:
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
           quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
           citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title58.1/chapter31/section58.1-3158/
+            quote: 'No treasurer shall permit any public deposit to be deposited with any depository unless it is a "qualified public depository" as defined in § 2.2-4401.'
+            citation: 'Va. Code § 58.1-3158'
         pay:
           rule: county_pay
         pay_range: null
@@ -222,7 +237,12 @@ government_types:
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
           quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
           citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
-        powers: []
+        powers:
+          - power: property-assessment
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title58.1/chapter31/section58.1-3103/
+            quote: 'As part of his duties each commissioner of the revenue shall ascertain and assess, at fair market value, all subjects of taxation in his county or city on the first day of January in each year, except as otherwise provided by law.'
+            citation: 'Va. Code § 58.1-3103'
         pay:
           rule: county_pay
         pay_range: null
@@ -335,7 +355,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -387,7 +427,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -439,7 +499,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -491,7 +571,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -543,7 +643,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -610,7 +730,12 @@ government_types:
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
           quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
           citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
-        powers: []
+        powers:
+          - power: jail-and-patrol
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter16/section15.2-1609/
+            quote: 'He shall enforce the law or see that it is enforced in the locality from which he is elected; assist in the judicial process as provided by general law; and be charged with the custody, feeding and care of all prisoners confined in the county or city jail.'
+            citation: 'Va. Code § 15.2-1609'
         pay:
           rule: county_pay
         pay_range: null
@@ -666,7 +791,12 @@ government_types:
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
           quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
           citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
-        powers: []
+        powers:
+          - power: charging-decisions
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter16/section15.2-1627/
+            quote: 'including the duty of prosecuting all warrants, indictments or informations charging a felony, and he may in his discretion, prosecute Class 1, 2 and 3 misdemeanors, or any other violation, the conviction of which carries a penalty of confinement in jail, or a fine of $500 or more, or both such confinement and fine.'
+            citation: 'Va. Code § 15.2-1627(B)'
         pay:
           rule: county_pay
         pay_range: null
@@ -722,7 +852,12 @@ government_types:
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
           quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
           citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title58.1/chapter31/section58.1-3158/
+            quote: 'No treasurer shall permit any public deposit to be deposited with any depository unless it is a "qualified public depository" as defined in § 2.2-4401.'
+            citation: 'Va. Code § 58.1-3158'
         pay:
           rule: county_pay
         pay_range: null
@@ -778,7 +913,12 @@ government_types:
           source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
           quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
           citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
-        powers: []
+        powers:
+          - power: property-assessment
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title58.1/chapter31/section58.1-3103/
+            quote: 'As part of his duties each commissioner of the revenue shall ascertain and assess, at fair market value, all subjects of taxation in his county or city on the first day of January in each year, except as otherwise provided by law.'
+            citation: 'Va. Code § 58.1-3103'
         pay:
           rule: county_pay
         pay_range: null
@@ -1071,7 +1211,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -1127,7 +1287,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -1183,7 +1363,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -1239,7 +1439,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -1295,7 +1515,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -1351,7 +1591,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -1407,7 +1667,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -1463,7 +1743,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -1519,7 +1819,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -1575,7 +1895,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -1631,7 +1971,27 @@ government_types:
           source_url: 'https://legacylis.virginia.gov/cgi-bin/legp604.exe?201+ful+CHAP0827'
           quote: 'No primary election shall be held for the nomination of candidates for the office of councilman, and candidates shall be nominated only by petition.'
           citation: 'Richmond City Charter § 3.01 (2020 Acts c. 827)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -1687,7 +2047,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -1743,7 +2123,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -1799,7 +2199,27 @@ government_types:
           source_url: 'https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf'
           quote: 'Primary candidate – an individual who is seeking the nomination of a political party by running in a primary'
           citation: 'Department of Elections, June and November 2025 Local Offices Candidate Bulletin'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter22/section15.2-2280/
+            quote: 'Any locality may, by ordinance, classify the territory under its jurisdiction or any substantial portion thereof into districts of such number, shape and size as it may deem best suited to carry out the purposes of this article, and in each district it may regulate, restrict, permit, prohibit, and determine the following'
+            citation: 'Va. Code § 15.2-2280'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall approve the budget and fix a tax rate for the budget year no later than the date on which the fiscal year begins.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter25/section15.2-2503/
+            quote: 'The governing body shall prepare and approve a budget for informative and fiscal planning purposes only, containing a complete itemized and classified plan of all contemplated expenditures and all estimated revenues and borrowings for the locality for the ensuing fiscal year.'
+            citation: 'Va. Code § 15.2-2503'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'No state, county, city, town, or like governmental officer, agent, or governing body is vested with or possesses any authority to recognize any labor union or other employee association as a bargaining agent of any public officers or employees, or to collectively bargain or enter into any collective bargaining contract with any such union or association or its agents with respect to any matter relating to them or their employment or service unless, in the case of a county, city, or town, such authority is provided for or permitted by a local ordinance or by a resolution.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay:
           local: true
         pay_range: null
@@ -1869,7 +2289,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1915,7 +2345,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1961,7 +2401,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2007,7 +2457,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2053,7 +2513,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2099,7 +2569,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2145,7 +2625,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2191,7 +2681,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2237,7 +2737,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2283,7 +2793,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2329,7 +2849,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2375,7 +2905,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2421,7 +2961,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2467,7 +3017,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2513,7 +3073,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2555,7 +3125,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2597,7 +3177,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2639,7 +3229,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2681,7 +3281,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2723,7 +3333,17 @@ government_types:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title22.1/chapter7/section22.1-79/
+            quote: 'Insofar as not inconsistent with state statutes and regulations of the Board, operate and maintain the public schools in the school division and determine the length of the school term, the studies to be pursued, the methods of teaching, and the government to be employed in the schools'
+            citation: 'Va. Code § 22.1-79(5)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter4/section40.1-57.2/
+            quote: 'As used in this section, "county, city, or town" includes any local school board, and "public officers or employees" includes employees of a local school board.'
+            citation: 'Va. Code § 40.1-57.2(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2772,7 +3392,12 @@ statewide:
       source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Gov_LtGov_AttGen_rev_1-28-25.pdf
       quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
       citation: Department of Elections, June and November 2025 Governor, Lieutenant Governor and Attorney General Candidate Bulletin
-    powers: []
+    powers:
+      - power: state-legislation
+        relevance: 2
+        source_url: https://law.lis.virginia.gov/constitution/article5/section6/
+        quote: 'The Governor may veto the bill if he objects to it by returning the bill with his objections to the house in which the bill originated.'
+        citation: 'Va. Const. art. V, § 6(b)(ii)'
     pay:
       kind: salary
       amount_cents: 17500000
@@ -2835,7 +3460,12 @@ statewide:
       source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Gov_LtGov_AttGen_rev_1-28-25.pdf
       quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
       citation: Department of Elections, June and November 2025 Governor, Lieutenant Governor and Attorney General Candidate Bulletin
-    powers: []
+    powers:
+      - power: state-legislation
+        relevance: 1
+        source_url: https://law.lis.virginia.gov/constitution/article5/section14/
+        quote: 'The Lieutenant Governor shall be President of the Senate but shall have no vote except in case of an equal division.'
+        citation: 'Va. Const. art. V, § 14'
     pay:
       kind: salary
       amount_cents: 3632100
@@ -2903,7 +3533,17 @@ statewide:
       source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Gov_LtGov_AttGen_rev_1-28-25.pdf
       quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
       citation: Department of Elections, June and November 2025 Governor, Lieutenant Governor and Attorney General Candidate Bulletin
-    powers: []
+    powers:
+      - power: labor-law-enforcement
+        relevance: 2
+        source_url: https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-29/
+        quote: 'Upon referral from the Commissioner, the Attorney General may investigate and bring a civil action in a court of competent jurisdiction against an employer for a violation of this section'
+        citation: 'Va. Code § 40.1-29(N)'
+      - power: utility-rates
+        relevance: 1
+        source_url: https://law.lis.virginia.gov/vacode/title2.2/chapter5/section2.2-517/
+        quote: "Appear before governmental commissions, agencies, and departments, including the State Corporation Commission, to represent and be heard on behalf of consumers' interests, and investigate such matters relating to such appearance."
+        citation: 'Va. Code § 2.2-517(B)(1)'
     pay:
       kind: salary
       amount_cents: 15000000
@@ -2973,7 +3613,17 @@ legislature:
       citation: 'Appropriation Act, 2026 Va. Acts Spec. Sess. I, ch. 1, Item 1 B.1 (Code of Virginia § 30-19.11)'
     schedule: va_june_primary
     track_set: va_partisan
-    powers: []
+    powers:
+      - power: state-legislation
+        relevance: 2
+        source_url: https://law.lis.virginia.gov/constitution/article4/section1/
+        quote: 'The legislative power of the Commonwealth shall be vested in a General Assembly, which shall consist of a Senate and House of Delegates.'
+        citation: 'Va. Const. art. IV, § 1'
+      - power: state-health-law
+        relevance: 2
+        source_url: https://law.lis.virginia.gov/constitution/article4/section1/
+        quote: 'The legislative power of the Commonwealth shall be vested in a General Assembly, which shall consist of a Senate and House of Delegates.'
+        citation: 'Va. Const. art. IV, § 1'
     eligibility:
       - kind: min_age
         value: '21'
@@ -3034,7 +3684,17 @@ legislature:
       citation: 'Appropriation Act, 2026 Va. Acts Spec. Sess. I, ch. 1, Item 1 B.1 (Code of Virginia § 30-19.11)'
     schedule: va_june_primary
     track_set: va_partisan
-    powers: []
+    powers:
+      - power: state-legislation
+        relevance: 2
+        source_url: https://law.lis.virginia.gov/constitution/article4/section1/
+        quote: 'The legislative power of the Commonwealth shall be vested in a General Assembly, which shall consist of a Senate and House of Delegates.'
+        citation: 'Va. Const. art. IV, § 1'
+      - power: state-health-law
+        relevance: 2
+        source_url: https://law.lis.virginia.gov/constitution/article4/section1/
+        quote: 'The legislative power of the Commonwealth shall be vested in a General Assembly, which shall consist of a Senate and House of Delegates.'
+        citation: 'Va. Const. art. IV, § 1'
     eligibility:
       - kind: min_age
         value: '21'
@@ -3132,7 +3792,12 @@ special_districts:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: soil-water-conservation
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-546/
+            quote: 'Districts are authorized to develop comprehensive programs and plans for the conservation of soil resources, for the control and prevention of soil erosion, for flood prevention or for agricultural and nonagricultural phases of the conservation, development, utilization, and disposal of water within the district.'
+            citation: 'Va. Code § 10.1-546'
         pay: null
         pay_range: null
         benefits: null
@@ -3178,7 +3843,12 @@ special_districts:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: soil-water-conservation
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-546/
+            quote: 'Districts are authorized to develop comprehensive programs and plans for the conservation of soil resources, for the control and prevention of soil erosion, for flood prevention or for agricultural and nonagricultural phases of the conservation, development, utilization, and disposal of water within the district.'
+            citation: 'Va. Code § 10.1-546'
         pay: null
         pay_range: null
         benefits: null
@@ -3224,7 +3894,12 @@ special_districts:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: soil-water-conservation
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-546/
+            quote: 'Districts are authorized to develop comprehensive programs and plans for the conservation of soil resources, for the control and prevention of soil erosion, for flood prevention or for agricultural and nonagricultural phases of the conservation, development, utilization, and disposal of water within the district.'
+            citation: 'Va. Code § 10.1-546'
         pay: null
         pay_range: null
         benefits: null
@@ -3270,7 +3945,12 @@ special_districts:
         schedule: va_november_general
         track_set: va_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: soil-water-conservation
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title10.1/chapter5/section10.1-546/
+            quote: 'Districts are authorized to develop comprehensive programs and plans for the conservation of soil resources, for the control and prevention of soil erosion, for flood prevention or for agricultural and nonagricultural phases of the conservation, development, utilization, and disposal of water within the district.'
+            citation: 'Va. Code § 10.1-546'
         pay: null
         pay_range: null
         benefits: null
