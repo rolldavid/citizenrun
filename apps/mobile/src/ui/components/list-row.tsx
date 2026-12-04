@@ -160,8 +160,14 @@ function ListRowParts({
   const action = trailing?.kind === 'action' ? trailing.node : null;
   const tag = trailing?.kind === 'tag' ? trailing.node : null;
 
+  // An action takes its width off the words, so beside one the title is never cut: it wraps and
+  // the row grows with it. Any other row cuts a long title at two lines.
   const titleText = (
-    <Text role="label" tone={destructive ? 'danger' : 'primary'} numberOfLines={2}>
+    <Text
+      role="label"
+      tone={destructive ? 'danger' : 'primary'}
+      {...(action === null ? { numberOfLines: 2 } : {})}
+    >
       {title}
     </Text>
   );
@@ -307,7 +313,8 @@ function ListRowParts({
 /**
  * C-ListRow: the row of every list. A leading element, a title over one caption line, and one
  * trailing element. A trailing tag goes under the words where the row is too narrow to hold both
- * on one line, and the row grows with it. Standing alone in a list it is a row card, a raised
+ * on one line, and the row grows with it. Beside a trailing action the title is never cut.
+ * Standing alone in a list it is a row card, a raised
  * surface with rounded corners; inside a card or a sheet it stands on that surface. No line is
  * drawn under it in either form. With `onPress` or `href` the whole row is one target that fills
  * under a pointer and while pressed. A row whose trailing element is an action is a target only

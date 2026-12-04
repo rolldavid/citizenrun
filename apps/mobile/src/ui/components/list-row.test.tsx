@@ -415,6 +415,32 @@ describe('ListRow', () => {
     expect(screen.getByText('Filing closes Fri, Nov 27')).toBeTruthy();
   });
 
+  it('beside an action the title is never cut', () => {
+    const long = STATES.longTitle.title;
+    const title = (): Record<string, unknown> | undefined =>
+      texts.props.find((props) => props['children'] === long);
+    const forms: Partial<ListRowProps>[] = [{}, { href: '/dev/gallery' }, { form: 'floating' }];
+    for (const given of forms) {
+      texts.props = [];
+      draw({ title: long, trailing: edit(() => undefined), ...given });
+      // The whole title is drawn, on as many lines as it takes, and the row grows with it.
+      expect(title()).toBeDefined();
+      expect(title()?.['numberOfLines']).toBeUndefined();
+      expect(screen.getByText(long)).toBeTruthy();
+    }
+    // Any other row still cuts a long title at two lines.
+    const others: Partial<ListRowProps>[] = [
+      {},
+      { trailing: { kind: 'chevron' } },
+      { trailing: { kind: 'count', value: 3 } },
+    ];
+    for (const given of others) {
+      texts.props = [];
+      draw({ title: long, href: '/dev/gallery', ...given });
+      expect(title()?.['numberOfLines']).toBe(2);
+    }
+  });
+
   it('a setting or a count at the end of a row is part of its name', () => {
     // What a person reads on the row is what a screen reader and a voice command are given.
     const setting = draw({ href: '/dev/gallery', trailing: { kind: 'value', text: 'System' } });
