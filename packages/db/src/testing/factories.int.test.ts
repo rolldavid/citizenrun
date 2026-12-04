@@ -67,7 +67,18 @@ import {
   makeMoneyPersonCycle,
   makeMoneyReceipt,
   makeMoneyScope,
+  insertLabelChange,
+  insertRecordHold,
+  insertRecordNotice,
+  insertRecordOverride,
+  insertRecordReport,
+  makeLabelChange,
+  makeRecordHold,
+  makeRecordNotice,
+  makeRecordOverride,
+  makeRecordReport,
 } from './index.ts';
+import { uuidFloorAt } from './ids.ts';
 import { nextSequence } from './sequence.ts';
 
 const NOW = new Date('2026-06-15T12:00:00.000Z');
@@ -736,6 +747,11 @@ const FUNDING_TABLES = [
   'money_receipts',
   'money_person_cycles',
   'money_comparisons',
+  'record_reports',
+  'record_holds',
+  'record_overrides',
+  'label_changes',
+  'record_notices',
 ] as const;
 
 async function fundingRowCount(): Promise<number> {
@@ -899,6 +915,101 @@ describe('the funding factories', () => {
       medianCents: null,
     });
     expect(comparison.sourceKey).toMatch(/^fec:C999999[0-9]{2}\|2026\|earmarked_through\|house$/);
+
+    const report = await insertRecordReport(db, {}, ctx);
+    expect(report).toMatchObject({
+      channel: 'app',
+      targetType: 'money_row',
+      targetKey: 'fec:2026:C99999801:C99999901:direct',
+      sourceUrl: 'https://www.fec.gov/data/committee/C99999901/?cycle=2026',
+      sourceHost: 'www.fec.gov',
+      reason: 'wrong_value',
+      status: 'open',
+      electionWindow: false,
+      removalRequestId: null,
+      sourceCheck: null,
+      resolution: null,
+      decidedAt: null,
+      decidedBy: null,
+    });
+    expect(report.targetId).not.toBeNull();
+    expect(report.dueAt.getTime()).toBe(NOW.getTime() + 7 * DAY_MS);
+    const [reporter] = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from users where id = ${report.reporterId}`,
+      'objects',
+    );
+    expect(reporter?.n).toBe(1);
+
+    const hold = await insertRecordHold(db);
+    expect(hold).toMatchObject({
+      targetType: 'money_row',
+      targetKey: 'fec:2026:C99999801:C99999901:direct',
+      status: 'active',
+      placedBy: 'admin',
+      reportId: null,
+      placedByUser: null,
+      releasedAt: null,
+    });
+
+    const override = await insertRecordOverride(db, {
+      targetKey: 'fec:2026:C99999802:C99999902:direct',
+    });
+    expect(override).toMatchObject({
+      targetType: 'money_row',
+      action: 'withdraw',
+      value: { target_type: 'money_row', action: 'withdraw' },
+      sourceUrl: null,
+      status: 'active',
+      retiredAt: null,
+    });
+
+    const change = await insertLabelChange(db, {}, ctx);
+    const [changed] = await db.execute<{ source_key: string }>(
+      sql`select source_key from donor_entities where id = ${change.entityId}`,
+      'objects',
+    );
+    expect(change).toMatchObject({
+      bundleKind: 'money',
+      subjectType: 'entity_display_name',
+      subjectKey: changed?.source_key,
+      oldValue: null,
+      reason: 'owner_review',
+      changedOn: '2026-06-15',
+    });
+    expect(change.newValue).toEqual({
+      display_name: expect.stringMatching(/^Fixture Display [0-9]+$/) as string,
+    });
+    expect(change.sourceKey).toBe(`entity_display_name|${changed?.source_key ?? ''}|2026-06-15|1`);
+    expect(change.id).toBe(civicId('label_changes', change.sourceKey));
+
+    const notice = await insertRecordNotice(db);
+    expect(notice).toMatchObject({
+      kind: 'body_go_live',
+      addressee: 'clerk',
+      delivery: 'no_address',
+      contactRef: null,
+      sentAt: null,
+      sentBy: null,
+    });
+    expect(notice.bodyId).not.toBeNull();
+  });
+
+  it('insertRecordReport carries the marker in its note', async () => {
+    const report = await insertRecordReport(getTestDb());
+    expect(report.note).toBe(`Fixture record report ${marker()}`);
+  });
+
+  it('a dispute row created at a given time takes an id of that time', () => {
+    const createdAt = new Date('2026-06-15T12:00:00.000Z');
+    const ids = [
+      makeRecordReport({ createdAt }).id,
+      makeRecordHold({ createdAt }).id,
+      makeRecordOverride({ createdAt }).id,
+      makeRecordNotice({ createdAt }).id,
+    ];
+    for (const id of ids) {
+      expect(id.slice(0, 13)).toBe(uuidFloorAt(createdAt).slice(0, 13));
+    }
   });
 
   it('each make writes nothing', async () => {
@@ -915,8 +1026,13 @@ describe('the funding factories', () => {
       makeMoneyReceipt(),
       makeMoneyPersonCycle(),
       makeMoneyComparison(),
+      makeRecordReport(),
+      makeRecordHold(),
+      makeRecordOverride(),
+      makeLabelChange(),
+      makeRecordNotice(),
     ];
-    expect(made).toHaveLength(12);
+    expect(made).toHaveLength(17);
     expect(await fundingRowCount()).toBe(0);
     expect(made[1]).toMatchObject({ entityType: 'fec_committee', fecDesignation: 'U' });
   });

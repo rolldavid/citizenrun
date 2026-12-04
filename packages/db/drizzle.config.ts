@@ -5,7 +5,7 @@ import { defineConfig } from 'drizzle-kit';
 // The funding and dispute files are listed beside the index, which never re-exports them (CTL-109).
 export default defineConfig({
   dialect: 'postgresql',
-  schema: ['./src/schema/index.ts', './src/schema/money.ts'],
+  schema: ['./src/schema/index.ts', './src/schema/money.ts', './src/schema/disputes.ts'],
   out: './migrations',
   extensionsFilters: ['postgis'],
 });

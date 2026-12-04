@@ -1,6 +1,8 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
+import { newId } from '@citizenrun/shared';
+import { recordOverrides } from './schema/disputes.ts';
 import { moneyScopes } from './schema/money.ts';
 import {
   getTestDb,
@@ -16,7 +18,12 @@ import {
   insertMoneyReceipt,
   insertMoneyScope,
   insertPerson,
+  insertRecordHold,
+  insertRecordNotice,
+  insertRecordOverride,
+  insertRecordReport,
   makeMoneyScope,
+  makeRecordOverride,
 } from './testing/index.ts';
 import type { EntityRef } from './testing/index.ts';
 
@@ -511,5 +518,225 @@ describe('the funding tables', () => {
           .values({ ...makeMoneyScope(), periods: sql`null` }),
       ),
     ).toMatchObject({ code: NOT_NULL_VIOLATION, column: 'periods' });
+  });
+});
+
+/** A fixture person key with the split-hold suffix, and a Funding "none" key of the same person. */
+const SPLIT_KEY = 'fixture:zz-person-1|*';
+const FUNDING_NONE_KEY = 'fixture:zz-person-1|federal|2026|direct';
+/** A contact pointer into a private run file, as the notice log stores it. */
+const CONTACT_REF = '20261116T120000Z/1';
+
+describe('the dispute tables', () => {
+  it('one active hold per measure', async () => {
+    const db = getTestDb();
+    const measureId = newId();
+    await insertRecordHold(db, {
+      targetType: 'measure_label',
+      targetId: measureId,
+      measureId,
+      targetKey: 'fixture:measure-1',
+    });
+    expect(
+      await refusal(
+        insertRecordHold(db, {
+          targetType: 'measure_label',
+          targetId: measureId,
+          measureId,
+          targetKey: 'fixture:measure-1-again',
+        }),
+      ),
+    ).toMatchObject({ code: UNIQUE_VIOLATION, constraint: 'record_holds_one_measure' });
+    // A released hold no longer counts.
+    await db.execute(
+      sql`update record_holds set status = 'released', released_at = now(), release_reason = 'admin'
+          where measure_id = ${measureId}`,
+    );
+    await insertRecordHold(db, {
+      targetType: 'measure_label',
+      targetId: measureId,
+      measureId,
+      targetKey: 'fixture:measure-1-again',
+    });
+    expect(
+      await countOf(
+        sql`select count(*)::int as n from record_holds
+            where measure_id = ${measureId} and status = 'active'`,
+      ),
+    ).toBe(1);
+  });
+
+  it('checks that a null could pass', async () => {
+    const db = getTestDb();
+    await expectCheck(
+      insertRecordReport(db, { resolution: 'not_supported' }),
+      'record_reports_check_shape_check',
+    );
+    await expectCheck(
+      insertRecordOverride(db, {
+        status: 'retired',
+        retiredAt: new Date(),
+        retireReason: 'carried_by_bundle',
+        retiredByBundleId: null,
+      }),
+      'record_overrides_bundle_check',
+    );
+  });
+
+  it('fixed only on a money row or a vote whose source differs', async () => {
+    const db = getTestDb();
+    const checkedAt = new Date();
+    const measureId = newId();
+    await expectCheck(
+      insertRecordReport(db, {
+        targetType: 'measure_label',
+        targetId: measureId,
+        measureId,
+        targetKey: 'fixture:measure-2',
+        sourceCheck: 'source_differs',
+        sourceCheckedAt: checkedAt,
+        resolution: 'fixed',
+      }),
+      'record_reports_check_shape_check',
+    );
+    await expectCheck(
+      insertRecordReport(db, { sourceCheck: 'supported', sourceCheckedAt: checkedAt }),
+      'record_reports_check_shape_check',
+    );
+    const upheld = await insertRecordReport(db, {
+      sourceCheck: 'source_differs',
+      sourceOfficialValue: { amount_net_cents: 250000 },
+      sourceCheckedAt: checkedAt,
+      resolution: 'fixed',
+      status: 'upheld',
+      decidedAt: checkedAt,
+      decidedBy: null,
+    });
+    expect(upheld).toMatchObject({ status: 'upheld', resolution: 'fixed', decidedBy: null });
+  });
+
+  it('reasons and funding none targets', async () => {
+    const db = getTestDb();
+    await expectCheck(insertRecordReport(db, { reason: 'motive' }), 'record_reports_reason_check');
+    await expectCheck(
+      insertRecordReport(db, {
+        targetType: 'funding_none',
+        targetId: null,
+        personId: null,
+        targetKey: FUNDING_NONE_KEY,
+      }),
+      'record_reports_target_check',
+    );
+    await expectCheck(
+      insertRecordReport(db, {
+        targetType: 'funding_none',
+        targetId: newId(),
+        personId: newId(),
+        targetKey: FUNDING_NONE_KEY,
+      }),
+      'record_reports_target_check',
+    );
+    await insertRecordReport(db, {
+      targetType: 'funding_none',
+      targetId: null,
+      personId: newId(),
+      targetKey: FUNDING_NONE_KEY,
+    });
+  });
+
+  it('split and funding none holds', async () => {
+    const db = getTestDb();
+    const personId = newId();
+    await insertRecordHold(db, {
+      targetType: 'claim',
+      targetId: null,
+      personId,
+      targetKey: SPLIT_KEY,
+      placedBy: 'split',
+    });
+    await insertRecordHold(db, {
+      targetType: 'funding_none',
+      targetId: null,
+      personId,
+      targetKey: FUNDING_NONE_KEY,
+    });
+    await expectCheck(
+      insertRecordHold(db, {
+        targetType: 'claim',
+        targetId: null,
+        personId,
+        targetKey: 'fixture:zz-person-1|fixture-claim-1',
+      }),
+      'record_holds_target_check',
+    );
+    await expectCheck(
+      insertRecordHold(db, { placedBy: 'pipeline', targetKey: 'fixture:row-placed' }),
+      'record_holds_placed_by_check',
+    );
+    await expectCheck(
+      insertRecordHold(db, {
+        status: 'released',
+        releasedAt: new Date(),
+        releaseReason: 'report_rejected',
+        targetKey: 'fixture:row-released',
+      }),
+      'record_holds_release_reason_check',
+    );
+    expect(await countOf(sql`select count(*)::int as n from record_holds`)).toBe(2);
+  });
+
+  it('override actions and retire reasons', async () => {
+    const db = getTestDb();
+    await expectCheck(
+      insertRecordOverride(db, { action: 'hide' }),
+      'record_overrides_action_check',
+    );
+    expect(
+      await refusal(
+        db.insert(recordOverrides).values({ ...makeRecordOverride(), value: sql`null` }),
+      ),
+    ).toMatchObject({ code: NOT_NULL_VIOLATION, column: 'value' });
+    await expectCheck(
+      insertRecordOverride(db, {
+        status: 'retired',
+        retiredAt: new Date(),
+        retireReason: 'bundle_carried',
+      }),
+      'record_overrides_retired_check',
+    );
+    const withdrawn = await insertRecordOverride(db, {
+      status: 'retired',
+      retiredAt: new Date(),
+      retireReason: 'withdrawn',
+    });
+    expect(withdrawn.status).toBe('retired');
+  });
+
+  it('notice shapes', async () => {
+    const db = getTestDb();
+    await insertRecordNotice(db, { delivery: 'email', contactRef: CONTACT_REF });
+    await insertRecordNotice(db, { delivery: 'web_form', contactRef: CONTACT_REF });
+    await expectCheck(
+      insertRecordNotice(db, {
+        delivery: 'email',
+        contactRef: CONTACT_REF,
+        sentAt: new Date(),
+        failure: 'bounced',
+      }),
+      'record_notices_sent_check',
+    );
+    await expectCheck(
+      insertRecordNotice(db, {
+        delivery: 'web_form',
+        contactRef: CONTACT_REF,
+        failure: 'send_failed',
+      }),
+      'record_notices_sent_check',
+    );
+    await expectCheck(
+      insertRecordNotice(db, { delivery: 'email', contactRef: `${newId()}/1` }),
+      'record_notices_contact_ref_check',
+    );
+    expect(await countOf(sql`select count(*)::int as n from record_notices`)).toBe(2);
   });
 });

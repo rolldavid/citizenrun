@@ -25,6 +25,10 @@ import {
   insertPushTicket,
   insertPushToken,
   insertRateCounter,
+  insertRecordHold,
+  insertRecordNotice,
+  insertRecordOverride,
+  insertRecordReport,
   insertUnmatchedFiling,
   insertUpload,
   insertUser,
@@ -63,6 +67,8 @@ export type EveryKind = {
     fieldReportId: string;
     adminActionId: string;
     unmatchedFilingId: string;
+    recordReportId: string;
+    decidedRecordReportId: string;
   };
   /** The run and notification rows: the user's, and the other user's that must survive. */
   run: EveryKindRun;
@@ -100,6 +106,10 @@ type EveryKindCivic = {
   fieldReportId: string;
   adminActionId: string;
   unmatchedFilingId: string;
+  /** The record report the user filed. */
+  recordReportId: string;
+  /** The other user's record report, which the user decided as an admin. */
+  decidedRecordReportId: string;
 };
 
 /** The scenario while its steps run: each step adds its rows, objects and forbidden values. */
@@ -170,6 +180,8 @@ export async function everyKindUsers(
       fieldReportId: '',
       adminActionId: '',
       unmatchedFilingId: '',
+      recordReportId: '',
+      decidedRecordReportId: '',
     },
     run: {
       privateDeclarationId: '',
@@ -594,6 +606,67 @@ export async function everyKindPushTickets(build: EveryKindBuild): Promise<void>
   build.run.otherTicketId = theirs.id;
 }
 
+/**
+ * `record_reports`, `record_holds`, `record_overrides`, `record_notices`: the user's report on a
+ * money row, the note carrying the run marker; and, as if the user were an admin, the other
+ * user's report the user upheld, a hold the user placed and released, an override the user wrote,
+ * one the user withdrew, and a notice the user sent by hand.
+ */
+export async function everyKindRecordReports(build: EveryKindBuild): Promise<void> {
+  const ctx = { now: build.now };
+  const key = (part: string): string => `fixture:every-kind-${String(build.seq)}:${part}`;
+  const own = await insertRecordReport(
+    build.db,
+    { reporterId: build.user.id, targetKey: key('reported'), createdAt: build.now },
+    ctx,
+  );
+  const decided = await insertRecordReport(
+    build.db,
+    {
+      reporterId: build.other.id,
+      targetKey: key('decided'),
+      status: 'upheld',
+      decidedAt: build.now,
+      decidedBy: build.user.id,
+      createdAt: build.now,
+    },
+    ctx,
+  );
+  await insertRecordHold(build.db, {
+    reportId: decided.id,
+    targetKey: key('decided'),
+    status: 'released',
+    placedByUser: build.user.id,
+    releasedAt: build.now,
+    releasedBy: build.user.id,
+    releaseReason: 'admin',
+    createdAt: build.now,
+  });
+  await insertRecordOverride(build.db, {
+    reportId: decided.id,
+    targetKey: key('decided'),
+    createdBy: build.user.id,
+    createdAt: build.now,
+  });
+  await insertRecordOverride(build.db, {
+    targetKey: key('withdrawn'),
+    status: 'retired',
+    retiredAt: build.now,
+    retireReason: 'withdrawn',
+    withdrawnBy: build.user.id,
+    createdAt: build.now,
+  });
+  await insertRecordNotice(build.db, {
+    delivery: 'web_form',
+    contactRef: '20261116T120000Z/1',
+    sentAt: build.now,
+    sentBy: build.user.id,
+    createdAt: build.now,
+  });
+  build.civic.recordReportId = own.id;
+  build.civic.decidedRecordReportId = decided.id;
+}
+
 /** The steps after `users`, in table order. */
 export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void>)[] = [
   everyKindAuthIdentities,
@@ -616,6 +689,7 @@ export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void
   everyKindNotifications,
   everyKindPushTokens,
   everyKindPushTickets,
+  everyKindRecordReports,
 ];
 
 /** Gives one user a row of every kind of owned data that exists, and a second user rows of their own. One step function per table. */
