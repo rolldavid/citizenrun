@@ -170,6 +170,8 @@ describe('the command line', () => {
         'waves',
         'filings',
         'filings replay',
+        'coverage',
+        'second-pass',
       ].sort(),
     );
   });
@@ -672,5 +674,66 @@ describe('the data files at the start of every command', () => {
       ),
     );
     expect(bucketCalls.calls).toEqual([]);
+  });
+});
+
+describe('coverage and second-pass', () => {
+  const noEnv = {
+    loadEnv: () => {
+      throw new Error('a usage error reads no environment');
+    },
+  };
+
+  it('coverage without --version, or with a version that is not one, exits 2 before the environment', async () => {
+    const { deps } = fixtureDeps(noEnv);
+    expect(await main(['coverage'], deps)).toBe(2);
+    expect(await main(['coverage', '--version', 'not-a-version'], deps)).toBe(2);
+    expect(
+      await main(['coverage', '--version', '20990101T000000Z-full', '--kind', 'x'], deps),
+    ).toBe(2);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('second-pass with no endpoint prints that it skipped and exits 0', async () => {
+    const { deps, lines } = fixtureDeps();
+    expect(await main(['second-pass'], deps)).toBe(0);
+    expect(printed).toContain('skipped: no endpoint');
+    expect(events(lines, 'second_pass.skipped')).toHaveLength(1);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('second-pass exits 2 for an endpoint off this machine, no model or an unknown flag', async () => {
+    const { deps } = fixtureDeps();
+    expect(
+      await main(
+        ['second-pass', '--endpoint', 'https://models.example.com/v1', '--model', 'x'],
+        deps,
+      ),
+    ).toBe(2);
+    expect(await main(['second-pass', '--endpoint', 'http://127.0.0.1:9/v1'], deps)).toBe(2);
+    expect(await main(['second-pass', '--state', 'NC'], deps)).toBe(2);
+    expect(await main(['second-pass', '--pages', '3'], deps)).toBe(2);
+    expect(printed).not.toContain('skipped: no endpoint');
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('second-pass reads LOCAL_LLM_ENDPOINT and LOCAL_LLM_MODEL, and a flag wins over each', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errors.push(parts.map(String).join(' '));
+    });
+    const { deps } = fixtureDeps({
+      loadEnv: (envLog) =>
+        loadEnv({ ...FIXTURE_ENV, LOCAL_LLM_ENDPOINT: 'https://models.example.com/v1' }, envLog),
+    });
+    // The variable's endpoint is refused as off this machine, so it was read.
+    expect(await main(['second-pass', '--model', 'x'], deps)).toBe(2);
+    // A local flag in its place gets past the endpoint and stops at the missing model.
+    expect(await main(['second-pass', '--endpoint', 'http://localhost:9/v1'], deps)).toBe(2);
+    expect(errors).toEqual([
+      expect.stringContaining('endpoint_not_local'),
+      expect.stringContaining('no_model'),
+    ]);
+    expect(printed).not.toContain('skipped: no endpoint');
   });
 });

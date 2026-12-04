@@ -8,6 +8,7 @@ import { rulesFor, toDayNumber } from '@citizenrun/rules';
 import { createLogger } from '@citizenrun/shared';
 import type { LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
+import { CoverageReportError, runCoverageReport } from './bundle/coverage-report.ts';
 import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleDeps, BundleRunResult } from './bundle/writer.ts';
 import {
@@ -29,6 +30,8 @@ import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './f
 import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
 import { EnvError, loadEnv } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
+import { LocalSecondPassError, runLocalSecondPass } from './extract/second-pass-local.ts';
+import type { BakeoffScore, LocalSecondPassResult } from './extract/second-pass-local.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
 import type { PipelineEnv } from './env.ts';
 import { parseArgs, UsageError } from './lib/args.ts';
@@ -838,6 +841,164 @@ function replayCommand(deps: CliDeps): Command {
   };
 }
 
+const COVERAGE_USAGE = 'coverage --version <v> [--out <path>] [--dry-run]';
+const COVERAGE_FLAGS: ReadonlySet<string> = new Set(['version', 'out']);
+
+/** True when `version` is a bundle version the bucket's key layout accepts. */
+function isBundleVersion(version: string): boolean {
+  try {
+    bucketKeys.coverage(version);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * `coverage --version <v>` (PIPE-coverage-report): writes reports/coverage/<v>.md and, with
+ * `--out`, a copy on the local disk (a relative path from the repository root). Prints the report's
+ * key and each left-out jurisdiction and office type; exit 1 while either list is not empty or the
+ * report cannot be made, 2 on a usage error.
+ */
+const coverageCommand: Command = {
+  name: 'coverage',
+  usage: COVERAGE_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    const version = args.flags.get('version');
+    if (
+      [...args.flags.keys()].some((flag) => !COVERAGE_FLAGS.has(flag)) ||
+      args.states !== null ||
+      version === undefined ||
+      !isBundleVersion(version)
+    ) {
+      console.error(`usage: pnpm run pipeline ${COVERAGE_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const out = args.flags.get('out');
+    let result: Awaited<ReturnType<typeof runCoverageReport>>;
+    try {
+      result = await runCoverageReport(ctx, {
+        version: args.flags.get('version') ?? '',
+        out: out === undefined ? null : isAbsolute(out) ? out : resolve(repoRoot(), out),
+        dryRun: args.dryRun,
+      });
+    } catch (error) {
+      if (error instanceof CoverageReportError) {
+        // A fixed error code and the object's key: never a value.
+        const failure = `coverage.${error.code}`;
+        console.error(`${failure} ${error.objectKey}`);
+        return 1;
+      }
+      throw error;
+    }
+    console.log(result.reportKey);
+    for (const jurisdiction of result.leftOut.jurisdictions) {
+      console.log(`left out: jurisdiction ${jurisdiction}`);
+    }
+    for (const officeType of result.leftOut.officeTypes) {
+      console.log(`left out: office type ${officeType}`);
+    }
+    const leftOut = result.leftOut.jurisdictions.length + result.leftOut.officeTypes.length;
+    return leftOut > 0 ? 1 : 0;
+  },
+};
+
+const SECOND_PASS_USAGE =
+  'second-pass [--endpoint <url>] [--model <name>] [--texts <file> --out <dir> [--labels <file>]] [--dry-run]';
+const SECOND_PASS_FLAGS: ReadonlySet<string> = new Set([
+  'endpoint',
+  'model',
+  'texts',
+  'labels',
+  'out',
+]);
+
+/** The bake-off's score: one row per field, then the totals. */
+function scoreLines(score: BakeoffScore): string[] {
+  const fields = Object.keys(score.byField).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  const width = Math.max('field'.length, 'total'.length, ...fields.map((field) => field.length));
+  const lines = [`${'field'.padEnd(width)}  labelled  matched`];
+  for (const field of fields) {
+    const row = score.byField[field] ?? { labelled: 0, matched: 0 };
+    lines.push(
+      `${field.padEnd(width)}  ${String(row.labelled).padStart(8)}  ${String(row.matched).padStart(7)}`,
+    );
+  }
+  lines.push(
+    `${'total'.padEnd(width)}  ${String(score.labelled).padStart(8)}  ${String(score.matched).padStart(7)}`,
+    `wrong ${String(score.wrong)}, missed ${String(score.missed)}, extra ${String(score.extra)}, score ${score.score.toFixed(4)}`,
+  );
+  return lines;
+}
+
+/** What `second-pass` prints for its result. */
+function secondPassLines(result: LocalSecondPassResult): string[] {
+  switch (result.kind) {
+    case 'skipped':
+      return ['skipped: no endpoint'];
+    case 'queue':
+      return [
+        `second-pass ${result.model} (quantisation ${result.quantisation ?? 'not known'}): handled ${String(result.handled)}, failed ${String(result.failed)}, left ${String(result.left)}`,
+      ];
+    case 'bakeoff':
+      return [
+        `bake-off ${result.model} (quantisation ${result.quantisation ?? 'not known'}): ${String(result.pages)} pages`,
+        ...(result.score === null ? ['no labels: no score'] : scoreLines(result.score)),
+      ];
+  }
+}
+
+/**
+ * `second-pass` (PIPE-local-second-pass, D-287): the flags, else LOCAL_LLM_ENDPOINT and
+ * LOCAL_LLM_MODEL. Skipped (exit 0) while no endpoint is set; exit 2 for an endpoint off this
+ * machine, no model or bad arguments, 1 when the model server keeps failing.
+ */
+const secondPassCommand: Command = {
+  name: 'second-pass',
+  usage: SECOND_PASS_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (
+      [...args.flags.keys()].some((flag) => !SECOND_PASS_FLAGS.has(flag)) ||
+      args.states !== null
+    ) {
+      console.error(`usage: pnpm run pipeline ${SECOND_PASS_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const flag = (name: string): string | null => args.flags.get(name) ?? null;
+    let result: LocalSecondPassResult;
+    try {
+      result = await runLocalSecondPass(ctx, {
+        endpoint: flag('endpoint') ?? ctx.env.LOCAL_LLM_ENDPOINT ?? null,
+        model: flag('model') ?? ctx.env.LOCAL_LLM_MODEL ?? null,
+        texts: flag('texts'),
+        labels: flag('labels'),
+        out: flag('out'),
+        dryRun: args.dryRun,
+      });
+    } catch (error) {
+      if (error instanceof LocalSecondPassError) {
+        // The error's fixed text, which names no endpoint, model or value.
+        const reason = error.message;
+        console.error(`second-pass: ${reason}`);
+        return error.code === 'server_failing' ? 1 : 2;
+      }
+      throw error;
+    }
+    for (const line of secondPassLines(result)) {
+      console.log(line);
+    }
+    return 0;
+  },
+};
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -1085,6 +1246,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     wavesCommand,
     filingsCommand(deps),
     replayCommand(deps),
+    coverageCommand,
+    secondPassCommand,
   ];
 }
 
