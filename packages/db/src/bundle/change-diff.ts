@@ -1,6 +1,6 @@
 import type { DeadlineChange } from '@citizenrun/shared';
 
-// The comparison of PIPE-loader-change-events rule 1 (R-057): what a declaration's run
+// The comparison of PIPE-loader-change-events rule 1: what a declaration's run
 // plan shows, live against staged. Pure: no database, no clock.
 
 export type TrackKind = 'party_primary' | 'independent' | 'nonpartisan' | 'write_in' | 'incumbent';
@@ -33,7 +33,7 @@ export type DeclarationSide = {
 export type OverridableColumn =
   'filing_fee_cents' | 'signatures_required' | 'where_to_file' | 'eligibility';
 
-/** Every track of the next fileable election, in the order of the change list (R-057). */
+/** Every track of the next fileable election, in the order of the change list. */
 const EVERY_TRACK: readonly TrackKind[] = [
   'party_primary',
   'independent',

@@ -1,5 +1,5 @@
 // Two device zones for a run: one inside quiet hours for the whole run and one outside them
-// (04 section 4.5; TEST-quiet-hours).
+// (TEST-quiet-hours).
 import { isQuietHour, nextQuietEnd } from '@citizenrun/shared';
 import { SmokePreconditionError } from './lib.ts';
 

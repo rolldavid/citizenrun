@@ -1,4 +1,4 @@
-// Texas's run-plan templates (PIPE-runplan-format, PIPE-state-pilots-runplan, R-063): the generic
+// Texas's run-plan templates (PIPE-runplan-format, PIPE-state-pilots-runplan): the generic
 // steps with the Election Code's notes, and the campaign treasurer step. Dates, fees, signatures and
 // where to file come from the track (L-run-plan step 4); a step's anchor differs from the generic one
 // only where its note quotes the rule that sets it.

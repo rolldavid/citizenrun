@@ -1,5 +1,5 @@
-// The two direct actions the smoke tool takes on the seeded stack (04 section 1.13 "Stack
-// actions"): one bundle load from disk through the load core, and one notify.deadlines job.
+// The two direct actions the smoke tool takes on the seeded stack: one bundle load from disk
+// through the load core, and one notify.deadlines job.
 //   <repo>/node_modules/.bin/tsx src/testing/stack-actions.ts load-bundle --database-url <url> --manifest <dir>/full/manifest.json
 //   <repo>/node_modules/.bin/tsx src/testing/stack-actions.ts send-job --database-url <url> --queue notify.deadlines
 // It refuses every database but the seeded stack's and any manifest inside the repository before
@@ -21,7 +21,7 @@ import { createWorkerDb } from '../lib/db.ts';
 import type { Bucket } from '../lib/storage.ts';
 
 export const SEEDED_DATABASE_NAME = 'citizenrun_e2e';
-/** The compose store's public development constants that the seeded worker gets (01 sections 6.4 and 8.1). */
+/** The compose store's public development constants that the seeded worker gets. */
 export const SEEDED_MEDIA_BUCKET = {
   name: 'e2e-media',
   endpoint: 'http://localhost:8333',
@@ -260,7 +260,7 @@ async function sendDeadlinesJob(
     const enqueue = createEnqueue(boss);
     let jobId = await enqueue(action.queue, {});
     if (jobId === null) {
-      // The queue's policy refused the send while another such job waits (04 section 1.6).
+      // The queue's policy refused the send while another such job waits.
       await delay(SEND_RETRY_MS);
       jobId = await enqueue(action.queue, {});
     }
