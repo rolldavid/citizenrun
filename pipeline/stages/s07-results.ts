@@ -1,6 +1,8 @@
 // Stage 7, results (PIPE-results-money): MEDSL precinct returns of the 2018 to
 // 2024 general elections as B-results rows for federal, statewide and legislative offices. Stage 7
 // owns `results` and writes no facts. The district overlap runs in a scratch PostGIS database.
+// The state part adds the official exports of North Carolina, Washington, Louisiana and Virginia
+// (PIPE-results-state, D-322) to the same file, keeping the other part's rows.
 import { join } from 'node:path';
 import {
   BDistrictSchema,
@@ -9,14 +11,22 @@ import {
   RefIdSchema,
   text,
 } from '@citizenrun/shared';
+import { BResultSchema } from '@citizenrun/shared';
 import type { BDistrict, BResult, ElectionKind, TurnoutClass } from '@citizenrun/shared';
 import { classifyTurnout } from '@citizenrun/rules';
 import { z } from 'zod';
-import { loadMedslOfficeMap, loadParties } from '../lib/data-files.ts';
+import { loadParseContext } from '../filings/context.ts';
+import {
+  loadMedslOfficeMap,
+  loadParties,
+  loadSources,
+  sourceHostRules,
+} from '../lib/data-files.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
 import { normaliseParty } from '../lib/party.ts';
 import { dataDir } from '../lib/paths.ts';
-import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import { readStageMeta, runStage } from '../lib/runner.ts';
+import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
 import { scratchServerUrl, withScratchDb } from '../lib/scratch-db.ts';
 import { readYamlFile } from '../lib/yaml.ts';
 import { datasetEntry } from '../sources/dataset.ts';
@@ -29,6 +39,16 @@ import {
   readMedslRows,
 } from '../sources/medsl.ts';
 import type { MedslRow, MedslYear, MedslYearSource } from '../sources/medsl.ts';
+import {
+  RESULTS_STATES,
+  ResultsFormatError,
+  STATE_RESULTS_SOURCES,
+  isStateExportRow,
+  mergeResultRows,
+  runStateResults,
+} from '../sources/state-results/index.ts';
+import { listStoredExports, readTallies } from '../sources/state-results/store.ts';
+import type { ResultsState } from '../sources/state-results/index.ts';
 import { loadPastLayer, pastDataset } from '../sources/tiger-past.ts';
 import type { PastLayer } from '../sources/tiger-past.ts';
 import {
@@ -52,6 +72,7 @@ import {
 import type { DateOffices, MapContext, MapOffice, Unmapped } from './s07-results-map.ts';
 import { computeOverlap } from './s07-results-overlap.ts';
 import type { CurrentShape, PastShape } from './s07-results-overlap.ts';
+import { CERTIFICATION_FILE, CertificationRowSchema } from './deadlines/certification.ts';
 import { loadStateElections } from './shared/elections-io.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
@@ -67,7 +88,41 @@ export const S07_RESULTS_FILES = Object.freeze({
 /** The blocking check: at least one MEDSL year was read for the state. */
 export const MEDSL_YEARS_CHECK = 'medsl_years';
 
-export type S07ResultsDeps = { readonly withScratchDb: typeof withScratchDb };
+/** The blocking check of the state part: the export could be read in the stored format. */
+export const RESULTS_EXPORT_FORMAT_CHECK = 'results_export_format';
+
+/** The check of the state part, with the export's counts as JSON (PIPE-results-state). */
+export const RESULTS_EXPORT_CHECK = 'results_export';
+
+/** Which part a run makes: `medsl`, `state` (the four exports) or `all` (MEDSL first). */
+export type ResultsPart = NonNullable<StageOptions['part']>;
+
+export type S07ResultsDeps = {
+  readonly withScratchDb: typeof withScratchDb;
+  /** The state exports' run; runStateResults unless a test gives another. */
+  readonly runStateResults?: typeof runStateResults;
+  /** The hosts of data/sources.yaml entries with `results_host: true`. */
+  readonly resultsHosts?: () => Promise<ReadonlySet<string>>;
+  /** Reads the newest stored export of the state; rejects with ResultsFormatError when it is not of its format. */
+  readonly readNewestExport?: (ctx: RunContext, state: ResultsState) => Promise<void>;
+};
+
+/**
+ * Reads the newest stored export's tallies (the cache, or a fresh parse); a ResultsFormatError on
+ * that date is the state part's failure. Older dates that fail are counted in `results_export:<ST>`.
+ */
+async function readNewestExport(ctx: RunContext, state: ResultsState): Promise<void> {
+  const source = STATE_RESULTS_SOURCES[state];
+  if (source.status === 'robots') {
+    return;
+  }
+  const newest = [...(await listStoredExports(ctx, source))].sort((a, b) =>
+    byteOrder(b.date, a.date),
+  )[0];
+  if (newest !== undefined) {
+    await readTallies(ctx, source, newest);
+  }
+}
 
 export const UnmappedRowSchema = z.strictObject({
   source_key: z.string().min(1).max(4500),
@@ -623,22 +678,263 @@ export function makeS07Results(deps: S07ResultsDeps): StageModule {
   return {
     id: 's07-results',
     milestone: 3,
-    blockingChecks: [MEDSL_YEARS_CHECK],
+    blockingChecks: [MEDSL_YEARS_CHECK, RESULTS_EXPORT_FORMAT_CHECK],
     async states(ctx) {
       return (await listStageStates(ctx, 's02-known')).filter((state) => state !== 'US');
     },
     async run(ctx, state, opts): Promise<StageResult> {
-      return runState(ctx, state, opts, deps);
+      return runPart(ctx, state, opts, deps);
     },
   };
 }
 
-async function runState(
+/** True for a state with a results export. */
+export function isResultsState(state: string): state is ResultsState {
+  return (RESULTS_STATES as readonly string[]).includes(state);
+}
+
+/**
+ * Runs the results stage over `states` for one part. The state part runs only for the four export
+ * states: any other state is skipped with a `stage.done` line and no file, its output untouched.
+ */
+export async function runResults(
+  module: StageModule,
+  ctx: RunContext,
+  states: readonly string[] | 'all',
+  opts: { dryRun: boolean; part: ResultsPart },
+): ReturnType<typeof runStage> {
+  if (opts.part !== 'state') {
+    return runStage(module, ctx, states, opts);
+  }
+  const list = states === 'all' ? await module.states(ctx) : states;
+  for (const state of list.filter((code) => !isResultsState(code))) {
+    ctx.log.info('stage.done', {
+      stage: module.id,
+      state,
+      runId: ctx.runId,
+      durationMs: 0,
+      fileRows: {},
+      dryRun: opts.dryRun,
+      part: opts.part,
+    });
+  }
+  const selected = list.filter((code) => isResultsState(code));
+  if (selected.length === 0) {
+    return { exitCode: 0, summaries: [] };
+  }
+  return runStage(module, ctx, selected, opts);
+}
+
+type Check = { name: string; passed: boolean; detail: string };
+type Datasets = Record<string, { edition: string; downloaded_on: string; source_url: string }>;
+/** A row of the previous output as stored, with its parsed form for decisions. */
+type StoredRow = { readonly raw: Readonly<Record<string, unknown>>; readonly row: BResult };
+
+const StoredRowSchema = z.record(z.string(), z.unknown());
+
+/** The previous complete output of the state: its results as stored, its other files, checks and datasets. */
+async function previousOutput(ctx: RunContext, state: string) {
+  const meta = await readStageMeta(ctx.bucket, 's07-results', state);
+  const stored = (await loadStageRows(ctx, 's07-results', state, 'results', StoredRowSchema)) ?? [];
+  const results: StoredRow[] = stored.map((raw) => ({ raw, row: BResultSchema.parse(raw) }));
+  return {
+    results,
+    unmapped: (await loadStageRows(ctx, 's07-results', state, 'unmapped', StoredRowSchema)) ?? [],
+    coverage: (await loadStageRows(ctx, 's07-results', state, 'coverage', StoredRowSchema)) ?? [],
+    checks: meta?.checks ?? [],
+    datasets: meta?.datasets ?? {},
+  };
+}
+
+async function defaultResultsHosts(): Promise<ReadonlySet<string>> {
+  return new Set(sourceHostRules(await loadSources()).resultsHosts);
+}
+
+/** The state-export source ids, whose `datasets` entries belong to the state part. */
+const STATE_EXPORT_DATASETS: ReadonlySet<string> = new Set([
+  'nc-enrs',
+  'wa-results',
+  'la-results',
+  'va-results',
+]);
+
+function isExportCheck(name: string): boolean {
+  return (
+    name === RESULTS_EXPORT_CHECK ||
+    name.startsWith(`${RESULTS_EXPORT_CHECK}:`) ||
+    name.startsWith(`${RESULTS_EXPORT_FORMAT_CHECK}:`)
+  );
+}
+
+/**
+ * Merges MEDSL rows with state-export rows on one key (a certified state row wins) and gives each
+ * row back as it was stored when it came from the previous output, so a kept row is byte for byte.
+ */
+function mergeStored(
+  medsl: readonly (StoredRow | BResult)[],
+  state: readonly (StoredRow | BResult)[],
+): Readonly<Record<string, unknown>>[] {
+  const raw = new Map<BResult, Readonly<Record<string, unknown>>>();
+  const parsed = (list: readonly (StoredRow | BResult)[]): BResult[] =>
+    list.map((item) => {
+      if ('raw' in item && 'row' in item) {
+        raw.set(item.row, item.raw);
+        return item.row;
+      }
+      return item;
+    });
+  return mergeResultRows(parsed(medsl), parsed(state)).map((row) => raw.get(row) ?? row);
+}
+
+/** The state part of one export state (PIPE-results-state): its rows, check and dataset. */
+async function statePart(
+  ctx: RunContext,
+  state: ResultsState,
+  deps: S07ResultsDeps,
+): Promise<
+  | { kind: 'failed'; check: Check }
+  | { kind: 'rows'; rows: readonly BResult[]; checks: Check[]; datasets: Datasets }
+> {
+  const certification = new Map(
+    (
+      (await loadStageRows(
+        ctx,
+        's05-deadlines',
+        state,
+        CERTIFICATION_FILE,
+        CertificationRowSchema,
+      )) ?? []
+    ).map((row) => [row.election_key, row.date] as const),
+  );
+  try {
+    const outcome = await (deps.runStateResults ?? runStateResults)(ctx, state, {
+      parseContext: await loadParseContext(ctx, state, ctx.today),
+      certificationByElectionKey: certification,
+    });
+    await (deps.readNewestExport ?? readNewestExport)(ctx, state);
+    return {
+      kind: 'rows',
+      rows: outcome.rows,
+      checks: [
+        outcome.check,
+        { name: `${RESULTS_EXPORT_FORMAT_CHECK}:${state}`, passed: true, detail: 'read' },
+      ],
+      datasets: { ...outcome.datasets },
+    };
+  } catch (error) {
+    if (!(error instanceof ResultsFormatError)) {
+      throw error;
+    }
+    ctx.log.warn('results_export.format', { state, source: error.source });
+    return {
+      kind: 'failed',
+      check: { name: `${RESULTS_EXPORT_FORMAT_CHECK}:${state}`, passed: false, detail: 'format' },
+    };
+  }
+}
+
+async function runPart(
   ctx: RunContext,
   state: string,
-  opts: Parameters<StageModule['run']>[2],
+  opts: StageOptions,
   deps: S07ResultsDeps,
 ): Promise<StageResult> {
+  const part = opts.part ?? 'all';
+  const hosts = await (deps.resultsHosts ?? defaultResultsHosts)();
+  const write = async (
+    results: readonly Readonly<Record<string, unknown>>[],
+    unmapped: readonly Readonly<Record<string, unknown>>[],
+    coverage: readonly Readonly<Record<string, unknown>>[],
+    checks: readonly Check[],
+    datasets: Datasets,
+  ): Promise<StageResult> => ({
+    files: [
+      await opts.out.writeRows(S07_RESULTS_FILES.results, results),
+      await opts.out.writeRows(S07_RESULTS_FILES.unmapped, unmapped),
+      await opts.out.writeRows(S07_RESULTS_FILES.coverage, coverage),
+    ],
+    checks,
+    datasets,
+  });
+
+  if (part === 'state') {
+    // Never the MEDSL path: the previous output's MEDSL rows, files and checks are kept.
+    const previous = await previousOutput(ctx, state);
+    const medsl = previous.results.filter((item) => !isStateExportRow(item.row, hosts));
+    const keptChecks = previous.checks.filter((check) => !isExportCheck(check.name));
+    const keptDatasets = Object.fromEntries(
+      Object.entries(previous.datasets).filter(([id]) => !STATE_EXPORT_DATASETS.has(id)),
+    );
+    if (!isResultsState(state)) {
+      return write(
+        previous.results.map((item) => item.raw),
+        previous.unmapped,
+        previous.coverage,
+        previous.checks,
+        { ...previous.datasets },
+      );
+    }
+    const exported = await statePart(ctx, state, deps);
+    if (exported.kind === 'failed') {
+      return { files: [], checks: [...keptChecks, exported.check], datasets: keptDatasets };
+    }
+    return write(
+      mergeStored(medsl, exported.rows),
+      previous.unmapped,
+      previous.coverage,
+      [...keptChecks, ...exported.checks],
+      { ...keptDatasets, ...exported.datasets },
+    );
+  }
+
+  const fresh = await medslPart(ctx, state, deps);
+  if (fresh.kind === 'failed') {
+    return fresh.result;
+  }
+  if (part === 'medsl' || !isResultsState(state)) {
+    // The previous output's state-export rows, their check and dataset are kept.
+    const previous = await previousOutput(ctx, state);
+    const exportRows = previous.results.filter((item) => isStateExportRow(item.row, hosts));
+    return write(
+      mergeStored(fresh.results, exportRows),
+      fresh.unmapped,
+      fresh.coverage,
+      [...fresh.checks, ...previous.checks.filter((check) => isExportCheck(check.name))],
+      {
+        ...fresh.datasets,
+        ...Object.fromEntries(
+          Object.entries(previous.datasets).filter(([id]) => STATE_EXPORT_DATASETS.has(id)),
+        ),
+      },
+    );
+  }
+  // `all`: MEDSL first, then the state part on the fresh MEDSL rows.
+  const exported = await statePart(ctx, state, deps);
+  if (exported.kind === 'failed') {
+    return { files: [], checks: [...fresh.checks, exported.check], datasets: fresh.datasets };
+  }
+  return write(
+    mergeStored(fresh.results, exported.rows),
+    fresh.unmapped,
+    fresh.coverage,
+    [...fresh.checks, ...exported.checks],
+    { ...fresh.datasets, ...exported.datasets },
+  );
+}
+
+type MedslPart =
+  | { kind: 'failed'; result: StageResult }
+  | {
+      kind: 'rows';
+      results: readonly BResult[];
+      unmapped: readonly UnmappedRow[];
+      coverage: readonly z.infer<typeof CoverageRowSchema>[];
+      checks: Check[];
+      datasets: Datasets;
+    };
+
+/** The MEDSL part (PIPE-results-money): the rows of the state's MEDSL years, not yet written. */
+async function medslPart(ctx: RunContext, state: string, deps: S07ResultsDeps): Promise<MedslPart> {
   // 1. Inputs.
   const refs = [
     ...((await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? []),
@@ -800,7 +1096,7 @@ async function runState(
   });
   if (yearsRead.length === 0) {
     // The state keeps its last good output.
-    return { files: [], checks, datasets };
+    return { kind: 'failed', result: { files: [], checks, datasets } };
   }
 
   // Building each contest's row.
@@ -860,13 +1156,8 @@ async function runState(
     .map(([name, value]) => CoverageRowSchema.parse({ name, value }))
     .sort((a, b) => byteOrder(a.name, b.name));
 
-  // 10. Writing.
-  const files = [
-    await opts.out.writeRows(S07_RESULTS_FILES.results, results),
-    await opts.out.writeRows(S07_RESULTS_FILES.unmapped, unmappedRows),
-    await opts.out.writeRows(S07_RESULTS_FILES.coverage, coverage),
-  ];
-  return { files, checks, datasets };
+  // 10. Written by the part's caller.
+  return { kind: 'rows', results, unmapped: unmappedRows, coverage, checks, datasets };
 }
 
 /** Stage 7's results step with the scratch PostGIS database. */

@@ -3,7 +3,7 @@
 import { addDays } from '@citizenrun/rules';
 import { ElectionKindSchema, IsoDateSchema } from '@citizenrun/shared';
 import { z } from 'zod';
-import { BucketJsonError } from '../lib/bucket.ts';
+import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
 import { NdjsonLineError } from '../lib/ndjson.ts';
 import {
   StageOutputMismatchError,
@@ -199,6 +199,97 @@ export async function loadParseContext(
     elections,
     tracks,
     officeholders,
+  };
+}
+
+/** The stages whose `offices` and `elections` a national context reads: the known and the expanded offices. */
+const OFFICE_STAGES: readonly StageId[] = ['s02-known', 's04-expand'];
+
+const STATE_META = /^([A-Z]{2})\/_meta\.json$/;
+
+/** The states (never `US`) with a `_meta.json` of the stage, in byte order. */
+async function statesWithOutput(ctx: RunContext, stage: StageId): Promise<string[]> {
+  const sample = bucketKeys.stageMeta(stage, 'US');
+  const prefix = sample.slice(0, sample.length - 'US/_meta.json'.length);
+  const states: string[] = [];
+  for await (const info of ctx.bucket.list(prefix)) {
+    const match = STATE_META.exec(info.key.slice(prefix.length));
+    if (match?.[1] !== undefined && match[1] !== 'US') {
+      states.push(match[1]);
+    }
+  }
+  return states;
+}
+
+/**
+ * The ParseContext of a national adapter (state `US`): the offices of every state with stage
+ * output whose office type is listed, their elections and their tracks; no jurisdictions,
+ * districts or officeholders. `checkedAt` is `ctx.now`.
+ */
+export async function loadNationalParseContext(
+  ctx: RunContext,
+  today: string,
+  officeTypeIds: readonly string[],
+): Promise<ParseContext> {
+  const types = new Set(officeTypeIds);
+  const states = new Set<string>();
+  for (const stage of OFFICE_STAGES) {
+    for (const state of await statesWithOutput(ctx, stage)) {
+      states.add(state);
+    }
+  }
+  const officeLists: ContestOffice[][] = [];
+  const electionLists: ContestElection[][] = [];
+  const trackLists: ContestTrack[][] = [];
+  for (const state of [...states].sort()) {
+    for (const stage of OFFICE_STAGES) {
+      officeLists.push(
+        (await readRows(ctx, stage, state, 'offices', OfficeFields))
+          .filter((row) => types.has(row.office_type_id))
+          .map((row) => ({
+            slug: row.slug,
+            title: row.title,
+            jurisdictionKey: row.jurisdiction_key,
+            districtKey: row.district_key,
+            officeTypeId: row.office_type_id,
+            seats: row.seats,
+            placeholder: row.placeholder,
+          })),
+      );
+      electionLists.push(
+        (await readRows(ctx, stage, state, 'elections', ElectionFields)).map((row) => ({
+          key: row.source_key,
+          officeSlug: row.office_key,
+          date: row.election_date,
+          kind: row.kind,
+          party: row.party,
+        })),
+      );
+    }
+    trackLists.push(
+      (await readRows(ctx, 's05-deadlines', state, 'filing_tracks', TrackFields)).map((row) => ({
+        electionKey: row.election_key,
+        opensOn: row.opens_on,
+        closesOn: row.closes_on,
+      })),
+    );
+  }
+  const offices = firstByKey(officeLists, (row) => row.slug);
+  const slugs = new Set(offices.map((office) => office.slug));
+  const elections = firstByKey(electionLists, (row) => row.key).filter((election) =>
+    slugs.has(election.officeSlug),
+  );
+  const keys = new Set(elections.map((election) => election.key));
+  return {
+    state: 'US',
+    today,
+    checkedAt: ctx.now.toISOString(),
+    jurisdictions: [],
+    districts: [],
+    offices,
+    elections,
+    tracks: trackLists.flat().filter((track) => keys.has(track.electionKey)),
+    officeholders: [],
   };
 }
 

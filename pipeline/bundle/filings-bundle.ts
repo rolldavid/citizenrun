@@ -24,7 +24,15 @@ export type FilingsBundleSource = {
   readonly state: string;
   readonly fetchedAt: string;
   readonly rows: readonly BFiling[];
+  /**
+   * One state's part of a national source (`state` 'US' in its adapter): `published.json` keeps one
+   * entry for the source, with state `US`, the rows of every state and their hash.
+   */
+  readonly national?: boolean;
 };
+
+/** The state `published.json` records for a national source. */
+const NATIONAL_STATE = 'US';
 
 export type PublishResult =
   | { readonly status: 'published'; readonly version: string }
@@ -163,11 +171,25 @@ export async function publishFilingsBundle(
     BundlePointerSchema,
   );
   const published: PublishedFile = { ...(await readPublished(ctx.bucket)) };
+  const nationalRows = new Map<string, BFiling[]>();
   for (const source of ordered) {
+    if (source.national === true) {
+      nationalRows.set(source.source, [...(nationalRows.get(source.source) ?? []), ...source.rows]);
+      continue;
+    }
     published[source.source] = {
       state: source.state,
       rows: source.rows.length,
       rows_sha256: rowsSha256(source.rows),
+      version,
+      published_at: publishedAt,
+    };
+  }
+  for (const [id, rows] of nationalRows) {
+    published[id] = {
+      state: NATIONAL_STATE,
+      rows: rows.length,
+      rows_sha256: rowsSha256(rows),
       version,
       published_at: publishedAt,
     };

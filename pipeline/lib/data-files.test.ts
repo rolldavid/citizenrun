@@ -344,6 +344,7 @@ describe('sourceHostRules', () => {
       'results.votewa.gov',
       's3-us-west-2.amazonaws.com',
       's3.amazonaws.com',
+      'va2.elstats.civera.com',
       'voterportal.sos.la.gov',
     ]);
   });

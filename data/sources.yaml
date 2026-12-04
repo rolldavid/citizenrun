@@ -829,7 +829,7 @@
         rule: null,
         checked_on: 2026-12-04,
       }
-  notes: 'The page https://www.ethics.state.tx.us/search/cf/ now redirects to the home page of www.ethics.texas.gov; the "Downloadable Database" page there says the zip holds .csv files of public information for reports filed with the Commission, "updated nightly containing data up to the previous day", and links "Downloadable Database ZIP File" to the URL above. Robots, prd.tecprd.ethicsefile.com (200): User-agent * reads Disallow /public/cf/, /public/lobby/ and /public/form1295/, so the pipeline does not request the zip: it was not downloaded on 2026-12-04 and its size, files and columns are not known yet; the zip waits for a person''s browser download, stored with datasets seed. The page''s "CSV Record Layout Definition of Database Records" and "Explanation of Codes used in Database Records" links point at a misspelled host (www.ethics.taxas.gov); the same paths on www.ethics.texas.gov answered 404 and on www.ethics.state.tx.us redirect to the home page, so the layout was not read either. Robots, www.ethics.texas.gov (200): User-agent * with Disallow /wp-admin/ only; www.ethics.state.tx.us has no robots.txt (404).'
+  notes: 'The page https://www.ethics.state.tx.us/search/cf/ now redirects to the home page of www.ethics.texas.gov; the "Downloadable Database" page there says the zip holds .csv files of public information for reports filed with the Commission, "updated nightly containing data up to the previous day", and links "Downloadable Database ZIP File" to the URL above. Robots, prd.tecprd.ethicsefile.com (200): User-agent * reads Disallow /public/cf/, /public/lobby/ and /public/form1295/, so the pipeline does not request the zip: it was not downloaded on 2026-12-04 and its size, files and columns are not known yet; the zip waits for a person''s browser download, stored with datasets seed. The page''s "CSV Record Layout Definition of Database Records" and "Explanation of Codes used in Database Records" links point at a misspelled host (www.ethics.taxas.gov); the same paths on www.ethics.texas.gov answered 404 and on www.ethics.state.tx.us redirect to the home page, so the layout was not read either. Robots, www.ethics.texas.gov (200): User-agent * with Disallow /wp-admin/ only; www.ethics.state.tx.us has no robots.txt (404). No stable per-filer page of the Commission is known: the source page of a filer''s balance and registration is the campaign finance search page, https://www.ethics.texas.gov/data-reports/campaign-finance/search/.'
 
 - id: nc-enrs
   kind: dataset
@@ -854,7 +854,7 @@
         rule: null,
         checked_on: 2026-12-04,
       }
-  notes: "Robots, s3.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge page), so every path is allowed (RFC 9309, 4xx). The listing (one request on 2026-12-04, not truncated) holds 87 date folders ENRS/<YYYY_MM_DD>/ from ENRS/1990_11_06/ to ENRS/2026_11_03/, the first from 2010 being ENRS/2010_05_04/, plus the folders ENRS/Request/, ENRS/recount/ and ENRS/sample_audit/. A date folder is listed with ?prefix=ENRS/<YYYY_MM_DD>/; the newest, ENRS/2026_11_03/, holds results_pct_20261103.zip beside absentee, polling place, provisional and history files. Nothing was downloaded, so the zip's inner file name and header are not known yet."
+  notes: "Robots, s3.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge page), so every path is allowed (RFC 9309, 4xx). The listing (one request on 2026-12-04, not truncated) holds 87 date folders ENRS/<YYYY_MM_DD>/ from ENRS/1990_11_06/ to ENRS/2026_11_03/, the first from 2010 being ENRS/2010_05_04/, plus the folders ENRS/Request/, ENRS/recount/ and ENRS/sample_audit/. A date folder is listed with ?prefix=ENRS/<YYYY_MM_DD>/; the newest, ENRS/2026_11_03/, holds results_pct_20261103.zip beside absentee, polling place, provisional and history files. Each date's precinct zip (date folders saved on 2026-12-04) holds results_pct_<YYYYMMDD>.txt, whose header has these layouts: 2010 to 2013 (quoted, comma-delimited), 2014 to 2016, November 2016, 2018 to 2023 with and without a trailing tab, 2024 and March 2026 with it, and 2025 to November 2026 without it."
 
 - id: wa-results
   kind: dataset
@@ -893,7 +893,8 @@
         checked_on: 2026-12-04,
       }
   validators: { etag: false, last_modified: true, checked_on: 2026-12-04 }
-  notes: "Robots, results.vote.wa.gov and results.votewa.gov: /robots.txt answers 404, so every path is allowed. The export page of an election, https://results.vote.wa.gov/results/<YYYYMMDD>/export.html, links export/<YYYYMMDD>_AllCounties.csv and .xml beside AllState, Measures, Legislative, Judicial, AllStatePrecincts and one file per county (seen for 20251104, answering 200 with Last-Modified). The November 3, 2026 export page, .../results/20261103/export.html, answered 404 on 2026-12-04, and the host's root redirects to a new results application at https://results.votewa.gov/results/public/washington (a rendered page; its exports were not examined), so 2026 elections are not at the url_template: the template serves the elections the old site holds."
+  fields: [County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName]
+  notes: "Robots, results.vote.wa.gov and results.votewa.gov: /robots.txt answers 404, so every path is allowed. The export page of an election, https://results.vote.wa.gov/results/<YYYYMMDD>/export.html, links export/<YYYYMMDD>_AllCounties.csv and .xml beside AllState, Measures, Legislative, Judicial, AllStatePrecincts and one file per county (seen for 20251104, answering 200 with Last-Modified). The November 3, 2026 export page, .../results/20261103/export.html, answered 404 on 2026-12-04, and the host's root redirects to a new results application at https://results.votewa.gov/results/public/washington (a rendered page; its exports were not examined), so 2026 elections are not at the url_template: the template serves the elections the old site holds. The AllCounties CSV (20250805, saved on 2026-12-04) has the header County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName."
 
 - id: la-results
   kind: dataset
@@ -931,7 +932,7 @@
         checked_on: 2026-12-04,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-04 }
-  notes: 'The text-based results page https://voterportal.sos.la.gov/static/ (and the graphical page /graphical) read their data from /ElectionResults/ElectionResults/Data, which robots.txt disallows. The same page''s configuration names a human-readable workbook per election, https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/<YYYYMMDD>/Election+Results+(<MM-DD-YYYY>).xlsx, which the page builds from the election date as its download link; the second date form is not a url_template placeholder, so the template is kept here. Robots, s3-us-west-2.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge), so every path is allowed. The workbook for 11/03/2026 answered 200 (725,309 bytes, ETag and Last-Modified) on 2026-12-04; its sheets are "Multi-Parish(Parish)", "Multi-Parish(Precinct)" and one sheet per parish (from "Acadia").'
+  notes: 'The text-based results page https://voterportal.sos.la.gov/static/ (and the graphical page /graphical) read their data from /ElectionResults/ElectionResults/Data, which robots.txt disallows. The same page''s configuration names a human-readable workbook per election, https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/<YYYYMMDD>/Election+Results+(<MM-DD-YYYY>).xlsx, which the page builds from the election date as its download link; the second date form is not a url_template placeholder, so the template is kept here. Robots, s3-us-west-2.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge), so every path is allowed. The workbook for 11/03/2026 answered 200 (725,309 bytes, ETag and Last-Modified) on 2026-12-04; its sheets are "Multi-Parish(Parish)", "Multi-Parish(Precinct)" and one sheet per parish (from "Acadia"). Each sheet opens with the rows "Louisiana Secretary of State", "Election Results" and "Election Date: <date>" (the workbook of 2026-06-27, saved on 2026-12-04).'
 
 - id: va-results
   kind: dataset
@@ -955,7 +956,36 @@
         checked_on: 2026-12-04,
       }
   validators: { etag: true, last_modified: false, checked_on: 2026-12-04 }
-  notes: 'Linked from https://www.elections.virginia.gov/resultsreports/election-results/ as "1924 to Current". Robots, historical.elections.virginia.gov (200): a group naming GPTBot, ClaudeBot and other AI crawlers disallows /; the User-agent * group has an empty Disallow, so every path is allowed for the product token. On 2026-12-04 the database was a rendered application whose home page offers a search box and links only to /about; the older route forms (/elections/search/year_from:2025/year_to:2025/office_id:5 and /elections/view/168046/) answered 404, and no election page or per-election download link was reached without typing a search, so the search page, an election page, its download link, the list format and the headers are not known yet. The same results page links bulk CSV files on apps.elections.virginia.gov (SBE_CSV/ELECTIONS/ELECTIONRESULTS/), whose robots.txt and directory answered an Access Denied page with a reference number (403) to the pipeline, so that host was not requested again.'
+  hosts: [historical.elections.virginia.gov, va2.elstats.civera.com]
+  list_format: csv_file
+  fields:
+    - contest_id
+    - election_id
+    - election_date
+    - election_type
+    - primary_party
+    - question_text
+    - question_type
+    - office_id
+    - office_name
+    - office_modifier
+    - district_id
+    - district_type
+    - district_name
+    - candidate_id
+    - candidate_name
+    - retention_candidate_id
+    - retention_candidate_name
+    - division_id
+    - division_type
+    - division_name
+    - vote_channel
+    - is_winner
+    - number_seats
+    - candidate_party_id
+    - candidate_party_name
+    - votes
+  notes: 'Linked from https://www.elections.virginia.gov/resultsreports/election-results/ as "1924 to Current". Robots, historical.elections.virginia.gov (200): a group naming GPTBot, ClaudeBot and other AI crawlers disallows /; the User-agent * group has an empty Disallow, so every path is allowed for the product token. On 2026-12-04 the database was a rendered application whose home page offers a search box and links only to /about; the older route forms (/elections/search/year_from:2025/year_to:2025/office_id:5 and /elections/view/168046/) answered 404, and no election page or per-election download link was reached without typing a search, so the search page, an election page, its download link, the list format and the headers are not known yet. The same results page links bulk CSV files on apps.elections.virginia.gov (SBE_CSV/ELECTIONS/ELECTIONRESULTS/), whose robots.txt and directory answered an Access Denied page with a reference number (403) to the pipeline, so that host was not requested again. Later on 2026-12-04 the search''s download was read: https://va2.elstats.civera.com/api/download_search.csv?search=<the search as JSON>, a CSV with the 26 columns of fields (saved for the 2025-11-04 election), requested through the fetch layer; its host is in hosts, so it is a results host.'
 
 # --- photo sources ---
 
@@ -1352,7 +1382,7 @@
         checked_on: 2026-12-04,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-04 }
-  notes: 'The file of fec-weball, read for its House and Senate candidates (status committee_registered). Pipe-delimited, no header, 30 fields as fields lists them; one member per zip (weball26.zip holds weball26.txt). It holds no address, phone or email. Robots, www.fec.gov (200): the User-agent * group disallows only search and data query paths, none matching /files/bulk-downloads/. On 2026-12-04 a HEAD request for weball26.zip redirected to the FEC bucket (cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, no robots.txt) and answered 200 with ETag and Last-Modified (Thu, 03 Dec 2026 06:39:14 GMT). No FEC API request is made.'
+  notes: "The file of fec-weball, read for its House and Senate candidates (status committee_registered). Pipe-delimited, no header, 30 fields as fields lists them; one member per zip (weball26.zip holds weball26.txt). It holds no address, phone or email. Robots, www.fec.gov (200): the User-agent * group disallows only search and data query paths, none matching /files/bulk-downloads/. On 2026-12-04 a HEAD request for weball26.zip redirected to the FEC bucket (cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com, no robots.txt) and answered 200 with ETag and Last-Modified (Thu, 03 Dec 2026 06:39:14 GMT). No FEC API request is made. The FEC's party codes are read from https://www.fec.gov/campaign-finance-data/party-code-descriptions/ (read on 2026-12-04). On 2026-12-04 weball28.zip, the file of the 2027-2028 cycle the adapter reads after the 2026 general, answered 404, so the source ends none (fetch_failed) until the FEC publishes it."
 
 - id: pa-dos
   kind: adapter

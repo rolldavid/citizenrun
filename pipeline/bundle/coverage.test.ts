@@ -1,7 +1,11 @@
+import type { BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import type { SourceFailure, SourceSnapshot } from '../filings/state-files.ts';
+import { SnapshotSourceSchema, SourceEntrySchema } from '../lib/data-files.ts';
+import type { SnapshotSource, SourceEntry } from '../lib/data-files.ts';
 import { assemble } from './assemble.ts';
 import { CoverageStatsSchema, coverageStats } from './coverage.ts';
-import type { CoverageInput } from './coverage.ts';
+import type { CoverageInput, FilingCoverageInputs } from './coverage.ts';
 import { extractionCounts } from './inputs.ts';
 import type { BundleInputs, StateInputs } from './inputs.ts';
 import {
@@ -247,13 +251,19 @@ describe('coverageStats', () => {
     expect(zzStats?.quotes_ungrounded).toBe(1);
   });
 
-  it('CoverageStatsSchema refuses a state entry carrying filing_adapters or results_export', () => {
+  it('CoverageStatsSchema requires filing_adapters and results_export on every state entry', () => {
     const stats = coverageStats(input(bundleInputs([zz()])));
     const entry = stats.states['ZZ'];
-    for (const extra of [{ filing_adapters: [] }, { results_export: null }]) {
-      const bad = { ...stats, states: { ZZ: { ...entry, ...extra } } };
-      expect(CoverageStatsSchema.safeParse(bad).success).toBe(false);
+    // Without the registers no list source is known, and ZZ has no results export.
+    expect(entry?.filing_adapters).toEqual([]);
+    expect(entry?.results_export).toBeNull();
+    for (const field of ['filing_adapters', 'results_export'] as const) {
+      const rest = Object.fromEntries(Object.entries(entry ?? {}).filter(([key]) => key !== field));
+      const bad = { ...stats, states: { ZZ: rest } };
+      expect(CoverageStatsSchema.safeParse(bad).success, field).toBe(false);
     }
+    const extra = { ...stats, states: { ZZ: { ...entry, results_exports: null } } };
+    expect(CoverageStatsSchema.safeParse(extra).success).toBe(false);
   });
 
   it('ai counts come from the extract check and the stopped file', () => {
@@ -328,5 +338,406 @@ describe('coverageStats', () => {
     const every = coverageStats(withResults(['zz-commission', 'zz-commission-2']));
     expect(source(every, 'county-commission')).toBe('medsl');
     expect(source(every, 'school-board')).toBe('estimate');
+  });
+});
+
+/** A data/sources.yaml entry with fixture values. */
+function sourceEntry(id: string, extra: Partial<SourceEntry> = {}): SourceEntry {
+  return SourceEntrySchema.parse({
+    id,
+    kind: 'adapter',
+    name: `Fixture ${id}`,
+    publisher: 'Fixture publisher',
+    url: `https://${id}.example.test/list`,
+    terms_url: 'https://example.test/terms',
+    terms_read_on: '2026-12-01',
+    basis: 'Fixture basis',
+    licence_spdx: null,
+    attribution: null,
+    robots_checked_on: '2026-12-01',
+    ci_status: 'unknown',
+    notes: null,
+    ...extra,
+  });
+}
+
+function snapshotSource(
+  source: string,
+  state: string,
+  url: string,
+  blocked: boolean,
+): SnapshotSource {
+  return SnapshotSourceSchema.parse({
+    source,
+    state,
+    always: true,
+    ...(blocked ? { blocked: true } : {}),
+    recipe: { kind: 'get', url },
+  });
+}
+
+const PILOTS = ['LA', 'NC', 'TX', 'VA', 'WA'] as const;
+
+/** The registers of the five pilot states with the FEC and the Texas finance source. */
+function register(extra: Partial<FilingCoverageInputs> = {}): FilingCoverageInputs {
+  return {
+    sources: [
+      sourceEntry('fec', { state: 'US', url: 'https://www.fec.example.test/files' }),
+      sourceEntry('la-sos', { state: 'LA', url: 'https://portal.la.example.test/inquiry' }),
+      sourceEntry('nc-sbe', { url: 'https://nc.example.test/lists' }),
+      sourceEntry('tx-sos', { state: 'TX', url: 'https://app.tx.example.test/candidates' }),
+      sourceEntry('tx-zz-usable', { state: 'TX', county_geoid: '48999' }),
+      sourceEntry('tx-zz-pdf', {
+        state: 'TX',
+        county_geoid: '48998',
+        adapter: 'none',
+        reason: 'pdf_only',
+      }),
+      sourceEntry('tx-tec', { kind: 'dataset', state: 'TX' }),
+      sourceEntry('va-elections', { state: 'VA', url: 'https://va.example.test/candidates' }),
+      sourceEntry('wa-sos', { url: 'https://wa.example.test/list' }),
+    ],
+    snapshotSources: [],
+    blockedFromCi: new Set(),
+    adapters: [
+      { id: 'fec', state: 'US' },
+      { id: 'nc-sbe', state: 'NC' },
+      { id: 'tx-sos', state: 'TX' },
+      { id: 'tx-tec', state: 'TX' },
+      { id: 'tx-zz-usable', state: 'TX' },
+      { id: 'va-elections', state: 'VA' },
+    ],
+    financeIds: new Set(['tx-tec']),
+    nationalFailures: [],
+    ...extra,
+  };
+}
+
+function failure(
+  source: string,
+  state: string,
+  reason: SourceFailure['reason'],
+  attemptedAt: string,
+): SourceFailure {
+  return {
+    stage: 's08-filings',
+    state,
+    source,
+    run_id: 'fixture-run',
+    attempted_at: attemptedAt,
+    reason,
+    detail: reason,
+  };
+}
+
+function snapshot(source: string, state: string, fetchedAt: string): SourceSnapshot {
+  return {
+    source,
+    state,
+    snapshot: 'full',
+    url: 'https://example.test/list',
+    fetched_at: fetchedAt,
+    rows: 1,
+    rows_sha256: '0'.repeat(64),
+    parse_errors: 0,
+    raw_key: 'zz-fixture-raw-body',
+    raw_sha256: '0'.repeat(64),
+    etag: null,
+    last_modified: null,
+    party_labels: [],
+    status_labels: [],
+    run_id: 'fixture-run',
+  };
+}
+
+type FilingsInputs = NonNullable<StateInputs['filings']>;
+
+function pilot(state: string, extra: Partial<StateInputs> = {}): StateInputs {
+  return { ...stateInputs({ state }), ...extra };
+}
+
+function pilotStats(
+  states: readonly StateInputs[],
+  filingCoverage: FilingCoverageInputs = register(),
+): ReturnType<typeof coverageStats>['states'] {
+  return coverageStats(input(bundleInputs([...states]), { filingCoverage })).states;
+}
+
+function filings(
+  failures: readonly SourceFailure[],
+  snapshots: readonly SourceSnapshot[] = [],
+): FilingsInputs {
+  return {
+    sources: snapshots.map((record) => ({ snapshot: record, rows: [] })),
+    facts: [],
+    failures,
+  };
+}
+
+describe('coverageStats: filing adapters', () => {
+  it('counties not read are listed with their reason', () => {
+    const tx = pilotStats([pilot('TX')])['TX'];
+    expect(tx?.filing_adapters.filter((entry) => entry.scope === 'county')).toEqual([
+      {
+        id: 'tx-zz-pdf',
+        scope: 'county',
+        status: 'none',
+        reason: 'pdf_only',
+        county_geoid: '48998',
+      },
+      {
+        id: 'tx-zz-usable',
+        scope: 'county',
+        status: 'adapter',
+        reason: null,
+        county_geoid: '48999',
+      },
+    ]);
+    // The finance source is listed in Texas only.
+    expect(tx?.filing_adapters.find((entry) => entry.id === 'tx-tec')).toEqual({
+      id: 'tx-tec',
+      scope: 'finance',
+      status: 'adapter',
+      reason: null,
+      county_geoid: null,
+    });
+  });
+
+  it('the FEC is listed in every state', () => {
+    const stats = pilotStats(PILOTS.map((state) => pilot(state)));
+    for (const state of PILOTS) {
+      expect(stats[state]?.filing_adapters.filter((entry) => entry.scope === 'federal')).toEqual([
+        { id: 'fec', scope: 'federal', status: 'adapter', reason: null, county_geoid: null },
+      ]);
+      expect(
+        stats[state]?.filing_adapters.some((entry) => entry.id === 'tx-tec'),
+        state,
+      ).toBe(state === 'TX');
+    }
+  });
+
+  it('blocked hosts by state', () => {
+    const stats = pilotStats(
+      PILOTS.map((state) => pilot(state)),
+      register({ blockedFromCi: new Set(['portal.la.example.test']) }),
+    );
+    expect(stats['LA']?.blocked_hosts).toEqual(['portal.la.example.test']);
+    for (const state of ['NC', 'TX', 'VA', 'WA']) {
+      expect(stats[state]?.blocked_hosts, state).toEqual([]);
+    }
+  });
+
+  it('a challenged source lists its host and reason', () => {
+    const tx = pilotStats([
+      pilot('TX', {
+        filings: filings(
+          [failure('tx-sos', 'TX', 'challenge', '2026-12-04T10:00:00.000Z')],
+          [snapshot('tx-sos', 'TX', '2026-12-01T10:00:00.000Z')],
+        ),
+      }),
+    ])['TX'];
+    expect(tx?.blocked_hosts).toEqual(['app.tx.example.test']);
+    expect(tx?.filing_adapters.find((entry) => entry.id === 'tx-sos')?.reason).toBe('challenge');
+  });
+
+  it('a refusal by robots.txt lists no host', () => {
+    const tx = pilotStats([
+      pilot('TX', {
+        filings: filings([failure('tx-sos', 'TX', 'disallowed', '2026-12-04T10:00:00.000Z')]),
+      }),
+    ])['TX'];
+    expect(tx?.filing_adapters.find((entry) => entry.id === 'tx-sos')?.reason).toBe('disallowed');
+    expect(tx?.blocked_hosts).toEqual([]);
+  });
+
+  it('a failure older than the snapshot is cleared', () => {
+    const tx = pilotStats([
+      pilot('TX', {
+        filings: filings(
+          [failure('tx-sos', 'TX', 'challenge', '2026-12-01T10:00:00.000Z')],
+          [snapshot('tx-sos', 'TX', '2026-12-04T10:00:00.000Z')],
+        ),
+      }),
+    ])['TX'];
+    expect(tx?.filing_adapters.find((entry) => entry.id === 'tx-sos')?.reason).toBeNull();
+    expect(tx?.blocked_hosts).toEqual([]);
+  });
+
+  it('a challenged FEC run lists its host in every state', () => {
+    const stats = pilotStats(
+      PILOTS.map((state) => pilot(state)),
+      register({
+        nationalFailures: [failure('fec', 'US', 'challenge', '2026-12-04T10:00:00.000Z')],
+      }),
+    );
+    for (const state of PILOTS) {
+      expect(stats[state]?.blocked_hosts, state).toEqual(['www.fec.example.test']);
+      expect(stats[state]?.filing_adapters.find((entry) => entry.id === 'fec')?.reason).toBe(
+        'challenge',
+      );
+    }
+  });
+
+  it('a flagged archiver entry lists its host', () => {
+    const stats = pilotStats(
+      [pilot('VA'), pilot('NC')],
+      register({
+        snapshotSources: [
+          snapshotSource('va-elections', 'VA', 'https://pages.va.example.test/list', true),
+          snapshotSource('nc-sbe', 'NC', 'https://nc.example.test/lists', false),
+        ],
+      }),
+    );
+    expect(stats['VA']?.blocked_hosts).toEqual(['pages.va.example.test']);
+    expect(stats['NC']?.blocked_hosts).toEqual([]);
+  });
+
+  it('the statewide list stays in filing_adapter', () => {
+    const stats = pilotStats(PILOTS.map((state) => pilot(state)));
+    expect(stats['TX']?.filing_adapter).toEqual({ id: 'tx-sos', status: 'adapter', reason: null });
+    // A statewide list with no adapter is listed as none.
+    expect(stats['LA']?.filing_adapter).toEqual({
+      id: 'la-sos',
+      status: 'none',
+      reason: 'no_adapter',
+    });
+    expect(stats['LA']?.filing_adapters.find((entry) => entry.id === 'la-sos')).toEqual({
+      id: 'la-sos',
+      scope: 'state',
+      status: 'none',
+      reason: 'no_adapter',
+      county_geoid: null,
+    });
+    // A source with no state of its own takes its registered adapter's.
+    expect(stats['NC']?.filing_adapter).toEqual({ id: 'nc-sbe', status: 'adapter', reason: null });
+    expect(stats['WA']?.filing_adapter).toEqual({
+      id: 'wa-sos',
+      status: 'none',
+      reason: 'no_adapter',
+    });
+  });
+});
+
+describe('coverageStats: results', () => {
+  const EXPORT_HOST = 'results.example.test';
+
+  function resultRow(slug: string, host: string): BResult {
+    return {
+      source_key: `${slug}|2024-11-05|general|`,
+      office_key: slug,
+      election_key: null,
+      election_date: '2024-11-05',
+      kind: 'general',
+      party: null,
+      turnout_class: 'presidential_general',
+      total_votes: 10,
+      winner_votes: 6,
+      margin_votes: 2,
+      contested: true,
+      candidates: null,
+      certified: true,
+      source_url: `https://${host}/zz/results`,
+      checked_at: '2026-11-01T00:00:00.000Z',
+    };
+  }
+
+  it('results source per office type', () => {
+    const types = ['type-a', 'type-b', 'type-c', 'type-d', 'type-e'];
+    const state = stateInputs({
+      expand: {
+        meta: stageMeta('s04-expand'),
+        offices: types.flatMap((type) => [
+          office(`zz-${type}-1`, { office_type_id: type }),
+          office(`zz-${type}-2`, { office_type_id: type }),
+        ]),
+      },
+    });
+    const base = input(bundleInputs([state]), {
+      filingCoverage: register({
+        sources: [
+          sourceEntry('zz-results', {
+            kind: 'dataset',
+            results_host: true,
+            url: `https://${EXPORT_HOST}/`,
+          }),
+        ],
+      }),
+    });
+    const results = [
+      // a: both offices with state-export rows only.
+      resultRow('zz-type-a-1', EXPORT_HOST),
+      resultRow('zz-type-a-2', EXPORT_HOST),
+      // b: both with MEDSL rows only.
+      resultRow('zz-type-b-1', 'medsl.example.test'),
+      resultRow('zz-type-b-2', 'medsl.example.test'),
+      // c: one MEDSL, one state export.
+      resultRow('zz-type-c-1', 'medsl.example.test'),
+      resultRow('zz-type-c-2', EXPORT_HOST),
+      // d: neither; e: one office with MEDSL rows and the other with none.
+      resultRow('zz-type-e-1', 'medsl.example.test'),
+    ];
+    const stats = coverageStats({
+      ...base,
+      states: base.states.map((s) => ({ ...s, rows: { ...s.rows, results } })),
+    });
+    const source = (type: string) => stats.states['ZZ']?.by_office_type[type]?.results_source;
+    expect(types.map(source)).toEqual(['state_export', 'medsl', 'mixed', 'estimate', 'mixed']);
+  });
+
+  it('Louisiana results recorded as robots', () => {
+    const meta = stageMeta('s07-results', 'LA', {
+      checks: [
+        {
+          name: 'results_export:LA',
+          passed: true,
+          detail: JSON.stringify({
+            source: 'la-results',
+            status: 'robots',
+            dates: 0,
+            contests: 0,
+            mapped: 0,
+            unmapped: 0,
+            skipped: { too_many_candidates: 0, tie: 0 },
+          }),
+        },
+      ],
+    });
+    const nc = stageMeta('s07-results', 'NC', {
+      checks: [
+        {
+          name: 'results_export:NC',
+          passed: true,
+          detail: JSON.stringify({
+            source: 'nc-enrs',
+            status: 'loaded',
+            dates: 3,
+            contests: 9,
+            mapped: 7,
+            unmapped: 2,
+            skipped: { too_many_candidates: 0, tie: 0 },
+          }),
+        },
+      ],
+    });
+    const stats = pilotStats([
+      pilot('LA', { results: { meta, results: [] } }),
+      pilot('NC', { results: { meta: nc, results: [] } }),
+      pilot('TX', { results: { meta: stageMeta('s07-results', 'TX'), results: [] } }),
+    ]);
+    expect(stats['LA']?.results_export).toEqual({
+      source: 'la-results',
+      status: 'robots',
+      dates: 0,
+      mapped: 0,
+      unmapped: 0,
+    });
+    expect(stats['NC']?.results_export).toEqual({
+      source: 'nc-enrs',
+      status: 'loaded',
+      dates: 3,
+      mapped: 7,
+      unmapped: 2,
+    });
+    expect(stats['TX']?.results_export).toBeNull();
   });
 });
