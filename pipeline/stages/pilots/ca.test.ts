@@ -89,7 +89,8 @@ const COLUSA_OFFICES = [
  * Los Angeles County: the charter's elective officers (art. IV, § 12) and County Executive (art.
  * III-B, § 11.2), five supervisors, the member-elected trustees of its 1937 Act retirement system
  * (a placeholder), the board of education's and the superintendent of schools' placeholders, and
- * the superior court's placeholder while its 510 judgeships are held.
+ * the superior court with the Judicial Council's count of its judgeships ("Los Angeles Los Angeles
+ * J 510").
  */
 const LOS_ANGELES_OFFICES = [
   ['county-assessor', 'Los Angeles County Assessor', 1, false],
@@ -99,7 +100,7 @@ const LOS_ANGELES_OFFICES = [
   ['county-executive', 'Los Angeles County Executive', 1, false],
   ['sheriff', 'Los Angeles County Sheriff', 1, false],
   ['school-superintendent', 'Los Angeles County Superintendent of Schools', 1, true],
-  ['trial-judge', 'Los Angeles County Superior Court Judge', 1, true],
+  ['trial-judge', 'Los Angeles County Superior Court Judge', 510, false],
   ...SUPERVISORS('Los Angeles County'),
 ] as const;
 

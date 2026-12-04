@@ -211,14 +211,17 @@ describe('California courts fragment', () => {
     ]);
   });
 
-  it('every county unit has its superior court entry but Los Angeles, which is held', () => {
+  it('every county unit has its superior court entry', () => {
     const entries = countyEntries(fragment.template).filter((o) => o.placeholder !== true);
-    expect(entries).toHaveLength(56);
-    expect(entries.some((o) => o.applies_to?.name_pattern === '^Los Angeles County$')).toBe(false);
-    // The Judicial Council's 1,755 judgeships shown in a court, less Los Angeles's 510 (held) and
-    // San Francisco's 52 (on its county union).
+    expect(entries).toHaveLength(57);
+    const losAngeles = entries.find((o) => o.applies_to?.name_pattern === '^Los Angeles County$');
+    expect(losAngeles?.key).toBe('superior-court-los-angeles');
+    expect(losAngeles?.seats.count?.value).toBe(510);
+    expect(losAngeles?.body_size?.value).toBe(510);
+    // The Judicial Council's 1,755 judgeships shown in a court, less San Francisco's 52 (on its
+    // county union).
     const seats = entries.reduce((sum, o) => sum + (o.seats.count?.value ?? 0), 0);
-    expect(seats).toBe(1755 - 510 - 52);
+    expect(seats).toBe(1755 - 52);
     const sf = fragment.template.statewide.find((e) => e.key === 'superior-court-san-francisco');
     expect(sf?.seats.count?.value).toBe(52);
     expect(sf?.district).toEqual({ county_union: 'ca-county-san-francisco' });
@@ -279,11 +282,15 @@ describe('California courts fragment', () => {
     ]);
   });
 
-  it('Los Angeles takes the superior court placeholder', () => {
-    // Its 510 judgeships are held; the moved placeholder entry gives it one office with no count.
+  it("Los Angeles's superior court is one office of 510 judgeships", () => {
+    // The Judicial Council's count ("Los Angeles Los Angeles J 510"), elected countywide by office
+    // number; its own entry applies, so the county takes no placeholder.
     expect(rows(LOS_ANGELES_COUNTY)).toEqual([
-      ['Los Angeles County Superior Court Judge', 'trial-judge', 1, true, 'tiger:county:06037'],
+      ['Los Angeles County Superior Court Judge', 'trial-judge', 510, false, 'tiger:county:06037'],
     ]);
+    const court = courtOffices(LOS_ANGELES_COUNTY)[0];
+    expect(court?.body_size).toBe(510);
+    expect(court?.term_years).toBe(6);
   });
 
   it('courts of appeal sit on their county unions', () => {

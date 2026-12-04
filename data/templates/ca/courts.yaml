@@ -1006,6 +1006,60 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: superior-court-los-angeles
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Los Angeles County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Superior Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 510
+            source_url: https://courts.ca.gov/system/files/file/court_positions_map_2024_25.pdf
+            quote: Los Angeles Los Angeles J 510
+            citation: Judicial Council of California, California Judicial Officers and Court Employees (figures as of June 30, 2025)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 510
+          source_url: https://courts.ca.gov/system/files/file/court_positions_map_2024_25.pdf
+          quote: Los Angeles Los Angeles J 510
+          citation: Judicial Council of California, California Judicial Officers and Court Employees (figures as of June 30, 2025)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI
+          quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
+          citation: Cal. Const. art. VI, § 16(c)
+        term_limit_terms: null
+        schedule: ca_judicial
+        track_set: ca_superior_court
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: member of the State Bar of California, or a judge of a court of record in California, for the 10 years before selection
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2015.&article=VI
+            quote: A person is ineligible to be a judge of a court of record unless for 10 years immediately preceding selection, the person has been a member of the State Bar or served as a judge of a court of record in this State.
+            citation: Cal. Const. art. VI, § 15
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not practice law, and may hold no public office or employment other than a judicial one during the term (part-time teaching allowed)
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2017.&article=VI
+            quote: A judge of a court of record may not practice law and during the term for which the judge was selected is ineligible for public employment or public office other than judicial employment or judicial office, except a judge of a court of record may accept a part-time teaching position that is outside the normal hours of his or her judicial position and that does not interfere with the regular performance of his or her judicial duties while holding office.
+            citation: Cal. Const. art. VI, § 17
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: superior-court-madera
         office_type: trial-judge
         applies_to:
