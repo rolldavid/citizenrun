@@ -1,0 +1,27 @@
+{
+  "state": "NE",
+  "counties": [
+    "31005",
+    "31023",
+    "31055",
+    "31109"
+  ],
+  "captured_at": "2026-12-04T16:10:44.651Z",
+  "stage1_finished_at": "2026-11-27T08:32:31.780Z",
+  "stage2_finished_at": "2026-12-04T11:38:45.967Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 54
+  },
+  "transformations": [
+    "Kept the rows of the counties 31005, 31023, 31055, 31109 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut to the state and the four county units: the counties family writes only the county government type."
+  ]
+}
