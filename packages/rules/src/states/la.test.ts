@@ -137,6 +137,9 @@ const OFFICES_BY_SCHEDULE: Readonly<Record<string, OfficeRef>> = {
   la_party_committee: office('party-committee', 'la_party_committee', 'la_party_committee', {
     jurisdictionKind: 'party',
   }),
+  la_trial_court: office('trial-judge', 'la_trial_court', 'la_qualifying', {
+    templateKey: 'district-court-21',
+  }),
   la_no_public_election: office('pension-board', 'la_no_public_election', 'la_qualifying'),
 };
 
@@ -425,6 +428,108 @@ describe('LA rules cases', () => {
           }
         }
       }
+    });
+  });
+});
+
+describe('LA trial courts by template key (D-923)', () => {
+  const trialCourt = (templateKey: string): OfficeRef =>
+    office('trial-judge', 'la_trial_court', 'la_qualifying', { templateKey });
+  const TWENTY_FIRST = trialCourt('district-court-21');
+  const MAGISTRATE = trialCourt('district-court-14-magistrate');
+  const contestYears = (judge: OfficeRef): number[] => {
+    const years: number[] = [];
+    for (let year = 2022; year <= 2040; year += 1) {
+      if (laRules.contests({ office: judge, year }).length > 0) {
+        years.push(year);
+      }
+    }
+    return years;
+  };
+
+  it('the Twenty-First and the Fourteenth magistrate are elected every sixth congressional year', async () => {
+    // R.S. 13:621.21(E) from 2014 and R.S. 13:589(A) from 2020; 2020 is before the cited dates.
+    await eachZone(() => {
+      expect(contestYears(TWENTY_FIRST)).toEqual([2026, 2032, 2038]);
+      expect(contestYears(MAGISTRATE)).toEqual([2026, 2032, 2038]);
+      for (const judge of [TWENTY_FIRST, MAGISTRATE]) {
+        expect(
+          laRules
+            .contests({ office: judge, year: 2026 })
+            .map((c) => [c.date, c.kind, c.party, c.electsOutright]),
+          judge.templateKey,
+        ).toEqual([
+          ['2026-11-03', 'primary', null, true],
+          ['2026-12-12', 'general', null, false],
+        ]);
+      }
+      expect(
+        laRules.contests({ office: TWENTY_FIRST, year: 2032 }).map((c) => [c.date, c.kind]),
+      ).toEqual([
+        ['2032-11-02', 'primary'],
+        ['2032-12-11', 'general'],
+      ]);
+    });
+  });
+
+  it('a trial court with no cited year has no contest', async () => {
+    await eachZone(() => {
+      for (const templateKey of [
+        'district-court-2',
+        'district-court-18',
+        'district-court-22',
+        'district-court-42',
+        'district-court-19-division-b',
+      ]) {
+        expect(contestYears(trialCourt(templateKey)), templateKey).toEqual([]);
+      }
+    });
+  });
+
+  it('a district judge qualifies with the parish clerk in the fall week, for the district judge fee', async () => {
+    await eachZone(() => {
+      const primary = laRules
+        .contests({ office: TWENTY_FIRST, year: 2026 })
+        .find((c) => c.kind === 'primary');
+      expect(primary).toBeDefined();
+      if (primary === undefined) {
+        return;
+      }
+      const tracks = laRules.filingTracks({ office: TWENTY_FIRST, contest: primary });
+      expect(tracks).toHaveLength(1);
+      const track = tracks[0];
+      if (track === undefined) {
+        return;
+      }
+      expect([
+        track.track,
+        track.opensOn?.value,
+        track.closesOn.value,
+        track.closesTime?.value,
+      ]).toEqual(['nonpartisan', '2026-08-05', '2026-08-07', '16:30']);
+      // R.S. 18:464(B)(2) and (5): three hundred dollars for district judge and twenty-five more.
+      expect(track.fee?.value).toEqual({ kind: 'fixed', cents: 32_500 });
+      expect(track.fee?.citation.quote).toContain(
+        'three hundred dollars for state senator and district judge',
+      );
+      // R.S. 18:465(C)(3)(e): five hundred from within the district, in lieu of the fee.
+      expect(track.alternatives).toEqual([
+        {
+          kind: 'petition_in_lieu_of_fee',
+          signatures: expect.objectContaining({ value: { kind: 'fixed', count: 500 } }),
+        },
+      ]);
+      expect(track.whereToFile?.value).toBe(
+        'the clerk of court for the parish in which the candidate is registered to vote',
+      );
+      const general = laRules
+        .contests({ office: TWENTY_FIRST, year: 2026 })
+        .find((c) => c.kind === 'general');
+      expect(general).toBeDefined();
+      if (general === undefined) {
+        return;
+      }
+      expect(laRules.filingTracks({ office: TWENTY_FIRST, contest: general })).toEqual([]);
     });
   });
 });
