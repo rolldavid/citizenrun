@@ -925,7 +925,8 @@
           "general",
           "primary_runoff",
           "general_runoff",
-          "special"
+          "special",
+          "retention"
         ]
       },
       "ElectionView": {

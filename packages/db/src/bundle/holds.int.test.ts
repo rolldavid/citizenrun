@@ -1,3 +1,4 @@
+import { officeholderKey } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -9,6 +10,7 @@ import {
   loadFixture,
   resetStorage,
   snapshotCivic,
+  zzBundle,
   zzGeometry,
 } from '../testing/index.ts';
 import type { FixtureRows, HoldFault } from '../testing/index.ts';
@@ -124,5 +126,105 @@ describe('the holds', { timeout: TWO_LOADS_MS }, () => {
 
   it('offices_changed just under: 4 of 20', async () => {
     await check('offices-at');
+  });
+});
+
+const HOLDER_PROOF = {
+  source_url: 'https://example.test/fixture-holders',
+  quote: 'Fixture term of office',
+  confidence: 'high',
+  checked_at: '2027-01-15T05:00:00.000Z',
+  second_source_url: 'https://example.test/fixture-constitution',
+};
+
+/** Four ZZ offices, so one changed office is 1 of 4: over 20%. */
+function fourOffices(): FixtureRows {
+  return zzBundle({ today: TODAY, offices: 4 });
+}
+
+/** The material-change hold of a second load of `edit(rows)` after a first load of four offices. */
+async function secondLoad(edit: (rows: FixtureRows) => void) {
+  const db = getTestDb();
+  const files = fourOffices();
+  expect((await loadFixture(db, input(0, files), { now: NOW })).result.status).toBe('loaded');
+  const next = structuredClone(files);
+  edit(next);
+  return (await loadFixture(db, input(1, next), { now: LATER })).result;
+}
+
+describe('the material change of an officeholder', { timeout: TWO_LOADS_MS }, () => {
+  it('filling since and term_end is not a material change', async () => {
+    const result = await secondLoad((rows) => {
+      for (const holder of rows.officeholders ?? []) {
+        holder.since = '2023-01-02';
+        holder.term_end = '2027-01-04';
+        holder.field_meta = { since: HOLDER_PROOF, term_end: HOLDER_PROOF };
+      }
+    });
+    // Every one of the four offices has its holder's dates filled: 4 of 4 if they counted.
+    expect(result.status).toBe('loaded');
+    expect(result.stats.holds).toEqual([]);
+    const rows = await getTestDb().execute<{ since: string; term_end: string; proof: string[] }>(
+      sql`select since::text, term_end::text,
+                 array(select jsonb_object_keys(field_meta) order by 1) as proof
+          from officeholders order by source_key`,
+      'objects',
+    );
+    expect(rows).toHaveLength(4);
+    for (const row of rows) {
+      expect(row).toEqual({
+        since: '2023-01-02',
+        term_end: '2027-01-04',
+        proof: ['since', 'term_end'],
+      });
+    }
+  });
+
+  it('a new person is', async () => {
+    const result = await secondLoad((rows) => {
+      const holder = rows.officeholders?.[0];
+      const person = rows.people?.[0];
+      if (holder === undefined || person === undefined) {
+        throw new Error('No holder in the fixture.');
+      }
+      const personKey = `${String(person.source_key)}-successor`;
+      rows.people?.push({
+        ...person,
+        source_key: personKey,
+        slug: `${String(person.slug)}-successor`,
+        name: 'Fixture Successor',
+        photo: null,
+        origin: { created_by: 'bundle', key: personKey, datasets: ['census-gus'] },
+      });
+      holder.person_key = personKey;
+      holder.source_key = officeholderKey(String(holder.office_key), personKey, null);
+    });
+    // One office of four: 1 of 4.
+    expect(result.status).toBe('held');
+    expect(result.stats.holds).toEqual(['offices_changed:ZZ']);
+  });
+
+  it('a changed seat label is', async () => {
+    const result = await secondLoad((rows) => {
+      const holder = rows.officeholders?.[0];
+      if (holder === undefined) {
+        throw new Error('No holder in the fixture.');
+      }
+      holder.seat_label = 'Fixture Seat B';
+    });
+    expect(result.status).toBe('held');
+    expect(result.stats.holds).toEqual(['offices_changed:ZZ']);
+  });
+
+  it('an ended holding is', async () => {
+    const result = await secondLoad((rows) => {
+      const holder = rows.officeholders?.[0];
+      if (holder === undefined) {
+        throw new Error('No holder in the fixture.');
+      }
+      holder.until = '2027-01-10';
+    });
+    expect(result.status).toBe('held');
+    expect(result.stats.holds).toEqual(['offices_changed:ZZ']);
   });
 });

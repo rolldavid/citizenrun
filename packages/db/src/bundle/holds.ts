@@ -12,6 +12,12 @@ export const FUTURE_DEADLINES_PERCENT = 2; // PIPE-loader-hold-revert
 export const FUTURE_DEADLINES_MIN = 10; // PIPE-loader-hold-revert
 export const OFFICES_CHANGED_PERCENT = 20; // PIPE-loader-hold-revert
 
+/**
+ * The officeholder columns whose change is material (T-offices): an inserted or removed
+ * officeholder, or a change of one of these. Filling since, term_end or their proof is not.
+ */
+const MATERIAL_HOLDER_COLUMNS = ['person_id', 'seat_label', 'until'] as const;
+
 /** The office columns whose change is material (T-offices). */
 const MATERIAL_OFFICE_COLUMNS = [
   'title',
@@ -48,19 +54,20 @@ function columnTypeOf(table: LoaderTable, name: string) {
 
 /**
  * `(<live recorded columns>) is distinct from (<staged values>)` over a table's LOADER_COLUMNS but
- * `source_key` (the join key); a reference column takes its resolved id from `refs`, and
- * `retired_at` compares "is retired" with false (a staged row is live).
+ * `source_key` (the join key), or over `only` when given; a reference column takes its resolved id
+ * from `refs`, and `retired_at` compares "is retired" with false (a staged row is live).
  */
 function recordedDiffers(
   table: LoaderTable,
   live: string,
   staged: string,
   refs: Readonly<Record<string, SQL>>,
+  only?: readonly string[],
 ): SQL {
   const left: SQL[] = [];
   const right: SQL[] = [];
   for (const { name, type } of LOADER_COLUMNS[table]) {
-    if (name === 'source_key') {
+    if (name === 'source_key' || (only !== undefined && !only.includes(name))) {
       continue;
     }
     const liveValue = sql`${sql.identifier(live)}.${sql.identifier(name)}`;
@@ -142,13 +149,15 @@ export function materialChangeQuery(bundleId: string): SQL {
       select h.data ->> 'office_key' as office_key
       from staging.bundle_rows h
       left join officeholders l on l.source_key = h.source_key
-      left join offices lo on lo.source_key = h.data ->> 'office_key'
       left join ptarget pt on pt.person_key = h.data ->> 'person_key'
       where h.bundle_id = ${b} and h.file = 'officeholders'
-        and (l.id is null or ${recordedDiffers('officeholders', 'l', 'h', {
-          office_id: sql`lo.id`,
-          person_id: sql`pt.person_id`,
-        })})
+        and (l.id is null or ${recordedDiffers(
+          'officeholders',
+          'l',
+          'h',
+          { person_id: sql`pt.person_id` },
+          MATERIAL_HOLDER_COLUMNS,
+        )})
       group by 1),
     removed_holders as (
       select so.source_key as office_key
