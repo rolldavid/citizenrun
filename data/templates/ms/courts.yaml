@@ -368,7 +368,7 @@ statewide:
         source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
         quote: There shall be four (4) circuit judges for the Fourth Circuit Court District. One (1) circuit judge shall be elected from each subdistrict.
         citation: Miss. Code Ann. § 9-7-17
-      label_pattern: Subdistrict 4-{n}
+      label_pattern: Circuit Subdistrict 4-{n}
     body_size:
       value: 4
       source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
@@ -482,7 +482,7 @@ statewide:
         source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
         quote: three (3) judges for the Sixth Circuit Court District. The * * * three (3) judgeships shall be separate and distinct. One (1) judge shall be elected from each subdistrict.
         citation: Miss. Code Ann. § 9-7-21
-      label_pattern: Subdistrict 6-{n}
+      label_pattern: Circuit Subdistrict 6-{n}
     body_size:
       value: 3
       source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
@@ -539,7 +539,7 @@ statewide:
         source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
         quote: six (6) circuit judges for the Seventh Circuit Court District. The judgeships shall be separate and distinct. One (1) judge shall be elected from each subdistrict.
         citation: Miss. Code Ann. § 9-7-25
-      label_pattern: Subdistrict 7-{n}
+      label_pattern: Circuit Subdistrict 7-{n}
     body_size:
       value: 6
       source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
@@ -653,7 +653,7 @@ statewide:
         source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1700-1799/HB1712IN.htm
         quote: There shall be two (2) judges for the Ninth Circuit Court District. One (1) judge shall be elected from each subdistrict.
         citation: Miss. Code Ann. § 9-7-30
-      label_pattern: Subdistrict 9-{n}
+      label_pattern: Circuit Subdistrict 9-{n}
     body_size:
       value: 2
       source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1700-1799/HB1712IN.htm
@@ -767,7 +767,7 @@ statewide:
         source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
         quote: There shall be three (3) judges for the Eleventh Circuit Court District. One (1) judge shall be elected from each subdistrict.
         citation: Miss. Code Ann. § 9-7-34
-      label_pattern: Subdistrict 11-{n}
+      label_pattern: Circuit Subdistrict 11-{n}
     body_size:
       value: 3
       source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
@@ -1394,7 +1394,7 @@ statewide:
         source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
         quote: Place Four shall be a subdistrict denominated as 21-1.
         citation: Miss. Code Ann. § 9-7-64
-      label_pattern: Subdistrict 21-{n}
+      label_pattern: Circuit Subdistrict 21-{n}
     body_size:
       value: 1
       source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
