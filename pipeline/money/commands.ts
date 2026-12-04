@@ -1,4 +1,4 @@
-// The money commands of `pnpm pipeline` that produce stage outputs (12b 1.6): each runs its stage
+// The money commands of `pnpm pipeline` that produce stage outputs: each runs its stage
 // with the runner's semantics and returns the command's exit code. `money-raw` composes the read
 // list from the conduit tests, the quarterly conduit list and the dispute filings.
 import { performance } from 'node:perf_hooks';

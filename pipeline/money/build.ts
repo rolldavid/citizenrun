@@ -134,7 +134,7 @@ export const FUNDING_SCHEMAS: { readonly [F in FundingFileName]: z.ZodType } = {
   money_comparisons: BMoneyComparisonSchema,
 };
 
-/** The cited filings' facts for `money_filings` (12b PIPE-money-bundle step 5). */
+/** The cited filings' facts for `money_filings` (PIPE-money-bundle). */
 export const FILING_FACTS_FILE = 'filing_facts';
 /** The build's one-row run report. */
 export const BUILD_RUN_REPORT = 'run_report';
@@ -149,7 +149,7 @@ export const BUILD_BLOCKING_CHECKS = [
 /** At most this many file numbers per filer and cycle; the highest are kept. */
 export const FILE_NUMBER_LIMIT = 2000;
 
-/** Report types whose coverage end is read from the filing's header (12b 3.1 rule 8). */
+/** Report types whose coverage end is read from the filing's header (PIPE-money). */
 const HEADER_REPORT_TYPES: ReadonlySet<string> = new Set([
   '12P',
   '12G',
@@ -234,7 +234,7 @@ function nonNegative(cents: number | null): number | null {
 }
 
 /**
- * The `money_filers` rows (12a T-money_filers): one per committee entity and cycle that has a
+ * The `money_filers` rows (T-money_filers): one per committee entity and cycle that has a
  * row, a spending fact or a rule-M qualification. Pure.
  */
 export function composeFilers(input: FilerInputs): BMoneyFiler[] {
@@ -365,7 +365,7 @@ export type ScopeInputs = {
   readonly now: string;
 };
 
-/** The federal `money_scopes` row (12a T-money_scopes). Pure. */
+/** The federal `money_scopes` row (T-money_scopes). Pure. */
 export function composeScope(input: ScopeInputs): BMoneyScope {
   const federal = input.scopes.find((scope) => scope.scope === 'federal');
   if (federal === undefined || federal.scope !== 'federal') {
@@ -428,7 +428,7 @@ export type FilingFactInputs = {
 
 /**
  * The form of a filing known only from a bulk row, which carries none, by the filer's committee
- * type (12b PIPE-money-bundle step 5): `H` or `S` file Form 3, `P` Form 3P, every other committee
+ * type (PIPE-money-bundle): `H` or `S` file Form 3, `P` Form 3P, every other committee
  * Form 3X. The forms are those of the FEC's list of electronic filing forms
  * (https://www.fec.gov/help-candidates-and-committees/forms/, read 2026-12-04): Form 3 for House
  * and Senate campaigns, 3P for presidential campaigns, 3X for every other committee, 5 for
@@ -884,7 +884,7 @@ function line23Facts(
   };
 }
 
-/** The spending status of a spender with independent-expenditure facts (WP3's rule). */
+/** The spending status of a spender with independent-expenditure facts (PIPE-money-status). */
 function statusForOf(shared: Shared, ctx: RunContext): (facts: SpenderFacts) => SpendStatus {
   return (facts) => {
     const key = `${String(facts.cycle)}|${facts.committeeId}`;

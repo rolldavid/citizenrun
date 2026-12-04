@@ -96,7 +96,7 @@ export const FailedReadsReportSchema = z.strictObject({
   headers_pending: Count,
 });
 
-/** The kinds of the link review queue (12b PIPE-money-reports). */
+/** The kinds of the link review queue (PIPE-money-reports). */
 export const LINK_QUEUE_KINDS = [
   'u_link',
   'principal_not_pa',

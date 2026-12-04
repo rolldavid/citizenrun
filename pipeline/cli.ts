@@ -1158,7 +1158,7 @@ function moneyCommittee(args: ParsedArgs): string | null | undefined {
   return /^C\d{8}$/.test(value) ? value : undefined;
 }
 
-/** The five money commands that write stage outputs (12b 1.6); `money-bundle` and `money-window` come later. */
+/** The five money commands that write stage outputs; `money-bundle` and `money-window` come later. */
 function moneyCommands(): Command[] {
   return [
     {

@@ -530,8 +530,8 @@ export function personOffices(
 
 /**
  * The number of federal elections (1 to 4) of the office of the person a recipient committee is
- * linked to, in the cycle; null when no office or election is known (PC12B-24's input to the
- * small-group test).
+ * linked to, in the cycle; null when no office or election is known (the input of the small-group
+ * test, L-money-small-group).
  */
 export function electionsInCycleOf(
   links: LinkIndexes,
