@@ -1,0 +1,311 @@
+import { eachZone } from '@citizenrun/shared/testing';
+import { describe, expect, it } from 'vitest';
+import {
+  MS_COUNTIES_FIXTURES,
+  MS_COUNTIES_STATE_TEST_CASES,
+} from '../../__fixtures__/ms/counties/index.ts';
+import {
+  COMMISSIONER_DISTRICT_1,
+  COMMISSIONER_DISTRICT_2,
+  SHERIFF,
+  SUPERVISORS,
+} from '../../__fixtures__/ms/counties/offices.ts';
+import type { FixtureOffice } from '../../__fixtures__/ms/counties/offices.ts';
+import {
+  checkCitesStatute,
+  checkCyclesPresent,
+  checkMatchesCalendar,
+  checkOfficialSource,
+  checkPartyAndIndependent,
+  checkThreeYearsAndRoll,
+  checkValidFrom,
+  checkZoneProof,
+  fixtureOffice,
+} from '../../testing/check-fixtures.ts';
+import type { StateSuiteInput } from '../../testing/check-fixtures.ts';
+import { partRulesForTest } from '../../testing/part.ts';
+import type { ContestRef, OfficeRef, RulesFixture, TrackKind } from '../../types.ts';
+import { assertRunPlanTemplate } from '../run-plan-table.ts';
+import {
+  MS_COUNTY_ELECTION_COMMISSION,
+  MS_COUNTY_GENERAL,
+  MS_COUNTY_PARTISAN,
+  MS_COUNTY_RUN_PLAN_TYPES,
+  msCountiesPart,
+} from './counties.ts';
+
+// The family test runs on the federal list (README "Rules parts" item 4); the state's own holidays
+// are the statewide family's.
+const rules = partRulesForTest('MS', msCountiesPart);
+
+const STATE_ONLY: ReadonlySet<string> = new Set(MS_COUNTIES_STATE_TEST_CASES);
+const fixtures: readonly RulesFixture[] = MS_COUNTIES_FIXTURES.map((fixture) => ({
+  ...fixture,
+  cases: fixture.cases.filter((fixtureCase) => !STATE_ONLY.has(fixtureCase.id)),
+}));
+
+const suite: StateSuiteInput = {
+  state: 'MS',
+  rules,
+  fixtures,
+  // No declaration fits these rules yet (P7 item 2): see the three-years case below.
+  declaredRules: [],
+  officialHosts: ['sos.ms.gov', 'billstatus.ls.state.ms.us'],
+  partisanOfficeTypes: ['county-commission', 'sheriff'],
+  partyPrimaryExempt: false,
+};
+
+function office(fixture: FixtureOffice, id: string): OfficeRef {
+  return fixtureOffice('MS', fixture, id);
+}
+
+function refs(contests: readonly ContestRef[]): ContestRef[] {
+  return contests.map(({ date, kind, party }) => ({ date, kind, party }));
+}
+
+function tracksOf(fixture: FixtureOffice, contest: ContestRef) {
+  return rules.filingTracks({ office: office(fixture, 'tracks'), contest });
+}
+
+function trackOf(fixture: FixtureOffice, contest: ContestRef, kind: TrackKind) {
+  const found = tracksOf(fixture, contest).find((track) => track.track === kind);
+  if (found === undefined) {
+    throw new Error(`no ${kind} track for ${contest.date}`);
+  }
+  return found;
+}
+
+function electedYears(fixture: FixtureOffice): number[] {
+  return [2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032].filter(
+    (year) => rules.contests({ office: office(fixture, 'years'), year }).length > 0,
+  );
+}
+
+describe('Mississippi counties family rules', () => {
+  it('fixtures reproduce the published calendars', async () => {
+    await eachZone(() => {
+      expect(checkMatchesCalendar(suite)).toEqual([]);
+      expect(checkCitesStatute(suite)).toEqual([]);
+      expect(checkValidFrom(suite)).toEqual([]);
+      expect(checkOfficialSource(suite)).toEqual([]);
+      expect(checkCyclesPresent(suite)).toEqual([]);
+      expect(checkPartyAndIndependent(suite)).toEqual([]);
+    });
+    expect(await checkZoneProof(suite)).toEqual([]);
+  });
+
+  it('three rules have no declaration yet', () => {
+    // The county qualifying deadline (23-15-299(2)) has two published years its text reproduces
+    // (2019, 2023) and no published roll; the election commissioners' February 1 (23-15-213(3))
+    // has no clause that moves it off a weekend. Each stays undeclared until a ruling or a
+    // published year gives it a declaration; nothing else may fail.
+    expect(
+      checkThreeYearsAndRoll(suite)
+        .map((problem) => problem.where)
+        .sort(),
+    ).toEqual([
+      `${MS_COUNTY_ELECTION_COMMISSION} nonpartisan`,
+      `${MS_COUNTY_PARTISAN} independent`,
+      `${MS_COUNTY_PARTISAN} party_primary`,
+    ]);
+  });
+
+  it('ids carry the family prefix', () => {
+    expect(msCountiesPart.family).toBe('counties');
+    for (const id of [...msCountiesPart.schedules, ...msCountiesPart.trackSets]) {
+      expect(id.startsWith('ms_county_'), id).toBe(true);
+    }
+    // That each id is named by an entry of the fragment is checked by the pipeline's family test,
+    // which reads the fragment (this package reads no file).
+    expect(msCountiesPart.trackSets).toEqual([MS_COUNTY_PARTISAN, MS_COUNTY_ELECTION_COMMISSION]);
+  });
+
+  it('one track of each kind', () => {
+    for (const fixture of MS_COUNTIES_FIXTURES) {
+      for (const contest of fixture.contests) {
+        // The federal holiday list starts in 2021; the 2019 cycle runs in the state test.
+        for (const year of [contest.year].filter((y) => y >= 2021)) {
+          const ref = office(contest.office, contest.id);
+          for (const out of rules.contests({ office: ref, year })) {
+            const kinds = rules.filingTracks({ office: ref, contest: out }).map((t) => t.track);
+            expect(new Set(kinds).size, `${contest.id} ${out.date}`).toBe(kinds.length);
+          }
+        }
+      }
+    }
+  });
+
+  it('run plans pass the shared check', () => {
+    expect(msCountiesPart.runPlanOfficeTypes).toEqual(MS_COUNTY_RUN_PLAN_TYPES);
+    for (const officeTypeId of MS_COUNTY_RUN_PLAN_TYPES) {
+      const filers: readonly TrackKind[] =
+        officeTypeId === 'county-clerk' ? ['nonpartisan'] : ['party_primary', 'independent'];
+      for (const filer of filers) {
+        for (const on of ['2019-01-15', '2023-01-15', '2026-12-15'] as const) {
+          const template = msCountiesPart.runPlan(officeTypeId, filer, on);
+          if (officeTypeId === 'county-clerk' && on < '2023-01-01') {
+            expect(template).toBeNull();
+            continue;
+          }
+          if (template === null) {
+            throw new Error(`no ${filer} run plan for ${officeTypeId} on ${on}`);
+          }
+          expect(() => {
+            assertRunPlanTemplate(template, 'MS');
+          }).not.toThrow();
+          expect(template.steps.map((s) => s.id)).toEqual([
+            'check_eligibility',
+            'choose_ballot_line',
+            'collect_signatures',
+            'prepare_declaration',
+            'pay_filing_fee',
+            'file_paperwork',
+            'confirm_on_ballot',
+          ]);
+          expect(template.steps.map((s) => s.anchor)).toEqual([
+            null,
+            null,
+            'petition_due',
+            'closes_on',
+            'closes_on',
+            'closes_on',
+            null,
+          ]);
+        }
+      }
+    }
+    expect(msCountiesPart.runPlan('county-commission', 'nonpartisan', '2027-01-15')).toBeNull();
+    expect(msCountiesPart.runPlan('county-clerk', 'party_primary', '2027-01-15')).toBeNull();
+    expect(msCountiesPart.runPlan('district-attorney', 'party_primary', '2027-01-15')).toBeNull();
+    expect(msCountiesPart.runPlan('sheriff', null, '2027-01-15')).toBeNull();
+  });
+
+  it('the 2027 cycle has its primaries, second primaries and general', () => {
+    // 23-15-191 (four weeks from January 1, 2025); no section read requires a majority of a county
+    // officer at the general election, so there is no general runoff.
+    const supervisors = rules.contests({ office: office(SUPERVISORS, 'y'), year: 2027 });
+    expect(refs(supervisors)).toEqual([
+      { date: '2027-08-03', kind: 'primary', party: 'democratic' },
+      { date: '2027-08-03', kind: 'primary', party: 'republican' },
+      { date: '2027-08-31', kind: 'primary_runoff', party: 'democratic' },
+      { date: '2027-08-31', kind: 'primary_runoff', party: 'republican' },
+      { date: '2027-11-02', kind: 'general', party: null },
+    ]);
+    expect(supervisors[2]?.dateCitation.citation).toBe('Miss. Code Ann. § 23-15-191');
+    expect(supervisors[4]?.dateCitation.citation).toBe('Miss. Const. art. 12, § 252');
+    // The commissioners' runoff of 23-15-213(4).
+    const commission = rules.contests({ office: office(COMMISSIONER_DISTRICT_2, 'c'), year: 2027 });
+    expect(refs(commission)).toEqual([
+      { date: '2027-11-02', kind: 'general', party: null },
+      { date: '2027-11-30', kind: 'general_runoff', party: null },
+    ]);
+  });
+
+  it('runoffs have no filing tracks', () => {
+    const [, , primaryRunoff] = rules.contests({ office: office(SHERIFF, 'r'), year: 2027 });
+    const [, generalRunoff] = rules.contests({
+      office: office(COMMISSIONER_DISTRICT_2, 'r'),
+      year: 2027,
+    });
+    if (primaryRunoff === undefined || generalRunoff === undefined) {
+      throw new Error('no 2027 runoff');
+    }
+    expect(primaryRunoff.kind).toBe('primary_runoff');
+    expect(tracksOf(SHERIFF, primaryRunoff)).toEqual([]);
+    expect(generalRunoff.kind).toBe('general_runoff');
+    expect(tracksOf(COMMISSIONER_DISTRICT_2, generalRunoff)).toEqual([]);
+  });
+
+  it('qualifying comes from the code', () => {
+    const primary2023: ContestRef = { date: '2023-08-08', kind: 'primary', party: 'republican' };
+    const party = trackOf(SUPERVISORS, primary2023, 'party_primary');
+    expect(party.closesOn.value).toBe('2023-02-01');
+    expect(party.closesOn.citation.citation).toBe('Miss. Code Ann. § 23-15-299(2)(a)');
+    expect(party.opensOn?.value).toBe('2023-01-01');
+    expect(party.closesTime?.value).toBe('17:00');
+    expect(party.whereToFile?.value).toBe(
+      "the circuit clerk of the candidate's county of residence",
+    );
+    // Before Laws 2021, H.B. 1048: March 1. The federal list starts in 2021, so this case runs on
+    // a test-only calendar with no holidays: March 1, 2019 was a Friday, which no holiday moves.
+    const noHolidays = partRulesForTest('MS', msCountiesPart, (year) => ({
+      state: 'MS',
+      year,
+      holidays: [],
+    }));
+    const primary2019: ContestRef = { date: '2019-08-06', kind: 'primary', party: 'democratic' };
+    const march = noHolidays
+      .filingTracks({ office: office(SHERIFF, '2019'), contest: primary2019 })
+      .find((t) => t.track === 'party_primary');
+    expect(march?.closesOn.value).toBe('2019-03-01');
+    expect(march?.closesOn.citation.citation).toContain('before Laws 2021, H.B. 1048');
+    // February 1, 2031 is a Saturday: the county deadline moves to Monday, February 3; the
+    // commissioners' petition stays on February 1.
+    const primary2031: ContestRef = { date: '2031-08-05', kind: 'primary', party: 'democratic' };
+    expect(trackOf(SHERIFF, primary2031, 'party_primary').closesOn.value).toBe('2031-02-03');
+    const general2031: ContestRef = { date: '2031-11-04', kind: 'general', party: null };
+    expect(trackOf(COMMISSIONER_DISTRICT_2, general2031, 'nonpartisan').closesOn.value).toBe(
+      '2031-02-01',
+    );
+  });
+
+  it('independent petitions count the district or the county', () => {
+    const general2027: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
+    const supervisor = trackOf(SUPERVISORS, general2027, 'independent');
+    expect(supervisor.signatures?.value).toEqual({ kind: 'fixed', count: 15 });
+    expect(supervisor.petitionDue?.value).toBe('2027-02-01');
+    expect(trackOf(SHERIFF, general2027, 'independent').signatures?.value).toEqual({
+      kind: 'fixed',
+      count: 50,
+    });
+    // Before July 1, 2025 the part cites no petition count of its own.
+    const general2023: ContestRef = { date: '2023-11-07', kind: 'general', party: null };
+    expect(trackOf(SHERIFF, general2023, 'independent').signatures).toBeNull();
+  });
+
+  it('election commissioners are elected by district in alternate years', () => {
+    expect(electedYears(COMMISSIONER_DISTRICT_1)).toEqual([2024, 2028, 2032]);
+    expect(electedYears(COMMISSIONER_DISTRICT_2)).toEqual([2023, 2027, 2031]);
+    expect(electedYears(SHERIFF)).toEqual([2023, 2027, 2031]);
+    expect(() => rules.contests({ office: office(SHERIFF, 'early'), year: 2018 })).toThrow(
+      RangeError,
+    );
+    expect(() =>
+      rules.contests({ office: office(COMMISSIONER_DISTRICT_1, 'early'), year: 2020 }),
+    ).toThrow(RangeError);
+  });
+
+  it('county pay by class', () => {
+    const sheriff = (population: number | null): OfficeRef => ({
+      ...office(SHERIFF, 'pay'),
+      population,
+    });
+    // 25-3-25(1): Hinds County (more than 100,000) and Issaquena County (not more than 12,500).
+    expect(rules.countyPay({ office: sheriff(211_975), year: 2027 })?.value).toEqual({
+      amountCents: 10_400_000,
+      period: 'year',
+    });
+    const small = rules.countyPay({ office: sheriff(1_295), year: 2027 });
+    expect(small?.value).toEqual({ amountCents: 8_000_000, period: 'year' });
+    expect(small?.citation.citation).toBe('Miss. Code Ann. § 25-3-25(1)(e)');
+    expect(rules.countyPay({ office: sheriff(30_000), year: 2027 })?.value.amountCents).toBe(
+      8_500_000,
+    );
+    expect(rules.countyPay({ office: sheriff(null), year: 2027 })).toBeNull();
+    // Supervisors' salaries follow assessed valuation, which the rules are not given.
+    expect(rules.countyPay({ office: office(SUPERVISORS, 'pay'), year: 2027 })).toBeNull();
+  });
+
+  it('unknown ids throw', () => {
+    const other = { ...office(SHERIFF, 'x'), schedule: 'ms_other', trackSet: 'ms_other' };
+    const federal = (year: number) => rules.holidays(year);
+    expect(() => msCountiesPart.contests({ office: other, year: 2027 }, federal)).toThrow(
+      RangeError,
+    );
+    const contest: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
+    expect(() => msCountiesPart.filingTracks({ office: other, contest }, federal)).toThrow(
+      RangeError,
+    );
+    expect(msCountiesPart.schedules).toEqual([MS_COUNTY_GENERAL, MS_COUNTY_ELECTION_COMMISSION]);
+  });
+});
