@@ -219,8 +219,9 @@ describe('CA school and education boards', () => {
     // A non-operating district matches no type: the unit's placeholder.
     expect(own(ALVINA)).toEqual([['school-board', 'Alvina Elementary School District', 1, true]]);
     // Each county's board of education: five or seven members (§ 1000), so the board's placeholder;
-    // and its superintendent of schools, elected or appointed as the county's voters decided (Cal.
-    // Const. art. IX, § 3), which no source read lists by county: the superintendent's placeholder.
+    // and its superintendent of schools where the county elects one (Cal. Const. art. IX, § 3; 53
+    // of the 58 counties, all but Los Angeles, Sacramento, San Diego, Santa Clara and San
+    // Francisco, per the Humboldt County Office of Education): the superintendent's placeholder.
     expect(own(COLUSA)).toEqual([
       ['school-board', 'Colusa County Board of Education Member', 1, true],
       ['school-superintendent', 'Colusa County Superintendent of Schools', 1, true],
@@ -280,5 +281,26 @@ describe('CA school and education boards', () => {
     expect(superintendent.placeholder).toBe(true);
     expect(superintendent.partisan).toBe(false);
     expect(dates(superintendent.slug)).toEqual(['2026-06-02 primary', '2026-11-03 general']);
+  });
+
+  it('no county that appoints its superintendent gets the office', () => {
+    // Appointed in Los Angeles (by the Board of Supervisors) and in San Diego, Sacramento and Santa
+    // Clara (by the county board of education); San Francisco has no county unit.
+    const entry = fragment.template.government_types
+      .filter((t) => t.key === 'county')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === 'county-superintendent-of-schools');
+    const pattern = new RegExp(entry?.applies_to?.name_pattern ?? '$^', 'i');
+    for (const name of [
+      'Los Angeles County',
+      'Sacramento County',
+      'San Diego County',
+      'Santa Clara County',
+    ]) {
+      expect(pattern.test(name), name).toBe(false);
+    }
+    for (const name of ['Colusa County', 'Kern County', 'Santa Cruz County', 'San Benito County']) {
+      expect(pattern.test(name), name).toBe(true);
+    }
   });
 });

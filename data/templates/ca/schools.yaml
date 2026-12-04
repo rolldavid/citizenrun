@@ -159,9 +159,19 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+      # Elected in 53 of the 58 counties; appointed in Los Angeles, Sacramento, San Diego, Santa Clara
+      # and San Francisco (a city unit with no county unit), which this entry does not apply to.
+      # Humboldt County Office of Education, https://hcoe.org/superintendent/ (read 2026-12-04):
+      # "Today, county superintendents in 53 of the state’s 58 counties are elected." "In four
+      # counties, however, the county superintendent is appointed by the county board of education
+      # (San Diego, San Francisco, Sacramento, and Santa Clara)." "In Los Angeles, the county
+      # superintendent of schools is appointed by the county board of supervisors."
       - key: county-superintendent-of-schools
         office_type: school-superintendent
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!(Los Angeles|Sacramento|San Diego|Santa Clara) County$)'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Superintendent of Schools'
         seats:
           arrangement: at_large

@@ -65,8 +65,8 @@ const SUPERVISORS = (county: string) =>
  * A general-law county: the officers of Gov. Code § 24009(a) and Cal. Const. art. XI, § 1(b), five
  * supervisors by district (§§ 25000, 25040), the county board of education's placeholder (Educ.
  * Code § 1000: five or seven members), the county superintendent of schools' placeholder (elected
- * or appointed by each county's vote, Cal. Const. art. IX, § 3) and the superior court with the
- * Judicial Council's count of its judgeships ("Colusa Colusa J 2").
+ * in Colusa, as in 53 of the 58 counties: Humboldt County Office of Education) and the superior
+ * court with the Judicial Council's count of its judgeships ("Colusa Colusa J 2").
  */
 const COLUSA_OFFICES = [
   ['county-assessor', 'Colusa County Assessor', 1, false],
@@ -88,9 +88,9 @@ const COLUSA_OFFICES = [
 /**
  * Los Angeles County: the charter's elective officers (art. IV, § 12) and County Executive (art.
  * III-B, § 11.2), five supervisors, the member-elected trustees of its 1937 Act retirement system
- * (a placeholder), the board of education's and the superintendent of schools' placeholders, and
- * the superior court with the Judicial Council's count of its judgeships ("Los Angeles Los Angeles
- * J 510").
+ * (a placeholder), the board of education's placeholder (no superintendent of schools: the Board
+ * of Supervisors appoints one, so no contest is written), and the superior court with the
+ * Judicial Council's count of its judgeships ("Los Angeles Los Angeles J 510").
  */
 const LOS_ANGELES_OFFICES = [
   ['county-assessor', 'Los Angeles County Assessor', 1, false],
@@ -99,7 +99,6 @@ const LOS_ANGELES_OFFICES = [
   ['district-attorney', 'Los Angeles County District Attorney', 1, false],
   ['county-executive', 'Los Angeles County Executive', 1, false],
   ['sheriff', 'Los Angeles County Sheriff', 1, false],
-  ['school-superintendent', 'Los Angeles County Superintendent of Schools', 1, true],
   ['trial-judge', 'Los Angeles County Superior Court Judge', 510, false],
   ...SUPERVISORS('Los Angeles County'),
 ] as const;
