@@ -95,10 +95,11 @@ describe('Mississippi counties family rules', () => {
   });
 
   it('three rules have no declaration yet', () => {
-    // The county qualifying deadline (23-15-299(2)) has two published years its text reproduces
-    // (2019, 2023) and no published roll; the election commissioners' February 1 (23-15-213(3))
-    // has no clause that moves it off a weekend. Each stays undeclared until a ruling or a
-    // published year gives it a declaration; nothing else may fail.
+    // The county qualifying deadline (23-15-299(2)) has one published year a holiday list reaches
+    // (2023; the 2019 guide is older than every list, and no 2027 guide is published) and no
+    // published roll; the election commissioners' February 1 (23-15-213(3)) has no clause that
+    // moves it off a weekend. Each stays undeclared until a ruling or a published year gives it a
+    // declaration; nothing else may fail.
     expect(
       checkThreeYearsAndRoll(suite)
         .map((problem) => problem.where)
@@ -253,14 +254,77 @@ describe('Mississippi counties family rules', () => {
     const general2027: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
     const supervisor = trackOf(SUPERVISORS, general2027, 'independent');
     expect(supervisor.signatures?.value).toEqual({ kind: 'fixed', count: 15 });
+    expect(supervisor.signatures?.citation.citation).toBe('Miss. Code Ann. § 23-15-359(1)(g)');
     expect(supervisor.petitionDue?.value).toBe('2027-02-01');
+    expect(supervisor.petitionDue?.citation.citation).toBe('Miss. Code Ann. § 23-15-359(4)');
     expect(trackOf(SHERIFF, general2027, 'independent').signatures?.value).toEqual({
       kind: 'fixed',
       count: 50,
     });
-    // Before July 1, 2025 the part cites no petition count of its own.
+    // 2023: the same counts, in the text Laws 2024, H.B. 1035 amended ((g) then named the justice
+    // court districts too).
     const general2023: ContestRef = { date: '2023-11-07', kind: 'general', party: null };
-    expect(trackOf(SHERIFF, general2023, 'independent').signatures).toBeNull();
+    const sheriff2023 = trackOf(SHERIFF, general2023, 'independent');
+    expect(sheriff2023.signatures?.value).toEqual({ kind: 'fixed', count: 50 });
+    expect(sheriff2023.signatures?.citation.citation).toBe(
+      'Miss. Code Ann. § 23-15-359(1)(f) (before Laws 2024, H.B. 1035)',
+    );
+    expect(sheriff2023.petitionDue?.value).toBe('2023-02-01');
+    const supervisor2023 = trackOf(SUPERVISORS, general2023, 'independent');
+    expect(supervisor2023.signatures?.value).toEqual({ kind: 'fixed', count: 15 });
+    expect(supervisor2023.signatures?.citation.quote).toContain('or justice court district');
+    // The election commissioners file a petition of fifty signers and no independent track.
+    const commission = trackOf(COMMISSIONER_DISTRICT_2, general2027, 'nonpartisan');
+    expect(commission.signatures?.value).toEqual({ kind: 'fixed', count: 50 });
+  });
+
+  it('the qualifying fee is one hundred dollars for every county officer', () => {
+    // 23-15-297(1)(e) and (3)(d) as Laws 2022, S.B. 2358 sets them out; (1)(f) and (3)(e) for the
+    // surveyor and the coroner, as Laws 2024, H.B. 1035 left them.
+    const primary2027: ContestRef = { date: '2027-08-03', kind: 'primary', party: 'republican' };
+    const general2027: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
+    const hundred = { kind: 'fixed', cents: 10_000 };
+    const party = trackOf(SUPERVISORS, primary2027, 'party_primary').fee;
+    expect(party?.value).toEqual(hundred);
+    expect(party?.citation.citation).toBe('Miss. Code Ann. § 23-15-297(1)(e)');
+    const independent = trackOf(SHERIFF, general2027, 'independent').fee;
+    expect(independent?.value).toEqual(hundred);
+    expect(independent?.citation.citation).toBe('Miss. Code Ann. § 23-15-297(3)(d)');
+    const coroner = { ...SHERIFF, templateKey: 'coroner', officeTypeId: 'county-row-other' };
+    const coronerParty = trackOf(coroner, primary2027, 'party_primary').fee;
+    expect(coronerParty?.value).toEqual(hundred);
+    expect(coronerParty?.citation.citation).toBe('Miss. Code Ann. § 23-15-297(1)(f)');
+    expect(coronerParty?.citation.quote).not.toContain('justice court judge');
+    // 2023, before H.B. 1035: the surveyors' paragraph still named the justice court judges.
+    const primary2023: ContestRef = { date: '2023-08-08', kind: 'primary', party: 'democratic' };
+    const surveyor = { ...SHERIFF, templateKey: 'surveyor', officeTypeId: 'county-row-other' };
+    const surveyor2023 = trackOf(surveyor, primary2023, 'party_primary').fee;
+    expect(surveyor2023?.value).toEqual(hundred);
+    expect(surveyor2023?.citation.quote).toContain('justice court judge');
+    // The commissioners pay none that a section names.
+    const commission = trackOf(COMMISSIONER_DISTRICT_2, general2027, 'nonpartisan');
+    expect(commission.fee).toBeNull();
+  });
+
+  it('results are certified within ten days', () => {
+    // 23-15-597 and 23-15-599 (primaries), 23-15-601 and 23-15-603 (generals), as the County
+    // Elections Handbook states them.
+    const certify = (fixture: FixtureOffice, contest: ContestRef) =>
+      rules.certificationDate({ office: office(fixture, 'cert'), contest });
+    const primary = certify(SHERIFF, { date: '2027-08-03', kind: 'primary', party: 'democratic' });
+    expect(primary?.value).toBe('2027-08-13');
+    expect(primary?.citation.citation).toBe('Miss. Code Ann. §§ 23-15-597, 23-15-599');
+    expect(
+      certify(SHERIFF, { date: '2027-08-31', kind: 'primary_runoff', party: 'democratic' })?.value,
+    ).toBe('2027-09-10');
+    const general = certify(SUPERVISORS, { date: '2027-11-02', kind: 'general', party: null });
+    expect(general?.value).toBe('2027-11-12');
+    expect(general?.citation.citation).toBe('Miss. Code Ann. §§ 23-15-601, 23-15-603');
+    expect(
+      certify(COMMISSIONER_DISTRICT_2, { date: '2027-11-30', kind: 'general_runoff', party: null })
+        ?.value,
+    ).toBe('2027-12-10');
+    expect(certify(SHERIFF, { date: '2019-11-05', kind: 'general', party: null })).toBeNull();
   });
 
   it('election commissioners are elected by district in alternate years', () => {

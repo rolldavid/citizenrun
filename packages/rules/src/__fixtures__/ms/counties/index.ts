@@ -13,13 +13,7 @@ export const MS_COUNTIES_FIXTURES: readonly RulesFixture[] = [
 ];
 
 /**
- * Cases the family test leaves to the state test, which runs them with the state's holidays: the
- * 2019 cycle, which the federal holiday list (from 2021) does not reach. No published county
- * deadline has moved over a holiday.
+ * Cases the family test leaves to the state test, which runs them with the state's holidays. None:
+ * no published county deadline has moved over a holiday.
  */
-export const MS_COUNTIES_STATE_TEST_CASES: readonly string[] = [
-  'ms-2019-primary-sheriff',
-  'ms-2019-primary-supervisor',
-  'ms-2019-general-sheriff',
-  'ms-2019-general-supervisor',
-];
+export const MS_COUNTIES_STATE_TEST_CASES: readonly string[] = [];
