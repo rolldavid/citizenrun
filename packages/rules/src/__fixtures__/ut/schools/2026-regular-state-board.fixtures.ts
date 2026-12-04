@@ -43,5 +43,13 @@ export const fixture: RulesFixture = {
       ],
       quote: PERIOD,
     },
+    {
+      id: 'ut-2026-regular-stateBoardDistrict1-general',
+      office: STATE_BOARD_DISTRICT_1,
+      contest: { date: '2026-11-03', kind: 'general', party: null },
+      expect: [{ track: 'write_in', closesOn: '2026-08-28', closesTime: '17:00' }],
+      quote:
+        'The deadline to declare write-in candidacy is 5:00 p.m. on August 28, 2026. Late declarations cannot be accepted.',
+    },
   ],
 };

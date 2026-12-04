@@ -33,7 +33,7 @@ import {
 
 const rules = partRulesForTest('UT', utSchoolsPart);
 
-const declaredRules: readonly RuleDeclaration[] = [
+const declaredRules: RuleDeclaration[] = [
   {
     id: 'ut.ut_school_state_board.party_primary',
     trackSet: UT_SCHOOL_STATE_BOARD,
@@ -48,6 +48,36 @@ const declaredRules: readonly RuleDeclaration[] = [
     },
   },
 ];
+
+declaredRules.push({
+  id: 'ut.ut_school_state_board.write_in',
+  trackSet: UT_SCHOOL_STATE_BOARD,
+  track: 'write_in',
+  // Utah Code 20A-9-601(1)(a) (2025-05-07): the last business day at least 65 days before the
+  // general, so the deadline is a business day in every year by its own words.
+  rolled: {
+    never: true,
+    fields: ['closesOn'],
+    reason:
+      'The write-in deadline is the last business day at least 65 calendar days before the regular general election, so it is a business day by definition',
+  },
+  // The text took effect on 7 May 2025; 2026 is the one published year since (D-888).
+  years: {
+    newRegime: true,
+    since: '2025-05-07',
+    statute: {
+      citation: 'Utah Code 20A-9-601(1)(a)',
+      sourceUrl: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S601_2025050720250507.html',
+      quote:
+        'with the appropriate filing officer no later than 5 p.m. on the last business day that is at least 65 calendar days before the date of the regular general election or the municipal general election in which the individual intends to be a write-in candidate.',
+      validFrom: '2025-05-07',
+      validTo: null,
+    },
+    fields: ['closesOn'],
+    reason:
+      'The 65-day write-in rule counted back to a business day took effect in 2025; 2026 is its only published year',
+  },
+});
 
 const suite: StateSuiteInput = {
   state: 'UT',
