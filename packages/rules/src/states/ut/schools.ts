@@ -294,10 +294,39 @@ const SIGNATURE_PATH = cite(
   'during the applicable declaration of candidacy filing period described in Section 20A-9-201.5, and before gathering signatures under this section, file with the filing officer on a form approved by the lieutenant governor a notice of intent to gather signatures for candidacy',
   '2026-05-06',
 );
+const UNAFFILIATED_2022 = cite(
+  'Utah Code 20A-9-503(1)(a)(i)',
+  'Title20A/Chapter9/C20A-9-S503_2022030320220303.html',
+  'during the declaration of candidacy filing period described in Section 20A-9-201.5',
+  '2022-03-03',
+  '2023-02-26',
+);
+const UNAFFILIATED_2024 = cite(
+  'Utah Code 20A-9-502(5)(a)',
+  'Title20A/Chapter9/C20A-9-S502_2024022820240501.html',
+  'To qualify for placement on the general election ballot, the candidate shall, no earlier than the start of the declaration of candidacy period described in Section 20A-9-201.5 and no later than 5 p.m. on June 15 of the year in which the election will be held:',
+  '2024-02-28',
+  '2025-05-06',
+);
 const UNAFFILIATED = cite(
   'Utah Code 20A-9-502(5)(a)',
   'Title20A/Chapter9/C20A-9-S502_2026050620260525.html',
   'To qualify for placement on the general election ballot, the candidate shall, no earlier than the start of the applicable declaration of candidacy period described in Section 20A-9-201.5 and no later than 5 p.m. on June 15 of the year in which the election will be held:',
+  '2026-05-06',
+);
+/** A deadline on a Saturday, a Sunday or a legal holiday, to 6 May 2025. */
+const DEADLINE_ROLL_2019 = cite(
+  'Utah Code 20A-1-104(3)(b)(iv)',
+  'Title20A/Chapter1/C20A-1-S104_2019051420190514.html',
+  'if a deadline that falls before or after a specified date or event falls on a Saturday, Sunday, or legal holiday, the deadline shall be considered to fall on the following business day.',
+  '2019-05-14',
+  '2025-05-06',
+);
+/** A deadline on a weekend or holiday, from 6 May 2026. */
+const DEADLINE_ROLL = cite(
+  'Utah Code 20A-1-104(4)',
+  'Title20A/Chapter1/C20A-1-S104_2026050620260506.html',
+  'Except in relation to the following chapters, if a deadline described in this title ends on a weekend or holiday, the deadline is extended to the next business day:',
   '2026-05-06',
 );
 const WRITE_IN = cite(
@@ -358,19 +387,81 @@ function partyPrimaryTrack(contest: ContestRef, holidays: StateHolidays): TrackO
   };
 }
 
-/** The unaffiliated candidate's certificate of nomination: from the declaration period to June 15. */
+type Unaffiliated = {
+  readonly opensOn: Computed<IsoDate>;
+  readonly closesOn: Computed<IsoDate>;
+  readonly closesTime: Computed<string>;
+  readonly petitionDue: Computed<IsoDate> | null;
+};
+type UnaffiliatedRule = (contest: ContestRef, holidays: StateHolidays) => Unaffiliated;
+
+/**
+ * 2022: the certificate is filed in the declaration period. The text read for the year gives no
+ * separate day for the signatures, so the track holds none.
+ */
+const UNAFFILIATED_RULE_2022: UnaffiliatedRule = (contest, holidays) => {
+  const period = declarationPeriod(contest, holidays);
+  return {
+    opensOn: computed(period.value.opens, UNAFFILIATED_2022),
+    closesOn: computed(period.value.closes, UNAFFILIATED_2022),
+    closesTime: computed(FILE_BY_FIVE, period.citation),
+    petitionDue: null,
+  };
+};
+
+/**
+ * From the declaration period's first day to 5 p.m. on June 15, with the signatures: a June 15 on
+ * a weekend or holiday moves to the next business day under the computation-of-time text in force.
+ */
+function june15(text: Citation, deadlineRoll: Citation): UnaffiliatedRule {
+  return (contest, holidays) => {
+    const year = yearOf(contest.date);
+    const unrolled = `${String(year)}-06-15`;
+    const due = roll(unrolled, 'next_business_day', calendarOf(holidays, year));
+    const closes = computed(due, due === unrolled ? text : deadlineRoll);
+    return {
+      opensOn: computed(declarationPeriod(contest, holidays).value.opens, text),
+      closesOn: closes,
+      closesTime: computed(FILE_BY_FIVE, text),
+      petitionDue: closes,
+    };
+  };
+}
+
+const UNAFFILIATED_RULES: readonly Versioned<UnaffiliatedRule>[] = [
+  {
+    validFrom: UNAFFILIATED_2022.validFrom,
+    validTo: UNAFFILIATED_2022.validTo,
+    rule: UNAFFILIATED_RULE_2022,
+  },
+  {
+    validFrom: UNAFFILIATED_2024.validFrom,
+    validTo: UNAFFILIATED_2024.validTo,
+    rule: june15(UNAFFILIATED_2024, DEADLINE_ROLL_2019),
+  },
+  {
+    validFrom: UNAFFILIATED.validFrom,
+    validTo: null,
+    rule: june15(UNAFFILIATED, DEADLINE_ROLL),
+  },
+];
+
+/** The version in force on `d`, or null where no text read covers it (D-330). */
+function versionOn<T>(versions: readonly Versioned<T>[], d: IsoDate): T | null {
+  const found = versions.find(
+    (version) => version.validFrom <= d && (version.validTo === null || d <= version.validTo),
+  );
+  return found === undefined ? null : found.rule;
+}
+
+/** The unaffiliated candidate's certificate of nomination, by the text in force on the general. */
 function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): TrackOut | null {
-  if (!fromDay(UNAFFILIATED, contest)) {
+  const rule = versionOn(UNAFFILIATED_RULES, contest.date);
+  if (rule === null) {
     return null;
   }
-  const year = yearOf(contest.date);
-  const closes = computed(`${String(year)}-06-15`, UNAFFILIATED);
-  return {
-    ...emptyTrack('independent', closes),
-    opensOn: computed(declarationPeriod(contest, holidays).value.opens, UNAFFILIATED),
-    closesTime: computed(FILE_BY_FIVE, UNAFFILIATED),
-    petitionDue: closes,
-  };
+  const { opensOn, closesOn, closesTime, petitionDue } = rule(contest, holidays);
+  return { ...emptyTrack('independent', closesOn), opensOn, closesTime, petitionDue };
 }
 
 /** The write-in declaration: the last business day at least 65 days before the general. */
