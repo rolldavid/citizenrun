@@ -443,7 +443,10 @@ government_types:
         roster_url: null
       - key: 'assessor-of-property'
         office_type: 'county-assessor'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!Shelby County$)'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Assessor of Property'
         seats:
           arrangement: 'at_large'
@@ -538,6 +541,384 @@ government_types:
             value: 'resides in the county where the court is held'
             source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
             quote: 'Circuit Court Clerk must reside in the county wherein the court is held.'
+            citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Trustee, Register of Deeds, & Clerks'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'shelby-assessor-of-property'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^Shelby County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assessor of Property'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://electionsshelbytn.gov/wp-content/uploads/2025/12/Key-Dates-and-Offices-to-be-Elected-August-2026-11.13.25-inter.pdf'
+            quote: 'Assessor of Property'
+            citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 6, 2026 County General Election'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://electionsshelbytn.gov/wp-content/uploads/2025/12/Key-Dates-and-Offices-to-be-Elected-August-2026-11.13.25-inter.pdf'
+          quote: 'Assessor of Property'
+          citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 6, 2026 County General Election'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
+          citation: 'Tenn. Const. art. VII, sec. 1'
+        term_limit_terms: null
+        schedule: 'tn_county_partisan'
+        track_set: 'tn_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+          quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+          citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'county resident 1 year'
+            source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+            quote: 'Qualified voter; county resident 1 year.'
+            citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Assessor of Property'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'shelby-criminal-court-clerk'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Shelby County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Criminal Court Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://electionsshelbytn.gov/wp-content/uploads/2025/12/Key-Dates-and-Offices-to-be-Elected-August-2026-11.13.25-inter.pdf'
+            quote: 'Criminal Court Clerk'
+            citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 6, 2026 County General Election'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://electionsshelbytn.gov/wp-content/uploads/2025/12/Key-Dates-and-Offices-to-be-Elected-August-2026-11.13.25-inter.pdf'
+          quote: 'Criminal Court Clerk'
+          citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 6, 2026 County General Election'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
+          citation: 'Tenn. Const. art. VI, sec. 13'
+        term_limit_terms: null
+        schedule: 'tn_county_partisan'
+        track_set: 'tn_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+          quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+          citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county 1 year before the qualifying deadline'
+            source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+            quote: 'Qualified voter; resident of county 1 year prior to deadline.'
+            citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Trustee, Register of Deeds, & Clerks'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'shelby-juvenile-court-clerk'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Shelby County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Juvenile Court Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://electionsshelbytn.gov/wp-content/uploads/2025/12/Key-Dates-and-Offices-to-be-Elected-August-2026-11.13.25-inter.pdf'
+            quote: 'Juvenile Court Clerk'
+            citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 6, 2026 County General Election'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://electionsshelbytn.gov/wp-content/uploads/2025/12/Key-Dates-and-Offices-to-be-Elected-August-2026-11.13.25-inter.pdf'
+          quote: 'Juvenile Court Clerk'
+          citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 6, 2026 County General Election'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
+          citation: 'Tenn. Const. art. VI, sec. 13'
+        term_limit_terms: null
+        schedule: 'tn_county_partisan'
+        track_set: 'tn_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+          quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+          citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county 1 year before the qualifying deadline'
+            source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+            quote: 'Qualified voter; resident of county 1 year prior to deadline.'
+            citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Trustee, Register of Deeds, & Clerks'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'shelby-probate-court-clerk'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Shelby County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Probate Court Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://electionsshelbytn.gov/wp-content/uploads/2025/12/Key-Dates-and-Offices-to-be-Elected-August-2026-11.13.25-inter.pdf'
+            quote: 'Probate Court Clerk'
+            citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 6, 2026 County General Election'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://electionsshelbytn.gov/wp-content/uploads/2025/12/Key-Dates-and-Offices-to-be-Elected-August-2026-11.13.25-inter.pdf'
+          quote: 'Probate Court Clerk'
+          citation: 'Shelby County Election Commission, Key Dates and Offices to be Elected, August 6, 2026 County General Election'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
+          citation: 'Tenn. Const. art. VI, sec. 13'
+        term_limit_terms: null
+        schedule: 'tn_county_partisan'
+        track_set: 'tn_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+          quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+          citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county 1 year before the qualifying deadline'
+            source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+            quote: 'Qualified voter; resident of county 1 year prior to deadline.'
+            citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Trustee, Register of Deeds, & Clerks'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'shelby-general-sessions-court-clerk'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Shelby County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} General Sessions Court Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.electionsshelbytn.gov/lindas-voter-checklist-august-2024/'
+            quote: 'Not only will Shelby County residents be casting ballots for Shelby County General Sessions Court Clerk and Shelby County School Board Divisions, Tennessee voters will also cast ballots in primaries for state and US representatives.'
+            citation: 'Shelby County Election Commission, voter checklist for the August 1, 2024 election (June 14, 2024)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.electionsshelbytn.gov/lindas-voter-checklist-august-2024/'
+          quote: 'Not only will Shelby County residents be casting ballots for Shelby County General Sessions Court Clerk and Shelby County School Board Divisions, Tennessee voters will also cast ballots in primaries for state and US representatives.'
+          citation: 'Shelby County Election Commission, voter checklist for the August 1, 2024 election (June 14, 2024)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
+          citation: 'Tenn. Const. art. VI, sec. 13'
+        term_limit_terms: null
+        schedule: 'tn_county_partisan'
+        track_set: 'tn_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+          quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+          citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county 1 year before the qualifying deadline'
+            source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+            quote: 'Qualified voter; resident of county 1 year prior to deadline.'
+            citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Trustee, Register of Deeds, & Clerks'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'hamilton-criminal-court-clerk'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Hamilton County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Criminal Court Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://elect.hamiltontn.gov/Portals/12/Archives/2026/2605CountyPrimary/Letterhead%20NOTICE%20OF%20ELECTION%20MAY%205%202026%20V3.pdf'
+            quote: 'Criminal Court Clerk (Primary)'
+            citation: 'Hamilton County Election Commission, Notice of Election, May 5, 2026 County Primary'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://elect.hamiltontn.gov/Portals/12/Archives/2026/2605CountyPrimary/Letterhead%20NOTICE%20OF%20ELECTION%20MAY%205%202026%20V3.pdf'
+          quote: 'Criminal Court Clerk (Primary)'
+          citation: 'Hamilton County Election Commission, Notice of Election, May 5, 2026 County Primary'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
+          citation: 'Tenn. Const. art. VI, sec. 13'
+        term_limit_terms: null
+        schedule: 'tn_county_partisan'
+        track_set: 'tn_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+          quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+          citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county 1 year before the qualifying deadline'
+            source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+            quote: 'Qualified voter; resident of county 1 year prior to deadline.'
+            citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Trustee, Register of Deeds, & Clerks'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'hamilton-juvenile-court-clerk'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Hamilton County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Juvenile Court Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://elect.hamiltontn.gov/Portals/12/Archives/2026/2605CountyPrimary/Letterhead%20NOTICE%20OF%20ELECTION%20MAY%205%202026%20V3.pdf'
+            quote: 'Juvenile Court Clerk (Primary)'
+            citation: 'Hamilton County Election Commission, Notice of Election, May 5, 2026 County Primary'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://elect.hamiltontn.gov/Portals/12/Archives/2026/2605CountyPrimary/Letterhead%20NOTICE%20OF%20ELECTION%20MAY%205%202026%20V3.pdf'
+          quote: 'Juvenile Court Clerk (Primary)'
+          citation: 'Hamilton County Election Commission, Notice of Election, May 5, 2026 County Primary'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
+          citation: 'Tenn. Const. art. VI, sec. 13'
+        term_limit_terms: null
+        schedule: 'tn_county_partisan'
+        track_set: 'tn_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+          quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
+          citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county 1 year before the qualifying deadline'
+            source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+            quote: 'Qualified voter; resident of county 1 year prior to deadline.'
             citation: 'Hamilton County Election Commission, Candidate Qualifications & Petitions: Trustee, Register of Deeds, & Clerks'
         job_restrictions: []
         district: null
