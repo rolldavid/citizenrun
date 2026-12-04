@@ -67,8 +67,17 @@ const NO_ADAPTER_REASONS = [
   'not_reachable',
 ] as const;
 
-/** How often a dataset is read (PIPE-data-registers). */
-const CADENCES = ['daily', 'weekly', 'monthly', 'quarterly', 'per_filing', 'per_run'] as const;
+/** How often a source must be read again to meet its field family's target (PIPE-data-registers, D-945). */
+export const CADENCES = [
+  'nightly',
+  'hourly_in_filing_window',
+  'daily',
+  'weekly',
+  'monthly',
+  'on_publication',
+  'yearly',
+] as const;
+export type Cadence = (typeof CADENCES)[number];
 const FETCH_CLASSES = [
   'dataset',
   'adapter',
@@ -77,6 +86,25 @@ const FETCH_CLASSES = [
 ] as const satisfies readonly FetchClass[];
 
 // --- data/sources.yaml ---
+
+/** What fetches a source now: a scheduled job, a hand seed, or nothing yet (D-945). */
+export const ScheduleSchema = z.union([
+  z.strictObject({
+    workflow: z.string().regex(/^pipeline-[a-z0-9-]+\.yml$/),
+    job: z.string().regex(/^[a-z0-9-]+$/),
+    cron: z.string().min(9).max(40),
+  }),
+  z.strictObject({ by_hand: text(300) }),
+  z.strictObject({ none: text(300) }),
+]);
+export type Schedule = z.infer<typeof ScheduleSchema>;
+
+/** The release an `on_publication` source waits for, and the longest gap between two releases. */
+export const PublicationSchema = z.strictObject({
+  name: text(200),
+  every_days: z.int().min(1).max(1100),
+});
+export type Publication = z.infer<typeof PublicationSchema>;
 
 export const SourceEntrySchema = z.strictObject({
   id: RegisterIdSchema,
@@ -98,6 +126,8 @@ export const SourceEntrySchema = z.strictObject({
   adapter: z.literal('none').optional(),
   reason: z.enum(NO_ADAPTER_REASONS).optional(),
   cadence: z.enum(CADENCES).optional(),
+  schedule: ScheduleSchema.optional(),
+  publication: PublicationSchema.optional(),
   fetch_class: z.enum(FETCH_CLASSES).optional(),
   /** The header, field list or element paths the first build verified, in order. */
   fields: z.array(z.string().min(1).max(300)).min(1).max(400).optional(),
@@ -145,6 +175,25 @@ export const SourcesFileSchema = z
           message: 'an entry with credit false has kind dataset',
         });
       }
+      // Every read source states how often it is read and what reads it (D-945).
+      if (isReadSource(entry)) {
+        for (const field of ['cadence', 'schedule'] as const) {
+          if (entry[field] === undefined) {
+            ctx.addIssue({
+              code: 'custom',
+              path: [i, field],
+              message: `a source that is read needs ${field}`,
+            });
+          }
+        }
+      }
+      if ((entry.publication !== undefined) !== (entry.cadence === 'on_publication')) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'publication'],
+          message: 'publication is present exactly when cadence is on_publication',
+        });
+      }
       // A source that is not read records no terms (PIPE-data-registers).
       if (!KINDS_WITH_TERMS.has(entry.kind) || entry.forbidden || isNoAdapter) {
         return;
@@ -172,6 +221,11 @@ export const SourcesFileSchema = z
       }
     });
   });
+
+/** A source the pipeline reads: neither forbidden nor a looked-at list with `adapter: none`. */
+export function isReadSource(entry: Pick<SourceEntry, 'forbidden' | 'adapter'>): boolean {
+  return !entry.forbidden && entry.adapter !== 'none';
+}
 
 /** The hosts an entry spans: its `hosts`, else the host of its `url`. */
 export function sourceHosts(entry: SourceEntry): readonly string[] {

@@ -1,0 +1,286 @@
+import { createHash } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import { filingsRunContext } from '../testing/filings.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import type { DataBucket } from './bucket.ts';
+import { bucketKeys } from './bucket.ts';
+import type { Schedule, SourceEntry } from './data-files.ts';
+import {
+  FreshnessReportSchema,
+  freshnessRow,
+  runFreshness,
+  scheduleBelowTarget,
+  sourceStatus,
+  staleFieldCounts,
+} from './freshness.ts';
+import { encodeNdjsonGz } from './ndjson.ts';
+import { StageMetaSchema } from './runner.ts';
+import type { StageId } from './runner.ts';
+
+const NOW = new Date('2027-03-10T12:00:00.000Z');
+const ago = (hours: number): string => new Date(NOW.getTime() - hours * 3_600_000).toISOString();
+const daysAgo = (days: number): string => ago(days * 24);
+
+const DAILY_JOB: Schedule = { workflow: 'pipeline-base.yml', job: 'known', cron: '41 5 * * *' };
+const HOURLY_JOB: Schedule = {
+  workflow: 'pipeline-filings.yml',
+  job: 'filings',
+  cron: '29 * * * *',
+};
+const YEARLY_JOB: Schedule = { workflow: 'pipeline-base.yml', job: 'base', cron: '23 6 20 10 *' };
+
+type Entry = Pick<SourceEntry, 'cadence' | 'schedule' | 'publication'>;
+
+/** Writes one complete stage output: each file's rows, then `_meta.json` with its datasets. */
+async function writeOutput(
+  bucket: DataBucket,
+  stage: StageId,
+  state: string,
+  files: Readonly<Record<string, readonly Readonly<Record<string, unknown>>[]>>,
+  extra: {
+    datasets?: Record<string, { edition: string; downloaded_on: string; source_url: string }>;
+  } = {},
+): Promise<void> {
+  const entries = [];
+  for (const [name, rows] of Object.entries(files)) {
+    const bytes = encodeNdjsonGz(rows);
+    await bucket.putBytes(
+      bucketKeys.stageOut(stage, state, `${name}.ndjson.gz`),
+      bytes,
+      'application/gzip',
+    );
+    entries.push({
+      name,
+      rows: rows.length,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+    });
+  }
+  await bucket.putJson(
+    bucketKeys.stageMeta(stage, state),
+    {
+      stage,
+      state,
+      run_id: 'fixture-run',
+      started_at: '2027-03-10T05:00:00.000Z',
+      finished_at: '2027-03-10T05:30:00.000Z',
+      git_sha: null,
+      files: entries,
+      checks: [],
+      datasets: extra.datasets ?? {},
+    },
+    StageMetaSchema,
+  );
+}
+
+function meta(sourceUrl: string, checkedAt: string) {
+  return {
+    source_url: sourceUrl,
+    quote: 'Fixture quote.',
+    confidence: 'medium',
+    checked_at: checkedAt,
+  };
+}
+
+describe('sourceStatus', () => {
+  it('daily source within 30 hours is fresh', () => {
+    const entry: Entry = { cadence: 'daily', schedule: DAILY_JOB };
+    expect(sourceStatus(entry, ago(29), NOW, false)).toBe('fresh');
+    expect(sourceStatus(entry, ago(31), NOW, false)).toBe('stale');
+    // A date at 00:00 UTC yesterday is within 30 hours until 06:00 UTC today.
+    expect(
+      sourceStatus(entry, '2027-03-09T00:00:00.000Z', new Date('2027-03-10T05:59:00.000Z'), false),
+    ).toBe('fresh');
+    expect(
+      sourceStatus(entry, '2027-03-09T00:00:00.000Z', new Date('2027-03-10T06:01:00.000Z'), false),
+    ).toBe('stale');
+  });
+
+  it('hourly in an open window', () => {
+    const entry: Entry = { cadence: 'hourly_in_filing_window', schedule: HOURLY_JOB };
+    expect(sourceStatus(entry, ago(3), NOW, true)).toBe('stale');
+    expect(sourceStatus(entry, ago(1.5), NOW, true)).toBe('fresh');
+    expect(sourceStatus(entry, ago(3), NOW, false)).toBe('fresh');
+  });
+
+  it('on publication', () => {
+    const entry: Entry = {
+      cadence: 'on_publication',
+      schedule: YEARLY_JOB,
+      publication: { name: 'Fixture release', every_days: 400 },
+    };
+    expect(sourceStatus(entry, daysAgo(420), NOW, false)).toBe('fresh');
+    expect(sourceStatus(entry, daysAgo(431), NOW, false)).toBe('stale');
+  });
+
+  it('a weekly schedule below a daily cadence', () => {
+    const weekly: Entry = { cadence: 'daily', schedule: { ...DAILY_JOB, cron: '41 5 * * 1' } };
+    expect(sourceStatus(weekly, ago(1), NOW, false)).toBe('schedule_below_target');
+    // A daily cron whose job reaches each state once a week is below a daily cadence too.
+    const crawl: Entry = {
+      cadence: 'daily',
+      schedule: { workflow: 'pipeline-crawl.yml', job: 'crawl', cron: '11 6 * * *' },
+    };
+    expect(scheduleBelowTarget(crawl)).toBe(true);
+    // A daily cron is below an hourly cadence and meets a weekly one.
+    expect(scheduleBelowTarget({ cadence: 'hourly_in_filing_window', schedule: DAILY_JOB })).toBe(
+      true,
+    );
+    expect(scheduleBelowTarget({ cadence: 'weekly', schedule: DAILY_JOB })).toBe(false);
+    expect(scheduleBelowTarget({ cadence: 'yearly', schedule: YEARLY_JOB })).toBe(false);
+    expect(scheduleBelowTarget({ cadence: 'monthly', schedule: YEARLY_JOB })).toBe(true);
+  });
+
+  it('never fetched', () => {
+    expect(sourceStatus({ cadence: 'daily', schedule: DAILY_JOB }, null, NOW, false)).toBe(
+      'never_fetched',
+    );
+  });
+
+  it('unscheduled never fails', async () => {
+    expect(
+      sourceStatus({ cadence: 'daily', schedule: { none: 'Nothing yet.' } }, null, NOW, false),
+    ).toBe('unscheduled');
+    expect(
+      sourceStatus({ cadence: 'yearly', schedule: { by_hand: 'Seeded.' } }, ago(1), NOW, false),
+    ).toBe('unscheduled');
+    const ctx = filingsRunContext({ bucket: createMemoryBucket(), now: NOW });
+    // fec-oth is read by a pipeline whose workflow is not yet in place (schedule.none).
+    const result = await runFreshness(ctx, {
+      check: true,
+      sources: ['fec-oth'],
+      states: 'all',
+      out: null,
+    });
+    expect(result.report.sources).toEqual([
+      expect.objectContaining({ id: 'fec-oth', status: 'unscheduled' }),
+    ]);
+    expect(result.exitCode).toBe(0);
+    expect(result.lines).toEqual(['unscheduled: fec-oth (daily)']);
+  });
+});
+
+describe('field families', () => {
+  it('field families', () => {
+    const rows = [
+      freshnessRow('officeholders', 'ZZ', {
+        field_meta: { since: { checked_at: ago(25), source_url: 'https://example.test/terms' } },
+      }),
+      freshnessRow('results', 'ZZ', {
+        checked_at: daysAgo(3 * 365),
+        certified: true,
+        election_date: '2024-11-05',
+        source_url: 'https://example.test/results',
+      }),
+      freshnessRow('results', 'ZZ', {
+        checked_at: daysAgo(2),
+        certified: false,
+        election_date: '2027-02-18',
+        source_url: 'https://example.test/results',
+      }),
+      freshnessRow('offices', 'ZZ', {
+        field_meta: {
+          pay_annual_cents: { checked_at: ago(2), source_url: 'https://example.test/pay' },
+        },
+      }),
+    ];
+    expect(staleFieldCounts(rows, NOW, { windowOpenStates: new Set() })).toEqual([
+      { state: 'ZZ', family: 'holders', fields: 1, past_target: 1, oldest_checked_at: ago(25) },
+      {
+        state: 'ZZ',
+        family: 'official_pages',
+        fields: 1,
+        past_target: 0,
+        oldest_checked_at: ago(2),
+      },
+      {
+        state: 'ZZ',
+        family: 'results',
+        fields: 2,
+        past_target: 1,
+        oldest_checked_at: daysAgo(3 * 365),
+      },
+    ]);
+  });
+
+  it('a filing track counts its row-level proof as the closing date', () => {
+    const row = freshnessRow('filing_tracks', 'ZZ', {
+      checked_at: ago(30),
+      source_url: 'https://example.test/calendar',
+      field_meta: { fee_cents: { checked_at: ago(1), source_url: 'https://example.test/fees' } },
+    });
+    expect(Object.keys(row.fieldMeta).sort()).toEqual(['closes_on', 'fee_cents']);
+    expect(staleFieldCounts([row], NOW, { windowOpenStates: new Set() })).toEqual([
+      {
+        state: 'ZZ',
+        family: 'official_pages',
+        fields: 2,
+        past_target: 1,
+        oldest_checked_at: ago(30),
+      },
+    ]);
+  });
+
+  it('source filter', async () => {
+    const bucket = createMemoryBucket();
+    await writeOutput(bucket, 's02-known', 'ZZ', {
+      offices: [
+        {
+          source_key: 'zz-office',
+          field_meta: { seats: meta('https://www.example.test/statute', ago(30)) },
+        },
+      ],
+      officeholders: [
+        {
+          source_key: 'zz-office|fixture-person',
+          field_meta: {
+            since: meta(
+              'https://unitedstates.github.io/congress-legislators/legislators-current.yaml',
+              ago(30),
+            ),
+          },
+        },
+      ],
+      people: [
+        {
+          source_key: 'fixture-person',
+          origin: { datasets: ['congress-legislators'] },
+          party: 'democratic',
+        },
+      ],
+    });
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const named = await runFreshness(ctx, {
+      check: true,
+      sources: ['congress-legislators'],
+      states: 'all',
+      out: null,
+    });
+    expect(named.report.families).toEqual([
+      { state: 'ZZ', family: 'holders', fields: 1, past_target: 1, oldest_checked_at: ago(30) },
+    ]);
+    expect(named.exitCode).toBe(1);
+    expect(named.lines).toContain('past target: ZZ holders 1 of 1 fields (oldest ' + ago(30) + ')');
+    const all = await runFreshness(ctx, { check: false, sources: null, states: ['ZZ'], out: null });
+    expect(all.report.families.map((row) => [row.family, row.fields])).toEqual([
+      ['holders', 1],
+      ['official_pages', 1],
+    ]);
+    expect(all.exitCode).toBe(0);
+    // A state not asked for is not read.
+    const none = await runFreshness(ctx, {
+      check: false,
+      sources: null,
+      states: ['NC'],
+      out: null,
+    });
+    expect(none.report.families).toEqual([]);
+    expect(FreshnessReportSchema.parse(none.report)).toEqual(none.report);
+  });
+
+  it('a source not in the register is refused', async () => {
+    const ctx = filingsRunContext({ bucket: createMemoryBucket(), now: NOW });
+    await expect(
+      runFreshness(ctx, { check: false, sources: ['not-a-source'], states: 'all', out: null }),
+    ).rejects.toThrow(/not a read source/);
+  });
+});

@@ -1,11 +1,26 @@
 // PIPE-coverage-stats: written with every full bundle to reports/coverage/<version>.json.
-import { IsoInstantSchema, RefIdSchema, StateCodeSchema } from '@citizenrun/shared';
+import {
+  FRESHNESS_FAMILIES,
+  IsoInstantSchema,
+  RefIdSchema,
+  StateCodeSchema,
+} from '@citizenrun/shared';
+import type { FreshnessFamily } from '@citizenrun/shared';
 import { z } from 'zod';
-import type { StageMeta } from '../lib/runner.ts';
+import { readConflicts } from '../lib/conflicts.ts';
+import { FRESHNESS_TABLES, freshnessRow, staleFieldCounts } from '../lib/freshness.ts';
+import type { FreshnessRow } from '../lib/freshness.ts';
+import type { RunContext, StageMeta } from '../lib/runner.ts';
 import type { AssembledRows } from './assemble.ts';
 import type { BundleInputs, StateInputs } from './inputs.ts';
 
 const n = z.int().min(0);
+
+/** Per family, the fields counted and those past their target (PIPE-freshness `staleFieldCounts`). */
+const FreshnessCountsSchema = z.record(
+  z.enum(FRESHNESS_FAMILIES),
+  z.strictObject({ fields: n, past_target: n }),
+);
 
 const ByOfficeTypeSchema = z.strictObject({
   offices: n,
@@ -46,6 +61,9 @@ const StateStatsSchema = z.strictObject({
   ai: z.strictObject({ units_extracted: n, units_queued: n, budget_exhausted: z.boolean() }),
   quotes_ungrounded: n,
   reported: z.record(z.string().min(1), n),
+  freshness: FreshnessCountsSchema,
+  /** The rows of the state's reports/conflicts/<stage>/<ST>.ndjson.gz files. */
+  conflicts: n,
 });
 
 /** PIPE-coverage-stats without `filing_adapters` and `results_export`, which come with the filing adapters. */
@@ -100,7 +118,48 @@ export type CoverageInput = {
    * carries filings; without it every state reads `no_adapter`, as before filings.
    */
   readonly filingAdapters?: ReadonlyMap<string, StateStats['filing_adapter']>;
+  /** Each state's conflict rows (`conflictCounts`); a state not in the map has none. */
+  readonly conflicts?: ReadonlyMap<string, number>;
 };
+
+/** The number of conflict rows of each state, read from reports/conflicts/ (PIPE-coverage-stats). */
+export async function conflictCounts(
+  ctx: Pick<RunContext, 'bucket'>,
+  states: readonly string[],
+): Promise<ReadonlyMap<string, number>> {
+  const out = new Map<string, number>();
+  for (const state of states) {
+    out.set(state, (await readConflicts(ctx, state)).length);
+  }
+  return out;
+}
+
+/** The freshness counters of one state's rows at the bundle's build time. */
+function freshnessCounts(
+  state: string,
+  rows: AssembledRows,
+  ctx: CoverageInput,
+): StateStats['freshness'] {
+  const counts = Object.fromEntries(
+    FRESHNESS_FAMILIES.map((family) => [family, { fields: 0, past_target: 0 }]),
+  ) as Record<FreshnessFamily, { fields: number; past_target: number }>;
+  const windowOpen = rows.filing_tracks.some(
+    (track) =>
+      track.opens_on !== null &&
+      track.closes_on !== null &&
+      track.opens_on <= ctx.today &&
+      ctx.today <= track.closes_on,
+  );
+  const fields: FreshnessRow[] = [];
+  for (const table of FRESHNESS_TABLES) {
+    for (const row of rows[table]) fields.push(freshnessRow(table, state, row));
+  }
+  const windowOpenStates = new Set(windowOpen ? [state] : []);
+  for (const row of staleFieldCounts(fields, ctx.now, { windowOpenStates })) {
+    counts[row.family] = { fields: row.fields, past_target: row.past_target };
+  }
+  return counts;
+}
 
 function keep(reported: Record<string, number>, name: string, value: number): void {
   reported[name] = Math.max(reported[name] ?? 0, value);
@@ -247,6 +306,8 @@ function stateStats(
     },
     quotes_ungrounded: input.templates.quotes.filter((quote) => !quote.grounded).length,
     reported,
+    freshness: freshnessCounts(input.state, rows, ctx),
+    conflicts: ctx.conflicts?.get(input.state) ?? 0,
   };
 }
 

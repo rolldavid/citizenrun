@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { z } from 'zod';
+import { loadSources } from './lib/data-files.ts';
 import { repoRoot } from './lib/paths.ts';
 
 const StepSchema = z.looseObject({
@@ -391,10 +392,26 @@ describe('pipeline-bundle.yml', () => {
     expect(inputs.states).toMatchObject({ type: 'string', default: 'all' });
   });
 
-  it('has one job, bundle, with its time limit', () => {
-    expect(Object.keys(bundle.jobs)).toEqual(['bundle']);
+  it('has the bundle job and then the freshness job, each with its time limit', () => {
+    expect(Object.keys(bundle.jobs)).toEqual(['bundle', 'freshness']);
     expect(job(bundle, 'bundle').if).toBe(READY);
     expect(job(bundle, 'bundle')['timeout-minutes']).toBe(240);
+    expect(job(bundle, 'freshness')['timeout-minutes']).toBe(30);
+  });
+
+  it('the freshness job runs after the bundle, reports only and never blocks it', () => {
+    const freshness = job(bundle, 'freshness');
+    expect(freshness.needs).toBe('bundle');
+    expect(freshness.if).toBe(`\${{ !cancelled() && ${READY} }}`);
+    expect(runs(bundle, 'freshness')).toEqual([
+      'pnpm run pipeline freshness --out "$RUNNER_TEMP/freshness.json"',
+    ]);
+    // No --check: a stale source is reported, and the run still succeeds.
+    expect(JSON.stringify(freshness)).not.toContain('--check');
+    expect(freshness.env).toEqual(job(bundle, 'bundle').env);
+    expect(holds(freshness.if, { schedule: '7 9 * * *', name: 'schedule', command: '' })).toBe(
+      true,
+    );
   });
 
   it('the bundle job runs the rules tests before the bundle', () => {
@@ -1284,5 +1301,61 @@ describe('pipeline-results.yml', () => {
     for (const [id, entry] of Object.entries(results.jobs)) {
       expect(entry.if.startsWith(READY), id).toBe(true);
     }
+  });
+});
+
+const AnyWorkflowSchema = z.looseObject({
+  on: z.looseObject({ schedule: z.array(z.strictObject({ cron: z.string() })).optional() }),
+  jobs: z.record(z.string(), z.looseObject({ if: z.string().optional() })),
+});
+
+/**
+ * Whether a job's condition lets a scheduled run with this cron through: it names the cron, or it
+ * names no cron and does not ask for a dispatch, so it runs on every schedule.
+ */
+function admits(condition: string | undefined, cron: string): boolean {
+  if (condition === undefined) return true;
+  if (condition.includes('github.event.schedule')) {
+    return condition.includes(`github.event.schedule == '${cron}'`);
+  }
+  return (
+    !condition.includes("github.event_name == 'workflow_dispatch' &&") ||
+    condition.includes("github.event_name == 'schedule'")
+  );
+}
+
+describe('the schedules of data/sources.yaml', () => {
+  it('every schedule names a workflow, job and cron that exist, and the job runs on that cron', async () => {
+    const sources = await loadSources();
+    const flows = new Map<string, z.infer<typeof AnyWorkflowSchema>>();
+    let jobs = 0;
+    for (const entry of sources) {
+      const schedule = entry.schedule;
+      if (schedule === undefined || !('workflow' in schedule)) continue;
+      jobs += 1;
+      const where = `${entry.id}: ${schedule.workflow} ${schedule.job}`;
+      expect(existsSync(join(repoRoot(), '.github', 'workflows', schedule.workflow)), where).toBe(
+        true,
+      );
+      const flow =
+        flows.get(schedule.workflow) ??
+        AnyWorkflowSchema.parse(parse(text(schedule.workflow)) as unknown);
+      flows.set(schedule.workflow, flow);
+      const crons = (flow.on.schedule ?? []).map((row) => row.cron);
+      expect(crons, where).toContain(schedule.cron);
+      const target = flow.jobs[schedule.job];
+      expect(target, where).toBeDefined();
+      expect(admits(target?.if, schedule.cron), where).toBe(true);
+    }
+    expect(jobs).toBeGreaterThan(50);
+  });
+
+  it('a job that names other crons does not admit this one', () => {
+    expect(admits(job(base, 'coops').if, DAILY)).toBe(false);
+    expect(admits(job(base, 'known').if, DAILY)).toBe(true);
+    expect(admits(job(bundle, 'bundle').if, '7 9 * * *')).toBe(true);
+    expect(admits("github.event_name == 'workflow_dispatch' && inputs.command == 'x'", DAILY)).toBe(
+      false,
+    );
   });
 });
