@@ -1,0 +1,11 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/cm26.zip",
+  "fetchedAt": "2026-12-04T18:06:00.718Z",
+  "sha256": "a062a9adafb0bbdaeb14e3547c0ff3b845a0b763924697b4b5bdd22a0b383209",
+  "contentType": "text/plain",
+  "originalSha256": "460805ed8ac8dd50c874d1e3e7b3379eca60440c59ddbf10e2eb0bc52c1fe760",
+  "transformations": [
+    "cut to the 14 rows of the committees the ccl excerpts name, in file order",
+    "emptied TRES_NM, CMTE_ST1, CMTE_ST2, CMTE_CITY and CMTE_ZIP on every kept row"
+  ]
+}
