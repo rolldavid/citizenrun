@@ -20,7 +20,8 @@ import type {
   MoneyFixtureOptions,
   MoneyFixtureRows,
 } from '@citizenrun/db/testing';
-import { KindBundleStatsSchema, civicId, newId } from '@citizenrun/shared';
+import { civicId, newId } from '@citizenrun/shared';
+import { KindBundleStatsSchema } from '@citizenrun/shared/kinds';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';

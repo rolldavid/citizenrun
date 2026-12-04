@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { newId } from '@citizenrun/shared';
-import type { KindManifest, MoneyFileName } from '@citizenrun/shared';
+import type { KindManifest, MoneyFileName } from '@citizenrun/shared/kinds';
 import { comparisonKey, filerKey, moneyRowKey } from '@citizenrun/shared/funding';
 import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';

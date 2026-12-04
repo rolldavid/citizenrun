@@ -1,4 +1,4 @@
-import type { KindBundleStats, MoneyFileName } from '@citizenrun/shared';
+import type { KindBundleStats, MoneyFileName } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';

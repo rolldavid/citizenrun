@@ -1,10 +1,7 @@
-import {
-  LOADER_SCHEMA_REVISION,
-  MONEY_FILES_R6,
-  MONEY_ROW_SCHEMAS,
-  civicId,
-} from '@citizenrun/shared';
-import type { CivicTable, KindManifest, MoneyFileName } from '@citizenrun/shared';
+import { LOADER_SCHEMA_REVISION, civicId } from '@citizenrun/shared';
+import { MONEY_FILES_R6, MONEY_ROW_SCHEMAS } from '@citizenrun/shared/kinds';
+import type { CivicTable } from '@citizenrun/shared';
+import type { KindManifest, MoneyFileName } from '@citizenrun/shared/kinds';
 import {
   comparisonKey,
   entityLinkKey,

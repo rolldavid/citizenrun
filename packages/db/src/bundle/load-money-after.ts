@@ -1,4 +1,4 @@
-import { SourceOfficialValueSchema } from '@citizenrun/shared';
+import { SourceOfficialValueSchema } from '@citizenrun/shared/kinds';
 import type { JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Tx } from '../client.ts';

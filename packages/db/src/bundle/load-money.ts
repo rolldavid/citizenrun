@@ -1,5 +1,5 @@
-import { KindBundleStatsSchema, MONEY_FILES_R6 } from '@citizenrun/shared';
-import type { KindBundleStats, KindManifest, MoneyFileName } from '@citizenrun/shared';
+import { KindBundleStatsSchema, MONEY_FILES_R6 } from '@citizenrun/shared/kinds';
+import type { KindBundleStats, KindManifest, MoneyFileName } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import { BundleManifestTooLargeError } from './errors.ts';

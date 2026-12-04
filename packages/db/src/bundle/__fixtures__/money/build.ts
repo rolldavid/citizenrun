@@ -2,14 +2,9 @@ import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import {
-  BUNDLE_SCHEMA_REVISION,
-  BUNDLE_SCHEMA_VERSION,
-  KindManifestSchema,
-  LOADER_SCHEMA_REVISION,
-  MONEY_FILES_R6,
-} from '@citizenrun/shared';
-import type { KindManifest, MoneyFileName } from '@citizenrun/shared';
+import { BUNDLE_SCHEMA_REVISION, BUNDLE_SCHEMA_VERSION, LOADER_SCHEMA_REVISION } from '@citizenrun/shared';
+import { KindManifestSchema, MONEY_FILES_R6 } from '@citizenrun/shared/kinds';
+import type { KindManifest, MoneyFileName } from '@citizenrun/shared/kinds';
 import {
   comparisonKey,
   entityLinkKey,

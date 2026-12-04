@@ -1,5 +1,5 @@
 import { looksPersonal } from '@citizenrun/shared';
-import type { KindManifest, MoneyFileName } from '@citizenrun/shared';
+import type { KindManifest, MoneyFileName } from '@citizenrun/shared/kinds';
 import { ROW_FLOOR_CENTS, medianCents } from '@citizenrun/shared/funding';
 import { FEC_HOSTS, hostAllowed } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';

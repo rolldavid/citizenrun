@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { OverrideValueRowSchema, localDateTimeIn, newId } from '@citizenrun/shared';
+import { localDateTimeIn, newId } from '@citizenrun/shared';
+import { OverrideValueRowSchema } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../../client.ts';
 import { diskReader } from '../../bundle/reader.ts';

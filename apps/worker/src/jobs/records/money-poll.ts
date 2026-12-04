@@ -1,4 +1,5 @@
-import { KindPointerSchema, newId } from '@citizenrun/shared';
+import { newId } from '@citizenrun/shared';
+import { KindPointerSchema } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { ObjectTooLargeError, getObjectBytes } from '../../lib/bucket-ops.ts';

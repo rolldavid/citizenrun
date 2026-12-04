@@ -7,7 +7,7 @@ import { loadMoneyBundle } from '../../load-money.ts';
 import type { MoneyLoadResult } from '../../load-money.ts';
 import { diskReader } from '../../reader.ts';
 import { buildMoneyFixture, corruptFile, writeMoneyFixture } from './build.ts';
-import type { MoneyFileName } from '@citizenrun/shared';
+import type { MoneyFileName } from '@citizenrun/shared/kinds';
 import type { MoneyFixtureOptions, MoneyFixtureRows, MoneyFixtureWorld } from './build.ts';
 
 // The live world a money fixture bundle names, and the load of one fixture bundle from disk.

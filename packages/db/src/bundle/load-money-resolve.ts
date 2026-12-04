@@ -1,4 +1,4 @@
-import type { MoneyFileName } from '@citizenrun/shared';
+import type { MoneyFileName } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db } from '../client.ts';

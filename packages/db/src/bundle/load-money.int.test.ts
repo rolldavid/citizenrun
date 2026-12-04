@@ -1,7 +1,8 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { KindBundleStatsSchema, civicId, newId } from '@citizenrun/shared';
+import { civicId, newId } from '@citizenrun/shared';
+import { KindBundleStatsSchema } from '@citizenrun/shared/kinds';
 import type { CivicTable } from '@citizenrun/shared';
 import { entitySpellingKey } from '@citizenrun/shared/funding';
 import { sql } from 'drizzle-orm';

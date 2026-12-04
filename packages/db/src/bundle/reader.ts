@@ -5,8 +5,10 @@ import { createInterface } from 'node:readline';
 import { Transform } from 'node:stream';
 import type { Readable } from 'node:stream';
 import { createGunzip } from 'node:zlib';
-import { BundleManifestSchema, KindManifestSchema } from '@citizenrun/shared';
-import type { BundleManifest, KindManifest } from '@citizenrun/shared';
+import { BundleManifestSchema } from '@citizenrun/shared';
+import { KindManifestSchema } from '@citizenrun/shared/kinds';
+import type { BundleManifest } from '@citizenrun/shared';
+import type { KindManifest } from '@citizenrun/shared/kinds';
 import {
   BundleChecksumError,
   BundleManifestTooLargeError,
