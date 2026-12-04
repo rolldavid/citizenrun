@@ -1,0 +1,16 @@
+{
+  "id": "chatcmpl-fixture-4",
+  "object": "chat.completion",
+  "created": 1795190400,
+  "model": "gemma4:12b",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"results\":[{\"field\":\"o1.pay_amount\",\"value\":\"52900\"}]}"
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}
