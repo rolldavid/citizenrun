@@ -1,0 +1,13 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/indiv26.zip",
+  "fetchedAt": "2026-12-04T18:07:12.000Z",
+  "sha256": "c792b1dfad8c0e447fed122c845e77aa445819db30efe67ed7113589940da507",
+  "contentType": "text/plain",
+  "originalSha256": "9a622e8592e5adeeedf28998cb099c80bd2219fb23133c94dbad9801b97b580c",
+  "transformations": [
+    "redacted: replaced NAME, CITY, STATE, ZIP_CODE, EMPLOYER and OCCUPATION with fixture values on 30 rows of individuals, candidates or earmarks",
+    "rebuilt MEMO_TEXT on those rows: 30 as the earmark form, 0 emptied",
+    "replaced 90 TRAN_ID, SUB_ID and IMAGE_NUM values on those rows with FIXTURE-<n>, numbered by first appearance",
+    "cut to the first 30 non-memo 15E rows with CMTE_ID C00573949 and OTHER_ID C00797670"
+  ]
+}

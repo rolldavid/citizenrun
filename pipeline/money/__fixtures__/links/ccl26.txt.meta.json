@@ -1,0 +1,10 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/ccl26.zip",
+  "fetchedAt": "2026-12-04T18:05:52.109Z",
+  "sha256": "ed4ca8fff2b5f30549b85ff243e4287c81adfa4c002474dc5c8a4af24e52a08f",
+  "contentType": "text/plain",
+  "originalSha256": "648c494eccea844e6338d657aeba50211d3f1c883be5770710a445e98cf76154",
+  "transformations": [
+    "cut to the 14 rows whose CAND_ID is a fixture member's id or S6IA00314, in file order"
+  ]
+}
