@@ -15,7 +15,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -134,14 +134,14 @@ describe('CA statewide family', () => {
   });
 
   it('the moved entries are unchanged', async () => {
-    const single = StateTemplateSchema.parse(
-      parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'ca.yaml'),
+    const single = asWritten(
+      StateTemplateSchema.parse(parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'ca.yaml')),
     );
     const own = parseYaml(await readFile(FRAGMENT, 'utf8'), 'statewide.yaml') as Record<
       string,
       unknown
     >;
-    const statewide = StateTemplateSchema.shape.statewide.parse(own['statewide']);
+    const statewide = asWritten(StateTemplateSchema.shape.statewide.parse(own['statewide']));
     // Every statewide entry of the single file, in its order, then the added offices.
     expect(statewide.slice(0, single.statewide.length)).toEqual(single.statewide);
     expect(statewide.slice(single.statewide.length).map((entry) => entry.key)).toEqual(ADDED);

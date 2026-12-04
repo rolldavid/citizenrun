@@ -126,7 +126,10 @@ describe('fragmentTemplateForTest', () => {
 
   it('keeps the fragment own entries and only those', async () => {
     const { template } = await fragmentTemplateForTest(join(ZZ, 'courts.yaml'));
-    expect(template.statewide.map((entry) => entry.key)).toEqual(['trial-judge-east']);
+    expect(template.statewide.map((entry) => entry.key)).toEqual([
+      'trial-judge-east',
+      'associate-judge-east',
+    ]);
     expect(template.county_sets.map((set) => set.id)).toEqual(['east']);
     expect(template.government_types.map((type) => [type.key, type.offices.length])).toEqual([
       ['township', 0],
