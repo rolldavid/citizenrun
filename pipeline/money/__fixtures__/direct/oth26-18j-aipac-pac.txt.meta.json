@@ -1,0 +1,13 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/oth26.zip",
+  "fetchedAt": "2026-12-04T18:07:36.825Z",
+  "sha256": "6d9e54a23520c8935f61df8babd971515188e33a1e39eb300129f1a7ddbf863d",
+  "contentType": "text/plain",
+  "originalSha256": "75380f7a1d61fe66de62dd8f936e88f8d5244c2d7a31fba814450af0778c6e78",
+  "transformations": [
+    "redacted: replaced NAME, CITY, STATE, ZIP_CODE, EMPLOYER and OCCUPATION with fixture values on 2 rows of individuals, candidates or earmarks",
+    "rebuilt MEMO_TEXT on those rows: 2 as the earmark form, 0 emptied",
+    "replaced 6 TRAN_ID, SUB_ID and IMAGE_NUM values on those rows with FIXTURE-<n>, numbered by first appearance",
+    "cut to 11 rows: every 18J row whose OTHER_ID is C00797670"
+  ]
+}
