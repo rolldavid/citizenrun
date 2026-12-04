@@ -103,6 +103,27 @@ describe('J-bundle.poll', () => {
     expect(doneLines().map((line) => line.pointer)).toEqual(['new', 'current']);
   });
 
+  it('a loading row whose load job is gone is sent again, once', async () => {
+    await publish(NEWER);
+    await poll();
+    const [row] = await bundles();
+    // The worker stopped mid-load: the job is gone and the row is still loading.
+    await getTestDb().execute(
+      sql`update pgboss.job set state = 'failed' where name = 'bundle.load'`,
+      'objects',
+    );
+    await poll();
+    const jobs = await peekQueue('bundle.load');
+    expect(jobs.map((job) => ({ data: job.data, singletonKey: job.singletonKey }))).toEqual([
+      { data: { bundleId: row?.id, mode: 'new' }, singletonKey: `bundle:${NEWER}` },
+    ]);
+    expect(await bundles()).toHaveLength(1);
+    // While that job is open, the next run sends nothing.
+    await poll();
+    expect(await peekQueue('bundle.load')).toHaveLength(1);
+    expect(doneLines().map((line) => line.pointer)).toEqual(['new', 'new', 'current']);
+  });
+
   it('an older or equal pointer does nothing', async () => {
     const loaded = await insertDataBundle(getTestDb(), {
       version: NEWER,
