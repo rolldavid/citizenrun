@@ -6,7 +6,7 @@ import { fixtureOffice, runStateRulesSuite } from '../../testing/check-fixtures.
 import type { RuleDeclaration } from '../../testing/check-fixtures.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
-import { MS_COURT_NONPARTISAN, msCourtsPart } from './courts.ts';
+import { MS_COURT_NONPARTISAN, THIRD_CHANCERY_PLACE_THREE, msCourtsPart } from './courts.ts';
 
 /** The part alone, with the federal list as the state's holidays (D-951). */
 const rules = partRulesForTest('MS', msCourtsPart);
@@ -43,7 +43,7 @@ const circuit: OfficeRef = fixtureOffice('MS', CIRCUIT_FIRST, 'first circuit');
 const supreme: OfficeRef = fixtureOffice('MS', SUPREME_SECOND, 'supreme court');
 const office = (over: Partial<OfficeRef>): OfficeRef => ({
   state: 'MS',
-  templateKey: 'court-of-appeals-district-2',
+  templateKey: 'court-of-appeals-judge-district-2',
   officeTypeId: 'state-appellate-judge',
   jurisdictionKind: 'state',
   countyGeoid: null,
@@ -73,7 +73,13 @@ const countyCourt = office({
   schedule: 'ms_court_trial',
   termYears: 4,
 });
+const chancellor = (templateKey: string): OfficeRef =>
+  office({ templateKey, officeTypeId: 'trial-judge', schedule: 'ms_court_trial', termYears: 4 });
 const general = (date: string): ContestRef => ({ date, kind: 'general', party: null });
+const generalYears = (ref: OfficeRef, from: number, to: number): number[] =>
+  Array.from({ length: to - from + 1 }, (_, i) => from + i).filter((year) =>
+    rules.contests({ office: ref, year }).some((c) => c.kind === 'general'),
+  );
 
 describe('Mississippi courts part', () => {
   it('fixtures reproduce the published calendars', () => {
@@ -197,11 +203,68 @@ describe('Mississippi courts part', () => {
       ['2024-11-05', 'general', null],
       ['2024-11-26', 'general_runoff', null],
     ]);
-    expect(contests[0]?.dateCitation.citation).toBe('Miss. Code Ann. § 9-4-5(1)');
+    expect(contests[0]?.dateCitation.citation).toBe('Miss. Code Ann. § 9-4-5(2)(c)');
     const tracks = rules.filingTracks({ office: appeals, contest: general('2024-11-05') });
     expect(tracks.map((t) => t.track)).toEqual(['nonpartisan']);
     expect(tracks.some((t) => t.track === 'party_primary')).toBe(false);
     expect(rules.contests({ office: appeals, year: 2025 })).toEqual([]);
+  });
+
+  it('each Court of Appeals district elects its two positions in the years § 9-4-5 gives', () => {
+    // § 9-4-5(2)(a): a position whose term ended in January 1999 was elected in 1998, then every
+    // eighth year (§ 9-4-5(2)(c)): 2022, 2030; January 2001: 2024, 2032; January 2003: 2026, 2034.
+    const years = (district: number) =>
+      generalYears(
+        office({ templateKey: `court-of-appeals-judge-district-${String(district)}` }),
+        2021,
+        2034,
+      );
+    expect(years(1)).toEqual([2022, 2026, 2030, 2034]);
+    expect(years(2)).toEqual([2024, 2026, 2032, 2034]);
+    expect(years(3)).toEqual([2022, 2024, 2030, 2032]);
+    expect(years(4)).toEqual([2022, 2026, 2030, 2034]);
+    expect(years(5)).toEqual([2024, 2026, 2032, 2034]);
+    // The Supreme Court's schedule stays every even year; its stagger groups say which seats.
+    expect(generalYears(supreme, 2021, 2026)).toEqual([2022, 2024, 2026]);
+  });
+
+  it('county judges are elected with the circuit judges (§ 9-9-5)', () => {
+    const contests = rules.contests({ office: countyCourt, year: 2026 });
+    expect(contests.map(({ date, kind }) => [date, kind])).toEqual([
+      ['2026-11-03', 'general'],
+      ['2026-12-01', 'general_runoff'],
+    ]);
+    expect(contests[0]?.dateCitation.citation).toBe('Miss. Code Ann. § 9-9-5(1)');
+    expect(generalYears(countyCourt, 2023, 2031)).toEqual([2026, 2030]);
+  });
+
+  it('Place Three of the Third Chancery Court District filed by May 1, 2026', () => {
+    const placeThree = chancellor(THIRD_CHANCERY_PLACE_THREE);
+    const [track] = rules.filingTracks({ office: placeThree, contest: general('2026-11-03') });
+    expect([
+      track?.track,
+      track?.opensOn,
+      track?.closesOn.value,
+      track?.closesTime?.value,
+      track?.fee?.value,
+      track?.whereToFile?.value,
+    ]).toEqual([
+      'nonpartisan',
+      null,
+      '2026-05-01',
+      '17:00',
+      { kind: 'fixed', cents: 10_000 },
+      'the State Board of Election Commissioners',
+    ]);
+    expect(track?.closesOn.citation.citation).toBe('2026 Laws, H.B. 1, § 2');
+    // The other places of the district, and Place Three from 2030, file by February 1.
+    const [other] = rules.filingTracks({
+      office: chancellor('chancellor-district-3'),
+      contest: general('2026-11-03'),
+    });
+    expect([other?.opensOn?.value, other?.closesOn.value]).toEqual(['2026-01-02', '2026-02-02']);
+    const [later] = rules.filingTracks({ office: placeThree, contest: general('2030-11-05') });
+    expect([later?.opensOn?.value, later?.closesOn.value]).toEqual(['2030-01-02', '2030-02-01']);
   });
 
   it('the circuit and chancery courts are elected every fourth year', () => {
