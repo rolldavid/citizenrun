@@ -242,7 +242,11 @@ describe('UT school and education rules', () => {
     expect(weekdayOf('2026-08-28')).toBe(FRIDAY);
     // 2022 (20A-9-503(1)(a)(i) as it stood): the certificate is filed in the declaration period of
     // February 28 to March 4, 2022.
-    const in2022 = tracksFor(STATE_BOARD_DISTRICT_1, { date: '2022-11-08', kind: 'general', party: null });
+    const in2022 = tracksFor(STATE_BOARD_DISTRICT_1, {
+      date: '2022-11-08',
+      kind: 'general',
+      party: null,
+    });
     expect(dates(in2022)[0]).toEqual({
       track: 'independent',
       opensOn: '2022-02-28',
@@ -274,7 +278,11 @@ describe('UT school and education rules', () => {
     expect(unaffiliated2024?.petitionDue?.value).toBe('2024-06-17');
     // 2030: June 15 is a Saturday; 20A-1-104(4) extends it to Monday the 17th.
     expect(weekdayOf('2030-06-15')).toBe(SATURDAY);
-    const in2030 = tracksFor(STATE_BOARD_DISTRICT_1, { date: '2030-11-05', kind: 'general', party: null });
+    const in2030 = tracksFor(STATE_BOARD_DISTRICT_1, {
+      date: '2030-11-05',
+      kind: 'general',
+      party: null,
+    });
     const unaffiliated2030 = in2030.find((t) => t.track === 'independent');
     expect(unaffiliated2030?.closesOn.value).toBe('2030-06-17');
     expect(unaffiliated2030?.closesOn.citation.citation).toBe('Utah Code 20A-1-104(4)');
@@ -332,9 +340,10 @@ describe('UT school and education rules', () => {
       ]);
     }
     expect(
-      checkMatchesCalendar({ ...suite, fixtures: UT_SCHOOLS_STATE_TEST_FIXTURES }).map(
-        (p) => [p.where, p.detail],
-      ),
+      checkMatchesCalendar({ ...suite, fixtures: UT_SCHOOLS_STATE_TEST_FIXTURES }).map((p) => [
+        p.where,
+        p.detail,
+      ]),
     ).toEqual([
       [
         'ut-2024-general-stateBoardDistrict3-unaffiliated',
