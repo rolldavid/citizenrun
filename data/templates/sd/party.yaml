@@ -2,8 +2,9 @@
 # SDCL 12-5-2 lets each party choose, in its constitution or bylaws, to elect its precinct committeemen and
 # committeewomen at the primary (D-318). The selection is the primary ballot, and the parties are those the
 # Secretary of State's 2024 and 2026 "Offices to be filled" pages show electing them there.
-# The county central committee (party-committee) is made up of those members and others, and elects its own
-# officers (SDCL 12-5-14): no public election, so no entry.
+# A party may also elect its delegates to the state convention there (SDCL 12-6-1, 12-6-6). The county central
+# committee (party-committee) is made up of the precinct members and others, and elects its own officers
+# (SDCL 12-5-14): no public election, so no entry.
 schema_version: 1
 state: 'SD'
 party_committee:
@@ -24,18 +25,19 @@ party_committee:
     quote: "The person receiving the highest number of votes of his or her party, shall be declared elected precinct committeeman and committeewoman respectively, of their party, and shall hold such position for two years, or until his or her successor is elected unless otherwise provided by the party's Constitution or bylaws."
     citation: 'SDCL 12-5-13'
   # The one party the Secretary of State's 2024 and 2026 "Offices to be filled" pages show electing
-  # precinct committee members at the primary; the others choose otherwise under 12-5-2.
+  # precinct committee members and state convention delegates at the primary; the others do not.
   parties:
     - 'republican'
   offices:
-    - key: 'precinct-committeeman'
+    # One precinct committeeman and one precinct committeewoman per precinct (SDCL 12-5-13).
+    - key: 'precinct-committee-member'
       office_type: 'party-precinct-committee'
       applies_to: null
-      title: '{jurisdiction} Precinct Committeeman'
+      title: '{jurisdiction} Precinct Committeeman and Committeewoman'
       seats:
         arrangement: 'at_large'
         count:
-          value: 1
+          value: 2
           source_url: 'https://sdlegislature.gov/api/Statutes/12-5-13.html'
           quote: "The person receiving the highest number of votes of his or her party, shall be declared elected precinct committeeman and committeewoman respectively, of their party, and shall hold such position for two years, or until his or her successor is elected unless otherwise provided by the party's Constitution or bylaws."
           citation: 'SDCL 12-5-13'
@@ -75,50 +77,39 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
-    - key: 'precinct-committeewoman'
+    # The number of delegates is each party's (SDCL 12-5-17, 12-6-6): no count is written.
+    - key: 'state-convention-delegate'
       office_type: 'party-precinct-committee'
       applies_to: null
-      title: '{jurisdiction} Precinct Committeewoman'
+      title: '{jurisdiction} Delegate to the State Convention'
       seats:
         arrangement: 'at_large'
-        count:
-          value: 1
-          source_url: 'https://sdlegislature.gov/api/Statutes/12-5-13.html'
-          quote: "The person receiving the highest number of votes of his or her party, shall be declared elected precinct committeeman and committeewoman respectively, of their party, and shall hold such position for two years, or until his or her successor is elected unless otherwise provided by the party's Constitution or bylaws."
-          citation: 'SDCL 12-5-13'
+        count: null
         district_count: null
         label_pattern: null
       body_size: null
       stagger: []
-      term_years:
-        value: 2
-        source_url: 'https://sdlegislature.gov/api/Statutes/12-5-13.html'
-        quote: "The person receiving the highest number of votes of his or her party, shall be declared elected precinct committeeman and committeewoman respectively, of their party, and shall hold such position for two years, or until his or her successor is elected unless otherwise provided by the party's Constitution or bylaws."
-        citation: 'SDCL 12-5-13'
+      term_years: null
       term_limit_terms: null
       schedule: 'sd_party_primary'
-      track_set: 'sd_party_precinct_committee'
+      track_set: 'sd_party_convention_delegate'
       partisan:
         value: true
-        source_url: 'https://sdlegislature.gov/api/Statutes/12-5-13.html'
-        quote: "The person receiving the highest number of votes of his or her party, shall be declared elected precinct committeeman and committeewoman respectively, of their party, and shall hold such position for two years, or until his or her successor is elected unless otherwise provided by the party's Constitution or bylaws."
-        citation: 'SDCL 12-5-13'
+        source_url: 'https://sdlegislature.gov/api/Statutes/12-6-6.html'
+        quote: 'Two or more candidates for delegates to the state convention of the party may be included in one nominating petition.'
+        citation: 'SDCL 12-6-6'
       powers: []
       pay: null
       pay_range: null
       benefits: null
       eligibility:
-        - kind: 'residency'
-          value: 'resident of the precinct'
-          source_url: 'https://sdlegislature.gov/api/Statutes/12-5-4.html'
-          quote: 'Is a resident of the precinct'
-          citation: 'SDCL 12-5-4(1)'
         - kind: 'party_member'
-          value: 'registered as a member of the party named in the statement of candidacy'
-          source_url: 'https://sdlegislature.gov/api/Statutes/12-5-4.html'
-          quote: 'Is registered as a member of the political party named in the statement'
-          citation: 'SDCL 12-5-4(2)'
+          value: 'a registered voter affiliated with the party'
+          source_url: 'https://sdlegislature.gov/api/Statutes/12-6-3.2.html'
+          quote: 'No person may sign a declaration of candidacy or be nominated as a political candidate for a party unless that person is a registered voter with that party affiliation.'
+          citation: 'SDCL 12-6-3.2'
       job_restrictions: []
       district: null
       wikidata_position: null
       roster_url: null
+      placeholder: true

@@ -1,6 +1,7 @@
-// South Dakota's party family (the precinct committeemen and committeewomen) checked as its own
-// fragment, before the state's folder has state.yaml. Every expected value below is written by hand
-// from data/templates/sd/party.yaml, SDCL 12-2-1, 12-5-2, 12-5-4 and 12-5-13 and the family's part.
+// South Dakota's party family (the precinct committeemen and committeewomen, and the delegates to
+// the state convention) checked as its own fragment, before the state's folder has state.yaml. Every
+// expected value below is written by hand from data/templates/sd/party.yaml, SDCL 12-2-1, 12-5-2,
+// 12-5-4, 12-5-13, 12-6-4 and 12-6-6 and the family's part.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -29,10 +30,9 @@ const COUNTIES = [
   ['46099', 'Minnehaha County'],
   ['46103', 'Pennington County'],
 ] as const;
-const SEATS = [
-  ['precinct-committeeman', 'Precinct Committeeman'],
-  ['precinct-committeewoman', 'Precinct Committeewoman'],
-] as const;
+/** The fragment's two entries: the committee seats (two per precinct) and the convention delegates. */
+const COMMITTEE_KEY = 'precinct-committee-member';
+const DELEGATE_KEY = 'state-convention-delegate';
 
 /**
  * The ids of the sections fragmentTemplateForTest takes from the fixture template, which no South
@@ -131,17 +131,26 @@ describe('South Dakota party family', () => {
     expect(committee.unit).toBe('precinct');
     expect(committee.term_years?.value).toBe(2);
     expect(committee.parties).toEqual(['republican']);
-    expect(committee.offices.map((o) => [o.key, o.office_type, o.seats.count?.value])).toEqual([
-      ['precinct-committeeman', 'party-precinct-committee', 1],
-      ['precinct-committeewoman', 'party-precinct-committee', 1],
+    expect(
+      committee.offices.map((o) => [
+        o.key,
+        o.office_type,
+        o.seats.count?.value ?? null,
+        o.term_years?.value ?? null,
+        o.track_set,
+        o.placeholder ?? false,
+      ]),
+    ).toEqual([
+      [COMMITTEE_KEY, 'party-precinct-committee', 2, 2, 'sd_party_precinct_committee', false],
+      [DELEGATE_KEY, 'party-precinct-committee', null, null, 'sd_party_convention_delegate', true],
     ]);
-    for (const entry of committee.offices) {
-      expect(entry.placeholder).toBeUndefined();
-      expect(entry.eligibility.map((e) => [e.kind, e.citation])).toEqual([
+    expect(committee.offices.map((o) => o.eligibility.map((e) => [e.kind, e.citation]))).toEqual([
+      [
         ['residency', 'SDCL 12-5-4(1)'],
         ['party_member', 'SDCL 12-5-4(2)'],
-      ]);
-    }
+      ],
+      [['party_member', 'SDCL 12-6-3.2']],
+    ]);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -165,16 +174,29 @@ describe('South Dakota party family', () => {
         o.party_selection,
         o.district_key,
       ]);
-      expect(offices, key).toEqual(
-        SEATS.map(([, title]) => [
-          `${county} Republican Party ${title}`,
+      // The committee seats: one committeeman and one committeewoman (12-5-13); the delegates: an
+      // entry with no count, whose number is the party's, shown as one seat.
+      expect(offices, key).toEqual([
+        [
+          `${county} Republican Party Delegate to the State Convention`,
           'party-precinct-committee',
           1,
+          null,
+          'primary_ballot',
+          `county_approx:${key}`,
+        ],
+        [
+          `${county} Republican Party Precinct Committeeman and Committeewoman`,
+          'party-precinct-committee',
+          2,
           2,
           'primary_ballot',
           `county_approx:${key}`,
-        ]),
-      );
+        ],
+      ]);
+      // The party block's placeholder entry only lets the count be null: its office is an ordinary
+      // office of the party jurisdiction, not a placeholder office (PIPE-expand step 6).
+      expect(officesOf(run, key).map((o) => o.placeholder)).toEqual([false, false]);
     }
     const district = run.expand.districts.find(
       (d) => d.source_key === 'county_approx:party:SD:46099:republican',
@@ -185,7 +207,7 @@ describe('South Dakota party family', () => {
     const partyKeys = run.expand.officeRefs
       .filter((r) => r.jurisdiction_kind === 'party')
       .map((r) => r.template_key);
-    expect([...new Set(partyKeys)].sort()).toEqual(SEATS.map(([key]) => key));
+    expect([...new Set(partyKeys)].sort()).toEqual([COMMITTEE_KEY, DELEGATE_KEY]);
   });
 
   it('the seats are elected at each primary in the window', () => {
@@ -202,23 +224,32 @@ describe('South Dakota party family', () => {
     }
   });
 
-  it('the statement of candidacy is filed with the county auditor by the last Tuesday in March', () => {
-    const [office] = officesOf(run, 'party:SD:46103:republican');
-    const elections = electionsOf(run, office?.slug ?? '');
-    // 12-5-4: 31 March 2026 and 28 March 2028; no opening day, hour, fee or signatures.
-    expect(
-      elections.map((e) =>
+  it('each seat files with the county auditor by its own deadline', () => {
+    const view = (title: string) => {
+      const office = officesOf(run, 'party:SD:46103:republican').find((o) => o.title === title);
+      return electionsOf(run, office?.slug ?? '').map((e) =>
         tracksOf(run, e.source_key).map((t) => [
           t.track,
-          t.opens_on,
+          t.petition_opens,
           t.closes_on,
           t.closes_time,
           t.where_to_file,
         ]),
-      ),
+      );
+    };
+    // 12-5-4: the statement by the last Tuesday in March (31 March 2026, 28 March 2028), with no
+    // opening day or hour.
+    expect(
+      view('Pennington County Republican Party Precinct Committeeman and Committeewoman'),
     ).toEqual([
       [['party_primary', null, '2026-03-31', null, 'the county auditor']],
       [['party_primary', null, '2028-03-28', null, 'the county auditor']],
+    ]);
+    // 12-6-4: the petition from 1 January to five p.m. on the last Tuesday of March before
+    // SL 2026, ch 35 (31 March 2026), and on the third Tuesday of March after it (21 March 2028).
+    expect(view('Pennington County Republican Party Delegate to the State Convention')).toEqual([
+      [['party_primary', '2026-01-01', '2026-03-31', '17:00', 'the county auditor']],
+      [['party_primary', '2028-01-01', '2028-03-21', '17:00', 'the county auditor']],
     ]);
   });
 });
