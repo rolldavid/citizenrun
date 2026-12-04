@@ -110,6 +110,17 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
 
   // Step 2: email, the address, continue. The machine time starts at the first press.
   const startedAt = Date.now();
+  // The checks' own scans and captures are the test's work, not the app's: their time is kept out
+  // of the machine time, so the guard measures the journey and not how busy the machine is.
+  let toolingMs = 0;
+  const untimed = async (work: () => Promise<void>): Promise<void> => {
+    const at = Date.now();
+    try {
+      await work();
+    } finally {
+      toolingMs += Date.now() - at;
+    }
+  };
   await page.getByTestId(auth.welcomeStart).click();
   await page.getByTestId(auth.emailOption).click();
   await page.getByTestId(auth.emailField).fill(email);
@@ -118,10 +129,10 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   const url = page.url();
   const urlHoldsEmail = url.includes(email) || url.includes(encodeURIComponent(email));
   expect(urlHoldsEmail, 'the URL holds no email').toBe(false);
-  await expectNoA11yViolations(page);
+  await untimed(() => expectNoA11yViolations(page));
   // The sentence names the email, whose run id would move its line breaks from run to run.
-  await steadyText(page, runId, STEADY_RUN_ID.slice(0, runId.length));
-  await shot(page, 'signup-code');
+  await untimed(() => steadyText(page, runId, STEADY_RUN_ID.slice(0, runId.length)));
+  await untimed(() => shot(page, 'signup-code'));
 
   // Step 3: the code from the dev mailbox; the field sends it at the sixth digit. The web has no
   // store signal and sign-up asks no age (D-897): the one box to agree follows (D-900), and no
@@ -146,8 +157,8 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   await expect(page.getByText(t('auth:agree.labelText'), { exact: true })).toBeVisible();
   await expect(page.locator('[data-testid*="ai-consent"]'), 'no AI question').toHaveCount(0);
   await expect(page.getByText(/\bAI\b|Anthropic/), 'no AI notice').toHaveCount(0);
-  await expectNoA11yViolations(page);
-  await shot(page, 'signup-consent');
+  await untimed(() => expectNoA11yViolations(page));
+  await untimed(() => shot(page, 'signup-consent'));
 
   // Step 5: tick the box, then Continue. The sentence's words take no press, so the links in them
   // are pressed alone: the press lands on the box, the square at the row's start. The three
@@ -177,10 +188,10 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   // The account records that no age signal came, and claims no result.
   expect(consented.age?.method).toBe('none');
   expect(consented.age?.sourceTier).toBeNull();
-  await expectNoA11yViolations(page);
+  await untimed(() => expectNoA11yViolations(page));
 
   // Step 6: skipping is as prominent as going on.
-  await shot(page, 'signup-photo');
+  await untimed(() => shot(page, 'signup-photo'));
   const skip = page.getByTestId(onboarding.photoSkip);
   const proceed = page.getByTestId(onboarding.photoContinue);
   const [skipBox, proceedBox] = await Promise.all([skip.boundingBox(), proceed.boundingBox()]);
@@ -188,12 +199,12 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   await expect(skip).toBeEnabled();
   await expect(skip).toBeInViewport();
   await expect(proceed).toBeInViewport();
-  await expectNoA11yViolations(page);
+  await untimed(() => expectNoA11yViolations(page));
 
   // Step 6b: skip the photo.
   await skip.click();
   await expect(page.getByTestId(onboarding.handleField)).toBeVisible();
-  await expectNoA11yViolations(page);
+  await untimed(() => expectNoA11yViolations(page));
 
   // Step 7: a taken handle, then a free one; the field's description is the check's answer.
   const handleField = page.getByTestId(onboarding.handleField);
@@ -205,8 +216,8 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   await expect(page.getByTestId(onboarding.handleStatus)).toHaveAccessibleDescription(
     t('onboarding:handle.free'),
   );
-  await expectNoA11yViolations(page);
-  await shot(page, 'signup-handle');
+  await untimed(() => expectNoA11yViolations(page));
+  await untimed(() => shot(page, 'signup-handle'));
   await page.getByTestId(onboarding.handleContinue).click();
 
   // Step 8: two picks are not enough.
@@ -214,7 +225,7 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   await page.getByTestId(onboarding.issue.id(first)).click();
   await page.getByTestId(onboarding.issue.id(second)).click();
   await expect(page.getByTestId(onboarding.issuesContinue)).toBeDisabled();
-  await expectNoA11yViolations(page);
+  await untimed(() => expectNoA11yViolations(page));
 
   // Step 8b: a third pick and one star.
   await page.getByTestId(onboarding.issue.id(third)).click();
@@ -222,13 +233,13 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
   await star.click();
   await expect(page.getByTestId(onboarding.issuesContinue)).toBeEnabled();
   await expect(star).toHaveAttribute('aria-checked', 'true');
-  await expectNoA11yViolations(page);
-  await shot(page, 'signup-issues');
+  await untimed(() => expectNoA11yViolations(page));
+  await untimed(() => shot(page, 'signup-issues'));
 
   // Step 8c: on to the location step.
   await page.getByTestId(onboarding.issuesContinue).click();
   await expect(page.getByTestId(onboarding.locationSkip)).toBeVisible();
-  await expectNoA11yViolations(page);
+  await untimed(() => expectNoA11yViolations(page));
 
   // Step 9: the device's position finds the districts, the reveal shows them with the counts of the
   // answer it renders, and sign-up ends on Home with their offices. The machine time stops when the
@@ -268,8 +279,8 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
     }
     const proceedHome = page.getByTestId(onboarding.revealContinue);
     await expect(proceedHome).toBeEnabled();
-    await expectNoA11yViolations(page);
-    await shot(page, 'signup-reveal');
+    await untimed(() => expectNoA11yViolations(page));
+    await untimed(() => shot(page, 'signup-reveal'));
 
     const offices = page.waitForResponse(
       (response) => answers('GET', operationPath('listOffices'))(response) && response.ok(),
@@ -280,7 +291,7 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
     expect(listed.items.length, 'Home lists at least one office').toBeGreaterThan(0);
     await expect(page.getByTestId(feed.list)).toBeVisible();
     await expect(page.getByTestId(feed.officeCard).first()).toBeVisible();
-    elapsedMs = Date.now() - startedAt;
+    elapsedMs = Date.now() - startedAt - toolingMs;
     // The offices are those of the person's districts, each offered with Run on its action row.
     await expect(page.getByTestId(feed.officesNationwide)).toHaveCount(0);
     await expect(page.getByTestId(feed.itemRun.id('run')).first()).toBeVisible();
@@ -294,7 +305,7 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
     );
     expect(done.location.isSet, 'the account holds the districts found').toBe(true);
     expect(done.location.precision).toBe('exact');
-    await expectNoA11yViolations(page);
+    await untimed(() => expectNoA11yViolations(page));
 
     // No coordinate reached a URL while the step ran (INV-40).
     page.off('request', onRequest);
@@ -307,6 +318,10 @@ test('a new person signs up and reaches Home', async ({ context, page, baseURL }
 
   await testInfo.attach('signup-machine-ms', {
     body: String(elapsedMs),
+    contentType: 'text/plain',
+  });
+  await testInfo.attach('signup-checks-ms', {
+    body: String(toolingMs),
     contentType: 'text/plain',
   });
   expect(elapsedMs, 'sign-up takes under 15 seconds of machine time').toBeLessThan(
