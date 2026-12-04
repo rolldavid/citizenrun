@@ -707,7 +707,7 @@ describe('gatherEntityEvidence', () => {
     );
     expect(evidence.form1.get('C99000013')).toEqual({
       connectedOrgName: 'FIXTURE LABOR UNION',
-      relationship: 'ORG',
+      relationship: 'connected_organization',
       fileNumber: 1900202,
     });
     expect(transport.pages('docquery.fec.gov').map((r) => r.path)).toEqual([

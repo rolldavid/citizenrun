@@ -154,6 +154,13 @@ const RELATIONSHIPS: Readonly<Record<string, BDonorEntity['connected_org_relatio
   LPS: 'leadership_pac_sponsor',
 };
 
+/** A Form 1 line 6 value: the raw reader already gives the bundle's vocabulary; a bare FEC code is mapped. */
+function relationshipOf(value: string): BDonorEntity['connected_org_relationship'] {
+  const trimmed = value.trim();
+  const known = Object.values(RELATIONSHIPS).find((v) => v === trimmed);
+  return known ?? RELATIONSHIPS[trimmed.toUpperCase()] ?? null;
+}
+
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
@@ -470,7 +477,7 @@ export function buildEntities(inputs: EntityInputs): EntityBuild {
     const relationship =
       form1?.relationship === null || form1 === null
         ? null
-        : (RELATIONSHIPS[form1.relationship.toUpperCase()] ?? null);
+        : relationshipOf(form1.relationship);
     let connected: { name: string; source: 'bulk_cm' | 'api' | 'form1' } | null = null;
     const bulk = usableOrg(row.connectedOrgName);
     const api = inputs.apiNames === null ? null : usableOrg(inputs.apiNames.get(id));
