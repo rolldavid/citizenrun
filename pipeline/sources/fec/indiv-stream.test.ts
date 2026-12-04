@@ -146,6 +146,36 @@ describe('the indiv stream fold', () => {
     ).rejects.toBeInstanceOf(IndivFieldCountError);
   });
 
+  it('a malformed conduit or recipient id makes no pair, and a 15E row with one counts as having no conduit id', async () => {
+    const { index } = await indivSource();
+    const line15e = linesOf(SYNTHETIC).find(
+      (line) =>
+        line.split('|')[5] === '15E' &&
+        line.split('|')[15] === CONDUIT &&
+        line.split('|')[18] !== 'X',
+    );
+    const line24 = linesOf(SYNTHETIC).find((line) =>
+      ['24T', '24I'].includes(line.split('|')[5] ?? ''),
+    );
+    expect(line15e).toBeDefined();
+    expect(line24).toBeDefined();
+    const withOther = (line: string, other: string): string[] => {
+      const fields = line.split('|');
+      fields[15] = other;
+      return fields;
+    };
+    const state = newIndivState({ superPacIds: new Set(), listedOrRuleMIds: new Set() });
+    for (const other of ['C0036377', 'CO0363770', 'C003637700', '0363770']) {
+      foldIndivLine(state, withOther(line15e ?? '', other), index);
+      foldIndivLine(state, withOther(line24 ?? '', other), index);
+    }
+    const result = finishIndivState(state);
+    expect(result.pairs15e).toEqual([]);
+    expect(result.pairs24).toEqual([]);
+    expect(result.recipientCounts).toEqual([]);
+    expect(result.counts).toEqual({ lines: 8, memoSkipped: 0, no15eConduitId: 4 });
+  });
+
   it('finishing drops every pair map and set of the state', async () => {
     const { index } = await indivSource();
     const state = newIndivState({ superPacIds: new Set([SUPER_PAC]), listedOrRuleMIds: new Set() });

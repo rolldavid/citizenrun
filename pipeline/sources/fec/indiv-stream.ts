@@ -119,6 +119,9 @@ export function newIndivState(opts: {
   };
 }
 
+/** An FEC committee id; a cell filed in any other form (truncated, letter O for zero) names no committee. */
+const COMMITTEE_ID = /^C\d{8}$/;
+
 function addPair(map: Map<string, PairSum>, key: string, cents: number): void {
   const pair = map.get(key);
   if (pair === undefined) {
@@ -162,14 +165,15 @@ export function foldIndivLine(
   const entity = cell(index.ENTITY_TP);
   const other = cell(index.OTHER_ID);
   const cents = parseCents(cell(index.TRANSACTION_AMT));
+  const paired = COMMITTEE_ID.test(committee) && COMMITTEE_ID.test(other);
   if (type === '15E') {
-    if (other === '') {
+    if (!paired) {
       state.counts.no15eConduitId += 1;
     } else {
       addPair(state.pairs15e, `${committee}|${other}`, cents);
       addRecipient(state, other, committee);
     }
-  } else if ((type === '24T' || type === '24I') && other !== '') {
+  } else if ((type === '24T' || type === '24I') && paired) {
     addPair(state.pairs24, `${committee}|${other}`, cents);
     addRecipient(state, committee, other);
   }
