@@ -7,6 +7,7 @@ import { loadReferenceIds } from '../stages/shared/reference.ts';
 import { ZZ_RULES } from './__fixtures__/zz-rules.ts';
 import { WA_EXAMPLE_RULES } from './__fixtures__/zz-wa-rules.ts';
 import { fillWaExample } from './__fixtures__/zz-wa-worked-example.values.ts';
+import { citedNodes } from './cited.ts';
 import type { TemplateError } from './errors.ts';
 import {
   STATES_WITHOUT_SLDL,
@@ -500,6 +501,20 @@ describe('validateTemplateText', () => {
     expect([template.statewide[1]?.term_start, template.statewide[1]?.retention]).toEqual([
       null,
       null,
+    ]);
+  });
+
+  it('the cited walk reaches every term start and the retention threshold, so each is grounded', () => {
+    const result = validateTemplateText(zzText, zzContext());
+    if (!result.ok) {
+      throw new Error('the fixture template must validate');
+    }
+    const cited = citedNodes(result.template).map(({ path, node }) => [path, node.citation]);
+    expect(cited.filter(([path]) => /term_start|retention/.test(path ?? ''))).toEqual([
+      ['statewide.0.term_start', 'ZZ Fixture Code 25'],
+      ['statewide.3.retention.threshold_pct', 'ZZ Fixture Code 28'],
+      ['legislature.0.term_start', 'ZZ Fixture Code 26'],
+      ['legislature.1.term_start', 'ZZ Fixture Code 26'],
     ]);
   });
 
