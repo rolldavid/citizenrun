@@ -1,0 +1,435 @@
+// Minnesota's municipal family part (D-950): the city general election in November of even years
+// (Minn. Stat. 205.07), a city's primary on the second Tuesday in August where its council has
+// adopted one (205.065), the town general election on the second Tuesday in March (205.075), and the
+// affidavits of candidacy filed with the municipal clerk in the periods of 205.13, subd. 1a. A
+// home rule charter city whose charter sets its own election years takes no contest here (D-330).
+// Write-in requests for city and town offices exist only where the governing body adopts a
+// resolution (204B.09, subd. 3), so no write-in track is given.
+import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import {
+  TUESDAY,
+  addDays,
+  daysBefore,
+  novemberElectionDay,
+  nthWeekdayOfMonth,
+  roll,
+  selectVersion,
+} from '../../dates.ts';
+import type { Versioned } from '../../dates.ts';
+import type { RunPlanTemplate } from '../../run-plan.ts';
+import type {
+  Citation,
+  Computed,
+  ContestOut,
+  ContestRef,
+  IsoDate,
+  OfficeRef,
+  TrackKind,
+  TrackOut,
+} from '../../types.ts';
+
+const STATUTES = 'https://www.revisor.mn.gov/statutes/cite/';
+const MARCH = 3;
+const AUGUST = 8;
+const STATUTES_2024 = 'https://www.revisor.mn.gov/statutes/2024/cite/';
+/** Every sentence cited from this date reads the same in Minnesota Statutes 2019 and today. */
+const IN_FORCE_2019 = '2019-08-01';
+
+/** A city's general election in November of even years (205.07, subd. 1). */
+export const MN_MUNI_CITY = 'mn_muni_city';
+/** A city that nominates at a primary on the second Tuesday in August (205.065). */
+export const MN_MUNI_CITY_WITH_PRIMARY = 'mn_muni_city_with_primary';
+/** A home rule charter city whose charter sets its election years: no contest is given. */
+export const MN_MUNI_CITY_CHARTER = 'mn_muni_city_charter';
+/** A town's general election on the second Tuesday in March (205.075, subd. 1). */
+export const MN_MUNI_TOWN_MARCH = 'mn_muni_town_march';
+/** Affidavits for a November city election with no primary (205.13, subd. 1a). */
+export const MN_MUNI_NO_PRIMARY = 'mn_muni_no_primary';
+/** Affidavits before a city primary (205.13, subd. 1a). */
+export const MN_MUNI_WITH_PRIMARY = 'mn_muni_with_primary';
+/** Affidavits for a town's March election (205.13, subd. 1a). */
+export const MN_MUNI_TOWN = 'mn_muni_town';
+
+function cite(
+  citation: string,
+  sourceUrl: string,
+  quote: string,
+  validFrom: IsoDate,
+  validTo: IsoDate | null = null,
+): Citation {
+  return { citation, sourceUrl, quote, validFrom, validTo };
+}
+
+function computed<T>(value: T, citation: Citation): Computed<T> {
+  return { value, citation };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Contests.
+
+const CITY_GENERAL = cite(
+  'Minn. Stat. 205.07, subd. 1',
+  `${STATUTES}205.07`,
+  'The municipal general election in each city shall be held on the first Tuesday after the first Monday in November in every even-numbered year.',
+  IN_FORCE_2019,
+);
+const CITY_PRIMARY = cite(
+  'Minn. Stat. 205.065, subd. 1',
+  `${STATUTES}205.065`,
+  'A municipal primary for the purpose of nominating elective officers may be held in any city on the second Tuesday in August of any year in which a municipal general election is to be held for the purpose of electing officers.',
+  IN_FORCE_2019,
+);
+const TOWN_GENERAL = cite(
+  'Minn. Stat. 205.075, subd. 1',
+  `${STATUTES}205.075`,
+  'The general election in a town must be held on the second Tuesday in March',
+  IN_FORCE_2019,
+);
+
+function isEvenYear(year: number): boolean {
+  return Number.isInteger(year) && year % 2 === 0;
+}
+
+/** The second Tuesday in August: a city's primary (205.065, subd. 1). */
+export function cityPrimaryDate(year: number): IsoDate {
+  return nthWeekdayOfMonth(year, AUGUST, TUESDAY, 2);
+}
+
+/** The second Tuesday in March: a town's general election (205.075, subd. 1). */
+export function townElectionDate(year: number): IsoDate {
+  return nthWeekdayOfMonth(year, MARCH, TUESDAY, 2);
+}
+
+function cityGeneral(year: number): ContestOut {
+  return {
+    date: novemberElectionDay(year),
+    kind: 'general',
+    party: null,
+    dateCitation: CITY_GENERAL,
+    electsOutright: false,
+  };
+}
+
+function contests(input: {
+  readonly office: OfficeRef;
+  readonly year: number;
+}): readonly ContestOut[] {
+  const { year } = input;
+  switch (input.office.schedule) {
+    case MN_MUNI_CITY:
+      return isEvenYear(year) ? [cityGeneral(year)] : [];
+    case MN_MUNI_CITY_WITH_PRIMARY:
+      return isEvenYear(year)
+        ? [
+            {
+              date: cityPrimaryDate(year),
+              kind: 'primary',
+              party: null,
+              dateCitation: CITY_PRIMARY,
+              electsOutright: false,
+            },
+            cityGeneral(year),
+          ]
+        : [];
+    case MN_MUNI_CITY_CHARTER:
+      return [];
+    case MN_MUNI_TOWN_MARCH:
+      return [
+        {
+          date: townElectionDate(year),
+          kind: 'general',
+          party: null,
+          dateCitation: TOWN_GENERAL,
+          electsOutright: false,
+        },
+      ];
+    default:
+      throw new RangeError(`mn municipal: unknown schedule ${input.office.schedule}`);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Affidavits of candidacy (205.13).
+
+type Window = { readonly from: number; readonly to: number; readonly citation: Citation };
+
+/** Laws 2025, chapter 39, article 8, section 77 moved the November period from January 1, 2026. */
+const NOVEMBER_PERIOD_CHANGED = '2026-01-01';
+
+const NOVEMBER_PERIOD_OLD = cite(
+  'Minn. Stat. 205.13, subd. 1a',
+  `${STATUTES_2024}205.13`,
+  'In municipalities that do not hold a primary, an affidavit of candidacy must be filed no more than 70 days and not less than 56 days before the municipal general election held in March in any year, or a special election not held in conjunction with another election, and no more than 98 days nor less than 84 days before the municipal general election held in November of any year.',
+  '2013-08-01',
+  '2025-12-31',
+);
+const NOVEMBER_PERIOD = cite(
+  'Minn. Stat. 205.13, subd. 1a',
+  `${STATUTES}205.13`,
+  'In municipalities that do not hold a primary, an affidavit of candidacy must be filed no more than 70 days and not less than 56 days before the municipal general election held in March in any year, or a special election not held in conjunction with another election, and no more than 112 days nor less than 98 days before the municipal general election held in November of any year.',
+  NOVEMBER_PERIOD_CHANGED,
+);
+const PRIMARY_PERIOD = cite(
+  'Minn. Stat. 205.13, subd. 1a',
+  `${STATUTES}205.13`,
+  'In a city nominating candidates at a primary, an affidavit of candidacy for a city office voted on in November must be filed no more than 84 days nor less than 70 days before the city primary.',
+  IN_FORCE_2019,
+);
+const MARCH_PERIOD = cite(
+  'Minn. Stat. 205.13, subd. 1a',
+  `${STATUTES}205.13`,
+  'an affidavit of candidacy must be filed no more than 70 days and not less than 56 days before the municipal general election held in March in any year',
+  IN_FORCE_2019,
+);
+const CLOSING_HOURS = cite(
+  'Minn. Stat. 205.13, subd. 1a',
+  `${STATUTES}205.13`,
+  "The municipal clerk's office must be open for filing from 1:00 p.m. to 5:00 p.m. on the last day of the filing period.",
+  IN_FORCE_2019,
+);
+const WHERE_TO_FILE = cite(
+  'Minn. Stat. 205.13, subd. 1(a)',
+  `${STATUTES}205.13`,
+  'An individual who is eligible and desires to become a candidate for an office to be voted for at the municipal general election shall file an affidavit of candidacy with the municipal clerk.',
+  IN_FORCE_2019,
+);
+const WITHDRAWAL = cite(
+  'Minn. Stat. 205.13, subd. 6',
+  `${STATUTES}205.13`,
+  'A candidate for a municipal elective office may withdraw from the election by filing an affidavit of withdrawal with the municipal clerk no later than 5:00 p.m. two days after the last day for filing affidavits of candidacy.',
+  IN_FORCE_2019,
+);
+const TOWN_FEE = cite(
+  'Minn. Stat. 205.13, subd. 3(a)(3)',
+  `${STATUTES}205.13`,
+  '(3) in fourth class cities and towns, $2.',
+  IN_FORCE_2019,
+);
+
+const NOVEMBER_WINDOWS: readonly Versioned<Window>[] = [
+  {
+    validFrom: NOVEMBER_PERIOD_OLD.validFrom,
+    validTo: NOVEMBER_PERIOD_OLD.validTo,
+    rule: { from: 98, to: 84, citation: NOVEMBER_PERIOD_OLD },
+  },
+  {
+    validFrom: NOVEMBER_PERIOD_CHANGED,
+    validTo: null,
+    rule: { from: 112, to: 98, citation: NOVEMBER_PERIOD },
+  },
+];
+const PRIMARY_WINDOW: Window = { from: 84, to: 70, citation: PRIMARY_PERIOD };
+const MARCH_WINDOW: Window = { from: 70, to: 56, citation: MARCH_PERIOD };
+
+/** Two days after the close (205.13, subd. 6). */
+const WITHDRAWAL_DAYS = 2;
+/** The clerk's office is open to 5:00 p.m. on the last day (205.13, subd. 1a). */
+const CLOSING_TIME = '17:00';
+/** $2 in a town (205.13, subd. 3(a)(3)); a town may not set another amount. */
+const TOWN_FEE_CENTS = 200;
+
+/**
+ * 645.15: "When the last day of the period falls on Saturday, Sunday, or a legal holiday, that day
+ * shall be omitted from the computation." It reaches the last day only, so the closing and the
+ * withdrawal deadline move to the next business day and the opening stays where it falls.
+ */
+function lastDay(d: IsoDate, holidays: StateHolidays): IsoDate {
+  const year = Number(d.slice(0, 4));
+  const now = holidays(year);
+  return roll(d, 'next_business_day', {
+    ...now,
+    holidays: [...now.holidays, ...holidays(year + 1).holidays],
+  });
+}
+
+function affidavitTrack(
+  anchor: IsoDate,
+  window: Window,
+  fee: Computed<{ kind: 'fixed'; cents: number }> | null,
+  holidays: StateHolidays,
+): TrackOut {
+  const closes = lastDay(daysBefore(anchor, window.to), holidays);
+  return {
+    track: 'nonpartisan',
+    opensOn: computed(daysBefore(anchor, window.from), window.citation),
+    closesOn: computed(closes, window.citation),
+    closesTime: computed(CLOSING_TIME, CLOSING_HOURS),
+    petitionOpens: null,
+    petitionDue: null,
+    fee,
+    signatures: null,
+    alternatives: [],
+    whereToFile: computed('the municipal clerk', WHERE_TO_FILE),
+    withdrawalDeadline: computed(lastDay(addDays(closes, WITHDRAWAL_DAYS), holidays), WITHDRAWAL),
+  };
+}
+
+function filingTracks(
+  input: { readonly office: OfficeRef; readonly contest: ContestRef },
+  holidays: StateHolidays,
+): readonly TrackOut[] {
+  const { contest } = input;
+  switch (input.office.trackSet) {
+    case MN_MUNI_NO_PRIMARY:
+      return contest.kind === 'general'
+        ? [
+            affidavitTrack(
+              contest.date,
+              selectVersion(NOVEMBER_WINDOWS, contest.date),
+              null,
+              holidays,
+            ),
+          ]
+        : [];
+    case MN_MUNI_WITH_PRIMARY:
+      // The affidavits are filed before the primary; the general takes no papers (205.065, subd. 4).
+      return contest.kind === 'primary'
+        ? [affidavitTrack(contest.date, PRIMARY_WINDOW, null, holidays)]
+        : [];
+    case MN_MUNI_TOWN:
+      return contest.kind === 'general'
+        ? [
+            affidavitTrack(
+              contest.date,
+              MARCH_WINDOW,
+              computed({ kind: 'fixed', cents: TOWN_FEE_CENTS }, TOWN_FEE),
+              holidays,
+            ),
+          ]
+        : [];
+    default:
+      throw new RangeError(`mn municipal: unknown track set ${input.office.trackSet}`);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Certification (D-322): the last day of each canvass.
+
+/** Laws 2026, chapter 102, section 9 (no effective-date clause: August 1, 2026 by 645.02). */
+const CANVASS_CHANGED = '2026-08-01';
+
+const CITY_CANVASS_OLD = cite(
+  'Minn. Stat. 205.185, subd. 3(a)',
+  `${STATUTES_2024}205.185`,
+  'Between the third and tenth days after an election, the governing body of a city conducting any election including a special municipal election, or the governing body of a town conducting the general election in November shall act as the canvassing board, canvass the returns, and declare the results of the election.',
+  IN_FORCE_2019,
+  '2026-07-31',
+);
+const CITY_CANVASS = cite(
+  'Minn. Stat. 205.185, subd. 3(a)',
+  `${STATUTES}205.185`,
+  'Between the third and 14th days after an election, the governing body of a city conducting any election including a special municipal election, or the governing body of a town conducting the general election in November shall act as the canvassing board, canvass the returns, and declare the candidate duly elected who received the highest number of votes for each municipal office and the results of any ballot questions.',
+  CANVASS_CHANGED,
+);
+const TOWN_CANVASS_OLD = cite(
+  'Minn. Stat. 205.185, subd. 3(a)',
+  `${STATUTES_2024}205.185`,
+  'The governing body of a town conducting the general election in March shall act as the canvassing board, canvass the returns, and declare the results of the election within two days after an election.',
+  IN_FORCE_2019,
+  '2026-07-31',
+);
+const TOWN_CANVASS = cite(
+  'Minn. Stat. 205.185, subd. 3(a)',
+  `${STATUTES}205.185`,
+  'The governing body of a town conducting the general election in March shall act as the canvassing board, canvass the returns, and declare the candidate duly elected who received the highest number of votes for each town office and the results of any ballot question within two days after an election.',
+  CANVASS_CHANGED,
+);
+const PRIMARY_CANVASS = cite(
+  'Minn. Stat. 205.065, subd. 5',
+  `${STATUTES}205.065`,
+  'The canvass may be conducted on either the second or third day after the primary.',
+  IN_FORCE_2019,
+);
+
+type Canvass = { readonly days: number; readonly citation: Citation };
+
+const CITY_CANVASSES: readonly Versioned<Canvass>[] = [
+  {
+    validFrom: IN_FORCE_2019,
+    validTo: '2026-07-31',
+    rule: { days: 10, citation: CITY_CANVASS_OLD },
+  },
+  { validFrom: CANVASS_CHANGED, validTo: null, rule: { days: 14, citation: CITY_CANVASS } },
+];
+const TOWN_CANVASSES: readonly Versioned<Canvass>[] = [
+  {
+    validFrom: IN_FORCE_2019,
+    validTo: '2026-07-31',
+    rule: { days: 2, citation: TOWN_CANVASS_OLD },
+  },
+  { validFrom: CANVASS_CHANGED, validTo: null, rule: { days: 2, citation: TOWN_CANVASS } },
+];
+
+function certificationDate(input: {
+  readonly office: OfficeRef;
+  readonly contest: ContestRef;
+}): Computed<IsoDate> | null {
+  const { office, contest } = input;
+  let canvass: Canvass | null = null;
+  if (office.schedule === MN_MUNI_TOWN_MARCH && contest.kind === 'general') {
+    canvass = selectVersion(TOWN_CANVASSES, contest.date);
+  } else if (
+    (office.schedule === MN_MUNI_CITY || office.schedule === MN_MUNI_CITY_WITH_PRIMARY) &&
+    contest.kind === 'general'
+  ) {
+    canvass = selectVersion(CITY_CANVASSES, contest.date);
+  } else if (office.schedule === MN_MUNI_CITY_WITH_PRIMARY && contest.kind === 'primary') {
+    canvass = { days: 3, citation: PRIMARY_CANVASS };
+  }
+  return canvass === null ? null : computed(addDays(contest.date, canvass.days), canvass.citation);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Run plan (PIPE-runplan-format): the generic steps, for the affidavit filed with the municipal
+// clerk; no petition, ballot line or committee step of its own.
+
+const RUN_PLAN_OFFICE_TYPES = ['mayor', 'city-council', 'township-board', 'township-officer'];
+
+const RUN_PLAN: RunPlanTemplate = {
+  state: 'MN',
+  validFrom: IN_FORCE_2019,
+  steps: [
+    step('check_eligibility', 'always', null, []),
+    step('choose_ballot_line', 'partisan', null, []),
+    step('collect_signatures', 'signatures', 'petition_due', ['petition']),
+    step('prepare_declaration', 'always', 'closes_on', ['declaration']),
+    step('pay_filing_fee', 'fee', 'closes_on', []),
+    step('file_paperwork', 'always', 'closes_on', []),
+    step('confirm_on_ballot', 'always', null, []),
+  ],
+  notarizationCents: null,
+  requiredAdsCents: null,
+  campaignFundsChildcare: null,
+};
+
+function step(
+  id: RunPlanTemplate['steps'][number]['id'],
+  when: RunPlanTemplate['steps'][number]['when'],
+  anchor: RunPlanTemplate['steps'][number]['anchor'],
+  formKinds: RunPlanTemplate['steps'][number]['formKinds'],
+): RunPlanTemplate['steps'][number] {
+  return { id, when, anchor, offsetDays: 0, ruleCitation: null, formKinds, note: null };
+}
+
+function runPlan(
+  officeTypeId: string,
+  track: TrackKind | null,
+  on: IsoDate,
+): RunPlanTemplate | null {
+  if (!RUN_PLAN_OFFICE_TYPES.includes(officeTypeId) || track !== 'nonpartisan') {
+    return null;
+  }
+  return on < RUN_PLAN.validFrom ? null : RUN_PLAN;
+}
+
+/** Minnesota's municipal family: city and town elections and their affidavits of candidacy. */
+export const mnMunicipalPart: StateRulesPart = {
+  family: 'municipal',
+  schedules: [MN_MUNI_CITY, MN_MUNI_CITY_WITH_PRIMARY, MN_MUNI_CITY_CHARTER, MN_MUNI_TOWN_MARCH],
+  trackSets: [MN_MUNI_NO_PRIMARY, MN_MUNI_WITH_PRIMARY, MN_MUNI_TOWN],
+  runPlanOfficeTypes: RUN_PLAN_OFFICE_TYPES,
+  contests,
+  filingTracks,
+  certificationDate,
+  runPlan,
+};
