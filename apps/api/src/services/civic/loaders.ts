@@ -1,7 +1,9 @@
 import { officeSummaryRows } from '@citizenrun/db';
 import type { Db, OfficeSummaryRow, Tx } from '@citizenrun/db';
 import {
+  fieldFamily,
   fieldMetaEntries,
+  freshnessOf,
   localDateTimeIn,
   roundDiv,
   roundHalfAwayFromZero,
@@ -15,6 +17,7 @@ import type {
   ElectionKind,
   ElectionView,
   FieldMeta,
+  FieldMetaOptions,
   FilingTrack,
   Logger,
   OfficeSummary,
@@ -61,11 +64,16 @@ function logInvalid(ctx: CivicReadContext, columns: readonly string[]): void {
 }
 
 /** A stored proof as FieldMeta; one that is present but does not parse is dropped and logged. */
-function storedProof(ctx: CivicReadContext, stored: unknown, column: string): FieldMeta | null {
+function storedProof(
+  ctx: CivicReadContext,
+  stored: unknown,
+  column: string,
+  opts: FieldMetaOptions,
+): FieldMeta | null {
   if (stored === null || stored === undefined) {
     return null;
   }
-  const meta = toFieldMeta(stored);
+  const meta = toFieldMeta(stored, opts);
   if (meta === null) {
     logInvalid(ctx, [column]);
   }
@@ -168,17 +176,43 @@ function toOfficeSummary(
     next?.filingDeadline == null
       ? null
       : { date: next.filingDeadline, time: next.filingDeadlineTime, timezone: zone };
-  const { entries, invalid } = fieldMetaEntries(row.fieldMeta, [
-    ['payAnnualCents', 'pay_annual_cents', row.payAnnualCents],
-    ['payAmountCents', 'pay_amount_cents', row.payAmountCents],
-    ['hoursPerWeek', 'hours_per_week', row.hoursPerWeek],
-    ['filingFeeCents', 'filing_fee_cents', row.filingFeeCents],
-  ]);
+  const filingStatus = officeFilingStatus(
+    {
+      next:
+        next === null
+          ? null
+          : {
+              opensOn: next.filingOpens,
+              closesOn: next.filingDeadline,
+              closesTime: next.filingDeadlineTime,
+              zone,
+            },
+      lastElectionDate: row.lastElectionDate,
+      zone,
+    },
+    input.now,
+  );
+  // An open filing window shortens the target of the registrations family (PIPE-freshness).
+  const windowOpen = filingStatus === 'open';
+  const { entries, invalid } = fieldMetaEntries(
+    row.fieldMeta,
+    [
+      ['payAnnualCents', 'pay_annual_cents', row.payAnnualCents],
+      ['payAmountCents', 'pay_amount_cents', row.payAmountCents],
+      ['hoursPerWeek', 'hours_per_week', row.hoursPerWeek],
+      ['filingFeeCents', 'filing_fee_cents', row.filingFeeCents],
+    ],
+    { table: 'offices', now: input.now, windowOpen },
+  );
   logInvalid(input.ctx, invalid);
   const fieldMeta: OfficeSummary['fieldMeta'] = { ...entries };
   if (filingDeadline !== null) {
     // The headline track's proof covers closes_on (T-filing_tracks).
-    const proof = storedProof(input.ctx, next?.proof, 'closes_on');
+    const proof = storedProof(input.ctx, next?.proof, 'closes_on', {
+      family: fieldFamily('filing_tracks', 'closes_on'),
+      now: input.now,
+      windowOpen,
+    });
     if (proof !== null) {
       fieldMeta.filingDeadline = proof;
     }
@@ -186,6 +220,19 @@ function toOfficeSummary(
   const personal = row.impactMode === 'personal';
   const featured =
     row.featuredPersonId === null ? undefined : input.persons.get(row.featuredPersonId);
+  // The featured holder's dates and their proof, only when the holder resolved (featuredOfficeholder).
+  const featuredHolderSince = featured === undefined ? null : row.featuredHolderSince;
+  const featuredHolderTermEnd = featured === undefined ? null : row.featuredHolderTermEnd;
+  const holder = fieldMetaEntries(
+    row.featuredHolderFieldMeta,
+    [
+      ['featuredHolderSince', 'since', featuredHolderSince],
+      ['featuredHolderTermEnd', 'term_end', featuredHolderTermEnd],
+    ],
+    { table: 'officeholders', now: input.now, windowOpen },
+  );
+  logInvalid(input.ctx, holder.invalid);
+  Object.assign(fieldMeta, holder.entries);
   return {
     id: row.id,
     slug: row.slug,
@@ -242,26 +289,12 @@ function toOfficeSummary(
         ? null
         : { id: next.id, electionDate: next.electionDate, kind: next.kind, party: next.party },
     filingDeadline,
-    filingStatus: officeFilingStatus(
-      {
-        next:
-          next === null
-            ? null
-            : {
-                opensOn: next.filingOpens,
-                closesOn: next.filingDeadline,
-                closesTime: next.filingDeadlineTime,
-                zone,
-              },
-        lastElectionDate: row.lastElectionDate,
-        zone,
-      },
-      input.now,
-    ),
+    filingStatus,
     headlineIssueId: personal ? row.headlineIssueId : row.singleIssueHeadlineId,
     issues: row.issues,
     featuredOfficeholder: featured ?? null,
-    featuredHolderSince: featured === undefined ? null : row.featuredHolderSince,
+    featuredHolderSince,
+    featuredHolderTermEnd,
     openSeat: openSeatOf(row),
     lastResult: lastResultOf(row),
     fieldMeta,
@@ -415,28 +448,36 @@ function toFilingTrack(
   track: StoredTrack,
   zone: string | null,
   ctx: CivicReadContext,
+  read: { now: Date; windowOpen: boolean },
 ): FilingTrack {
-  // A column with no entry of its own shares the track's proof (T-filing_tracks).
-  const ownProof: FieldMeta = {
-    sourceUrl: track.source_url,
-    quote: track.quote,
-    confidence: track.confidence,
-    checkedAt: track.checked_at,
-    ruleCitation: track.rule_citation,
-  };
   const stored = isRecord(track.field_meta) ? track.field_meta : {};
   const fieldMeta: FilingTrack['fieldMeta'] = {};
   for (const [wireKey, storedKey] of TRACK_PROOF_COLUMNS) {
     if (track[storedKey] === null) {
       continue;
     }
+    const opts: FieldMetaOptions = {
+      family: fieldFamily('filing_tracks', storedKey),
+      now: read.now,
+      windowOpen: read.windowOpen,
+    };
     if (Object.hasOwn(stored, storedKey)) {
-      const meta = storedProof(ctx, stored[storedKey], storedKey);
+      const meta = storedProof(ctx, stored[storedKey], storedKey, opts);
       if (meta !== null) {
         fieldMeta[wireKey] = meta;
       }
     } else {
-      fieldMeta[wireKey] = ownProof;
+      // A column with no entry of its own shares the track's proof (T-filing_tracks).
+      fieldMeta[wireKey] = {
+        sourceUrl: track.source_url,
+        quote: track.quote,
+        confidence: track.confidence,
+        checkedAt: track.checked_at,
+        ruleCitation: track.rule_citation,
+        ...freshnessOf(track.checked_at, opts),
+        secondSourceUrl: null,
+        conflict: null,
+      };
     }
   }
   return {
@@ -537,11 +578,24 @@ export async function loadElectionViews(
   );
   for (const row of rows) {
     const zone = row.timezone;
+    const filingStatus = filingStatusFor(
+      {
+        opensOn: row.filingOpens,
+        closesOn: row.filingDeadline,
+        closesTime: row.filingDeadlineTime,
+        zone,
+      },
+      input.now,
+    );
+    const read = { now: input.now, windowOpen: filingStatus === 'open' };
     result.set(row.id, {
       id: row.id,
       officeId: row.officeId,
       electionDate: row.electionDate,
-      electionDateMeta: storedProof(input.ctx, row.electionDateMeta, 'election_date'),
+      electionDateMeta: storedProof(input.ctx, row.electionDateMeta, 'election_date', {
+        family: fieldFamily('elections', 'election_date'),
+        ...read,
+      }),
       kind: row.kind,
       party: row.party,
       turnoutClass: row.turnoutClass,
@@ -553,16 +607,8 @@ export async function loadElectionViews(
       petitionDue: row.petitionDue,
       deadlineBasis: row.deadlineBasis,
       deadlineConflict: row.deadlineConflict === null ? null : row.deadlineConflict.map(toConflict),
-      filingStatus: filingStatusFor(
-        {
-          opensOn: row.filingOpens,
-          closesOn: row.filingDeadline,
-          closesTime: row.filingDeadlineTime,
-          zone,
-        },
-        input.now,
-      ),
-      tracks: row.tracks.map((track) => toFilingTrack(track, zone, input.ctx)),
+      filingStatus,
+      tracks: row.tracks.map((track) => toFilingTrack(track, zone, input.ctx, read)),
       candidatesCount: row.candidatesCount,
     });
   }
@@ -586,8 +632,30 @@ type ResultDbRow = {
   certified: boolean;
   sourceUrl: string | null;
   checkedAt: string | null;
+  yesVotes: number | null;
+  noVotes: number | null;
+  retained: boolean | null;
   population18: number | null;
 };
+
+/** The yes and no votes of a retention result (O-E); null for every other kind. */
+function retentionOf(row: ResultDbRow): ResultView['retention'] {
+  if (row.kind !== 'retention') {
+    return null;
+  }
+  const { yesVotes, noVotes } = row;
+  const sum = yesVotes === null || noVotes === null ? 0 : yesVotes + noVotes;
+  return {
+    yesVotes,
+    noVotes,
+    // The shared rounding in TypeScript (L-rounding); null when either is null or the sum is 0.
+    yesPct:
+      yesVotes === null || noVotes === null || sum === 0
+        ? null
+        : roundHalfAwayFromZero((100 * yesVotes) / sum, 1),
+    retained: row.retained,
+  };
+}
 
 /** ResultView of each id; turnoutPct over the office district's adult population (D-532). */
 export async function loadResultViews(
@@ -614,6 +682,9 @@ export async function loadResultViews(
                r.certified,
                r.source_url as "sourceUrl",
                ${isoInstant(sql`r.checked_at`)} as "checkedAt",
+               r.yes_votes as "yesVotes",
+               r.no_votes as "noVotes",
+               r.retained,
                d.population_18 as "population18"
         from results r
         join offices o on o.id = r.office_id
@@ -649,6 +720,7 @@ export async function loadResultViews(
       certified: row.certified,
       sourceUrl: row.sourceUrl,
       checkedAt: row.checkedAt,
+      retention: retentionOf(row),
     });
   }
   return result;

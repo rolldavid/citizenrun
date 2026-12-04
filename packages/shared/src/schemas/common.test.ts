@@ -154,6 +154,10 @@ describe('FieldMetaSchema', () => {
     confidence: 'high',
     checkedAt: '2027-03-05T22:00:00.000Z',
     ruleCitation: null,
+    asOf: '2027-03-05',
+    stale: false,
+    secondSourceUrl: null,
+    conflict: null,
   };
 
   function issuesOf(value: unknown) {
@@ -203,6 +207,29 @@ describe('FieldMetaSchema', () => {
         sourceUrl: `https://example.test/${'a'.repeat(2048)}`,
       }).success,
     ).toBe(false);
+  });
+
+  it('the second source is an https link and at most five conflicts are sent', () => {
+    const conflict = {
+      value: '2029-01-08',
+      sourceUrl: 'https://example.test/fixture-other',
+      checkedAt: '2027-03-04T22:00:00.000Z',
+    };
+    expect(
+      FieldMetaSchema.safeParse({
+        ...sourced,
+        secondSourceUrl: 'https://example.test/fixture-second',
+        conflict: [conflict, { ...conflict, sourceUrl: null }],
+      }).success,
+    ).toBe(true);
+    expect(
+      FieldMetaSchema.safeParse({ ...sourced, secondSourceUrl: 'http://example.test' }).success,
+    ).toBe(false);
+    expect(
+      FieldMetaSchema.safeParse({ ...sourced, conflict: Array.from({ length: 6 }, () => conflict) })
+        .success,
+    ).toBe(false);
+    expect(FieldMetaSchema.safeParse({ ...sourced, asOf: '2027-03-05T22:00' }).success).toBe(false);
   });
 
   it('every key is required', () => {

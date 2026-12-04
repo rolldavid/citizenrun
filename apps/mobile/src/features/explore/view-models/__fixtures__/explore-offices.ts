@@ -18,6 +18,10 @@ function proof(path: string, quote: string): FieldMeta {
     confidence: 'medium',
     checkedAt: CHECKED_AT,
     ruleCitation: null,
+    asOf: CHECKED_AT.slice(0, 10),
+    stale: false,
+    secondSourceUrl: null,
+    conflict: null,
   };
 }
 

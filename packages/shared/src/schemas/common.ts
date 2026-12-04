@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ConfidenceSchema } from '../bundle/common.ts';
+import { ConfidenceSchema, IsoDateSchema } from '../bundle/common.ts';
 import { SOURCE_URL_MAX } from '../policy/links.ts'; // L-links
 import { ERROR_CODES, FIELD_CODES } from '../errors.ts';
 import type { ErrorCode } from '../errors.ts';
@@ -78,20 +78,45 @@ export type FieldMeta = {
   confidence: Confidence;
   checkedAt: string;
   ruleCitation: string | null;
+  /** The UTC date of checkedAt, `YYYY-MM-DD` (D-943 item 3). */
+  asOf: string;
+  /** Past its family's freshness target at read time (PIPE-freshness, D-945); never stored. */
+  stale: boolean;
+  /** The second distinct source that agreed (D-944). */
+  secondSourceUrl: string | null;
+  /** The values of other sources that disagree, as text (D-944); null when none does. */
+  conflict: FieldMetaConflict[] | null;
 };
+
+/** One disagreeing source of a value (D-944). */
+export type FieldMetaConflict = { value: string; sourceUrl: string | null; checkedAt: string };
+
+const HttpsSourceUrlSchema = z
+  .string()
+  .max(SOURCE_URL_MAX)
+  .regex(/^https:\/\//);
 
 /** `FieldMeta` on the wire: `sourceUrl` and `quote` may be null only at `low` confidence (D-439). */
 export const FieldMetaSchema: z.ZodType<FieldMeta> = z
   .object({
-    sourceUrl: z
-      .string()
-      .max(SOURCE_URL_MAX)
-      .regex(/^https:\/\//)
-      .nullable(),
+    sourceUrl: HttpsSourceUrlSchema.nullable(),
     quote: z.string().max(2000).nullable(),
     confidence: ConfidenceComponent,
     checkedAt: InstantSchema,
     ruleCitation: z.string().max(500).nullable(),
+    asOf: IsoDateSchema,
+    stale: z.boolean(),
+    secondSourceUrl: HttpsSourceUrlSchema.nullable(),
+    conflict: z
+      .array(
+        z.object({
+          value: z.string().max(500),
+          sourceUrl: HttpsSourceUrlSchema.nullable(),
+          checkedAt: InstantSchema,
+        }),
+      )
+      .max(5)
+      .nullable(),
   })
   .superRefine((meta, ctx) => {
     if (meta.confidence === 'low') {

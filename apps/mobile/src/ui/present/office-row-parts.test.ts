@@ -29,6 +29,10 @@ function proof(confidence: FieldMeta['confidence']): FieldMeta {
     confidence,
     checkedAt: '2026-11-09T15:00:00.000Z',
     ruleCitation: null,
+    asOf: '2026-11-09',
+    stale: false,
+    secondSourceUrl: null,
+    conflict: null,
   };
 }
 

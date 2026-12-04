@@ -22,10 +22,15 @@ export const KIND_ORDER_FOR_NEXT: readonly ElectionKind[] = [
   'special',
   'primary_runoff',
   'general_runoff',
+  'retention',
 ];
 
-// A runoff is never fileable: no candidate files for one and it has no filing track.
-const NEVER_FILEABLE: ReadonlySet<ElectionKind> = new Set(['primary_runoff', 'general_runoff']);
+// A runoff or a retention is never fileable: no candidate files for one and it has no filing track.
+const NEVER_FILEABLE: ReadonlySet<ElectionKind> = new Set([
+  'primary_runoff',
+  'general_runoff',
+  'retention',
+]);
 
 function kindRank(kind: ElectionKind): number {
   return KIND_ORDER_FOR_NEXT.indexOf(kind);

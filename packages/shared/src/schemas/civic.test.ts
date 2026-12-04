@@ -35,10 +35,12 @@ import {
   declarationViewNullsFixture,
   fillableFormFixture,
   linkOnlyFormFixture,
+  officeDetailWithTermEnd,
   officeSummaryFixture,
   officeSummaryUnopposed,
   officeSummaryWonBy,
   publicDeclarationViewFixture,
+  resultRetention,
   runPlanFixture,
 } from './civic.fixtures.ts';
 
@@ -161,6 +163,8 @@ describe('civic shapes', () => {
       'hoursPerWeek',
       'filingFeeCents',
       'filingDeadline',
+      'featuredHolderSince',
+      'featuredHolderTermEnd',
     ]);
     expect(Object.keys(FilingTrackSchema.shape.fieldMeta.shape)).toHaveLength(8);
   });
@@ -207,6 +211,54 @@ describe('civic shapes', () => {
 
   it('the meeting times are those L-fits-day-job reads', () => {
     expect(MeetingTimeSchema.options).toEqual(['daytime', 'evenings', 'weekends']);
+  });
+});
+
+describe('term end and retention', () => {
+  it('the term-end and retention fixtures parse', () => {
+    expect(OfficeDetailSchema.parse(officeDetailWithTermEnd)).toEqual(officeDetailWithTermEnd);
+    expect(ResultViewSchema.parse(resultRetention)).toEqual(resultRetention);
+  });
+
+  it('featuredHolderTermEnd sits after featuredHolderSince and is never left out', () => {
+    const keys = Object.keys(OfficeSummarySchema.shape);
+    expect(keys.indexOf('featuredHolderTermEnd')).toBe(keys.indexOf('featuredHolderSince') + 1);
+    expect(
+      OfficeSummarySchema.safeParse(without(officeSummaryFixture, 'featuredHolderTermEnd')).success,
+    ).toBe(false);
+  });
+
+  it("an officeholder's termEnd and its proof sit after since", () => {
+    const holder = OfficeDetailSchema.shape.officeholders.element;
+    const keys = Object.keys(holder.shape);
+    expect(keys.slice(keys.indexOf('since'), keys.indexOf('since') + 3)).toEqual([
+      'since',
+      'termEnd',
+      'fieldMeta',
+    ]);
+    expect(Object.keys(holder.shape.fieldMeta.shape)).toEqual(['since', 'termEnd']);
+    const seat = PersonDetailSchema.shape.seats.element;
+    const seatKeys = Object.keys(seat.shape);
+    expect(seatKeys.indexOf('termEnd')).toBe(seatKeys.indexOf('until') + 1);
+  });
+
+  it('a retention key on a general result view is refused (null required)', () => {
+    const general = { ...resultRetention, kind: 'general' };
+    expect(issuesOf(ResultViewSchema.safeParse(general))).toEqual([
+      { path: 'retention', code: 'custom', params: { code: 'not_allowed' } },
+    ]);
+    expect(ResultViewSchema.safeParse({ ...general, retention: null }).success).toBe(true);
+  });
+
+  it('a retention result view needs its retention object', () => {
+    expect(ResultViewSchema.safeParse({ ...resultRetention, retention: null }).success).toBe(false);
+    expect(ResultViewSchema.safeParse(without(resultRetention, 'retention')).success).toBe(false);
+    expect(
+      ResultViewSchema.safeParse({
+        ...resultRetention,
+        retention: { yesVotes: null, noVotes: null, yesPct: null, retained: null },
+      }).success,
+    ).toBe(true);
   });
 });
 

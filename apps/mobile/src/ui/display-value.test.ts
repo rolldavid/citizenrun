@@ -12,6 +12,10 @@ function proof(confidence: FieldMeta['confidence']): FieldMeta {
     confidence,
     checkedAt: '2026-01-15T00:00:00.000Z',
     ruleCitation: null,
+    asOf: '2026-01-15',
+    stale: false,
+    secondSourceUrl: null,
+    conflict: null,
   };
 }
 
