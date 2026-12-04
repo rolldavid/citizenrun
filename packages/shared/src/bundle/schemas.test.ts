@@ -142,6 +142,21 @@ describe('bundle row schemas', () => {
     }
   });
 
+  it('an office holds up to 1,000 seats and a body of up to 1,000', () => {
+    // A court of 510 judges elected countywide is one office (08 B-offices).
+    const office = ROW_FIXTURES.offices;
+    const full = { seats: 1000, body_size: 1000, seats_up_next: 1000, vacant_seats_up_next: 1000 };
+    expect(passes('offices', { ...office, ...full })).toBe(true);
+    expect(passes('offices', { ...office, ...full, seats: 1001 })).toBe(false);
+    expect(passes('offices', { ...office, ...full, body_size: 1001 })).toBe(false);
+    expect(passes('offices', { ...office, seats: 510, body_size: 510 })).toBe(true);
+    expect(passes('offices', { ...office, seats: 0 })).toBe(false);
+    expect(passes('offices', { ...office, body_size: 0 })).toBe(false);
+    const open = { ...office, body_size: null, vacant_seats_up_next: 0 };
+    expect(passes('offices', { ...open, seats_up_next: 1000 })).toBe(true);
+    expect(passes('offices', { ...open, seats_up_next: 1001 })).toBe(false);
+  });
+
   it('refinements hold', () => {
     const office = ROW_FIXTURES.offices;
     expect(

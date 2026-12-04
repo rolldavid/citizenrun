@@ -47,8 +47,8 @@ export const OfficeRefRowSchema = z.strictObject({
     .string()
     .regex(/^[A-Z]$/)
     .nullable(), // the group passed to the rules as OfficeRef.staggerGroup
-  seats: z.int().min(1).max(200),
-  body_size: z.int().min(1).max(500).nullable(),
+  seats: z.int().min(1).max(1000),
+  body_size: z.int().min(1).max(1000).nullable(),
   term_years: z.number().positive().max(15).nullable(),
   pay_annual_cents: z.int().min(0).nullable(),
   pay_range: z.strictObject({ min_cents: z.int().min(0), max_cents: z.int().min(0) }).nullable(),

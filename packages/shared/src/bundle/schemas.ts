@@ -133,10 +133,10 @@ export const BOfficeSchema = z
     office_type_id: RefIdSchema,
     title: text(200),
     placeholder: z.boolean(),
-    seats: z.int().min(1).max(200),
-    body_size: z.int().min(1).max(500).nullable(),
-    seats_up_next: z.int().min(0).max(500).nullable(),
-    vacant_seats_up_next: z.int().min(0).max(500).nullable(), // null until a source states it (PC-62)
+    seats: z.int().min(1).max(1000),
+    body_size: z.int().min(1).max(1000).nullable(),
+    seats_up_next: z.int().min(0).max(1000).nullable(),
+    vacant_seats_up_next: z.int().min(0).max(1000).nullable(), // null until a source states it (PC-62)
     term_years: z.number().positive().max(15).nullable(),
     term_limit_terms: z.int().min(1).max(10).nullable(),
     partisan: z.boolean().nullable(),

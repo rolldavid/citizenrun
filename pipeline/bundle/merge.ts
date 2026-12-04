@@ -500,10 +500,10 @@ function trackDates(track: BFilingTrack): string[] {
 
 /**
  * PIPE-plausibility on every value: a failing nullable value becomes null and loses its proof
- * (`plausibility_dropped:<check>`); a seat count outside 1 to 200 drops the office with its powers,
- * elections, tracks and holders (`office_implausible`); an election date more than five years
- * before `today` or more than max(5, its office's term_years + 1) years after drops that election
- * with its tracks, and a track date more than five years from `today` drops that track.
+ * (`plausibility_dropped:<check>`); a seat count outside 1 to 1,000 drops the office with its
+ * powers, elections, tracks and holders (`office_implausible`); an election date more than five
+ * years before `today` or more than max(5, its office's term_years + 1) years after drops that
+ * election with its tracks, and a track date more than five years from `today` drops that track.
  */
 export function applyPlausibility(
   rows: AssembledRows,

@@ -8,7 +8,7 @@ export const DATE_RANGE_YEARS = 5;
 /** Fewest seats and smallest body. // PIPE-plausibility */
 export const SEATS_MIN = 1;
 /** Most seats and largest body. // PIPE-plausibility */
-export const SEATS_MAX = 200;
+export const SEATS_MAX = 1000;
 /** Highest annual pay without a template range: $500,000. // PIPE-plausibility */
 export const PAY_ANNUAL_MAX_CENTS = 50_000_000;
 /** Highest per-meeting amount without a template range: $5,000. // PIPE-plausibility */
