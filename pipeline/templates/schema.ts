@@ -133,7 +133,7 @@ export const SpecialDistrictBlockSchema = z.strictObject({
     function_names: z.array(text(120)).min(1), // listing FUNCTION_NAME values, e.g. '92 - Electric power utility'
     name_patterns: z.array(z.string().max(200)), // case-insensitive regular expressions; empty: function name alone
   }),
-  offices: z.array(OfficeEntrySchema).max(5),
+  offices: z.array(OfficeEntrySchema).max(20), // D-962
 });
 
 export const PartyCommitteeSchema = z.strictObject({

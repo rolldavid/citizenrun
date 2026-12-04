@@ -490,6 +490,19 @@ describe('validateTemplateText', () => {
     expect(paths(withEntries(121), zzContext())).toEqual(['government_types.0.offices']);
   });
 
+  it('a special-district block of 20 offices validates, 21 fail (D-962)', () => {
+    const withOffices = (n: number) =>
+      brokenZz((t) => {
+        const fire = at(t, 'special_districts', 0, 'offices', 0);
+        at(t, 'special_districts', 0).offices = Array.from({ length: n }, (_, i) => ({
+          ...structuredClone(fire),
+          key: `fixture-commissioner-${String(i + 1)}`,
+        }));
+      });
+    expect(paths(withOffices(20), zzContext())).toEqual([]);
+    expect(paths(withOffices(21), zzContext())).toEqual(['special_districts.0.offices']);
+  });
+
   it('a placeholder entry with a count is refused', () => {
     const withPlaceholder = (count: unknown) =>
       brokenZz((t) => {
