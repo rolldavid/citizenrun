@@ -195,7 +195,7 @@ government_types:
           district_count: null
           label_pattern: null
         body_size:
-          value: 5
+          value: 4
           source_url: https://le.utah.gov/xcode/Title10/Chapter3b/C10-3b-S401_1800010118000101.html
           quote: The powers of municipal government in a municipality operating under the five-member council form of municipal government are vested in a council consisting of five members, one of which is a mayor.
           citation: Utah Code 10-3b-401
