@@ -454,9 +454,7 @@ async function checkFinanceLink(
           candidateIds.has(r.candidateId) &&
           LINK_DESIGNATIONS.has(r.designation ?? ''),
       ) ||
-      cn.some(
-        (r) => r.principalCommitteeId === target.filerId && candidateIds.has(r.candidateId),
-      );
+      cn.some((r) => r.principalCommitteeId === target.filerId && candidateIds.has(r.candidateId));
     return result(report, ctx, linked ? 'not_supported' : 'source_differs');
   }
   if (CANDIDATE_ID.test(target.filerId)) {

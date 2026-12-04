@@ -475,9 +475,7 @@ export function buildEntities(inputs: EntityInputs): EntityBuild {
     const orgType = row.orgType !== null && ORG_TYPES.has(row.orgType) ? row.orgType : null;
     const form1 = inputs.form1.get(id) ?? null;
     const relationship =
-      form1?.relationship === null || form1 === null
-        ? null
-        : relationshipOf(form1.relationship);
+      form1?.relationship === null || form1 === null ? null : relationshipOf(form1.relationship);
     let connected: { name: string; source: 'bulk_cm' | 'api' | 'form1' } | null = null;
     const bulk = usableOrg(row.connectedOrgName);
     const api = inputs.apiNames === null ? null : usableOrg(inputs.apiNames.get(id));
