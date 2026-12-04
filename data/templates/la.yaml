@@ -776,7 +776,13 @@ statewide:
     track_set: la_qualifying
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 13000000
+      period: year
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=92688
+      quote: 'The salary of the governor shall be one hundred thirty thousand dollars, payable monthly upon his own warrant.'
+      citation: 'R.S. 36:10(A)'
     pay_range: null
     benefits: null
     eligibility:
@@ -839,7 +845,13 @@ statewide:
     track_set: la_qualifying
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 11500000
+      period: year
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=92688
+      quote: "The salary of each statewide elected official, except the governor, shall be one hundred fifteen thousand dollars, payable monthly upon the statewide elected official's own warrant."
+      citation: 'R.S. 36:10(B)'
     pay_range: null
     benefits: null
     eligibility:
@@ -902,7 +914,13 @@ statewide:
     track_set: la_qualifying
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 11500000
+      period: year
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=92688
+      quote: "The salary of each statewide elected official, except the governor, shall be one hundred fifteen thousand dollars, payable monthly upon the statewide elected official's own warrant."
+      citation: 'R.S. 36:10(B)'
     pay_range: null
     benefits: null
     eligibility:
@@ -965,7 +983,13 @@ statewide:
     track_set: la_qualifying
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 11500000
+      period: year
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=92688
+      quote: "The salary of each statewide elected official, except the governor, shall be one hundred fifteen thousand dollars, payable monthly upon the statewide elected official's own warrant."
+      citation: 'R.S. 36:10(B)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1033,7 +1057,13 @@ statewide:
     track_set: la_qualifying
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 11500000
+      period: year
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=92688
+      quote: "The salary of each statewide elected official, except the governor, shall be one hundred fifteen thousand dollars, payable monthly upon the statewide elected official's own warrant."
+      citation: 'R.S. 36:10(B)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1096,7 +1126,13 @@ statewide:
     track_set: la_qualifying
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 11500000
+      period: year
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=92688
+      quote: "The salary of each statewide elected official, except the governor, shall be one hundred fifteen thousand dollars, payable monthly upon the statewide elected official's own warrant."
+      citation: 'R.S. 36:10(B)'
     pay_range: null
     benefits: null
     eligibility:
@@ -1331,7 +1367,13 @@ legislature:
       citation: La. Const. art. III, §4(C)
     term_limit_terms: null
     partisan: null
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 1680000
+      period: year
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=84089
+      quote: 'each member of the legislature, except the president and the president pro tempore of the Senate and the speaker and the speaker pro tempore of the House of Representatives, shall be paid a salary in the full sum of sixteen thousand eight hundred dollars per annum.'
+      citation: 'R.S. 24:31.1(A)'
     schedule: la_gubernatorial
     track_set: la_qualifying
     powers: []
@@ -1374,7 +1416,13 @@ legislature:
       citation: La. Const. art. III, §4(C)
     term_limit_terms: null
     partisan: null
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 1680000
+      period: year
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=84089
+      quote: 'each member of the legislature, except the president and the president pro tempore of the Senate and the speaker and the speaker pro tempore of the House of Representatives, shall be paid a salary in the full sum of sixteen thousand eight hundred dollars per annum.'
+      citation: 'R.S. 24:31.1(A)'
     schedule: la_gubernatorial
     track_set: la_qualifying
     powers: []

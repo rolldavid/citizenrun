@@ -1,0 +1,11 @@
+{
+  "url": "https://doi.org/10.7910/DVN/UYQIEP",
+  "fetchedAt": "2026-12-01T06:14:15.000Z",
+  "sha256": "9c5a07fca9184531908d5d474b9605114704960f38b629794ba9d2f26d10ad9d",
+  "contentType": "text/csv",
+  "originalSha256": "0f7d1034e5820e4b09ba19da63c5c3bdce7ec19b887427765450ee4d39d77f7f",
+  "transformations": [
+    "nj22_cleaned.csv of the 2022 by-state release",
+    "kept the header line and every row of the US HOUSE contest of district 001, unchanged"
+  ]
+}

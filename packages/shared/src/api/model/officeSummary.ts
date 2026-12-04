@@ -8,6 +8,7 @@ import type { FitsDayJob } from './fitsDayJob.ts';
 import type { JurisdictionRef } from './jurisdictionRef.ts';
 import type { Level } from './level.ts';
 import type { LocalDeadline } from './localDeadline.ts';
+import type { OfficeLastResult } from './officeLastResult.ts';
 import type { OfficeSummaryCompleteness } from './officeSummaryCompleteness.ts';
 import type { OfficeSummaryEaseConfidence } from './officeSummaryEaseConfidence.ts';
 import type { OfficeSummaryFieldMeta } from './officeSummaryFieldMeta.ts';
@@ -94,6 +95,7 @@ export interface OfficeSummary {
   featuredHolderSince: string | null;
   /** @nullable */
   openSeat: OfficeSummaryOpenSeat;
+  lastResult: OfficeLastResult | null;
   fieldMeta: OfficeSummaryFieldMeta;
   /** @nullable */
   retiredAt: string | null;

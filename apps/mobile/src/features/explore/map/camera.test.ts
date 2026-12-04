@@ -9,6 +9,7 @@ import {
   boundsCentre,
   boundsInside,
   cameraPadding,
+  legendLift,
   decideCameraRequest,
   durationOf,
   regionAtOpen,
@@ -50,6 +51,21 @@ describe('cameraPadding', () => {
     });
     expect(padding.right).toBe(32);
     expect(padding.bottom).toBe(104);
+  });
+});
+
+describe('legendLift', () => {
+  it('keeps the legend in its corner where the credit has room beside it', () => {
+    // 12 + 184 + 8 + 88 + 12: the legend, a gap and the credit's room between the insets.
+    expect(legendLift(390, 184)).toBe(0);
+    expect(legendLift(304, 184)).toBe(0);
+  });
+
+  it('stands the legend above the credit on a map too narrow for both', () => {
+    expect(legendLift(303, 184)).toBe(52);
+    // The map pane beside the open filter panel.
+    expect(legendLift(196, 184)).toBe(52);
+    expect(legendLift(390, 280)).toBe(52);
   });
 });
 

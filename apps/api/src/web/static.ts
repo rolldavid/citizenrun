@@ -13,6 +13,8 @@ const PLAIN_TEXT = 'text/plain; charset=utf-8';
 // A `..` segment, between slashes or backslashes or at either end (E-WEB-04).
 const PARENT_SEGMENT = /(?:^|[/\\])\.\.(?:[/\\]|$)/;
 const INDEX_PATH = '/index.html';
+// Content-hashed, immutable chunks of the export: not counted by web_static (D-935).
+const HASHED_CHUNK_PREFIX = '/_expo/static/';
 
 type Encoding = 'br' | 'gzip';
 
@@ -84,7 +86,7 @@ function answerCompressed(
  * Brotli or gzip copy from memory where the request allows one, `/index.html` in any case sent to
  * `/`, and a path with a `..` segment refused. A path under `/v1`, or one that names no file,
  * passes on.
- * Each file request counts against `web_static`.
+ * Each file request counts against `web_static`, except a chunk under `/_expo/static/` (D-935).
  */
 export function staticFiles(deps: Deps): MiddlewareHandler<RouterEnv> {
   // One serveStatic per export folder, made on first use.
@@ -129,13 +131,15 @@ export function staticFiles(deps: Deps): MiddlewareHandler<RouterEnv> {
       await next();
       return;
     }
-    const result = await checkRateLimitPolicy(deps, {
-      policy: 'web_static',
-      userId: null,
-      addrHash: c.get('addrHash'),
-      now: deps.clock.now(),
-    });
-    if (!result.ok) {
+    const result = path.startsWith(HASHED_CHUNK_PREFIX)
+      ? null
+      : await checkRateLimitPolicy(deps, {
+          policy: 'web_static',
+          userId: null,
+          addrHash: c.get('addrHash'),
+          now: deps.clock.now(),
+        });
+    if (result !== null && !result.ok) {
       c.set('errorCode', 'rate_limited');
       return c.text('Too many requests', 429, {
         'Content-Type': PLAIN_TEXT,

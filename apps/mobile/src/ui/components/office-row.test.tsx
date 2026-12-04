@@ -38,7 +38,13 @@ const STATE_NAMES = [
   'runningPublicUnlisted',
   'runningFiled',
   'runningLongTitle',
+  'wonBy',
+  'unopposed',
+  'wonByUnofficial',
 ] as const;
+
+/** The states with a last result on record. */
+const RESULT_STATE_NAMES = ['wonBy', 'unopposed', 'wonByUnofficial'] as const;
 
 /** The states of a run of the viewer's own, as the Running tab of a profile draws them. */
 const RUNNING_STATE_NAMES = [
@@ -158,7 +164,7 @@ describe('OfficeRow', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the twelve states', () => {
+  it('the fixtures hold the fifteen states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.office-row-${kebab(state)}`);
@@ -203,6 +209,16 @@ describe('OfficeRow', () => {
     });
     expect(STATES.runningFiled.line).toBe('Filed · verified');
     expect(STATES.runningLongTitle.title).toHaveLength(120);
+    // Only the three result states carry a result.
+    for (const state of STATE_NAMES) {
+      const withResult = (RESULT_STATE_NAMES as readonly string[]).includes(state);
+      expect(ALL[state].result === null, state).toBe(!withResult);
+    }
+    expect(STATES.wonBy.result).toBe('Won by 10.4 points (5,400 votes) in 2024.');
+    expect(STATES.unopposed.result).toBe('The winner ran unopposed in 2024.');
+    expect(STATES.wonByUnofficial.result).toBe(
+      'Won by 10.4 points (5,400 votes) in 2024, unofficial.',
+    );
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -283,6 +299,77 @@ describe('OfficeRow', () => {
     expect(precedes(tile, title)).toBe(true);
     // No day count without its date, and the line is one line.
     expect(window.getComputedStyle(line).whiteSpace).toBe('nowrap');
+  });
+
+  it('the result line under the row line', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      for (const scale of [1, 1.3]) {
+        for (const state of RESULT_STATE_NAMES) {
+          const fixture = ALL[state];
+          const row = draw(fixture, { theme, textScale: scale });
+          const name = `${state} ${theme} ${String(scale)}`;
+          const line = within(row).getByText(fixture.line);
+          const result = within(row).getByText(fixture.result ?? '');
+          const date = within(row).getByText(fixture.deadline ?? '');
+          // The title, the line, the result, then the date: all inside the link.
+          expect(precedes(within(row).getByText(fixture.title), line), name).toBe(true);
+          expect(precedes(line, result), name).toBe(true);
+          expect(precedes(result, date), name).toBe(true);
+          expect(line.parentElement?.contains(result), name).toBe(true);
+          // A caption in the line's own color, weight and size: no tag and no color of its own.
+          for (const property of [
+            'fontFamily',
+            'fontSize',
+            'fontWeight',
+            'lineHeight',
+            'color',
+            'opacity',
+            'backgroundColor',
+          ] as const) {
+            expect(result.style[property], `${name} ${property}`).toBe(line.style[property]);
+          }
+          expect(result.style.color, name).toBe(written(color[theme].textSecondary));
+          expect(parseFloat(result.style.fontSize), name).toBeCloseTo(
+            (typography.caption.style.fontSize ?? 0) * scale,
+          );
+          // The line is cut at one; the result wraps, so a figure is never cut with an ellipsis.
+          expect(window.getComputedStyle(line).whiteSpace, name).toBe('nowrap');
+          expect(window.getComputedStyle(result).whiteSpace, name).not.toBe('nowrap');
+          expect(result.style.webkitLineClamp, name).toBe('');
+        }
+      }
+    }
+    // The name says the result where it is drawn, as one sentence among the row's parts.
+    expect(draw(STATES.wonBy).getAttribute('aria-label')).toBe(
+      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. Won by 10.4 points (5,400 votes) in 2024. closes Fri, Nov 27',
+    );
+    expect(draw(STATES.wonByUnofficial).getAttribute('aria-label')).toBe(
+      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. Won by 10.4 points (5,400 votes) in 2024, unofficial. closes Fri, Nov 27',
+    );
+    // With no closing line the result closes the row.
+    expect(draw({ ...STATES.unopposed, deadline: null }).getAttribute('aria-label')).toBe(
+      'County Treasurer. Fixture Wren County, ZZ · pays $52,900 a year. The winner ran unopposed in 2024',
+    );
+    // The words of two parts never run together in the page's text.
+    expect(frameOf(draw(STATES.wonBy)).textContent).toContain('a year Won by');
+    expect(frameOf(draw(STATES.wonBy)).textContent).toContain('in 2024. closes');
+  });
+
+  it('no result, no line', () => {
+    for (const state of STATE_NAMES) {
+      if ((RESULT_STATE_NAMES as readonly string[]).includes(state)) {
+        continue;
+      }
+      const row = draw(ALL[state]);
+      expect(row.textContent, state).not.toMatch(/Won by|unopposed|unofficial/);
+      expect(row.getAttribute('aria-label'), state).not.toMatch(/Won by|unopposed|unofficial/);
+    }
+    // The row is the one it was: the same boxes under the line, and one more with a result.
+    const without = within(draw(STATES.known)).getByText(STATES.known.line).parentElement;
+    const boxes = without?.children.length ?? 0;
+    const withResult = within(draw(STATES.wonBy)).getByText(STATES.wonBy.line).parentElement;
+    // The result and the word space before it.
+    expect(withResult?.children).toHaveLength(boxes + 2);
   });
 
   it('trailing', () => {

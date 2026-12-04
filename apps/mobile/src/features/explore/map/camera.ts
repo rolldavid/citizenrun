@@ -5,7 +5,7 @@ import { ALASKA_MAX_CLAMPED, REGIONS, coveredRegions, regionOf } from '@citizenr
 import type { MapArea } from '@citizenrun/shared';
 
 import type { LngLat, LngLatBounds, MapPadding } from '@/platform/map';
-import { mapStyle, size } from '@/ui/tokens';
+import { mapStyle, size, space } from '@/ui/tokens';
 
 import { SELECT_MAX_ZOOM } from './map-constants';
 import type { MapCameraRequest, MapViewport } from './office-map.types';
@@ -44,6 +44,19 @@ export function cameraPadding(layout: MapLayout): MapPadding {
     bottom: layout.insets.bottom + inset + layout.legendHeight + inset,
     left: inset,
   };
+}
+
+/** The room the compact credit takes at the bottom right: the phone's button or the web's chip. */
+const CREDIT_ROOM = 2 * size.target;
+
+/**
+ * MAP-legend, MAP-attribution: how far the legend stands above its corner so it never covers the
+ * credit. On a map too narrow for both side by side it moves up over the credit; otherwise 0.
+ */
+export function legendLift(mapWidth: number, legendWidth: number): number {
+  const inset = mapStyle.controlInset;
+  const sideBySide = inset + legendWidth + space.x2 + CREDIT_ROOM + inset;
+  return mapWidth < sideBySide ? size.target + space.x2 : 0;
 }
 
 /** A motion token's duration, or 0 under reduced motion, which PM-map turns into a jump. */

@@ -6,6 +6,8 @@ export * from './manifest.ts';
 export * from './index-files.ts';
 export * from './field-report-export.ts';
 export * from './personal-data.ts';
+export * from './filings.ts';
+export * from './filing-key.ts';
 export * from './fits-day-job.ts';
 export * from './sha256.ts';
 export * from './slug.ts';

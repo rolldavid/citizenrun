@@ -1,7 +1,7 @@
 // Steps 5 to 8 of the bundle writer: the blocking checks. A detail names files, kinds, counts and
 // keys, never a matched value.
-import { looksPersonal } from '@citizenrun/shared';
-import type { BGeometry, BPerson } from '@citizenrun/shared';
+import { filingRowLooksPersonal, looksPersonal } from '@citizenrun/shared';
+import type { BFiling, BGeometry, BPerson } from '@citizenrun/shared';
 import { loadSlugRegistry, saveSlugRegistry } from '../lib/slug.ts';
 import type { RunContext } from '../lib/runner.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
@@ -40,7 +40,7 @@ function strings(value: unknown, out: string[]): void {
  */
 export function personalDataCheck(
   rows: Pick<AssembledRows, 'people' | 'person_aliases' | 'officeholders'> &
-    Partial<Pick<AssembledRows, 'results'>>,
+    Partial<Pick<AssembledRows, 'results'>> & { readonly filings?: readonly BFiling[] },
 ): CheckResult {
   const matches: string[] = [];
   for (const file of ['people', 'person_aliases', 'officeholders'] as const) {
@@ -58,6 +58,11 @@ export function personalDataCheck(
       matches.push(`results:${row.source_key}`);
     }
   }
+  // Every string of every filings row, `raw` included (B-filings). A filing's key holds a
+  // candidate's name, so only its position is named.
+  (rows.filings ?? []).forEach((row, index) => {
+    if (filingRowLooksPersonal(row)) matches.push(`filings:#${String(index)}`);
+  });
   return {
     name: 'personal_data',
     passed: matches.length === 0,

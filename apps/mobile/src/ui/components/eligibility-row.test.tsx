@@ -189,6 +189,9 @@ describe('EligibilityRow', () => {
       }),
     ).toBe(row);
     expect(screen.getAllByRole('button')).toHaveLength(1);
+    // The requirement and its status are two parts of the row's text, a space between them, so
+    // the text reads as the name does.
+    expect(row.textContent).toBe('At least 18 years old on election day You said you meet this');
     // The icon is hidden: the words say the kind.
     const icons = row.querySelectorAll('svg');
     expect(icons).toHaveLength(2);

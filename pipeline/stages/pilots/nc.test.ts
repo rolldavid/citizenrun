@@ -234,6 +234,45 @@ describe('North Carolina pilot expansion', () => {
     }
   });
 
+  it('statute pay where the record has it', () => {
+    // S.L. 2026-41 (the Current Operations Appropriations Act of 2026), sec. 41.4: the Governor's
+    // salary as it rewrites G.S. 147-11(a), and the Council of State's annual salaries from July 1,
+    // 2026, in cents.
+    const actUrl =
+      'https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2025-2026/SL2026-41.html';
+    const expected: Record<string, number | null> = {
+      governor: 20_916_500,
+      'lieutenant-governor': 17_343_600,
+      'secretary-of-state': 17_343_600,
+      auditor: 17_343_600,
+      treasurer: 17_343_600,
+      'superintendent-of-public-instruction': 17_343_600,
+      'attorney-general': 17_343_600,
+      'commissioner-of-agriculture': 17_343_600,
+      'commissioner-of-labor': 17_343_600,
+      'commissioner-of-insurance': 17_343_600,
+    };
+    const statewide = run.expand.officeRefs.filter(
+      (ref) => ref.jurisdiction_key === 'state:NC' && ref.origin === 's04-expand',
+    );
+    expect(statewide.map((ref) => ref.template_key).sort()).toEqual(Object.keys(expected).sort());
+    for (const ref of statewide) {
+      const office = run.expand.offices.find((o) => o.slug === ref.slug);
+      const cents = expected[ref.template_key ?? ''];
+      expect(office, ref.slug).toBeDefined();
+      if (office === undefined || cents === undefined) continue;
+      if (cents === null) {
+        expect(office.pay_kind, ref.slug).toBeNull();
+        continue;
+      }
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_annual_cents],
+        ref.slug,
+      ).toEqual(['salary', cents, 'year', cents]);
+      expect(office.field_meta['pay_annual_cents']?.source_url, ref.slug).toBe(actUrl);
+    }
+  });
+
   it('the rules are plausible', () => {
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
     expect(run.deadlines.counts['ref_missing']).toBe(0);

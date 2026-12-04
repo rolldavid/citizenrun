@@ -52,6 +52,7 @@ import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import { loadStageRows, newestFailure } from '../stages/shared/stage-io.ts';
 import { QuoteRowSchema, S03_FILES, readTemplateOutput } from '../templates/output.ts';
 import type { QuoteRow, TemplateOutput } from '../templates/output.ts';
+import type { StateFilings } from './filings-inputs.ts';
 
 /** One row of a stage's `coverage` file: stage 1's counters. */
 export const CoverageRowSchema = z.strictObject({
@@ -93,6 +94,7 @@ export type StateInputs = {
     readonly people: readonly BPerson[];
     readonly officeholders: readonly BOfficeholder[];
     readonly office_refs: readonly OfficeRefRow[];
+    readonly elections: readonly BElection[];
     /** The floterial districts and their geometry rows; absent or empty without any. */
     readonly districts?: readonly BDistrict[];
     readonly geometry?: readonly BGeometry[];
@@ -155,6 +157,8 @@ export type StateInputs = {
   readonly lean?: { readonly meta: StageMeta | null; readonly facts: readonly Fact[] };
   /** Stage 12's forms from the newest complete `s12-forms` output; none without one. */
   readonly forms?: { readonly meta: StageMeta | null; readonly forms: readonly BForm[] };
+  /** Stage 8's carried filing sources and their facts; read only by a writer whose revision carries filings. */
+  readonly filings?: StateFilings;
 };
 
 /** The share extracted (PIPE-coverage-stats `ai`), from the `extraction` check of `s06-extract`. */
@@ -316,6 +320,7 @@ async function readState(
       people: await known.rows('people', BPersonSchema),
       officeholders: await known.rows('officeholders', BOfficeholderSchema),
       office_refs: await known.rows(OFFICE_REFS_FILE, OfficeRefRowSchema),
+      elections: await known.rows('elections', BElectionSchema),
       districts: await known.rows('districts', BDistrictSchema),
       geometry: await known.rows('geometry', BGeometrySchema),
     },

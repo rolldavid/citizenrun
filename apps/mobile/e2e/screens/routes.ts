@@ -1,6 +1,8 @@
 import { expect } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 
+import { afterMapIdle } from '../web/helpers/map.ts';
+
 /** A viewport of the capture, as its projects name it. */
 export type ScreenViewport = '360x740' | '430x932' | '820x1180' | '1440x900';
 
@@ -311,13 +313,25 @@ async function exploreMapReady(page: Page): Promise<void> {
 /** Explore's live map at the county level, with the county under its centre pressed and its sheet open. */
 async function exploreMapCountySelected(page: Page): Promise<void> {
   await exploreMapReady(page);
-  await page.getByTestId('explore.level-county').click();
+  // The press waits for the county layer: before its first idle the map holds the level before.
+  await afterMapIdle(page, () => page.getByTestId('explore.level-county').click());
   const box = await page.getByTestId('explore.map').boundingBox();
   if (box === null) {
     throw new Error('The map has no box to press');
   }
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await page.getByTestId('explore.map-sheet').waitFor();
+  // The centre first; at 360 the "You" tag can stand on it and take the press, so then a point
+  // a little below and above it, still inside the home county.
+  const sheet = page.getByTestId('explore.map-sheet');
+  for (const offset of [0, 0.12, -0.12]) {
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height * (0.5 + offset));
+    try {
+      await sheet.waitFor({ timeout: 5000 });
+      return;
+    } catch {
+      // Nothing selected there: try the next point.
+    }
+  }
+  await sheet.waitFor();
 }
 
 export const SCREENS: ScreenEntry[] = [

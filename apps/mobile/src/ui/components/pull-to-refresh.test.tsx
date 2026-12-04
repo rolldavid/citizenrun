@@ -306,6 +306,8 @@ describe('PullToRefresh', () => {
       expect(band + size.pullMax, state).toBe(distance);
       expect(band + place + size.pullIndicator / 2, state).toBe(distance / 2);
       expect(opacityOf(part(testID, 'check')), state).toBe(1);
+      // With nothing pulled the band is not drawn, whether or not the list clips it.
+      expect(opacityOf(part(testID, 'band')), state).toBe(distance === 0 ? 0 : 1);
     }
   });
 
@@ -386,6 +388,7 @@ describe('PullToRefresh', () => {
     // At rest nothing shows.
     expect(pulled()).toBe(0);
     expect(drawn(part(LIVE, 'band'), 'translateY')).toBe(-size.pullMax);
+    expect(opacityOf(part(LIVE, 'band'))).toBe(0);
   });
 
   it('the content follows the finger at half speed up to the farthest pull', () => {
@@ -410,6 +413,9 @@ describe('PullToRefresh', () => {
 
   it('the haptic plays once when the threshold is crossed, and not on the way back', async () => {
     vi.useFakeTimers();
+    // The shortest gap between haptics is kept across cases; a case that ran before this one
+    // played its haptic at most seconds away on its own fake clock, so an hour on, none is near.
+    vi.setSystemTime(Date.now() + 60 * 60 * 1000);
     renderWithProviders(
       live({ onRefresh: () => undefined, refreshing: false, scrollOffset: makeMutable(0) }),
     );

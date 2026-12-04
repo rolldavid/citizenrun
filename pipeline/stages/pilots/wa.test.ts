@@ -7,6 +7,10 @@ import { waRules } from '@citizenrun/rules/states/wa';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { buildKnownBodies } from '../s02-known.ts';
+import type { KnownOutput } from '../s02-known.ts';
+import { district, fixtureLegislator, knownInput } from '../s02-known.fixtures.ts';
+import { positionOfSlug } from '../s07-results-map.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import {
@@ -335,5 +339,110 @@ describe('WA pilot expansion', () => {
   it('the rules are plausible', () => {
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
     expect(run.deadlines.counts['ref_missing'] ?? 0).toBe(0);
+  });
+});
+
+/**
+ * Stage 2's legislative offices over the captured state's SLDU and SLDL districts (the districts of
+ * the captured office refs), with the template the pilot run validated and one Open States
+ * representative of district 1.
+ */
+async function knownLegislature(): Promise<KnownOutput> {
+  const districts = new Map(
+    units.knownRefs
+      .filter((ref) => /^tiger:sld[ul]:53\d{3}$/.test(ref.district_key))
+      .map((ref) => [
+        ref.district_key,
+        district('WA', ref.district_key, ref.district_key, ref.population),
+      ]),
+  );
+  return buildKnownBodies(
+    await knownInput({
+      state: 'WA',
+      stateFips: '53',
+      stateName: 'Washington',
+      today: TODAY,
+      now: NOW,
+      districts: [...districts.values()],
+      template: run.template,
+      rules: waRules,
+      openStates: [fixtureLegislator('wa-h1', 'lower', '1')],
+    }),
+  );
+}
+
+// Written by hand from the record of the pay sources read for this template: the Citizens'
+// Commission's schedule (Wash. Const. art. XXVIII, sec. 1), the Current Salary column.
+const COMMISSION_SCHEDULE = 'https://salaries.wa.gov/salary';
+const STATEWIDE_PAY: Readonly<Record<string, number>> = {
+  Governor: 23_427_500,
+  'Lieutenant Governor': 13_432_100,
+  'Secretary of State': 15_768_000,
+  'Attorney General': 22_161_400,
+};
+const LEGISLATOR_PAY = 7_249_400;
+
+describe('WA legislature and statewide offices', () => {
+  let known: KnownOutput;
+
+  beforeAll(async () => {
+    known = await knownLegislature();
+  }, 60_000);
+
+  it('the House is two positions per district', () => {
+    const house = known.offices.filter((o) => o.office_type_id === 'state-house');
+    expect(house).toHaveLength(98);
+    expect(new Set(house.map((o) => o.district_key)).size).toBe(49);
+    for (const office of house) {
+      expect(office.slug, office.title).toMatch(/-position-[12]$/);
+      expect(office.seats, office.title).toBe(1);
+      const label = Number(office.district_key.slice('tiger:sldl:53'.length));
+      const position = positionOfSlug(office.slug);
+      expect(office.title).toBe(
+        `State Representative, District ${String(label)}, Position ${String(position)}`,
+      );
+    }
+    expect(
+      house
+        .filter((o) => o.district_key === 'tiger:sldl:53001')
+        .map((o) => [o.title, positionOfSlug(o.slug)])
+        .sort(),
+    ).toEqual([
+      ['State Representative, District 1, Position 1', 1],
+      ['State Representative, District 1, Position 2', 2],
+    ]);
+    // Open States names no position, so its representative holds none of them (PIPE-known-bodies).
+    expect(known.counts.holder_position_unknown).toBe(1);
+    expect(known.officeholders.filter((h) => h.person_key.startsWith('openstates:'))).toEqual([]);
+    const senate = known.offices.filter((o) => o.office_type_id === 'state-senate');
+    expect(senate).toHaveLength(49);
+    expect(senate.every((o) => o.seats === 1 && positionOfSlug(o.slug) === null)).toBe(true);
+  });
+
+  it('statute pay where the record has it', () => {
+    for (const office of known.offices) {
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_annual_cents],
+        office.title,
+      ).toEqual(['salary', LEGISLATOR_PAY, 'year', LEGISLATOR_PAY]);
+      expect(office.field_meta['pay_annual_cents']?.source_url).toBe(COMMISSION_SCHEDULE);
+    }
+    const statewide = officesOf(run, 'state:WA');
+    expect(statewide.map((o) => o.title).sort()).toEqual(Object.keys(STATEWIDE_PAY).sort());
+    for (const office of statewide) {
+      const amount = STATEWIDE_PAY[office.title];
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_annual_cents],
+        office.title,
+      ).toEqual(['salary', amount, 'year', amount]);
+      expect(office.field_meta['pay_annual_cents']?.source_url).toBe(COMMISSION_SCHEDULE);
+      expect(office.field_meta['pay_annual_cents']?.rule_citation).toMatch(
+        /^Wash\. Citizens' Commission on Salaries for Elected Officials, salary schedule, Current Salary column/,
+      );
+    }
+    // County offices are paid as each county sets (RCW 36.17.020): no figure.
+    for (const office of officesOf(run, THURSTON)) {
+      expect(office.pay_kind, office.title).toBeNull();
+    }
   });
 });

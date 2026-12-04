@@ -74,6 +74,7 @@ const recorded = {
   maxZoom: 16,
   attributionPosition: 'bottom-right',
   attributionCompact: false,
+  attributionButton: true,
   webStyle: {
     css: '.fixture-attribution { font-family: inherit; }',
     cssVariables: { '--fixture-ink': 'inherit' },
@@ -345,6 +346,17 @@ describe('the map fake', () => {
     resetPlatformFakes();
     expect(map.hoverSupported).toBe(true);
     expect(map.keyboardSupported).toBe(true);
+  });
+
+  it('the map draws its own attribution only when a test says so, and reset takes it back', () => {
+    expect(map.ownAttribution).toBe(false);
+    mapFake.setSupport({ hover: false, keyboard: false, ownAttribution: true });
+    expect(map.ownAttribution).toBe(true);
+    mapFake.setSupport({ hover: false, keyboard: false });
+    expect(map.ownAttribution).toBe(false);
+    mapFake.setSupport({ hover: false, keyboard: false, ownAttribution: true });
+    resetPlatformFakes();
+    expect(map.ownAttribution).toBe(false);
   });
 
   it('reset restores every default', async () => {

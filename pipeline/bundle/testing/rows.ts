@@ -290,6 +290,7 @@ export function stateInputs(
       people: [],
       officeholders: [],
       office_refs: [],
+      elections: [],
       ...extra.known,
     },
     coops: {

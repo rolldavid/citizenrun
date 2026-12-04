@@ -1,10 +1,10 @@
 // The pipeline's command line: pnpm run pipeline <command> [--state <ST,ST|all>] [--dry-run]
 // [--plan-out <path>]. The only file of the package that writes to the console.
-import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { isAbsolute, join, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAiClient } from '@citizenrun/ai';
-import { rulesFor } from '@citizenrun/rules';
+import { rulesFor, toDayNumber } from '@citizenrun/rules';
 import { createLogger } from '@citizenrun/shared';
 import type { LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -21,6 +21,10 @@ import {
 } from './bundle/sample.ts';
 import type { SampleOptions, SampleResult } from './bundle/sample.ts';
 import { runSnapshots, snapshotsExitCode } from './crawlers/archiver.ts';
+import { FILING_ADAPTERS } from './filings/adapters/index.ts';
+import { runReplay } from './filings/replay.ts';
+import { runFilings } from './filings/run.ts';
+import type { FilingAdapter } from './filings/types.ts';
 import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './forms/collect.ts';
 import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
 import { EnvError, loadEnv } from './env.ts';
@@ -124,6 +128,8 @@ export type CliDeps = {
     bucket: DataBucket,
     log: Logger,
   ) => Promise<PipelineFetcher | null>;
+  /** `filings`: the registered filing adapters. */
+  readonly filingAdapters: readonly FilingAdapter[];
 };
 
 export type Command = {
@@ -139,6 +145,11 @@ export type Command = {
    * what the command prints.
    */
   runWithoutEnv?: (args: ParsedArgs) => Promise<number>;
+  /**
+   * Checks the arguments before the environment is read: an exit code ends the command there (a
+   * usage error, or nothing to run), null goes on to `run`.
+   */
+  beforeEnv?: (args: ParsedArgs) => Promise<number | null>;
 };
 
 function requireFetcher(fetcher: PipelineFetcher | null): PipelineFetcher {
@@ -580,6 +591,203 @@ const wavesCommand: Command = {
   },
 };
 
+const FILINGS_USAGE =
+  'filings [--source <id[,id]>] [--state <ST,ST|all>] [--from-archive] [--dry-run]';
+const FROM_ARCHIVE = 'from-archive';
+
+/** The `--source` list, or null when it is not given; undefined when it is not a list of ids. */
+function sourceList(args: ParsedArgs): readonly string[] | null | undefined {
+  const value = args.flags.get('source');
+  if (value === undefined) {
+    return null;
+  }
+  const ids = value.split(',');
+  return ids.every((id) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) && new Set(ids).size === ids.length
+    ? ids
+    : undefined;
+}
+
+/**
+ * `filings` (PIPE-filings): every registered adapter that is due, or the `--source` ids forced;
+ * `--from-archive` parses each source's newest archived body instead of fetching it. With no
+ * adapter registered it prints so and exits 0 without reading the environment.
+ */
+function filingsCommand(deps: CliDeps): Command {
+  return {
+    name: 'filings',
+    usage: FILINGS_USAGE,
+    needsFetcher: (args) => !args.flags.has(FROM_ARCHIVE) && deps.filingAdapters.length > 0,
+    beforeEnv(args) {
+      const sources = sourceList(args);
+      if (
+        [...args.flags.keys()].some((flag) => flag !== 'source' && flag !== FROM_ARCHIVE) ||
+        (args.flags.get(FROM_ARCHIVE) ?? SWITCH_ON) !== SWITCH_ON ||
+        sources === undefined
+      ) {
+        console.error(`usage: pnpm run pipeline ${FILINGS_USAGE}`);
+        return Promise.resolve(2);
+      }
+      const known = new Set(deps.filingAdapters.map((adapter) => adapter.id));
+      const unknown = (sources ?? []).filter((id) => !known.has(id));
+      if (unknown.length > 0) {
+        console.error(`filings: not a registered adapter: ${unknown.join(', ')}`);
+        return Promise.resolve(2);
+      }
+      if (deps.filingAdapters.length === 0) {
+        console.log('filings: no adapter is registered');
+        return Promise.resolve(0);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args) {
+      const states = args.states;
+      const result = await runFilings(ctx, {
+        sources: sourceList(args) ?? null,
+        states: states === null || states === 'all' ? null : states,
+        fromArchive: args.flags.has(FROM_ARCHIVE),
+        dryRun: args.dryRun,
+        adapters: deps.filingAdapters,
+      });
+      if (args.dryRun) {
+        for (const o of result.outcomes) {
+          const reason = o.reason === null ? '' : ` (${o.reason})`;
+          console.log(
+            `dry run ${o.source} ${o.state}: ${o.outcome}${reason}, rows ${String(o.rows)}, errors ${String(o.errors)}, changed ${String(o.changed)}`,
+          );
+        }
+      }
+      return result.exitCode;
+    },
+  };
+}
+
+const REPLAY_USAGE =
+  'filings replay --state <ST> --from <YYYY-MM-DD> --to <YYYY-MM-DD> --out <dir> [--publish]';
+const PUBLISH = 'publish';
+const REPLAY_FLAGS: ReadonlySet<string> = new Set(['state', 'from', 'to', 'out', PUBLISH]);
+/** The longest span a replay reads, the raw prefix's retention (D-327). */
+const REPLAY_MAX_DAYS = 400;
+const EVIDENCE_DIR = '.review-evidence';
+
+/** The day number of a real calendar date `YYYY-MM-DD`, or null. */
+function dayNumberOf(value: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return null;
+  }
+  try {
+    return toDayNumber(value);
+  } catch {
+    return null;
+  }
+}
+
+/** The real path of `path`, through its nearest existing folder, so a link cannot hide where it lands. */
+function realPathOf(path: string): string {
+  let existing = path;
+  const rest: string[] = [];
+  while (!existsSync(existing)) {
+    const parent = dirname(existing);
+    if (parent === existing) {
+      return path;
+    }
+    rest.unshift(basename(existing));
+    existing = parent;
+  }
+  return join(realpathSync(existing), ...rest);
+}
+
+/** True when `out` lands inside the repository other than under `.review-evidence/`: replayed rows hold real names. */
+function replayOutRefused(out: string): boolean {
+  const root = realpathSync(repoRoot());
+  const rel = relative(root, realPathOf(out));
+  const inside = rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+  return inside && rel !== EVIDENCE_DIR && !rel.startsWith(`${EVIDENCE_DIR}${sep}`);
+}
+
+/** The replay's resolved `--out`: a relative path is resolved against the repository root. */
+function replayOut(out: string): string {
+  return isAbsolute(out) ? out : resolve(repoRoot(), out);
+}
+
+/**
+ * `filings replay` (PIPE-filings-replay): one filings-only bundle per day under `--out`, from the
+ * archived bodies. Exit 2 with `replay.bad_args` when the dates are not real dates, `from` is after
+ * `to`, the span is over 400 days, or `--out` lands inside the repository other than under
+ * `.review-evidence/`. `--state` takes any two-letter code: it names a folder of the archive.
+ */
+function replayCommand(deps: CliDeps): Command {
+  return {
+    name: 'filings replay',
+    usage: REPLAY_USAGE,
+    needsFetcher: () => false,
+    beforeEnv(args) {
+      const flag = (name: string) => args.flags.get(name);
+      const [state, from, to, out] = [flag('state'), flag('from'), flag('to'), flag('out')];
+      if (
+        [...args.flags.keys()].some((name) => !REPLAY_FLAGS.has(name)) ||
+        args.states !== null ||
+        args.dryRun ||
+        state === undefined ||
+        from === undefined ||
+        to === undefined ||
+        out === undefined ||
+        (args.flags.get(PUBLISH) ?? SWITCH_ON) !== SWITCH_ON
+      ) {
+        console.error(`usage: pnpm run pipeline ${REPLAY_USAGE}`);
+        return Promise.resolve(2);
+      }
+      const fromDay = dayNumberOf(from);
+      const toDay = dayNumberOf(to);
+      const reason = !/^[A-Z]{2}$/.test(state)
+        ? 'state'
+        : fromDay === null || toDay === null
+          ? 'date'
+          : fromDay > toDay
+            ? 'from_after_to'
+            : toDay - fromDay + 1 > REPLAY_MAX_DAYS
+              ? 'span'
+              : replayOutRefused(replayOut(out))
+                ? 'out_in_repository'
+                : null;
+      if (reason !== null) {
+        deps.makeLogger('info').error('replay.bad_args', { reason });
+        return Promise.resolve(2);
+      }
+      // `--publish` publishes one day per call (PIPE-filings-replay).
+      if (args.flags.has(PUBLISH) && from !== to) {
+        deps.makeLogger('info').error('replay.publish_one_day', { reason: 'range' });
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args) {
+      const flag = (name: string) => args.flags.get(name) ?? '';
+      const { days, publication, exitCode } = await runReplay(ctx, {
+        state: flag('state'),
+        from: flag('from'),
+        to: flag('to'),
+        out: replayOut(flag('out')),
+        adapters: deps.filingAdapters,
+        publish: args.flags.has(PUBLISH),
+      });
+      for (const day of days) {
+        const sources = day.sources
+          .map((source) => `${source.source} ${source.snapshot} ${String(source.rows)}`)
+          .join(', ');
+        console.log(`replay ${day.day}: ${sources}`);
+      }
+      if (publication !== null) {
+        console.log(
+          publication.status === 'published'
+            ? `published ${publication.version}`
+            : `not published: ${publication.reason}`,
+        );
+      }
+      return exitCode;
+    },
+  };
+}
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -830,6 +1038,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       },
     },
     wavesCommand,
+    filingsCommand(deps),
+    replayCommand(deps),
   ];
 }
 
@@ -931,6 +1141,7 @@ export function defaultCliDeps(): CliDeps {
         stateDir: fetchStateDir(),
       });
     },
+    filingAdapters: FILING_ADAPTERS,
   };
 }
 
@@ -992,6 +1203,36 @@ async function templatesCheck(deps: CliDeps): Promise<number> {
   return lines.every((line) => line.ok) ? 0 : 1;
 }
 
+/**
+ * For `filings replay`, takes its `--state <value>` (or `--state=<value>`) out of `argv`, so the
+ * command checks the code itself; null when it is given twice or has no value.
+ */
+function takeReplayState(argv: readonly string[]): { argv: string[]; state: string | null } | null {
+  if (argv[0] !== 'filings' || argv[1] !== 'replay') {
+    return { argv: [...argv], state: null };
+  }
+  const rest: string[] = [];
+  let state: string | null = null;
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i] ?? '';
+    let value: string | undefined;
+    if (arg === '--state') {
+      value = argv[i + 1];
+      i += 1;
+    } else if (arg.startsWith('--state=')) {
+      value = arg.slice('--state='.length);
+    } else {
+      rest.push(arg);
+      continue;
+    }
+    if (value === undefined || value === '' || value.startsWith('--') || state !== null) {
+      return null;
+    }
+    state = value;
+  }
+  return { argv: rest, state };
+}
+
 /** Runs one command and returns its exit code: 0 done, 1 failed, 2 usage or environment. */
 export async function main(
   argv: readonly string[],
@@ -1018,6 +1259,9 @@ export async function main(
   const saveFixture = weekly === null ? null : takeSwitch(weekly.argv, SAVE_FIXTURE);
   const linkOnly =
     saveFixture === null ? null : takeSwitch(saveFixture.argv, ALLOW_LINK_ONLY_FORMS);
+  const archive = linkOnly === null ? null : takeSwitch(linkOnly.argv, FROM_ARCHIVE);
+  const publish = archive === null ? null : takeSwitch(archive.argv, PUBLISH);
+  const replayState = publish === null ? null : takeReplayState(publish.argv);
   if (
     help === null ||
     check === null ||
@@ -1025,7 +1269,10 @@ export async function main(
     json === null ||
     weekly === null ||
     saveFixture === null ||
-    linkOnly === null
+    linkOnly === null ||
+    archive === null ||
+    publish === null ||
+    replayState === null
   ) {
     console.error(usage(commands));
     return 2;
@@ -1036,7 +1283,11 @@ export async function main(
   }
   let args: ParsedArgs;
   try {
-    args = parseArgs(linkOnly.argv);
+    args = parseArgs(replayState.argv);
+    if (replayState.state !== null) {
+      // `filings replay` reads its one `--state` itself (any two-letter archive folder).
+      args = { ...args, flags: new Map([...args.flags, ['state', replayState.state]]) };
+    }
     if (due.on) {
       // `--due` takes no value; the crawl reads it as the flag `due` with the switch's value.
       if (args.flags.has(DUE)) {
@@ -1054,6 +1305,8 @@ export async function main(
       [weekly.on, WEEKLY],
       [saveFixture.on, SAVE_FIXTURE],
       [linkOnly.on, ALLOW_LINK_ONLY_FORMS],
+      [archive.on, FROM_ARCHIVE],
+      [publish.on, PUBLISH],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {
@@ -1085,6 +1338,12 @@ export async function main(
   }
   if (command.runWithoutEnv !== undefined) {
     return command.runWithoutEnv(args);
+  }
+  if (command.beforeEnv !== undefined) {
+    const early = await command.beforeEnv(args);
+    if (early !== null) {
+      return early;
+    }
   }
 
   let env;

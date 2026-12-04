@@ -1,6 +1,6 @@
 import { join } from 'node:path';
-import { BOfficeholderSchema } from '@citizenrun/shared';
-import type { BOfficeholder } from '@citizenrun/shared';
+import { BOfficeSchema, BOfficeholderSchema } from '@citizenrun/shared';
+import type { BOffice, BOfficeholder } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { fixtureContext } from '../extract/queue.fixtures.ts';
 import { FactSchema } from '../lib/facts.ts';
@@ -58,6 +58,71 @@ function row(over: Partial<WeballRow>): WeballRow {
 }
 
 const MAP: ReadonlyMap<string, string> = new Map([[INCUMBENT, 'D000230']]);
+
+// A senator who sat in the House: weball26 lists both her committees as incumbents, on one date.
+const SENATOR = 'B001303';
+const SENATE_OFFICE = 'de-delaware-u-s-senator-class-1';
+const SENATE_ID = 'S4DE00060';
+const HOUSE_ID = 'H6DE00206';
+const SENATE_ROW = row({
+  candId: SENATE_ID,
+  cohCopText: '104100.1',
+  cohCopCents: 10410010,
+  officeState: 'DE',
+  officeDistrict: '00',
+  coverageEndText: '09/30/2026',
+  coverageEnd: '2026-09-30',
+});
+const HOUSE_ROW = row({
+  candId: HOUSE_ID,
+  cohCopText: '3478.28',
+  cohCopCents: 347828,
+  officeState: 'DE',
+  officeDistrict: '00',
+  coverageEndText: '09/30/2026',
+  coverageEnd: '2026-09-30',
+});
+const SENATOR_MAP: ReadonlyMap<string, string> = new Map([
+  [SENATE_ID, SENATOR],
+  [HOUSE_ID, SENATOR],
+]);
+
+/** An office row of `slug` with the given type. */
+function office(slug: string, officeTypeId: string): BOffice {
+  return BOfficeSchema.parse({
+    source_key: slug,
+    slug,
+    jurisdiction_key: 'state:DE',
+    district_key: 'state:DE',
+    office_type_id: officeTypeId,
+    title: 'Fixture office',
+    placeholder: false,
+    seats: 1,
+    body_size: null,
+    seats_up_next: null,
+    vacant_seats_up_next: null,
+    term_years: null,
+    term_limit_terms: null,
+    partisan: null,
+    party_selection: null,
+    electorate: null,
+    pay_annual_cents: null,
+    pay_kind: null,
+    pay_amount_cents: null,
+    pay_period: null,
+    pay_change_note: null,
+    benefits: null,
+    hours_per_week: null,
+    full_time: null,
+    meeting_times: null,
+    fits_day_job: null,
+    filing_fee_cents: null,
+    signatures_required: null,
+    where_to_file: null,
+    eligibility: null,
+    field_meta: {},
+  });
+}
 
 describe('cashFacts', () => {
   it('the saved excerpt maps one incumbent', async () => {
@@ -120,6 +185,39 @@ describe('cashFacts', () => {
     });
     expect(run([samePrevious, current])).toEqual([900]);
     expect(run([current, samePrevious])).toEqual([900]);
+  });
+
+  it("a senator's cash comes from her Senate campaign, not her House committee of the same date", () => {
+    const senator = holder(SENATOR, {
+      source_key: `${SENATE_OFFICE}|bioguide:${SENATOR}|`,
+      office_key: SENATE_OFFICE,
+    });
+    const run = (rows: WeballRow[], officeTypes?: ReadonlyMap<string, string>) =>
+      cashFacts({
+        rows,
+        fecToBioguide: SENATOR_MAP,
+        officeholders: [senator],
+        officeTypes: officeTypes ?? new Map<string, string>(),
+        checkedAt: CHECKED_AT,
+      }).facts.map((fact) => [fact.field, fact.value]);
+    const types = new Map([[SENATE_OFFICE, 'us-senate']]);
+    const expected = [
+      ['cash_on_hand_cents', 10410010],
+      ['cash_as_of', '2026-09-30'],
+      ['cash_source_url', 'https://www.fec.gov/data/candidate/S4DE00060/'],
+    ];
+    expect(run([HOUSE_ROW, SENATE_ROW], types)).toEqual(expected);
+    expect(run([SENATE_ROW, HOUSE_ROW], types)).toEqual(expected);
+    // A later report of the House committee is still not the Senate cash.
+    const laterHouse = { ...HOUSE_ROW, coverageEndText: '10/14/2026', coverageEnd: '2026-10-14' };
+    expect(run([laterHouse, SENATE_ROW], types)).toEqual(expected);
+    // With no office type, a tie keeps neither file order: the larger cash, whichever comes first.
+    expect(run([HOUSE_ROW, SENATE_ROW])).toEqual(expected);
+    // With no campaign for the office held, the person's newest incumbent row is used.
+    expect(run([HOUSE_ROW], types)[0]).toEqual(['cash_on_hand_cents', 347828]);
+    // A House member is given the House committee.
+    const houseTypes = new Map([[SENATE_OFFICE, 'us-house']]);
+    expect(run([SENATE_ROW, HOUSE_ROW], houseTypes)[0]).toEqual(['cash_on_hand_cents', 347828]);
   });
 
   it('a challenger gets no fact', () => {
@@ -238,16 +336,23 @@ describe('cashFacts', () => {
   });
 });
 
-/** Writes the state's known-bodies officeholders with the runner, as stage 2 does. */
-function knownStage(state: string, holders: readonly BOfficeholder[]): StageModule {
+/** Writes the state's known-bodies officeholders (and offices) with the runner, as stage 2 does. */
+function knownStage(
+  state: string,
+  holders: readonly BOfficeholder[],
+  offices?: readonly BOffice[],
+): StageModule {
   return {
     id: 's02-known',
     milestone: 2,
     blockingChecks: [],
     states: () => Promise.resolve([state]),
     async run(_ctx, _state, opts) {
-      const file = await opts.out.writeRows('officeholders', holders);
-      return { files: [file], checks: [], datasets: {} };
+      const files = [await opts.out.writeRows('officeholders', holders)];
+      if (offices !== undefined) {
+        files.push(await opts.out.writeRows('offices', offices));
+      }
+      return { files, checks: [], datasets: {} };
     },
   };
 }
@@ -290,6 +395,33 @@ describe('s07-money', () => {
       'cash_on_hand_cents',
       'cash_as_of',
       'cash_source_url',
+    ]);
+  });
+
+  it("reads the office types of stage 2's offices to give a senator her Senate cash", async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext(bucket, { runId: 'money-3' });
+    const senator = holder(SENATOR, {
+      source_key: `${SENATE_OFFICE}|bioguide:${SENATOR}|`,
+      office_key: SENATE_OFFICE,
+    });
+    await runStage(knownStage('DE', [senator], [office(SENATE_OFFICE, 'us-senate')]), ctx, ['DE'], {
+      dryRun: false,
+    });
+    const legislators = ['bioguide_id,fec_ids', `${SENATOR},"${HOUSE_ID},${SENATE_ID}"`].join('\n');
+    const stage = makeS07Money({
+      loadWeball: () => Promise.resolve({ rows: [HOUSE_ROW, SENATE_ROW], datasets: {} }),
+      loadLegislators: () => Promise.resolve({ key: 'fixture', text: legislators }),
+    });
+    expect((await runStage(stage, ctx, ['DE'], { dryRun: false })).exitCode).toBe(0);
+    const facts = [];
+    for await (const fact of readStageRows(bucket, 's07-money', 'DE', 'facts', FactSchema)) {
+      facts.push(fact);
+    }
+    expect(facts.map((fact) => [fact.field, fact.value])).toEqual([
+      ['cash_on_hand_cents', 10410010],
+      ['cash_as_of', '2026-09-30'],
+      ['cash_source_url', 'https://www.fec.gov/data/candidate/S4DE00060/'],
     ]);
   });
 

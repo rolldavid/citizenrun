@@ -6,7 +6,12 @@ import {
   knownInput,
   savedText,
 } from '../stages/s02-known.fixtures.ts';
-import { HOUSE_TERM, SENATE_TERM } from '../stages/federal.ts';
+import {
+  CONGRESS_PAY_AS_OF,
+  CONGRESS_PAY_SENATE,
+  HOUSE_TERM,
+  SENATE_TERM,
+} from '../stages/federal.ts';
 import { CONGRESS_REQUIRED, parseLegislatorsCsv } from './congress.ts';
 import type { Legislator } from './congress.ts';
 
@@ -35,6 +40,27 @@ const LOW_SENATE = {
   rule_citation: 'U.S. Constitution, Amendment XVII',
 };
 
+const SENATE_PAY_META = {
+  source_url: CONGRESS_PAY_SENATE.source_url,
+  quote: CONGRESS_PAY_SENATE.quote,
+  confidence: 'low',
+  checked_at: `${CONGRESS_PAY_AS_OF}T00:00:00.000Z`,
+  rule_citation: CONGRESS_PAY_SENATE.citation,
+};
+// Congress pay (PIPE-known-bodies step 4): the Senate's constant; the House has none defined.
+const SENATE_PAY = {
+  pay_kind: 'salary',
+  pay_amount_cents: CONGRESS_PAY_SENATE.value,
+  pay_period: 'year',
+  pay_annual_cents: CONGRESS_PAY_SENATE.value,
+};
+const SENATE_PAY_FIELD_META = {
+  pay_kind: SENATE_PAY_META,
+  pay_amount_cents: SENATE_PAY_META,
+  pay_period: SENATE_PAY_META,
+  pay_annual_cents: SENATE_PAY_META,
+};
+
 const NULL_OFFICE_FACTS = {
   placeholder: false,
   body_size: null,
@@ -60,6 +86,7 @@ const NULL_OFFICE_FACTS = {
   eligibility: null,
 };
 
+// A federal seat is up at its office's next regular general (PIPE-known-bodies step 4a).
 function holder(office: string, person: string) {
   return {
     source_key: `${office}|${person}|`,
@@ -68,7 +95,7 @@ function holder(office: string, person: string) {
     seat_label: null,
     since: null,
     until: null,
-    seat_up_next: null,
+    seat_up_next: true,
     term_limited: null,
     not_running: null,
     cash_on_hand_cents: null,
@@ -150,6 +177,7 @@ describe('Congress in the known bodies', () => {
         office_type_id: 'us-house',
         title: 'U.S. Representative, Congressional District (at Large)',
         seats: 1,
+        seats_up_next: 1,
         term_years: 2,
         field_meta: { term_years: LOW_HOUSE },
       },
@@ -162,8 +190,10 @@ describe('Congress in the known bodies', () => {
         office_type_id: 'us-senate',
         title: 'U.S. Senator, Class 1',
         seats: 1,
+        seats_up_next: 1,
         term_years: 6,
-        field_meta: { term_years: LOW_SENATE },
+        ...SENATE_PAY,
+        field_meta: { ...SENATE_PAY_FIELD_META, term_years: LOW_SENATE },
       },
       {
         ...NULL_OFFICE_FACTS,
@@ -174,8 +204,10 @@ describe('Congress in the known bodies', () => {
         office_type_id: 'us-senate',
         title: 'U.S. Senator, Class 2',
         seats: 1,
+        seats_up_next: 1,
         term_years: 6,
-        field_meta: { term_years: LOW_SENATE },
+        ...SENATE_PAY,
+        field_meta: { ...SENATE_PAY_FIELD_META, term_years: LOW_SENATE },
       },
     ]);
     expect(wy.people.map((p) => [p.source_key, p.name, p.party])).toEqual([
@@ -234,6 +266,7 @@ describe('Congress in the known bodies', () => {
         office_type_id: 'us-house',
         title: 'U.S. Representative, Delegate District (at Large)',
         seats: 1,
+        seats_up_next: 1,
         term_years: 2,
         field_meta: { term_years: LOW_HOUSE },
       },

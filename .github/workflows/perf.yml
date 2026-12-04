@@ -1,0 +1,129 @@
+name: perf
+
+# The staging measurements of the API and tile budgets, dispatched by hand once staging exists
+# (D-561). Every input reaches a script through env and is checked in the shell first, never
+# written into a run line. perf:android and map-features.ts run on the operator's machine only.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Which measurement to run
+        type: choice
+        options: [api, api-address, tiles]
+        required: true
+      milestone:
+        description: Two-digit milestone number for the record names, such as 03
+        type: string
+        required: true
+      email:
+        description: The allow-listed measurement account
+        type: string
+        default: perf_01@example.test
+      tile_version:
+        description: Tile version for the tiles run; empty reads it from the map meta route
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf
+  cancel-in-progress: false
+
+jobs:
+  api:
+    if: vars.RAILWAY_STAGING_READY == 'true' && inputs.run == 'api'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Check the inputs
+        env:
+          MILESTONE: ${{ inputs.milestone }}
+          EMAIL: ${{ inputs.email }}
+        run: |
+          [[ "$MILESTONE" =~ ^[0-9]{2}$ ]] || { echo "milestone must be two digits"; exit 2; }
+          [[ "$EMAIL" =~ ^(perf_01|load_(0[1-9]|[1-4][0-9]|50))@example\.test$ ]] || { echo "email must be an allow-listed account"; exit 2; }
+      - name: Measure
+        env:
+          PERF_BASE_URL: ${{ vars.PERF_BASE_URL }}
+          PERF_REVIEW_CODE: ${{ secrets.PERF_REVIEW_CODE }}
+          MILESTONE: ${{ inputs.milestone }}
+          EMAIL: ${{ inputs.email }}
+        run: |
+          mkdir -p perf-results
+          pnpm perf:api --base-url "$PERF_BASE_URL" --email "$EMAIL" --out "perf-results/m${MILESTONE}-staging-{budget}.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: perf-api
+          path: perf-results/
+          retention-days: 30
+          if-no-files-found: warn
+
+  api-address:
+    if: vars.RAILWAY_STAGING_READY == 'true' && inputs.run == 'api-address'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Check the inputs
+        env:
+          MILESTONE: ${{ inputs.milestone }}
+          EMAIL: ${{ inputs.email }}
+        run: |
+          [[ "$MILESTONE" =~ ^[0-9]{2}$ ]] || { echo "milestone must be two digits"; exit 2; }
+          [[ "$EMAIL" =~ ^(perf_01|load_(0[1-9]|[1-4][0-9]|50))@example\.test$ ]] || { echo "email must be an allow-listed account"; exit 2; }
+      - name: Measure
+        env:
+          PERF_BASE_URL: ${{ vars.PERF_BASE_URL }}
+          PERF_REVIEW_CODE: ${{ secrets.PERF_REVIEW_CODE }}
+          MILESTONE: ${{ inputs.milestone }}
+          EMAIL: ${{ inputs.email }}
+        run: |
+          mkdir -p perf-results
+          pnpm perf:api --address --base-url "$PERF_BASE_URL" --email "$EMAIL" --out "perf-results/m${MILESTONE}-staging-BUD-api-address-lookup.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: perf-api-address
+          path: perf-results/
+          retention-days: 30
+          if-no-files-found: warn
+
+  tiles:
+    if: vars.RAILWAY_STAGING_READY == 'true' && inputs.run == 'tiles'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Check the inputs
+        env:
+          MILESTONE: ${{ inputs.milestone }}
+          TILE_VERSION: ${{ inputs.tile_version }}
+        run: |
+          [[ "$MILESTONE" =~ ^[0-9]{2}$ ]] || { echo "milestone must be two digits"; exit 2; }
+          [[ "$TILE_VERSION" =~ ^[A-Za-z0-9_-]{0,64}$ ]] || { echo "tile_version must be up to 64 letters, digits, - or _"; exit 2; }
+      - name: Measure
+        env:
+          PERF_BASE_URL: ${{ vars.PERF_BASE_URL }}
+          MILESTONE: ${{ inputs.milestone }}
+          TILE_VERSION: ${{ inputs.tile_version }}
+        run: |
+          ARGS=(--base-url "$PERF_BASE_URL" --out "perf-results/m${MILESTONE}-staging-BUD-tile-uncached.json")
+          if [[ -n "$TILE_VERSION" ]]; then ARGS+=(--version "$TILE_VERSION"); fi
+          pnpm perf:tiles "${ARGS[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: perf-tiles
+          path: perf-results/
+          retention-days: 30
+          if-no-files-found: warn

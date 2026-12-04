@@ -28,6 +28,7 @@ const KNOWN = {
   ease: null,
   impact: null,
   closingLine: 'Filing closes Fri, Nov 27. Confirm with your election office.',
+  resultLine: null,
   costLine: '$50 to file.',
   source: { confidence: 'medium', text: 'wrencounty.example. Checked Mon, Nov 9.', onPress: press },
   onOpenMenu: press,
@@ -87,6 +88,37 @@ export const STATES = {
     impact: { name: 'Impact', score: 45, phrase: 'Medium on Property taxes', onPress: press },
     actions: actions('gallery.office-card-with-meters-actions'),
     testID: 'gallery.office-card-with-meters',
+  },
+  // A scored office with a last general on record: the five meta rows.
+  wonBy: {
+    ...KNOWN,
+    ease: { name: 'Ease', score: 72, phrase: 'Easier than most', onPress: press },
+    impact: { name: 'Impact', score: 45, phrase: 'Medium on Property taxes', onPress: press },
+    resultLine: 'Won by 10.4 points (5,400 votes) in 2024.',
+    costLine: '$50 to file. About $1,200 to run.',
+    actions: actions('gallery.office-card-won-by-actions'),
+    testID: 'gallery.office-card-won-by',
+  },
+  // Nobody ran against the winner: there is no margin to give.
+  unopposed: {
+    ...KNOWN,
+    resultLine: 'The winner ran unopposed in 2024.',
+    actions: actions('gallery.office-card-unopposed-actions'),
+    testID: 'gallery.office-card-unopposed',
+  },
+  // A count that is not certified yet says so in the sentence.
+  wonByUnofficial: {
+    ...KNOWN,
+    resultLine: 'Won by 10.4 points (5,400 votes) in 2024, unofficial.',
+    actions: actions('gallery.office-card-won-by-unofficial-actions'),
+    testID: 'gallery.office-card-won-by-unofficial',
+  },
+  // An office of several seats: the margin is the last winner's.
+  closestSeat: {
+    ...KNOWN,
+    resultLine: 'The closest seat was won by 10.4 points (5,400 votes) in 2024.',
+    actions: actions('gallery.office-card-closest-seat-actions'),
+    testID: 'gallery.office-card-closest-seat',
   },
 } as const satisfies Readonly<Record<string, OfficeCardProps>>;
 

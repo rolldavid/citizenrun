@@ -972,16 +972,16 @@ describe('the phrases-draft dispatch', () => {
 
 const results = workflow('pipeline-results.yml');
 
+let resultsPlanStubs: string | null = null;
+
 /**
- * Runs the results plan step's script in bash as the runner would, with `pnpm`, `jq` and `date`
- * replaced by stubs: `date` prints `weekday`, and `pnpm` records its arguments and writes a plan.
+ * The stubs of `pnpm`, `jq` and `date`, written once per file: macOS checks each new executable on
+ * its first run, which under load cost more than the case's time when every call wrote its own.
  */
-function runResultsPlan(event: string, command: string, states: string, weekday: string) {
-  const dir = mkdtempSync(join(tmpdir(), 'results-plan-'));
-  const bin = join(dir, 'bin');
+function resultsPlanBin(): string {
+  if (resultsPlanStubs !== null) return resultsPlanStubs;
+  const bin = join(mkdtempSync(join(tmpdir(), 'results-plan-bin-')), 'bin');
   mkdirSync(bin);
-  const calls = join(dir, 'calls.txt');
-  const output = join(dir, 'github-output.txt');
   writeFileSync(
     join(bin, 'pnpm'),
     [
@@ -999,11 +999,24 @@ function runResultsPlan(event: string, command: string, states: string, weekday:
   );
   writeFileSync(
     join(bin, 'date'),
-    ['#!/usr/bin/env bash', `printf '${weekday}\\n'`, ''].join('\n'),
+    ['#!/usr/bin/env bash', 'printf \'%s\\n\' "$STUB_WEEKDAY"', ''].join('\n'),
   );
   for (const name of ['pnpm', 'jq', 'date']) {
     chmodSync(join(bin, name), 0o755);
   }
+  resultsPlanStubs = bin;
+  return bin;
+}
+
+/**
+ * Runs the results plan step's script in bash as the runner would, with `pnpm`, `jq` and `date`
+ * replaced by stubs: `date` prints `weekday`, and `pnpm` records its arguments and writes a plan.
+ */
+function runResultsPlan(event: string, command: string, states: string, weekday: string) {
+  const dir = mkdtempSync(join(tmpdir(), 'results-plan-'));
+  const bin = resultsPlanBin();
+  const calls = join(dir, 'calls.txt');
+  const output = join(dir, 'github-output.txt');
   const step = job(results, 'plan').steps.find((entry) => entry.id === 'plan');
   if (step?.run === undefined) {
     throw new Error('no plan step');
@@ -1017,6 +1030,7 @@ function runResultsPlan(event: string, command: string, states: string, weekday:
       RUNNER_TEMP: dir,
       GITHUB_OUTPUT: output,
       STUB_CALLS: calls,
+      STUB_WEEKDAY: weekday,
     },
   });
   return {

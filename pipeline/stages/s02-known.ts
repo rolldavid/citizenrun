@@ -1,5 +1,6 @@
 // Stage 2, known bodies (PIPE-known-bodies): one office per state legislative district, the U.S.
-// House and Senate offices, the current legislators and members of Congress as people and
+// House and Senate offices with Congress pay, their regular general elections in a state with no
+// rules module (D-940), the current legislators and members of Congress as people and
 // officeholders, and the photo pointers of the photo stage, from the Open States and
 // congress-legislators files (D-313, D-314, D-320). A House entry's floterial districts are built
 // here too, with their district and geometry rows (PIPE-geometry step 10).
@@ -8,6 +9,7 @@ import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import {
   BDistrictSchema,
+  BElectionSchema,
   BGeometrySchema,
   BJurisdictionSchema,
   BOfficeholderSchema,
@@ -23,6 +25,7 @@ import {
 } from '@citizenrun/shared';
 import type {
   BDistrict,
+  BElection,
   BGeometry,
   BOffice,
   BOfficePower,
@@ -31,6 +34,7 @@ import type {
   FieldMetaMap,
   FieldMetaRow,
 } from '@citizenrun/shared';
+import { resolve } from '../lib/confidence.ts';
 import { loadParties } from '../lib/data-files.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
 import { normaliseParty } from '../lib/party.ts';
@@ -52,7 +56,11 @@ import type { ChamberEntry, FederalEntry, PayEntry, StaggerGroup } from '../temp
 import { fillLabel, fillTitle } from '../templates/title.ts';
 import { floterialLabelErrors } from '../templates/validate.ts';
 import { chamberEligibility } from './expand/eligibility.ts';
+import { turnoutClasses, turnoutKey } from './expand/turnout.ts';
+import type { DatedContest } from './expand/turnout.ts';
 import { contestsInWindow, nextElecting } from './shared/contests.ts';
+import type { WindowContest } from './shared/contests.ts';
+import { computedEvidence } from './shared/evidence.ts';
 import { GeometryInputMissing, unionRow } from './shared/geometry-rows.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
@@ -62,8 +70,18 @@ import { loadRelevanceDefaults } from './shared/reference.ts';
 import type { RelevanceDefaults } from './shared/reference.ts';
 import { repoRoot } from './shared/repo.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
-import { HOUSE_TERM, SENATE_CLASS_FIRST, SENATE_TERM, groundFederalTerms } from './federal.ts';
-import type { FederalMarks } from './federal.ts';
+import {
+  CONGRESS_PAY,
+  CONGRESS_PAY_AS_OF,
+  HOUSE_TERM,
+  SENATE_CLASS_FIRST,
+  SENATE_TERM,
+  federalGeneralContests,
+  federalOfficeOf,
+  groundFederalTerms,
+  nextFederalGeneral,
+} from './federal.ts';
+import type { CongressPay, FederalMarks, FederalOffice } from './federal.ts';
 
 export type SlugRequest = { identity: string; base: string };
 export type SlugAssigner = (requests: readonly SlugRequest[]) => ReadonlyMap<string, string>;
@@ -98,6 +116,7 @@ export const KNOWN_COUNTS = [
   'holder_position_unknown',
   'holders_exceed_seats',
   'district_group_unmatched',
+  'federal_elections',
 ] as const;
 export type KnownCount = (typeof KNOWN_COUNTS)[number];
 
@@ -108,6 +127,8 @@ export type KnownOutput = {
   readonly officeholders: readonly BOfficeholder[];
   readonly officeRefs: readonly OfficeRefRow[];
   readonly personSources: readonly PersonSourceRow[];
+  /** The federal general elections of PIPE-known-bodies step 4a; none with a rules module. */
+  readonly elections: readonly BElection[];
   readonly counts: Readonly<Record<KnownCount, number>>;
   /**
    * The floterial district rows. Their `geom_hash` is provisional until `withGeometryHashes` gives
@@ -128,6 +149,7 @@ export const S02_KNOWN_FILES = {
   officeholders: 'officeholders',
   officeRefs: OFFICE_REFS_FILE,
   personSources: PERSON_SOURCES_FILE,
+  elections: 'elections',
   districts: 'districts',
   geometry: 'geometry',
 } as const;
@@ -401,6 +423,98 @@ function federalTermMeta(node: CitedNode, mark: GroundedMark, now: Date): FieldM
   };
 }
 
+/**
+ * A Congress pay value's `field_meta` entry: medium when its quote is grounded, low otherwise;
+ * checked at the grounding, else on the constant's as-of date.
+ */
+function federalPayMeta(node: CitedNode, mark: GroundedMark): FieldMetaRow {
+  return {
+    source_url: node.source_url,
+    quote: node.quote,
+    confidence: mark.grounded ? 'medium' : 'low',
+    checked_at: mark.checked_at ?? `${CONGRESS_PAY_AS_OF}T00:00:00.000Z`,
+    rule_citation: node.citation,
+  };
+}
+
+/** A chamber's Congress pay columns and their proof, or none when its constant is not defined. */
+function congressPay(
+  pay: CongressPay | null,
+  mark: GroundedMark,
+): { columns: PayColumns; fieldMeta: FieldMetaMap } {
+  if (pay === null) {
+    return { columns: NO_PAY, fieldMeta: {} };
+  }
+  const meta = federalPayMeta(pay, mark);
+  return {
+    columns: {
+      pay_kind: 'salary',
+      pay_amount_cents: pay.value,
+      pay_period: 'year',
+      pay_annual_cents: pay.value,
+    },
+    fieldMeta: {
+      pay_kind: meta,
+      pay_amount_cents: meta,
+      pay_period: meta,
+      pay_annual_cents: meta,
+    },
+  };
+}
+
+/**
+ * The regular generals of a congressional office in the window of `today`, and its next one after
+ * the window when none of them is after `today` (PIPE-known-bodies step 4a).
+ */
+function federalContests(office: FederalOffice, today: string): readonly WindowContest[] {
+  const contests = federalGeneralContests(office, today);
+  return contests.some((contest) => contest.date > today)
+    ? contests
+    : [...contests, nextFederalGeneral(office, today)];
+}
+
+/** The election rows of the state's congressional offices, as PIPE-expand step 8 forms them. */
+function federalElections(
+  state: string,
+  pending: readonly { ref: OfficeRefRow; contests: readonly WindowContest[] }[],
+  now: Date,
+): BElection[] {
+  const dated: DatedContest[] = pending.flatMap(({ ref, contests }) =>
+    contests.map((contest) => ({
+      state,
+      date: contest.date,
+      kind: contest.kind,
+      party: contest.party,
+      officeTypeId: ref.office_type_id,
+      statewide: ref.office_type_id === 'us-senate',
+    })),
+  );
+  const classes = turnoutClasses(dated);
+  const elections: BElection[] = [];
+  for (const { ref, contests } of pending) {
+    for (const contest of contests) {
+      const { meta } = resolve(
+        'election_date',
+        [computedEvidence(contest.date, contest.dateCitation, null, now)],
+        now,
+      );
+      elections.push(
+        BElectionSchema.parse({
+          source_key: `${ref.slug}|${turnoutKey(contest)}`,
+          office_key: ref.slug,
+          election_date: contest.date,
+          kind: contest.kind,
+          party: contest.party,
+          turnout_class: classes.get(turnoutKey(contest)),
+          deadline_conflict: null,
+          field_meta: meta === null ? {} : { election_date: meta },
+        }),
+      );
+    }
+  }
+  return elections;
+}
+
 function federalEntryFields(
   template: TemplateOutput | null,
   block: 'us_house' | 'us_senate',
@@ -448,6 +562,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     holder_position_unknown: 0,
     holders_exceed_seats: 0,
     district_group_unmatched: 0,
+    federal_elections: 0,
   };
 
   // The legislative districts, without TIGER's "not defined" areas.
@@ -803,6 +918,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
   }
 
   const houseFields = federalEntryFields(template, 'us_house');
+  const housePay = congressPay(CONGRESS_PAY['us-house'], input.federalMarks.house_pay);
   for (const district of houseDistricts) {
     drafts.push({
       identity: officeIdentity(jurisdictionKey, 'us-house', district.source_key),
@@ -813,13 +929,14 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       partisan: houseFields.partisan,
       termYears: HOUSE_TERM.value,
       termLimitTerms: null,
-      pay: NO_PAY,
+      pay: housePay.columns,
       schedule: houseFields.schedule,
       trackSet: houseFields.trackSet,
       stagger: [],
       staggerGroup: null,
       fieldMeta: {
         ...houseFields.fieldMeta,
+        ...housePay.fieldMeta,
         term_years: federalTermMeta(HOUSE_TERM, input.federalMarks.house, input.now),
       },
       powers: defaultPowers(input.relevanceDefaults, 'us-house'),
@@ -831,6 +948,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
 
   const stateDistrict = input.districts.find((d) => d.source_key === `tiger:state:${stateFips}`);
   const senateFields = federalEntryFields(template, 'us_senate');
+  const senatePay = congressPay(CONGRESS_PAY['us-senate'], input.federalMarks.senate_pay);
   for (const senateClass of [1, 2, 3] as const) {
     const holders = senateHolders.get(senateClass);
     if (holders === undefined) {
@@ -850,13 +968,14 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       partisan: senateFields.partisan,
       termYears: SENATE_TERM.value,
       termLimitTerms: null,
-      pay: NO_PAY,
+      pay: senatePay.columns,
       schedule: senateFields.schedule,
       trackSet: senateFields.trackSet,
       stagger: [{ group: 'A', seats: 1, every: 6, first: SENATE_CLASS_FIRST[senateClass] }],
       staggerGroup: 'A',
       fieldMeta: {
         ...senateFields.fieldMeta,
+        ...senatePay.fieldMeta,
         term_years: federalTermMeta(SENATE_TERM, input.federalMarks.senate, input.now),
       },
       powers: defaultPowers(input.relevanceDefaults, 'us-senate'),
@@ -884,6 +1003,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
   const officePowers: BOfficePower[] = [];
   const officeholders: BOfficeholder[] = [];
   const officeRefs: OfficeRefRow[] = [];
+  const federalPending: { ref: OfficeRefRow; contests: readonly WindowContest[] }[] = [];
   for (const draft of drafts) {
     const slug = officeSlugs.get(draft.identity);
     if (slug === undefined) {
@@ -914,10 +1034,18 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       template_seats: draft.templateSeats,
       population: draft.population,
     } satisfies OfficeRefRow);
-    const next =
-      rules !== null && ref.schedule !== null && ref.track_set !== null
-        ? nextElecting(contestsInWindow(ref, state, rules, input.today), input.today)
-        : null;
+    // Without a rules module a congressional office takes its regular generals (step 4a).
+    const federal = rules === null ? federalOfficeOf(ref) : null;
+    const contests =
+      federal !== null
+        ? federalContests(federal, input.today)
+        : rules !== null && ref.schedule !== null && ref.track_set !== null
+          ? contestsInWindow(ref, state, rules, input.today)
+          : [];
+    if (federal !== null) {
+      federalPending.push({ ref, contests });
+    }
+    const next = nextElecting(contests, input.today);
     officeRefs.push(ref);
     offices.push(
       BOfficeSchema.parse({
@@ -986,6 +1114,9 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     }
   }
 
+  const elections = federalElections(state, federalPending, input.now);
+  counts.federal_elections = elections.length;
+
   const personRows: BPerson[] = [];
   const sourceRows: PersonSourceRow[] = [];
   for (const person of people.values()) {
@@ -1007,6 +1138,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     officeholders: sortBy(officeholders, (h) => h.source_key),
     officeRefs: sortBy(officeRefs, (r) => r.slug),
     personSources: sortBy(sourceRows, (s) => s.person_key),
+    elections: sortBy(elections, (e) => e.source_key),
     counts,
     districts: sortBy(floterialDistricts, (d) => d.source_key),
     unions: sortBy(unions, (u) => u.key),
@@ -1205,6 +1337,7 @@ export function makeS02Known(deps: {
         await opts.out.writeRows(S02_KNOWN_FILES.officeholders, output.officeholders),
         await opts.out.writeRows(S02_KNOWN_FILES.officeRefs, output.officeRefs),
         await opts.out.writeRows(S02_KNOWN_FILES.personSources, output.personSources),
+        await opts.out.writeRows(S02_KNOWN_FILES.elections, output.elections),
         await opts.out.writeRows(S02_KNOWN_FILES.districts, floterialRows),
         await opts.out.writeRows(S02_KNOWN_FILES.geometry, floterialShapes),
       ];

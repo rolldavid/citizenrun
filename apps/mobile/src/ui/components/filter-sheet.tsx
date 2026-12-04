@@ -35,9 +35,11 @@ const DETENTS = ['full'] as const;
 
 // A section starts a step below the one before it.
 const SECTION_AFTER: ViewStyle = { marginTop: space.x6 };
+// The panel is as high as its sections and gives way to the place it stands in: its body scrolls.
 const PANEL: ViewStyle = {
   width: size.filterPanel,
   maxHeight: '100%',
+  flexShrink: 1,
   borderRadius: radius.card,
   overflow: 'hidden',
 };

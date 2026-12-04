@@ -31,6 +31,7 @@
     "e2e:web": "pnpm --filter @citizenrun/mobile run e2e:web",
     "stack:local": "tsx scripts/e2e-stack.ts --up --build",
     "ci:local": "tsx scripts/ci-local.ts",
+    "perf:android": "tsx scripts/perf/android.ts",
     "perf:api": "tsx scripts/perf/api.ts",
     "perf:tiles": "tsx scripts/perf/tiles.ts",
     "screenshots": "tsx scripts/screenshots.ts",

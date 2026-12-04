@@ -95,6 +95,11 @@ export type CoverageInput = {
   >;
   /** Each stage's blocking check names; the other checks with `name=count` details are reported. */
   readonly blockingChecks: Readonly<Record<string, readonly string[]>>;
+  /**
+   * Each state's `filing_adapter` from the registered adapters, given by a writer whose revision
+   * carries filings; without it every state reads `no_adapter`, as before filings.
+   */
+  readonly filingAdapters?: ReadonlyMap<string, StateStats['filing_adapter']>;
 };
 
 function keep(reported: Record<string, number>, name: string, value: number): void {
@@ -229,7 +234,11 @@ function stateStats(
     by_office_type: byType,
     template: templateStatus(input, ctx.templateStates.has(input.state)),
     rules: ctx.rules.get(input.state) ?? null,
-    filing_adapter: { id: null, status: 'none', reason: 'no_adapter' },
+    filing_adapter: ctx.filingAdapters?.get(input.state) ?? {
+      id: null,
+      status: 'none',
+      reason: 'no_adapter',
+    },
     blocked_hosts: [...input.blockedHosts],
     ai: {
       units_extracted: input.extraction?.unitsExtracted ?? 0,

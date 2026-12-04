@@ -103,6 +103,27 @@ export function checkTrackDates(
 
 /** The date lies from `today` minus 5 years to `today` plus 5 years, both inclusive, by calendar years. */
 export function checkDateInRange(date: string, today: string): PlausibilityFailure | null {
+  return dateWithin(date, today, DATE_RANGE_YEARS);
+}
+
+/**
+ * An election date may lie up to max(5, the office's term_years + 1) calendar years after `today`,
+ * so a next election one full term away stays in; the earliest bound is the 5-year rule. A
+ * fractional term is rounded up to whole years. // PIPE-plausibility
+ */
+export function checkElectionDateInRange(
+  date: string,
+  today: string,
+  termYears: number | null,
+): PlausibilityFailure | null {
+  const after =
+    termYears === null || !Number.isFinite(termYears)
+      ? DATE_RANGE_YEARS
+      : Math.max(DATE_RANGE_YEARS, Math.ceil(termYears) + 1);
+  return dateWithin(date, today, after);
+}
+
+function dateWithin(date: string, today: string, yearsAfter: number): PlausibilityFailure | null {
   const base = parseIsoDate(today);
   if (base === null) {
     throw new TypeError('today is not a calendar date');
@@ -111,7 +132,7 @@ export function checkDateInRange(date: string, today: string): PlausibilityFailu
     return fail('date_in_range', `${date} is not a calendar date`);
   }
   const earliest = shiftYears(base, -DATE_RANGE_YEARS);
-  const latest = shiftYears(base, DATE_RANGE_YEARS);
+  const latest = shiftYears(base, yearsAfter);
   if (date < earliest || date > latest) {
     return fail('date_in_range', `${date} is outside ${earliest} to ${latest}`);
   }

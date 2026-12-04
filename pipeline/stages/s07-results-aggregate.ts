@@ -3,7 +3,14 @@
 import { BResultSchema, looksPersonal } from '@citizenrun/shared';
 import type { BResult, ElectionKind, TurnoutClass } from '@citizenrun/shared';
 
-/** Under and over votes, blanks and totals: never a candidate, never counted (D-922). */
+/**
+ * Under and over votes, blanks, totals and ballot-type counts: never a candidate, never counted
+ * (D-922). Besides the codebooks' markers, the state files write these as candidate rows: Maine
+ * TOTAL BALLOTS CAST, New Jersey CONTEST TOTAL, Utah CONTEST TOTALS and NOT ASSIGNED, Oregon CAST
+ * VOTES, Illinois BLANK BALLOTS and NO CANDIDATE, Nevada NONE OF THESE CANDIDATES, and New York its
+ * ballot types (PUBLIC COUNTER, ABSENTEE / MILITARY, AFFIDAVIT, FEDERAL, SPECIAL VOTES, MANUALLY
+ * COUNTED EMERGENCY) with BLANK/VOID and UNDERVOTES-VOIDS.
+ */
 export const NON_CANDIDATE_NAMES: ReadonlySet<string> = new Set([
   'UNDERVOTES',
   'UNDERVOTE',
@@ -18,16 +25,65 @@ export const NON_CANDIDATE_NAMES: ReadonlySet<string> = new Set([
   'TOTAL VOTES CAST',
   'SPOILED',
   'VOID',
+  'TOTAL BALLOTS CAST',
+  'CONTEST TOTAL',
+  'CONTEST TOTALS',
+  'CAST VOTES',
+  'NOT ASSIGNED',
+  'BLANK BALLOTS',
+  'BLANK/VOID',
+  'UNDERVOTES-VOIDS',
+  'NO CANDIDATE',
+  'NONE OF THESE CANDIDATES',
+  'PUBLIC COUNTER',
+  'ABSENTEE / MILITARY',
+  'AFFIDAVIT',
+  'FEDERAL',
+  'SPECIAL VOTES',
+  'MANUALLY COUNTED EMERGENCY',
 ]);
 
-/** Write-ins reported as one row: counted in total_votes, never a candidate. */
+/**
+ * Write-ins reported as one row: counted in total_votes, never a candidate. Virginia writes WRITE IN
+ * VOTES, Maine OTHERS, Massachusetts ALL OTHERS and New York MISC.
+ */
 export const AGGREGATE_WRITEIN_NAMES: ReadonlySet<string> = new Set([
   'WRITEIN',
   'WRITE-IN',
   'WRITE IN',
   'WRITE-INS',
   'SCATTERING',
+  'WRITE IN VOTES',
+  'OTHERS',
+  'ALL OTHERS',
+  'MISC',
 ]);
+
+/** Words no person's name holds and every count line does: a name with one is a marker the lists miss. */
+const MARKER_WORDS: ReadonlySet<string> = new Set([
+  'TOTAL',
+  'TOTALS',
+  'BALLOT',
+  'BALLOTS',
+  'COUNTER',
+  'UNDERVOTE',
+  'UNDERVOTES',
+  'OVERVOTE',
+  'OVERVOTES',
+  'VOTES',
+  'VOIDS',
+  'ABSENTEE',
+  'AFFIDAVIT',
+  'PROVISIONAL',
+]);
+
+/** True when a name left as a candidate holds a word of a count line (TOTAL, BALLOTS, VOTES...). */
+export function looksLikeMarker(name: string): boolean {
+  return name
+    .toUpperCase()
+    .split(/[^A-Z]+/)
+    .some((word) => MARKER_WORDS.has(word));
+}
 
 /** The most candidates a result lists (B-results). */
 export const MAX_CANDIDATES = 200;
@@ -68,7 +124,8 @@ export type ContestInput = {
   aggregateWriteinVotes: number;
 };
 
-export type ResultBuild = { row: BResult } | { skip: 'magnitude' | 'tie' | 'personal_pattern' };
+export type ResultBuild =
+  { row: BResult } | { skip: 'magnitude' | 'tie' | 'personal_pattern' | 'marker' };
 
 /** A built row with the MEDSL strings of its contest, for the unmapped file. */
 export type BuiltContest = {
@@ -192,8 +249,8 @@ export function candidatesCut(c: ContestInput): boolean {
 
 /**
  * One contest's B-results row: winners are the first `magnitude` candidates by votes, then name;
- * a tie at the last winning place, magnitudes that disagree, or a name that looks like personal
- * data skip the contest.
+ * a tie at the last winning place, magnitudes that disagree, a name that looks like personal
+ * data, or a candidate name that reads as a count line no list names (`marker`) skip the contest.
  */
 export function buildResult(
   c: ContestInput,
@@ -211,6 +268,9 @@ export function buildResult(
   const order = ranked(c);
   if (order.some((candidate) => looksPersonal(candidate.name))) {
     return { skip: 'personal_pattern' };
+  }
+  if (order.some((candidate) => looksLikeMarker(candidate.name))) {
+    return { skip: 'marker' };
   }
   const last = order[magnitude - 1];
   const next = order[magnitude];

@@ -1,8 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   COORDINATE_BUDGETS,
+  PERF_ACCOUNT_PATTERN,
   PERF_CLIENT,
   PERF_EMAIL,
   PERF_SEARCH_QUESTIONS,
@@ -17,8 +19,10 @@ import {
   parsePerfApiArgs,
   recordPathFor,
   serverTimingMs,
+  writeRecordFile,
 } from './api.ts';
 import type { PartStat, PerfDeps, RunMeta } from './api.ts';
+import { PERF_ACCOUNT_PATTERN as SHARED_PATTERN } from './perf-account.ts';
 import { CAPITOLS, PERF_POINTS } from './points.ts';
 
 const BASE = 'http://localhost:8080';
@@ -100,6 +104,52 @@ describe('parsePerfApiArgs', () => {
     expect(argsError(['--base-url', 'ftp://localhost', '--out', OUT]).message).toContain(
       '--base-url',
     );
+  });
+
+  it('the email option', () => {
+    expect(
+      parsePerfApiArgs(['--base-url', BASE, '--out', OUT, '--email', 'load_01@example.test']).email,
+    ).toBe('load_01@example.test');
+    expect(
+      parsePerfApiArgs([
+        '--base-url',
+        BASE,
+        '--address',
+        '--out',
+        'a.json',
+        '--email',
+        'load_50@example.test',
+      ]).email,
+    ).toBe('load_50@example.test');
+    expect(parsePerfApiArgs(['--base-url', BASE, '--out', OUT]).email).toBe('perf_01@example.test');
+    expect(PERF_EMAIL).toBe('perf_01@example.test');
+    for (const bad of [
+      'someone@example.test',
+      'load_51@example.test',
+      'perf_01@example.com',
+      'PERF_01@example.test',
+    ]) {
+      const error = argsError(['--base-url', BASE, '--out', OUT, '--email', bad]);
+      expect(error.message).toContain('--email');
+      expect(error.message).not.toContain(bad);
+    }
+    expect(argsError(['--base-url', BASE, '--out', OUT, '--email']).message).toContain('--email');
+    expect(
+      argsError([
+        '--base-url',
+        BASE,
+        '--out',
+        OUT,
+        '--email',
+        'load_01@example.test',
+        '--email',
+        'load_02@example.test',
+      ]).message,
+    ).toContain('--email');
+  });
+
+  it('the pattern is re-exported', () => {
+    expect(PERF_ACCOUNT_PATTERN).toBe(SHARED_PATTERN);
   });
 
   it('record paths', () => {
@@ -536,6 +586,56 @@ describe('main', () => {
     expect(records).not.toContain('fixture-office');
   });
 
+  it('sign-in goes through the shared helper', async () => {
+    // Each run's requests as method, path and query, with the bodies.
+    const record = (deps: PerfDeps): { deps: PerfDeps; requests: string[]; bodies: string[] } => {
+      const requests: string[] = [];
+      const bodies: string[] = [];
+      return {
+        requests,
+        bodies,
+        deps: {
+          ...deps,
+          fetch: (input: string | URL | Request, init?: RequestInit) => {
+            const url = new URL(
+              typeof input === 'string' ? input : input instanceof URL ? input.href : input.url,
+            );
+            requests.push(`${init?.method ?? 'GET'} ${url.pathname}${url.search}`);
+            bodies.push(typeof init?.body === 'string' ? init.body : '');
+            return deps.fetch(input, init);
+          },
+        },
+      };
+    };
+    const before = record(harness().deps);
+    expect(await main(RUN_ARGS, before.deps)).toBe(0);
+    const h = harness();
+    const load = record(h.deps);
+    expect(await main([...RUN_ARGS, '--email', 'load_02@example.test'], load.deps)).toBe(0);
+
+    expect(load.requests).toEqual(before.requests);
+    expect(load.requests.slice(0, 3)).toEqual([
+      'POST /v1/auth/email/start',
+      'POST /v1/auth/email/verify',
+      'POST /v1/auth/email/verify',
+    ]);
+    expect(JSON.parse(load.bodies[0] ?? '{}')).toEqual({ email: 'load_02@example.test' });
+    expect(JSON.parse(before.bodies[0] ?? '{}')).toEqual({ email: PERF_EMAIL });
+    // The verify requests name the challenge, not the address (E-AUTH-02); the rest is unchanged.
+    expect(load.bodies.slice(1)).toEqual(before.bodies.slice(1));
+    const verify = JSON.parse(load.bodies[2] ?? '{}') as Record<string, unknown>;
+    expect(verify.pendingToken).toBe(PENDING);
+    expect(verify.signup).toBeDefined();
+    for (const headers of h.headersSeen) {
+      expect(headers.get('X-OS-Client')).toBe(PERF_CLIENT);
+    }
+
+    const printed = h.printed.join('\n');
+    expect(printed).not.toContain('load_02');
+    expect(printed).not.toContain('@');
+    expect([...h.written.values()].join('\n')).not.toContain('load_02');
+  });
+
   it('a miss exits 1', async () => {
     const h = harness({ officeDur: (i) => (i % 10 === 9 ? 500 : 20) });
     expect(await main(RUN_ARGS, h.deps)).toBe(1);
@@ -642,5 +742,18 @@ describe('main', () => {
     expect(record.sampleSize).toBe(10);
     expect(record.target).toEqual({ lt: 2000, unit: 'ms' });
     expect(h.counts.get('issues')).toBeUndefined();
+  });
+});
+
+describe('writeRecordFile', () => {
+  it('creates the missing folder of a record', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'perf-api-'));
+    try {
+      const path = join(root, 'perf-results', 'm03-staging-BUD-api-lookup.json');
+      await writeRecordFile(path, '{}\n');
+      expect(readFileSync(path, 'utf8')).toBe('{}\n');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

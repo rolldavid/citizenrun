@@ -116,7 +116,17 @@ export async function connectHarnessClient(
   return client;
 }
 
-/** Drops database `name` if it exists, ending its sessions first; a template is unmarked first. */
+/**
+ * The limit on the one statement that drops a database. A drop waits for a checkpoint of the whole
+ * server, which on a busy machine outlasts HARNESS_STATEMENT_TIMEOUT_MS; every other statement keeps
+ * that limit. The test's own timeout still ends a drop that never returns.
+ */
+export const HARNESS_DROP_TIMEOUT_MS = 180_000;
+
+/**
+ * Drops database `name` if it exists, ending its sessions first; a template is unmarked first.
+ * The drop runs under HARNESS_DROP_TIMEOUT_MS, and the session's limit is restored after it.
+ */
 export async function dropDatabase(admin: pg.Client, name: string): Promise<void> {
   const identifier = admin.escapeIdentifier(name);
   const found = await admin.query<{ datistemplate: boolean }>(
@@ -126,7 +136,16 @@ export async function dropDatabase(admin: pg.Client, name: string): Promise<void
   if (found.rows[0]?.datistemplate === true) {
     await admin.query(`alter database ${identifier} is_template false`);
   }
-  await admin.query(`drop database if exists ${identifier} with (force)`);
+  const previous = await admin.query<{ value: string }>(
+    "select current_setting('statement_timeout') as value",
+  );
+  const restore = previous.rows[0]?.value ?? `${String(HARNESS_STATEMENT_TIMEOUT_MS)}ms`;
+  await admin.query(`set statement_timeout = ${String(HARNESS_DROP_TIMEOUT_MS)}`);
+  try {
+    await admin.query(`drop database if exists ${identifier} with (force)`);
+  } finally {
+    await admin.query("select set_config('statement_timeout', $1, false)", [restore]);
+  }
 }
 
 /** Deletes every object of `bucket`, a page of keys at a time. */

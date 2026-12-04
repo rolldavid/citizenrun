@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
-import { looksPersonal } from '@citizenrun/shared';
+import { BElectionSchema, looksPersonal } from '@citizenrun/shared';
 import type { BGeometry } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { ZZ_KNOWN_REFS } from '../__fixtures__/s04/zz-known-refs.ts';
@@ -16,6 +16,7 @@ import type { ChamberEntry, StateTemplate } from '../templates/schema.ts';
 import { expandState } from './expand/expand-state.ts';
 import { unitsFor } from './expand/units.ts';
 import { registrySlugAssigner } from './s04-expand.ts';
+import { CONGRESS_PAY, CONGRESS_PAY_AS_OF } from './federal.ts';
 import { buildKnownBodies, floterialGeometry, withGeometryHashes } from './s02-known.ts';
 import type { KnownOutput } from './s02-known.ts';
 import {
@@ -23,6 +24,7 @@ import {
   UNGROUNDED,
   coloradoDistricts,
   district,
+  federalMarks,
   fixtureLegislator,
   knownInput,
   savedText,
@@ -258,7 +260,7 @@ describe('buildKnownBodies', () => {
     expect(out.counts.district_group_unmatched).toBe(0);
   });
 
-  it('without rules seats up next is null', async () => {
+  it('without rules a legislative seat up next is null and a federal one is from the generals', async () => {
     const out = buildKnownBodies(
       await knownInput({
         districts: zzDistricts(),
@@ -268,10 +270,21 @@ describe('buildKnownBodies', () => {
         legislators: [senator('Z000003', 3)],
       }),
     );
-    expect(out.offices.length).toBeGreaterThan(0);
-    expect(out.offices.every((o) => o.seats_up_next === null)).toBe(true);
+    const federal = new Set(['us-house', 'us-senate']);
+    const legislative = out.offices.filter((o) => !federal.has(o.office_type_id));
+    expect(legislative.length).toBeGreaterThan(0);
+    expect(legislative.every((o) => o.seats_up_next === null)).toBe(true);
+    expect(out.offices.filter((o) => federal.has(o.office_type_id)).length).toBe(3);
+    expect(
+      out.offices.filter((o) => federal.has(o.office_type_id)).every((o) => o.seats_up_next === 1),
+    ).toBe(true);
     expect(out.officeholders.length).toBe(2);
-    expect(out.officeholders.every((h) => h.seat_up_next === null)).toBe(true);
+    expect(
+      out.officeholders.map((h) => [h.person_key.split(':')[0], h.seat_up_next]).sort(),
+    ).toEqual([
+      ['bioguide', true],
+      ['openstates', null],
+    ]);
   });
 
   it('each Senate class keeps only its own years', async () => {
@@ -310,7 +323,7 @@ describe('buildKnownBodies', () => {
     const grounded = buildKnownBodies(
       await knownInput({
         districts: zzDistricts(),
-        federalMarks: { house: GROUNDED, senate: UNGROUNDED },
+        federalMarks: federalMarks({ house: GROUNDED }),
         legislators: [senator('Z000001', 1)],
       }),
     );
@@ -814,5 +827,133 @@ describe('buildKnownBodies', () => {
       legislators: [senator('Z000001', 1)],
     });
     expect(buildKnownBodies(zz)).toEqual(buildKnownBodies(zz));
+  });
+});
+
+describe('federal elections and Congress pay', () => {
+  const TODAY = '2026-12-01';
+  const NOW = new Date('2026-12-01T15:00:00.000Z');
+  const oneHouseDistrict = () => [
+    district('ZZ', 'tiger:state:99', 'Fixture State', 5000),
+    district('ZZ', 'tiger:cd:9900', 'Congressional District (at Large)', 5000),
+  ];
+  const federalInput = (overrides: Parameters<typeof knownInput>[0] = {}) =>
+    knownInput({
+      today: TODAY,
+      now: NOW,
+      districts: oneHouseDistrict(),
+      legislators: [senator('Z000001', 1), senator('Z000003', 3)],
+      ...overrides,
+    });
+
+  it('federal elections without a rules module', async () => {
+    const out = buildKnownBodies(await federalInput());
+    const house = out.offices.find((o) => o.office_type_id === 'us-house');
+    const class1 = out.offices.find((o) => o.slug.endsWith('-class-1'));
+    const class3 = out.offices.find((o) => o.slug.endsWith('-class-3'));
+    const rowsOf = (slug: string | undefined) =>
+      out.elections
+        .filter((e) => e.office_key === slug)
+        .map((e) => [e.election_date, e.turnout_class]);
+    expect(rowsOf(house?.slug)).toEqual([
+      ['2026-11-03', 'midterm_general'],
+      ['2028-11-07', 'presidential_general'],
+    ]);
+    expect(rowsOf(class3?.slug).map(([date]) => date)).toEqual(['2028-11-07']);
+    expect(rowsOf(class1?.slug).map(([date]) => date)).toEqual(['2030-11-05']);
+    expect(out.elections).toHaveLength(4);
+    for (const row of out.elections) {
+      expect(BElectionSchema.parse(row)).toEqual(row);
+      expect(row).toMatchObject({ kind: 'general', party: null, deadline_conflict: null });
+      expect(row.source_key).toBe(`${row.office_key}|${row.election_date}|general|`);
+      const citation = row.field_meta['election_date']?.rule_citation;
+      expect(citation).toBe(row.office_key === house?.slug ? '2 U.S.C. 7' : '2 U.S.C. 1');
+    }
+    expect(out.counts.federal_elections).toBe(4);
+  });
+
+  it('no stage 2 elections with a rules module', async () => {
+    const out = buildKnownBodies(
+      await federalInput({ template: await zzTemplateOutput(), rules: ZZ_RULES }),
+    );
+    expect(out.offices.some((o) => o.office_type_id === 'us-senate')).toBe(true);
+    expect(out.elections).toEqual([]);
+    expect(out.counts.federal_elections).toBe(0);
+  });
+
+  it('Congress pay on the offices', async () => {
+    const out = buildKnownBodies(await federalInput());
+    const federal = out.offices.filter(
+      (o) => o.office_type_id === 'us-house' || o.office_type_id === 'us-senate',
+    );
+    expect(federal).toHaveLength(3);
+    for (const office of federal) {
+      const pay = CONGRESS_PAY[office.office_type_id as 'us-house' | 'us-senate'];
+      const ref = out.officeRefs.find((r) => r.slug === office.slug);
+      if (pay === null) {
+        expect(office).toMatchObject({ pay_kind: null, pay_annual_cents: null });
+        expect(office.field_meta['pay_annual_cents']).toBeUndefined();
+        expect(ref?.pay_annual_cents).toBeNull();
+        continue;
+      }
+      expect(office).toMatchObject({
+        pay_kind: 'salary',
+        pay_amount_cents: 17_400_000,
+        pay_annual_cents: 17_400_000,
+        pay_period: 'year',
+      });
+      for (const column of ['pay_kind', 'pay_amount_cents', 'pay_period', 'pay_annual_cents']) {
+        expect(office.field_meta[column]).toEqual({
+          source_url: pay.source_url,
+          quote: pay.quote,
+          confidence: 'low',
+          checked_at: `${CONGRESS_PAY_AS_OF}T00:00:00.000Z`,
+          rule_citation: pay.citation,
+        });
+      }
+      expect(ref?.pay_annual_cents).toBe(office.pay_annual_cents);
+    }
+    expect(federal.some((o) => o.pay_kind === 'salary')).toBe(true);
+  });
+
+  it('a grounded pay quote is medium and checked at the grounding', async () => {
+    const out = buildKnownBodies(
+      await federalInput({ federalMarks: federalMarks({ senate_pay: GROUNDED }) }),
+    );
+    const senate = out.offices.find((o) => o.office_type_id === 'us-senate');
+    expect(senate?.field_meta['pay_annual_cents']).toMatchObject({
+      confidence: 'medium',
+      checked_at: GROUNDED.checked_at,
+    });
+  });
+
+  it('seat up next from the federal contests', async () => {
+    const out = buildKnownBodies(await federalInput());
+    const holderOf = (suffix: string) =>
+      out.officeholders.find((h) => h.office_key.endsWith(suffix));
+    expect(holderOf('-class-3')?.seat_up_next).toBe(true);
+    expect(holderOf('-class-1')?.seat_up_next).toBe(true);
+    const federal = out.offices.filter(
+      (o) => o.office_type_id === 'us-house' || o.office_type_id === 'us-senate',
+    );
+    expect(federal.map((o) => o.seats_up_next)).toEqual([1, 1, 1]);
+  });
+
+  it('the District of Columbia delegate gets its generals like any House seat', async () => {
+    const out = buildKnownBodies(
+      await knownInput({
+        state: 'DC',
+        stateFips: '11',
+        stateName: 'District of Columbia',
+        today: TODAY,
+        now: NOW,
+        districts: [
+          district('DC', 'tiger:state:11', 'District of Columbia'),
+          district('DC', 'tiger:cd:1198', 'Delegate District (at Large)'),
+        ],
+      }),
+    );
+    expect(out.elections.map((e) => e.election_date)).toEqual(['2026-11-03', '2028-11-07']);
+    expect(out.offices.filter((o) => o.office_type_id === 'us-senate')).toEqual([]);
   });
 });

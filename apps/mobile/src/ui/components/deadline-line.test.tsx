@@ -69,7 +69,12 @@ describe('DeadlineLine', () => {
           // The date is native text that grows with the text size, in the text color.
           expectRole(words, props.variant === 'card' ? 'label' : 'caption', scale, name);
           expect(words.style.color, name).toBe(written(color[theme].text));
-          expect(line.textContent, name).toBe(`${props.flagLabel ?? ''}${props.text}`);
+          // A flag and its date are two parts of the page's text, a space between them.
+          expect(line.textContent, name).toBe(
+            props.flagLabel === undefined || props.flagLabel === null
+              ? props.text
+              : `${props.flagLabel} ${props.text}`,
+          );
           // Never meta.
           expect(words.style.fontSize, name).not.toBe(
             `${String((typography.meta.style.fontSize ?? 0) * scale)}px`,
@@ -101,13 +106,19 @@ describe('DeadlineLine', () => {
   it('has a label and a role', () => {
     for (const state of STATE_NAMES) {
       const line = draw(ALL[state]);
-      // Read as plain text: no role, no name of its own, nothing hidden, nothing to press.
+      // Read as plain text: no role, no name of its own, no word hidden, nothing to press.
       for (const part of [line, ...line.querySelectorAll<HTMLElement>('*')]) {
         expect(part.getAttribute('role'), state).toBeNull();
         expect(part.getAttribute('aria-label'), state).toBeNull();
-        expect(part.getAttribute('aria-hidden'), state).toBeNull();
         expect(part.getAttribute('tabindex'), state).toBeNull();
       }
+      // The one hidden part is the space between a flag and its date, which holds no word.
+      const hidden = [...line.querySelectorAll<HTMLElement>('[aria-hidden]')];
+      expect(hidden, state).toHaveLength(state === 'rowFlag' ? 1 : 0);
+      for (const part of hidden) {
+        expect(part.textContent, state).toBe(' ');
+      }
+      expect(line.getAttribute('aria-hidden'), state).toBeNull();
     }
   });
 

@@ -185,6 +185,7 @@ export * from './officeDetailVotesBasis.ts';
 export * from './officeExploreItem.ts';
 export * from './officeExploreItemKind.ts';
 export * from './officeFollowState.ts';
+export * from './officeLastResult.ts';
 export * from './officeListPage.ts';
 export * from './officeRef.ts';
 export * from './officeSearchItem.ts';

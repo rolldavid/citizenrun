@@ -1,0 +1,16 @@
+{
+  "url": "https://s3.amazonaws.com/dl.ncsbe.gov/Elections/2026/Candidate%20Filing/Candidate_Listing_2026.csv",
+  "fetchedAt": "2026-11-29T17:46:44.686Z",
+  "sha256": "aa95f5ef66d99d0826b479837efa984b5ddfb3ca6ef4c1b495c879970307140b",
+  "contentType": "text/csv",
+  "originalSha256": "2f1c1b932dff920bc690c3e5fc1813ff4389cb5a28ef0b99d4bb06c9fef09cbe",
+  "transformations": [
+    "kept the header line and data rows 294, 2526, 2541, 2548, 2576, 2581, 2585, 2592, 2610, 2614, 2616, 2621, 3206, 3650, 5491, 5529, 5548, 5549, 5558, 7105 of 8288, in file order",
+    "columns street_address, city, state and zip_code overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column phone overwritten with 555-0100 in every kept row",
+    "column office_phone overwritten with 555-0100 in every kept row",
+    "column business_phone overwritten with 555-0100 in every kept row",
+    "column email overwritten with fixture@example.test in every kept row",
+    "fields quoted only where needed, and CRLF line ends converted to LF"
+  ]
+}

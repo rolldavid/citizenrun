@@ -201,7 +201,8 @@ export const INPUT_KEYS = {
   APP_SECRET_PREVIOUS: { ownerInput: 'rotation', setByThisVersion: true },
   GEO_API_KEY: { ownerInput: 'OI-geoapify', setByThisVersion: true },
   FEC_API_KEY: { ownerInput: 'OI-datagov-key', setByThisVersion: true },
-  ANTHROPIC_PIPELINE_API_KEY: { ownerInput: 'OI-anthropic-workspaces', setByThisVersion: false },
+  // Copied to the GitHub staging Environment only, never to a Railway service (step 12).
+  ANTHROPIC_PIPELINE_API_KEY: { ownerInput: 'OI-anthropic-workspaces', setByThisVersion: true },
   ANTHROPIC_SCREENING_API_KEY: { ownerInput: 'OI-anthropic-workspaces', setByThisVersion: false },
   RESEND_WEBHOOK_SECRET: { ownerInput: 'OI-resend-webhook', setByThisVersion: true },
   EXPO_ACCESS_TOKEN: { ownerInput: 'OI-expo-push', setByThisVersion: true },
@@ -643,6 +644,8 @@ const REVIEW_SOURCES: ReadonlySet<InputKey> = new Set([
   'REVIEW_SIGNIN_CODE',
 ]);
 const STAGING_REVIEW_LABEL = 'the perf account, not an owner input on staging';
+const STAGING_REVIEW_SKIP =
+  'REVIEW_SIGNIN_EMAILS: staging needs the perf account; write REVIEW_SIGNIN_EMAILS=perf_01@example.test and a six-digit REVIEW_SIGNIN_CODE into .env.railway.staging (RB-infra)';
 
 /** What a skipped or absent owner value is waiting on, named by id, never by value. */
 function waitingOn(env: EnvName, source: InputKey, ownerInputs: readonly string[]): string {
@@ -749,6 +752,8 @@ type Ctx = {
   dataValuesSet: boolean;
   /** Step 12 found no `GOOGLE_SERVICES_JSON` secret in the staging GitHub Environment. */
   firebaseSecretAbsent: boolean;
+  /** The staging values of step 12 the GitHub Environment holds after this run, by name. */
+  readonly githubValues: Map<StagingGithubName, 'set' | 'skipped'>;
   /** Set by the first run's `environment` step: the project was created and the run ends. */
   stopRun: boolean;
   /** What to do before running again, set by a step that fails and knows the likely cause. */
@@ -1102,6 +1107,7 @@ async function preflight(ctx: Ctx): Promise<boolean> {
   } else {
     out.line('skip', `no inputs file .env.railway.${ctx.args.env}`);
   }
+  checkReviewAddresses(ctx, out);
   const keyFile = ctx.inputs.BACKUP_PUBLIC_KEY_FILE;
   if (keyFile !== undefined) {
     const pem = readPublicKey(resolveKeyPath(ctx, keyFile));
@@ -1135,6 +1141,29 @@ async function preflight(ctx: Ctx): Promise<boolean> {
     out.line('ok', `ready for ${ctx.args.env}${ctx.args.dryRun ? ' (dry run)' : ''}`);
   }
   return !out.failed;
+}
+
+/** The measurement account staging's review pair must hold (10 TC-32). */
+export const PERF_ACCOUNT = 'perf_01@example.test';
+// The fixture domain of the measurement accounts, which the API refuses on production (CTL-21).
+const FIXTURE_DOMAIN = '@example.test';
+
+/** Preflight's two rules for the review pair; neither line prints an address of the inputs file. */
+function checkReviewAddresses(ctx: Ctx, out: StepPrinter): void {
+  const listed = ctx.inputs.REVIEW_SIGNIN_EMAILS;
+  if (listed === undefined) {
+    return;
+  }
+  const addresses = listed.split(',').map((address) => address.trim().toLowerCase());
+  if (ctx.args.env === 'staging' && !addresses.includes(PERF_ACCOUNT)) {
+    out.line('fail', `REVIEW_SIGNIN_EMAILS on staging must include ${PERF_ACCOUNT} (TC-32)`);
+  }
+  if (
+    ctx.args.env === 'production' &&
+    addresses.some((address) => address.endsWith(FIXTURE_DOMAIN))
+  ) {
+    out.line('fail', 'REVIEW_SIGNIN_EMAILS on production holds a fixture address (CTL-21)');
+  }
 }
 
 /** `github.repository` of brand.json, read as the nullable value the owner may not have given. */
@@ -1839,6 +1868,10 @@ async function stepOwnerValues(ctx: Ctx, out: StepPrinter): Promise<void> {
   for (const row of OWNER_VALUE_TARGETS) {
     const value = ownerValue(ctx, row);
     if (value === null) {
+      if (ctx.args.env === 'staging' && row.variable === 'REVIEW_SIGNIN_EMAILS') {
+        out.line('skip', STAGING_REVIEW_SKIP);
+        continue;
+      }
       // A composed value is skipped for want of its one source key, named by that key's input.
       const missing =
         row.from === 'composed' ? [INPUT_KEYS[row.source].ownerInput] : row.ownerInputs;
@@ -2436,7 +2469,7 @@ async function setLabelsBudget(ctx: Ctx, out: StepPrinter): Promise<void> {
 /** One `gh` call a planner asks for; a mutating call is printed, not run, in a dry run. */
 export type GhCall = { args: readonly string[]; mutating: boolean };
 
-/** The release-tag rule of the `staging` Environment, from milestone 4 (OPS-gh-environments). */
+/** The release-tag rule of the `staging` Environment (OPS-gh-environments). */
 const RELEASE_TAG_RULE = { name: 'v*.*.*', type: 'tag' } as const;
 
 /**
@@ -2613,6 +2646,146 @@ async function reportFirebaseSecret(ctx: Ctx, out: StepPrinter): Promise<void> {
   }
 }
 
+/** The pipeline workflows' monthly AI budget in US dollars (OPS-gh-secrets). */
+export const AI_BUDGET_USD = '42';
+
+/** The values step 12 copies to the GitHub staging Environment for the AI and perf workflows. */
+export const STAGING_GITHUB_NAMES = [
+  'ANTHROPIC_API_KEY',
+  'AI_BUDGET_USD',
+  'PERF_REVIEW_CODE',
+  'PERF_BASE_URL',
+] as const;
+type StagingGithubName = (typeof STAGING_GITHUB_NAMES)[number];
+
+const VariableValues = z.array(z.looseObject({ name: z.string(), value: z.string().optional() }));
+
+// A secret cannot be read back, so it is set on every run that has its value, on standard input.
+async function setStagingSecret(
+  ctx: Ctx,
+  out: StepPrinter,
+  name: StagingGithubName,
+  value: string | undefined,
+  skip: string,
+): Promise<boolean> {
+  if (value === undefined) {
+    out.line('skip', skip);
+    ctx.githubValues.set(name, 'skipped');
+    return true;
+  }
+  const result = await cli(ctx, 'gh', ['secret', 'set', name, '--env', 'staging'], {
+    stdin: value,
+    mutating: true,
+  });
+  if (result.code !== 0) {
+    out.line('fail', `gh secret set ${name}: exit ${String(result.code)}`);
+    ctx.githubValues.set(name, 'skipped');
+    return false;
+  }
+  ctx.githubValues.set(name, ctx.args.dryRun ? 'skipped' : 'set');
+  out.line(
+    ctx.args.dryRun ? 'skip' : 'ok',
+    ctx.args.dryRun ? `dry-run: ${name} not set` : `${name} set in the GitHub Environment staging`,
+  );
+  return true;
+}
+
+// A variable is set only when the Environment does not already hold the same value.
+async function setStagingVariable(
+  ctx: Ctx,
+  out: StepPrinter,
+  current: ReadonlyMap<string, string | null>,
+  name: StagingGithubName,
+  value: string,
+): Promise<boolean> {
+  if (current.get(name) === value) {
+    out.line('skip', `${name} unchanged`);
+    ctx.githubValues.set(name, 'set');
+    return true;
+  }
+  const result = await cli(
+    ctx,
+    'gh',
+    ['variable', 'set', name, '--env', 'staging', '--body', value],
+    { mutating: true },
+  );
+  if (result.code !== 0) {
+    out.line('fail', `gh variable set ${name}: exit ${String(result.code)}`);
+    ctx.githubValues.set(name, 'skipped');
+    return false;
+  }
+  ctx.githubValues.set(name, ctx.args.dryRun ? 'skipped' : 'set');
+  out.line(
+    ctx.args.dryRun ? 'skip' : 'ok',
+    ctx.args.dryRun ? `dry-run: ${name} not set` : `${name} set in the GitHub Environment staging`,
+  );
+  return true;
+}
+
+/**
+ * The pipeline key, the AI budget and the perf values into staging's GitHub Environment (OPS-gh-
+ * secrets): never onto Railway, and never on production. No value is printed.
+ */
+async function copyStagingValues(ctx: Ctx, out: StepPrinter): Promise<void> {
+  if (ctx.args.env !== 'staging') {
+    for (const name of STAGING_GITHUB_NAMES) {
+      out.line('skip', `${name}: staging only`);
+      ctx.githubValues.set(name, 'skipped');
+    }
+    return;
+  }
+  const listed = await cli(
+    ctx,
+    'gh',
+    ['variable', 'list', '--env', 'staging', '--json', 'name,value'],
+    { mutating: false },
+  );
+  const entries = listed.code === 0 ? parseJson(VariableValues, listed.stdout) : null;
+  if (entries === null) {
+    out.line(
+      'fail',
+      listed.code === 0
+        ? 'gh variable list --env staging: unexpected output'
+        : `gh variable list --env staging: exit ${String(listed.code)}`,
+    );
+    return;
+  }
+  const current = new Map(entries.map((entry) => [entry.name, entry.value ?? null]));
+  const pipelineKey = INPUT_KEYS.ANTHROPIC_PIPELINE_API_KEY.ownerInput;
+  if (
+    !(await setStagingSecret(
+      ctx,
+      out,
+      'ANTHROPIC_API_KEY',
+      ctx.inputs.ANTHROPIC_PIPELINE_API_KEY,
+      `ANTHROPIC_API_KEY (${pipelineKey})`,
+    ))
+  ) {
+    return;
+  }
+  if (!(await setStagingVariable(ctx, out, current, 'AI_BUDGET_USD', AI_BUDGET_USD))) {
+    return;
+  }
+  if (
+    !(await setStagingSecret(
+      ctx,
+      out,
+      'PERF_REVIEW_CODE',
+      ctx.inputs.REVIEW_SIGNIN_CODE,
+      'PERF_REVIEW_CODE: no review pair in .env.railway.staging',
+    ))
+  ) {
+    return;
+  }
+  const host = ctx.variant.host;
+  if (host === null) {
+    out.line('skip', 'PERF_BASE_URL (OI-domain)');
+    ctx.githubValues.set('PERF_BASE_URL', 'skipped');
+    return;
+  }
+  await setStagingVariable(ctx, out, current, 'PERF_BASE_URL', `https://${host}`);
+}
+
 async function stepTokens(ctx: Ctx, out: StepPrinter): Promise<void> {
   if (!(await setProjectToken(ctx, out))) {
     return;
@@ -2624,6 +2797,7 @@ async function stepTokens(ctx: Ctx, out: StepPrinter): Promise<void> {
   await setLabelsBudget(ctx, out);
   await addReleaseTagRule(ctx, out);
   await reportFirebaseSecret(ctx, out);
+  await copyStagingValues(ctx, out);
 }
 
 const FAILED_STATES = new Set(['FAILED', 'CRASHED', 'REMOVED']);
@@ -2765,6 +2939,9 @@ async function stepReport(ctx: Ctx): Promise<void> {
     out('absent GOOGLE_SERVICES_JSON (OI-firebase)');
   }
   out(`github data values ${ctx.dataValuesSet ? 'set' : 'not set'}`);
+  for (const name of STAGING_GITHUB_NAMES) {
+    out(`github ${name} ${ctx.githubValues.get(name) ?? 'skipped'}`);
+  }
   out(`ready-variable ${ctx.readyVariableSet ? 'set' : 'not set'}`);
 }
 
@@ -2900,6 +3077,7 @@ export async function runBootstrap(argv: readonly string[], io: BootstrapIo): Pr
     readyVariableSet: false,
     dataValuesSet: false,
     firebaseSecretAbsent: false,
+    githubValues: new Map(),
     stopRun: false,
     failHint: null,
     nextNote: null,

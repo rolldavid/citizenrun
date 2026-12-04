@@ -661,7 +661,7 @@ describe('ExploreScreenView', () => {
     draw(withSearch(fixtures.exploreGrid, { onQueryChange, onFocusChange }));
     const field = screen.getByTestId<HTMLInputElement>(EXPLORE_TEST_IDS.searchField);
     expect(screen.getByRole('textbox', { name: 'Search offices and places' })).toBe(field);
-    expect(field.getAttribute('placeholder')).toBe('Search offices or places');
+    expect(field.getAttribute('placeholder')).toBe('Offices or places');
     act(() => {
       field.focus();
     });
@@ -756,6 +756,10 @@ describe('ExploreScreenView', () => {
     });
     draw(vm, EXPANDED);
     const panel = screen.getByTestId(EXPLORE_TEST_IDS.filter);
+    // The panel's place is as high as the row of panes, and the panel gives way inside it: a panel
+    // higher than the row would be cut at the screen's foot with its lower sections out of reach.
+    expect(panel.parentElement?.style.alignSelf).toBe('stretch');
+    expect(panel.style.flexShrink).toBe('1');
     expect(screen.queryByTestId('explore.filter-apply')).toBeNull();
     expect(within(panel).getByTestId('explore.filter-clear')).toBeTruthy();
     fireEvent.click(screen.getByTestId('explore.filter-min-pay-40000'));

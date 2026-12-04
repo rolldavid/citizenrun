@@ -1,5 +1,6 @@
 import { issues, people } from '@citizenrun/db';
 import {
+  insertBookmark,
   insertCandidacy,
   insertDistrict,
   insertElection,
@@ -17,6 +18,7 @@ import {
 import {
   CandidacyViewSchema,
   ElectionViewSchema,
+  OfficeDetailSchema,
   OfficeSummarySchema,
   PersonSummarySchema,
   ResultViewSchema,
@@ -27,6 +29,8 @@ import { asc, eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { loadOfficeDetail } from '../offices/get-office.ts';
+import { listMyBookmarks } from '../offices/list-my-bookmarks.ts';
 import {
   civicReadContextOf,
   loadCandidacyViews,
@@ -348,6 +352,111 @@ describe('loadOfficeSummaries', () => {
   it('a retired office is returned with retiredAt set', async () => {
     const office = await chicagoOffice({ retiredAt: new Date('2027-01-01T00:00:00.000Z') });
     expect((await summaryOf(office.id)).retiredAt).toBe('2027-01-01T00:00:00.000Z');
+  });
+
+  it('the last result in words-free numbers', async () => {
+    const db = testApp.deps.db;
+    const won = await chicagoOffice();
+    const result = await insertResult(db, {
+      officeId: won.id,
+      electionDate: '2024-11-05',
+      totalVotes: 10000,
+      winnerVotes: 5615,
+      marginVotes: 1230,
+      contested: true,
+      certified: true,
+      sourceUrl: 'https://example.test/fixture-results',
+      checkedAt: new Date('2027-01-15T10:00:00.000Z'),
+    });
+    const summary = await summaryOf(won.id);
+    expect(OfficeSummarySchema.parse(summary)).toEqual(summary);
+    expect(summary.lastResult).toEqual({
+      resultId: result.id,
+      electionDate: '2024-11-05',
+      totalVotes: 10000,
+      winnerVotes: 5615,
+      marginVotes: 1230,
+      marginPoints: 12.3,
+      contested: true,
+      certified: true,
+      sourceUrl: 'https://example.test/fixture-results',
+      checkedAt: '2027-01-15T10:00:00.000Z',
+    });
+
+    // Half a tenth of a point rounds away from zero: 125 of 10,000 is 1.25 points.
+    const half = await chicagoOffice();
+    await insertResult(db, { officeId: half.id, totalVotes: 10000, marginVotes: 125 });
+    expect((await summaryOf(half.id)).lastResult?.marginPoints).toBe(1.3);
+
+    const noVotes = await chicagoOffice();
+    await insertResult(db, { officeId: noVotes.id, totalVotes: 0, marginVotes: 0 });
+    expect((await summaryOf(noVotes.id)).lastResult).toMatchObject({
+      totalVotes: 0,
+      marginVotes: 0,
+      marginPoints: null,
+    });
+
+    const unknownTotal = await chicagoOffice();
+    await insertResult(db, { officeId: unknownTotal.id, totalVotes: null, marginVotes: 40 });
+    expect((await summaryOf(unknownTotal.id)).lastResult?.marginPoints).toBeNull();
+
+    const unopposed = await chicagoOffice();
+    await insertResult(db, {
+      officeId: unopposed.id,
+      totalVotes: 31250,
+      winnerVotes: 31250,
+      marginVotes: null,
+      contested: false,
+      certified: false,
+    });
+    expect((await summaryOf(unopposed.id)).lastResult).toMatchObject({
+      marginVotes: null,
+      marginPoints: null,
+      contested: false,
+      certified: false,
+      sourceUrl: null,
+      checkedAt: null,
+    });
+
+    expect((await summaryOf((await chicagoOffice()).id)).lastResult).toBeNull();
+  });
+
+  it('E-OFF-01 and a list page carry lastResult', async () => {
+    const db = testApp.deps.db;
+    const office = await chicagoOffice();
+    const result = await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2024-11-05',
+      totalVotes: 52000,
+      winnerVotes: 28700,
+      marginVotes: 5400,
+      contested: true,
+      certified: true,
+    });
+    const expected = {
+      resultId: result.id,
+      electionDate: '2024-11-05',
+      marginVotes: 5400,
+      marginPoints: 10.4,
+      contested: true,
+      certified: true,
+    };
+    const detail = await loadOfficeDetail(testApp.deps, {
+      idOrSlug: office.slug,
+      viewerId: null,
+      singleIssueId: null,
+      now: NOW,
+    });
+    expect(detail).not.toBeNull();
+    expect(OfficeDetailSchema.parse(detail).lastResult).toMatchObject(expected);
+    // The page's results history and the card's last result are the same row.
+    expect(detail?.results[0]?.id).toBe(result.id);
+
+    const viewer = await insertUser(db);
+    await insertBookmark(db, { userId: viewer.id, officeId: office.id });
+    const page = await listMyBookmarks(testApp.deps, viewer.id, { limit: 20 }, NOW);
+    expect(page.items).toHaveLength(1);
+    expect(OfficeSummarySchema.parse(page.items[0]).lastResult).toMatchObject(expected);
   });
 });
 

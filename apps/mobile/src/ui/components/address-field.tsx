@@ -7,6 +7,7 @@ import type { Role, TextInputInstance, TextInputKeyPressEvent, ViewStyle } from 
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
+import { WordSpace } from './fact-row';
 import { FieldFrame, useFieldTextStyle } from './field-frame';
 import { FieldShell, describedByProps, useFieldA11y } from './field-shell';
 import { Icon } from './icon';
@@ -316,9 +317,13 @@ function Control({
                             {row.primary}
                           </Text>
                           {row.secondary === null ? null : (
-                            <Text role="caption" tone="secondary" numberOfLines={1}>
-                              {row.secondary}
-                            </Text>
+                            <>
+                              {/* The two lines are two parts of the page's text, as the name says them. */}
+                              <WordSpace />
+                              <Text role="caption" tone="secondary" numberOfLines={1}>
+                                {row.secondary}
+                              </Text>
+                            </>
                           )}
                         </View>
                       </View>

@@ -115,10 +115,13 @@ function Frame({
     'worklet';
     return { transform: [{ translateY: distance.get() }] };
   }, [distance]);
-  // The band's lower edge follows the content's upper edge, so only the pulled room shows.
+  // The band's lower edge follows the content's upper edge, so only the pulled room shows. With
+  // nothing pulled it is not drawn at all: a phone that does not clip it to the list would show the
+  // square's upper half over the list's top edge.
   const band = useDrawn(() => {
     'worklet';
-    return { transform: [{ translateY: distance.get() - MAX }] };
+    const pulled = distance.get();
+    return { opacity: pulled > 0 ? 1 : 0, transform: [{ translateY: pulled - MAX }] };
   }, [distance]);
   // The square stands in the middle of the pulled room.
   const place = useDrawn(() => {

@@ -1,10 +1,12 @@
 // The elections of every office with a schedule (PIPE-expand step 8): this stage's offices and the
 // legislative and congressional offices of stage 2, each contest of the window an election row
-// with its turnout class and the proof of its date.
+// with its turnout class and the proof of its date. A congressional office whose next regular
+// general lies beyond the window gets that one election too (D-940).
 import { BElectionSchema } from '@citizenrun/shared';
 import type { BElection } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import { resolve } from '../../lib/confidence.ts';
+import { federalOfficeOf, nextFederalGeneral } from '../federal.ts';
 import { officeContests } from '../shared/contests.ts';
 import type { WindowContest } from '../shared/contests.ts';
 import { computedEvidence } from '../shared/evidence.ts';
@@ -13,6 +15,19 @@ import { turnoutClasses, turnoutKey } from './turnout.ts';
 import type { DatedContest } from './turnout.ts';
 
 export type ElectionRef = { readonly ref: OfficeRefRow; readonly statewide: boolean };
+
+/** The rules' contests of a stage 2 congressional office with no general after `today` gain its next. */
+function withNextFederal(
+  ref: OfficeRefRow,
+  contests: readonly WindowContest[],
+  today: string,
+): readonly WindowContest[] {
+  const federal = ref.origin === 's02-known' ? federalOfficeOf(ref) : null;
+  if (federal === null || contests.some((c) => c.kind === 'general' && c.date > today)) {
+    return contests;
+  }
+  return [...contests, nextFederalGeneral(federal, today)];
+}
 
 /**
  * The election rows of `refs`, each office's contests by slug for its seats up next, and the number
@@ -43,7 +58,7 @@ export function buildElections(input: {
     if (office.yearsUnknown) {
       yearsUnknown += 1;
     }
-    const contests = office.contests;
+    const contests = withNextFederal(ref, office.contests, input.today);
     contestsBySlug.set(ref.slug, contests);
     for (const contest of contests) {
       dated.push({

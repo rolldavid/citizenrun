@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import {
   BDistrictSchema,
+  BElectionSchema,
   BGeometrySchema,
   BJurisdictionSchema,
   BOfficeholderSchema,
@@ -22,7 +23,7 @@ import { fakeFetcher, fixtureContext } from '../templates/__fixtures__/zz-fake-f
 import type { FakeAnswer } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import { getTestBucket, resetStorage, testRunId } from '../testing/setup.ts';
-import { HOUSE_TERM, SENATE_TERM } from './federal.ts';
+import { CONGRESS_PAY_SENATE, HOUSE_TERM, SENATE_TERM } from './federal.ts';
 import { S02_KNOWN_FILES, makeS02Known } from './s02-known.ts';
 import { KNOWN_FIXTURES, zzDistricts, zzTemplateOutput } from './s02-known.fixtures.ts';
 
@@ -91,6 +92,10 @@ async function constitutionPages(): Promise<Record<string, FakeAnswer>> {
   return {
     [HOUSE_TERM.source_url]: await page('constitution-transcript.html'),
     [SENATE_TERM.source_url]: await page('amendments-11-27.html'),
+    [CONGRESS_PAY_SENATE.source_url]: {
+      body: '<html><body><p>Fixture salary table: 2026 | $174,000 per annum</p></body></html>',
+      contentType: 'text/html; charset=utf-8',
+    },
   };
 }
 
@@ -230,7 +235,7 @@ beforeEach(async () => {
 });
 
 describe('stage 2 known bodies', () => {
-  it('writes the six files and _meta.json, then keeps them when the header changes', async () => {
+  it('writes the seven files and _meta.json, then keeps them when the header changes', async () => {
     const { bucket } = await getTestBucket('data');
     const base = await runStage(fixtureBase, context(bucket, fakeFetcher(bucket, {})), ['ZZ'], {
       dryRun: false,
@@ -258,6 +263,7 @@ describe('stage 2 known bodies', () => {
     expect(check?.detail).toContain('legislators=3');
     expect(check?.detail).toContain('members=2');
     expect(check?.detail).toContain('legislator_unmapped=0');
+    expect(check?.detail).toContain('federal_elections=5');
     expect(meta?.datasets).toEqual({
       openstates: {
         edition: '2026-11-21',
@@ -294,6 +300,30 @@ describe('stage 2 known bodies', () => {
     const senate = offices.find((o) => o.office_type_id === 'us-senate');
     expect(senate?.field_meta['term_years']).toMatchObject({ confidence: 'medium' });
     expect(senate?.slug).toBe('zz-fixture-state-u-s-senator-class-1');
+    expect(senate).toMatchObject({ pay_kind: 'salary', pay_annual_cents: 17_400_000 });
+    expect(senate?.field_meta['pay_annual_cents']).toMatchObject({
+      source_url: CONGRESS_PAY_SENATE.source_url,
+      confidence: 'medium',
+      checked_at: '2026-11-21T23:30:00.000Z',
+    });
+
+    const elections = [];
+    for await (const row of readStageRows(
+      bucket,
+      's02-known',
+      'ZZ',
+      'elections',
+      BElectionSchema,
+    )) {
+      elections.push(row);
+    }
+    expect(elections.map((e) => [e.office_key, e.election_date])).toEqual([
+      ['zz-fixture-state-u-s-representative-congressional-district-1', '2026-11-03'],
+      ['zz-fixture-state-u-s-representative-congressional-district-1', '2028-11-07'],
+      ['zz-fixture-state-u-s-representative-congressional-district-2', '2026-11-03'],
+      ['zz-fixture-state-u-s-representative-congressional-district-2', '2028-11-07'],
+      ['zz-fixture-state-u-s-senator-class-1', '2030-11-05'],
+    ]);
 
     const renamed = OPENSTATES_HEADER.map((name) =>
       name === 'current_district' ? 'district' : name,

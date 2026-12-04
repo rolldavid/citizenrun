@@ -1,25 +1,19 @@
 /// <reference lib="dom" />
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 
-import {
-  EmailStartResultSchema,
-  MeSchema,
-  OfficeListPageSchema,
-  SearchResultSchema,
-} from '@citizenrun/shared';
-import type { StartEmailSignInBody, VerifyEmailSignInBody } from '@citizenrun/shared';
+import { OfficeListPageSchema, SearchResultSchema } from '@citizenrun/shared';
+import type { OfficeSummary } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
-import type { Browser, Page, Response } from '@playwright/test';
+import type { Page, Response } from '@playwright/test';
 import { z } from 'zod';
 
 import { dataLayerIds } from '../../src/features/explore/map/layer-ids.ts';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
-import { apiHeaders, operationPath } from './helpers/api.ts';
+import { operationPath } from './helpers/api.ts';
 import { cards } from './helpers/catalog.ts';
 import { freezeClock } from './helpers/clock.ts';
-import { readCode } from './helpers/mailbox.ts';
 import {
   afterMapIdle,
   expectMapChanged,
@@ -30,6 +24,8 @@ import {
   mapSheetAtRest,
   waitForMapReady,
 } from './helpers/map.ts';
+import { signedInState } from './helpers/session.ts';
+import type { SeedUser } from './helpers/session.ts';
 import { shot } from './helpers/shot.ts';
 
 // TEST-e2e-explore: the grid of offices, the filters, a question in plain language, the map with
@@ -40,13 +36,14 @@ const { explore, office } = SELECTORS;
 
 const JOURNEY_TIMEOUT_MS = 180_000;
 /** The seed user every step is signed in as, and the one client address it sends (TC-26). */
-const SEED_USER = { handle: 'seed_user_01', email: 'seed_user_01@example.test' } as const;
-const SEED_USER_ADDRESS = '198.51.100.101';
+const SEED_USER: SeedUser = {
+  handle: 'seed_user_01',
+  email: 'seed_user_01@example.test',
+  address: '198.51.100.101',
+};
 const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 /** The seeded stack's facts (TC-33), written at each start of the stack. */
 const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
-/** The saved session of the seed user, shared with the other journeys; git-ignored. */
-const STATE_FILE = resolve(MOBILE_DIR, `e2e/.auth/${SEED_USER.handle}.json`);
 
 /** The question of the search fixtures' first row, and the office types that row expects. */
 const ELECTRIC_RATES = 'Who sets my electric rates?';
@@ -93,75 +90,10 @@ function answersGet(path: string, params: Readonly<Record<string, string | null>
   };
 }
 
-/** Whether the saved session still answers as the seed user: a reseeded stack ends it. */
-async function stateIsValid(browser: Browser, baseURL: string): Promise<boolean> {
-  if (!existsSync(STATE_FILE)) {
-    return false;
-  }
-  const context = await browser.newContext({
-    baseURL,
-    storageState: STATE_FILE,
-    extraHTTPHeaders: { 'x-real-ip': SEED_USER_ADDRESS },
-  });
-  try {
-    const page = await context.newPage();
-    const response = await context.request.get(operationPath('getMe'), {
-      headers: await apiHeaders(page),
-    });
-    if (response.status() !== 200) {
-      return false;
-    }
-    return MeSchema.parse(await response.json()).handle === SEED_USER.handle;
-  } finally {
-    await context.close();
-  }
-}
-
-/**
- * The seed user's saved session, signed in once through the real email-code routes, the code read
- * from the dev mailbox (10 section 6.1 rule 2). Nothing typed is printed.
- */
-async function seedUserState(browser: Browser, baseURL: string | undefined): Promise<string> {
-  if (baseURL === undefined) {
-    throw new Error('The project has no base URL');
-  }
-  if (await stateIsValid(browser, baseURL)) {
-    return STATE_FILE;
-  }
-  const context = await browser.newContext({
-    baseURL,
-    extraHTTPHeaders: { 'x-real-ip': SEED_USER_ADDRESS },
-  });
-  try {
-    const page = await context.newPage();
-    const headers = await apiHeaders(page);
-    const { request } = context;
-    const startBody: StartEmailSignInBody = { email: SEED_USER.email };
-    const started = await request.post(operationPath('startEmailSignIn'), {
-      headers,
-      data: startBody,
-    });
-    expect(started.status(), 'E-AUTH-01 starts the sign-in').toBe(200);
-    const { pendingToken } = EmailStartResultSchema.parse(await started.json());
-    const code = await readCode(request, SEED_USER.email);
-    const verifyBody: VerifyEmailSignInBody = { pendingToken, code, intent: 'sign_in' };
-    const verified = await request.post(operationPath('verifyEmailSignIn'), {
-      headers,
-      data: verifyBody,
-    });
-    expect(verified.status(), 'E-AUTH-02 signs the seed user in').toBe(200);
-    mkdirSync(dirname(STATE_FILE), { recursive: true });
-    await context.storageState({ path: STATE_FILE });
-  } finally {
-    await context.close();
-  }
-  return STATE_FILE;
-}
-
 test.use({
-  extraHTTPHeaders: { 'x-real-ip': SEED_USER_ADDRESS },
+  extraHTTPHeaders: { 'x-real-ip': SEED_USER.address },
   storageState: async ({ browser, baseURL }, use) => {
-    await use(await seedUserState(browser, baseURL));
+    await use(await signedInState(browser, baseURL, SEED_USER));
   },
 });
 
@@ -181,6 +113,35 @@ function focusIsIn(page: Page, testId: string): Promise<boolean> {
   );
 }
 
+/**
+ * The Tab stop that holds focus: the map's own surface, a part of the base map's credit (its links,
+ * or the button that opens a compact credit, both drawn inside the map's element), the level switch,
+ * or anything else.
+ */
+function focusedStop(page: Page): Promise<'map' | 'credit' | 'level' | 'other'> {
+  return page.evaluate(
+    ({ map, level }) => {
+      const active = document.activeElement;
+      if (active === null) return 'other';
+      if (active.closest(`[data-testid="${level}"]`) !== null) return 'level';
+      if (active.closest(`[data-testid="${map}"]`) === null) return 'other';
+      return active.closest('a[href], summary') === null ? 'map' : 'credit';
+    },
+    { map: explore.map, level: explore.level.base },
+  );
+}
+
+/** Presses the key once, then again while focus is on the credit; returns the stops passed. */
+async function tabPastCredits(page: Page, key: 'Tab' | 'Shift+Tab'): Promise<number> {
+  await page.keyboard.press(key);
+  let passed = 0;
+  while (passed < MAX_TABS && (await focusedStop(page)) === 'credit') {
+    passed += 1;
+    await page.keyboard.press(key);
+  }
+  return passed;
+}
+
 /** Leaves no element focused, so a single-key shortcut reaches the page. */
 async function blurFocus(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -196,6 +157,9 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     pageErrors.push(error.message);
   });
   await freezeClock(page);
+  /** The rows of the selected district's sheet and that district's id, kept from step 5. */
+  let sheetRows: OfficeSummary[] = [];
+  let selectedDistrict: string | null = null;
 
   await test.step('opens the grid of offices', async () => {
     const grid = page.waitForResponse(answersGet(operationPath('listExplore')));
@@ -244,6 +208,12 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
       page.getByTestId(explore.gridList).getByRole('link', { name: unknownPay }),
       'no card in the result says its pay is not known',
     ).toHaveCount(0);
+    if (desktop) {
+      // The panel is no higher than the screen: its body scrolled to the choice, and nothing else moved.
+      await expect(page.getByTestId(explore.searchField)).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId(explore.filter.id('clear'))).toBeInViewport({ ratio: 1 });
+      await expect(page.getByTestId(explore.filter.id('close'))).toBeInViewport({ ratio: 1 });
+    }
     await expectNoA11yViolations(page);
     await shot(page, 'explore-filters');
 
@@ -312,7 +282,9 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     await page.mouse.click(centre.x, centre.y);
     const answer = await offices;
     expect(answer.ok(), 'GET /v1/offices of the district answers').toBe(true);
-    expect(OfficeListPageSchema.parse(await answer.json()).items.length).toBeGreaterThan(0);
+    sheetRows = OfficeListPageSchema.parse(await answer.json()).items;
+    selectedDistrict = new URL(answer.url()).searchParams.get('district');
+    expect(sheetRows.length).toBeGreaterThan(0);
     const sheet = page.getByTestId(explore.mapSheet);
     await expect(sheet).toBeVisible();
     await expect(sheet.locator('a[href^="/office/"]').first()).toBeVisible();
@@ -325,9 +297,31 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
 
   if (desktop) {
     await test.step('hovering a row highlights its district', async () => {
+      const sheet = page.getByTestId(explore.mapSheet);
+      // MAP-hover draws the hover casing under the selection's, so the highlight of a row of the
+      // selected district draws nothing new. A row of another district at the shown level shows
+      // it; with none in the list, a row of the selection itself draws nothing new, and nor does a
+      // row of a special district the selection's list holds through its fallback (a special
+      // district has no outline to highlight). Either may come first, so the row is found by its
+      // district, never taken as the first.
+      const other = sheetRows.find(
+        (row) => row.district.level === 'county' && row.district.id !== selectedDistrict,
+      );
       const before = await mapPixels(page);
-      await page.getByTestId(explore.mapSheet).locator('a[href^="/office/"]').first().hover();
-      await expectMapChanged(page, before);
+      if (other === undefined) {
+        const own = sheetRows.find(
+          (row) => row.district.id === selectedDistrict || row.district.level === 'special',
+        );
+        expect(own, 'a row is of the selected district or a special district').toBeDefined();
+        await sheet
+          .locator(`a[href="/office/${own?.slug ?? ''}"]`)
+          .first()
+          .hover();
+        await expectMapSame(page, before);
+      } else {
+        await sheet.locator(`a[href="/office/${other.slug}"]`).first().hover();
+        await expectMapChanged(page, before);
+      }
       await page.getByTestId(explore.resultsSentence).hover();
       await expectMapSame(page, before);
       await expectNoA11yViolations(page);
@@ -343,9 +337,19 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
         await page.keyboard.press('Tab');
       }
       expect(await focusIsIn(page, explore.map), 'Tab reaches the map').toBe(true);
-      // Enter presses the centre of the map.
+      expect(await focusedStop(page), 'the map itself takes focus').toBe('map');
+      // The map is one stop: the next Tab leaves it, and the only stops on the way to the level
+      // switch are the base map's credit, which the map library draws inside its element.
+      const credits = await tabPastCredits(page, 'Tab');
+      expect(await focusedStop(page), 'the stop after the map is the level switch').toBe('level');
+      expect(await tabPastCredits(page, 'Shift+Tab'), 'the same credit stops going back').toBe(
+        credits,
+      );
+      expect(await focusedStop(page), 'Shift+Tab comes back to the map').toBe('map');
+      // Enter presses the centre of the map and the sheet lists that district's offices.
       await page.keyboard.press('Enter');
       await expect(sheet).toBeVisible();
+      await expect(sheet.locator('a[href^="/office/"]').first()).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(sheet).toHaveCount(0);
       await expect(page.getByTestId(explore.gridList)).toBeVisible();

@@ -254,6 +254,30 @@ describe('the Texas pilot expansion', () => {
     ).toEqual({ contests: [], yearsUnknown: true });
   });
 
+  it('statute pay where the record has it', () => {
+    // No statewide office has a figure: the General Appropriations Act's schedule of exempt
+    // positions gives each listed amount as a rate not to exceed (a ceiling, D-317), and the
+    // Lieutenant Governor is paid as a Senator with no figure of its own. Not known yet.
+    const statewide = run.expand.officeRefs.filter(
+      (ref) => ref.jurisdiction_key === 'state:TX' && ref.origin === 's04-expand',
+    );
+    expect(statewide.map((ref) => ref.template_key).sort()).toEqual([
+      'attorney-general',
+      'comptroller',
+      'governor',
+      'land-commissioner',
+      'lieutenant-governor',
+    ]);
+    for (const ref of statewide) {
+      const office = run.expand.offices.find((o) => o.slug === ref.slug);
+      expect(office, ref.slug).toBeDefined();
+      expect(
+        [office?.pay_kind, office?.pay_amount_cents, office?.pay_annual_cents],
+        ref.slug,
+      ).toEqual([null, null, null]);
+    }
+  });
+
   it('rules_plausible passed', () => {
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
   });

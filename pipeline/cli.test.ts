@@ -168,6 +168,8 @@ describe('the command line', () => {
         'crawl',
         ...AI_COMMAND_NAMES,
         'waves',
+        'filings',
+        'filings replay',
       ].sort(),
     );
   });

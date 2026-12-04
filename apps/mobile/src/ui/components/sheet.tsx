@@ -215,6 +215,8 @@ function CompactSheet({
               role="button"
               label={t('ui.close')}
               feedback="none"
+              // Focus stays inside the frame: a pointer presses the scrim, the keyboard has Escape.
+              focusable={false}
               testID={`${testID}-scrim`}
               onPress={onClose}
             >

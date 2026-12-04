@@ -274,6 +274,11 @@ describe('votesToWin with nothing to go on', () => {
       input({ target: election('midterm_general'), electorateKind: 'party', population18: 30_000 }),
     ],
     ['nothing to go on', input({ target: election('midterm_general') })],
+    ['a population of 0', input({ target: election('midterm_general'), population18: 0 })],
+    [
+      'an electorate count of 0',
+      input({ target: election('midterm_general'), electorateKind: 'members', electorateCount: 0 }),
+    ],
     [
       'approximate geometry',
       input({

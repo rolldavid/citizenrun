@@ -188,7 +188,10 @@ function assembleState(input: StateInputs): {
     ...record(origins, 'offices', expand.offices, 's04-expand', expand.meta),
   ];
   rows.office_powers = [...known.office_powers, ...coops.office_powers, ...expand.office_powers];
-  rows.elections = record(origins, 'elections', expand.elections, 's04-expand', expand.meta);
+  rows.elections = [
+    ...record(origins, 'elections', known.elections, 's02-known', known.meta),
+    ...record(origins, 'elections', expand.elections, 's04-expand', expand.meta),
+  ];
   rows.filing_tracks = record(
     origins,
     'filing_tracks',
@@ -242,13 +245,15 @@ function assembleState(input: StateInputs): {
   for (const power of rows.office_powers) keys.add(`office_powers|${power.source_key}`);
   const facts: Fact[] = [];
   // Stage 6's office facts reach the merge as ordinary facts (PIPE-confidence ranks them).
-  // Stage 7's cash facts on officeholders and stage 11's lean facts on districts likewise.
+  // Stage 7's cash facts on officeholders and stage 11's lean facts on districts likewise, and
+  // stage 8's list facts on offices and officeholders (D-325).
   for (const fact of [
     ...coops.facts,
     ...deadlines.facts,
     ...(input.extractFacts ?? []),
     ...(input.money?.facts ?? []),
     ...(input.lean?.facts ?? []),
+    ...(input.filings?.facts ?? []),
   ]) {
     if (keys.has(`${fact.table}|${fact.key}`)) {
       facts.push(fact);

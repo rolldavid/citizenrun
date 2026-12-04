@@ -50,6 +50,7 @@ function surfaceProps(overrides: Partial<MapSurfaceProps>): MapSurfaceProps {
     maxZoom: 16,
     attributionPosition: 'bottom-right',
     attributionCompact: true,
+    attributionButton: true,
     webStyle: null,
     onStatus: () => undefined,
     handleRef: null,

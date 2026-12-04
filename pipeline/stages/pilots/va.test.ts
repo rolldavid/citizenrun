@@ -13,6 +13,9 @@ import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { officeContests } from '../shared/contests.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
+import { buildKnownBodies } from '../s02-known.ts';
+import { district, knownInput } from '../s02-known.fixtures.ts';
+import type { BOffice } from '@citizenrun/shared';
 import {
   electionsOf,
   loadPilotUnits,
@@ -383,6 +386,65 @@ describe('VA pilot expansion', () => {
       ]);
       expect(electionsOf(run, offices[0]?.slug ?? '')).toEqual([]);
     }
+  });
+
+  it('statute pay where the record has it', async () => {
+    // The Appropriation Act, 2026 Special Session I, chapter 1: Item 1 B.1 for the members of the
+    // General Assembly (the figures in force through January 12, 2028), Items 44 A, 49 and 50 A.1
+    // for the Governor, the Lieutenant Governor and the Attorney General; in cents a year.
+    const actUrl = 'https://budget.lis.virginia.gov/get/budget/5311/HB30/';
+    const statewideExpected: Record<string, number> = {
+      governor: 17_500_000,
+      'lieutenant-governor': 3_632_100,
+      'attorney-general': 15_000_000,
+    };
+    const statewide = run.expand.officeRefs.filter(
+      (ref) => ref.jurisdiction_key === 'state:VA' && ref.origin === 's04-expand',
+    );
+    expect(statewide.map((ref) => ref.template_key).sort()).toEqual(
+      Object.keys(statewideExpected).sort(),
+    );
+    const payOf = (office: BOffice | undefined) => [
+      office?.pay_kind,
+      office?.pay_amount_cents,
+      office?.pay_period,
+      office?.pay_annual_cents,
+      office?.field_meta['pay_annual_cents']?.source_url,
+    ];
+    for (const ref of statewide) {
+      const cents = statewideExpected[ref.template_key ?? ''];
+      expect(payOf(run.expand.offices.find((o) => o.slug === ref.slug)), ref.slug).toEqual([
+        'salary',
+        cents,
+        'year',
+        cents,
+        actUrl,
+      ]);
+    }
+
+    // Stage 2 builds the legislative offices from the same template output.
+    const known = buildKnownBodies(
+      await knownInput({
+        state: 'VA',
+        stateFips: '51',
+        stateName: 'Virginia',
+        districts: [
+          district('VA', 'tiger:sldu:51001', 'State Senate District 1'),
+          district('VA', 'tiger:sldl:51001', 'State Legislative District 1'),
+        ],
+        template: run.template,
+        rules: vaRules,
+      }),
+    );
+    const chamber = (typeId: string) => known.offices.find((o) => o.office_type_id === typeId);
+    expect(payOf(chamber('state-senate'))).toEqual([
+      'salary',
+      1_800_000,
+      'year',
+      1_800_000,
+      actUrl,
+    ]);
+    expect(payOf(chamber('state-house'))).toEqual(['salary', 1_764_000, 'year', 1_764_000, actUrl]);
   });
 
   it('the rules are plausible', () => {

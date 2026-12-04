@@ -5,6 +5,7 @@ import {
   BDistrictFallbackSchema,
   BDistrictSchema,
   BElectionSchema,
+  BFilingSchema,
   BFilingTrackSchema,
   BFormSchema,
   BGeometrySchema,
@@ -25,6 +26,7 @@ import {
 } from '@citizenrun/shared';
 import type {
   BElection,
+  BFiling,
   BFilingTrack,
   BForm,
   BOffice,
@@ -39,7 +41,22 @@ import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import type { Fact } from '../lib/facts.ts';
-import { runStage } from '../lib/runner.ts';
+import { StageMetaSchema, readStageMeta, runStage } from '../lib/runner.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import { datasetFact } from '../filings/cross-check.ts';
+import { runFilings } from '../filings/run.ts';
+import {
+  metaFileName,
+  readPublished,
+  readSourceRows,
+  readSourceSnapshot,
+  rowsSha256,
+  sortFilings,
+  sourceFileKey,
+} from '../filings/state-files.ts';
+import { FilingFetchError } from '../filings/types.ts';
+import type { FilingAdapter } from '../filings/types.ts';
+import { fakeAdapter, filingsRunContext, fixtureParsedFiling } from '../testing/filings.ts';
 import { jurisdiction } from './testing/rows.ts';
 import { loadSlugRegistry, saveSlugRegistry } from '../lib/slug.ts';
 import { OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
@@ -1321,5 +1338,338 @@ describe('the bundle writer at revision 2', () => {
     );
     expect(manifest.assets.some((asset) => asset.kind === 'form')).toBe(false);
     expect(await bucket.getBytes(`bundles/${R2}/forms.ndjson.gz`)).toBeNull();
+  });
+});
+
+// Revision 3: stage 8's filings (PIPE-bundle-writer, B-filings, B-filings-bundle).
+
+const LOADER_R3 = { ...LOADER, schema_revision: 3 };
+const R3 = '20261126T160000Z-full';
+const SHERIFF = 'zz-fixture-county-sheriff';
+const PRECINCT = 'zz-fixture-county-democratic-party-precinct-committee-member';
+const FILED_1 = '2026-11-26T15:10:00.000Z';
+const FILED_2 = '2026-11-26T15:20:00.000Z';
+const ZZ_ADAPTERS = [
+  { id: 'zz-alpha', state: 'ZZ' },
+  { id: 'zz-beta', state: 'ZZ' },
+] as const;
+
+/** A list fact of the kind North Carolina's list gives (seats, term, partisan; D-325). */
+function listFact(key: string, field: 'term_years' | 'partisan', value: number | boolean): Fact {
+  return datasetFact({
+    table: 'offices',
+    key,
+    field,
+    value,
+    sourceUrl: 'https://example.test/zz/candidate-list',
+    quote: `Fixture contest; ${field}=${String(value)}`,
+    checkedAt: FILED_1,
+  });
+}
+
+/** A ZZ list adapter whose one fetch gives `names`, each placed on the sheriff's office, with `facts`; or a refused fetch. */
+function listAdapter(
+  id: string,
+  names: readonly string[] | 'challenge',
+  facts: readonly Fact[] = [],
+): FilingAdapter {
+  return fakeAdapter({
+    id,
+    state: 'ZZ',
+    class: 'single_file',
+    conditional: true,
+    bodies: names === 'challenge' ? [] : [Buffer.from(names.join('\n'))],
+    rows: (raw) => ({
+      rows: Buffer.from(raw)
+        .toString('utf8')
+        .split('\n')
+        .map((name, i) =>
+          fixtureParsedFiling({ name }, { officeHint: SHERIFF, facts: i === 0 ? facts : [] }),
+        ),
+      errors: 0,
+      partyLabels: [],
+      statusLabels: [],
+    }),
+    ...(names === 'challenge'
+      ? { fetch: () => Promise.reject(new FilingFetchError('challenge')) }
+      : {}),
+  });
+}
+
+/** One by-hand filings run of the adapters at `at`, below revision 3 so it publishes nothing. */
+async function runList(bucket: DataBucket, at: string, adapters: readonly FilingAdapter[]) {
+  return runFilings(filingsRunContext({ bucket, now: at }), {
+    sources: adapters.map((adapter) => adapter.id),
+    states: null,
+    fromArchive: false,
+    dryRun: false,
+    adapters,
+    writerRevision: 2,
+  });
+}
+
+/** The ZZ outputs with two list sources, a revision 3 loader and revision 3 deps. */
+async function setupR3(): Promise<{ bucket: DataBucket; deps: BundleDeps }> {
+  const { bucket } = await getTestBucket('data');
+  await writeZzStageOutputs(bucket);
+  await writeLoader(bucket, LOADER_R3);
+  const result = await runList(bucket, FILED_1, [
+    listAdapter(
+      'zz-alpha',
+      ['Fixture Alpha One', 'Fixture Alpha Two'],
+      [listFact(SHERIFF, 'partisan', true), listFact(PRECINCT, 'term_years', 2)],
+    ),
+    listAdapter('zz-beta', ['Fixture Beta One']),
+  ]);
+  expect(result.outcomes.map((outcome) => outcome.outcome)).toEqual(['full', 'full']);
+  return {
+    bucket,
+    deps: zzBundleDeps(await zzTemplatesDir(), {
+      writerRevision: 3,
+      filingAdapters: ZZ_ADAPTERS,
+    }),
+  };
+}
+
+function sha256(bytes: Uint8Array): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+/** Rewrites a source's rows file with `rows`, and its record and `_meta.json` to match, as a run would. */
+async function replaceSourceRows(
+  bucket: DataBucket,
+  source: string,
+  rows: readonly BFiling[],
+): Promise<void> {
+  const body = encodeNdjsonGz(sortFilings(rows));
+  await bucket.putBytes(sourceFileKey('ZZ', source, 'rows'), body, 'application/gzip');
+  const record = await readSourceSnapshot(bucket, 'ZZ', source);
+  const snapshot = Buffer.from(
+    JSON.stringify({ ...record, rows: rows.length, rows_sha256: rowsSha256(rows) }),
+  );
+  await bucket.putBytes(sourceFileKey('ZZ', source, 'snapshot'), snapshot, 'application/json');
+  const meta = await readStageMeta(bucket, 's08-filings', 'ZZ');
+  if (meta === null) expect.fail('no _meta.json');
+  const hashes = new Map([
+    [metaFileName(source, 'rows'), sha256(body)],
+    [metaFileName(source, 'snapshot'), sha256(snapshot)],
+  ]);
+  await bucket.putJson(
+    bucketKeys.stageMeta('s08-filings', 'ZZ'),
+    {
+      ...meta,
+      files: meta.files.map((file) => ({ ...file, sha256: hashes.get(file.name) ?? file.sha256 })),
+    },
+    StageMetaSchema,
+  );
+}
+
+describe('the bundle writer at revision 3', () => {
+  it('below revision 3 the full bundle has no filings file and no filing_sources entry, and published.json is unchanged', async () => {
+    const { bucket } = await setupR3();
+    const deps = zzBundleDeps(await zzTemplatesDir(), {
+      writerRevision: 2,
+      filingAdapters: ZZ_ADAPTERS,
+    });
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R3);
+    expect(manifest.schema_revision).toBe(2);
+    expect(manifest.files.map((file) => file.name)).toEqual([...FULL_FILES]);
+    expect(manifest.filing_sources).toEqual([]);
+    expect(await bucket.getBytes(`bundles/${R3}/filings.ndjson.gz`)).toBeNull();
+    expect(await bucket.getBytes(bucketKeys.filingsPublished())).toBeNull();
+    const coverage = CoverageStatsSchema.parse(await json(bucket, `reports/coverage/${R3}.json`));
+    expect(coverage.states['ZZ']?.filing_adapter).toEqual({
+      id: null,
+      status: 'none',
+      reason: 'no_adapter',
+    });
+    // The list's facts wait for revision 3: the office keeps its template's value and level.
+    const sheriff = (await bundleRows(bucket, R3, 'offices', BOfficeSchema)).find(
+      (row) => row.slug === SHERIFF,
+    );
+    expect(sheriff?.field_meta['partisan']?.confidence).toBe('medium');
+  });
+
+  it("the full bundle carries each source's latest full snapshot", async () => {
+    const { bucket, deps } = await setupR3();
+    await runList(bucket, FILED_2, [listAdapter('zz-alpha', ['Fixture Alpha Three'])]);
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R3);
+    expect(manifest.schema_revision).toBe(3);
+    expect(manifest.files.map((file) => file.name)).toEqual([...FULL_FILES, 'filings']);
+    const rows = await bundleRows(bucket, R3, 'filings', BFilingSchema);
+    expect(rows.map((row) => [row.source, row.raw.name])).toEqual([
+      ['zz-alpha', 'Fixture Alpha Three'],
+      ['zz-beta', 'Fixture Beta One'],
+    ]);
+    expect(rows.every((row) => row.office_hint === SHERIFF)).toBe(true);
+    expect(manifest.files.find((file) => file.name === 'filings')?.rows).toBe(2);
+  });
+
+  it('a source whose newest run failed is carried with its last full rows', async () => {
+    const { bucket, deps } = await setupR3();
+    const failed = await runList(bucket, FILED_2, [listAdapter('zz-alpha', 'challenge')]);
+    expect(failed.outcomes[0]).toMatchObject({ outcome: 'none', reason: 'challenge' });
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const rows = await bundleRows(bucket, R3, 'filings', BFilingSchema);
+    expect(rows.filter((row) => row.source === 'zz-alpha').map((row) => row.raw.name)).toEqual([
+      'Fixture Alpha One',
+      'Fixture Alpha Two',
+    ]);
+    const entry = (await manifestOf(bucket, R3)).filing_sources.find(
+      (source) => source.source === 'zz-alpha',
+    );
+    expect(entry).toEqual({
+      source: 'zz-alpha',
+      state: 'ZZ',
+      snapshot: 'full',
+      fetched_at: FILED_1,
+      rows: 2,
+    });
+  });
+
+  it('the same stage outputs give byte-identical files', async () => {
+    const { bucket, deps } = await setupR3();
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    expect((await runBundle(await context(bucket, T2), NO_RERUN, deps)).status).toBe('published');
+    for (const name of [...FULL_FILES, 'filings']) {
+      const a = await bucket.getBytes(`bundles/20261126T160000Z-full/${name}.ndjson.gz`);
+      const b = await bucket.getBytes(`bundles/20261126T160001Z-full/${name}.ndjson.gz`);
+      expect(a, name).not.toBeNull();
+      expect(Buffer.from(a ?? []).equals(Buffer.from(b ?? [])), name).toBe(true);
+    }
+    const sources = async (version: string) => (await manifestOf(bucket, version)).filing_sources;
+    expect(await sources('20261126T160001Z-full')).toEqual(await sources('20261126T160000Z-full'));
+  });
+
+  it('a filings row with an address fails the bundle', async () => {
+    const { bucket, deps } = await setupR3();
+    const read = await readSourceRows(bucket, 'ZZ', 'zz-beta');
+    const [row] = read?.rows ?? [];
+    expect(row).toBeDefined();
+    if (row === undefined) return;
+    await replaceSourceRows(bucket, 'zz-beta', [
+      { ...row, raw: { ...row.raw, jurisdiction_text: 'Fixture 123 Main Street' } },
+    ]);
+    const { lines, log } = captureLogger();
+    const result = await runBundle({ ...(await context(bucket, T1)), log }, FULL, deps);
+    expect(result).toMatchObject({ status: 'stopped', reason: 'checks_failed' });
+    expect(result.status === 'stopped' ? result.failed : []).toEqual(['personal_data']);
+    await expectNothingPublished(bucket);
+    expect(lines.some((line) => line.raw.includes('Main Street'))).toBe(false);
+    expect(await bucket.getBytes(bucketKeys.filingsPublished())).toBeNull();
+  });
+
+  it('filing_sources lists each carried source', async () => {
+    const { bucket, deps } = await setupR3();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    expect((await manifestOf(bucket, R3)).filing_sources).toEqual([
+      { source: 'zz-alpha', state: 'ZZ', snapshot: 'full', fetched_at: FILED_1, rows: 2 },
+      { source: 'zz-beta', state: 'ZZ', snapshot: 'full', fetched_at: FILED_1, rows: 1 },
+    ]);
+  });
+
+  it('a state with no s08 output adds no filings row and no filing_sources entry', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeZzStageOutputs(bucket);
+    await writeLoader(bucket, LOADER_R3);
+    const deps = zzBundleDeps(await zzTemplatesDir(), { writerRevision: 3, filingAdapters: [] });
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R3);
+    expect(manifest.files.find((file) => file.name === 'filings')?.rows).toBe(0);
+    expect(await bundleRows(bucket, R3, 'filings', BFilingSchema)).toEqual([]);
+    expect(manifest.filing_sources).toEqual([]);
+    expect(await bucket.getBytes(bucketKeys.filingsPublished())).toBeNull();
+    const coverage = CoverageStatsSchema.parse(await json(bucket, `reports/coverage/${R3}.json`));
+    expect(coverage.states['ZZ']?.filing_adapter).toEqual({
+      id: null,
+      status: 'none',
+      reason: null,
+    });
+  });
+
+  it('NC facts reach offices through confidence', async () => {
+    const { bucket, deps } = await setupR3();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    const offices = await bundleRows(bucket, R3, 'offices', BOfficeSchema);
+    // Agreeing with the grounded template value, the list makes it high.
+    const sheriff = offices.find((row) => row.slug === SHERIFF);
+    expect(sheriff?.partisan).toBe(true);
+    expect(sheriff?.field_meta['partisan']?.confidence).toBe('high');
+    // Where the template had no value, the list's value is the office's, quoted from the list.
+    const precinct = offices.find((row) => row.slug === PRECINCT);
+    expect(precinct?.term_years).toBe(2);
+    expect(precinct?.field_meta['term_years']?.source_url).toBe(
+      'https://example.test/zz/candidate-list',
+    );
+  });
+
+  it("published.json records the full bundle's version", async () => {
+    const { bucket, deps } = await setupR3();
+    const puts: string[] = [];
+    const recording: DataBucket = {
+      ...bucket,
+      putJson: (key, value, schema) => {
+        puts.push(key);
+        return bucket.putJson(key, value, schema);
+      },
+    };
+    await runBundle({ ...(await context(bucket, T1)), bucket: recording }, NO_RERUN, deps);
+    expect(puts.indexOf(bucketKeys.filingsPublished())).toBeGreaterThan(
+      puts.indexOf('bundles/index/full.json'),
+    );
+    const published = await readPublished(bucket);
+    const alpha = await readSourceSnapshot(bucket, 'ZZ', 'zz-alpha');
+    expect(Object.keys(published)).toEqual(['zz-alpha', 'zz-beta']);
+    expect(published['zz-alpha']).toMatchObject({
+      state: 'ZZ',
+      rows: 2,
+      rows_sha256: alpha?.rows_sha256,
+      version: R3,
+    });
+    expect(published['zz-beta']?.version).toBe(R3);
+    // An hourly run that finds the same rows then publishes nothing.
+    const again = await runList(bucket, FILED_2, [
+      listAdapter(
+        'zz-alpha',
+        ['Fixture Alpha One', 'Fixture Alpha Two'],
+        [listFact(SHERIFF, 'partisan', true), listFact(PRECINCT, 'term_years', 2)],
+      ),
+    ]);
+    expect(again.changedSources).toEqual([]);
+  });
+
+  it('coverage names the adapter and its failure reason', async () => {
+    const { bucket, deps } = await setupR3();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    const first = CoverageStatsSchema.parse(await json(bucket, `reports/coverage/${R3}.json`));
+    expect(first.states['ZZ']?.filing_adapter).toEqual({
+      id: 'zz-alpha',
+      status: 'adapter',
+      reason: null,
+    });
+    await runList(bucket, FILED_2, [listAdapter('zz-alpha', 'challenge')]);
+    await runBundle(await context(bucket, T2), NO_RERUN, deps);
+    const second = CoverageStatsSchema.parse(
+      await json(bucket, 'reports/coverage/20261126T160001Z-full.json'),
+    );
+    expect(second.states['ZZ']?.filing_adapter).toEqual({
+      id: 'zz-alpha',
+      status: 'adapter',
+      reason: 'challenge',
+    });
+  });
+
+  it('with a loader at revision 2 the writer refuses with loader_too_old', async () => {
+    const { bucket, deps } = await setupR3();
+    await writeLoader(bucket, LOADER_R2);
+    expect(await runBundle(await context(bucket, T1), FULL, deps)).toEqual({
+      status: 'stopped',
+      reason: 'loader_too_old',
+      failed: [],
+    });
+    await expectNothingPublished(bucket);
+    expect(await bucket.getBytes(bucketKeys.filingsPublished())).toBeNull();
   });
 });

@@ -45,11 +45,13 @@ import {
   cameraPadding,
   decideCameraRequest,
   durationOf,
+  legendLift,
   regionAtOpen,
   regionMaxBounds,
   selectionMove,
 } from './camera';
 import type { RequestDecision } from './camera';
+import { AttributionButton } from './controls/attribution-button';
 import { CentreMark } from './controls/centre-mark';
 import { HoverTooltip } from './controls/hover-tooltip';
 import { JumpControl } from './controls/jump-control';
@@ -116,6 +118,9 @@ const TOP_ROW: ViewStyle = {
   gap: space.x2,
 };
 const TOP_LEFT: ViewStyle = { flexShrink: 1, alignItems: 'flex-start', gap: space.x1 };
+// No wider than the row, so on a narrow map the level switch gives up the room at its cells' sides
+// instead of running past the map's edge.
+const SWITCH_BOX: ViewStyle = { maxWidth: '100%' };
 const TOP_RIGHT: ViewStyle = {
   flexShrink: 0,
   marginLeft: 'auto',
@@ -128,6 +133,8 @@ const LEGEND_CORNER: ViewStyle = {
   right: mapStyle.controlInset,
   alignItems: 'flex-start',
 };
+// MAP-attribution: the credit keeps the corner the library's own control has on the web.
+const CREDIT_CORNER: ViewStyle = { position: 'absolute', right: mapStyle.controlInset };
 const STATUS_LINE: ViewStyle = {
   paddingVertical: space.pip,
   paddingHorizontal: space.x2,
@@ -216,13 +223,15 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const lastSeq = useRef<number | null>(null);
   const pendingJump = useRef<{ area: MapArea; target: RegionTarget } | null>(null);
   const seen = useRef({ level, selection });
+  // How many camera moves have ended: a view read before a move ended is not put over that move's.
+  const moves = useRef(0);
 
   const [area, setArea] = useState<MapArea>(() =>
     regionAtOpen(home, coverage.areas, sessionViewport),
   );
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [topRowHeight, setTopRowHeight] = useState(0);
-  const [legendHeight, setLegendHeight] = useState(0);
+  const [legend, setLegend] = useState({ width: 0, height: 0 });
   const [camera, setCamera] = useState<{ zoom: number; bounds: LngLatBounds } | null>(null);
   const [status, setStatus] = useState<Status>({ kind: 'loading' });
   // The surface that has shown a style: camera moves wait for it, because a map that is still
@@ -271,6 +280,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
 
   const compact = breakpoint === 'compact';
   const zoomButtonsShown = map.hoverSupported && !compact;
+  // On a narrow map the legend stands above the credit, and the camera keeps clear of both.
+  const lift = size === null ? 0 : legendLift(size.width, legend.width);
+  const legendHeight = legend.height + lift;
   const padding = useMemo(
     () => cameraPadding({ insets, topRowHeight, legendHeight, zoomButtonsShown }),
     [insets, topRowHeight, legendHeight, zoomButtonsShown],
@@ -441,6 +453,22 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     core.hover(target, hit !== null && target !== null ? hit.point : null);
   };
 
+  /**
+   * MAP-states: the surface reports its camera only when a move ends, so the view it opened on is
+   * read once. Without it a map opened below the level's first zoom would say nothing until moved.
+   */
+  const readOpeningCamera = async (): Promise<void> => {
+    const handle = surface.current;
+    if (handle === null) return;
+    const before = moves.current;
+    try {
+      const view = await handle.getCamera();
+      if (moves.current === before) setCamera({ zoom: view.zoom, bounds: view.bounds });
+    } catch {
+      // A surface that cannot answer says so through its status.
+    }
+  };
+
   const onStatus = (next: MapStatus): void => {
     switch (next.kind) {
       case 'loading':
@@ -453,6 +481,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         // A style reload clears every feature state: the hover and the highlight are set again.
         syncFeatureStates(level, true);
         onStateChange('ready');
+        void readOpeningCamera();
         return;
       case 'error':
         if (next.code === 'map.webgl_unavailable') {
@@ -467,6 +496,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   };
 
   const onCameraIdle = (next: MapCamera): void => {
+    moves.current += 1;
     setCamera({ zoom: next.zoom, bounds: next.bounds });
     core.cameraIdle({ bounds: next.bounds, zoom: next.zoom, area }, onViewportChange);
   };
@@ -657,6 +687,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             interactiveLayerIds={interactive}
             attributionPosition="bottom-right"
             attributionCompact={size.width < ATTRIBUTION_FULL_FROM}
+            attributionButton={!map.ownAttribution}
             webStyle={webStyle}
             renderMode="default"
             accessibilityLabel={t('explore:map.label')}
@@ -714,6 +745,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       <View style={TOP_ROW} pointerEvents="box-none">
         <View style={TOP_LEFT} pointerEvents="box-none">
           <View
+            style={SWITCH_BOX}
             onLayout={(event) => {
               setTopRowHeight(event.nativeEvent.layout.height);
             }}
@@ -753,12 +785,15 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         </View>
       </View>
       <View
-        style={[LEGEND_CORNER, { bottom: insets.bottom + mapStyle.controlInset }]}
+        style={[LEGEND_CORNER, { bottom: insets.bottom + mapStyle.controlInset + lift }]}
         pointerEvents="box-none"
       >
         <View
           onLayout={(event) => {
-            setLegendHeight(event.nativeEvent.layout.height);
+            const { width, height } = event.nativeEvent.layout;
+            setLegend((before) =>
+              before.width === width && before.height === height ? before : { width, height },
+            );
           }}
         >
           <Legend
@@ -771,6 +806,11 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
           />
         </View>
       </View>
+      {map.ownAttribution ? (
+        <View style={[CREDIT_CORNER, { bottom: insets.bottom + mapStyle.controlInset }]}>
+          <AttributionButton />
+        </View>
+      ) : null}
       {snapshot.tooltip === null || size === null ? null : (
         <HoverTooltip
           target={snapshot.tooltip.target}

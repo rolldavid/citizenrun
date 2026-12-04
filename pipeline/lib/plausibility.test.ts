@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   checkAgainstTemplate,
   checkDateInRange,
+  checkElectionDateInRange,
   checkFee,
   checkHours,
   checkPay,
@@ -80,6 +81,38 @@ describe('checkDateInRange', () => {
   it('a string that is not a calendar date fails', () => {
     expect(checkDateInRange('2027-02-30', today)?.check).toBe('date_in_range');
     expect(checkDateInRange('03/02/2027', today)?.check).toBe('date_in_range');
+  });
+});
+
+describe('checkElectionDateInRange', () => {
+  const today = '2026-12-02';
+
+  it('a class 2 Senate general in 2032 (term 6) is in range', () => {
+    expect(checkElectionDateInRange('2032-11-02', today, 6)).toBeNull();
+    expect(checkElectionDateInRange('2033-12-02', today, 6)).toBeNull();
+    expect(checkElectionDateInRange('2033-12-03', today, 6)?.check).toBe('date_in_range');
+  });
+
+  it("a 12-year judicial term's next election 12 years out is in range", () => {
+    expect(checkElectionDateInRange('2038-11-02', today, 12)).toBeNull();
+  });
+
+  it('an election 7 years out for a 4-year office fails', () => {
+    expect(checkElectionDateInRange('2033-11-08', today, 4)).toEqual({
+      check: 'date_in_range',
+      detail: '2033-11-08 is outside 2021-12-02 to 2031-12-02',
+    });
+  });
+
+  it('with no term the 5-year rule applies, and the earliest bound is always 5 years', () => {
+    expect(checkElectionDateInRange('2031-12-02', today, null)).toBeNull();
+    expect(checkElectionDateInRange('2031-12-03', today, null)?.check).toBe('date_in_range');
+    expect(checkElectionDateInRange('2021-12-01', today, 12)?.check).toBe('date_in_range');
+  });
+
+  it('non-election dates keep the 5-year rule', () => {
+    expect(checkDateInRange('2032-11-02', today)?.check).toBe('date_in_range');
+    expect(checkDateInRange('2031-12-02', today)).toBeNull();
   });
 });
 

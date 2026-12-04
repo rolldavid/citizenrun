@@ -294,6 +294,29 @@ export type PublicDeclarationView = z.infer<typeof PublicDeclarationViewSchema>;
 // ---------------------------------------------------------------------------------------------------
 // Offices
 
+/** The office's newest general result (L-office-summary step 8b, D-940). */
+export const OfficeLastResultSchema = z
+  .object({
+    resultId: z.uuid(),
+    electionDate: IsoDateSchema,
+    totalVotes: nullableInt,
+    /** The lowest winning total for a multi-seat race. */
+    winnerVotes: nullableInt,
+    /** Null when nobody lost. */
+    marginVotes: nullableInt,
+    /** 100 x marginVotes / totalVotes to one decimal (L-rounding); null when either is null or totalVotes is 0. */
+    marginPoints: z.number().nullable(),
+    /** False: the winner ran unopposed. */
+    contested: z.boolean().nullable(),
+    /** False renders "unofficial" (D-322). */
+    certified: z.boolean(),
+    sourceUrl: nullableText,
+    checkedAt: InstantSchema.nullable(),
+  })
+  .meta({ id: 'OfficeLastResult' });
+
+export type OfficeLastResult = z.infer<typeof OfficeLastResultSchema>;
+
 /** Card-level office data with the viewer's flags (L-office-summary). */
 export const OfficeSummarySchema = z
   .object({
@@ -353,6 +376,7 @@ export const OfficeSummarySchema = z
     featuredOfficeholder: PersonSummarySchema.nullable(),
     featuredHolderSince: nullableDate,
     openSeat: z.enum(['vacant', 'term_limited', 'not_running']).nullable(),
+    lastResult: OfficeLastResultSchema.nullable(),
     fieldMeta: z.object({
       payAnnualCents: FieldMetaSchema.optional(),
       payAmountCents: FieldMetaSchema.optional(),

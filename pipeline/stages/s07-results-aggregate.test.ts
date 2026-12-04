@@ -208,6 +208,100 @@ describe('values', () => {
     ]);
   });
 
+  it.each([
+    // The rows the state files write as candidates, with a winner's or runner-up's count.
+    ['TOTAL BALLOTS CAST', 1000],
+    ['Total Ballots Cast', 1000],
+    ['CONTEST TOTAL', 1000],
+    ['CONTEST TOTALS', 50],
+    ['CAST VOTES', 0],
+    ['NOT ASSIGNED', 10],
+    ['BLANK BALLOTS', 0],
+    ['BLANK/VOID', 10],
+    ['UNDERVOTES-VOIDS', 10],
+    ['NO CANDIDATE', 0],
+    ['NONE OF THESE CANDIDATES', 20],
+    ['PUBLIC COUNTER', 800],
+    ['ABSENTEE / MILITARY', 40],
+    ['AFFIDAVIT', 10],
+    ['FEDERAL', 5],
+    ['SPECIAL VOTES', 1],
+    ['MANUALLY COUNTED EMERGENCY', 1],
+  ] as const)('%s is never a candidate and never counted', (marker, votes) => {
+    const tally = new ContestTally('zz-fixture-office', '2024-11-05', 'general', null);
+    for (const [candidate, v] of [
+      ['Fixture Alpha', 600],
+      [marker, votes],
+      ['Fixture Bravo', 300],
+    ] as const) {
+      tally.add({ candidate, votes: v, writein: false, magnitude: 1, party: null });
+    }
+    const row = built(tally.input());
+    expect(row).toMatchObject({
+      total_votes: 900,
+      winner_votes: 600,
+      margin_votes: 300,
+      contested: true,
+    });
+    expect(row.candidates?.map((c) => [c.name, c.winner])).toEqual([
+      ['Fixture Alpha', true],
+      ['Fixture Bravo', false],
+    ]);
+  });
+
+  it('an unopposed winner with a BLANK BALLOTS row is uncontested', () => {
+    const tally = new ContestTally('zz-fixture-office', '2024-11-05', 'general', null);
+    tally.add({
+      candidate: 'Fixture Alpha',
+      votes: 600,
+      writein: false,
+      magnitude: 1,
+      party: null,
+    });
+    tally.add({ candidate: 'BLANK BALLOTS', votes: 0, writein: false, magnitude: 1, party: null });
+    expect(built(tally.input())).toMatchObject({
+      contested: false,
+      margin_votes: null,
+      total_votes: 600,
+    });
+  });
+
+  it.each(['WRITE IN VOTES', 'OTHERS', 'All Others', 'MISC'])(
+    '%s counts only in total_votes',
+    (writein) => {
+      const tally = new ContestTally('zz-fixture-office', '2024-11-05', 'general', null);
+      for (const [candidate, v] of [
+        ['Fixture Alpha', 600],
+        ['Fixture Bravo', 300],
+        [writein, 20],
+      ] as const) {
+        tally.add({ candidate, votes: v, writein: false, magnitude: 1, party: null });
+      }
+      const row = built(tally.input());
+      expect(row.total_votes).toBe(920);
+      expect(row.candidates?.map((c) => c.name)).toEqual(['Fixture Alpha', 'Fixture Bravo']);
+    },
+  );
+
+  it('a count line no list names skips the contest', () => {
+    for (const name of [
+      'GRAND TOTAL',
+      'Provisional Ballots',
+      'REJECTED BALLOTS',
+      'Overvotes Cast',
+    ]) {
+      expect(buildResult(contest({ [name]: 1000, 'Fixture A': 600, 'Fixture B': 400 }), X)).toEqual(
+        { skip: 'marker' },
+      );
+    }
+    // Names that only hold a marker's letters stay candidates.
+    const row = built(contest({ 'Fixture Blankenburg': 600, 'Fixture Underwood': 400 }));
+    expect(row.candidates?.map((c) => c.name)).toEqual([
+      'Fixture Blankenburg',
+      'Fixture Underwood',
+    ]);
+  });
+
   it('a write-in who wins is listed and one who loses is not', async () => {
     const zz = await readFile(join(FIXTURES, 'zz-medsl.fixtures.csv'), 'utf8');
     const rows = (await rowsOf(zz, 'ZZ')).filter((row) => row.district === '004');

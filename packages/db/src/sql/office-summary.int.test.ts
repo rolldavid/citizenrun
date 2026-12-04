@@ -15,6 +15,7 @@ import {
   insertOffice,
   insertOfficeholder,
   insertPerson,
+  insertResult,
   insertUser,
   setOfficeIssues,
   setUserIssues,
@@ -546,6 +547,136 @@ describe('officeSummaryRows', () => {
       filingFeeCents: null,
       costToRunCents: null,
       ease: null,
+    });
+  });
+
+  it('no result gives no last result', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    // Another office's general is never read for this one.
+    await insertResult(db, { electionDate: '2024-11-05', certified: true, totalVotes: 900 });
+    expect(await rowFor(db, office.id)).toMatchObject({
+      lastResultId: null,
+      lastResultElectionDate: null,
+      lastResultTotalVotes: null,
+      lastResultWinnerVotes: null,
+      lastResultMarginVotes: null,
+      lastResultContested: null,
+      lastResultCertified: null,
+      lastResultSourceUrl: null,
+      lastResultCheckedAt: null,
+    });
+  });
+
+  it('the newest general wins', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    await insertResult(db, { officeId: office.id, electionDate: '2022-11-08', certified: true });
+    const newest = await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2024-11-05',
+      certified: true,
+      totalVotes: 10000,
+      winnerVotes: 5615,
+      marginVotes: 1230,
+      contested: true,
+      sourceUrl: 'https://example.test/fixture-results',
+      checkedAt: new Date('2027-01-15T10:00:00.000Z'),
+    });
+    // A primary, a runoff and a special are never the last result, however new.
+    await insertResult(db, { officeId: office.id, electionDate: '2026-06-02', kind: 'primary' });
+    await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2026-12-01',
+      kind: 'general_runoff',
+    });
+    await insertResult(db, { officeId: office.id, electionDate: '2026-03-03', kind: 'special' });
+    expect(await rowFor(db, office.id)).toMatchObject({
+      lastResultId: newest.id,
+      lastResultElectionDate: '2024-11-05',
+      lastResultTotalVotes: 10000,
+      lastResultWinnerVotes: 5615,
+      lastResultMarginVotes: 1230,
+      lastResultContested: true,
+      lastResultCertified: true,
+      lastResultSourceUrl: 'https://example.test/fixture-results',
+      lastResultCheckedAt: '2027-01-15T10:00:00.000Z',
+    });
+  });
+
+  it('certified first on a date', async () => {
+    const db = getTestDb();
+    // Two generals of one office on one date need different parties (results_contest_key), so:
+    // a 2024 general uncertified and a 2022 certified give the 2024 one (newest first, then certified).
+    const office = await insertOffice(db);
+    const newer = await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2024-11-05',
+      certified: false,
+    });
+    await insertResult(db, { officeId: office.id, electionDate: '2022-11-08', certified: true });
+    const row = await rowFor(db, office.id);
+    expect(row.lastResultId).toBe(newer.id);
+    expect(row.lastResultCertified).toBe(false);
+    // On one date, the certified row comes first.
+    const split = await insertOffice(db);
+    await insertResult(db, {
+      officeId: split.id,
+      electionDate: '2024-11-05',
+      party: null,
+      certified: false,
+    });
+    const certified = await insertResult(db, {
+      officeId: split.id,
+      electionDate: '2024-11-05',
+      party: 'fixture',
+      certified: true,
+    });
+    expect((await rowFor(db, split.id)).lastResultId).toBe(certified.id);
+  });
+
+  it('unopposed', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2024-11-05',
+      totalVotes: 31250,
+      winnerVotes: 31250,
+      marginVotes: null,
+      contested: false,
+      certified: true,
+    });
+    expect(await rowFor(db, office.id)).toMatchObject({
+      lastResultTotalVotes: 31250,
+      lastResultWinnerVotes: 31250,
+      lastResultMarginVotes: null,
+      lastResultContested: false,
+      lastResultCertified: true,
+      lastResultSourceUrl: null,
+      lastResultCheckedAt: null,
+    });
+  });
+
+  it('not gated on an election', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    // Only a past election, so no next election is picked.
+    await insertElection(db, { officeId: office.id, electionDate: '2024-11-05' });
+    const result = await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2024-11-05',
+      certified: true,
+      totalVotes: 4100,
+      marginVotes: 300,
+    });
+    const row = await rowFor(db, office.id);
+    expect(row.nextElectionId).toBeNull();
+    expect(row.electionCandidates).toEqual([]);
+    expect(row).toMatchObject({
+      lastResultId: result.id,
+      lastResultTotalVotes: 4100,
+      lastResultMarginVotes: 300,
     });
   });
 

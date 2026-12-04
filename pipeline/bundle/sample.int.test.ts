@@ -7,6 +7,7 @@ import {
   BDistrictFallbackSchema,
   BDistrictSchema,
   BElectionSchema,
+  BFilingSchema,
   BFilingTrackSchema,
   BFormSchema,
   BGeometrySchema,
@@ -24,10 +25,11 @@ import {
   BundleManifestSchema,
   BundlePointerSchema,
 } from '@citizenrun/shared';
-import type { BDistrict, BForm, BGeometry, BundleManifest } from '@citizenrun/shared';
+import type { BDistrict, BFiling, BForm, BGeometry, BundleManifest } from '@citizenrun/shared';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { z } from 'zod';
+import { buildFilingRows } from '../filings/run.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { NO_FETCHER } from '../lib/runner.ts';
@@ -37,6 +39,7 @@ import { writeParsedListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { captureLogger } from '../testing/capture-log.ts';
+import { fixtureParsedFiling } from '../testing/filings.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import { FULL_FILES, emptyRows } from './assemble.ts';
 import type { AssembledRows, FullFileName } from './assemble.ts';
@@ -324,10 +327,17 @@ function fixtureResult(slug: string): AssembledRows['results'][number] {
   };
 }
 
+/** A revision 3 source bundle's filings file and its manifest's `filing_sources`. */
+type SourceFilings = {
+  readonly rows: readonly BFiling[];
+  readonly sources: BundleManifest['filing_sources'];
+};
+
 async function writeSource(
   bucket: DataBucket,
   ctx: RunContext,
   forms: readonly BForm[] = DEFAULT_FORMS,
+  filings: SourceFilings | null = null,
 ): Promise<void> {
   const rows: AssembledRows = emptyRows();
   const shapes: BGeometry[] = [];
@@ -460,6 +470,22 @@ async function writeSource(
       rows: encoded.rows,
     });
   }
+  if (filings !== null) {
+    const encoded = encodeFile(filings.rows, BFilingSchema, 'filings');
+    await bucket.putBytes(
+      bucketKeys.bundleFile(FULL_VERSION, 'filings.ndjson.gz'),
+      encoded.bytes,
+      'application/gzip',
+    );
+    files.push({
+      name: 'filings',
+      state: null,
+      path: 'filings.ndjson.gz',
+      sha256: encoded.sha256,
+      bytes: encoded.bytes.byteLength,
+      rows: encoded.rows,
+    });
+  }
   const geometry = encodeFile(shapes, BGeometrySchema, 'geometry');
   await bucket.putBytes(
     bucketKeys.bundleFile(GEOMETRY_VERSION, 'geometry/ZZ.ndjson.gz'),
@@ -489,7 +515,7 @@ async function writeSource(
   const base = {
     format: 'citizenrun-bundle',
     schema_version: 1,
-    schema_revision: SOURCE_REVISION,
+    schema_revision: filings === null ? SOURCE_REVISION : 3,
     created_at: '2026-11-26T12:00:00.000Z',
     git_sha: '1'.repeat(40),
     states: ['ZZ'],
@@ -547,6 +573,7 @@ async function writeSource(
     geometry_version: GEOMETRY_VERSION,
     tiger_vintage: null,
     files,
+    filing_sources: filings?.sources ?? [],
     assets: assets.sort((a, b) => Buffer.compare(Buffer.from(a.path), Buffer.from(b.path))),
     two_source_fields: 0,
     coverage_path: `../../reports/coverage/${FULL_VERSION}.json`,
@@ -603,10 +630,11 @@ async function tempDir(): Promise<string> {
 
 async function setup(
   forms: readonly BForm[] = DEFAULT_FORMS,
+  filings: SourceFilings | null = null,
 ): Promise<{ bucket: DataBucket; ctx: (now?: Date) => RunContext }> {
   const { bucket } = await getTestBucket('data');
   const ctx = (now = NOW) => fixtureContext({ bucket, fetcher: NO_FETCHER, now });
-  await writeSource(bucket, ctx(), forms);
+  await writeSource(bucket, ctx(), forms, filings);
   return { bucket, ctx };
 }
 
@@ -1070,5 +1098,124 @@ describe('buildSample forms', () => {
       await readFile(join(plain, 'README.md'), 'utf8'),
     );
     expect(second.lines.some((l) => l.parsed['event'] === 'sample.no_fillable_form')).toBe(false);
+  });
+});
+
+describe('buildSample filings', () => {
+  // ZZ and YY stand for the sample's two states (North Carolina and Washington); XX is another state.
+  const STATES = { states: ['ZZ', SECOND] } as const;
+  const FETCHED = '2026-11-26T09:00:00.000Z';
+
+  /** Rows of one source and state, each `[name, office hint]`, keyed as the runner keys them. */
+  function filings(
+    state: string,
+    source: string,
+    rows: readonly (readonly [string, string | null])[],
+  ): BFiling[] {
+    return buildFilingRows(
+      { id: source, state },
+      {
+        rows: rows.map(([name, officeHint]) => fixtureParsedFiling({ name }, { officeHint })),
+        errors: 0,
+        partyLabels: [],
+        statusLabels: [],
+      },
+    ).rows;
+  }
+
+  function entry(source: string, state: string, rows: number) {
+    return { source, state, snapshot: 'full' as const, fetched_at: FETCHED, rows };
+  }
+
+  async function filingsOf(dir: string): Promise<BFiling[]> {
+    return (await ndjson(join(dir, 'full', 'filings.ndjson.gz'))).map((row) =>
+      BFilingSchema.parse(row),
+    );
+  }
+
+  const ZZ_ROWS = filings('ZZ', 'zz-list', [
+    ['Fixture Kept County', 'zz-fixture-county-commission'],
+    ['Fixture Kept Governor', 'zz-governor'],
+    ['Fixture Far County', 'zz-fixture-far-county-commission'],
+    ['Fixture Unplaced', null],
+  ]);
+  const YY_ROWS = filings(SECOND, 'yy-list', [
+    ['Fixture Second Governor', 'zz-governor'],
+    ['Fixture Second Far', 'zz-us-house-3'],
+  ]);
+  const XX_ROWS = filings('XX', 'xx-list', [['Fixture Other State', 'zz-governor']]);
+
+  it('filings whose office_hint names a kept office are kept and the others dropped', async () => {
+    const { ctx } = await setup(DEFAULT_FORMS, {
+      rows: [...ZZ_ROWS, ...YY_ROWS, ...XX_ROWS],
+      sources: [entry('xx-list', 'XX', 1), entry('yy-list', SECOND, 2), entry('zz-list', 'ZZ', 4)],
+    });
+    const dir = await tempDir();
+    const result = await buildSample(ctx(), options(dir, STATES));
+    const kept = await filingsOf(dir);
+    expect(kept.map((row) => row.raw.name)).toEqual([
+      'Fixture Second Governor',
+      'Fixture Kept County',
+      'Fixture Kept Governor',
+    ]);
+    const full = await manifest(dir, 'full');
+    expect(full.schema_revision).toBe(3);
+    expect(full.files.map((file) => file.name)).toEqual([...FULL_FILES, 'filings']);
+    expect(full.files.find((file) => file.name === 'filings')?.rows).toBe(3);
+    expect(result.rows['filings']).toBe(3);
+    // Every kept filing names an office of the sample.
+    const offices = new Set((await sampleRows(dir)).offices.map((row) => row.slug));
+    expect(kept.every((row) => row.office_hint !== null && offices.has(row.office_hint))).toBe(
+      true,
+    );
+  });
+
+  it('filing_sources rows are recomputed and their fetched_at copied', async () => {
+    const { ctx } = await setup(DEFAULT_FORMS, {
+      rows: [...ZZ_ROWS, ...YY_ROWS, ...XX_ROWS],
+      sources: [
+        entry('xx-list', 'XX', 1),
+        entry('yy-list', SECOND, 2),
+        { ...entry('zz-list', 'ZZ', 4), fetched_at: '2026-11-25T21:30:00.000Z' },
+      ],
+    });
+    const dir = await tempDir();
+    await buildSample(ctx(), options(dir, STATES));
+    const full = await manifest(dir, 'full');
+    expect(full.filing_sources).toEqual([
+      entry('yy-list', SECOND, 1),
+      { ...entry('zz-list', 'ZZ', 2), fetched_at: '2026-11-25T21:30:00.000Z' },
+    ]);
+    // The geometry manifest carries no filing source.
+    expect((await manifest(dir, 'geometry')).filing_sources).toEqual([]);
+  });
+
+  it("a source bundle with filings of one state gives a sample with that state's filings only", async () => {
+    const { ctx } = await setup(DEFAULT_FORMS, {
+      rows: ZZ_ROWS,
+      sources: [entry('zz-list', 'ZZ', 4)],
+    });
+    const dir = await tempDir();
+    await buildSample(ctx(), options(dir, STATES));
+    const kept = await filingsOf(dir);
+    expect(kept.map((row) => row.state)).toEqual(['ZZ', 'ZZ']);
+    expect((await manifest(dir, 'full')).filing_sources).toEqual([entry('zz-list', 'ZZ', 2)]);
+
+    // Two runs on the same source give the same filings file.
+    const again = await tempDir();
+    await buildSample(ctx(LATER), options(again, STATES));
+    expect(await readFile(join(again, 'full', 'filings.ndjson.gz'))).toEqual(
+      await readFile(join(dir, 'full', 'filings.ndjson.gz')),
+    );
+  });
+
+  it('a source bundle below revision 3 gives a sample with no filings file', async () => {
+    const { ctx } = await setup();
+    const dir = await tempDir();
+    await buildSample(ctx(), options(dir, STATES));
+    const full = await manifest(dir, 'full');
+    expect(full.files.map((file) => file.name)).toEqual([...FULL_FILES]);
+    expect(full.filing_sources).toEqual([]);
+    expect(await filesOf(dir, 'full')).not.toContain('full/filings.ndjson.gz');
   });
 });

@@ -11,6 +11,7 @@ const KNOWN = {
   illustration: 'county-treasurer',
   title: 'County Treasurer',
   line: 'Fixture Wren County, ZZ · pays $52,900 a year',
+  result: null,
   deadline: 'closes Fri, Nov 27',
   flag: null,
   tag: null,
@@ -101,6 +102,23 @@ export const STATES = {
     line: 'Only you can see this',
     href: '/office/fixture-water-quality-district-seat-4/run',
     testID: 'gallery.office-row-running-long-title',
+  },
+  // A last general on record: one more line under the row line.
+  wonBy: {
+    ...KNOWN,
+    result: 'Won by 10.4 points (5,400 votes) in 2024.',
+    testID: 'gallery.office-row-won-by',
+  },
+  unopposed: {
+    ...KNOWN,
+    result: 'The winner ran unopposed in 2024.',
+    testID: 'gallery.office-row-unopposed',
+  },
+  // A count that is not certified yet says so in the sentence, which wraps and is never cut.
+  wonByUnofficial: {
+    ...KNOWN,
+    result: 'Won by 10.4 points (5,400 votes) in 2024, unofficial.',
+    testID: 'gallery.office-row-won-by-unofficial',
   },
 } as const satisfies Readonly<Record<string, OfficeRowProps>>;
 

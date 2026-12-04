@@ -103,6 +103,7 @@ const state: {
   camera: MapCamera;
   hover: boolean;
   keyboard: boolean;
+  ownAttribution: boolean;
   lastProps: MapFakeProps | null;
   lastSurfaceProps: MapFakeSurfaceProps | null;
   mounted: MapSurfaceProps | null;
@@ -112,6 +113,7 @@ const state: {
   camera: DEFAULT_CAMERA,
   hover: true,
   keyboard: true,
+  ownAttribution: false,
   lastProps: null,
   lastSurfaceProps: null,
   mounted: null,
@@ -236,6 +238,9 @@ export const map: MapModule = {
   get keyboardSupported(): boolean {
     return state.keyboard;
   },
+  get ownAttribution(): boolean {
+    return state.ownAttribution;
+  },
   preload: (): Promise<void> => {
     calls.push({ op: 'preload' });
     return Promise.resolve();
@@ -287,10 +292,14 @@ export const mapFake = {
   scriptCamera: (camera: MapCamera): void => {
     state.camera = camera;
   },
-  /** The module's `hoverSupported` and `keyboardSupported` (both true by default: the web's values). */
-  setSupport: (support: { hover: boolean; keyboard: boolean }): void => {
+  /**
+   * The module's `hoverSupported`, `keyboardSupported` and `ownAttribution` (true, true and false by
+   * default: the web's values).
+   */
+  setSupport: (support: { hover: boolean; keyboard: boolean; ownAttribution?: boolean }): void => {
     state.hover = support.hover;
     state.keyboard = support.keyboard;
+    state.ownAttribution = support.ownAttribution ?? false;
   },
   reset: (): void => {
     calls.length = 0;
@@ -298,6 +307,7 @@ export const mapFake = {
     state.camera = DEFAULT_CAMERA;
     state.hover = true;
     state.keyboard = true;
+    state.ownAttribution = false;
     state.lastProps = null;
     state.lastSurfaceProps = null;
     state.mounted = null;

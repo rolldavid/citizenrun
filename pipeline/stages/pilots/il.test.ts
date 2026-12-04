@@ -295,8 +295,15 @@ describe('Illinois pilot expansion', () => {
     );
     // Ill. Const. art. VI, sec. 19: elected in 1972 and every fourth year: 2028 in the window.
     expect(datesOf(run, attorney.slug)).toEqual(GENERAL_2028);
+    // A congressional office with no general after today also gets its next regular general past
+    // the window (D-940): the class 2 Senate seat, elected on 2026-11-03, is next up in 2032.
+    const beyond = run.expand.elections.filter((e) => e.election_date > '2029-11-15');
+    expect(beyond.map((e) => [e.office_key, e.election_date, e.kind, e.party])).toEqual([
+      ['il-illinois-u-s-senator-class-2', '2032-11-02', 'general', null],
+    ]);
     for (const election of run.expand.elections) {
       expect(election.election_date >= '2025-10-12').toBe(true);
+      if (beyond.includes(election)) continue;
       expect(election.election_date <= '2029-11-15').toBe(true);
     }
     // The two TRS boards and the eleven seats groups of SURS, SERS, IMRF, GARS and the two

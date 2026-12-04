@@ -4,6 +4,7 @@ import { integrityCheck } from './checks.ts';
 import type { BundleInputs, StateInputs } from './inputs.ts';
 import {
   district,
+  election,
   geometry,
   holder,
   jurisdiction,
@@ -216,6 +217,35 @@ describe('assemble', () => {
     expect(state?.facts.map((f) => f.key)).toEqual(['zz-a']);
     expect(state?.counts['fact_row_missing']).toBe(1);
     expect(out.geometry.get('ZZ')?.map((g) => g.source_key)).toEqual(['tiger:state:99']);
+  });
+
+  it('known election rows are assembled', () => {
+    const senate = 'zz-fixture-state-u-s-senator-class-1';
+    const known = election(senate, '2030-11-05');
+    const expanded = election('zz-a', '2028-11-07');
+    const out = assemble(
+      inputs(
+        stateInputs({
+          known: {
+            meta: stageMeta('s02-known', 'ZZ', { finished_at: '2026-11-19T00:00:00.000Z' }),
+            offices: [office(senate)],
+            elections: [known],
+          },
+          expand: {
+            meta: stageMeta('s04-expand', 'ZZ', { finished_at: '2026-11-20T00:00:00.000Z' }),
+            offices: [office('zz-a')],
+            elections: [expanded],
+          },
+        }),
+      ),
+    );
+    const state = out.states[0];
+    expect(state?.rows.elections).toEqual([known, expanded]);
+    expect(state?.origins.get(`elections|${known.source_key}`)).toEqual({
+      origin: 's02-known',
+      finishedAt: '2026-11-19T00:00:00.000Z',
+    });
+    expect(state?.origins.get(`elections|${expanded.source_key}`)?.origin).toBe('s04-expand');
   });
 
   it('a floterial district reaches the bundle', () => {
