@@ -1,7 +1,7 @@
 import { runAgainstAltText } from '@citizenrun/cards';
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { createElement, useImperativeHandle, useState } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -581,14 +581,18 @@ describe('OwnProfileScreenView', () => {
     expect(screen.getByText('@test_fixture')).toBeTruthy();
   });
 
-  it('a pending photo', () => {
+  it('a pending photo', async () => {
     draw(fixtures.ownProfileAvatarPending);
+    // The photo draws once its image module has loaded, whichever case ran first.
+    await waitFor(() => {
+      const drawn = screen.getByTestId('profile.header');
+      expect(drawn.querySelector('[data-stand-in="photo"]')).not.toBeNull();
+    });
     const header = screen.getByTestId('profile.header');
     const note = within(header).getByText('Your new photo is being checked.');
     // Under the bio, and over the way into editing.
     expect(before(within(header).getByText('Night shift, day questions.'), note)).toBe(true);
     expect(before(note, screen.getByTestId('profile.edit'))).toBe(true);
-    expect(header.querySelector('[data-stand-in="photo"]')).not.toBeNull();
     // No other profile says it.
     draw(fixtures.ownProfileRunning);
     expect(screen.queryByText('Your new photo is being checked.')).toBeNull();

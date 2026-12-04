@@ -1,4 +1,4 @@
-// North Carolina's run-plan templates (PIPE-runplan-format, PIPE-state-pilots-runplan, R-063): the
+// North Carolina's run-plan templates (PIPE-runplan-format, PIPE-state-pilots-runplan): the
 // generic steps with the General Statutes' notes, and the campaign committee step. Dates, fees and
 // signatures come from the track (L-run-plan step 4); no step here has an anchor of its own.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';

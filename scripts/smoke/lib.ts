@@ -1,6 +1,6 @@
 // The run and alert smoke tool's shared helpers: the refusals, the read-only psql reader, the
 // phone-client API caller, the sign-ins and the report. Nothing here prints, logs or throws a
-// token, a code, an address or a feed URL (00 section 11). Importing this file runs nothing.
+// token, a code, an address or a feed URL. Importing this file runs nothing.
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -10,7 +10,7 @@ import type { Me } from '@citizenrun/shared';
 
 export const LOCAL_BASE_URL = 'http://localhost:8080';
 export const LOCAL_DATABASES = { standin: 'citizenrun_standin', seeded: 'citizenrun_e2e' } as const;
-/** A phone value of the X-OS-Client pattern (03a section 1.10). */
+/** A phone value of the X-OS-Client pattern. */
 export const PHONE_CLIENT = 'ios/1.0.0';
 /** The review accounts of TC-32. */
 export const REVIEW_ACCOUNT_PATTERN = /^(perf_01|load_(0[1-9]|[1-4][0-9]|50))@example\.test$/;
@@ -287,7 +287,7 @@ export async function readMe(api: Api, token: string): Promise<Me> {
 
 const ONBOARDING_LIMIT = 6;
 
-/** Follows 03a section 3.6 until `onboardingStep` is `done`; an account already done is left alone. */
+/** Follows the onboarding steps until `onboardingStep` is `done`; an account already done is left alone. */
 export async function onboardIfNeeded(api: Api, token: string, handle: string): Promise<void> {
   let me = await readMe(api, token);
   for (let round = 0; me.onboardingStep !== 'done'; round += 1) {

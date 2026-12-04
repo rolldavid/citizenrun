@@ -13,7 +13,7 @@ import type {
   TrackValues,
 } from './change-diff.ts';
 
-// PIPE-loader-change-events (R-057): before anything is written, every open
+// PIPE-loader-change-events: before anything is written, every open
 // declaration of an office the bundle carries is compared, staged against live, and each one with a
 // change becomes one delayed `deadline_changed` notice. The reads never leave this module: no id
 // list, ballot line or value is logged (INV-06, INV-36).
@@ -31,7 +31,7 @@ const PAGE_ROWS = 1000;
 const FALLBACK_ZONE = 'America/New_York';
 /** The `deadline_notices` hold: more notices than this hold the bundle (PIPE-loader-hold-revert). */
 export const DEADLINE_NOTICES_MAX = 500;
-/** R-058: load-triggered notices wait 30 minutes, so a revert can cancel them. */
+/** Load-triggered notices wait 30 minutes, so a revert can cancel them. */
 export const DEADLINE_NOTICE_DELAY_SECONDS = 1800;
 const FIRST_ID = '00000000-0000-0000-0000-000000000000';
 const OVERRIDABLE: readonly OverridableColumn[] = [
@@ -400,11 +400,15 @@ export async function detectDeadlineChanges(
     const chosen = new Map<string, ElectionRow | null>();
     for (const d of page) {
       const today = localDateTimeIn(d.timezone ?? FALLBACK_ZONE, now).date;
+      const stored = d.election_id === null ? null : (byId.get(d.election_id) ?? null);
+      // A stored election an earlier load retired is no longer the plan's: the declaration moves to
+      // the next fileable election when it is next read (L-ballot-select rule 5), so that is the one
+      // compared, and the retirement is not announced again by every later load.
       chosen.set(
         d.id,
-        d.election_id === null
+        d.election_id === null || stored?.retired === true
           ? nextFileable(byOffice.get(d.office_id) ?? [], today)
-          : (byId.get(d.election_id) ?? null),
+          : stored,
       );
     }
     const compareElections = [
