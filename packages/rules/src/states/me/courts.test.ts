@@ -194,7 +194,11 @@ describe('Maine courts part', () => {
     // No plan for another type, no track, or a date before the texts it quotes.
     expect(rules.runPlan('sheriff', 'party_primary', '2026-01-02')).toBeNull();
     expect(rules.runPlan('trial-judge', null, '2026-01-02')).toBeNull();
-    expect(rules.runPlan('trial-judge', 'party_primary', '2023-06-25')).toBeNull();
+    expect(rules.runPlan('trial-judge', 'party_primary', '2025-09-23')).toBeNull();
+    // The plan starts with PL 2025, c. 397, whose texts of §335(2) and §722-A(1) it quotes.
+    const writeIn = rules.runPlan('trial-judge', 'write_in', '2025-09-24');
+    expect(writeIn?.validFrom).toBe('2025-09-24');
+    expect(writeIn?.steps[5]?.note?.ruleCitation).toBe('21-A M.R.S. §722-A(1)');
   });
 
   it('the signature ranges are ranges', () => {
@@ -249,7 +253,16 @@ describe('Maine courts part', () => {
       office: york,
       contest: { date: '2024-11-05', kind: 'general', party: null },
     });
-    expect(general2024[1]?.closesOn.citation.citation).toBe('21-A M.R.S. §722-A(1)');
+    expect(general2024[1]?.closesOn.citation.citation).toBe(
+      '21-A M.R.S. §722-A (PL 2023, c. 304, Pt. A, §13)',
+    );
+    // PL 2025, c. 397 re-enacted the section, the 70-day sentence as subsection 1, from 24 September 2025.
+    const general2026 = rules.filingTracks({
+      office: cumberland,
+      contest: { date: '2026-11-03', kind: 'general', party: null },
+    });
+    expect(general2026[1]?.closesOn.value).toBe('2026-08-25');
+    expect(general2026[1]?.closesOn.citation.citation).toBe('21-A M.R.S. §722-A(1)');
   });
 
   it('elections follow the schedule', () => {
