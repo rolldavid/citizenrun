@@ -87,6 +87,16 @@ import type { ResultsPart } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
 import { s11Lean } from './stages/s11-lean.ts';
 import { loadFormsLibrary, s12Forms } from './stages/s12-forms.ts';
+import { loadFundingFiles } from './lib/data-files-funding.ts';
+import { MONEY_BULK_DATASETS } from './money/bulk.ts';
+import {
+  moneyBuildCommand,
+  moneyBulkCommand,
+  moneyConduitsCommand,
+  moneyLinksCommand,
+  moneyRawCommand,
+} from './money/commands.ts';
+import { federalCycles } from './money/links.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { defaultTemplatesDir } from './templates/load.ts';
 
@@ -894,6 +904,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     }),
     spikeLabelsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     spikeFecSelftestCommand(),
+    ...moneyCommands(),
     phrasesDraftCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     {
       name: 'datasets seed',
@@ -1085,6 +1096,134 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     wavesCommand,
     filingsCommand(deps),
     replayCommand(deps),
+  ];
+}
+
+const BACKFILL = 'backfill';
+const SPENDING_ONLY = 'spending-only';
+const MONEY_BULK_USAGE = 'money-bulk [--datasets <id,id>] [--cycle <yyyy>] [--dry-run]';
+const MONEY_LINKS_USAGE = 'money-links [--dry-run]';
+const MONEY_CONDUITS_USAGE = 'money-conduits [--dry-run]';
+const MONEY_RAW_USAGE = 'money-raw [--committee <id>] [--backfill] [--dry-run]';
+const MONEY_BUILD_USAGE = 'money-build [--spending-only] [--dry-run]';
+
+/** A money command's argument check: only its own flags, never `--state`; else the usage and exit 2. */
+function moneyUsage(
+  args: ParsedArgs,
+  usageLine: string,
+  flags: readonly string[],
+  valid: () => boolean = () => true,
+): Promise<number | null> {
+  if (
+    args.states !== null ||
+    [...args.flags.keys()].some((flag) => !flags.includes(flag)) ||
+    !valid()
+  ) {
+    console.error(`usage: pnpm run pipeline ${usageLine}`);
+    return Promise.resolve(2);
+  }
+  return Promise.resolve(null);
+}
+
+/** The `--datasets` list of `money-bulk`, or null when it is not given; undefined when it is not valid. */
+function moneyDatasets(args: ParsedArgs): string[] | null | undefined {
+  const value = args.flags.get('datasets');
+  if (value === undefined) {
+    return null;
+  }
+  const ids = value.split(',');
+  const known: ReadonlySet<string> = new Set(MONEY_BULK_DATASETS);
+  return ids.every((id) => known.has(id)) && new Set(ids).size === ids.length ? ids : undefined;
+}
+
+/** The `--cycle` of `money-bulk`: one loaded even year; null when not given, undefined when not valid. */
+function moneyCycle(args: ParsedArgs): number | null | undefined {
+  const value = args.flags.get('cycle');
+  if (value === undefined) {
+    return null;
+  }
+  if (!/^\d{4}$/.test(value)) {
+    return undefined;
+  }
+  const cycle = Number(value);
+  return federalCycles(loadFundingFiles(repoRoot())).includes(cycle) ? cycle : undefined;
+}
+
+/** The `--committee` of `money-raw`: one `C` and eight digits; null when not given, undefined when not valid. */
+function moneyCommittee(args: ParsedArgs): string | null | undefined {
+  const value = args.flags.get('committee');
+  if (value === undefined) {
+    return null;
+  }
+  return /^C\d{8}$/.test(value) ? value : undefined;
+}
+
+/** The five money commands that write stage outputs; `money-bundle` and `money-window` come later. */
+function moneyCommands(): Command[] {
+  return [
+    {
+      name: 'money-bulk',
+      usage: MONEY_BULK_USAGE,
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_BULK_USAGE,
+          ['datasets', 'cycle'],
+          () => moneyDatasets(args) !== undefined && moneyCycle(args) !== undefined,
+        ),
+      run: (ctx, args) =>
+        moneyBulkCommand(ctx, {
+          datasets: moneyDatasets(args) ?? null,
+          cycle: moneyCycle(args) ?? null,
+        }),
+    },
+    {
+      name: 'money-links',
+      usage: MONEY_LINKS_USAGE,
+      needsFetcher: () => false,
+      beforeEnv: (args) => moneyUsage(args, MONEY_LINKS_USAGE, []),
+      run: (ctx) => moneyLinksCommand(ctx),
+    },
+    {
+      name: 'money-conduits',
+      usage: MONEY_CONDUITS_USAGE,
+      needsFetcher: () => true,
+      beforeEnv: (args) => moneyUsage(args, MONEY_CONDUITS_USAGE, []),
+      run: (ctx) => moneyConduitsCommand(ctx),
+    },
+    {
+      name: 'money-raw',
+      usage: MONEY_RAW_USAGE,
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_RAW_USAGE,
+          ['committee', BACKFILL],
+          () =>
+            moneyCommittee(args) !== undefined &&
+            (args.flags.get(BACKFILL) ?? SWITCH_ON) === SWITCH_ON,
+        ),
+      run: (ctx, args) =>
+        moneyRawCommand(ctx, {
+          committee: moneyCommittee(args) ?? null,
+          backfill: args.flags.has(BACKFILL),
+        }),
+    },
+    {
+      name: 'money-build',
+      usage: MONEY_BUILD_USAGE,
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        moneyUsage(
+          args,
+          MONEY_BUILD_USAGE,
+          [SPENDING_ONLY],
+          () => (args.flags.get(SPENDING_ONLY) ?? SWITCH_ON) === SWITCH_ON,
+        ),
+      run: (ctx, args) => moneyBuildCommand(ctx, { spendingOnly: args.flags.has(SPENDING_ONLY) }),
+    },
   ];
 }
 
@@ -1306,7 +1445,9 @@ export async function main(
     saveFixture === null ? null : takeSwitch(saveFixture.argv, ALLOW_LINK_ONLY_FORMS);
   const archive = linkOnly === null ? null : takeSwitch(linkOnly.argv, FROM_ARCHIVE);
   const publish = archive === null ? null : takeSwitch(archive.argv, PUBLISH);
-  const replayState = publish === null ? null : takeReplayState(publish.argv);
+  const backfill = publish === null ? null : takeSwitch(publish.argv, BACKFILL);
+  const spendingOnly = backfill === null ? null : takeSwitch(backfill.argv, SPENDING_ONLY);
+  const replayState = spendingOnly === null ? null : takeReplayState(spendingOnly.argv);
   if (
     help === null ||
     check === null ||
@@ -1317,6 +1458,8 @@ export async function main(
     linkOnly === null ||
     archive === null ||
     publish === null ||
+    backfill === null ||
+    spendingOnly === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -1352,6 +1495,8 @@ export async function main(
       [linkOnly.on, ALLOW_LINK_ONLY_FORMS],
       [archive.on, FROM_ARCHIVE],
       [publish.on, PUBLISH],
+      [backfill.on, BACKFILL],
+      [spendingOnly.on, SPENDING_ONLY],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

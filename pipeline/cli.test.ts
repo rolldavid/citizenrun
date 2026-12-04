@@ -170,6 +170,11 @@ describe('the command line', () => {
         'waves',
         'filings',
         'filings replay',
+        'money-bulk',
+        'money-links',
+        'money-conduits',
+        'money-raw',
+        'money-build',
       ].sort(),
     );
   });

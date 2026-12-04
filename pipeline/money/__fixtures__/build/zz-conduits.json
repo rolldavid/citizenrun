@@ -1,0 +1,30 @@
+{
+  "files": {
+    "org_pairs_2024": [],
+    "org_pairs_2026": [{ "recipient": "C99999301", "orgName": "FIXTURE UNION", "cents": 1000000 }],
+    "five_flags_2024": [],
+    "five_flags_2026": [{ "committeeId": "C99999301", "fiveOrMore": true }],
+    "platform_candidates_2024": [],
+    "platform_candidates_2026": []
+  },
+  "state": {
+    "version": 1,
+    "streamed_at": { "2026": "2026-10-15T06:00:00.000Z" },
+    "conduits": [
+      {
+        "committeeId": "C99999101",
+        "cycle": 2026,
+        "basis": ["recipient_15e"],
+        "recipientSideCents": 1000000,
+        "read": true
+      },
+      {
+        "committeeId": "C99999102",
+        "cycle": 2026,
+        "basis": ["recipient_15e"],
+        "recipientSideCents": 200000000,
+        "read": true
+      }
+    ]
+  }
+}

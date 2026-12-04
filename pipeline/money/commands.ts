@@ -1,0 +1,288 @@
+// The money commands of `pnpm pipeline` that produce stage outputs: each runs its stage
+// with the runner's semantics and returns the command's exit code. `money-raw` composes the read
+// list from the conduit tests, the quarterly conduit list and the dispute filings.
+import { performance } from 'node:perf_hooks';
+import { bucketKeys } from '../lib/bucket.ts';
+import { loadFundingFiles } from '../lib/data-files-funding.ts';
+import { repoRoot } from '../lib/paths.ts';
+import { runStage } from '../lib/runner.ts';
+import type { RunContext } from '../lib/runner.ts';
+import {
+  CONDUITS_STAGE,
+  MissingInput,
+  electionsInCycleOf,
+  indexLinks,
+  loadConduitState,
+  loadDisputeFilings,
+  loadFilingsLog,
+  loadLinkOutputs,
+  personOffices,
+  requiredFile,
+  requiredMeta,
+  stageFile,
+  BULK_STAGE,
+  RAW_STAGE_ID,
+} from './build-inputs.ts';
+import { moneyBuildExitCode, runMoneyBuild } from './build.ts';
+import { bulkFileName, moneyBulkExitCode, runMoneyBulk } from './bulk.ts';
+import {
+  conduitFiles,
+  excludedFromConduits,
+  moneyConduitsStage,
+  platformCommittees,
+  readList,
+  weeklyConduitTests,
+} from './conduits.ts';
+import {
+  loadCurrentOfficeholders,
+  loadFederalElections,
+  loadFederalFilings,
+  loadFederalOffices,
+} from './inputs.ts';
+import { federalCycles, filedCandidatesOf, moneyLinksStage } from './links.ts';
+import { readRawForCommittees } from './raw.ts';
+import type { RawReadInputs } from './raw.ts';
+import {
+  CmRowSchema,
+  CommitteeSummaryRowSchema,
+  CommitteeTxnRowSchema,
+  DisputeFilingsStateSchema,
+  LinkQueueItemSchema,
+  RawCheckLineSchema,
+} from './types.ts';
+import type {
+  CmRow,
+  CommitteeSummaryRow,
+  CommitteeTxnRow,
+  ConduitBasis,
+  DisputeFilingsState,
+} from './types.ts';
+
+const SCOPE = 'US';
+const CODED_TYPES: ReadonlySet<string> = new Set(['24K', '24Z']);
+
+function inputMissing(ctx: RunContext, error: MissingInput): number {
+  ctx.log.error('money.input_missing', { stage: error.stage, detail: error.detail });
+  return 1;
+}
+
+/** `money-bulk [--datasets <id,id>] [--cycle <yyyy>]` (PIPE-money-bulk). */
+export async function moneyBulkCommand(
+  ctx: RunContext,
+  args: { datasets: string[] | null; cycle: number | null },
+): Promise<number> {
+  const result = await runMoneyBulk(ctx, { datasets: args.datasets, cycle: args.cycle });
+  return moneyBulkExitCode(result);
+}
+
+/** `money-links` (PIPE-money-links). */
+export async function moneyLinksCommand(ctx: RunContext): Promise<number> {
+  const run = await runStage(moneyLinksStage, ctx, [SCOPE], { dryRun: ctx.bucket.dryRun });
+  return run.exitCode;
+}
+
+/** `money-conduits` (PIPE-money-conduits). */
+export async function moneyConduitsCommand(ctx: RunContext): Promise<number> {
+  const run = await runStage(moneyConduitsStage, ctx, [SCOPE], { dryRun: ctx.bucket.dryRun });
+  return run.exitCode;
+}
+
+/** The read list of `money-raw`: the weekly tests, the quarterly list, then the dispute filings. */
+export function composeSelection(input: {
+  quarterly: Parameters<typeof readList>[0];
+  weekly: Parameters<typeof readList>[1];
+  disputes: DisputeFilingsState;
+  loadedCycles: readonly number[];
+}): { committeeId: string; cycle: number; basis: ConduitBasis[] }[] {
+  const selection = readList(input.quarterly, input.weekly);
+  const have = new Set(selection.map((entry) => `${entry.committeeId}|${String(entry.cycle)}`));
+  for (const entry of input.disputes.entries) {
+    const key = `${entry.committeeId}|${String(entry.cycle)}`;
+    if (input.loadedCycles.includes(entry.cycle) && !have.has(key)) {
+      have.add(key);
+      selection.push({ committeeId: entry.committeeId, cycle: entry.cycle, basis: [] });
+    }
+  }
+  return selection.sort((a, b) =>
+    a.committeeId < b.committeeId ? -1 : a.committeeId > b.committeeId ? 1 : a.cycle - b.cycle,
+  );
+}
+
+/**
+ * The dispute filings left once the raw output lists their file numbers: an entry is removed when
+ * its committee's checks line of its cycle names the file number.
+ */
+export function remainingDisputeFilings(
+  state: DisputeFilingsState,
+  listed: ReadonlyMap<string, ReadonlySet<number>>,
+): DisputeFilingsState {
+  return {
+    version: 1,
+    entries: state.entries.filter(
+      (entry) =>
+        !(
+          listed.get(`${String(entry.cycle)}|${entry.committeeId}`)?.has(entry.fileNumber) ?? false
+        ),
+    ),
+  };
+}
+
+/** `money-raw [--committee <id>] [--backfill]` (PIPE-money-raw). */
+export async function moneyRawCommand(
+  ctx: RunContext,
+  args: { committee: string | null; backfill: boolean },
+): Promise<number> {
+  const started = performance.now();
+  const files = loadFundingFiles(repoRoot());
+  const cycles = federalCycles(files).sort((a, b) => a - b);
+  const platforms = platformCommittees(files);
+  const cmRows: CmRow[] = [];
+  const txns: CommitteeTxnRow[] = [];
+  const summaries = new Map<number, Map<string, CommitteeSummaryRow>>();
+  const bulkFileNumbers = new Map<string, Set<number>>();
+  const keep = (row: CommitteeTxnRow): boolean => {
+    let set = bulkFileNumbers.get(row.committeeId);
+    if (set === undefined) {
+      set = new Set();
+      bulkFileNumbers.set(row.committeeId, set);
+    }
+    set.add(row.fileNumber);
+    // The weekly tests read the earmark rows and the coded 24K and 24Z rows only.
+    return !row.memo && (row.earmark || CODED_TYPES.has(row.transactionType));
+  };
+  let links;
+  try {
+    await requiredMeta(ctx, BULK_STAGE);
+    for (const cycle of cycles) {
+      cmRows.push(
+        ...(await requiredFile(ctx, BULK_STAGE, bulkFileName('fec-cm', cycle), CmRowSchema)),
+      );
+      for (const dataset of ['fec-pas2', 'fec-oth'] as const) {
+        txns.push(
+          ...(await requiredFile(
+            ctx,
+            BULK_STAGE,
+            bulkFileName(dataset, cycle),
+            CommitteeTxnRowSchema,
+            keep,
+          )),
+        );
+      }
+      const rows = await requiredFile(
+        ctx,
+        BULK_STAGE,
+        bulkFileName('fec-committee-summary', cycle),
+        CommitteeSummaryRowSchema,
+      );
+      summaries.set(cycle, new Map(rows.map((row) => [row.committeeId, row] as const)));
+    }
+    links = await loadLinkOutputs(ctx);
+  } catch (error) {
+    if (error instanceof MissingInput) {
+      return inputMissing(ctx, error);
+    }
+    throw error;
+  }
+
+  const weekly = [];
+  for (const cycle of cycles) {
+    const candidates = new Set(
+      (
+        (await stageFile(
+          ctx,
+          CONDUITS_STAGE,
+          conduitFiles(cycle).platformCandidates,
+          LinkQueueItemSchema,
+        )) ?? []
+      ).map((item) => item.committeeId ?? ''),
+    );
+    weekly.push(
+      ...weeklyConduitTests({
+        cycle,
+        txns: txns.filter((row) => row.cycle === cycle),
+        summaries: summaries.get(cycle) ?? new Map(),
+        excluded: excludedFromConduits(
+          cmRows.filter((row) => row.cycle === cycle),
+          platforms,
+          candidates,
+        ),
+      }),
+    );
+  }
+  const disputes = await loadDisputeFilings(ctx);
+  const selection = composeSelection({
+    quarterly: await loadConduitState(ctx),
+    weekly,
+    disputes,
+    loadedCycles: cycles,
+  });
+
+  const idx = indexLinks(links.links);
+  const offices = await loadFederalOffices(ctx);
+  const elections = await loadFederalElections(ctx, offices);
+  const holders = await loadCurrentOfficeholders(ctx, offices);
+  const filed = filedCandidatesOf(await loadFederalFilings(ctx, offices), elections);
+  const recipientNames = new Map<string, string>();
+  for (const row of [...cmRows].sort((a, b) => b.cycle - a.cycle)) {
+    if (!recipientNames.has(row.committeeId)) {
+      recipientNames.set(row.committeeId, row.name);
+    }
+  }
+  const inputs: RawReadInputs = {
+    selection,
+    loadedCycles: cycles,
+    bulkFileNumbers: new Map(
+      [...bulkFileNumbers].map(([id, set]) => [id, [...set].sort((a, b) => a - b)] as const),
+    ),
+    filingsLog: await loadFilingsLog(ctx),
+    recipientNames,
+    recipientLinks: (recipient, cycle) => {
+      const kind = idx.recipientKind(recipient, cycle);
+      return kind === null ? null : { recipientKind: kind };
+    },
+    electionsInCycle: electionsInCycleOf(idx, personOffices(holders, filed), elections),
+    tolerances: files.tolerances,
+  };
+  ctx.log.info('money.raw_selection', {
+    committees: new Set(selection.map((entry) => entry.committeeId)).size,
+    disputes: disputes.entries.length,
+  });
+  await readRawForCommittees(ctx, inputs, {
+    committee: args.committee,
+    backfill: args.backfill,
+    elapsedMs: () => performance.now() - started,
+  });
+
+  // An entry of the dispute filings is done once the committee's raw output lists its file number.
+  if (disputes.entries.length > 0 && !ctx.bucket.dryRun) {
+    const listed = new Map<string, Set<number>>();
+    for (const cycle of cycles) {
+      for (const line of (await stageFile(
+        ctx,
+        RAW_STAGE_ID,
+        `checks_${String(cycle)}`,
+        RawCheckLineSchema,
+      )) ?? []) {
+        listed.set(`${String(line.cycle)}|${line.committeeId}`, new Set(line.fileNumbers));
+      }
+    }
+    const left = remainingDisputeFilings(disputes, listed);
+    if (left.entries.length !== disputes.entries.length) {
+      await ctx.bucket.putJson(
+        bucketKeys.fundingStateKey('dispute-filings.json'),
+        left,
+        DisputeFilingsStateSchema,
+      );
+    }
+  }
+  return 0;
+}
+
+/** `money-build [--spending-only]` (PIPE-money, stage `s07-funding`). */
+export async function moneyBuildCommand(
+  ctx: RunContext,
+  args: { spendingOnly: boolean },
+): Promise<number> {
+  const result = await runMoneyBuild(ctx, { spendingOnly: args.spendingOnly });
+  return moneyBuildExitCode(result);
+}
