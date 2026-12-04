@@ -250,6 +250,9 @@ export const JOB_PAYLOADS = {
         fields: z.array(DeadlineChangeSchema.shape.field).min(1).max(11),
       })
       .strict(),
+    // The decision on a /support request; the money loader sends it when a fixed resolution
+    // decides a linked correction-form request. Skipped until its template is built (D-957).
+    z.object({ template: z.literal('removal_outcome'), requestId: Id }).strict(),
   ]),
   'bundle.poll': Empty,
   'bundle.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),

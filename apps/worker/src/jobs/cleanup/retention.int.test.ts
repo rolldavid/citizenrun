@@ -160,6 +160,19 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   money_receipts: { none: 'replaced by each money bundle load' },
   money_person_cycles: { none: 'replaced by each money bundle load' },
   money_comparisons: { none: 'replaced by each money bundle load' },
+  // The switches, the removal log and the dispute tables.
+  app_flags: 'permanent',
+  suppressions: 'permanent',
+  removal_requests: { none: 'kept as the decision log; no age rule deletes its rows' },
+  record_reports: {
+    none: 'aged a year after the decision by N31, which comes with the report jobs',
+  },
+  record_holds: { none: 'aged a year after release by N32, which comes with the report jobs' },
+  record_overrides: {
+    none: 'aged a year after retirement by N33, which comes with the report jobs',
+  },
+  label_changes: 'permanent',
+  record_notices: 'permanent',
 };
 
 let sequence = 0;

@@ -336,6 +336,18 @@ describe('the job list', () => {
     expect(schema.safeParse({ template: 'deadline_reminder' }).success).toBe(false);
   });
 
+  it('the removal outcome email payload holds the request id only', () => {
+    const schema = JOB_PAYLOADS['notify.email'];
+    expect(schema.safeParse({ template: 'removal_outcome', requestId: SAMPLE_ID }).success).toBe(
+      true,
+    );
+    expect(schema.safeParse({ template: 'removal_outcome' }).success).toBe(false);
+    expect(
+      schema.safeParse({ template: 'removal_outcome', requestId: SAMPLE_ID, userId: SAMPLE_ID })
+        .success,
+    ).toBe(false);
+  });
+
   it('extra payload keys are refused', () => {
     expect(
       JOB_PAYLOADS['notify.email'].safeParse({
