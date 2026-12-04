@@ -1,11 +1,14 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
+import { UT_COUNTIES_DECLARED_RULES } from '../../__fixtures__/ut/counties/declarations.ts';
 import {
   UT_COUNTIES_FIXTURES,
   UT_COUNTIES_STATE_TEST_CASES,
 } from '../../__fixtures__/ut/counties/index.ts';
 import { PIUTE_COUNTY_CLERK, PIUTE_OFFICES } from '../../__fixtures__/ut/counties/offices.ts';
 import type { FixtureOffice } from '../../__fixtures__/ut/counties/offices.ts';
+import type { StateHolidays } from '../../compose.ts';
+import { federalHolidays } from '../../dates.ts';
 import {
   checkCitesStatute,
   checkCyclesPresent,
@@ -17,35 +20,64 @@ import {
   checkZoneProof,
   fixtureOffice,
 } from '../../testing/check-fixtures.ts';
-import type { RuleDeclaration, StateSuiteInput } from '../../testing/check-fixtures.ts';
+import type { StateSuiteInput } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
-import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
+import type {
+  Citation,
+  ContestRef,
+  OfficeRef,
+  RulesFixture,
+  StateRules,
+  TrackKind,
+} from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import { UT_COUNTY_PARTISAN, UT_COUNTY_RUN_PLAN_TYPES, utCountiesPart } from './counties.ts';
 
 // The family test runs on the federal list (README "Rules parts" item 4); the state's own holidays
-// are the statewide family's.
+// are the statewide family's, and the state test runs the cases left out here with them.
 const rules = partRulesForTest('UT', utCountiesPart);
 
-const declaredRules: readonly RuleDeclaration[] = [
-  {
-    id: 'ut.ut_county_partisan.party_primary',
-    trackSet: UT_COUNTY_PARTISAN,
-    track: 'party_primary',
-    rolled: {
-      never: true,
-      fields: ['opensOn', 'closesOn'],
-      reason:
-        "Each version of 20A-9-201.5 fixes the period on business days: 2022's dates (Monday February 28 and Friday March 4) were set in the statute; from 2024 the period opens on January 2 or the first business day after it, and from May 2026 on the first business day in January, and closes on the fourth business day after it opens, counted in business days only (20A-1-104(2)(b)).",
-    },
-  },
-];
+const STATE_ONLY: ReadonlySet<string> = new Set(UT_COUNTIES_STATE_TEST_CASES);
+const fixtures: readonly RulesFixture[] = UT_COUNTIES_FIXTURES.map((fixture) => ({
+  ...fixture,
+  cases: fixture.cases.filter((fixtureCase) => !STATE_ONLY.has(fixtureCase.id)),
+}));
+const stateOnlyFixtures: readonly RulesFixture[] = UT_COUNTIES_FIXTURES.map((fixture) => ({
+  ...fixture,
+  cases: fixture.cases.filter((fixtureCase) => STATE_ONLY.has(fixtureCase.id)),
+})).filter((fixture) => fixture.cases.length > 0);
+
+/**
+ * A test calendar standing in for Utah's list on the left-out cases' dates only: no holiday before
+ * the federal list starts (none falls on March 13 to 19 or August 30 and 31, 2020), the federal
+ * list from 2021, and the two Mondays the published calendars name as Utah's Juneteenth holiday,
+ * which the federal list lacks. The state test runs the same cases on the statewide family's list.
+ */
+const TEST_HOLIDAY: Citation = {
+  citation: 'Test calendar',
+  sourceUrl: 'https://example.test/ut/holidays',
+  quote: 'The Monday Utah observed Juneteenth on.',
+  validFrom: '2020-01-01',
+  validTo: null,
+};
+const UTAH_JUNETEENTH_MONDAYS = ['2024-06-17', '2026-06-15'];
+const withUtahMondays: StateHolidays = (year) => ({
+  state: 'UT',
+  year,
+  holidays: [
+    ...(year >= 2021 ? federalHolidays(year) : []),
+    ...UTAH_JUNETEENTH_MONDAYS.filter((date) => date.startsWith(`${String(year)}-`)).map(
+      (date) => ({ date, name: 'Juneteenth', citation: TEST_HOLIDAY }),
+    ),
+  ],
+});
+const utahLike = partRulesForTest('UT', utCountiesPart, withUtahMondays);
 
 const suite: StateSuiteInput = {
   state: 'UT',
   rules,
-  fixtures: UT_COUNTIES_FIXTURES,
-  declaredRules,
+  fixtures,
+  declaredRules: UT_COUNTIES_DECLARED_RULES,
   officialHosts: ['vote.utah.gov', 'le.utah.gov'],
   partisanOfficeTypes: [...new Set(PIUTE_OFFICES.map((office) => office.officeTypeId))],
   partyPrimaryExempt: false,
@@ -56,8 +88,8 @@ function office(fixture: FixtureOffice, id: string, templateKey?: string): Offic
   return templateKey === undefined ? ref : { ...ref, templateKey };
 }
 
-function trackOf(contest: ContestRef, kind: TrackKind) {
-  const found = rules
+function trackOf(contest: ContestRef, kind: TrackKind, on: StateRules = rules) {
+  const found = on
     .filingTracks({ office: office(PIUTE_COUNTY_CLERK, 'tracks'), contest })
     .find((t) => t.track === kind);
   if (found === undefined) {
@@ -77,24 +109,40 @@ describe('Utah counties family rules', () => {
       expect(checkValidFrom(suite)).toEqual([]);
       expect(checkCyclesPresent(suite)).toEqual([]);
       expect(checkOfficialSource(suite)).toEqual([]);
-      expect(checkPartyAndIndependent(suite)).toEqual([]);
-      // The unaffiliated and write-in rules are left undeclared: the 2024 unaffiliated deadline the
-      // calendar publishes (June 18) and the write-in deadlines of 2022 and 2024 are not reproduced
-      // from a cited section yet (the family record's "Left for later").
+      // Each office type's unaffiliated cases are among the left-out ones (2024 and 2026), so the
+      // filer check reads every case, on the test calendar below.
       expect(
-        checkThreeYearsAndRoll(suite)
-          .map((p) => p.where)
-          .sort(),
-      ).toEqual(['ut_county_partisan independent', 'ut_county_partisan write_in']);
-      expect(new Set(checkThreeYearsAndRoll(suite).map((p) => p.detail))).toEqual(
-        new Set(['the fixture cases exercise this track set and track, and no rule declares it']),
-      );
+        checkPartyAndIndependent({ ...suite, rules: utahLike, fixtures: UT_COUNTIES_FIXTURES }),
+      ).toEqual([]);
     });
     expect(await checkZoneProof(suite)).toEqual([]);
   });
 
-  it('every fixture case runs in the family test', () => {
-    expect(UT_COUNTIES_STATE_TEST_CASES).toEqual([]);
+  it("the unaffiliated and write-in years are the state test's", () => {
+    // Without the left-out cases the federal list keeps one unaffiliated year (2022) and two
+    // write-in years (2024, 2026), and the unaffiliated roll case is the state test's. The party
+    // rule is whole here; the state test declares the same three rules over every case.
+    const problems = checkThreeYearsAndRoll(suite);
+    expect([...new Set(problems.map((p) => p.where))].sort()).toEqual([
+      'ut.ut_county_partisan.independent',
+      'ut.ut_county_partisan.write_in',
+    ]);
+  });
+
+  it('the left-out cases match on Utah-like holidays and not on the federal list', () => {
+    const ids = UT_COUNTIES_FIXTURES.flatMap((fixture) => fixture.cases.map((c) => c.id));
+    for (const id of UT_COUNTIES_STATE_TEST_CASES) {
+      expect(ids, id).toContain(id);
+    }
+    expect(stateOnlyFixtures.flatMap((fixture) => fixture.cases)).toHaveLength(STATE_ONLY.size);
+    expect(
+      checkMatchesCalendar({ ...suite, rules: utahLike, fixtures: stateOnlyFixtures }),
+    ).toEqual([]);
+    // On the federal list alone the 2024 deadline would stop at Monday June 17, Utah's Juneteenth,
+    // and the 2026 one at Monday June 15.
+    const general2024: ContestRef = { date: '2024-11-05', kind: 'general', party: null };
+    expect(trackOf(general2024, 'independent').closesOn.value).toBe('2024-06-17');
+    expect(trackOf(GENERAL_2026, 'independent').closesOn.value).toBe('2026-06-15');
   });
 
   it('ids carry the family prefix', () => {
@@ -110,12 +158,13 @@ describe('Utah counties family rules', () => {
   it('one track of each kind', () => {
     for (const fixture of UT_COUNTIES_FIXTURES) {
       for (const fixtureCase of fixture.cases) {
-        const kinds = rules
+        const kinds = utahLike
           .filingTracks({
             office: office(fixtureCase.office, fixtureCase.id),
             contest: fixtureCase.contest,
           })
           .map((t) => t.track);
+        expect(kinds.length, fixtureCase.id).toBeGreaterThan(0);
         expect(new Set(kinds).size, fixtureCase.id).toBe(kinds.length);
       }
     }
@@ -222,34 +271,65 @@ describe('Utah counties family rules', () => {
   });
 
   it('unaffiliated candidates file their own way', () => {
-    const unaffiliated = trackOf(GENERAL_2026, 'independent');
+    const unaffiliated = trackOf(GENERAL_2026, 'independent', utahLike);
     expect([
       unaffiliated.opensOn?.value,
       unaffiliated.closesOn.value,
       unaffiliated.petitionDue?.value,
-    ]).toEqual(['2026-01-02', '2026-06-15', '2026-06-15']);
-    expect(unaffiliated.closesOn.citation.citation).toBe('Utah Code 20A-9-502(5)(a)');
-    // June 15, 2030 is a Saturday: 20A-1-104(4) extends the deadline to Monday the 17th.
-    const general2030: ContestRef = { date: '2030-11-05', kind: 'general', party: null };
-    const later = trackOf(general2030, 'independent');
-    expect(later.closesOn.value).toBe('2030-06-17');
-    expect(later.closesOn.citation.citation).toBe('Utah Code 20A-1-104(4)');
+    ]).toEqual(['2026-01-02', '2026-06-16', '2026-06-16']);
+    // June 15, 2026 was Utah's Juneteenth holiday: 20A-1-104(4) extends the deadline.
+    expect(unaffiliated.closesOn.citation.citation).toBe('Utah Code 20A-1-104(4)');
+    expect(unaffiliated.closesTime?.citation.citation).toBe('Utah Code 20A-9-502(5)(a)');
+    // June 15, 2028 is a Thursday: the section's own day.
+    const general2028: ContestRef = { date: '2028-11-07', kind: 'general', party: null };
+    const on = trackOf(general2028, 'independent');
+    expect(on.closesOn.value).toBe('2028-06-15');
+    expect(on.closesOn.citation.citation).toBe('Utah Code 20A-9-502(5)(a)');
   });
 
-  it('tracks the part does not compute are absent, never guessed', () => {
+  it('the earlier unaffiliated and write-in versions', () => {
+    // 2024: June 15 a Saturday and June 17 Juneteenth; September 1 a Sunday and the 2nd Labor Day.
     const general2024: ContestRef = { date: '2024-11-05', kind: 'general', party: null };
-    expect(
-      rules
-        .filingTracks({ office: office(PIUTE_COUNTY_CLERK, 'g24'), contest: general2024 })
-        .map((t) => t.track),
-    ).toEqual([]);
+    const u2024 = trackOf(general2024, 'independent', utahLike);
+    expect([u2024.opensOn?.value, u2024.closesOn.value]).toEqual(['2024-01-02', '2024-06-18']);
+    expect(u2024.closesOn.citation.citation).toBe('Utah Code 20A-1-104(3)(b)(iv)');
+    expect(u2024.opensOn?.citation.sourceUrl).toContain('C20A-9-S502_2024022820240501');
+    const w2024 = trackOf(general2024, 'write_in');
+    expect([w2024.closesOn.value, w2024.closesTime?.value]).toEqual(['2024-09-03', '17:00']);
+    expect(w2024.closesTime?.citation.sourceUrl).toContain('C20A-9-S601_2024050120240501');
+    // 2022: the declaration period (S.B. 170). The write-in day, September 4, was a Sunday and
+    // September 5 Labor Day, so the 2019 text gives the 6th (the 2022 manual printed the 5th).
     const general2022: ContestRef = { date: '2022-11-08', kind: 'general', party: null };
-    expect(
-      rules
-        .filingTracks({ office: office(PIUTE_COUNTY_CLERK, 'g22'), contest: general2022 })
-        .map((t) => t.track),
-    ).toEqual(['independent']);
-    expect(trackOf(GENERAL_2026, 'write_in').closesOn.value).toBe('2026-08-28');
+    const u2022 = trackOf(general2022, 'independent');
+    expect([u2022.opensOn?.value, u2022.closesOn.value]).toEqual(['2022-02-28', '2022-03-04']);
+    const w2022 = trackOf(general2022, 'write_in');
+    expect(w2022.closesOn.value).toBe('2022-09-06');
+    expect(w2022.closesOn.citation.citation).toBe('Utah Code 20A-1-104(3)(b)(iv)');
+    // 2020: the second Friday to the third Thursday of March, at the close of office hours; the
+    // write-in day, August 30, a Sunday, moved to Monday the 31st.
+    const general2020: ContestRef = { date: '2020-11-03', kind: 'general', party: null };
+    const u2020 = trackOf(general2020, 'independent', utahLike);
+    expect([u2020.opensOn?.value, u2020.closesOn.value, u2020.closesTime]).toEqual([
+      '2020-03-13',
+      '2020-03-19',
+      null,
+    ]);
+    const w2020 = trackOf(general2020, 'write_in', utahLike);
+    expect(w2020.closesOn.value).toBe('2020-08-31');
+    expect(w2020.closesOn.citation.citation).toBe('Utah Code 20A-1-104(3)(b)(iv)');
+    // 2026: the last business day at least 65 days before (August 30 a Sunday).
+    const w2026 = trackOf(GENERAL_2026, 'write_in');
+    expect(w2026.closesOn.value).toBe('2026-08-28');
+    expect(w2026.closesOn.citation.validFrom).toBe('2025-05-07');
+    // No primary of 2020 is served: its declaration period was not read.
+    const primary2020: ContestRef = { date: '2020-06-30', kind: 'primary', party: 'republican' };
+    expect(() =>
+      utahLike.filingTracks({ office: office(PIUTE_COUNTY_CLERK, 'p20'), contest: primary2020 }),
+    ).toThrow(RangeError);
+    const general2018: ContestRef = { date: '2018-11-06', kind: 'general', party: null };
+    expect(() =>
+      utahLike.filingTracks({ office: office(PIUTE_COUNTY_CLERK, 'g18'), contest: general2018 }),
+    ).toThrow(RangeError);
   });
 
   it('contests are the even-year primaries and general', () => {

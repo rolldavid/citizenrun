@@ -26,6 +26,8 @@ function countyOffice(
 }
 
 export const PIUTE_COUNTY_CLERK = countyOffice('county-clerk', 'county-clerk', 'A');
+/** An office elected in 2020 and 2024 (17-66-202(2)(b)): the county treasurer. */
+export const PIUTE_COUNTY_TREASURER = countyOffice('county-treasurer', 'county-treasurer', 'A');
 
 /** One office of each county office type of the fragment, in Piute County. */
 export const PIUTE_OFFICES: readonly FixtureOffice[] = [
@@ -35,5 +37,5 @@ export const PIUTE_OFFICES: readonly FixtureOffice[] = [
   countyOffice('county-auditor', 'county-row-other', 'A'),
   PIUTE_COUNTY_CLERK,
   countyOffice('sheriff', 'sheriff', 'A'),
-  countyOffice('county-treasurer', 'county-treasurer', 'A'),
+  PIUTE_COUNTY_TREASURER,
 ];

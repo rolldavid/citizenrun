@@ -7,7 +7,9 @@
 // (D-923).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
+  FRIDAY,
   MONDAY,
+  THURSDAY,
   TUESDAY,
   addDays,
   firstWeekdayAfter,
@@ -53,8 +55,20 @@ type Section = keyof typeof SECTION;
 const SB170_2022 = 'https://le.utah.gov/~2022/bills/sbillenr/SB0170.pdf';
 const HB69_2023 = 'https://le.utah.gov/~2023/bills/hbillenr/HB0069.pdf';
 
-/** The first year the part serves: the earliest published calendar its fixtures reproduce. */
-const FIRST_SERVED_YEAR = 2022;
+// The superseded versions of the sections the earlier contests follow, by their version pages.
+const PAGE_104_2019 = `${CODE}/Title20A/Chapter1/C20A-1-S104_2019051420190514.html`;
+const PAGE_502_2024 = `${CODE}/Title20A/Chapter9/C20A-9-S502_2024022820240501.html`;
+const PAGE_503_2020 = `${CODE}/Title20A/Chapter9/C20A-9-S503_2020051220200512.html`;
+const PAGE_601_2019 = `${CODE}/Title20A/Chapter9/C20A-9-S601_2019051420190514.html`;
+const PAGE_601_2024 = `${CODE}/Title20A/Chapter9/C20A-9-S601_2024050120240501.html`;
+
+/**
+ * The first contest year whose contests the part gives: the first year whose registered parties
+ * its table lists and whose declaration period it reads.
+ */
+const FIRST_CONTEST_YEAR = 2022;
+/** The first general election whose unaffiliated and write-in tracks the part gives. */
+const FIRST_TRACK_YEAR = 2020;
 const LAST_SERVED_YEAR = 2100;
 
 function cite(
@@ -154,8 +168,8 @@ function partiesOf(year: number): readonly string[] {
 /** Template keys whose election years no cited source gives: no contest (D-923). */
 const NO_CYCLE: ReadonlySet<string> = new Set(['county-executive', 'county-legislative-body']);
 
-function assertServed(year: number): void {
-  if (!Number.isInteger(year) || year < FIRST_SERVED_YEAR || year > LAST_SERVED_YEAR) {
+function assertServed(year: number, first: number = FIRST_CONTEST_YEAR): void {
+  if (!Number.isInteger(year) || year < first || year > LAST_SERVED_YEAR) {
     throw new RangeError(`ut counties: no rules for ${String(year)}`);
   }
 }
@@ -316,9 +330,18 @@ const COUNTY_SIGNATURES = cite(
   '2026-05-06',
 );
 
-// The unaffiliated candidate's certificate of nomination: in 2022 filed in the same declaration
-// period (S.B. 170); from S.B. 107 (2024) the window runs from the start of the declaration period
-// to 5 p.m. on June 15, a deadline 20A-1-104(4) moves off a weekend or holiday.
+// The unaffiliated candidate's certificate of nomination, by version: in 2020 the second Friday to
+// the third Thursday of March (20A-9-503 as of May 12, 2020); in 2022 the declaration period
+// (S.B. 170); from S.B. 107 (2024) the start of the declaration period to 5 p.m. on June 15, a
+// deadline moved off a weekend or holiday by 20A-1-104 (its 2019 text, and 20A-1-104(4) from May 6,
+// 2026).
+const UNAFFILIATED_2020 = law(
+  'Utah Code 20A-9-503(1)(a)(i)',
+  PAGE_503_2020,
+  'between the second Friday in March and the close of normal office hours on the third Thursday in March of the year in which the regular general election will be held:',
+  '2020-05-12',
+  '2022-03-02',
+);
 const UNAFFILIATED_2022 = law(
   'Utah Code 20A-9-503(1)(a)(i), as amended by Laws 2022, S.B. 170',
   SB170_2022,
@@ -326,11 +349,25 @@ const UNAFFILIATED_2022 = law(
   '2022-02-28',
   '2024-02-27',
 );
+const UNAFFILIATED_2024 = law(
+  'Utah Code 20A-9-502(5)(a)',
+  PAGE_502_2024,
+  'To qualify for placement on the general election ballot, the candidate shall, no earlier than the start of the declaration of candidacy period described in Section 20A-9-201.5 and no later than 5 p.m. on June 15 of the year in which the election will be held:',
+  '2024-02-28',
+  '2025-05-06',
+);
 const UNAFFILIATED = cite(
   '20A-9-502',
   '(5)(a)',
   'To qualify for placement on the general election ballot, the candidate shall, no earlier than the start of the applicable declaration of candidacy period described in Section 20A-9-201.5 and no later than 5 p.m. on June 15 of the year in which the election will be held:',
   '2026-05-06',
+);
+const DEADLINE_ROLL_2019 = law(
+  'Utah Code 20A-1-104(3)(b)(iv)',
+  PAGE_104_2019,
+  'if a deadline that falls before or after a specified date or event falls on a Saturday, Sunday, or legal holiday, the deadline shall be considered to fall on the following business day.',
+  '2019-05-14',
+  '2025-05-06',
 );
 const WEEKEND_RULE = cite(
   '20A-1-104',
@@ -342,11 +379,37 @@ const WEEKEND_RULE = cite(
 type Window = {
   readonly opens: Computed<IsoDate>;
   readonly closes: Computed<IsoDate>;
+  readonly closesTime: Computed<string> | null;
 };
+type WindowRule = (year: number, holidays: StateHolidays) => Window;
 
-const UNAFFILIATED_WINDOW: readonly Versioned<
-  (year: number, holidays: StateHolidays) => Window | null
->[] = [
+function fivePm(citation: Citation): Computed<string> {
+  return computed('17:00', citation);
+}
+
+/** From the declaration period's first day to 5 p.m. on June 15, moved to the next business day. */
+function june15(year: number, holidays: StateHolidays, section: Citation, moved: Citation): Window {
+  const period = declarationPeriod(iso(year, 6, 1), holidays);
+  const june = iso(year, 6, 15);
+  const due = roll(june, 'next_business_day', holidays(year));
+  return {
+    opens: computed(period.opens.value, section),
+    closes: computed(due, due === june ? section : moved),
+    closesTime: fivePm(section),
+  };
+}
+
+const UNAFFILIATED_WINDOW: readonly Versioned<WindowRule>[] = [
+  {
+    // The period closes "at the close of normal office hours", which states no hour.
+    validFrom: '2020-01-01',
+    validTo: '2022-02-27',
+    rule: (year) => ({
+      opens: computed(nthWeekdayOfMonth(year, 3, FRIDAY, 2), UNAFFILIATED_2020),
+      closes: computed(nthWeekdayOfMonth(year, 3, THURSDAY, 3), UNAFFILIATED_2020),
+      closesTime: null,
+    }),
+  },
   {
     validFrom: '2022-02-28',
     validTo: '2024-02-27',
@@ -355,33 +418,39 @@ const UNAFFILIATED_WINDOW: readonly Versioned<
       return {
         opens: computed(period.opens.value, UNAFFILIATED_2022),
         closes: computed(period.closes.value, UNAFFILIATED_2022),
+        closesTime: fivePm(UNAFFILIATED_2022),
       };
     },
   },
   {
-    // Laws 2024, S.B. 107 set June 15; the 2024 calendar published June 18, which no section read
-    // here gives, so the window is not computed for these contests (see the family record).
     validFrom: '2024-02-28',
-    validTo: '2026-05-05',
-    rule: () => null,
+    validTo: '2025-05-06',
+    rule: (year, holidays) => june15(year, holidays, UNAFFILIATED_2024, DEADLINE_ROLL_2019),
   },
   {
     validFrom: '2026-05-06',
     validTo: null,
-    rule: (year, holidays) => {
-      const period = declarationPeriod(iso(year, 6, 1), holidays);
-      const due = roll(iso(year, 6, 15), 'next_business_day', holidays(year));
-      return {
-        opens: computed(period.opens.value, UNAFFILIATED),
-        closes: computed(due, due === iso(year, 6, 15) ? UNAFFILIATED : WEEKEND_RULE),
-      };
-    },
+    rule: (year, holidays) => june15(year, holidays, UNAFFILIATED, WEEKEND_RULE),
   },
 ];
 
-// The write-in declaration: 5 p.m. on the last business day at least 65 calendar days before the
-// regular general election (20A-9-601(1)(a) as amended in 2025). The earlier text is not cited here,
-// so no write-in track is given for a contest before it (see the family record).
+// The write-in declaration, by version: 65 days before the regular general election, moved to the
+// following business day by 20A-1-104(3)(b)(iv) (the 2019 and 2024 texts of 20A-9-601(1)(a)); from
+// May 7, 2025, the last business day at least 65 calendar days before it.
+const WRITE_IN_2019 = law(
+  'Utah Code 20A-9-601(1)(a)',
+  PAGE_601_2019,
+  'with the appropriate filing officer before 5 p.m. no later than 65 days before the regular general election or a municipal general election in which the individual intends to be a write-in candidate.',
+  '2019-05-14',
+  '2024-04-30',
+);
+const WRITE_IN_2024 = law(
+  'Utah Code 20A-9-601(1)(a)',
+  PAGE_601_2024,
+  'with the appropriate filing officer before 5 p.m. no later than 65 days before the date of the regular general election or the municipal general election in which the individual intends to be a write-in candidate.',
+  '2024-05-01',
+  '2025-05-06',
+);
 const WRITE_IN = cite(
   '20A-9-601',
   '(1)(a)',
@@ -389,12 +458,32 @@ const WRITE_IN = cite(
   '2025-05-07',
 );
 
-function writeInDue(general: IsoDate, holidays: StateHolidays): IsoDate {
-  return roll(addDays(general, -65), 'previous_business_day', calendarOf(holidays, general));
-}
+type WriteInRule = { readonly citation: Citation; readonly direction: 'next' | 'previous' };
 
-function fivePm(citation: Citation): Computed<string> {
-  return computed('17:00', citation);
+const WRITE_IN_VERSIONS: readonly Versioned<WriteInRule>[] = [
+  {
+    validFrom: '2020-01-01',
+    validTo: '2024-04-30',
+    rule: { citation: WRITE_IN_2019, direction: 'next' },
+  },
+  {
+    validFrom: '2024-05-01',
+    validTo: '2025-05-06',
+    rule: { citation: WRITE_IN_2024, direction: 'next' },
+  },
+  { validFrom: '2025-05-07', validTo: null, rule: { citation: WRITE_IN, direction: 'previous' } },
+];
+
+/** The write-in deadline: the 65th day before the general, moved as the version in force says. */
+function writeInDue(general: IsoDate, holidays: StateHolidays): Computed<IsoDate> {
+  const { citation, direction } = selectVersion(WRITE_IN_VERSIONS, general);
+  const day = addDays(general, -65);
+  const calendar = calendarOf(holidays, general);
+  if (direction === 'previous') {
+    return computed(roll(day, 'previous_business_day', calendar), citation);
+  }
+  const due = roll(day, 'next_business_day', calendar);
+  return computed(due, due === day ? citation : DEADLINE_ROLL_2019);
 }
 
 type TrackFields = Omit<TrackOut, 'alternatives' | 'whereToFile' | 'withdrawalDeadline'>;
@@ -422,17 +511,14 @@ function partyTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
   });
 }
 
-function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): TrackOut | null {
+function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
   const year = Number(contest.date.slice(0, 4));
   const window = selectVersion(UNAFFILIATED_WINDOW, contest.date)(year, holidays);
-  if (window === null) {
-    return null;
-  }
   return track({
     track: 'independent',
     opensOn: window.opens,
     closesOn: window.closes,
-    closesTime: fivePm(window.closes.citation),
+    closesTime: window.closesTime,
     petitionOpens: null,
     petitionDue: window.closes,
     fee: null,
@@ -441,15 +527,12 @@ function unaffiliatedTrack(contest: ContestRef, holidays: StateHolidays): TrackO
   });
 }
 
-function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut | null {
-  if (contest.date < WRITE_IN.validFrom) {
-    return null;
-  }
+function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
   return track({
     track: 'write_in',
     opensOn: null,
-    closesOn: computed(writeInDue(contest.date, holidays), WRITE_IN),
-    closesTime: fivePm(WRITE_IN),
+    closesOn: writeInDue(contest.date, holidays),
+    closesTime: fivePm(selectVersion(WRITE_IN_VERSIONS, contest.date).citation),
     petitionOpens: null,
     petitionDue: null,
     fee: null,
@@ -463,14 +546,14 @@ function filingTracks(
   holidays: StateHolidays,
 ): readonly TrackOut[] {
   assertKnown(office.trackSet, 'track set');
-  assertServed(Number(contest.date.slice(0, 4)));
+  const year = Number(contest.date.slice(0, 4));
   if (contest.kind === 'primary') {
+    assertServed(year);
     return [partyTrack(contest, holidays)];
   }
   if (contest.kind === 'general') {
-    return [unaffiliatedTrack(contest, holidays), writeInTrack(contest, holidays)].filter(
-      (t): t is TrackOut => t !== null,
-    );
+    assertServed(year, FIRST_TRACK_YEAR);
+    return [unaffiliatedTrack(contest, holidays), writeInTrack(contest, holidays)];
   }
   return [];
 }

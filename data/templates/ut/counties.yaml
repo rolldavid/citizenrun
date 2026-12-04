@@ -1,7 +1,13 @@
 schema_version: 1
 state: 'UT'
 county_pay: 'local'
-calendar_pages: []
+calendar_pages:
+  - url: 'https://www.saltlakecounty.gov/clerk/elections/dates-deadlines2026/'
+    scope: 'county'
+    notes: 'Salt Lake County Clerk: 2026 election dates and deadlines, with the candidate deadlines (filing periods, withdrawal and write-in dates)'
+  - url: 'https://vote.utahcounty.gov/calendar'
+    scope: 'county'
+    notes: 'Utah County Elections: elections calendar with election deadlines and candidate filing dates, by month'
 county_sets: []
 government_types:
   - key: 'county'
