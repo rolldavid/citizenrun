@@ -42,10 +42,18 @@ export const FIRST_SERVED_DATE: IsoDate = '2022-01-01';
 const SEPTEMBER_2019_TEXT: IsoDate = '2019-09-19';
 /** The write-in declaration's 60-day text took effect on 10 April 2016 (PL 2015, c. 447). */
 const APRIL_2016_TEXT: IsoDate = '2016-04-10';
+/** The 70-day text took effect on 26 June 2023 (PL 2023, c. 304, Pt. A, §13). */
+const JUNE_2023_TEXT: IsoDate = '2023-06-26';
+/**
+ * PL 2025, c. 397, §44 repealed and replaced §722-A, keeping the 70-day sentence as subsection 1,
+ * from the session's general effective date, 24 September 2025.
+ */
+const SEPTEMBER_2025_TEXT: IsoDate = '2025-09-24';
 
 const STATUTES = 'https://legislature.maine.gov/statutes';
 const CONSTITUTION = 'https://lldc.mainelegislature.org/Open/Const/Versions/MeConst_2024_Amd.pdf';
 const PL_2015_C447 = 'https://lldc.mainelegislature.org/Open/Laws/2015/2015_PL_c447.pdf';
+const PL_2023_C304 = 'https://lldc.mainelegislature.org/Open/Laws/2023/2023_PL_c304.pdf';
 const GUIDE_2026 =
   'https://www1.maine.gov/sos/sites/maine.gov.sos/files/inline-files/2026%20Candidates%20Guide%20to%20Ballot%20Access%20Final.pdf';
 
@@ -209,7 +217,22 @@ const WRITE_IN_DUE: readonly Versioned<{ readonly days: number; readonly citatio
     },
   },
   {
-    validFrom: '2023-06-26',
+    validFrom: JUNE_2023_TEXT,
+    validTo: '2025-09-23',
+    rule: {
+      days: 70,
+      // The session law prints the struck word and the word it enacts side by side.
+      citation: cite(
+        '21-A M.R.S. §722-A (PL 2023, c. 304, Pt. A, §13)',
+        PL_2023_C304,
+        'on or before 5 p.m. on the 60th 70th day prior to the election.',
+        JUNE_2023_TEXT,
+        '2025-09-23',
+      ),
+    },
+  },
+  {
+    validFrom: SEPTEMBER_2025_TEXT,
     validTo: null,
     rule: {
       days: 70,
@@ -217,7 +240,7 @@ const WRITE_IN_DUE: readonly Versioned<{ readonly days: number; readonly citatio
         '21-A M.R.S. §722-A(1)',
         statute('21-A', '722-A'),
         'To be considered a declared write-in candidate, a person must file a declaration of write-in candidacy with the Secretary of State, on a form approved by the Secretary of State, on or before 5 p.m. on the 70th day prior to the election.',
-        '2023-06-26',
+        SEPTEMBER_2025_TEXT,
       ),
     },
   },
@@ -416,8 +439,11 @@ const NOMINATION_FILED = note(
   '21-A M.R.S. §354(8-A)',
 );
 
-/** The run plan quotes the texts in force from the 70-day write-in declaration (PL 2023, c. 304). */
-const RUN_PLAN_VALID_FROM: IsoDate = '2023-06-26';
+/**
+ * The run plan quotes the texts in force from 24 September 2025: §335(2) as PL 2025, c. 397, §18
+ * amended it, and §722-A(1) as §44 of that law re-enacted it.
+ */
+const RUN_PLAN_VALID_FROM: IsoDate = SEPTEMBER_2025_TEXT;
 
 const FILERS: ReadonlySet<TrackKind> = new Set([
   'party_primary',
