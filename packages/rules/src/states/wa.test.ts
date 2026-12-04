@@ -484,3 +484,95 @@ describe('WA offices whose election years no source gives (D-923)', () => {
     });
   });
 });
+
+describe('WA trial courts', () => {
+  const superior = (templateKey: string): OfficeRef =>
+    office({
+      templateKey,
+      officeTypeId: 'trial-judge',
+      jurisdictionKind: 'state',
+      countyGeoid: null,
+      partisan: false,
+      schedule: 'wa_superior_court',
+    });
+  // The county type's placeholder entry: one seat and no stated term (PIPE-expand step 2).
+  const district = office({
+    templateKey: 'district-court-judge',
+    officeTypeId: 'trial-judge',
+    partisan: false,
+    schedule: 'wa_district_court',
+    termYears: null,
+  });
+
+  it('superior court judges are elected every four years from 1952', async () => {
+    // RCW 2.08.060: "at the general election in November, 1952, and every four years thereafter".
+    await eachZone(() => {
+      const years = [2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032].filter(
+        (year) =>
+          waRules.contests({ office: superior('superior-court-thurston'), year }).length > 0,
+      );
+      expect(years).toEqual([2024, 2028, 2032]);
+      const contests = waRules.contests({
+        office: superior('superior-court-thurston'),
+        year: 2028,
+      });
+      expect(contests.map((c) => [c.date, c.kind, c.party, c.electsOutright])).toEqual([
+        ['2028-08-01', 'primary', null, false],
+        ['2028-11-07', 'general', null, false],
+      ]);
+      expect(contests[0]?.dateCitation.citation).toBe('RCW 29A.04.311');
+      expect(contests[1]?.dateCitation.citation).toBe('RCW 2.08.060');
+    });
+  });
+
+  it('district court judges are elected every four years from 1962, with or without a stated term', async () => {
+    // RCW 3.34.050: "At the general election in November 1962 and quadrennially thereafter".
+    await eachZone(() => {
+      const years = [2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030].filter(
+        (year) => waRules.contests({ office: district, year }).length > 0,
+      );
+      expect(years).toEqual([2022, 2026, 2030]);
+      expect(
+        waRules
+          .contests({ office: { ...district, termYears: 4 }, year: 2026 })
+          .map((c) => [c.date, c.dateCitation.citation]),
+      ).toEqual([
+        ['2026-08-04', 'RCW 29A.04.311'],
+        ['2026-11-03', 'RCW 3.34.050'],
+      ]);
+    });
+  });
+
+  it('every superior court files with the secretary of state, a district court with the auditor', async () => {
+    // RCW 29A.24.070(1)(a) names the superior court; (b) sends every other office to the auditor.
+    await eachZone(() => {
+      const contest: ContestRef = { date: '2028-11-07', kind: 'general', party: null };
+      for (const key of [
+        'superior-court-thurston',
+        'superior-court-benton-franklin',
+        'superior-court-judge',
+      ]) {
+        const track = only(waRules.filingTracks({ office: superior(key), contest }));
+        expect(track.whereToFile?.value, key).toBe('the secretary of state');
+        expect(track.fee?.value, key).toEqual({ kind: 'percent_of_annual_pay', percent: 1 });
+        expect([track.opensOn?.value, track.closesOn.value, track.closesTime?.value]).toEqual([
+          '2028-05-01',
+          '2028-05-05',
+          '17:00',
+        ]);
+      }
+      const [general] = waRules
+        .contests({ office: district, year: 2026 })
+        .filter((c) => c.kind === 'general');
+      expect(general).toBeDefined();
+      if (general === undefined) {
+        return;
+      }
+      const track = only(waRules.filingTracks({ office: district, contest: general }));
+      expect(track.whereToFile?.value).toBe('the county auditor');
+      expect(track.whereToFile?.citation.quote).toBe(
+        '(b) The county auditor for all other offices.',
+      );
+    });
+  });
+});

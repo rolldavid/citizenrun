@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { waRules } from '@citizenrun/rules/states/wa';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import type { KnownOutput } from '../s02-known.ts';
@@ -135,6 +136,7 @@ describe('WA pilot expansion', () => {
       ['Thurston County Commissioner, District 3', 'county-commission'],
       ['Thurston County Commissioner, District 4', 'county-commission'],
       ['Thurston County Commissioner, District 5', 'county-commission'],
+      ['Thurston County District Court Judge', 'trial-judge'],
       ['Thurston County Prosecuting Attorney', 'district-attorney'],
       ['Thurston County Sheriff', 'sheriff'],
       ['Thurston County Treasurer', 'county-treasurer'],
@@ -149,12 +151,25 @@ describe('WA pilot expansion', () => {
       ['Mason County Commissioner, District 2', 'county-commission'],
       ['Mason County Commissioner, District 3', 'county-commission'],
       ['Mason County Coroner', 'county-row-other'],
+      ['Mason County District Court Judge', 'trial-judge'],
       ['Mason County Prosecuting Attorney', 'district-attorney'],
       ['Mason County Sheriff', 'sheriff'],
       ['Mason County Treasurer', 'county-treasurer'],
     ]);
+    // The county officers are partisan (RCW 29A.04.110(3)); the district court is the county
+    // type's placeholder entry, nonpartisan (RCW 29A.52.231).
     for (const key of [THURSTON, MASON]) {
-      expect(officesOf(run, key).every((o) => !o.placeholder && o.partisan === true)).toBe(true);
+      const offices = officesOf(run, key);
+      expect(
+        offices
+          .filter((o) => o.office_type_id !== 'trial-judge')
+          .every((o) => !o.placeholder && o.partisan === true),
+      ).toBe(true);
+      expect(
+        offices
+          .filter((o) => o.office_type_id === 'trial-judge')
+          .map((o) => [o.placeholder, o.partisan, o.seats]),
+      ).toEqual([[true, false, 1]]);
     }
   });
 
@@ -188,10 +203,15 @@ describe('WA pilot expansion', () => {
     expect(census.every((j) => j.census_active === true)).toBe(true);
     const placeholders: string[] = [];
     const none: string[] = [];
+    const courtPlaceholders: string[] = [];
     for (const unit of census) {
       const offices = officesOf(run, unit.source_key);
       if (offices.length === 0) {
         none.push(unit.name);
+      } else if (unit.kind === 'county') {
+        // A county's own offices stand beside its district court placeholder (RCW 3.34.010 and
+        // 3.34.020: each county sets its number of district judges above the statute's least).
+        courtPlaceholders.push(...offices.filter((o) => o.placeholder).map((o) => o.title));
       } else if (offices.some((o) => o.placeholder)) {
         expect(offices).toHaveLength(1);
         placeholders.push(unit.name);
@@ -201,7 +221,11 @@ describe('WA pilot expansion', () => {
     expect(placeholders.sort()).toEqual(
       [...CITY_PLACEHOLDERS, ...SPECIAL_DISTRICT_PLACEHOLDERS].sort(),
     );
-    expect(placeholderCount(run, 'county')).toBe(0);
+    expect(courtPlaceholders.sort()).toEqual([
+      'Mason County District Court Judge',
+      'Thurston County District Court Judge',
+    ]);
+    expect(placeholderCount(run, 'county')).toBe(2);
     expect(placeholderCount(run, 'city')).toBe(7);
     expect(placeholderCount(run, 'school_district')).toBe(0);
     expect(placeholderCount(run, 'special_district')).toBe(26);
@@ -427,7 +451,14 @@ describe('WA legislature and statewide offices', () => {
       ).toEqual(['salary', LEGISLATOR_PAY, 'year', LEGISLATOR_PAY]);
       expect(office.field_meta['pay_annual_cents']?.source_url).toBe(COMMISSION_SCHEDULE);
     }
-    const statewide = officesOf(run, 'state:WA');
+    // The superior courts stand in the state's jurisdiction on their county unions; no pay source
+    // was read for them, so their pay is not known yet.
+    const courts = officesOf(run, 'state:WA').filter((o) => o.office_type_id === 'trial-judge');
+    expect(courts.length).toBeGreaterThan(0);
+    for (const office of courts) {
+      expect([office.pay_kind, office.pay_annual_cents], office.title).toEqual([null, null]);
+    }
+    const statewide = officesOf(run, 'state:WA').filter((o) => o.office_type_id !== 'trial-judge');
     expect(statewide.map((o) => o.title).sort()).toEqual(Object.keys(STATEWIDE_PAY).sort());
     for (const office of statewide) {
       const amount = STATEWIDE_PAY[office.title];
@@ -444,5 +475,290 @@ describe('WA legislature and statewide offices', () => {
     for (const office of officesOf(run, THURSTON)) {
       expect(office.pay_kind, office.title).toBeNull();
     }
+  });
+
+  it('chambers carry constitutional eligibility', () => {
+    // Wash. Const. art. II, sec. 7: "No person shall be eligible to the legislature who shall not
+    // be a citizen of the United States and a qualified voter in the district for which he is
+    // chosen." It states no age or residence term beyond that.
+    expect(known.offices.length).toBe(147);
+    for (const office of known.offices) {
+      // The job restriction of art. II, sec. 14 travels with them.
+      expect(
+        (office.eligibility ?? []).map((item) => [item.kind, item.value]).sort(),
+        office.title,
+      ).toEqual([
+        ['other', 'United States citizen'],
+        [
+          'outside_employment_ban',
+          'a member of Congress or a holder of a civil or military office under the United States or another power is not eligible to the legislature',
+        ],
+        ['registered_voter', 'qualified voter in the district'],
+      ]);
+      for (const item of office.eligibility ?? []) {
+        expect([item.source_url, item.quote === null], item.kind).toEqual([
+          'https://leg.wa.gov/media/o3fg0ey1/washington-state-constitution.pdf',
+          false,
+        ]);
+      }
+    }
+  });
+});
+
+/** The whole template, validated with the state's module (the pilot run narrows its county sets). */
+async function fullTemplate(): Promise<StateTemplate> {
+  const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+  const result = validateTemplateText(await readTemplateFile(TEMPLATE), {
+    state: 'WA',
+    officeTypeIds,
+    powerIds,
+    rules: waRules,
+    isFixture: false,
+  });
+  if (!result.ok) {
+    throw new Error('the template does not validate');
+  }
+  return result.template;
+}
+
+/**
+ * The powers each core office carries from its statute or the constitution, written by hand from
+ * the record of the sections read: entry key (a chamber by its office type) to power ids, in order.
+ */
+const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
+  governor: ['state-legislation'], // Const. art. III, sec. 12
+  'lieutenant-governor': ['state-legislation'], // Const. art. III, sec. 16
+  'secretary-of-state': ['election-administration', 'election-rules-enforcement'], // RCW 29A.04.230, 29A.04.611
+  'attorney-general': ['charging-decisions'], // RCW 43.10.030(4)
+  'state-senate': ['state-legislation', 'state-education-policy'], // Const. art. II, sec. 1; art. IX, sec. 2
+  'state-house': ['state-legislation', 'state-education-policy'],
+  'county-commissioner': [
+    'property-tax-levy',
+    'zoning-land-use',
+    'building-energy-codes',
+    'police-jail-budget',
+  ], // RCW 36.32.120, 35.63.080, 36.40.080
+  'county-commissioner-five': [
+    'property-tax-levy',
+    'zoning-land-use',
+    'building-energy-codes',
+    'police-jail-budget',
+  ],
+  'thurston-county-commissioner': [
+    'property-tax-levy',
+    'zoning-land-use',
+    'building-energy-codes',
+    'police-jail-budget',
+  ],
+  'county-assessor': ['property-assessment'], // RCW 84.41.030
+  'county-auditor': ['election-administration'], // RCW 29A.04.216
+  'county-prosecuting-attorney': ['charging-decisions'], // RCW 36.27.020
+  'county-sheriff': ['jail-and-patrol'], // RCW 36.28.010
+  'county-treasurer': ['public-fund-investment'], // RCW 36.29.020
+  'town-council': ['property-tax-levy', 'zoning-land-use'], // RCW 35.27.370, 35.63.080
+  'school-director': ['school-governance'], // RCW 28A.400.010
+  'seattle-school-director': ['school-governance'],
+  'pud-commissioner': ['public-power-governance'], // RCW 54.24.080
+  'fire-commissioner': ['property-tax-levy'], // RCW 52.16.130
+  'water-sewer-commissioner': ['water-supply-rates'], // RCW 57.08.081
+  'conservation-supervisor': ['soil-water-conservation'], // RCW 89.08.220
+  'port-commissioner': ['property-tax-levy'], // RCW 53.36.020
+};
+
+/** Every superior court judicial district: key suffix, member county GEOIDs and judges (RCW 2.08.061 to 2.08.065). */
+const SUPERIOR_COURTS: readonly (readonly [string, readonly string[], number])[] = [
+  ['spokane', ['53063'], 13],
+  ['pierce', ['53053'], 24],
+  ['chelan', ['53007'], 4],
+  ['douglas', ['53017'], 1],
+  ['clark', ['53011'], 12],
+  ['grays-harbor', ['53027'], 3],
+  ['kitsap', ['53035'], 8],
+  ['kittitas', ['53037'], 2],
+  ['lewis', ['53041'], 3],
+  ['lincoln', ['53043'], 1],
+  ['skagit', ['53057'], 5],
+  ['walla-walla', ['53071'], 2],
+  ['whitman', ['53075'], 1],
+  ['yakima', ['53077'], 9],
+  ['adams', ['53001'], 1],
+  ['whatcom', ['53073'], 5],
+  ['benton-franklin', ['53005', '53021'], 7],
+  ['clallam', ['53009'], 3],
+  ['jefferson', ['53031'], 1],
+  ['snohomish', ['53061'], 17],
+  ['asotin-columbia-garfield', ['53003', '53013', '53023'], 1],
+  ['cowlitz', ['53015'], 5],
+  ['klickitat-skamania', ['53039', '53059'], 1],
+  ['grant', ['53025'], 3],
+  ['okanogan', ['53047'], 2],
+  ['mason', ['53045'], 3],
+  ['thurston', ['53067'], 9],
+  ['pacific-wahkiakum', ['53049', '53069'], 1],
+  ['ferry-pend-oreille-stevens', ['53019', '53051', '53065'], 3],
+  ['san-juan', ['53055'], 1],
+  ['island', ['53029'], 2],
+];
+
+const STATUTE_HOSTS: ReadonlySet<string> = new Set(['app.leg.wa.gov', 'leg.wa.gov']);
+
+describe('WA statute powers and trial courts', () => {
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    template = await fullTemplate();
+  });
+
+  it('statute powers carry quotes', () => {
+    const entries = [
+      ...template.government_types.flatMap((t) => t.offices.map((o) => [o.key, o] as const)),
+      ...template.special_districts.flatMap((b) => b.offices.map((o) => [o.key, o] as const)),
+      ...template.statewide.map((o) => [o.key, o] as const),
+      ...template.legislature.map((c) => [c.office_type, c] as const),
+    ];
+    const found: Record<string, readonly string[]> = {};
+    for (const [key, entry] of entries) {
+      if (key.startsWith('superior-court-')) {
+        continue;
+      }
+      if (entry.powers.length > 0) {
+        found[key] = entry.powers.map((p) => p.power);
+      }
+      for (const power of entry.powers) {
+        expect(power.quote.trim(), `${key} ${power.power}`).not.toBe('');
+        expect(power.citation.trim(), `${key} ${power.power}`).not.toBe('');
+        expect(STATUTE_HOSTS.has(new URL(power.source_url).hostname), power.source_url).toBe(true);
+      }
+    }
+    expect(found).toEqual(STATUTE_POWERS);
+    // The expanded offices carry the quoted rows, not the national defaults.
+    const rows = (title: string) => {
+      const office = officesOf(run, THURSTON).find((o) => o.title === title);
+      return run.expand.officePowers
+        .filter((p) => p.office_key === office?.slug)
+        .map((p) => [p.power_id, p.relevance, p.source_url, p.quote === null]);
+    };
+    expect(rows('Thurston County Sheriff')).toEqual([
+      ['jail-and-patrol', 3, 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.28.010', false],
+    ]);
+    expect(rows('Thurston County Prosecuting Attorney')).toEqual([
+      ['charging-decisions', 3, 'https://app.leg.wa.gov/RCW/default.aspx?cite=36.27.020', false],
+    ]);
+  });
+
+  it('trial courts are offices on their districts', () => {
+    // Every county but King, whose count is a ceiling ("no more than fifty-eight", RCW 2.08.061),
+    // in exactly one judicial district.
+    const sets = template.county_sets.filter((s) => s.id.startsWith('wa-superior-court-'));
+    expect(sets.map((s) => [s.id, s.counties])).toEqual(
+      SUPERIOR_COURTS.map(([id, counties]) => [`wa-superior-court-${id}`, counties]),
+    );
+    const counties = sets.flatMap((s) => s.counties);
+    expect(new Set(counties).size).toBe(counties.length);
+    expect(counties).toHaveLength(38);
+    expect(counties).not.toContain('53033');
+    const courts = template.statewide.filter((e) => e.office_type === 'trial-judge');
+    expect(
+      courts.map((e) => [
+        e.key,
+        e.district?.county_union,
+        e.body_size?.value,
+        e.schedule,
+        e.track_set,
+        e.partisan?.value,
+        e.term_years?.value,
+      ]),
+    ).toEqual(
+      SUPERIOR_COURTS.map(([id, , judges]) => [
+        `superior-court-${id}`,
+        `wa-superior-court-${id}`,
+        judges,
+        'wa_superior_court',
+        'wa_filing_week',
+        false,
+        4,
+      ]),
+    );
+    // One office per numbered position where a court has more than one judge.
+    for (const entry of courts) {
+      const judges = entry.body_size?.value ?? 0;
+      expect(
+        judges === 1
+          ? [entry.seats.arrangement, entry.seats.count?.value]
+          : [entry.seats.arrangement, entry.seats.district_count?.value],
+        entry.key,
+      ).toEqual([judges === 1 ? 'at_large' : 'by_district', judges]);
+    }
+    expect(SUPERIOR_COURTS.reduce((sum, [, , judges]) => sum + judges, 0)).toBe(153);
+
+    // The capture's two courts: Thurston County's nine positions and Mason County's three.
+    const expanded = officesOf(run, 'state:WA').filter((o) => o.office_type_id === 'trial-judge');
+    const expected = [
+      ...[1, 2, 3].map((n) => ['Mason County', 'mason', n] as const),
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ['Thurston County', 'thurston', n] as const),
+    ];
+    expect(
+      expanded
+        .map((o) => [o.title, o.seats, o.placeholder, o.district_key])
+        .sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'en', { numeric: true })),
+    ).toEqual(
+      expected.map(([name, id, n]) => [
+        `Superior Court Judge, ${name}, Position ${String(n)}`,
+        1,
+        false,
+        `parent_fallback:state:WA:${id}-county-position-${String(n)}`,
+      ]),
+    );
+    for (const [, id, n] of expected) {
+      const key = `parent_fallback:state:WA:${id}-county-position-${String(n)}`;
+      expect(
+        run.expand.districtFallbacks
+          .filter((f) => f.district_key === key)
+          .map((f) => f.via_district_key),
+      ).toEqual([`county_union:WA:wa-superior-court-${id}`]);
+    }
+    // RCW 2.08.060: elected in November 1952 and every four years after, so 2028 in the window.
+    for (const office of expanded) {
+      const elections = electionsOf(run, office.slug);
+      expect(
+        elections.map((e) => [e.election_date, e.kind]),
+        office.title,
+      ).toEqual([
+        ['2028-08-01', 'primary'],
+        ['2028-11-07', 'general'],
+      ]);
+      const general = elections.find((e) => e.kind === 'general');
+      expect(
+        tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.where_to_file]),
+        office.title,
+      ).toEqual([['nonpartisan', 'the secretary of state']]);
+    }
+  });
+
+  it("district courts are each county's placeholder on the RCW 3.34.050 cycle", () => {
+    for (const key of [THURSTON, MASON]) {
+      const [court] = officesOf(run, key).filter((o) => o.office_type_id === 'trial-judge');
+      const elections = electionsOf(run, court?.slug ?? '');
+      expect(
+        elections.map((e) => [e.election_date, e.kind]),
+        court?.title,
+      ).toEqual([
+        ['2026-08-04', 'primary'],
+        ['2026-11-03', 'general'],
+      ]);
+      const general = elections.find((e) => e.kind === 'general');
+      expect(
+        tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.where_to_file]),
+      ).toEqual([['nonpartisan', 'the county auditor']]);
+    }
+    // Every county the template does not leave to its charter takes the placeholder.
+    const entry = template.government_types
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === 'district-court-judge');
+    expect([entry?.placeholder, entry?.schedule, entry?.applies_to?.name_pattern]).toEqual([
+      true,
+      'wa_district_court',
+      '^(?!(King|Pierce|Snohomish|Whatcom|Clark|San Juan|Clallam) County$)',
+    ]);
   });
 });
