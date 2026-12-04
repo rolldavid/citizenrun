@@ -45,14 +45,15 @@ describe('the smoke tool names no plan document', () => {
     expect(planReferences('x.ts', '// L-x-match (05c section 97.1)')).toHaveLength(1);
     expect(planReferences('x.ts', "'/tmp/m99-out.json',")).toHaveLength(1);
     expect(planReferences('m99-run.ts', '')).toHaveLength(1);
-    expect(planReferences('x.ts', '// M99-S9-WP9 step 9')).toHaveLength(1);
+    // Split so that a search of the repository for stage ids does not find this made-up one.
+    expect(planReferences('x.ts', '// M99-' + 'S9-WP9 step 9')).toHaveLength(1);
   });
 
   it('lets a contract element or a decision be named by its id', () => {
     expect(
       planReferences('x.ts', '// L-forms-match, in E-FORM-01 order (TEST-quiet-hours, D-252).'),
     ).toEqual([]);
-    expect(planReferences('x.ts', 'const ONBOARDING_LIMIT = 6; // TC-32, R-115')).toEqual([]);
+    expect(planReferences('x.ts', 'const ONBOARDING_LIMIT = 6; // TC-32, PM-links')).toEqual([]);
   });
 
   it('holds for every file under scripts/smoke and the stack actions', () => {
