@@ -73,6 +73,19 @@ export const OTHER_PARTISAN = {
   clerkOfSuperiorCourt: partisanOffice('clerk-of-superior-court', 'county-row-other', 'county'),
 } as const;
 
+/**
+ * District Court District 21, whose seats G.S. 7A-133(b5) puts on the ballot two at a time in 2020,
+ * 2022 and every two years after; no other trial-court seat has a cited year (nc_trial_court).
+ */
+export const DISTRICT_COURT_21: FixtureOfficeRef = {
+  templateKey: 'district-court-district-21',
+  officeTypeId: 'trial-judge',
+  jurisdictionKind: 'state',
+  partisan: true,
+  schedule: 'nc_trial_court',
+  trackSet: 'nc_partisan',
+};
+
 export const SCHOOL_BOARD: FixtureOfficeRef = {
   templateKey: 'board-of-education',
   officeTypeId: 'school-board',

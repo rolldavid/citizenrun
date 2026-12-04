@@ -1,5 +1,12 @@
 import type { RulesFixture } from '../../types.ts';
-import { casesFor, OTHER_PARTISAN, SCHOOL_BOARD, US_HOUSE, US_SENATE } from './offices.ts';
+import {
+  casesFor,
+  DISTRICT_COURT_21,
+  OTHER_PARTISAN,
+  SCHOOL_BOARD,
+  US_HOUSE,
+  US_SENATE,
+} from './offices.ts';
 
 /** Each party's primary, each party's second primary and the general, as the guide dates them. */
 const CONTESTS = [
@@ -23,6 +30,7 @@ const WITHDRAWAL =
 const COUNTY_FILERS =
   'Candidates for offices of State Senator, State House Representative, and all county and local offices must file their notice of candidacy with their county board of elections.';
 const BOARD_OF_EDUCATION = 'County Offices such as County Commissioner, Board of Education, etc.';
+const DISTRICT_COURT = 'Judge, District Court (several districts/seats)';
 const SHERIFF_CONTEST =
   'Refer to the North Carolina Felony Disclosure Form below, except for the sheriff contest.';
 
@@ -56,6 +64,13 @@ export const fixture: RulesFixture = {
       year: 2026,
       expect: CONTESTS,
       quote: `${ELECTION_DATES} … ${SHERIFF_CONTEST}`,
+    },
+    {
+      id: 'nc-2026-district-court-district-21-contests',
+      office: { ...DISTRICT_COURT_21, staggerGroup: null, termYears: 4 },
+      year: 2026,
+      expect: CONTESTS,
+      quote: `${ELECTION_DATES} … ${DISTRICT_COURT}`,
     },
   ],
   cases: [
