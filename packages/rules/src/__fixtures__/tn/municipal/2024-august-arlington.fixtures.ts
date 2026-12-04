@@ -1,6 +1,6 @@
 // The Town of Arlington's municipal election held with the regular August election of 2024, on the
 // Shelby County Election Commission's key dates: the election of August 1 and the qualifying
-// deadline of April 4 at noon.
+// deadline of April 4 at noon, with the withdrawal deadline of April 11.
 import type { RulesFixture } from '../../../types.ts';
 import { municipalContests, petitionCases } from './offices.ts';
 
@@ -20,8 +20,8 @@ export const fixture: RulesFixture = {
   ),
   cases: petitionCases(
     2024,
-    { election: '2024-08-01', deadline: '2024-04-04' },
+    { election: '2024-08-01', deadline: '2024-04-04', withdrawal: '2024-04-11' },
     ['arlingtonMayor', 'arlingtonAldermen'],
-    'Qualifying Deadline: Thursday, April 4, 2024 @ 12 NOON',
+    'Qualifying Deadline: Thursday, April 4, 2024 @ 12 NOON Withdrawal Deadline: Thursday, April 11, 2024 @ 12 NOON',
   ),
 };

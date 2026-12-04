@@ -232,15 +232,30 @@ describe('Tennessee municipal family', () => {
     // Fifty days before Thursday 6 August 2026 is Wednesday 17 June 2026.
     expect([writeIn?.closesOn.value, writeIn?.closesTime?.value]).toEqual(['2026-06-17', '12:00']);
     expect(writeIn?.closesOn.citation.citation).toBe('Tenn. Code Ann. 2-7-133');
-    for (const t of [petition, writeIn]) {
-      expect([t?.fee, t?.signatures, t?.whereToFile, t?.withdrawalDeadline, t?.opensOn]).toEqual([
-        null,
-        null,
-        null,
-        null,
-        null,
-      ]);
-    }
+    // No fee, 25 signatures, and withdrawal by noon on the seventh day after the deadline.
+    expect([
+      petition?.fee?.value,
+      petition?.signatures?.value,
+      petition?.withdrawalDeadline?.value,
+      petition?.withdrawalDeadline?.citation.citation,
+    ]).toEqual([
+      { kind: 'none' },
+      { kind: 'fixed', count: 25 },
+      '2026-03-17',
+      'Tenn. Code Ann. 2-5-204(b)(1)',
+    ]);
+    expect([petition?.whereToFile, petition?.opensOn, petition?.petitionOpens]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+    expect([
+      writeIn?.fee,
+      writeIn?.signatures,
+      writeIn?.whereToFile,
+      writeIn?.withdrawalDeadline,
+      writeIn?.opensOn,
+    ]).toEqual([null, null, null, null, null]);
   });
 
   it('a contest other than the August election gives no papers', () => {

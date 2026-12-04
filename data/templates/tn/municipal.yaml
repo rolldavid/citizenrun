@@ -519,6 +519,185 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: chattanooga-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Chattanooga city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'City of Chattanooga Mayor: Resident of the city for 1 year prior; 30 years of age.'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_charter
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '30'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'City of Chattanooga Mayor: Resident of the city for 1 year prior; 30 years of age.'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+          - kind: residency
+            value: 'resident of the city for 1 year before the election'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'City of Chattanooga Mayor: Resident of the city for 1 year prior; 30 years of age.'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: east-ridge-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^East Ridge city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'City of East Ridge Mayor & Council: 21 years of age; citizens of the United States and the State of Tennessee; resident/registered voter of city for 1 year;'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_charter
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Mayor & Council: 21 years of age; citizens of the United States and the State of Tennessee; resident/registered voter of city for 1 year;'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+          - kind: residency
+            value: 'resident and registered voter of the city for 1 year'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Mayor & Council: 21 years of age; citizens of the United States and the State of Tennessee; resident/registered voter of city for 1 year;'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: east-ridge-court-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^East Ridge city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Court Clerk: 21 years of age; resident/registered voter of city for 1 year; no conviction of crime involving moral turpitude.'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_charter
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Court Clerk: 21 years of age; resident/registered voter of city for 1 year; no conviction of crime involving moral turpitude.'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+          - kind: residency
+            value: 'resident and registered voter of the city for 1 year'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Court Clerk: 21 years of age; resident/registered voter of city for 1 year; no conviction of crime involving moral turpitude.'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: walden-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Walden town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Town of Walden Mayor: Must reside within the municipality for 1 year prior to election (T.C.A. § 6-3-103).'
+            citation: 'Hamilton County Election Commission, Qualifications for Elected Offices in TN'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tn_muni_charter
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
+          quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
+          citation: 'Tenn. Code Ann. 2-13-208'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resident of the municipality for 1 year before the election'
+            source_url: https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx
+            quote: 'Town of Walden Mayor: Must reside within the municipality for 1 year prior to election (T.C.A. § 6-3-103).'
+            citation: 'Tenn. Code Ann. 6-3-103'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: municipal-governing-body
         office_type: city-council
         applies_to: null

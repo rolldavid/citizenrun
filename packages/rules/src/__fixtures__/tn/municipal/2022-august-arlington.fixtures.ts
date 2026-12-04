@@ -1,6 +1,6 @@
 // The Town of Arlington's municipal election held with the regular August election of 2022, on the
 // Shelby County Election Commission's key dates: the election of August 4 and the qualifying
-// deadline of April 7 at noon.
+// deadline of April 7 at noon, with the withdrawal deadline of April 14.
 import type { RulesFixture } from '../../../types.ts';
 import { municipalContests, petitionCases } from './offices.ts';
 
@@ -21,8 +21,8 @@ export const fixture: RulesFixture = {
   ),
   cases: petitionCases(
     2022,
-    { election: '2022-08-04', deadline: '2022-04-07' },
+    { election: '2022-08-04', deadline: '2022-04-07', withdrawal: '2022-04-14' },
     ['arlingtonAldermen'],
-    'Qualifying Deadline Thursday, April 7, 2022 12:00 Noon** for all except State Senate',
+    'Qualifying Deadline Thursday, April 7, 2022 12:00 Noon** for all except State Senate Qualifying Deadline— TN Senate Thursday, May 5, 2022 12:00 Noon Withdrawal Deadline Thursday, April 14, 2022',
   ),
 };

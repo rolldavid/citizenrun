@@ -56,10 +56,10 @@ export function municipalContests(
   }));
 }
 
-/** The nominating-petition deadline, at noon, of each named office's August election. */
+/** The nominating-petition and withdrawal deadlines of each named office's August election. */
 export function petitionCases(
   year: number,
-  dates: { readonly election: string; readonly deadline: string },
+  dates: { readonly election: string; readonly deadline: string; readonly withdrawal: string },
   names: readonly MunicipalOfficeName[],
   quote: string,
 ): readonly Case[] {
@@ -73,6 +73,7 @@ export function petitionCases(
         closesOn: dates.deadline,
         closesTime: '12:00',
         petitionDue: dates.deadline,
+        withdrawalDeadline: dates.withdrawal,
       },
     ],
     quote,

@@ -1,7 +1,7 @@
 // The Town of Arlington's municipal election held with the regular August election of 2026, on the
 // Shelby County Election Commission's key dates: the election of August 6 and the qualifying
-// deadline of March 10 at noon, the second Tuesday in March (the sheet prints its weekday as
-// Thursday; the date is what is compared).
+// deadline of March 10 at noon, the second Tuesday in March, with the withdrawal deadline of
+// March 17 (the sheet prints both weekdays as Thursday; the dates are what is compared).
 import type { RulesFixture } from '../../../types.ts';
 import { municipalContests, petitionCases } from './offices.ts';
 
@@ -21,8 +21,8 @@ export const fixture: RulesFixture = {
   ),
   cases: petitionCases(
     2026,
-    { election: '2026-08-06', deadline: '2026-03-10' },
+    { election: '2026-08-06', deadline: '2026-03-10', withdrawal: '2026-03-17' },
     ['arlingtonAldermen'],
-    'Qualifying Deadline Thursday, March 10, 2026 12:00 Noon',
+    'Qualifying Deadline Thursday, March 10, 2026 12:00 Noon Withdrawal Deadline Thursday, March 17, 2026 12:00 Noon',
   ),
 };

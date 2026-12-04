@@ -10,6 +10,7 @@ import type { StateRulesPart } from '../../compose.ts';
 import {
   THURSDAY,
   TUESDAY,
+  addDays,
   daysBefore,
   nthWeekdayOfMonth,
   novemberElectionDay,
@@ -44,6 +45,9 @@ const CONSTITUTION = 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee
 const USC_2_7 = 'https://uscode.house.gov/us/usc/t2/s7/';
 /** The Williamson County Election Commission's candidate questions, which name the sections. */
 const WILLIAMSON_FAQ = 'https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ';
+/** The Hamilton County Election Commission's candidate guide, which names the sections. */
+const HAMILTON_GUIDE =
+  'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx';
 
 /**
  * The day from which a text is cited when the act that gave it was not read: the first day of 2022,
@@ -160,6 +164,27 @@ const WRITE_IN = cite(
 );
 const WRITE_IN_DAYS = 50;
 
+const WITHDRAWAL = cite(
+  'Tenn. Code Ann. 2-5-204(b)(1)',
+  HAMILTON_GUIDE,
+  'The general withdrawal deadline is 12:00 noon on the seventh day after the qualifying deadline (T.C.A. § 2-5-204(b)(1)).',
+  IN_FORCE_2022,
+);
+const WITHDRAWAL_DAYS_AFTER = 7;
+const NO_FEE = cite(
+  'Tenn. Code Ann. 2-5-101',
+  HAMILTON_GUIDE,
+  'The State of Tennessee does not use filing fees.',
+  IN_FORCE_2022,
+);
+const SIGNERS = cite(
+  'Tenn. Code Ann. 2-5-101(b)',
+  HAMILTON_GUIDE,
+  'Requires 25 valid signatures (excluding the candidate) of eligible voters.',
+  IN_FORCE_2022,
+);
+const SIGNERS_REQUIRED = 25;
+
 function yearOf(d: IsoDate): number {
   return Number(d.slice(0, 4));
 }
@@ -211,8 +236,15 @@ function filingTracks(input: {
     return [];
   }
   const due = augustPetitionDeadline(contest.date);
+  const petition: TrackOut = {
+    ...track('nonpartisan', due),
+    petitionDue: due,
+    fee: computed({ kind: 'none' }, NO_FEE),
+    signatures: computed({ kind: 'fixed', count: SIGNERS_REQUIRED }, SIGNERS),
+    withdrawalDeadline: computed(addDays(due.value, WITHDRAWAL_DAYS_AFTER), WITHDRAWAL),
+  };
   const writeIn = computed(daysBefore(contest.date, WRITE_IN_DAYS), WRITE_IN);
-  return [{ ...track('nonpartisan', due), petitionDue: due }, track('write_in', writeIn)];
+  return [petition, track('write_in', writeIn)];
 }
 
 // ---------------------------------------------------------------------------------------------
