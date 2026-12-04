@@ -26,7 +26,7 @@ export const fixture: RulesFixture = {
   ),
   cases: qualifyingCases(
     2021,
-    { primary: '2021-04-06', general: '2021-06-08', deadline: '2021-02-05' },
+    { primary: '2021-04-06', general: '2021-06-08', deadline: '2021-02-05', hour: null },
     QUALIFYING,
   ),
 };

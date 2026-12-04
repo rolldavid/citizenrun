@@ -58,23 +58,30 @@ export function municipalContests(
 
 /**
  * The qualifying deadline's cases for each office: the party candidate's fee and statement for
- * each party's first primary, and the independent's petition for the general election.
+ * each party's first primary, and the independent's petition for the general election. The hour
+ * is compared only where the document states it.
  */
 export function qualifyingCases(
   year: number,
-  dates: { readonly primary: string; readonly general: string; readonly deadline: string },
+  dates: {
+    readonly primary: string;
+    readonly general: string;
+    readonly deadline: string;
+    readonly hour: string | null;
+  },
   quote: string,
 ): readonly Case[] {
+  const hour = dates.hour === null ? {} : { closesTime: dates.hour };
   const party: FixtureTrackExpect = {
     track: 'party_primary',
     closesOn: dates.deadline,
-    closesTime: '17:00',
+    ...hour,
   };
   const independent: FixtureTrackExpect = {
     track: 'independent',
     closesOn: dates.deadline,
     petitionDue: dates.deadline,
-    closesTime: '17:00',
+    ...hour,
   };
   return OFFICES.flatMap(([name, target]): Case[] => [
     ...PARTIES.map(
