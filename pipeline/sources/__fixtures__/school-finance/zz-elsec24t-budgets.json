@@ -1,0 +1,13 @@
+{
+  "about": "A hand-made elsec24t sheet: the verified header through TOTALEXP and one column after it, with invented PID6 and NCESID values. Amounts are in thousands of dollars, as the file's are.",
+  "sheet": "elsec24t",
+  "rows": [
+    ["STATE", "PID6", "UNIT_TYPE", "FIPST", "NAME", "CONUM", "CSA", "CBSA", "SCHLEV", "NCESID", "YRDATA", "ENROLL", "TOTALREV", "TFEDREV", "FEDRCOMP", "FEDRSPEC", "FEDRNUTR", "FEDROTHR", "TSTREV", "STRFORM", "STRSPEC", "STRTRANS", "STROTHR", "TLOCREV", "LOCRTAX", "LOCRPROP", "LOCRPAR", "LOCRCICO", "LOCROSCH", "LOCRCHAR", "LOCROTHR", "TOTALEXP", "TCURSPND"],
+    ["99", "990101", "5", "99", "FIXTURE SCHOOL DISTRICT ONE", "99001", "N", "N", "03", "9900001", "24", 100, 1300, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 1234, 1100],
+    ["99", "990102", "5", "99", "FIXTURE SCHOOL DISTRICT TWO", "99001", "N", "N", "03", "9900002", "24", 100, 900, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 800],
+    ["99", "990103", "5", "99", "FIXTURE SCHOOL DISTRICT THREE", "99001", "N", "N", "03", "9900003", "24", 100, 10, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, -5, 1],
+    ["99", "990104", "1", "99", "FIXTURE COUNTY DEPENDENT SCHOOL SYSTEM", "99001", "N", "N", "03", "9900004", "24", 20, 60, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, 56.5, 50],
+    ["99", "990105", "5", "99", "FIXTURE SCHOOL DISTRICT FIVE", "99001", "N", "N", "03", "9900005", "2024", 300, 2600, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "2,500", 2400],
+    ["99", "990106", "5", "99", "FIXTURE SCHOOL DISTRICT SIX", "99001", "N", "N", "03", "9900006", "24", 10, 5, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "n/a", 4]
+  ]
+}
