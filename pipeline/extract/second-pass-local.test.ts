@@ -277,7 +277,10 @@ describe('runLocalSecondPass', () => {
   });
 
   it('writes L.json with model and quantisation', async () => {
-    const s = await server({ [CHAT]: [ok('zz-chat-ok.json')], [SHOW]: [ok('zz-ollama-show.json')] });
+    const s = await server({
+      [CHAT]: [ok('zz-chat-ok.json')],
+      [SHOW]: [ok('zz-ollama-show.json')],
+    });
     const bucket = await seeded();
     const { log, lines } = captureLogger();
     const result = await runLocalSecondPass(
@@ -545,7 +548,10 @@ describe('bake-off mode', () => {
         },
       ]),
     );
-    const s = await server({ [CHAT]: [ok('zz-chat-ok.json')], [SHOW]: [ok('zz-ollama-show.json')] });
+    const s = await server({
+      [CHAT]: [ok('zz-chat-ok.json')],
+      [SHOW]: [ok('zz-ollama-show.json')],
+    });
     const result = await runLocalSecondPass(
       fixtureContext(bucket),
       options({ endpoint: s.endpoint, texts, labels, out }),
