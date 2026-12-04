@@ -187,12 +187,19 @@ describe('ME statewide family', () => {
 
   it('elections follow the schedules', () => {
     // The window runs from 400 days before 4 December 2026 to 1,095 days after it. The Governor is
-    // elected every 4 years from 2022, so only the general of 3 November 2026 (the Tuesday
-    // following the first Monday of November) falls in it. No party's primary is given until the
-    // qualified parties are read. The saved stage 2 refs of the chambers were built before Maine
-    // had a template, so they name no schedule and get no election here; the merged template's
-    // stage 2 run gives them this fragment's schedule.
-    expect(dates(governor().slug)).toEqual(['2026-11-03 general']);
+    // elected every 4 years from 2022, so only the 2026 elections fall in it: the primary on 9 June
+    // (the 2nd Tuesday of June), one per party the 2026 candidate's guide lists as qualified, and
+    // the general on 3 November (the Tuesday following the first Monday of November). The saved
+    // stage 2 refs of the chambers were built before Maine had a template, so they name no
+    // schedule and get no election here; the merged template's stage 2 run gives them this
+    // fragment's schedule.
+    expect(dates(governor().slug)).toEqual([
+      '2026-06-09 primary democratic',
+      '2026-06-09 primary green_independent',
+      '2026-06-09 primary libertarian',
+      '2026-06-09 primary republican',
+      '2026-11-03 general',
+    ]);
     const chambers = units.knownRefs.filter((ref) => ref.office_type_id.startsWith('state-'));
     expect(chambers).toHaveLength(186);
     expect(chambers.every((ref) => ref.schedule === null)).toBe(true);
@@ -201,12 +208,26 @@ describe('ME statewide family', () => {
   it('the general carries the non-party and write-in tracks', () => {
     // 2026: the petitions reach the registrar on 25 May, Memorial Day, so on Tuesday 26 May; they
     // are filed on Monday 1 June; the 70th day before 3 November is Tuesday 25 August.
-    const [election] = electionsOf(run, governor().slug);
+    const election = electionsOf(run, governor().slug).find((e) => e.kind === 'general');
     expect(election?.election_date).toBe('2026-11-03');
     const tracks = tracksOf(run, election?.source_key ?? '');
     expect(tracks.map((t) => [t.track, t.petition_due, t.closes_on])).toEqual([
       ['independent', '2026-05-26', '2026-06-01'],
       ['write_in', null, '2026-08-25'],
+    ]);
+  });
+
+  it('a primary carries the party petition and write-in tracks', () => {
+    // 2026: 15 March is a Sunday, so the primary petition is filed by Monday 16 March; the 70th
+    // day before 9 June is Tuesday 31 March. The Republican primary is one of the four.
+    const election = electionsOf(run, governor().slug).find(
+      (e) => e.kind === 'primary' && e.party === 'republican',
+    );
+    expect(election?.election_date).toBe('2026-06-09');
+    const tracks = tracksOf(run, election?.source_key ?? '');
+    expect(tracks.map((t) => [t.track, t.petition_due, t.closes_on])).toEqual([
+      ['party_primary', '2026-03-16', '2026-03-16'],
+      ['write_in', null, '2026-03-31'],
     ]);
   });
 });

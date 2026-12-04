@@ -1,9 +1,13 @@
-// Maine's statewide family part, run alone on Maine's legal holidays. Every expected date is worked
+// Maine's statewide family part, run alone on Maine's legal holidays: the published calendars of
+// 2022, 2024 and 2026 through the shared fixture checker, and cases whose expected dates are worked
 // by hand from 21-A M.R.S. §§ 6, 335, 339, 354, 722 and 722-A, Me. Const. art. II, § 4 and the
 // holidays of 4 M.R.S. § 1051, never read from the module's output.
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
+import { ME_STATEWIDE_FIXTURES } from '../../__fixtures__/me/statewide/index.ts';
 import { evaluateSignatures } from '../../evaluate.ts';
+import { runStateRulesSuite } from '../../testing/check-fixtures.ts';
+import type { RuleDeclaration } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind, TrackOut } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
@@ -17,6 +21,58 @@ import {
 } from './statewide.ts';
 
 const rules = partRulesForTest('ME', meStatewidePart, meHolidays);
+
+const NEVER_ROLLS_WRITE_IN =
+  "21-A M.R.S. § 722-A: the 60th day (to 25 June 2023) before an election on a Tuesday is a Friday, 9 to 15 April before a primary on June 8 to 14, or 3 to 9 September before a general on November 2 to 8; the 70th day (from 26 June 2023) is a Tuesday, 30 March to 5 April or 24 to 30 August. No legal holiday of 4 M.R.S. § 1051 falls on those days: Patriot's Day and Labor Day are Mondays, and no other holiday is in those ranges";
+
+/** One declaration per (track set, track) the fixtures exercise (PIPE-rules-fixtures rule 4). */
+const declaredRules: readonly RuleDeclaration[] = [
+  {
+    // 15 March 2026 is a Sunday; the 2026 guide prints Monday 16 March (21-A M.R.S. § 6).
+    id: 'me.me_nomination.party_primary',
+    trackSet: ME_NOMINATION,
+    track: 'party_primary',
+    rolled: {
+      caseId: 'me-statewide-2026-primary-state-house',
+      field: 'closesOn',
+      unrolled: '2026-03-15',
+      direction: 'next_business_day',
+    },
+  },
+  {
+    // 1 June 2024 is a Saturday; the 2024 guide prints Monday 3 June (21-A M.R.S. § 6).
+    id: 'me.me_nomination.independent',
+    trackSet: ME_NOMINATION,
+    track: 'independent',
+    rolled: {
+      caseId: 'me-statewide-2024-general-state-house',
+      field: 'closesOn',
+      unrolled: '2024-06-01',
+      direction: 'next_business_day',
+    },
+  },
+  {
+    id: 'me.me_nomination.write_in',
+    trackSet: ME_NOMINATION,
+    track: 'write_in',
+    rolled: { never: true, fields: ['closesOn'], reason: NEVER_ROLLS_WRITE_IN },
+  },
+];
+
+describe('fixtures reproduce the published calendars', () => {
+  runStateRulesSuite({
+    state: 'ME',
+    rules,
+    fixtures: ME_STATEWIDE_FIXTURES,
+    declaredRules,
+    // The Legislature's statute host, and its law library, which keeps the Secretary of State's
+    // candidate's guides.
+    officialHosts: ['legislature.maine.gov', 'lldc.mainelegislature.org'],
+    // Every office of the family is nominated at the party primaries or by a non-party petition.
+    partisanOfficeTypes: ['governor', 'us-senate', 'us-house', 'state-senate', 'state-house'],
+    partyPrimaryExempt: false,
+  });
+});
 
 function office(officeTypeId: string, templateKey = officeTypeId): OfficeRef {
   return {
@@ -102,24 +158,74 @@ describe('ME statewide part', () => {
       expect(meHolidays(2022).holidays.find((h) => h.name === 'Juneteenth')?.date).toBe(
         '2022-06-20',
       );
-      expect(() => meHolidays(2021)).toThrow(RangeError);
+      // 2021: Juneteenth (Saturday 19 June) came before PL 2021, c. 140 took effect on 18 October,
+      // so it is not a holiday that year; Christmas 2021 falls under that chapter's text, Patriot's
+      // Day 2021 under c. 293's. Patriot's Day 2022 (18 April) is before c. 676 took effect on 2 May.
+      const of2021 = meHolidays(2021).holidays;
+      expect(of2021.map((h) => h.date)).toEqual([
+        '2021-01-01',
+        '2021-01-18',
+        '2021-02-15',
+        '2021-04-19',
+        '2021-05-31',
+        '2021-07-05',
+        '2021-09-06',
+        '2021-10-11',
+        '2021-11-11',
+        '2021-12-25',
+      ]);
+      const citationOf = (year: number, name: string) =>
+        meHolidays(year).holidays.find((h) => h.name === name)?.citation.citation;
+      expect(citationOf(2021, "Patriot's Day")).toBe(
+        '4 M.R.S. § 1051 (PL 2021, c. 293, Pt. A, § 1)',
+      );
+      expect(citationOf(2021, 'Christmas Day')).toBe('4 M.R.S. § 1051 (PL 2021, c. 140, § 1)');
+      expect(citationOf(2022, "Patriot's Day")).toBe('4 M.R.S. § 1051 (PL 2021, c. 140, § 1)');
+      expect(citationOf(2022, 'Memorial Day')).toBe('4 M.R.S. § 1051');
+      expect(() => meHolidays(2020)).toThrow(RangeError);
     });
   });
 
   it('elections follow the schedule', async () => {
     await eachZone(() => {
-      // The general is the Tuesday following the first Monday of November of each even year. No
-      // party's primary is given until the qualified parties are read (the part's table is empty).
+      // The general is the Tuesday following the first Monday of November of each even year; the
+      // primary, the 2nd Tuesday of June, is one contest per party the year's guide lists as
+      // qualified (2024: no Libertarian Party). A year after the last guide keeps its list.
       const of = (year: number) =>
-        rules.contests({ office: GOVERNOR, year }).map((c) => `${c.date} ${c.kind}`);
-      expect(of(2022)).toEqual(['2022-11-08 general']);
-      expect(of(2024)).toEqual(['2024-11-05 general']);
-      expect(of(2026)).toEqual(['2026-11-03 general']);
+        rules
+          .contests({ office: GOVERNOR, year })
+          .map((c) => `${c.date} ${c.kind}${c.party === null ? '' : ` ${c.party}`}`);
+      expect(of(2022)).toEqual([
+        '2022-06-14 primary democratic',
+        '2022-06-14 primary green_independent',
+        '2022-06-14 primary libertarian',
+        '2022-06-14 primary republican',
+        '2022-11-08 general',
+      ]);
+      expect(of(2024)).toEqual([
+        '2024-06-11 primary democratic',
+        '2024-06-11 primary green_independent',
+        '2024-06-11 primary republican',
+        '2024-11-05 general',
+      ]);
+      expect(of(2030)).toEqual([
+        '2030-06-11 primary democratic',
+        '2030-06-11 primary green_independent',
+        '2030-06-11 primary libertarian',
+        '2030-06-11 primary republican',
+        '2030-11-05 general',
+      ]);
       expect(of(2025)).toEqual([]);
       expect(of(2027)).toEqual([]);
-      expect(rules.contests({ office: GOVERNOR, year: 2026 })[0]?.dateCitation.citation).toBe(
+      const contests2026 = rules.contests({ office: GOVERNOR, year: 2026 });
+      expect(contests2026.map((c) => c.dateCitation.citation)).toEqual([
+        '21-A M.R.S. § 339',
+        '21-A M.R.S. § 339',
+        '21-A M.R.S. § 339',
+        '21-A M.R.S. § 339',
         'Me. Const. art. II, § 4',
-      );
+      ]);
+      expect(contests2026.every((c) => !c.electsOutright)).toBe(true);
       expect(() => rules.contests({ office: GOVERNOR, year: 2020 })).toThrow(RangeError);
       // The 2nd Tuesday of June.
       expect([mePrimaryDate(2022), mePrimaryDate(2024), mePrimaryDate(2026)]).toEqual([
@@ -212,11 +318,28 @@ describe('ME statewide part', () => {
         'write_in',
       );
       expect(primary2026.closesOn.value).toBe('2026-03-31');
-      // The section's current text applies from 2026; the former text is not held, so 2024 has no
-      // write-in track.
+      // The 70-day text applies from 26 June 2023: 27 August 2024 before 5 November 2024. Before
+      // it, the 60th day: Friday 9 September 2022 before 8 November 2022, and Friday 15 April 2022
+      // before the 14 June 2022 primary.
+      const general2024 = byKind(
+        rules.filingTracks({ office: HOUSE, contest: general('2024-11-05') }),
+        'write_in',
+      );
+      expect(general2024.closesOn.value).toBe('2024-08-27');
+      expect(general2024.closesOn.citation.validFrom).toBe('2023-06-26');
+      const general2022 = byKind(
+        rules.filingTracks({ office: HOUSE, contest: general('2022-11-08') }),
+        'write_in',
+      );
+      expect(general2022.closesOn.value).toBe('2022-09-09');
+      expect(general2022.closesOn.citation.citation).toBe(
+        '21-A M.R.S. § 722-A (PL 2015, c. 447, § 26)',
+      );
+      expect(general2022.closesOn.citation.validTo).toBe('2023-06-25');
       expect(
-        rules.filingTracks({ office: HOUSE, contest: general('2024-11-05') }).map((t) => t.track),
-      ).toEqual(['independent']);
+        byKind(rules.filingTracks({ office: HOUSE, contest: primary('2022-06-14') }), 'write_in')
+          .closesOn.value,
+      ).toBe('2022-04-15');
     });
   });
 

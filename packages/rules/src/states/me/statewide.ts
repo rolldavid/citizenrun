@@ -10,7 +10,9 @@ import {
   nthWeekdayOfMonth,
   novemberElectionDay,
   roll,
+  selectVersion,
 } from '../../dates.ts';
+import type { Versioned } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -41,18 +43,20 @@ export const ME_RUN_PLAN_OFFICE_TYPES: readonly string[] = [
 const STATUTES = 'https://legislature.maine.gov/statutes';
 const CONSTITUTION = 'https://legislature.maine.gov/doc/10674';
 
+const PL_2015_C447 = 'https://lldc.mainelegislature.org/Open/Laws/2015/2015_PL_c447.pdf';
+
 /**
- * Every section cited here was last amended before 2022 except the write-in section; the part
- * serves the elections of 2022 and later, so each text applies from the first day of 2022.
+ * Every section cited here was last amended before 2022 except the write-in section, which is
+ * versioned; the part serves the elections of 2022 and later, so each text applies from the first
+ * day of 2022.
  */
 const SERVED_FROM: IsoDate = '2022-01-01';
 const FIRST_SERVED_YEAR = 2022;
 const LAST_SERVED_YEAR = 2100;
-/**
- * 21-A M.R.S. § 722-A as PL 2025, c. 397 enacted it in place of the former text, which this part
- * does not hold: the write-in track is given for contests from 2026 on.
- */
-const WRITE_IN_FROM: IsoDate = '2026-01-01';
+/** The write-in declaration's 60-day text took effect on 10 April 2016 (PL 2015, c. 447). */
+const APRIL_2016_TEXT: IsoDate = '2016-04-10';
+/** The 70-day text took effect on 26 June 2023 (PL 2023, c. 304, Pt. A, § 13). */
+const JUNE_2023_TEXT: IsoDate = '2023-06-26';
 
 function title21A(section: string, citation: string, quote: string, validFrom: IsoDate): Citation {
   return {
@@ -108,12 +112,37 @@ const NOMINATION_PETITION_FILED = title21A(
   'A nomination petition must be filed in the office of the Secretary of State by 5 p.m. on June 1st in the election year in which it is to be used',
   SERVED_FROM,
 );
-const WRITE_IN_DECLARATION = title21A(
-  '722-A',
-  '722-A(1)',
-  'To be considered a declared write-in candidate, a person must file a declaration of write-in candidacy with the Secretary of State, on a form approved by the Secretary of State, on or before 5 p.m. on the 70th day prior to the election.',
-  WRITE_IN_FROM,
-);
+/** The write-in declaration's day before the election, by the text in force on the contest date. */
+const WRITE_IN_DUE: readonly Versioned<{ readonly days: number; readonly citation: Citation }>[] = [
+  {
+    validFrom: APRIL_2016_TEXT,
+    validTo: '2023-06-25',
+    rule: {
+      days: 60,
+      // The session law prints the struck word and the word it enacts side by side.
+      citation: {
+        citation: '21-A M.R.S. § 722-A (PL 2015, c. 447, § 26)',
+        sourceUrl: PL_2015_C447,
+        quote: 'on or before 5 p.m. on the 45th 60th day prior to the election.',
+        validFrom: APRIL_2016_TEXT,
+        validTo: '2023-06-25',
+      },
+    },
+  },
+  {
+    validFrom: JUNE_2023_TEXT,
+    validTo: null,
+    rule: {
+      days: 70,
+      citation: title21A(
+        '722-A',
+        '722-A(1)',
+        'To be considered a declared write-in candidate, a person must file a declaration of write-in candidacy with the Secretary of State, on a form approved by the Secretary of State, on or before 5 p.m. on the 70th day prior to the election.',
+        JUNE_2023_TEXT,
+      ),
+    },
+  },
+];
 const TABULATION = title21A(
   '722',
   '722',
@@ -245,11 +274,19 @@ const NON_PARTY_SIGNATURES: ReadonlyMap<string, Range> = new Map([
 ]);
 
 /**
- * The parties whose primaries each year holds, by year. Empty: the Secretary of State's list of
- * the parties qualified to hold a primary (21-A M.R.S. § 301) has not been read from an official
- * page, so no party's primary is given and the primary reads "not known yet".
+ * The parties qualified for each year's primary (21-A M.R.S. § 301), as the Secretary of State's
+ * candidate's guide of that year lists them; a later year keeps the last list published.
  */
-const PRIMARY_PARTIES: ReadonlyMap<number, readonly string[]> = new Map();
+const PRIMARY_PARTIES: ReadonlyMap<number, readonly string[]> = new Map([
+  [2022, ['democratic', 'green_independent', 'libertarian', 'republican']],
+  [2024, ['democratic', 'green_independent', 'republican']],
+  [2026, ['democratic', 'green_independent', 'libertarian', 'republican']],
+]);
+const LAST_PARTY_YEAR = 2026;
+
+function primaryParties(year: number): readonly string[] {
+  return PRIMARY_PARTIES.get(Math.min(year, LAST_PARTY_YEAR)) ?? [];
+}
 
 function assertServed(year: number): void {
   if (!Number.isInteger(year) || year < FIRST_SERVED_YEAR || year > LAST_SERVED_YEAR) {
@@ -272,7 +309,7 @@ function primaryGeneralContests(year: number): readonly ContestOut[] {
   if (year % 2 !== 0) {
     return [];
   }
-  const primaries: ContestOut[] = (PRIMARY_PARTIES.get(year) ?? []).map((party) => ({
+  const primaries: ContestOut[] = primaryParties(year).map((party) => ({
     date: primaryDate(year),
     kind: 'primary',
     party,
@@ -334,14 +371,10 @@ function track(
   };
 }
 
-/** The declaration of write-in candidacy, from the elections of 2026 on. */
+/** The declaration of write-in candidacy: the 60th, from 26 June 2023 the 70th, day before. */
 function writeIn(contest: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
-  if (contest.date < WRITE_IN_FROM) {
-    return [];
-  }
-  return [
-    track('write_in', rolled(daysBefore(contest.date, 70), holidays, WRITE_IN_DECLARATION), {}),
-  ];
+  const { days, citation } = selectVersion(WRITE_IN_DUE, contest.date);
+  return [track('write_in', rolled(daysBefore(contest.date, days), holidays, citation), {})];
 }
 
 function partyTracks(
