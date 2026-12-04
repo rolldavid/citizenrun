@@ -464,37 +464,3 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-      - key: 'constable'
-        office_type: 'county-row-other'
-        applies_to: null
-        title: '{jurisdiction} Constable'
-        seats:
-          arrangement: 'at_large'
-          count: null
-          district_count: null
-          label_pattern: null
-        body_size: null
-        stagger: []
-        term_years:
-          value: 4
-          source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
-          quote: 'A competent number of justice court judges and constables shall be chosen in each county in the manner provided by law, but not less than two (2) such judges in any county, who shall hold their office for the term of four (4) years.'
-          citation: 'Miss. Const. art. 6, § 171'
-        term_limit_terms: null
-        schedule: 'ms_county_general'
-        track_set: 'ms_county_partisan'
-        partisan:
-          value: true
-          source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
-          quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
-          citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
-        powers: []
-        pay: null
-        pay_range: null
-        benefits: null
-        eligibility: []
-        job_restrictions: []
-        district: null
-        wikidata_position: null
-        roster_url: null
-        placeholder: true
