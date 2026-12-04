@@ -1,0 +1,14 @@
+{
+  "url": "https://va2.elstats.civera.com/api/download_search.csv?search=%7B%22global%22%3A%7B%22events%22%3A%5B540%5D%7D%2C%22ballotQuestions%22%3A%7B%22text%22%3A%22%22%2C%22types%22%3A%5B%5D%2C%22number%22%3A%22%22%2C%22divisions%22%3A%5B%5D%7D%2C%22contests%22%3A%7B%22candidates%22%3A%5B%5D%2C%22divisions%22%3A%5B%5D%2C%22offices%22%3A%5B%5D%7D%2C%22specialElectionsOnly%22%3Afalse%2C%22voterStats%22%3Afalse%2C%22stages%22%3A%5B%5D%7D",
+  "fetchedAt": "2026-12-04T06:05:18.795Z",
+  "sha256": "5b22b622794c59e72158af35c878b4c8a2ac4000abfa7e7443854b74b2bd4a7e",
+  "contentType": "text/csv",
+  "originalSha256": "e30e13534b5b573249c29b0e929f9c09acca0b864b0a1af7bdebb8813557b10a",
+  "transformations": [
+    "kept the header line and the lines of five contests, unchanged and in file order",
+    "contest 164996 (Governor): its Locality rows only",
+    "contests 165005 (Board of Supervisors, Albemarle County - Jack Jouett District) and 165092 (Mayor, Buena Vista City): every row",
+    "contests 165187 (Board of Supervisors, Essex County) and 165643 (Town Council, Big Stone Gap): every row",
+    "then the cut file kept the first 43875 bytes of the cut, ending inside a row"
+  ]
+}

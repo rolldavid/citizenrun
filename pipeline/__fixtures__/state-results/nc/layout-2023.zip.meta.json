@@ -1,0 +1,12 @@
+{
+  "url": "https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2023_11_07/results_pct_20231107.zip",
+  "fetchedAt": "2026-12-04T06:07:45.738Z",
+  "sha256": "a511c4753f91d0455a89fc352d52ed92d7a1faa6070a2c2a0f2e2cc9439879b2",
+  "contentType": "application/zip",
+  "originalSha256": "a4eeb32e25ddc03e64e8002ab3ffd5b383c34aced32955ad51c7f70f219c02d3",
+  "transformations": [
+    "kept the entry results_pct_20231107.txt only: its header line and the 6 rows of the contests named below, unchanged and in file order",
+    "contest kept: TOWN OF BAILEY BOARD OF COMMISSIONERS",
+    "re-zipped with deflate"
+  ]
+}

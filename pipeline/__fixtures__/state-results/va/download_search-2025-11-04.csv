@@ -1,0 +1,726 @@
+contest_id,election_id,election_date,election_type,primary_party,question_text,question_type,office_id,office_name,office_modifier,district_id,district_type,district_name,candidate_id,candidate_name,retention_candidate_id,retention_candidate_name,division_id,division_type,division_name,vote_channel,is_winner,number_seats,candidate_party_id,candidate_party_name,votes
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2928,Locality,Accomack County,,false,1,1,Democratic,5925
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2928,Locality,Accomack County,,true,1,2,Republican,7129
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2928,Locality,Accomack County,,false,1,,,10
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2928,Locality,Accomack County,,false,1,,,13064
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2928,Locality,Accomack County,,false,1,,,13064
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2929,Locality,Albemarle County,,true,1,1,Democratic,39322
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2929,Locality,Albemarle County,,false,1,2,Republican,16480
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2929,Locality,Albemarle County,,false,1,,,93
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2929,Locality,Albemarle County,,false,1,,,55895
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2929,Locality,Albemarle County,,false,1,,,55895
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3023,Locality,Alexandria City,,true,1,1,Democratic,52230
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3023,Locality,Alexandria City,,false,1,2,Republican,10424
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3023,Locality,Alexandria City,,false,1,,,190
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3023,Locality,Alexandria City,,false,1,,,62844
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3023,Locality,Alexandria City,,false,1,,,62844
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2930,Locality,Alleghany County,,false,1,1,Democratic,1779
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2930,Locality,Alleghany County,,true,1,2,Republican,4011
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2930,Locality,Alleghany County,,false,1,,,11
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2930,Locality,Alleghany County,,false,1,,,5801
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2930,Locality,Alleghany County,,false,1,,,5801
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2931,Locality,Amelia County,,false,1,1,Democratic,1831
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2931,Locality,Amelia County,,true,1,2,Republican,4521
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2931,Locality,Amelia County,,false,1,,,8
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2931,Locality,Amelia County,,false,1,,,6360
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2931,Locality,Amelia County,,false,1,,,6360
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2932,Locality,Amherst County,,false,1,1,Democratic,4294
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2932,Locality,Amherst County,,true,1,2,Republican,8811
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2932,Locality,Amherst County,,false,1,,,20
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2932,Locality,Amherst County,,false,1,,,13125
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2932,Locality,Amherst County,,false,1,,,13125
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2933,Locality,Appomattox County,,false,1,1,Democratic,1765
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2933,Locality,Appomattox County,,true,1,2,Republican,5609
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2933,Locality,Appomattox County,,false,1,,,12
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2933,Locality,Appomattox County,,false,1,,,7386
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2933,Locality,Appomattox County,,false,1,,,7386
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2934,Locality,Arlington County,,true,1,1,Democratic,83657
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2934,Locality,Arlington County,,false,1,2,Republican,15929
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2934,Locality,Arlington County,,false,1,,,235
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2934,Locality,Arlington County,,false,1,,,99821
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2934,Locality,Arlington County,,false,1,,,99821
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2935,Locality,Augusta County,,false,1,1,Democratic,9522
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2935,Locality,Augusta County,,true,1,2,Republican,24612
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2935,Locality,Augusta County,,false,1,,,60
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2935,Locality,Augusta County,,false,1,,,34194
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2935,Locality,Augusta County,,false,1,,,34194
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2936,Locality,Bath County,,false,1,1,Democratic,493
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2936,Locality,Bath County,,true,1,2,Republican,1421
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2936,Locality,Bath County,,false,1,,,5
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2936,Locality,Bath County,,false,1,,,1919
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2936,Locality,Bath County,,false,1,,,1919
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2937,Locality,Bedford County,,false,1,1,Democratic,10048
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2937,Locality,Bedford County,,true,1,2,Republican,29166
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2937,Locality,Bedford County,,false,1,,,57
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2937,Locality,Bedford County,,false,1,,,39271
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2937,Locality,Bedford County,,false,1,,,39271
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2938,Locality,Bland County,,false,1,1,Democratic,441
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2938,Locality,Bland County,,true,1,2,Republican,1974
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2938,Locality,Bland County,,false,1,,,3
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2938,Locality,Bland County,,false,1,,,2418
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2938,Locality,Bland County,,false,1,,,2418
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2939,Locality,Botetourt County,,false,1,1,Democratic,4969
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2939,Locality,Botetourt County,,true,1,2,Republican,11820
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2939,Locality,Botetourt County,,false,1,,,32
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2939,Locality,Botetourt County,,false,1,,,16821
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2939,Locality,Botetourt County,,false,1,,,16821
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3024,Locality,Bristol City,,false,1,1,Democratic,1660
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3024,Locality,Bristol City,,true,1,2,Republican,3090
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3024,Locality,Bristol City,,false,1,,,7
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3024,Locality,Bristol City,,false,1,,,4757
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3024,Locality,Bristol City,,false,1,,,4757
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2940,Locality,Brunswick County,,true,1,1,Democratic,3338
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2940,Locality,Brunswick County,,false,1,2,Republican,2591
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2940,Locality,Brunswick County,,false,1,,,5
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2940,Locality,Brunswick County,,false,1,,,5934
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2940,Locality,Brunswick County,,false,1,,,5934
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2941,Locality,Buchanan County,,false,1,1,Democratic,971
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2941,Locality,Buchanan County,,true,1,2,Republican,4434
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2941,Locality,Buchanan County,,false,1,,,8
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2941,Locality,Buchanan County,,false,1,,,5413
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2941,Locality,Buchanan County,,false,1,,,5413
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2942,Locality,Buckingham County,,false,1,1,Democratic,2456
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2942,Locality,Buckingham County,,true,1,2,Republican,3586
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2942,Locality,Buckingham County,,false,1,,,13
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2942,Locality,Buckingham County,,false,1,,,6055
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2942,Locality,Buckingham County,,false,1,,,6055
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3025,Locality,Buena Vista City,,false,1,1,Democratic,696
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3025,Locality,Buena Vista City,,true,1,2,Republican,1392
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3025,Locality,Buena Vista City,,false,1,,,9
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3025,Locality,Buena Vista City,,false,1,,,2097
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3025,Locality,Buena Vista City,,false,1,,,2097
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2943,Locality,Campbell County,,false,1,1,Democratic,6130
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2943,Locality,Campbell County,,true,1,2,Republican,16878
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2943,Locality,Campbell County,,false,1,,,34
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2943,Locality,Campbell County,,false,1,,,23042
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2943,Locality,Campbell County,,false,1,,,23042
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2944,Locality,Caroline County,,true,1,1,Democratic,6733
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2944,Locality,Caroline County,,false,1,2,Republican,6680
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2944,Locality,Caroline County,,false,1,,,23
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2944,Locality,Caroline County,,false,1,,,13436
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2944,Locality,Caroline County,,false,1,,,13436
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2945,Locality,Carroll County,,false,1,1,Democratic,2433
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2945,Locality,Carroll County,,true,1,2,Republican,8889
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2945,Locality,Carroll County,,false,1,,,26
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2945,Locality,Carroll County,,false,1,,,11348
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2945,Locality,Carroll County,,false,1,,,11348
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2946,Locality,Charles City County,,true,1,1,Democratic,2002
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2946,Locality,Charles City County,,false,1,2,Republican,1485
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2946,Locality,Charles City County,,false,1,,,5
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2946,Locality,Charles City County,,false,1,,,3492
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2946,Locality,Charles City County,,false,1,,,3492
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2947,Locality,Charlotte County,,false,1,1,Democratic,1545
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2947,Locality,Charlotte County,,true,1,2,Republican,3159
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2947,Locality,Charlotte County,,false,1,,,6
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2947,Locality,Charlotte County,,false,1,,,4710
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2947,Locality,Charlotte County,,false,1,,,4710
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3026,Locality,Charlottesville City,,true,1,1,Democratic,16799
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3026,Locality,Charlottesville City,,false,1,2,Republican,2056
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3026,Locality,Charlottesville City,,false,1,,,35
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3026,Locality,Charlottesville City,,false,1,,,18890
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3026,Locality,Charlottesville City,,false,1,,,18890
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3027,Locality,Chesapeake City,,true,1,1,Democratic,53971
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3027,Locality,Chesapeake City,,false,1,2,Republican,42147
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3027,Locality,Chesapeake City,,false,1,,,164
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3027,Locality,Chesapeake City,,false,1,,,96282
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3027,Locality,Chesapeake City,,false,1,,,96282
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2948,Locality,Chesterfield County,,true,1,1,Democratic,100595
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2948,Locality,Chesterfield County,,false,1,2,Republican,70021
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2948,Locality,Chesterfield County,,false,1,,,294
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2948,Locality,Chesterfield County,,false,1,,,170910
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2948,Locality,Chesterfield County,,false,1,,,170910
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2949,Locality,Clarke County,,false,1,1,Democratic,3389
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2949,Locality,Clarke County,,true,1,2,Republican,4222
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2949,Locality,Clarke County,,false,1,,,18
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2949,Locality,Clarke County,,false,1,,,7629
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2949,Locality,Clarke County,,false,1,,,7629
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3028,Locality,Colonial Heights City,,false,1,1,Democratic,2474
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3028,Locality,Colonial Heights City,,true,1,2,Republican,4092
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3028,Locality,Colonial Heights City,,false,1,,,21
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3028,Locality,Colonial Heights City,,false,1,,,6587
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3028,Locality,Colonial Heights City,,false,1,,,6587
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3029,Locality,Covington City,,false,1,1,Democratic,678
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3029,Locality,Covington City,,true,1,2,Republican,999
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3029,Locality,Covington City,,false,1,,,0
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3029,Locality,Covington City,,false,1,,,1677
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3029,Locality,Covington City,,false,1,,,1677
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2950,Locality,Craig County,,false,1,1,Democratic,467
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2950,Locality,Craig County,,true,1,2,Republican,1806
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2950,Locality,Craig County,,false,1,,,6
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2950,Locality,Craig County,,false,1,,,2279
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2950,Locality,Craig County,,false,1,,,2279
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2951,Locality,Culpeper County,,false,1,1,Democratic,9214
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2951,Locality,Culpeper County,,true,1,2,Republican,12592
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2951,Locality,Culpeper County,,false,1,,,33
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2951,Locality,Culpeper County,,false,1,,,21839
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2951,Locality,Culpeper County,,false,1,,,21839
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2952,Locality,Cumberland County,,false,1,1,Democratic,1803
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2952,Locality,Cumberland County,,true,1,2,Republican,2609
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2952,Locality,Cumberland County,,false,1,,,8
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2952,Locality,Cumberland County,,false,1,,,4420
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2952,Locality,Cumberland County,,false,1,,,4420
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3030,Locality,Danville City,,true,1,1,Democratic,7678
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3030,Locality,Danville City,,false,1,2,Republican,4592
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3030,Locality,Danville City,,false,1,,,29
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3030,Locality,Danville City,,false,1,,,12299
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3030,Locality,Danville City,,false,1,,,12299
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2953,Locality,Dickenson County,,false,1,1,Democratic,1028
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2953,Locality,Dickenson County,,true,1,2,Republican,3427
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2953,Locality,Dickenson County,,false,1,,,7
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2953,Locality,Dickenson County,,false,1,,,4462
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2953,Locality,Dickenson County,,false,1,,,4462
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2954,Locality,Dinwiddie County,,false,1,1,Democratic,5031
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2954,Locality,Dinwiddie County,,true,1,2,Republican,7028
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2954,Locality,Dinwiddie County,,false,1,,,19
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2954,Locality,Dinwiddie County,,false,1,,,12078
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2954,Locality,Dinwiddie County,,false,1,,,12078
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3031,Locality,Emporia City,,true,1,1,Democratic,1119
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3031,Locality,Emporia City,,false,1,2,Republican,544
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3031,Locality,Emporia City,,false,1,,,3
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3031,Locality,Emporia City,,false,1,,,1666
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3031,Locality,Emporia City,,false,1,,,1666
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2955,Locality,Essex County,,false,1,1,Democratic,2289
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2955,Locality,Essex County,,true,1,2,Republican,2572
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2955,Locality,Essex County,,false,1,,,8
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2955,Locality,Essex County,,false,1,,,4869
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2955,Locality,Essex County,,false,1,,,4869
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,31642,Locality,Fairfax City,,true,1,1,Democratic,7552
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,31642,Locality,Fairfax City,,false,1,2,Republican,2847
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,31642,Locality,Fairfax City,,false,1,,,36
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,31642,Locality,Fairfax City,,false,1,,,10435
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,31642,Locality,Fairfax City,,false,1,,,10435
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2956,Locality,Fairfax County,,true,1,1,Democratic,329977
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2956,Locality,Fairfax County,,false,1,2,Republican,116053
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2956,Locality,Fairfax County,,false,1,,,1222
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2956,Locality,Fairfax County,,false,1,,,447252
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2956,Locality,Fairfax County,,false,1,,,447252
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3033,Locality,Falls Church City,,true,1,1,Democratic,6407
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3033,Locality,Falls Church City,,false,1,2,Republican,1181
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3033,Locality,Falls Church City,,false,1,,,12
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3033,Locality,Falls Church City,,false,1,,,7600
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3033,Locality,Falls Church City,,false,1,,,7600
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2957,Locality,Fauquier County,,false,1,1,Democratic,14610
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2957,Locality,Fauquier County,,true,1,2,Republican,19894
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2957,Locality,Fauquier County,,false,1,,,62
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2957,Locality,Fauquier County,,false,1,,,34566
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2957,Locality,Fauquier County,,false,1,,,34566
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2958,Locality,Floyd County,,false,1,1,Democratic,2603
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2958,Locality,Floyd County,,true,1,2,Republican,4806
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2958,Locality,Floyd County,,false,1,,,16
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2958,Locality,Floyd County,,false,1,,,7425
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2958,Locality,Floyd County,,false,1,,,7425
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2959,Locality,Fluvanna County,,false,1,1,Democratic,6712
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2959,Locality,Fluvanna County,,true,1,2,Republican,6718
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2959,Locality,Fluvanna County,,false,1,,,19
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2959,Locality,Fluvanna County,,false,1,,,13449
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2959,Locality,Fluvanna County,,false,1,,,13449
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,33216,Locality,Franklin City,,true,1,1,Democratic,1849
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,33216,Locality,Franklin City,,false,1,2,Republican,1084
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,33216,Locality,Franklin City,,false,1,,,2
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,33216,Locality,Franklin City,,false,1,,,2935
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,33216,Locality,Franklin City,,false,1,,,2935
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2960,Locality,Franklin County,,false,1,1,Democratic,6836
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2960,Locality,Franklin County,,true,1,2,Republican,16317
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2960,Locality,Franklin County,,false,1,,,36
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2960,Locality,Franklin County,,false,1,,,23189
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2960,Locality,Franklin County,,false,1,,,23189
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2961,Locality,Frederick County,,false,1,1,Democratic,15809
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2961,Locality,Frederick County,,true,1,2,Republican,23129
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2961,Locality,Frederick County,,false,1,,,51
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2961,Locality,Frederick County,,false,1,,,38989
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2961,Locality,Frederick County,,false,1,,,38989
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3035,Locality,Fredericksburg City,,true,1,1,Democratic,7561
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3035,Locality,Fredericksburg City,,false,1,2,Republican,2943
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3035,Locality,Fredericksburg City,,false,1,,,33
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3035,Locality,Fredericksburg City,,false,1,,,10537
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3035,Locality,Fredericksburg City,,false,1,,,10537
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3036,Locality,Galax City,,false,1,1,Democratic,597
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3036,Locality,Galax City,,true,1,2,Republican,1284
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3036,Locality,Galax City,,false,1,,,1
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3036,Locality,Galax City,,false,1,,,1882
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3036,Locality,Galax City,,false,1,,,1882
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2962,Locality,Giles County,,false,1,1,Democratic,1782
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2962,Locality,Giles County,,true,1,2,Republican,4983
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2962,Locality,Giles County,,false,1,,,16
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2962,Locality,Giles County,,false,1,,,6781
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2962,Locality,Giles County,,false,1,,,6781
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2963,Locality,Gloucester County,,false,1,1,Democratic,5912
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2963,Locality,Gloucester County,,true,1,2,Republican,11399
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2963,Locality,Gloucester County,,false,1,,,30
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2963,Locality,Gloucester County,,false,1,,,17341
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2963,Locality,Gloucester County,,false,1,,,17341
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2964,Locality,Goochland County,,false,1,1,Democratic,7339
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2964,Locality,Goochland County,,true,1,2,Republican,9726
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2964,Locality,Goochland County,,false,1,,,24
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2964,Locality,Goochland County,,false,1,,,17089
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2964,Locality,Goochland County,,false,1,,,17089
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2965,Locality,Grayson County,,false,1,1,Democratic,1264
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2965,Locality,Grayson County,,true,1,2,Republican,4614
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2965,Locality,Grayson County,,false,1,,,11
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2965,Locality,Grayson County,,false,1,,,5889
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2965,Locality,Grayson County,,false,1,,,5889
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2966,Locality,Greene County,,false,1,1,Democratic,4036
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2966,Locality,Greene County,,true,1,2,Republican,5458
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2966,Locality,Greene County,,false,1,,,16
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2966,Locality,Greene County,,false,1,,,9510
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2966,Locality,Greene County,,false,1,,,9510
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2967,Locality,Greensville County,,true,1,1,Democratic,1902
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2967,Locality,Greensville County,,false,1,2,Republican,1427
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2967,Locality,Greensville County,,false,1,,,8
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2967,Locality,Greensville County,,false,1,,,3337
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2967,Locality,Greensville County,,false,1,,,3337
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2968,Locality,Halifax County,,false,1,1,Democratic,5272
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2968,Locality,Halifax County,,true,1,2,Republican,8027
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2968,Locality,Halifax County,,false,1,,,22
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2968,Locality,Halifax County,,false,1,,,13321
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2968,Locality,Halifax County,,false,1,,,13321
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3037,Locality,Hampton City,,true,1,1,Democratic,35129
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3037,Locality,Hampton City,,false,1,2,Republican,12103
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3037,Locality,Hampton City,,false,1,,,91
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3037,Locality,Hampton City,,false,1,,,47323
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3037,Locality,Hampton City,,false,1,,,47323
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2969,Locality,Hanover County,,false,1,1,Democratic,23994
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2969,Locality,Hanover County,,true,1,2,Republican,36278
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2969,Locality,Hanover County,,false,1,,,95
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2969,Locality,Hanover County,,false,1,,,60367
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2969,Locality,Hanover County,,false,1,,,60367
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3038,Locality,Harrisonburg City,,true,1,1,Democratic,9512
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3038,Locality,Harrisonburg City,,false,1,2,Republican,3654
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3038,Locality,Harrisonburg City,,false,1,,,23
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3038,Locality,Harrisonburg City,,false,1,,,13189
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3038,Locality,Harrisonburg City,,false,1,,,13189
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2970,Locality,Henrico County,,true,1,1,Democratic,103559
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2970,Locality,Henrico County,,false,1,2,Republican,45627
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2970,Locality,Henrico County,,false,1,,,260
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2970,Locality,Henrico County,,false,1,,,149446
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2970,Locality,Henrico County,,false,1,,,149446
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2971,Locality,Henry County,,false,1,1,Democratic,6320
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2971,Locality,Henry County,,true,1,2,Republican,11150
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2971,Locality,Henry County,,false,1,,,30
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2971,Locality,Henry County,,false,1,,,17500
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2971,Locality,Henry County,,false,1,,,17500
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2972,Locality,Highland County,,false,1,1,Democratic,362
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2972,Locality,Highland County,,true,1,2,Republican,831
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2972,Locality,Highland County,,false,1,,,1
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2972,Locality,Highland County,,false,1,,,1194
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2972,Locality,Highland County,,false,1,,,1194
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3039,Locality,Hopewell City,,true,1,1,Democratic,4052
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3039,Locality,Hopewell City,,false,1,2,Republican,2610
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3039,Locality,Hopewell City,,false,1,,,13
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3039,Locality,Hopewell City,,false,1,,,6675
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3039,Locality,Hopewell City,,false,1,,,6675
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2973,Locality,Isle of Wight County,,false,1,1,Democratic,8227
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2973,Locality,Isle of Wight County,,true,1,2,Republican,10931
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2973,Locality,Isle of Wight County,,false,1,,,37
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2973,Locality,Isle of Wight County,,false,1,,,19195
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2973,Locality,Isle of Wight County,,false,1,,,19195
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2974,Locality,James City County,,true,1,1,Democratic,23603
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2974,Locality,James City County,,false,1,2,Republican,19029
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2974,Locality,James City County,,false,1,,,63
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2974,Locality,James City County,,false,1,,,42695
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2974,Locality,James City County,,false,1,,,42695
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2975,Locality,King and Queen County,,false,1,1,Democratic,1292
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2975,Locality,King and Queen County,,true,1,2,Republican,1985
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2975,Locality,King and Queen County,,false,1,,,4
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2975,Locality,King and Queen County,,false,1,,,3281
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2975,Locality,King and Queen County,,false,1,,,3281
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2976,Locality,King George County,,false,1,1,Democratic,4716
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2976,Locality,King George County,,true,1,2,Republican,6909
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2976,Locality,King George County,,false,1,,,20
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2976,Locality,King George County,,false,1,,,11645
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2976,Locality,King George County,,false,1,,,11645
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2977,Locality,King William County,,false,1,1,Democratic,3020
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2977,Locality,King William County,,true,1,2,Republican,6033
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2977,Locality,King William County,,false,1,,,11
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2977,Locality,King William County,,false,1,,,9064
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2977,Locality,King William County,,false,1,,,9064
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2978,Locality,Lancaster County,,false,1,1,Democratic,2734
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2978,Locality,Lancaster County,,true,1,2,Republican,3283
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2978,Locality,Lancaster County,,false,1,,,13
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2978,Locality,Lancaster County,,false,1,,,6030
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2978,Locality,Lancaster County,,false,1,,,6030
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2979,Locality,Lee County,,false,1,1,Democratic,1019
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2979,Locality,Lee County,,true,1,2,Republican,5439
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2979,Locality,Lee County,,false,1,,,7
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2979,Locality,Lee County,,false,1,,,6465
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2979,Locality,Lee County,,false,1,,,6465
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3040,Locality,Lexington City,,true,1,1,Democratic,1475
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3040,Locality,Lexington City,,false,1,2,Republican,686
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3040,Locality,Lexington City,,false,1,,,6
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3040,Locality,Lexington City,,false,1,,,2167
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3040,Locality,Lexington City,,false,1,,,2167
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2980,Locality,Loudoun County,,true,1,1,Democratic,108594
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2980,Locality,Loudoun County,,false,1,2,Republican,59278
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2980,Locality,Loudoun County,,false,1,,,444
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2980,Locality,Loudoun County,,false,1,,,168316
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2980,Locality,Loudoun County,,false,1,,,168316
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2981,Locality,Louisa County,,false,1,1,Democratic,7628
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2981,Locality,Louisa County,,true,1,2,Republican,11279
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2981,Locality,Louisa County,,false,1,,,44
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2981,Locality,Louisa County,,false,1,,,18951
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2981,Locality,Louisa County,,false,1,,,18951
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2982,Locality,Lunenburg County,,false,1,1,Democratic,1806
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2982,Locality,Lunenburg County,,true,1,2,Republican,2682
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2982,Locality,Lunenburg County,,false,1,,,11
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2982,Locality,Lunenburg County,,false,1,,,4499
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2982,Locality,Lunenburg County,,false,1,,,4499
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3041,Locality,Lynchburg City,,false,1,1,Democratic,13231
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3041,Locality,Lynchburg City,,true,1,2,Republican,13508
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3041,Locality,Lynchburg City,,false,1,,,56
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3041,Locality,Lynchburg City,,false,1,,,26795
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3041,Locality,Lynchburg City,,false,1,,,26795
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2983,Locality,Madison County,,false,1,1,Democratic,2386
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2983,Locality,Madison County,,true,1,2,Republican,4259
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2983,Locality,Madison County,,false,1,,,9
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2983,Locality,Madison County,,false,1,,,6654
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2983,Locality,Madison County,,false,1,,,6654
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3042,Locality,Manassas City,,true,1,1,Democratic,7671
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3042,Locality,Manassas City,,false,1,2,Republican,4036
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3042,Locality,Manassas City,,false,1,,,18
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3042,Locality,Manassas City,,false,1,,,11725
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3042,Locality,Manassas City,,false,1,,,11725
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3043,Locality,Manassas Park City,,true,1,1,Democratic,2852
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3043,Locality,Manassas Park City,,false,1,2,Republican,1151
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3043,Locality,Manassas Park City,,false,1,,,5
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3043,Locality,Manassas Park City,,false,1,,,4008
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3043,Locality,Manassas Park City,,false,1,,,4008
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3044,Locality,Martinsville City,,true,1,1,Democratic,2534
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3044,Locality,Martinsville City,,false,1,2,Republican,1451
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3044,Locality,Martinsville City,,false,1,,,7
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3044,Locality,Martinsville City,,false,1,,,3992
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3044,Locality,Martinsville City,,false,1,,,3992
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2984,Locality,Mathews County,,false,1,1,Democratic,1555
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2984,Locality,Mathews County,,true,1,2,Republican,3242
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2984,Locality,Mathews County,,false,1,,,5
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2984,Locality,Mathews County,,false,1,,,4802
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2984,Locality,Mathews County,,false,1,,,4802
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2985,Locality,Mecklenburg County,,false,1,1,Democratic,4657
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2985,Locality,Mecklenburg County,,true,1,2,Republican,7151
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2985,Locality,Mecklenburg County,,false,1,,,11
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2985,Locality,Mecklenburg County,,false,1,,,11819
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2985,Locality,Mecklenburg County,,false,1,,,11819
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2986,Locality,Middlesex County,,false,1,1,Democratic,2174
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2986,Locality,Middlesex County,,true,1,2,Republican,3473
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2986,Locality,Middlesex County,,false,1,,,6
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2986,Locality,Middlesex County,,false,1,,,5653
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2986,Locality,Middlesex County,,false,1,,,5653
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2987,Locality,Montgomery County,,true,1,1,Democratic,21428
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2987,Locality,Montgomery County,,false,1,2,Republican,15228
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2987,Locality,Montgomery County,,false,1,,,76
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2987,Locality,Montgomery County,,false,1,,,36732
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2987,Locality,Montgomery County,,false,1,,,36732
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2988,Locality,Nelson County,,true,1,1,Democratic,3880
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2988,Locality,Nelson County,,false,1,2,Republican,3828
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2988,Locality,Nelson County,,false,1,,,17
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2988,Locality,Nelson County,,false,1,,,7725
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2988,Locality,Nelson County,,false,1,,,7725
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2989,Locality,New Kent County,,false,1,1,Democratic,5087
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2989,Locality,New Kent County,,true,1,2,Republican,8804
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2989,Locality,New Kent County,,false,1,,,22
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2989,Locality,New Kent County,,false,1,,,13913
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2989,Locality,New Kent County,,false,1,,,13913
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3045,Locality,Newport News City,,true,1,1,Democratic,38936
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3045,Locality,Newport News City,,false,1,2,Republican,17461
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3045,Locality,Newport News City,,false,1,,,92
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3045,Locality,Newport News City,,false,1,,,56489
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3045,Locality,Newport News City,,false,1,,,56489
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3046,Locality,Norfolk City,,true,1,1,Democratic,48599
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3046,Locality,Norfolk City,,false,1,2,Republican,15509
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3046,Locality,Norfolk City,,false,1,,,111
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3046,Locality,Norfolk City,,false,1,,,64219
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3046,Locality,Norfolk City,,false,1,,,64219
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2990,Locality,Northampton County,,true,1,1,Democratic,3060
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2990,Locality,Northampton County,,false,1,2,Republican,2469
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2990,Locality,Northampton County,,false,1,,,8
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2990,Locality,Northampton County,,false,1,,,5537
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2990,Locality,Northampton County,,false,1,,,5537
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2991,Locality,Northumberland County,,false,1,1,Democratic,2685
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2991,Locality,Northumberland County,,true,1,2,Republican,4132
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2991,Locality,Northumberland County,,false,1,,,16
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2991,Locality,Northumberland County,,false,1,,,6833
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2991,Locality,Northumberland County,,false,1,,,6833
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3047,Locality,Norton City,,false,1,1,Democratic,332
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3047,Locality,Norton City,,true,1,2,Republican,721
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3047,Locality,Norton City,,false,1,,,2
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3047,Locality,Norton City,,false,1,,,1055
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3047,Locality,Norton City,,false,1,,,1055
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2992,Locality,Nottoway County,,false,1,1,Democratic,2523
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2992,Locality,Nottoway County,,true,1,2,Republican,3523
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2992,Locality,Nottoway County,,false,1,,,11
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2992,Locality,Nottoway County,,false,1,,,6057
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2992,Locality,Nottoway County,,false,1,,,6057
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2993,Locality,Orange County,,false,1,1,Democratic,7361
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2993,Locality,Orange County,,true,1,2,Republican,9938
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2993,Locality,Orange County,,false,1,,,33
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2993,Locality,Orange County,,false,1,,,17332
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2993,Locality,Orange County,,false,1,,,17332
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2994,Locality,Page County,,false,1,1,Democratic,2365
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2994,Locality,Page County,,true,1,2,Republican,6940
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2994,Locality,Page County,,false,1,,,24
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2994,Locality,Page County,,false,1,,,9329
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2994,Locality,Page County,,false,1,,,9329
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2995,Locality,Patrick County,,false,1,1,Democratic,1488
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2995,Locality,Patrick County,,true,1,2,Republican,5119
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2995,Locality,Patrick County,,false,1,,,5
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2995,Locality,Patrick County,,false,1,,,6612
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2995,Locality,Patrick County,,false,1,,,6612
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3048,Locality,Petersburg City,,true,1,1,Democratic,8811
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3048,Locality,Petersburg City,,false,1,2,Republican,1124
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3048,Locality,Petersburg City,,false,1,,,25
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3048,Locality,Petersburg City,,false,1,,,9960
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3048,Locality,Petersburg City,,false,1,,,9960
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2996,Locality,Pittsylvania County,,false,1,1,Democratic,7272
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2996,Locality,Pittsylvania County,,true,1,2,Republican,17439
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2996,Locality,Pittsylvania County,,false,1,,,38
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2996,Locality,Pittsylvania County,,false,1,,,24749
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2996,Locality,Pittsylvania County,,false,1,,,24749
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3049,Locality,Poquoson City,,false,1,1,Democratic,1862
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3049,Locality,Poquoson City,,true,1,2,Republican,4384
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3049,Locality,Poquoson City,,false,1,,,16
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3049,Locality,Poquoson City,,false,1,,,6262
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3049,Locality,Poquoson City,,false,1,,,6262
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3050,Locality,Portsmouth City,,true,1,1,Democratic,23040
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3050,Locality,Portsmouth City,,false,1,2,Republican,8351
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3050,Locality,Portsmouth City,,false,1,,,62
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3050,Locality,Portsmouth City,,false,1,,,31453
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3050,Locality,Portsmouth City,,false,1,,,31453
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2997,Locality,Powhatan County,,false,1,1,Democratic,5168
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2997,Locality,Powhatan County,,true,1,2,Republican,11862
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2997,Locality,Powhatan County,,false,1,,,21
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2997,Locality,Powhatan County,,false,1,,,17051
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2997,Locality,Powhatan County,,false,1,,,17051
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2998,Locality,Prince Edward County,,true,1,1,Democratic,3767
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2998,Locality,Prince Edward County,,false,1,2,Republican,3668
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2998,Locality,Prince Edward County,,false,1,,,20
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2998,Locality,Prince Edward County,,false,1,,,7455
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2998,Locality,Prince Edward County,,false,1,,,7455
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,2999,Locality,Prince George County,,false,1,1,Democratic,5707
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,2999,Locality,Prince George County,,true,1,2,Republican,7986
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,2999,Locality,Prince George County,,false,1,,,13
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,2999,Locality,Prince George County,,false,1,,,13706
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,2999,Locality,Prince George County,,false,1,,,13706
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3000,Locality,Prince William County,,true,1,1,Democratic,111198
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3000,Locality,Prince William County,,false,1,2,Republican,54309
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3000,Locality,Prince William County,,false,1,,,381
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3000,Locality,Prince William County,,false,1,,,165888
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3000,Locality,Prince William County,,false,1,,,165888
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3001,Locality,Pulaski County,,false,1,1,Democratic,3927
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3001,Locality,Pulaski County,,true,1,2,Republican,8607
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3001,Locality,Pulaski County,,false,1,,,22
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3001,Locality,Pulaski County,,false,1,,,12556
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3001,Locality,Pulaski County,,false,1,,,12556
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3051,Locality,Radford City,,true,1,1,Democratic,2632
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3051,Locality,Radford City,,false,1,2,Republican,2050
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3051,Locality,Radford City,,false,1,,,11
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3051,Locality,Radford City,,false,1,,,4693
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3051,Locality,Radford City,,false,1,,,4693
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3002,Locality,Rappahannock County,,false,1,1,Democratic,1812
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3002,Locality,Rappahannock County,,true,1,2,Republican,2231
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3002,Locality,Rappahannock County,,false,1,,,6
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3002,Locality,Rappahannock County,,false,1,,,4049
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3002,Locality,Rappahannock County,,false,1,,,4049
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,131451,Locality,Richmond City,,true,1,1,Democratic,79019
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,131451,Locality,Richmond City,,false,1,2,Republican,11883
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,131451,Locality,Richmond City,,false,1,,,212
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,131451,Locality,Richmond City,,false,1,,,91114
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,131451,Locality,Richmond City,,false,1,,,91114
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3052,Locality,Richmond County,,false,1,1,Democratic,1124
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3052,Locality,Richmond County,,true,1,2,Republican,1997
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3052,Locality,Richmond County,,false,1,,,5
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3052,Locality,Richmond County,,false,1,,,3126
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3052,Locality,Richmond County,,false,1,,,3126
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,31669,Locality,Roanoke City,,true,1,1,Democratic,20700
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,31669,Locality,Roanoke City,,false,1,2,Republican,10153
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,31669,Locality,Roanoke City,,false,1,,,83
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,31669,Locality,Roanoke City,,false,1,,,30936
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,31669,Locality,Roanoke City,,false,1,,,30936
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3004,Locality,Roanoke County,,false,1,1,Democratic,18062
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3004,Locality,Roanoke County,,true,1,2,Republican,24728
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3004,Locality,Roanoke County,,false,1,,,97
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3004,Locality,Roanoke County,,false,1,,,42887
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3004,Locality,Roanoke County,,false,1,,,42887
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3005,Locality,Rockbridge County,,false,1,1,Democratic,3557
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3005,Locality,Rockbridge County,,true,1,2,Republican,6599
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3005,Locality,Rockbridge County,,false,1,,,7
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3005,Locality,Rockbridge County,,false,1,,,10163
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3005,Locality,Rockbridge County,,false,1,,,10163
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3006,Locality,Rockingham County,,false,1,1,Democratic,11622
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3006,Locality,Rockingham County,,true,1,2,Republican,24498
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3006,Locality,Rockingham County,,false,1,,,76
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3006,Locality,Rockingham County,,false,1,,,36196
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3006,Locality,Rockingham County,,false,1,,,36196
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3007,Locality,Russell County,,false,1,1,Democratic,1673
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3007,Locality,Russell County,,true,1,2,Republican,7268
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3007,Locality,Russell County,,false,1,,,17
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3007,Locality,Russell County,,false,1,,,8958
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3007,Locality,Russell County,,false,1,,,8958
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3054,Locality,Salem City,,false,1,1,Democratic,4150
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3054,Locality,Salem City,,true,1,2,Republican,5282
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3054,Locality,Salem City,,false,1,,,32
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3054,Locality,Salem City,,false,1,,,9464
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3054,Locality,Salem City,,false,1,,,9464
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3008,Locality,Scott County,,false,1,1,Democratic,1235
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3008,Locality,Scott County,,true,1,2,Republican,6103
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3008,Locality,Scott County,,false,1,,,15
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3008,Locality,Scott County,,false,1,,,7353
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3008,Locality,Scott County,,false,1,,,7353
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3009,Locality,Shenandoah County,,false,1,1,Democratic,5698
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3009,Locality,Shenandoah County,,true,1,2,Republican,12488
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3009,Locality,Shenandoah County,,false,1,,,37
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3009,Locality,Shenandoah County,,false,1,,,18223
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3009,Locality,Shenandoah County,,false,1,,,18223
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3010,Locality,Smyth County,,false,1,1,Democratic,2298
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3010,Locality,Smyth County,,true,1,2,Republican,7712
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3010,Locality,Smyth County,,false,1,,,18
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3010,Locality,Smyth County,,false,1,,,10028
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3010,Locality,Smyth County,,false,1,,,10028
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3011,Locality,Southampton County,,false,1,1,Democratic,2945
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3011,Locality,Southampton County,,true,1,2,Republican,4492
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3011,Locality,Southampton County,,false,1,,,8
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3011,Locality,Southampton County,,false,1,,,7445
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3011,Locality,Southampton County,,false,1,,,7445
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3012,Locality,Spotsylvania County,,true,1,1,Democratic,30748
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3012,Locality,Spotsylvania County,,false,1,2,Republican,29015
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3012,Locality,Spotsylvania County,,false,1,,,104
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3012,Locality,Spotsylvania County,,false,1,,,59867
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3012,Locality,Spotsylvania County,,false,1,,,59867
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3013,Locality,Stafford County,,true,1,1,Democratic,35327
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3013,Locality,Stafford County,,false,1,2,Republican,27774
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3013,Locality,Stafford County,,false,1,,,115
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3013,Locality,Stafford County,,false,1,,,63216
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3013,Locality,Stafford County,,false,1,,,63216
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3055,Locality,Staunton City,,true,1,1,Democratic,6580
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3055,Locality,Staunton City,,false,1,2,Republican,4236
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3055,Locality,Staunton City,,false,1,,,18
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3055,Locality,Staunton City,,false,1,,,10834
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3055,Locality,Staunton City,,false,1,,,10834
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3056,Locality,Suffolk City,,true,1,1,Democratic,25696
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3056,Locality,Suffolk City,,false,1,2,Republican,15935
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3056,Locality,Suffolk City,,false,1,,,80
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3056,Locality,Suffolk City,,false,1,,,41711
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3056,Locality,Suffolk City,,false,1,,,41711
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3014,Locality,Surry County,,true,1,1,Democratic,1873
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3014,Locality,Surry County,,false,1,2,Republican,1707
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3014,Locality,Surry County,,false,1,,,4
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3014,Locality,Surry County,,false,1,,,3584
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3014,Locality,Surry County,,false,1,,,3584
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3015,Locality,Sussex County,,true,1,1,Democratic,2035
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3015,Locality,Sussex County,,false,1,2,Republican,1802
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3015,Locality,Sussex County,,false,1,,,4
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3015,Locality,Sussex County,,false,1,,,3841
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3015,Locality,Sussex County,,false,1,,,3841
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3016,Locality,Tazewell County,,false,1,1,Democratic,2248
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3016,Locality,Tazewell County,,true,1,2,Republican,10407
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3016,Locality,Tazewell County,,false,1,,,21
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3016,Locality,Tazewell County,,false,1,,,12676
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3016,Locality,Tazewell County,,false,1,,,12676
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3057,Locality,Virginia Beach City,,true,1,1,Democratic,94339
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3057,Locality,Virginia Beach City,,false,1,2,Republican,75013
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3057,Locality,Virginia Beach City,,false,1,,,269
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3057,Locality,Virginia Beach City,,false,1,,,169621
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3057,Locality,Virginia Beach City,,false,1,,,169621
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3017,Locality,Warren County,,false,1,1,Democratic,5757
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3017,Locality,Warren County,,true,1,2,Republican,10433
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3017,Locality,Warren County,,false,1,,,39
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3017,Locality,Warren County,,false,1,,,16229
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3017,Locality,Warren County,,false,1,,,16229
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3018,Locality,Washington County,,false,1,1,Democratic,5382
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3018,Locality,Washington County,,true,1,2,Republican,15614
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3018,Locality,Washington County,,false,1,,,43
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3018,Locality,Washington County,,false,1,,,21039
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3018,Locality,Washington County,,false,1,,,21039
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3058,Locality,Waynesboro City,,true,1,1,Democratic,4459
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3058,Locality,Waynesboro City,,false,1,2,Republican,4037
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3058,Locality,Waynesboro City,,false,1,,,11
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3058,Locality,Waynesboro City,,false,1,,,8507
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3058,Locality,Waynesboro City,,false,1,,,8507
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3019,Locality,Westmoreland County,,false,1,1,Democratic,3468
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3019,Locality,Westmoreland County,,true,1,2,Republican,3995
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3019,Locality,Westmoreland County,,false,1,,,8
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3019,Locality,Westmoreland County,,false,1,,,7471
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3019,Locality,Westmoreland County,,false,1,,,7471
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3059,Locality,Williamsburg City,,true,1,1,Democratic,5063
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3059,Locality,Williamsburg City,,false,1,2,Republican,1647
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3059,Locality,Williamsburg City,,false,1,,,9
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3059,Locality,Williamsburg City,,false,1,,,6719
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3059,Locality,Williamsburg City,,false,1,,,6719
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3060,Locality,Winchester City,,true,1,1,Democratic,5318
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3060,Locality,Winchester City,,false,1,2,Republican,3485
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3060,Locality,Winchester City,,false,1,,,16
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3060,Locality,Winchester City,,false,1,,,8819
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3060,Locality,Winchester City,,false,1,,,8819
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3020,Locality,Wise County,,false,1,1,Democratic,2281
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3020,Locality,Wise County,,true,1,2,Republican,8744
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3020,Locality,Wise County,,false,1,,,22
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3020,Locality,Wise County,,false,1,,,11047
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3020,Locality,Wise County,,false,1,,,11047
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3021,Locality,Wythe County,,false,1,1,Democratic,2594
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3021,Locality,Wythe County,,true,1,2,Republican,8426
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3021,Locality,Wythe County,,false,1,,,24
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3021,Locality,Wythe County,,false,1,,,11044
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3021,Locality,Wythe County,,false,1,,,11044
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,100068,Abigail D. Spanberger,,,3022,Locality,York County,,true,1,1,Democratic,15769
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,85399,Winsome Earle Sears,,,3022,Locality,York County,,false,1,2,Republican,15684
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,6,Write-Ins,,,3022,Locality,York County,,false,1,,,47
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,4,Total Votes Cast,,,3022,Locality,York County,,false,1,,,31500
+164996,540,2025-11-04T00:00:00Z,General,,,,3,Governor,,1,State,Virginia,1,Total Ballots Cast,,,3022,Locality,York County,,false,1,,,31500
+165092,540,2025-11-04T00:00:00Z,General,,,,73,Mayor,,3025,Locality,Buena Vista City,100170,Jesse D. Lineberry,,,132346,Precinct,001 - 1st Ward,,true,1,,,697
+165092,540,2025-11-04T00:00:00Z,General,,,,73,Mayor,,3025,Locality,Buena Vista City,99756,Tyson T. Cooper,,,132346,Precinct,001 - 1st Ward,,false,1,,,478
+165092,540,2025-11-04T00:00:00Z,General,,,,73,Mayor,,3025,Locality,Buena Vista City,6,Write-Ins,,,132346,Precinct,001 - 1st Ward,,false,1,,,2
+165092,540,2025-11-04T00:00:00Z,General,,,,73,Mayor,,3025,Locality,Buena Vista City,4,Total Votes Cast,,,132346,Precinct,001 - 1st Ward,,false,1,,,1177
+165092,540,2025-11-04T00:00:00Z,General,,,,73,Mayor,,3025,Locality,Buena Vista City,1,Total Ballots Cast,,,132346,Precinct,001 - 1st Ward,,false,1,,,1177
+165092,540,2025-11-04T00:00:00Z,General,,,,73,Mayor,,3025,Locality,Buena Vista City,100170,Jesse D. Lineberry,,,132347,Precinct,002 - 2nd Ward,,false,1,,,412
+165092,540,2025-11-04T00:00:00Z,General,,,,73,Mayor,,3025,Locality,Buena Vista City,99756,Tyson T. Cooper,,,132347,Precinct,002 - 2nd Ward,,true,1,,,446
+165092,540,2025-11-04T00:00:00Z,General,,,,73,Mayor,,3025,Locality,Buena Vista City,6,Write-Ins,,,132347,Precinct,002 - 2nd Ward,,false,1,,,2
+165092,540,2025-11-04T00:00:00Z,General,,,,73,Mayor,,3025,Locality,Buena Vista City,4,Total Votes Cast,,,132347,Precinct,002 - 2nd Ward,,false,1,,,860
+165092,540,2025-11-04T00:00:00Z,General,,,,73,Mayor,,3025,Locality,Buena Vista City,1,Total Ballots Cast,,,132347,Precinct,002 - 2nd Ward,,false,1,,,860
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,100281,"J. Calvin Haile, Jr.",,,7696,Precinct,101 - Greater Tappahannock,,true,1,,,855
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,6,Write-Ins,,,7696,Precinct,101 - Greater Tappahannock,,false,1,,,42
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,4,Total Votes Cast,,,7696,Precinct,101 - Greater Tappahannock,,false,1,,,897
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,1,Total Ballots Cast,,,7696,Precinct,101 - Greater Tappahannock,,false,1,,,897
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,100281,"J. Calvin Haile, Jr.",,,7697,Precinct,201 - North,,true,1,,,940
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,6,Write-Ins,,,7697,Precinct,201 - North,,false,1,,,38
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,4,Total Votes Cast,,,7697,Precinct,201 - North,,false,1,,,978
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,1,Total Ballots Cast,,,7697,Precinct,201 - North,,false,1,,,978
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,100281,"J. Calvin Haile, Jr.",,,7698,Precinct,301 - South,,true,1,,,1085
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,6,Write-Ins,,,7698,Precinct,301 - South,,false,1,,,38
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,4,Total Votes Cast,,,7698,Precinct,301 - South,,false,1,,,1123
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,1,Total Ballots Cast,,,7698,Precinct,301 - South,,false,1,,,1123
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,100281,"J. Calvin Haile, Jr.",,,7699,Precinct,401 - Central,,true,1,,,1042
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,6,Write-Ins,,,7699,Precinct,401 - Central,,false,1,,,32
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,4,Total Votes Cast,,,7699,Precinct,401 - Central,,false,1,,,1074
+165187,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,2955,Locality,Essex County,1,Total Ballots Cast,,,7699,Precinct,401 - Central,,false,1,,,1074
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,93469,Sally A. Duncan,,,2929,Locality,Albemarle County,,true,1,,,4690
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,6,Write-Ins,,,2929,Locality,Albemarle County,,false,1,,,144
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,4,Total Votes Cast,,,2929,Locality,Albemarle County,,false,1,,,4834
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,1,Total Ballots Cast,,,2929,Locality,Albemarle County,,false,1,,,4834
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,93469,Sally A. Duncan,,,7138,Precinct,201 - Jack Jouett,,true,1,,,1739
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,6,Write-Ins,,,7138,Precinct,201 - Jack Jouett,,false,1,,,78
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,4,Total Votes Cast,,,7138,Precinct,201 - Jack Jouett,,false,1,,,1817
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,1,Total Ballots Cast,,,7138,Precinct,201 - Jack Jouett,,false,1,,,1817
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,93469,Sally A. Duncan,,,28916,Precinct,202 - University,,true,1,,,1595
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,6,Write-Ins,,,28916,Precinct,202 - University,,false,1,,,28
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,4,Total Votes Cast,,,28916,Precinct,202 - University,,false,1,,,1623
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,1,Total Ballots Cast,,,28916,Precinct,202 - University,,false,1,,,1623
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,93469,Sally A. Duncan,,,7140,Precinct,203 - Georgetown,,true,1,,,1356
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,6,Write-Ins,,,7140,Precinct,203 - Georgetown,,false,1,,,38
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,4,Total Votes Cast,,,7140,Precinct,203 - Georgetown,,false,1,,,1394
+165005,540,2025-11-04T00:00:00Z,General,,,,419,Board of Supervisors,,31676,Board of Supervisors District,Albemarle County - Jack Jouett District,1,Total Ballots Cast,,,7140,Precinct,203 - Georgetown,,false,1,,,1394
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,100849,Adam L. Harris,,,3020,Locality,Wise County,,true,4,,,881
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,100850,"William A. ""Turk"" Hollinger",,,3020,Locality,Wise County,,true,4,,,797
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,31105,"J. Kent Gilley, Jr.",,,3020,Locality,Wise County,,true,4,,,588
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,18153,Crystal S. Lyke,,,3020,Locality,Wise County,,true,4,,,554
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,100852,Aaron W. McKinney,,,3020,Locality,Wise County,,false,4,,,484
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,18151,Nancy B. Bailey,,,3020,Locality,Wise County,,false,4,,,476
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,6,Write-Ins,,,3020,Locality,Wise County,,false,4,,,19
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,4,Total Votes Cast,,,3020,Locality,Wise County,,false,4,,,3799
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,1,Total Ballots Cast,,,3020,Locality,Wise County,,false,4,,,3799
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,100849,Adam L. Harris,,,9521,Precinct,301 - Big Stone Gap,,true,4,,,881
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,100850,"William A. ""Turk"" Hollinger",,,9521,Precinct,301 - Big Stone Gap,,true,4,,,797
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,31105,"J. Kent Gilley, Jr.",,,9521,Precinct,301 - Big Stone Gap,,true,4,,,588
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,18153,Crystal S. Lyke,,,9521,Precinct,301 - Big Stone Gap,,true,4,,,554
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,100852,Aaron W. McKinney,,,9521,Precinct,301 - Big Stone Gap,,false,4,,,484
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,18151,Nancy B. Bailey,,,9521,Precinct,301 - Big Stone Gap,,false,4,,,476
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,6,Write-Ins,,,9521,Precinct,301 - Big Stone Gap,,false,4,,,19
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,4,Total Votes Cast,,,9521,Precinct,301 - Big Stone Gap,,false,4,,,3799
+165643,540,2025-11-04T00:00:00Z,General,,,,547,Town Council,,131101,Town,Big Stone Gap,1,Total Ballots Cast,,,9521,Precinct,301 - Big Stone Gap,,false,4,,,3799

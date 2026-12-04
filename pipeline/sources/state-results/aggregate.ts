@@ -1,0 +1,103 @@
+// A state export's contest tally to one B-results row (PIPE-results-money steps 4 and 5, as
+// PIPE-results-state applies them): winners by votes then name, a tie at the last winning
+// place skips the contest, aggregated write-in lines count only in the total.
+import { BResultSchema } from '@citizenrun/shared';
+import type { BResult, ElectionKind, TurnoutClass } from '@citizenrun/shared';
+import { filingParty } from '../../filings/status-map.ts';
+import { MAX_CANDIDATES, nameRole } from '../../stages/s07-results-aggregate.ts';
+import type { ContestTally } from './types.ts';
+
+/** A state export's own write-in lines with no person's name: `Write-In (Miscellaneous)`, `Miscellaneous (Write-In)`. */
+const EXPORT_WRITEIN_LINE = /^(?:write-in \(.*\)|miscellaneous \(write-in\))$/iu;
+
+/**
+ * How a choice of an export is counted: a non-vote marker (never counted), an aggregated write-in
+ * line (counted in the total only, never a candidate), or a candidate.
+ */
+export function choiceRole(choice: string): 'candidate' | 'non_vote' | 'aggregate_writein' {
+  const trimmed = choice.trim().replace(/\s+/gu, ' ');
+  if (EXPORT_WRITEIN_LINE.test(trimmed)) {
+    return 'aggregate_writein';
+  }
+  return nameRole(trimmed);
+}
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** The source key of a result: `<office slug>|<YYYY-MM-DD>|<kind>|<party or empty>` (PIPE-results-state). */
+export function resultSourceKey(
+  officeSlug: string,
+  electionDate: string,
+  kind: ElectionKind,
+  party: string | null,
+): string {
+  return `${officeSlug}|${electionDate}|${kind}|${party ?? ''}`;
+}
+
+/** The kinds whose results carry a party: a party primary and its runoff. */
+const PARTY_KINDS: ReadonlySet<ElectionKind> = new Set(['primary', 'primary_runoff']);
+
+export function tallyToResult(input: {
+  readonly tally: ContestTally;
+  readonly officeSlug: string;
+  readonly electionDate: string;
+  readonly kind: ElectionKind;
+  readonly party: string | null;
+  readonly magnitude: number;
+  readonly electionKey: string | null;
+  readonly turnoutClass: TurnoutClass;
+  readonly certified: boolean;
+  readonly sourceUrl: string;
+  readonly checkedAt: string;
+}): BResult | { readonly skipped: 'too_many_candidates' | 'tie' } {
+  const magnitude = input.magnitude;
+  const order = input.tally.candidates
+    .map((candidate) => ({
+      name: candidate.name,
+      party: filingParty(candidate.partyText),
+      votes: candidate.votes,
+      writeIn: candidate.writeIn,
+    }))
+    .sort((a, b) => b.votes - a.votes || byteOrder(a.name, b.name));
+  const last = order[magnitude - 1];
+  const next = order[magnitude];
+  if (last !== undefined && next !== undefined && last.votes === next.votes) {
+    return { skipped: 'tie' };
+  }
+  const listed = order
+    .map((candidate, i) => ({ ...candidate, winner: i < magnitude }))
+    .filter((candidate) => !candidate.writeIn || candidate.winner);
+  if (listed.length > MAX_CANDIDATES) {
+    return { skipped: 'too_many_candidates' };
+  }
+  const winners = order.slice(0, magnitude);
+  const lowestWinner = winners[winners.length - 1];
+  const party = PARTY_KINDS.has(input.kind) ? input.party : null;
+  const total =
+    order.reduce((sum, candidate) => sum + candidate.votes, 0) + input.tally.writeInTotal;
+  return BResultSchema.parse({
+    source_key: resultSourceKey(input.officeSlug, input.electionDate, input.kind, party),
+    office_key: input.officeSlug,
+    election_key: input.electionKey,
+    election_date: input.electionDate,
+    kind: input.kind,
+    party,
+    turnout_class: input.turnoutClass,
+    total_votes: total,
+    winner_votes: lowestWinner?.votes ?? null,
+    margin_votes:
+      lowestWinner === undefined || next === undefined ? null : lowestWinner.votes - next.votes,
+    contested: order.filter((candidate) => !candidate.writeIn).length > magnitude,
+    candidates: listed.map((candidate) => ({
+      name: candidate.name,
+      party: candidate.party,
+      votes: candidate.votes,
+      winner: candidate.winner,
+    })),
+    certified: input.certified,
+    source_url: input.sourceUrl,
+    checked_at: input.checkedAt,
+  });
+}

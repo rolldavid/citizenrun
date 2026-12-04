@@ -1,0 +1,11 @@
+{
+  "url": "https://historical.elections.virginia.gov/search",
+  "fetchedAt": "2026-12-04T05:49:03.116Z",
+  "sha256": "43da31f19b4d3f30dd53a6b6781ba56a92b5589702020788d5a09d4a81457618",
+  "contentType": "text/html",
+  "originalSha256": "52c2642417954c91aecb2cca9fb216a4363e933f6081599ca109fdaea979d925",
+  "transformations": [
+    "kept the title and the script element __NEXT_DATA__ only, in a bare document",
+    "kept of that script's JSON only props.pageProps.suggestions.events, its first 16 entries unchanged and in order, written without spaces"
+  ]
+}

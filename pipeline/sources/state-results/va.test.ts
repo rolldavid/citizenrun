@@ -1,0 +1,113 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { decodeText } from './read.ts';
+import { ResultsFormatError } from './types.ts';
+import type { ContestTally } from './types.ts';
+import { VA_RESULTS_COLUMNS, parseVaText, vaDownloadUrl, vaEvents, vaResults } from './va.ts';
+
+const DIR = join(import.meta.dirname, '../../__fixtures__/state-results/va');
+const DATE = '2025-11-04';
+
+function bytes(file: string): Uint8Array {
+  return new Uint8Array(readFileSync(join(DIR, file)));
+}
+
+function find(list: readonly ContestTally[], name: string, district: string | null): ContestTally {
+  const found = list.find((t) => t.contestName === name && t.districtText === district);
+  if (found === undefined) throw new Error(`no contest ${name}`);
+  return found;
+}
+
+function votes(t: ContestTally): [string, number][] {
+  return t.candidates.map((c) => [c.name, c.votes]);
+}
+
+describe('va-results parse', () => {
+  it('reads the saved file', async () => {
+    const list = await vaResults.parse(bytes('download_search-2025-11-04.csv'), DATE);
+    expect(list).toHaveLength(5);
+    // Hand-checked against the file: each contest's Locality rows summed; the count lines dropped.
+    const governor = find(list, 'Governor', null);
+    expect(governor).toMatchObject({
+      jurisdictionText: null,
+      electionLabel: 'General',
+      magnitude: 1,
+      writeInTotal: 6897,
+    });
+    expect(votes(governor)).toEqual([
+      ['Abigail D. Spanberger', 1976857],
+      ['Winsome Earle Sears', 1449586],
+    ]);
+    // The locality is the jurisdiction; the rest of the database's district name is the district.
+    const board = find(list, 'Board of Supervisors', 'Jack Jouett District');
+    expect(board).toMatchObject({ jurisdictionText: 'Albemarle County', writeInTotal: 144 });
+    expect(votes(board)).toEqual([['Sally A. Duncan', 4690]]);
+    const council = find(list, 'Town Council', 'Big Stone Gap');
+    expect(council).toMatchObject({
+      jurisdictionText: 'Wise County',
+      magnitude: 4,
+      writeInTotal: 19,
+    });
+    expect(votes(council)).toContainEqual(['Adam L. Harris', 881]);
+  });
+
+  it('a contest reported only by precinct is summed from its precincts', async () => {
+    const list = await vaResults.parse(bytes('download_search-2025-11-04.csv'), DATE);
+    const essex = find(list, 'Board of Supervisors', 'Essex County');
+    expect(essex.jurisdictionText).toBeNull();
+    expect(votes(essex)).toEqual([['J. Calvin Haile, Jr.', 3922]]);
+    expect(essex.writeInTotal).toBe(150);
+    expect(votes(find(list, 'Mayor', 'Buena Vista City'))).toEqual([
+      ['Jesse D. Lineberry', 1109],
+      ['Tyson T. Cooper', 924],
+    ]);
+  });
+
+  it('rows of another date are not this export’s', async () => {
+    expect(await vaResults.parse(bytes('download_search-2025-11-04.csv'), '2025-12-09')).toEqual(
+      [],
+    );
+  });
+
+  it('an unknown header fails', () => {
+    const text = decodeText(bytes('download_search-2025-11-04.csv')).replace(
+      'candidate_name',
+      'name',
+    );
+    expect(() => parseVaText(text, DATE)).toThrow(ResultsFormatError);
+  });
+
+  it('malformed file', async () => {
+    await expect(
+      vaResults.parse(bytes('download_search-2025-11-04-truncated.csv'), DATE),
+    ).rejects.toThrow(ResultsFormatError);
+  });
+
+  it('the header is the saved file’s', () => {
+    const [header] = decodeText(bytes('download_search-2025-11-04.csv')).split('\n');
+    expect(header?.split(',')).toEqual(VA_RESULTS_COLUMNS);
+  });
+});
+
+describe('va-results search page', () => {
+  it('lists the database’s elections by date', () => {
+    const events = vaEvents(decodeText(bytes('search-page.html')));
+    expect(events).toHaveLength(16);
+    expect(events).toContainEqual({ id: 540, date: '2025-11-04', label: 'General' });
+    expect(events).toContainEqual({ id: 525, date: '2025-06-17', label: 'Primary Election' });
+  });
+
+  it('the download of a date’s elections is the one the saved file came from', () => {
+    const meta = JSON.parse(
+      readFileSync(join(DIR, 'download_search-2025-11-04.csv.meta.json'), 'utf8'),
+    ) as {
+      url: string;
+    };
+    expect(vaDownloadUrl([540])).toBe(meta.url);
+  });
+
+  it('a page without the list fails', () => {
+    expect(() => vaEvents('<html><body></body></html>')).toThrow(ResultsFormatError);
+  });
+});
