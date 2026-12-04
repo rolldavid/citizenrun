@@ -45,6 +45,7 @@ const OWN_KEYS: ReadonlySet<string> = new Set([
   'school-board-member',
   'community-college-board-member',
   'county-board-of-education-member',
+  'county-superintendent-of-schools',
   'superintendent-of-public-instruction',
 ]);
 
@@ -217,11 +218,17 @@ describe('CA school and education boards', () => {
     ]);
     // A non-operating district matches no type: the unit's placeholder.
     expect(own(ALVINA)).toEqual([['school-board', 'Alvina Elementary School District', 1, true]]);
-    // Each county's board of education: five or seven members (§ 1000), so the board's placeholder.
+    // Each county's board of education: five or seven members (§ 1000), so the board's placeholder;
+    // and its superintendent of schools, elected or appointed as the county's voters decided (Cal.
+    // Const. art. IX, § 3), which no source read lists by county: the superintendent's placeholder.
     expect(own(COLUSA)).toEqual([
       ['school-board', 'Colusa County Board of Education Member', 1, true],
+      ['school-superintendent', 'Colusa County Superintendent of Schools', 1, true],
     ]);
-    expect(own(KERN)).toEqual([['school-board', 'Kern County Board of Education Member', 1, true]]);
+    expect(own(KERN)).toEqual([
+      ['school-board', 'Kern County Board of Education Member', 1, true],
+      ['school-superintendent', 'Kern County Superintendent of Schools', 1, true],
+    ]);
     // The Superintendent of Public Instruction, elected statewide (Cal. Const. art. IX, § 2).
     expect(own('state:CA')).toEqual([
       ['state-education-board', 'Superintendent of Public Instruction', 1, false],
@@ -263,5 +270,15 @@ describe('CA school and education boards', () => {
     ]) {
       expect(dates(officeTitled(title).slug), title).toEqual([]);
     }
+  });
+
+  it("the county superintendent's placeholder is elected at the gubernatorial primary and general", () => {
+    // Elected "at each gubernatorial election" where the county's voters chose election (Cal.
+    // Const. art. IX, § 3), on ca_county_primary (Elections Code § 1300(b)(1), (2)); a placeholder
+    // entry keeps its schedule (PIPE-expand step 2), so its elections are generated.
+    const superintendent = officeTitled('Colusa County Superintendent of Schools');
+    expect(superintendent.placeholder).toBe(true);
+    expect(superintendent.partisan).toBe(false);
+    expect(dates(superintendent.slug)).toEqual(['2026-06-02 primary', '2026-11-03 general']);
   });
 });

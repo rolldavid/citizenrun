@@ -1474,6 +1474,1616 @@ statewide:
     district: { county_union: 'il-roe-56' }
     wikidata_position: null
     roster_url: null
+  - key: 'regional-superintendent-roe-1'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Adams, Brown, Cass, Morgan, Pike and Scott Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-1' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-3'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Bond, Christian, Effingham, Fayette and Montgomery Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-3' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-4'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Boone and Winnebago Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-4' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-8'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Carroll, JoDaviess and Stephenson Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-8' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-9'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Champaign and Ford Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-9' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-11'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Clark, Coles, Cumberland, Douglas, Edgar, Moultrie and Shelby Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-11' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-12'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Clay, Crawford, Jasper, Lawrence and Richland Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-12' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-13'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Clinton, Jefferson, Marion and Washington Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-13' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-16'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for DeKalb County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-16' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-17'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for DeWitt, Livingston, Logan and McLean Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-17' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-19'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for DuPage County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-19' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-20'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Edwards, Gallatin, Hamilton, Hardin, Pope, Saline, Wabash, Wayne and White Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-20' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-21'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Franklin, Johnson, Massac and Williamson Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-21' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-24'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Grundy and Kendall Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-24' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-26'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Fulton, Hancock, McDonough and Schuyler Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-26' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-28'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Bureau, Henry and Stark Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-28' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-30'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Alexander, Jackson, Perry, Pulaski and Union Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-30' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-31'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Kane County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-31' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-32'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Iroquois and Kankakee Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-32' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-33'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Henderson, Knox, Mercer and Warren Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-33' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-34'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Lake County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-34' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-35'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for LaSalle, Marshall and Putnam Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-35' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-39'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Macon and Piatt Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-39' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-40'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Calhoun, Greene, Jersey and Macoupin Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-40' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-41'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Madison County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-41' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-44'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for McHenry County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-44' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-45'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Monroe and Randolph Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-45' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-47'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Lee, Ogle and Whiteside Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-47' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-48'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Peoria County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-48' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-49'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Rock Island County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-49' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-50'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for St. Clair County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-50' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-51'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Menard and Sangamon Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-51' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-53'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Mason, Tazewell and Woodford Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-53' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-54'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Vermilion County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-54' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'regional-superintendent-roe-56'
+    office_type: 'school-superintendent'
+    applies_to: null
+    title: 'Regional Superintendent of Schools for Will County'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+        citation: '105 ILCS 5/3-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'Quadrennially there shall be elected in every county, except those which have been consolidated into a multicounty educational service region under Article 3A and except those having a population of 2,000,000 or more inhabitants, a regional superintendent of schools,'
+      citation: '105 ILCS 5/3-1'
+    stagger: [{ group: 'A', seats: 1, every: 4, first: 2002 }]
+    term_years:
+      value: 4
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
+    term_limit_terms: null
+    schedule: 'il_general'
+    track_set: 'il_established_party'
+    partisan:
+      value: true
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'No one is eligible to file his petition at any primary election for the nomination as candidate for the office of regional superintendent of schools nor to enter upon the duties of such office either by election or appointment unless he possesses the following qualifications:'
+      citation: '105 ILCS 5/3-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: "a master's degree, 20 graduate semester hours in professional education, a supervisory or administrative license and 4 years of teaching experience"
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+        quote: "(1) he is of good character, (2) he has a master's degree, (3) he has earned at least 20 semester hours of credit in professional education at the graduate level, (4) he holds a valid all grade supervisory license, a valid State limited supervisory license, a valid state life supervisory license, or a valid administrative license, (5) he has had at least 4 years experience in teaching, and (6) he was engaged for at least 2 years of the 4 previous years in full time teaching or supervising in the common public schools or serving as a county superintendent of schools or regional superintendent of schools for an educational service region in the State of Illinois."
+        citation: '105 ILCS 5/3-1'
+    job_restrictions: []
+    district: { county_union: 'il-roe-56' }
+    wikidata_position: null
+    roster_url: null
 county_sets:
   - id: 'il-roe-1'
     name: 'Educational service region 1'

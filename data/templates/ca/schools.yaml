@@ -159,6 +159,42 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+      - key: county-superintendent-of-schools
+        office_type: school-superintendent
+        applies_to: null
+        title: '{jurisdiction} Superintendent of Schools'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ca_county_primary
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: valid administrative credential issued by the Commission on Teacher Credentialing
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=1208
+            quote: (a)All county superintendents of schools in counties within classes (1) to (8), inclusive, shall possess a valid administrative credential issued by the Commission on Teacher Credentialing.
+            citation: Cal. Education Code § 1208(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
 statewide:
   - key: superintendent-of-public-instruction
     office_type: state-education-board

@@ -223,6 +223,51 @@ describe('Illinois school and education fragment', () => {
     ]);
   });
 
+  it('the 35 elected regional superintendents each sit on their region', async () => {
+    // 105 ILCS 5/3-1: a regional superintendent elected in every region but Cook's, at the general
+    // election in 2002 and every four years after, on party primary petitions.
+    const parsed = parseYaml(await readFile(FRAGMENT, 'utf8'), 'schools.yaml') as {
+      statewide: { key: string; office_type: string; district: { county_union: string } | null }[];
+    };
+    const superintendents = parsed.statewide.filter(
+      (e) => e.office_type === 'school-superintendent',
+    );
+    expect(superintendents).toHaveLength(35);
+    for (const entry of superintendents) {
+      const region = entry.key.replace('regional-superintendent-', '');
+      expect(entry.district, entry.key).toEqual({ county_union: `il-${region}` });
+    }
+    expect(rows(STATE).filter((r) => r[1] === 'school-superintendent')).toEqual([
+      [
+        'Regional Superintendent of Schools for Iroquois and Kankakee Counties',
+        'school-superintendent',
+        1,
+        false,
+        'county_union:IL:il-roe-32',
+      ],
+      [
+        'Regional Superintendent of Schools for Monroe and Randolph Counties',
+        'school-superintendent',
+        1,
+        false,
+        'county_union:IL:il-roe-45',
+      ],
+    ]);
+    const office = officesOf(run, STATE).find(
+      (o) => o.title === 'Regional Superintendent of Schools for Monroe and Randolph Counties',
+    );
+    expect(office?.partisan).toBe(true);
+    expect(office?.term_years).toBe(4);
+    // 2002 + 4n: the general primary and general election of 2026.
+    expect(
+      electionsOf(run, office?.slug ?? '').map((e) => [e.election_date, e.kind, e.party]),
+    ).toEqual([
+      ['2026-03-17', 'primary', 'democratic'],
+      ['2026-03-17', 'primary', 'republican'],
+      ['2026-11-03', 'general', null],
+    ]);
+  });
+
   it('no election year is guessed', () => {
     // A board elected by staggered seats at every consolidated election with no stated stagger
     // gets no year (D-923): the boards of education and the regional boards have no term written,
