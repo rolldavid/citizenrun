@@ -148,6 +148,31 @@
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
 
+- id: congress-legislators-terms
+  kind: dataset
+  name: congress-legislators, legislators-current.yaml
+  publisher: The unitedstates project
+  url: https://unitedstates.github.io/congress-legislators/legislators-current.yaml
+  terms_url: https://github.com/unitedstates/congress-legislators
+  terms_read_on: 2026-12-04
+  basis: The repository is published under CC0-1.0.
+  licence_spdx: CC0-1.0
+  attribution: The unitedstates project, congress-legislators
+  robots_checked_on: 2026-12-04
+  ci_status: unknown
+  notes: unitedstates.github.io has no robots.txt (404). No attribution is required; the project is credited as a courtesy. Only the keys below are read; names, biographies, the other ids and each term's contact keys are dropped at parse.
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
+  fields:
+    - id.bioguide
+    - terms[].type
+    - terms[].start
+    - terms[].end
+    - terms[].state
+    - terms[].district
+    - terms[].class
+  credit: false
+
 - id: eia861
   kind: dataset
   name: Form EIA-861 detailed data files, 2025

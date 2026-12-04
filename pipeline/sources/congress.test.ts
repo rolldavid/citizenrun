@@ -3,6 +3,7 @@ import { buildKnownBodies } from '../stages/s02-known.ts';
 import {
   FIXTURE_NOW,
   congressDistricts,
+  federalMarks,
   knownInput,
   savedText,
 } from '../stages/s02-known.fixtures.ts';
@@ -11,6 +12,7 @@ import {
   CONGRESS_PAY_SENATE,
   HOUSE_TERM,
   SENATE_TERM,
+  congressEligibility,
 } from '../stages/federal.ts';
 import { CONGRESS_REQUIRED, parseLegislatorsCsv } from './congress.ts';
 import type { Legislator } from './congress.ts';
@@ -86,7 +88,12 @@ const NULL_OFFICE_FACTS = {
   eligibility: null,
 };
 
-// A federal seat is up at its office's next regular general (PIPE-known-bodies step 4a).
+// Article I's qualifications, low while their quotes are ungrounded (PIPE-known-bodies step 4).
+const HOUSE_ELIGIBILITY_LOW = congressEligibility('us-house', federalMarks());
+const SENATE_ELIGIBILITY_LOW = congressEligibility('us-senate', federalMarks());
+
+// A federal seat is up at its office's next regular general (PIPE-known-bodies step 4a). With no
+// terms file and an ungrounded term start, a holder has no since and no term end (O-D).
 function holder(office: string, person: string) {
   return {
     source_key: `${office}|${person}|`,
@@ -95,12 +102,14 @@ function holder(office: string, person: string) {
     seat_label: null,
     since: null,
     until: null,
+    term_end: null,
     seat_up_next: true,
     term_limited: null,
     not_running: null,
     cash_on_hand_cents: null,
     cash_as_of: null,
     cash_source_url: null,
+    field_meta: {},
   };
 }
 
@@ -175,6 +184,7 @@ describe('Congress in the known bodies', () => {
         jurisdiction_key: 'state:WY',
         district_key: 'tiger:cd:5600',
         office_type_id: 'us-house',
+        eligibility: HOUSE_ELIGIBILITY_LOW,
         title: 'U.S. Representative, Congressional District (at Large)',
         seats: 1,
         seats_up_next: 1,
@@ -188,6 +198,7 @@ describe('Congress in the known bodies', () => {
         jurisdiction_key: 'state:WY',
         district_key: 'tiger:state:56',
         office_type_id: 'us-senate',
+        eligibility: SENATE_ELIGIBILITY_LOW,
         title: 'U.S. Senator, Class 1',
         seats: 1,
         seats_up_next: 1,
@@ -202,6 +213,7 @@ describe('Congress in the known bodies', () => {
         jurisdiction_key: 'state:WY',
         district_key: 'tiger:state:56',
         office_type_id: 'us-senate',
+        eligibility: SENATE_ELIGIBILITY_LOW,
         title: 'U.S. Senator, Class 2',
         seats: 1,
         seats_up_next: 1,
@@ -264,6 +276,7 @@ describe('Congress in the known bodies', () => {
         jurisdiction_key: 'state:DC',
         district_key: 'tiger:cd:1198',
         office_type_id: 'us-house',
+        eligibility: HOUSE_ELIGIBILITY_LOW,
         title: 'U.S. Representative, Delegate District (at Large)',
         seats: 1,
         seats_up_next: 1,
