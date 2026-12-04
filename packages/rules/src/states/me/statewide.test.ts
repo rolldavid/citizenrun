@@ -9,7 +9,7 @@ import type { ContestRef, OfficeRef, TrackKind, TrackOut } from '../../types.ts'
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import { meHolidays } from './holidays.ts';
 import {
-  ME_PARTY,
+  ME_NOMINATION,
   ME_PRIMARY_GENERAL,
   ME_RUN_PLAN_OFFICE_TYPES,
   mePrimaryDate,
@@ -27,7 +27,7 @@ function office(officeTypeId: string, templateKey = officeTypeId): OfficeRef {
     countyGeoid: null,
     partisan: true,
     schedule: ME_PRIMARY_GENERAL,
-    trackSet: ME_PARTY,
+    trackSet: ME_NOMINATION,
     staggerGroup: null,
     termYears: officeTypeId === 'governor' ? 4 : 2,
     payAnnualCents: null,
@@ -67,7 +67,7 @@ describe('ME statewide part', () => {
       expect(id).toMatch(/^me_[a-z0-9_]+$/);
     }
     expect(meStatewidePart.schedules).toEqual(['me_primary_general']);
-    expect(meStatewidePart.trackSets).toEqual(['me_party']);
+    expect(meStatewidePart.trackSets).toEqual(['me_nomination']);
     expect(meStatewidePart.family).toBe('statewide');
   });
 

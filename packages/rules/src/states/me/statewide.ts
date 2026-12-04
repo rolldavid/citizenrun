@@ -28,8 +28,8 @@ const STATE = 'ME';
 
 /** The schedule of the June primary and the November general of even years. */
 export const ME_PRIMARY_GENERAL = 'me_primary_general';
-/** The tracks of an office nominated at the primary: party petition, non-party petition, write-in. */
-export const ME_PARTY = 'me_party';
+/** The tracks of an office nominated at the primary or by petition: party petition, non-party petition, write-in. */
+export const ME_NOMINATION = 'me_nomination';
 
 /** The office types whose run plan this part answers. */
 export const ME_RUN_PLAN_OFFICE_TYPES: readonly string[] = [
@@ -457,12 +457,12 @@ function runPlan(
 export const meStatewidePart: StateRulesPart = {
   family: 'statewide',
   schedules: [ME_PRIMARY_GENERAL],
-  trackSets: [ME_PARTY],
+  trackSets: [ME_NOMINATION],
   runPlanOfficeTypes: ME_RUN_PLAN_OFFICE_TYPES,
   contests: ({ office, year }) =>
     office.schedule === ME_PRIMARY_GENERAL ? primaryGeneralContests(year) : [],
   filingTracks: ({ office, contest }, holidays) =>
-    office.trackSet === ME_PARTY ? partyTracks(office, contest, holidays) : [],
+    office.trackSet === ME_NOMINATION ? partyTracks(office, contest, holidays) : [],
   certificationDate: ({ office, contest }, holidays) =>
     certificationDate(office, contest, holidays),
   runPlan,

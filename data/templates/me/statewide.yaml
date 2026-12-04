@@ -40,7 +40,7 @@ statewide:
       quote: 'The person who has served 2 consecutive popular elective 4-year terms of office as Governor shall be ineligible to succeed himself or herself.'
       citation: 'Me. Const. art. V, pt. 1, § 2'
     schedule: 'me_primary_general'
-    track_set: 'me_party'
+    track_set: 'me_nomination'
     partisan:
       value: true
       source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec339.html'
@@ -107,7 +107,7 @@ legislature:
       citation: '21-A M.R.S. § 339'
     pay: null
     schedule: 'me_primary_general'
-    track_set: 'me_party'
+    track_set: 'me_nomination'
     powers: []
     eligibility:
       - kind: 'min_age'
@@ -156,7 +156,7 @@ legislature:
       citation: '21-A M.R.S. § 339'
     pay: null
     schedule: 'me_primary_general'
-    track_set: 'me_party'
+    track_set: 'me_nomination'
     powers: []
     eligibility:
       - kind: 'min_age'
@@ -188,7 +188,7 @@ federal:
       quote: 'For a candidate for Representative to Congress, at least 1,000 and not more than 1,250 voters;'
       citation: '21-A M.R.S. § 335(5)(C)'
     schedule: 'me_primary_general'
-    track_set: 'me_party'
+    track_set: 'me_nomination'
   us_senate:
     partisan:
       value: true
@@ -196,5 +196,5 @@ federal:
       quote: 'For a candidate for United States Senator, at least 2,000 and not more than 2,500 voters;'
       citation: '21-A M.R.S. § 335(5)(B)'
     schedule: 'me_primary_general'
-    track_set: 'me_party'
+    track_set: 'me_nomination'
 eligibility_common: []
