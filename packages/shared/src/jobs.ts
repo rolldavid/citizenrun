@@ -31,6 +31,9 @@ export const JOB_NAMES = [
   'notify.push',
   'notify.push-receipts',
   'notify.deadlines',
+  // m14
+  'money.poll',
+  'money.load',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -66,6 +69,8 @@ export const JOB_POLICIES = {
   'notify.push': 'standard',
   'notify.push-receipts': 'standard',
   'notify.deadlines': 'stately',
+  'money.poll': 'singleton',
+  'money.load': 'singleton',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -268,6 +273,8 @@ export const JOB_PAYLOADS = {
     })
     .strict(),
   'notify.deadlines': Empty,
+  'money.poll': Empty,
+  'money.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;

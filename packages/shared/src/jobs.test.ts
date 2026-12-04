@@ -122,6 +122,8 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
   'notify.deadlines': {},
+  'money.poll': {},
+  'money.load': { bundleId: SAMPLE_ID, mode: 'reload' },
 };
 
 const LONG = 'a'.repeat(65);

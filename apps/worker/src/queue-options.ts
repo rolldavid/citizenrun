@@ -418,4 +418,38 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 10, // J-notify.deadlines
     },
   },
+  'money.poll': {
+    queue: {
+      policy: JOB_POLICIES['money.poll'], // J-money.poll
+      retryLimit: 2, // D-238
+      retryDelay: 60, // J-money.poll
+      retryBackoff: true, // D-238
+      retryDelayMax: 900, // J-money.poll
+      expireInSeconds: 300, // J-money.poll
+      heartbeatSeconds: null, // J-money.poll
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-money.poll
+      pollingIntervalSeconds: 10, // J-money.poll
+    },
+  },
+  'money.load': {
+    queue: {
+      policy: JOB_POLICIES['money.load'], // J-money.load
+      retryLimit: 2, // D-238
+      retryDelay: 300, // J-money.load
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600, // J-money.load
+      expireInSeconds: 14400, // J-money.load
+      heartbeatSeconds: 60, // J-money.load
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-money.load
+      pollingIntervalSeconds: 5, // J-money.load
+    },
+  },
 };

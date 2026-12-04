@@ -1042,6 +1042,15 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: notifyDeadlinesPaths,
     noPermanentPath: 'a scheduled scan has no subject that can vanish',
   },
+  'money.poll': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; it reads the money pointer and bundle rows only`,
+  },
+  'money.load': {
+    covered: false,
+    reason:
+      'reads public filing rows of a bundle; its log lines carry ids and counts only, and the core logs nothing',
+  },
 };
 
 async function runCovered(name: JobName): Promise<void> {
