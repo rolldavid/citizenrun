@@ -270,6 +270,93 @@ describe('stage 6 facts', () => {
   });
 });
 
+describe('placeholder offices', () => {
+  const PLACEHOLDER = 'zz-fixture-city';
+  const PLACEHOLDER_ORIGINS: OriginIndex = new Map([
+    [`offices|${PLACEHOLDER}`, { origin: 's04-expand', finishedAt: ago(1) }],
+  ]);
+
+  function extractFact(field: string, value: string | number): Fact {
+    return {
+      table: 'offices',
+      key: PLACEHOLDER,
+      field,
+      value,
+      origin: 's06-extract',
+      evidence: {
+        kind: 'page',
+        value,
+        source_url: 'https://example.test/zz/city/elections',
+        quote: 'Candidates file with the county board of elections.',
+        rule_citation: null,
+        checked_at: ago(3),
+      },
+    };
+  }
+
+  function placeholder(extra: Parameters<typeof office>[1] = {}) {
+    return office(PLACEHOLDER, { title: 'Fixture city', placeholder: true, ...extra });
+  }
+
+  it('a stage 6 where-to-file fact never reaches a placeholder office', () => {
+    const out = mergeFacts(
+      rowsWith({ offices: [placeholder()] }),
+      [extractFact('where_to_file', 'the county board of elections')],
+      PLACEHOLDER_ORIGINS,
+      NOW,
+    );
+    const merged = out.rows.offices[0];
+    expect(merged?.where_to_file).toBeNull();
+    expect(merged?.field_meta['where_to_file']).toBeUndefined();
+  });
+
+  it('counts each drop by field and source, and leaves other fields and offices alone', () => {
+    const template = placeholder({
+      filing_fee_cents: 5_000,
+      term_years: 4,
+      field_meta: { filing_fee_cents: proof(), term_years: proof() },
+    });
+    const real = office(SLUG);
+    const out = mergeFacts(
+      rowsWith({ offices: [template, real] }),
+      [
+        extractFact('where_to_file', 'the county board of elections'),
+        extractFact('pay_annual_cents', 1_200_000),
+        fact('signatures_required', 25),
+      ],
+      new Map([...PLACEHOLDER_ORIGINS, ...ORIGINS]),
+      NOW,
+    );
+    const [merged, kept] = out.rows.offices;
+    expect(merged).toMatchObject({
+      pay_annual_cents: null,
+      filing_fee_cents: null,
+      signatures_required: null,
+      where_to_file: null,
+      term_years: 4,
+    });
+    expect(Object.keys(merged?.field_meta ?? {})).toEqual(['term_years']);
+    // The stage 5 fact is keyed to the real office, which keeps it.
+    expect(kept?.signatures_required).toBe(25);
+    expect(out.dropped).toEqual({
+      'placeholder_dropped:filing_fee_cents:s04-expand': 1,
+      'placeholder_dropped:pay_annual_cents:s06-extract': 1,
+      'placeholder_dropped:where_to_file:s06-extract': 1,
+    });
+  });
+
+  it('drops nothing when no placeholder office has such a value', () => {
+    const out = mergeFacts(
+      rowsWith({ offices: [placeholder(), office(SLUG)] }),
+      [fact('filing_fee_cents', 45_000)],
+      new Map([...PLACEHOLDER_ORIGINS, ...ORIGINS]),
+      NOW,
+    );
+    expect(out.dropped).toEqual({});
+    expect(out.rows.offices[1]?.filing_fee_cents).toBe(45_000);
+  });
+});
+
 describe('freshness', () => {
   it('a medium value checked 181 days ago becomes low; 180 days stays medium', () => {
     expect(applyFreshness(proof({ checked_at: ago(181) }), NOW).confidence).toBe('low');

@@ -485,7 +485,11 @@ export async function runBundle(
     const derived = { ...fresh, offices: fresh.offices.map(deriveFitsDayJob) };
     const plausible = applyPlausibility(derived, assembled.officeRefs, ctx.today);
     const kept = keepResults(plausible.rows.results, plausible.rows);
-    const counts: Record<string, number> = { ...state.counts, ...plausible.dropped };
+    const counts: Record<string, number> = {
+      ...state.counts,
+      ...merged.dropped,
+      ...plausible.dropped,
+    };
     if (input?.results?.meta !== null && input?.results?.meta !== undefined) {
       withoutOffice.set(state.state, kept.dropped);
       counts[RESULTS_WITHOUT_OFFICE] = kept.dropped;
