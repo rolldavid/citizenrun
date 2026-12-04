@@ -1,0 +1,104 @@
+# Minnesota: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# A major party's precinct officers and its delegates to county or district conventions are elected at
+# the party's precinct caucus (Minn. Stat. 202A.14), not on a public ballot: the selection is a caucus,
+# and the offices have no election and no filing (D-318).
+schema_version: 1
+state: MN
+calendar_pages:
+  - url: https://sos.mn.gov/media/uhhf4pit/political-parties-elections-calendar.pdf
+    scope: state
+    notes: The Secretary of State's political parties calendar, with the precinct caucus date and the parties' deadlines.
+party_committee:
+  selection:
+    value: caucus
+    source_url: https://www.revisor.mn.gov/statutes/cite/202A.14
+    quote: (a) In every state general election year, beginning at 7:00 p.m. on the date established pursuant to paragraph (b), there shall be held for every election precinct a party caucus in the manner provided in sections 202A.14 to 202A.19.
+    citation: Minn. Stat. 202A.14, subd. 1(a)
+  unit: precinct
+  seats_rule:
+    value: at each precinct caucus, a chair and the other officers party rules provide, and the delegates to county or district conventions the call sets
+    source_url: https://www.revisor.mn.gov/statutes/cite/202A.14
+    quote: (g) a statement of business to be conducted including the election of a chair and such other officers as may be provided by party rules, and the election of delegates to county or district conventions;
+    citation: Minn. Stat. 202A.14, subd. 2(g)
+  term_years: null
+  # The major political parties of 2026, as the Secretary of State's 2026 political parties calendar
+  # names them; the Democratic-Farmer-Labor Party keeps its own key.
+  parties:
+    - democratic_farmer_labor
+    - republican
+  offices:
+    - key: precinct-chair
+      office_type: party-precinct-committee
+      applies_to: null
+      title: '{jurisdiction} Precinct Chair'
+      seats:
+        arrangement: at_large
+        count:
+          value: 1
+          source_url: https://www.revisor.mn.gov/statutes/cite/202A.14
+          quote: (g) a statement of business to be conducted including the election of a chair and such other officers as may be provided by party rules, and the election of delegates to county or district conventions;
+          citation: Minn. Stat. 202A.14, subd. 2(g)
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: mn_party_precinct_caucus
+      track_set: mn_party_no_filing
+      partisan:
+        value: true
+        source_url: https://www.revisor.mn.gov/statutes/cite/202A.14
+        quote: (a) In every state general election year, beginning at 7:00 p.m. on the date established pursuant to paragraph (b), there shall be held for every election precinct a party caucus in the manner provided in sections 202A.14 to 202A.19.
+        citation: Minn. Stat. 202A.14, subd. 1(a)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: other
+          value: takes part in no other party's caucuses in the same year
+          source_url: https://www.revisor.mn.gov/statutes/cite/202A.16
+          quote: No person may vote or participate at more than one party's caucuses in any one year.
+          citation: Minn. Stat. 202A.16, subd. 4
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+    # The number of delegates each caucus elects is stated in the party's call (202A.14, subd. 2(h)):
+    # no count is written.
+    - key: convention-delegate
+      office_type: party-precinct-committee
+      applies_to: null
+      title: '{jurisdiction} Delegate to the County or District Convention'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: mn_party_precinct_caucus
+      track_set: mn_party_no_filing
+      partisan:
+        value: true
+        source_url: https://www.revisor.mn.gov/statutes/cite/202A.14
+        quote: (a) In every state general election year, beginning at 7:00 p.m. on the date established pursuant to paragraph (b), there shall be held for every election precinct a party caucus in the manner provided in sections 202A.14 to 202A.19.
+        citation: Minn. Stat. 202A.14, subd. 1(a)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: other
+          value: takes part in no other party's caucuses in the same year
+          source_url: https://www.revisor.mn.gov/statutes/cite/202A.16
+          quote: No person may vote or participate at more than one party's caucuses in any one year.
+          citation: Minn. Stat. 202A.16, subd. 4
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
