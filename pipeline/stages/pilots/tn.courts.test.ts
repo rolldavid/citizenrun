@@ -1,7 +1,8 @@
-// Tennessee's courts family (D-950): its fragment checked alone, and its court offices expanded over
-// the captured county rows of Shelby (47157) and Pickett (47137) with the family's part. Every
-// expected value is written by hand from data/templates/tn/courts.yaml and the Shelby County
-// Election Commission calendars the part cites.
+// Tennessee's courts family (D-950): its fragment checked alone, its judicial districts, and its
+// court offices expanded over the captured county rows of Shelby (47157) and Pickett (47137) with the
+// family's part. Every expected value is written by hand from data/templates/tn/courts.yaml, the
+// Shelby County Election Commission calendars the part cites and the Comptroller of the Treasury's
+// judicial district map.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -139,7 +140,6 @@ describe('Tennessee courts family', () => {
     expect([...fragment.stubbed].sort()).toEqual(
       [
         'county_pay',
-        'county_sets',
         'eligibility_common',
         'federal',
         'government_types:county',
@@ -172,15 +172,16 @@ describe('Tennessee courts family', () => {
       expect(id.startsWith('tn_court_')).toBe(true);
       expect(courts.some((e) => e.schedule === id || e.track_set === id)).toBe(true);
     }
-    // The 2022 ballot lists 40 judgeships of Shelby County's courts: 9 + 3 + 2 + 10 + 6 + 8 + 1 + 1.
-    expect(courts.reduce((sum, e) => sum + (e.seats.count?.value ?? 0), 0)).toBe(40);
+    // The 2022 ballot lists 40 judgeships of Shelby County's courts (9 + 3 + 2 + 10 + 6 + 8 + 1 + 1);
+    // 2024 Pub. Ch. 977 eliminated one circuit and one criminal division: 8 + 3 + 2 + 9 + 6 + 8 + 1 + 1.
+    expect(courts.reduce((sum, e) => sum + (e.seats.count?.value ?? 0), 0)).toBe(38);
   });
 
   it('each saved unit expands to its offices', () => {
     expect(courtOffices(SHELBY)).toEqual([
       ['Shelby County Chancery Court Chancellor', 'trial-judge', 3, 8, null, 'tiger:county:47157'],
-      ['Shelby County Circuit Court Judge', 'trial-judge', 9, 8, null, 'tiger:county:47157'],
-      ['Shelby County Criminal Court Judge', 'trial-judge', 10, 8, null, 'tiger:county:47157'],
+      ['Shelby County Circuit Court Judge', 'trial-judge', 8, 8, null, 'tiger:county:47157'],
+      ['Shelby County Criminal Court Judge', 'trial-judge', 9, 8, null, 'tiger:county:47157'],
       ['Shelby County Environmental Court Judge', 'trial-judge', 1, 8, null, 'tiger:county:47157'],
       [
         'Shelby County General Sessions Civil Court Judge',
@@ -203,8 +204,49 @@ describe('Tennessee courts family', () => {
     ]);
     // Pickett County: no court of this fragment names it.
     expect(courtOffices(PICKETT)).toEqual([]);
-    // No statewide court and no county union in this fragment.
+    // No statewide court yet, so no office stands on a judicial district's county union.
     expect(courtOffices('state:TN')).toEqual([]);
+    expect(run.expand.districts.filter((d) => d.source_key.startsWith('county_union:'))).toEqual(
+      [],
+    );
+  });
+
+  it('judicial districts are the county unions of the Comptroller map', () => {
+    const sets = fragment.template.county_sets;
+    expect(sets.map((s) => s.id)).toEqual(
+      Array.from({ length: 32 }, (_, i) => `court-judicial-district-${String(i + 1)}`),
+    );
+    const byId = new Map(sets.map((s) => [s.id, s]));
+    // Hand-copied from the map: District 1 (Carter, Johnson, Unicoi, and Washington), District 13
+    // (Clay, Cumberland, DeKalb, Overton, Pickett, Putnam, and White), District 21 (Williamson),
+    // District 30 (Shelby), District 32 (Hickman, Lewis, and Perry).
+    expect(byId.get('court-judicial-district-1')?.counties).toEqual([
+      '47019',
+      '47091',
+      '47171',
+      '47179',
+    ]);
+    expect(byId.get('court-judicial-district-13')?.counties).toEqual([
+      '47027',
+      '47035',
+      '47041',
+      '47133',
+      '47137',
+      '47141',
+      '47185',
+    ]);
+    expect(byId.get('court-judicial-district-21')?.counties).toEqual(['47187']);
+    expect(byId.get('court-judicial-district-30')?.counties).toEqual(['47157']);
+    expect(byId.get('court-judicial-district-32')?.counties).toEqual(['47081', '47101', '47135']);
+    expect(byId.get('court-judicial-district-32')?.quote).toBe(
+      'District 32 (Hickman, Lewis, and Perry)',
+    );
+    // Each of Tennessee's 95 counties (GEOIDs 47001 to 47189, odd) lies in exactly one district.
+    const members = sets.flatMap((s) => s.counties).sort();
+    expect(members).toEqual(
+      Array.from({ length: 95 }, (_, i) => `47${String(2 * i + 1).padStart(3, '0')}`),
+    );
+    // No entry of the fragment stands on a district yet, so expansion makes no union district.
     expect(run.expand.districts.filter((d) => d.source_key.startsWith('county_union:'))).toEqual(
       [],
     );
