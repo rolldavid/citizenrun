@@ -1,0 +1,473 @@
+# Minnesota: cities and towns (the municipal fragment, D-950).
+schema_version: 1
+state: MN
+calendar_pages:
+  - url: https://www.sos.mn.gov/media/mmgbkkfw/cities-with-primary-elections-calendar.pdf
+    scope: city
+    notes: The Secretary of State's calendar for cities that hold a primary.
+  - url: https://www.sos.mn.gov/media/tnmluhs1/towns-with-march-elections-calendar.pdf
+    scope: township
+    notes: The Secretary of State's calendar for towns that elect in March.
+  - url: https://www.sos.mn.gov/media/dtahl0c1/towns-with-november-elections-calendar.pdf
+    scope: township
+    notes: The Secretary of State's calendar for towns that elect in November; it also lists the filing period of cities without a primary.
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.revisor.mn.gov/statutes/cite/412.02
+      quote: The following officers shall be elected for the terms and in the years shown and in the cities described in the table.
+      citation: Minn. Stat. 412.02, subd. 1
+    offices:
+      - key: city-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?!(?:Minneapolis|St\. Paul|New Hope) city$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.revisor.mn.gov/statutes/cite/412.02
+            quote: Mayor Two or four Every two years except where four years is otherwise provided pursuant to statute Every statutory city
+            citation: Minn. Stat. 412.02, subd. 1
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mn_muni_city
+        track_set: mn_muni_no_primary
+        partisan:
+          value: false
+          source_url: https://www.revisor.mn.gov/statutes/cite/205.13
+          quote: Upon receipt of the proper filing fee, the clerk shall place the name of the candidate on the official ballot without partisan designation.
+          citation: Minn. Stat. 205.13, subd. 1(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?!St\. Paul city$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mn_muni_city
+        track_set: mn_muni_no_primary
+        partisan:
+          value: false
+          source_url: https://www.revisor.mn.gov/statutes/cite/205.13
+          quote: Upon receipt of the proper filing fee, the clerk shall place the name of the candidate on the official ballot without partisan designation.
+          citation: Minn. Stat. 205.13, subd. 1(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: minneapolis-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Minneapolis city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.minneapolismn.gov/government/charter-and-code-of-ordinances/government-structure/
+            quote: Voters elect the Mayor, City Council, Board of Estimate & Taxation, and Park & Recreation Board.
+            citation: City of Minneapolis, Government structure
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mn_muni_city_charter
+        track_set: mn_muni_no_primary
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: minneapolis-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Minneapolis city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 13
+            source_url: https://www.minneapolismn.gov/government/city-council/
+            quote: Each Council Member is elected from one of thirteen separate wards.
+            citation: City of Minneapolis, City Council
+          label_pattern: 'Ward {n}'
+        body_size:
+          value: 13
+          source_url: https://www.minneapolismn.gov/government/city-council/
+          quote: If you live in Minneapolis, one of the 13 Council Members represents your ward.
+          citation: City of Minneapolis, City Council
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mn_muni_city_charter
+        track_set: mn_muni_no_primary
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: st-paul-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^St\. Paul city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.stpaul.gov/departments/mayors-office
+            quote: Saint Paul residents elected Kaohly Her as the city's first woman and first Asian American mayor in 2025.
+            citation: City of Saint Paul, Mayor's Office
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mn_muni_city_charter
+        track_set: mn_muni_no_primary
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: st-paul-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^St\. Paul city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mn_muni_city_charter
+        track_set: mn_muni_no_primary
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: new-hope-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^New Hope city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.newhopemn.gov/city_hall/city_council
+            quote: consists of the mayor and four council members
+            citation: City of New Hope, City Council
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.newhopemn.gov/city_hall/city_council
+          quote: all elected through nonpartisan elections to serve four-year terms
+          citation: City of New Hope, City Council
+        term_limit_terms: null
+        schedule: mn_muni_city_with_primary
+        track_set: mn_muni_with_primary
+        partisan:
+          value: false
+          source_url: https://www.newhopemn.gov/city_hall/city_council
+          quote: all elected through nonpartisan elections to serve four-year terms
+          citation: City of New Hope, City Council
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: new-hope-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^New Hope city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.newhopemn.gov/city_hall/city_council
+            quote: consists of the mayor and four council members
+            citation: City of New Hope, City Council
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: https://www.newhopemn.gov/city_hall/city_council
+          quote: consists of the mayor and four council members
+          citation: City of New Hope, City Council
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2026
+          - group: B
+            seats: 2
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: https://www.newhopemn.gov/city_hall/city_council
+          quote: all elected through nonpartisan elections to serve four-year terms
+          citation: City of New Hope, City Council
+        term_limit_terms: null
+        schedule: mn_muni_city_with_primary
+        track_set: mn_muni_with_primary
+        partisan:
+          value: false
+          source_url: https://www.newhopemn.gov/city_hall/city_council
+          quote: all elected through nonpartisan elections to serve four-year terms
+          citation: City of New Hope, City Council
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: township
+    kind: township
+    unit_type_codes:
+      - 3
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.revisor.mn.gov/statutes/cite/367.03
+      quote: three supervisors shall be elected in each town at the town general election as provided in this section.
+      citation: Minn. Stat. 367.03, subd. 1
+    offices:
+      - key: town-supervisors
+        office_type: township-board
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.revisor.mn.gov/statutes/cite/367.03
+            quote: three supervisors shall be elected in each town at the town general election as provided in this section.
+            citation: Minn. Stat. 367.03, subd. 1
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.revisor.mn.gov/statutes/cite/367.03
+          quote: three supervisors shall be elected in each town at the town general election as provided in this section.
+          citation: Minn. Stat. 367.03, subd. 1
+        stagger:
+          - group: A
+            seats: 1
+            every: 3
+            first: 2025
+          - group: B
+            seats: 1
+            every: 3
+            first: 2026
+          - group: C
+            seats: 1
+            every: 3
+            first: 2027
+        term_years:
+          value: 3
+          source_url: https://www.revisor.mn.gov/statutes/cite/367.03
+          quote: Each supervisor shall be elected for a term of three years and shall serve until a successor is elected and qualified.
+          citation: Minn. Stat. 367.03, subd. 1
+        term_limit_terms: null
+        schedule: mn_muni_town_march
+        track_set: mn_muni_town
+        partisan:
+          value: false
+          source_url: https://www.revisor.mn.gov/statutes/cite/205.13
+          quote: Upon receipt of the proper filing fee, the clerk shall place the name of the candidate on the official ballot without partisan designation.
+          citation: Minn. Stat. 205.13, subd. 1(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-clerk
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.revisor.mn.gov/statutes/cite/367.03
+            quote: at the annual town election in even-numbered years one town clerk and at the annual town election in odd-numbered years one town treasurer shall be elected.
+            citation: Minn. Stat. 367.03, subd. 5
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.revisor.mn.gov/statutes/cite/367.03
+          quote: at the annual town election in even-numbered years one town clerk and at the annual town election in odd-numbered years one town treasurer shall be elected.
+          citation: Minn. Stat. 367.03, subd. 5
+        stagger:
+          - group: A
+            seats: 1
+            every: 2
+            first: 2026
+        term_years:
+          value: 2
+          source_url: https://www.revisor.mn.gov/statutes/cite/367.03
+          quote: The clerk and treasurer each shall serve for two years and until their successors are elected and qualified.
+          citation: Minn. Stat. 367.03, subd. 5
+        term_limit_terms: null
+        schedule: mn_muni_town_march
+        track_set: mn_muni_town
+        partisan:
+          value: false
+          source_url: https://www.revisor.mn.gov/statutes/cite/205.13
+          quote: Upon receipt of the proper filing fee, the clerk shall place the name of the candidate on the official ballot without partisan designation.
+          citation: Minn. Stat. 205.13, subd. 1(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-treasurer
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.revisor.mn.gov/statutes/cite/367.03
+            quote: at the annual town election in even-numbered years one town clerk and at the annual town election in odd-numbered years one town treasurer shall be elected.
+            citation: Minn. Stat. 367.03, subd. 5
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.revisor.mn.gov/statutes/cite/367.03
+          quote: at the annual town election in even-numbered years one town clerk and at the annual town election in odd-numbered years one town treasurer shall be elected.
+          citation: Minn. Stat. 367.03, subd. 5
+        stagger:
+          - group: A
+            seats: 1
+            every: 2
+            first: 2025
+        term_years:
+          value: 2
+          source_url: https://www.revisor.mn.gov/statutes/cite/367.03
+          quote: The clerk and treasurer each shall serve for two years and until their successors are elected and qualified.
+          citation: Minn. Stat. 367.03, subd. 5
+        term_limit_terms: null
+        schedule: mn_muni_town_march
+        track_set: mn_muni_town
+        partisan:
+          value: false
+          source_url: https://www.revisor.mn.gov/statutes/cite/205.13
+          quote: Upon receipt of the proper filing fee, the clerk shall place the name of the candidate on the official ballot without partisan designation.
+          citation: Minn. Stat. 205.13, subd. 1(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
