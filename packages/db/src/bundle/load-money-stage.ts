@@ -78,7 +78,7 @@ export type ManifestRejection = { readonly gate: string; readonly detail: string
 
 /**
  * The manifest checks of step 1 after the schema parse, in their order: kind, revision, the
- * revision 5 shape (no bodies, no rule version, every file a money file with no part, once), the
+ * revision 6 shape (no bodies, no rule version, every file a money file with no part, once), the
  * pipeline's own checks. Null when every check passes.
  */
 export function checkMoneyManifest(manifest: KindManifest): ManifestRejection | null {

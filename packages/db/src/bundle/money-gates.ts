@@ -330,17 +330,17 @@ export async function moneyGate09(c: MoneyGateContext): Promise<MoneyGateResult>
   return sqlGate(c, 'money_gate_09', query);
 }
 
-/** money_gate_10 at revision 5: a revision 5 bundle carries no topic links, so there is nothing to check. */
+/** money_gate_10 at revision 6: a revision 6 bundle carries no topic links, so there is nothing to check. */
 export function moneyGate10(): Promise<MoneyGateResult> {
   return Promise.resolve({
     name: 'money_gate_10',
     passed: true,
-    detail: 'no entity_topic_links file at revision 5',
+    detail: 'no entity_topic_links file at revision 6',
     failures: [],
   });
 }
 
-/** money_gate_11 at revision 5: no issue has a topic list, so no scope may have its topic lines live. */
+/** money_gate_11 at revision 6: no issue has a topic list, so no scope may have its topic lines live. */
 export async function moneyGate11(c: MoneyGateContext): Promise<MoneyGateResult> {
   const query = sql`
     select 'money_scopes' as file, s.line from ${rows(c, 'money_scopes')} s

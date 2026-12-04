@@ -49,7 +49,7 @@ import {
 import type { MoneyGateContext } from './money-gates.ts';
 import { diskReader } from './reader.ts';
 
-// TEST-money-bundle-gates (INV-70): one failing bundle per gate a revision 5 bundle can fail, each
+// TEST-money-bundle-gates (INV-70): one failing bundle per gate a revision 6 bundle can fail, each
 // leaving every live money table as it was and no staged row behind.
 
 const fec = (id: string): string => `fec:${id}`;
@@ -127,7 +127,7 @@ describe('loadMoneyBundle gates', () => {
     ]);
     expect(result.stats.gates.every((gate) => gate.passed)).toBe(true);
     expect(result.stats.gates.find((gate) => gate.name === 'money_gate_10')?.detail).toBe(
-      'no entity_topic_links file at revision 5',
+      'no entity_topic_links file at revision 6',
     );
     expect(names).not.toContain('money_gate_08');
   });
@@ -493,7 +493,7 @@ describe('loadMoneyBundle gates', () => {
     });
   });
 
-  it('the gate cases name every gate a revision 5 bundle can fail', () => {
+  it('the gate cases name every gate a revision 6 bundle can fail', () => {
     expect(MONEY_GATE_CASES.map((gateCase) => gateCase.gate)).toEqual([
       'schema_compatible',
       'pipeline_checks',

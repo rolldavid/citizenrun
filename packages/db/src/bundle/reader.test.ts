@@ -21,13 +21,13 @@ const LINES = Array.from({ length: 2000 }, (_, i) =>
 const GZ = gzipSync(Buffer.from(`${LINES.join('\n')}\n`, 'utf8'));
 const EXPECT = { sha256: createHash('sha256').update(GZ).digest('hex'), bytes: GZ.length };
 
-/** A revision 5 money manifest with one file. */
+/** A revision 6 money manifest with one file. */
 const KIND_MANIFEST = {
   format: 'citizenrun-bundle',
   kind: 'money',
   version: '20260601T110000Z-money',
   schema_version: 1,
-  schema_revision: 5,
+  schema_revision: 6,
   created_at: '2026-06-01T11:00:00.000Z',
   git_sha: 'f'.repeat(40),
   scopes: ['federal'],

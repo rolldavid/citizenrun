@@ -25,8 +25,8 @@ import {
 } from '@citizenrun/shared/funding';
 import { putTestObject } from '../../../testing/index.ts';
 
-// The fixture money bundles of TEST-money-bundle-gates: a revision 5 bundle that passes every gate
-// and one change per gate a revision 5 bundle can fail. Every committee is FIXTURE-named with a
+// The fixture money bundles of TEST-money-bundle-gates: a revision 6 bundle that passes every gate
+// and one change per gate a revision 6 bundle can fail. Every committee is FIXTURE-named with a
 // C999999nn (giver) or C999998nn (recipient) id, the one candidate is H9ZZ00001, and the people,
 // office and election are the live rows the test inserted. No real person, committee or filing.
 
@@ -353,7 +353,7 @@ export function comparisonRow(
   };
 }
 
-/** A valid revision 5 bundle that passes every gate. */
+/** A valid revision 6 bundle that passes every gate. */
 export function baseMoneyRows(w: MoneyFixtureWorld): { [F in MoneyFileName]: Record<string, unknown>[] } {
   return {
     entity_groups: [{ source_key: FIXTURE_GROUP, name: 'FIXTURE GROUP', reviewed_on: '2026-05-01' }],
@@ -674,7 +674,7 @@ export function closedCycleRows(w: MoneyFixtureWorld, extra: number): Rows {
   });
 }
 
-/** One case per gate a revision 5 bundle can fail (TEST-money-bundle-gates). */
+/** One case per gate a revision 6 bundle can fail (TEST-money-bundle-gates). */
 export const MONEY_GATE_CASES: readonly MoneyGateCase[] = [
   {
     gate: 'schema_compatible',

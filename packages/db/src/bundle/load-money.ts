@@ -113,7 +113,7 @@ const passed = (name: string, detail: string | null = null): GateEntry => ({
 const failed = (name: string, detail: string): GateEntry => ({ name, passed: false, detail });
 
 /**
- * Loads the revision 5 `money` bundle whose manifest is at `manifestPath` (relative to the
+ * Loads the revision 6 `money` bundle whose manifest is at `manifestPath` (relative to the
  * reader's root manifest folder) into the money tables under `opts.bundleId`, which J-money.poll
  * inserted as `loading`. Returns `rejected` when a gate fails, `held` when money_gate_14 holds
  * (unless approved), else `loaded`. A failure inside the load transaction other than an
