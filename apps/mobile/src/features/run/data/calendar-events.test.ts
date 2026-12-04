@@ -13,7 +13,17 @@ const CHECKED_AT = '2026-11-09T12:00:00.000Z';
 const SOURCE = 'https://example.test/elections';
 
 function proof(sourceUrl: string): FieldMeta {
-  return { sourceUrl, quote: null, confidence: 'high', checkedAt: CHECKED_AT, ruleCitation: null };
+  return {
+    sourceUrl,
+    quote: null,
+    confidence: 'high',
+    checkedAt: CHECKED_AT,
+    ruleCitation: null,
+    asOf: CHECKED_AT.slice(0, 10),
+    stale: false,
+    secondSourceUrl: null,
+    conflict: null,
+  };
 }
 
 const TRACK = {

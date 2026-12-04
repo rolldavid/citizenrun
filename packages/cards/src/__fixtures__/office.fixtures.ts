@@ -43,6 +43,10 @@ const LOW_PROOF: FieldMeta = {
   confidence: 'low',
   checkedAt: CHECKED_AT,
   ruleCitation: null,
+  asOf: CHECKED_AT.slice(0, 10),
+  stale: false,
+  secondSourceUrl: null,
+  conflict: null,
 };
 
 /** The proof of the pay: a quoted budget line, at high confidence. */
@@ -52,6 +56,10 @@ const PAY_PROOF: FieldMeta = {
   confidence: 'high',
   checkedAt: CHECKED_AT,
   ruleCitation: null,
+  asOf: CHECKED_AT.slice(0, 10),
+  stale: false,
+  secondSourceUrl: null,
+  conflict: null,
 };
 
 /** The County Treasurer of Fixture Wren County, ZZ: every act-on value known. */
@@ -120,6 +128,7 @@ export const FIXTURE_OFFICE: OfficeSummary = {
   ],
   featuredOfficeholder: CAROL_WYNN,
   featuredHolderSince: '2019-01-07',
+  featuredHolderTermEnd: null,
   openSeat: null,
   lastResult: null,
   fieldMeta: {
@@ -131,6 +140,10 @@ export const FIXTURE_OFFICE: OfficeSummary = {
       confidence: 'medium',
       checkedAt: CHECKED_AT,
       ruleCitation: null,
+      asOf: CHECKED_AT.slice(0, 10),
+      stale: false,
+      secondSourceUrl: null,
+      conflict: null,
     },
   },
   retiredAt: null,
@@ -169,6 +182,7 @@ export const RUN_AGAINST_FIXTURES: Readonly<
     filingStatus: 'dates_not_known',
     featuredOfficeholder: null,
     featuredHolderSince: null,
+    featuredHolderTermEnd: null,
     headlineIssueId: null,
     issues: [],
     fieldMeta: {},
@@ -216,5 +230,6 @@ export const OFFICE_HERO_FIXTURES: Readonly<
     },
     featuredOfficeholder: DANA_OKAFOR,
     featuredHolderSince: '2021-01-04',
+    featuredHolderTermEnd: null,
   }),
 };

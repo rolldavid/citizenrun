@@ -103,6 +103,7 @@ const KNOWN_OFFICE: OfficeSummary = {
     viewer: { following: false },
   },
   featuredHolderSince: '2019-01-07',
+  featuredHolderTermEnd: null,
   openSeat: null,
   lastResult: null,
   fieldMeta: {
@@ -112,6 +113,10 @@ const KNOWN_OFFICE: OfficeSummary = {
       confidence: 'high',
       checkedAt: CHECKED_AT,
       ruleCitation: null,
+      asOf: CHECKED_AT.slice(0, 10),
+      stale: false,
+      secondSourceUrl: null,
+      conflict: null,
     },
     // A proof at low confidence has no link and no quote.
     hoursPerWeek: {
@@ -120,6 +125,10 @@ const KNOWN_OFFICE: OfficeSummary = {
       confidence: 'low',
       checkedAt: CHECKED_AT,
       ruleCitation: null,
+      asOf: CHECKED_AT.slice(0, 10),
+      stale: false,
+      secondSourceUrl: null,
+      conflict: null,
     },
     filingDeadline: {
       sourceUrl: 'https://elections.wrencounty.example/calendar',
@@ -127,6 +136,10 @@ const KNOWN_OFFICE: OfficeSummary = {
       confidence: 'medium',
       checkedAt: CHECKED_AT,
       ruleCitation: null,
+      asOf: CHECKED_AT.slice(0, 10),
+      stale: false,
+      secondSourceUrl: null,
+      conflict: null,
     },
   },
   retiredAt: null,
@@ -152,6 +165,7 @@ const ALL_UNKNOWN_OFFICE: OfficeSummary = {
   filingStatus: 'dates_not_known',
   featuredOfficeholder: null,
   featuredHolderSince: null,
+  featuredHolderTermEnd: null,
   headlineIssueId: null,
   issues: [],
   fieldMeta: {},

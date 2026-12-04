@@ -31,6 +31,7 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { loadOfficeDetail } from '../offices/get-office.ts';
 import { listMyBookmarks } from '../offices/list-my-bookmarks.ts';
+import { loadPersonDetail } from '../people/get-person.ts';
 import {
   civicReadContextOf,
   loadCandidacyViews,
@@ -203,12 +204,17 @@ describe('loadOfficeSummaries', () => {
     });
     expect(summary.filingDeadline).toEqual({ date: '2027-04-01', time: '12:00', timezone: ZONE });
     expect(summary.filingStatus).toBe('open');
+    // Checked a month before the read: past the 24 hours of an official page (D-945).
     expect(summary.fieldMeta.filingDeadline).toEqual({
       sourceUrl: 'https://example.test/fixture-calendar',
       quote: 'Fixture calendar quote.',
       confidence: 'high',
       checkedAt: '2027-02-03T10:00:00.000Z',
       ruleCitation: 'Fixture Code 10-1',
+      asOf: '2027-02-03',
+      stale: true,
+      secondSourceUrl: null,
+      conflict: null,
     });
   });
 
@@ -278,6 +284,10 @@ describe('loadOfficeSummaries', () => {
         confidence: 'medium',
         checkedAt: PROOF.checked_at,
         ruleCitation: null,
+        asOf: '2027-02-01',
+        stale: true,
+        secondSourceUrl: null,
+        conflict: null,
       },
     });
   });
@@ -460,6 +470,226 @@ describe('loadOfficeSummaries', () => {
   });
 });
 
+describe('term end and its proof', () => {
+  // The dataset's date agrees with the cited term-start rule (D-944), checked six hours before the read.
+  const SINCE_PROOF = {
+    source_url: 'https://example.test/fixture-roster',
+    quote: 'Fixture roster quote.',
+    confidence: 'high',
+    checked_at: '2027-03-05T12:00:00.000Z',
+    second_source_url: 'https://example.test/fixture-constitution',
+  } as const;
+  // The term end disagrees with a second source, checked two days before the read.
+  const TERM_END_PROOF = {
+    source_url: 'https://example.test/fixture-roster',
+    quote: 'Fixture roster quote.',
+    confidence: 'medium',
+    checked_at: '2027-03-03T12:00:00.000Z',
+    conflict: [
+      {
+        value: '2027-01-11',
+        source_url: 'https://example.test/fixture-constitution',
+        quote: 'Fixture constitution quote.',
+        checked_at: '2027-03-03T11:00:00.000Z',
+      },
+    ],
+  } as const;
+  const SINCE_META = {
+    sourceUrl: 'https://example.test/fixture-roster',
+    quote: 'Fixture roster quote.',
+    confidence: 'high',
+    checkedAt: '2027-03-05T12:00:00.000Z',
+    ruleCitation: null,
+    asOf: '2027-03-05',
+    stale: false,
+    secondSourceUrl: 'https://example.test/fixture-constitution',
+    conflict: null,
+  };
+  const TERM_END_META = {
+    sourceUrl: 'https://example.test/fixture-roster',
+    quote: 'Fixture roster quote.',
+    confidence: 'medium',
+    checkedAt: '2027-03-03T12:00:00.000Z',
+    ruleCitation: null,
+    asOf: '2027-03-03',
+    stale: true,
+    secondSourceUrl: null,
+    conflict: [
+      {
+        value: '2027-01-11',
+        sourceUrl: 'https://example.test/fixture-constitution',
+        checkedAt: '2027-03-03T11:00:00.000Z',
+      },
+    ],
+  };
+
+  it('officeholders carry termEnd and the proof of since and termEnd', async () => {
+    const db = testApp.deps.db;
+    const office = await chicagoOffice();
+    const holder = await insertPerson(db);
+    await insertOfficeholder(db, {
+      officeId: office.id,
+      personId: holder.id,
+      since: '2023-01-02',
+      termEnd: '2027-01-04',
+      fieldMeta: { since: SINCE_PROOF, term_end: TERM_END_PROOF },
+    });
+    const summary = await summaryOf(office.id);
+    expect(OfficeSummarySchema.parse(summary)).toEqual(summary);
+    expect(summary).toMatchObject({
+      featuredHolderSince: '2023-01-02',
+      featuredHolderTermEnd: '2027-01-04',
+    });
+    expect(summary.fieldMeta).toEqual({
+      featuredHolderSince: SINCE_META,
+      featuredHolderTermEnd: TERM_END_META,
+    });
+
+    const detail = await loadOfficeDetail(testApp.deps, {
+      idOrSlug: office.slug,
+      viewerId: null,
+      singleIssueId: null,
+      now: NOW,
+    });
+    const [sitting] = OfficeDetailSchema.parse(detail).officeholders;
+    expect(sitting).toMatchObject({
+      since: '2023-01-02',
+      termEnd: '2027-01-04',
+      fieldMeta: { since: SINCE_META, termEnd: TERM_END_META },
+    });
+
+    const person = await loadPersonDetail(testApp.deps, {
+      idOrSlug: holder.id,
+      viewerId: null,
+      now: NOW,
+    });
+    expect(person?.seats).toMatchObject([
+      { since: '2023-01-02', until: null, termEnd: '2027-01-04', current: true },
+    ]);
+  });
+
+  it('a holder with no dates has no term end and no proof', async () => {
+    const db = testApp.deps.db;
+    const office = await chicagoOffice();
+    // A proof stored for a date that is not known is never sent.
+    await insertOfficeholder(db, {
+      officeId: office.id,
+      since: null,
+      termEnd: null,
+      fieldMeta: { term_end: TERM_END_PROOF },
+    });
+    const summary = await summaryOf(office.id);
+    expect(summary).toMatchObject({ featuredHolderSince: null, featuredHolderTermEnd: null });
+    expect(summary.fieldMeta).toEqual({});
+    const detail = await loadOfficeDetail(testApp.deps, {
+      idOrSlug: office.slug,
+      viewerId: null,
+      singleIssueId: null,
+      now: NOW,
+    });
+    expect(detail?.officeholders[0]).toMatchObject({ since: null, termEnd: null, fieldMeta: {} });
+  });
+
+  it('a roster-only featured holder sends no term end', async () => {
+    const db = testApp.deps.db;
+    const office = await chicagoOffice();
+    const director = await insertPerson(db, { rosterOnly: true });
+    await insertOfficeholder(db, {
+      officeId: office.id,
+      personId: director.id,
+      since: '2023-01-02',
+      termEnd: '2027-01-04',
+      fieldMeta: { since: SINCE_PROOF, term_end: TERM_END_PROOF },
+    });
+    const summary = await summaryOf(office.id);
+    expect(summary).toMatchObject({
+      featuredOfficeholder: null,
+      featuredHolderSince: null,
+      featuredHolderTermEnd: null,
+    });
+    expect(summary.fieldMeta).toEqual({});
+  });
+});
+
+describe('retention results', () => {
+  it('a retention result carries yes, no, yesPct and retained', async () => {
+    const db = testApp.deps.db;
+    const office = await chicagoOffice();
+    const retention = await insertResult(db, {
+      officeId: office.id,
+      kind: 'retention',
+      electionDate: '2026-11-03',
+      totalVotes: 30000,
+      yesVotes: 20000,
+      noVotes: 10000,
+      retained: true,
+      winnerVotes: null,
+      marginVotes: null,
+      contested: null,
+      candidates: null,
+      certified: true,
+    });
+    const general = await insertResult(db, { officeId: office.id, electionDate: '2024-11-05' });
+    const views = await loadResultViews(db, { ids: [retention.id, general.id] });
+    const view = ResultViewSchema.parse(views.get(retention.id));
+    expect(view).toMatchObject({
+      kind: 'retention',
+      totalVotes: 30000,
+      winnerVotes: null,
+      marginVotes: null,
+      contested: null,
+      candidates: null,
+      // 100 x 20,000 / 30,000 = 66.666..., one decimal (L-rounding).
+      retention: { yesVotes: 20000, noVotes: 10000, yesPct: 66.7, retained: true },
+    });
+    expect(ResultViewSchema.parse(views.get(general.id)).retention).toBeNull();
+  });
+
+  it('yesPct is null when the sum is 0', async () => {
+    const db = testApp.deps.db;
+    const office = await chicagoOffice();
+    const none = await insertResult(db, {
+      officeId: office.id,
+      kind: 'retention',
+      electionDate: '2026-11-03',
+      totalVotes: 0,
+      yesVotes: 0,
+      noVotes: 0,
+      retained: null,
+      winnerVotes: null,
+      marginVotes: null,
+      contested: null,
+      candidates: null,
+    });
+    const unknown = await insertResult(db, {
+      officeId: office.id,
+      kind: 'retention',
+      electionDate: '2022-11-08',
+      totalVotes: null,
+      yesVotes: 4000,
+      noVotes: null,
+      retained: null,
+      winnerVotes: null,
+      marginVotes: null,
+      contested: null,
+      candidates: null,
+    });
+    const views = await loadResultViews(db, { ids: [none.id, unknown.id] });
+    expect(ResultViewSchema.parse(views.get(none.id)).retention).toEqual({
+      yesVotes: 0,
+      noVotes: 0,
+      yesPct: null,
+      retained: null,
+    });
+    expect(ResultViewSchema.parse(views.get(unknown.id)).retention).toEqual({
+      yesVotes: 4000,
+      noVotes: null,
+      yesPct: null,
+      retained: null,
+    });
+  });
+});
+
 describe('person summaries', () => {
   /** A chain of `merges` merged people ending at a survivor; returns the head and the survivor. */
   async function mergeChain(merges: number) {
@@ -625,6 +855,10 @@ describe('loadElectionViews', () => {
       confidence: 'high',
       checkedAt: '2027-02-03T10:00:00.000Z',
       ruleCitation: null,
+      asOf: '2027-02-03',
+      stale: true,
+      secondSourceUrl: null,
+      conflict: null,
     };
     expect(view?.tracks[0]?.fieldMeta.feeCents).toEqual({
       sourceUrl: 'https://example.test/fixture-fee',
@@ -632,6 +866,10 @@ describe('loadElectionViews', () => {
       confidence: 'medium',
       checkedAt: '2027-02-04T10:00:00.000Z',
       ruleCitation: null,
+      asOf: '2027-02-04',
+      stale: true,
+      secondSourceUrl: null,
+      conflict: null,
     });
     expect(view?.tracks[1]?.fieldMeta).toEqual({
       opensOn: ownProof,

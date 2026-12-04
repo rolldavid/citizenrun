@@ -16,6 +16,10 @@ const HIGH: FieldMeta = {
   confidence: 'high',
   checkedAt: '2026-11-09T15:00:00Z',
   ruleCitation: null,
+  asOf: '2026-11-09',
+  stale: false,
+  secondSourceUrl: null,
+  conflict: null,
 };
 const LOW: FieldMeta = { ...HIGH, sourceUrl: null, quote: null, confidence: 'low' };
 

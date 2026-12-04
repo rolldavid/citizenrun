@@ -3,12 +3,15 @@ import type {
   ElectionView,
   FilingTrack,
   FormView,
+  OfficeDetail,
   OfficeSummary,
   PersonSummary,
   PublicDeclarationView,
+  ResultView,
   RunPlan,
   RunPlanStep,
 } from './civic.ts';
+import type { FieldMeta } from './common.ts';
 import type { UserSummary } from './users.ts';
 
 // Made-up civic rows and users for the shape tests: the jurisdiction is a fixture in the state ZZ and
@@ -28,6 +31,8 @@ const WON_BY_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6a';
 const WON_BY_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6b';
 const UNOPPOSED_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6c';
 const UNOPPOSED_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6d';
+const TERM_END_OFFICE_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6e';
+const RETENTION_RESULT_ID = '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f6f';
 
 export const FIXTURE_IDS = {
   office: OFFICE_ID,
@@ -44,6 +49,10 @@ const SOURCE = {
   confidence: 'high',
   checkedAt: '2027-01-15T10:00:00.000Z',
   ruleCitation: null,
+  asOf: '2027-01-15',
+  stale: false,
+  secondSourceUrl: null,
+  conflict: null,
 } as const;
 
 export const officeSummaryFixture: OfficeSummary = {
@@ -103,6 +112,7 @@ export const officeSummaryFixture: OfficeSummary = {
   issues: [],
   featuredOfficeholder: null,
   featuredHolderSince: null,
+  featuredHolderTermEnd: null,
   openSeat: null,
   lastResult: null,
   fieldMeta: {},
@@ -232,6 +242,119 @@ export const personSummaryFixture: PersonSummary = {
   rosterOnly: false,
   retiredAt: null,
   viewer: { following: false },
+};
+
+// The proof of a holder's dates: the dataset and the cited term-start rule agree (D-944).
+const HOLDER_PROOF: FieldMeta = {
+  sourceUrl: 'https://example.test/fixture-roster',
+  quote: 'Fixture roster quote.',
+  confidence: 'high',
+  checkedAt: '2027-01-15T10:00:00.000Z',
+  ruleCitation: null,
+  asOf: '2027-01-15',
+  stale: true,
+  secondSourceUrl: 'https://example.test/fixture-constitution',
+  conflict: null,
+};
+
+// The term end disagrees with a second source, which is kept beside it (D-944).
+const TERM_END_PROOF: FieldMeta = {
+  ...HOLDER_PROOF,
+  confidence: 'medium',
+  secondSourceUrl: null,
+  conflict: [
+    {
+      value: '2029-01-08',
+      sourceUrl: 'https://example.test/fixture-constitution',
+      checkedAt: '2027-01-14T10:00:00.000Z',
+    },
+  ],
+};
+
+/** A single-seat office whose holder took office on 2023-01-02 and whose term ends on 2027-01-04. */
+export const officeDetailWithTermEnd: OfficeDetail = {
+  ...officeSummaryFixture,
+  id: TERM_END_OFFICE_ID,
+  slug: 'fixture-county-clerk',
+  title: 'Clerk',
+  featuredOfficeholder: personSummaryFixture,
+  featuredHolderSince: '2023-01-02',
+  featuredHolderTermEnd: '2027-01-04',
+  officeTypeName: 'County clerk',
+  termYears: 4,
+  termLimitTerms: null,
+  electorateCount: null,
+  benefits: null,
+  meetingTimes: null,
+  payChangeNote: null,
+  termPayCents: null,
+  effectiveHourlyCents: null,
+  whereToFile: null,
+  partySelection: null,
+  eligibility: null,
+  budget: { cents: null, year: null, meta: null },
+  powers: [],
+  issueRelevance: [],
+  headlineIssue: null,
+  impactInputs: {
+    issues: [],
+    scale: null,
+    pivot: null,
+    termFactor: null,
+    population: null,
+    populationSource: null,
+    label: null,
+  },
+  easeInputs: null,
+  entrenched: null,
+  decidedIn: null,
+  lean: { points: null, basis: null, approximate: false },
+  votesBasis: null,
+  effort: null,
+  nextElectionDetail: null,
+  upcomingElections: [],
+  results: [],
+  officeholders: [
+    {
+      person: personSummaryFixture,
+      seatLabel: null,
+      since: '2023-01-02',
+      termEnd: '2027-01-04',
+      fieldMeta: { since: HOLDER_PROOF, termEnd: TERM_END_PROOF },
+      seatUpNext: null,
+      termLimited: null,
+      notRunning: null,
+      cashOnHandCents: null,
+      cashAsOf: null,
+      cashSourceUrl: null,
+    },
+  ],
+  boardControl: null,
+  candidates: [],
+  candidatesCount: 0,
+  declaredRunners: [],
+  declaredRunnersCount: 0,
+  changedAt: '2027-01-15T10:00:00.000Z',
+  fieldMeta: { termYears: SOURCE },
+};
+
+/** A judge's retention vote: 61,000 yes and 39,000 no, retained. */
+export const resultRetention: ResultView = {
+  id: RETENTION_RESULT_ID,
+  electionDate: '2026-11-03',
+  kind: 'retention',
+  party: null,
+  turnoutClass: 'midterm_general',
+  totalVotes: 100000,
+  turnoutPct: null,
+  winnerVotes: null,
+  marginVotes: null,
+  contested: null,
+  candidates: null,
+  certified: true,
+  sourceUrl: 'https://example.test/fixture-results',
+  checkedAt: '2027-01-15T10:00:00.000Z',
+  retention: { yesVotes: 61000, noVotes: 39000, yesPct: 61, retained: true },
 };
 
 export const publicDeclarationViewFixture: PublicDeclarationView = {

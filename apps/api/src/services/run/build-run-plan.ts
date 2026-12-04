@@ -131,6 +131,7 @@ function cents(value: number | string | null): number | null {
 async function loadRunPlanOffice(
   db: Db | Tx,
   officeId: string,
+  now: Date,
   ctx: CivicReadContext,
 ): Promise<RunPlanOffice> {
   // index: offices_pkey, jurisdictions_pkey
@@ -151,11 +152,15 @@ async function loadRunPlanOffice(
   const signaturesRequired = row.signatures_required;
   const filingFeeCents = cents(row.filing_fee_cents);
   const whereToFile = row.where_to_file;
-  const { entries, invalid } = fieldMetaEntries(row.field_meta, [
-    ['signaturesRequired', 'signatures_required', signaturesRequired],
-    ['filingFeeCents', 'filing_fee_cents', filingFeeCents],
-    ['whereToFile', 'where_to_file', whereToFile],
-  ]);
+  const { entries, invalid } = fieldMetaEntries(
+    row.field_meta,
+    [
+      ['signaturesRequired', 'signatures_required', signaturesRequired],
+      ['filingFeeCents', 'filing_fee_cents', filingFeeCents],
+      ['whereToFile', 'where_to_file', whereToFile],
+    ],
+    { table: 'offices', now },
+  );
   for (const column of invalid) {
     ctx.log.warn('civic.field_meta_invalid', { column });
   }
@@ -217,7 +222,7 @@ export async function loadRunPlanContext(
   ballot?: BallotContext,
 ): Promise<RunPlanContext> {
   const [office, ballotContext, forms] = await Promise.all([
-    loadRunPlanOffice(db, declaration.officeId, ctx),
+    loadRunPlanOffice(db, declaration.officeId, now, ctx),
     ballot ?? loadBallotContext(db, declaration.officeId, now),
     formsForDeclaration(db, declaration.id),
   ]);

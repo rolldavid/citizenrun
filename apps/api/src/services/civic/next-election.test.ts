@@ -92,6 +92,7 @@ describe('pickNextElection', () => {
       'special',
       'primary_runoff',
       'general_runoff',
+      'retention',
     ]);
   });
 
