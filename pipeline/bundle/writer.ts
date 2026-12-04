@@ -22,11 +22,18 @@ import {
   BSearchSynonymSchema,
   BUNDLE_SCHEMA_REVISION,
   BUNDLE_SCHEMA_VERSION,
+  BFieldReportResolutionSchema,
   BundleManifestSchema,
   BundlePointerSchema,
   FILE_FIRST_REVISION,
 } from '@citizenrun/shared';
-import type { BGeometry, BResult, BundleManifest, BundlePointer } from '@citizenrun/shared';
+import type {
+  BFieldReportResolution,
+  BGeometry,
+  BResult,
+  BundleManifest,
+  BundlePointer,
+} from '@citizenrun/shared';
 import { rulesFor as registeredRules } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import type { z } from 'zod';
@@ -647,6 +654,27 @@ export async function runBundle(
         rows: encoded.rows,
       });
       fileRows['filings'] = encoded.rows;
+    }
+    // From revision 5, the reports this bundle resolves (B-field_report_resolutions), after
+    // filings. The correction loop's evidence fills it; until then it has no row.
+    if (FILE_FIRST_REVISION.field_report_resolutions <= deps.writerRevision) {
+      const resolutions: readonly BFieldReportResolution[] = [];
+      const encoded = encodeFile(
+        resolutions,
+        BFieldReportResolutionSchema,
+        'field_report_resolutions',
+      );
+      const path = 'field_report_resolutions.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      files.push({
+        name: 'field_report_resolutions',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['field_report_resolutions'] = encoded.rows;
     }
     const rules = new Map<
       string,

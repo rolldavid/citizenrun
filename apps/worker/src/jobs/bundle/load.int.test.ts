@@ -26,6 +26,8 @@ import {
 } from '@citizenrun/db/testing';
 import type { FixtureBundleInput, FixtureRows, GateFault } from '@citizenrun/db/testing';
 import {
+  FILE_FIRST_REVISION,
+  LOADER_SCHEMA_REVISION,
   NotifyEventSchema,
   civicId,
   newId,
@@ -973,5 +975,69 @@ describe('J-bundle.load: forms and deadline notices', () => {
     expect(await statusOf(bundleId)).toBe('loaded');
     expect(await noticeJobs()).toHaveLength(1);
     expect((await row(bundleId)).stats?.notices?.deadline_changed).toBe(1);
+  });
+});
+
+// TEST-bundle-loader, milestone 11 rows: the revisions the loader accepts (08 section 3.4 rules 3
+// and 5). The revisions follow LOADER_SCHEMA_REVISION, so the cases read 4, 5 and 6 once the
+// constant is 5.
+describe('J-bundle.load: schema revisions', () => {
+  const CURRENT = LOADER_SCHEMA_REVISION;
+  const PREVIOUS = Math.max(CURRENT - 1, 0);
+
+  /** The ZZ files a bundle of `revision` may carry. */
+  function filesOf(revision: number): FixtureRows {
+    const files = zzBundle({ today: TODAY });
+    for (const name of Object.keys(files) as (keyof FixtureRows)[]) {
+      if (FILE_FIRST_REVISION[name] > revision) {
+        Reflect.deleteProperty(files, name);
+      }
+    }
+    return files;
+  }
+
+  function atRevision(minute: number, revision: number): FixtureBundleInput {
+    return { ...input(minute, filesOf(revision)), manifest: { schema_revision: revision } };
+  }
+
+  it(`accepts revisions ${String(PREVIOUS)} and ${String(CURRENT)}`, async () => {
+    const first = await loadThroughJob(atRevision(0, PREVIOUS));
+    expect((await row(first)).stats?.gates.every((gate) => gate.passed)).toBe(true);
+    const second = await loadThroughJob(atRevision(1, CURRENT), LATER);
+    expect((await row(second)).stats?.gates.every((gate) => gate.passed)).toBe(true);
+    expect(await allBundleAlerts()).toEqual([]);
+  });
+
+  it(`rejects revision ${String(CURRENT + 1)}`, async () => {
+    const before = await snapshotCivic(getTestDb());
+    const bundle = atRevision(0, CURRENT + 1);
+    const bundleId = await publishLoading(bundle);
+    expect((await load(bundleId)).outcome).toBe('completed');
+    const stored = await row(bundleId);
+    expect(stored.status).toBe('rejected');
+    expect(stored.stats === null ? null : firstFailedGate(stored.stats)?.name).toBe(
+      'schema_compatible',
+    );
+    expect(await alerts('bundle_rejected')).toEqual([
+      {
+        kind: 'bundle_rejected',
+        values: { bundleId, version: bundle.version, gate: 'schema_compatible' },
+      },
+    ]);
+    expect(await snapshotCivic(getTestDb())).toEqual(before);
+  });
+
+  it(`a revision ${String(CURRENT)} bundle without the resolutions file loads`, async () => {
+    const bundle = atRevision(0, CURRENT);
+    const bundleId = await loadThroughJob(bundle);
+    const stored = await row(bundleId);
+    expect(stored.stats?.counts.field_reports).toBeUndefined();
+    // Every office the load wrote has its completeness label (PIPE-loader-completeness).
+    const [unlabelled] = await getTestDb().execute<{ n: number }>(
+      sql`select count(*)::int as n from offices where retired_at is null and completeness is null`,
+      'objects',
+    );
+    expect(unlabelled?.n).toBe(0);
+    expect(FILE_FIRST_REVISION.field_report_resolutions).toBe(5);
   });
 });

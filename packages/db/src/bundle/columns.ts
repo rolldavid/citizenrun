@@ -5,7 +5,9 @@ import type { SQL } from 'drizzle-orm';
 // identifier and JSON key the loader writes comes from these constants (no value from a bundle is
 // ever spliced into SQL text). Never listed: geometry, label_point, search, a score column,
 // overrides, next_election_id, next_filing_deadline, completeness, updated_at, and the people
-// columns claimed_by, donate_url, volunteer_url, pending_links, photo_pending_key.
+// columns claimed_by, donate_url, volunteer_url, pending_links, photo_pending_key. The two writes a
+// load makes after the upsert (offices.completeness; field_reports.status and decided_at) are
+// recorded and reverted through AFTER_UPSERT_COLUMNS, never written by the upsert.
 
 export type ColumnType =
   | 'text'
@@ -38,6 +40,9 @@ export type LoaderTable =
 
 export type LoaderColumn = { readonly name: string; readonly type: ColumnType };
 
+/** A table a revert may restore: the loader's tables and `field_reports` (PIPE-loader-field-reports). */
+export type RevertTable = LoaderTable | 'field_reports';
+
 /** The tables whose rows a load retires and never deletes (A4). */
 export const RETIRING_TABLES: readonly LoaderTable[] = [
   'jurisdictions',
@@ -48,7 +53,7 @@ export const RETIRING_TABLES: readonly LoaderTable[] = [
 ];
 
 /** Each table's primary-key columns: the keys of bundle_changes.row_key (PC-70). */
-export const KEY_COLUMNS: { readonly [T in LoaderTable]: readonly string[] } = {
+export const KEY_COLUMNS: { readonly [T in RevertTable]: readonly string[] } = {
   jurisdictions: ['id'],
   districts: ['id'],
   offices: ['id'],
@@ -63,6 +68,7 @@ export const KEY_COLUMNS: { readonly [T in LoaderTable]: readonly string[] } = {
   powers: ['id'], // text, the power id
   search_synonyms: ['term'],
   forms: ['id'],
+  field_reports: ['id'],
 };
 
 /** The type of every key column. */
@@ -77,7 +83,7 @@ export const KEY_COLUMN_TYPES: Readonly<Record<string, ColumnType>> = {
 };
 
 /** A key column whose type differs from KEY_COLUMN_TYPES on one table. */
-const TABLE_KEY_TYPES: { readonly [T in LoaderTable]?: Readonly<Record<string, ColumnType>> } = {
+const TABLE_KEY_TYPES: { readonly [T in RevertTable]?: Readonly<Record<string, ColumnType>> } = {
   powers: { id: 'text' },
 };
 
@@ -283,6 +289,33 @@ export function isLoaderTable(table: string): table is LoaderTable {
   return Object.hasOwn(LOADER_COLUMNS, table);
 }
 
+/**
+ * The columns a load writes after the upsert, in the same transaction, each with its own
+ * bundle_changes row whose `before` holds only these keys (T-bundle_changes from milestone 11):
+ * PIPE-loader-completeness and PIPE-loader-field-reports. Never in LOADER_COLUMNS: the bundle
+ * carries no completeness, so an upsert of it would null the label (08 B-offices).
+ */
+export const AFTER_UPSERT_COLUMNS: { readonly [T in RevertTable]?: readonly string[] } = {
+  offices: ['completeness'],
+  field_reports: ['status', 'decided_at'],
+};
+
+/** True when a revert may restore rows of `table`. */
+export function isRevertTable(table: string): table is RevertTable {
+  return isLoaderTable(table) || Object.hasOwn(AFTER_UPSERT_COLUMNS, table);
+}
+
+/** The columns a revert may restore on `table`: LOADER_COLUMNS, then AFTER_UPSERT_COLUMNS. */
+export function revertColumnNames(table: RevertTable): string[] {
+  const loaded = isLoaderTable(table) ? loaderColumnNames(table) : [];
+  return [...loaded, ...(AFTER_UPSERT_COLUMNS[table] ?? [])];
+}
+
+/** True when `name` is a column the load writes after the upsert on `table`. */
+export function isAfterUpsertColumn(table: RevertTable, name: string): boolean {
+  return (AFTER_UPSERT_COLUMNS[table] ?? []).includes(name);
+}
+
 const SQL_TYPES: { readonly [T in ColumnType]: SQL } = {
   text: sql`text`,
   int: sql`int`,
@@ -308,8 +341,10 @@ export function loaderColumnNames(table: LoaderTable): string[] {
 }
 
 /** The type of a loader or key column of `table`. */
-export function columnType(table: LoaderTable, name: string): ColumnType {
-  const found = LOADER_COLUMNS[table].find((column) => column.name === name);
+export function columnType(table: RevertTable, name: string): ColumnType {
+  const found = isLoaderTable(table)
+    ? LOADER_COLUMNS[table].find((column) => column.name === name)
+    : undefined;
   const type = found?.type ?? TABLE_KEY_TYPES[table]?.[name] ?? KEY_COLUMN_TYPES[name];
   if (type === undefined) {
     throw new RangeError('No such loader column.');
@@ -363,7 +398,7 @@ export function keyMatch(table: LoaderTable, left: string, right: string): SQL {
 }
 
 /** `<alias>.<key> = (<change>.row_key ->> '<key>')::<type> and ...` over KEY_COLUMNS. */
-export function rowKeyMatch(table: LoaderTable, alias: string, change: string): SQL {
+export function rowKeyMatch(table: RevertTable, alias: string, change: string): SQL {
   return sql.join(
     KEY_COLUMNS[table].map(
       (key) =>
