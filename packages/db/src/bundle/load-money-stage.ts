@@ -1,6 +1,6 @@
 import {
   LOADER_SCHEMA_REVISION,
-  MONEY_FILES_R5,
+  MONEY_FILES_R6,
   MONEY_ROW_SCHEMAS,
   civicId,
 } from '@citizenrun/shared';
@@ -99,7 +99,7 @@ export function checkMoneyManifest(manifest: KindManifest): ManifestRejection | 
   }
   const seen = new Set<string>();
   for (const file of manifest.files) {
-    const known = (MONEY_FILES_R5 as readonly string[]).includes(file.name);
+    const known = (MONEY_FILES_R6 as readonly string[]).includes(file.name);
     if (!known || file.part !== '' || seen.has(file.name)) {
       return { gate: 'schema_valid', detail: file.name };
     }
@@ -377,7 +377,7 @@ async function stageMoneyFile(
   report.rows[file] = staged;
 }
 
-/** Stages every MONEY_FILES_R5 file the manifest lists, in that order; a file it does not list leaves its table untouched. */
+/** Stages every MONEY_FILES_R6 file the manifest lists, in that order; a file it does not list leaves its table untouched. */
 export async function stageMoneyFiles(
   db: Db,
   reader: KindBundleReader,
@@ -391,7 +391,7 @@ export async function stageMoneyFiles(
     schemaFailures: [],
     schemaFailureTotal: 0,
   };
-  for (const file of MONEY_FILES_R5) {
+  for (const file of MONEY_FILES_R6) {
     const entry = manifest.files.find((candidate) => candidate.name === file);
     if (entry !== undefined) {
       await stageMoneyFile(db, reader, bundleId, file, entry, report);

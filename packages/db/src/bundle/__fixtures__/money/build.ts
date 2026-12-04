@@ -7,7 +7,7 @@ import {
   BUNDLE_SCHEMA_VERSION,
   KindManifestSchema,
   LOADER_SCHEMA_REVISION,
-  MONEY_FILES_R5,
+  MONEY_FILES_R6,
 } from '@citizenrun/shared';
 import type { KindManifest, MoneyFileName } from '@citizenrun/shared';
 import {
@@ -527,7 +527,7 @@ export function buildMoneyFixture(rows: MoneyFixtureRows, opts: MoneyFixtureOpti
   const version = opts.version ?? FIXTURE_MONEY_VERSION;
   const files = new Map<string, Uint8Array>();
   const entries: KindManifest['files'] = [];
-  for (const name of MONEY_FILES_R5) {
+  for (const name of MONEY_FILES_R6) {
     const fileRows = rows[name];
     if (fileRows === undefined) {
       continue;

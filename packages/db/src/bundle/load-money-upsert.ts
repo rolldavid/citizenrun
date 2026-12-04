@@ -4,7 +4,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { personArrays } from './load-money-resolve.ts';
 
-// Step 6 of PIPE-money-loader: one statement per table, in MONEY_FILES_R5 order, inside the load
+// Step 6 of PIPE-money-loader: one statement per table, in MONEY_FILES_R6 order, inside the load
 // transaction. Each upsert writes every column its row schema carries, maps `_key` references
 // back to ids by joins on source_key (people through the person map), and writes a row only when a
 // value differs, so loading the same content twice writes nothing. No civic id is computed here:
@@ -510,7 +510,7 @@ async function upsertNames(tx: Tx, c: MoneyUpsertContext): Promise<UpsertCounts[
 }
 
 /**
- * Step 6: every listed file's table, in MONEY_FILES_R5 order. Groups and entities are retired,
+ * Step 6: every listed file's table, in MONEY_FILES_R6 order. Groups and entities are retired,
  * never deleted, and un-retired when they return; the other tables delete the rows the file no
  * longer has before their upsert, so a secondary unique key never meets a row the same
  * transaction deletes; receipts are deleted only within the scopes the bundle lists; the change

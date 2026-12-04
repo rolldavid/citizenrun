@@ -11,8 +11,14 @@ import {
 import { checkCompatibility } from './gates.ts';
 import { geometryManifestRelPath, geometryManifestRelPathOf, joinRelative } from './paths.ts';
 import type { BundleReader } from './reader.ts';
-import { CIVIC_ID_TABLE, FULL_FILES, ROW_SCHEMAS } from './tables.ts';
-import type { FullFile } from './tables.ts';
+import {
+  CIVIC_ID_TABLE,
+  DEFERRED_FILES,
+  DEFERRED_ROW_SCHEMAS,
+  FULL_FILES,
+  ROW_SCHEMAS,
+} from './tables.ts';
+import type { DeferredFile, FullFile } from './tables.ts';
 
 // Staging (PIPE-loader): every validated line into staging.bundle_rows with its civic
 // id, changed geometry into staging.district_geometry. A failing line is recorded by file and line
@@ -27,6 +33,7 @@ export type LineRef = { file: string; line: number }; // line is 1-based
 
 export type StageReport = {
   rows: Partial<Record<FullFile | 'zip_centroids', number>>;
+  deferred: Partial<Record<DeferredFile, number>>; // valid lines of each deferred file (D-958), never staged
   checksumFailures: string[]; // bundle-relative file paths
   schemaFailures: LineRef[]; // at most SCHEMA_FAILURES_KEPT
   personalData: (LineRef & { field: string })[]; // at most 20
@@ -50,6 +57,7 @@ const CANDIDATE_NAME_FIELD = 'candidates.name';
 export function emptyStageReport(): StageReport {
   return {
     rows: {},
+    deferred: {},
     checksumFailures: [],
     schemaFailures: [],
     personalData: [],
@@ -217,7 +225,38 @@ async function stageRows(
   await recordDuplicates(db, bundleId, file, report);
 }
 
-/** Stages every FULL_FILES file the manifest lists, in that order; a file it does not list is skipped and its table left untouched. */
+/** Checks every line of a deferred file (D-958) against its row schema and counts the valid ones; nothing is staged. */
+async function checkDeferredRows(
+  reader: BundleReader,
+  file: DeferredFile,
+  entry: { path: string; sha256: string; bytes: number },
+  report: StageReport,
+): Promise<void> {
+  const schema = DEFERRED_ROW_SCHEMAS[file];
+  let line = 0;
+  let valid = 0;
+  try {
+    for await (const text of reader.lines(entry.path, entry)) {
+      line += 1;
+      if (parseLine(schema, text) === null) {
+        recordSchemaFailure(report, { file, line });
+        continue;
+      }
+      valid += 1;
+    }
+  } catch (error) {
+    if (!(error instanceof BundleChecksumError)) {
+      throw error;
+    }
+    report.checksumFailures.push(entry.path);
+  }
+  report.deferred[file] = (report.deferred[file] ?? 0) + valid;
+}
+
+/**
+ * Stages every FULL_FILES file the manifest lists, in that order; a file it does not list is skipped
+ * and its table left untouched. Then checks each deferred file the manifest lists (D-958).
+ */
 export async function stageFullFiles(
   db: Db,
   reader: BundleReader,
@@ -229,6 +268,12 @@ export async function stageFullFiles(
     const entry = manifest.files.find((candidate) => candidate.name === file);
     if (entry !== undefined) {
       await stageRows(db, reader, bundleId, file, entry, report);
+    }
+  }
+  for (const file of DEFERRED_FILES) {
+    const entry = manifest.files.find((candidate) => candidate.name === file);
+    if (entry !== undefined) {
+      await checkDeferredRows(reader, file, entry, report);
     }
   }
   return report;

@@ -19,7 +19,7 @@ import {
   BMoneyPersonCycleSchema,
   BMoneyReceiptSchema,
   BMoneyScopeSchema,
-  MONEY_FILES_R5,
+  MONEY_FILES_R6,
   MONEY_ROW_SCHEMAS,
 } from './money-schemas.ts';
 import { RecordOverrideExportRowSchema } from './record-override-export.ts';
@@ -414,7 +414,7 @@ const REPORT_RESOLUTION = {
   checked_at: AT,
 };
 
-const VALID: Record<(typeof MONEY_FILES_R5)[number], unknown> = {
+const VALID: Record<(typeof MONEY_FILES_R6)[number], unknown> = {
   entity_groups: ENTITY_GROUP,
   donor_entities: DONOR_ENTITY,
   donor_entity_names: DONOR_NAME,
@@ -771,7 +771,7 @@ describe('no private field exists', () => {
 });
 
 describe('one valid row per schema parses', () => {
-  it.each(MONEY_FILES_R5.map((file) => [file]))('%s', (file) => {
+  it.each(MONEY_FILES_R6.map((file) => [file]))('%s', (file) => {
     expect(messages(MONEY_ROW_SCHEMAS[file], VALID[file])).toEqual([]);
   });
 
@@ -786,8 +786,8 @@ describe('one valid row per schema parses', () => {
   });
 
   it('MONEY_ROW_SCHEMAS has one strict schema per file', () => {
-    expect(Object.keys(MONEY_ROW_SCHEMAS)).toEqual([...MONEY_FILES_R5]);
-    for (const file of MONEY_FILES_R5) {
+    expect(Object.keys(MONEY_ROW_SCHEMAS)).toEqual([...MONEY_FILES_R6]);
+    for (const file of MONEY_FILES_R6) {
       const row = VALID[file] as Record<string, unknown>;
       expect(MONEY_ROW_SCHEMAS[file].safeParse({ ...row, extra: 1 }).success).toBe(false);
     }

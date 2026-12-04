@@ -1039,8 +1039,8 @@ export const BMoneyComparisonSchema = z
     );
   });
 
-/** The files of a revision 5 money bundle, in load order (B-kind-manifest). */
-export const MONEY_FILES_R5 = [
+/** The files of a revision 6 money bundle, in load order (B-kind-manifest). */
+export const MONEY_FILES_R6 = [
   'entity_groups',
   'donor_entities',
   'donor_entity_names',
@@ -1056,7 +1056,7 @@ export const MONEY_FILES_R5 = [
   'override_resolutions',
   'record_report_resolutions',
 ] as const;
-export type MoneyFileName = (typeof MONEY_FILES_R5)[number];
+export type MoneyFileName = (typeof MONEY_FILES_R6)[number];
 /** The strict row schema of each money file. */
 export const MONEY_ROW_SCHEMAS: { readonly [F in MoneyFileName]: z.ZodType } = {
   entity_groups: BEntityGroupSchema,

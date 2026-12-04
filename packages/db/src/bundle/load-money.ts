@@ -1,4 +1,4 @@
-import { KindBundleStatsSchema, MONEY_FILES_R5 } from '@citizenrun/shared';
+import { KindBundleStatsSchema, MONEY_FILES_R6 } from '@citizenrun/shared';
 import type { KindBundleStats, KindManifest, MoneyFileName } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
@@ -209,7 +209,7 @@ export async function loadMoneyBundle(
 
   // 6 to 11, in one transaction.
   const listed = new Set<MoneyFileName>(
-    MONEY_FILES_R5.filter((file) => manifest.files.some((entry) => entry.name === file)),
+    MONEY_FILES_R6.filter((file) => manifest.files.some((entry) => entry.name === file)),
   );
   const files = filesOf(manifest);
   let outcome: { stats: KindBundleStats; ignored: MoneyLoadResult['ignored'] };

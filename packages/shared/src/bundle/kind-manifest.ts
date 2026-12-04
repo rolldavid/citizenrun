@@ -45,7 +45,7 @@ export const KindManifestSchema = z.strictObject({
   kind: z.enum(['money', 'records']),
   version: z.string().regex(/^(sample-)?\d{8}T\d{6}Z-(money|records)$/),
   schema_version: z.literal(BUNDLE_SCHEMA_VERSION),
-  schema_revision: z.int().min(5),
+  schema_revision: z.int().min(6),
   created_at: IsoInstantSchema,
   git_sha: z.string().regex(/^[0-9a-f]{40}$/),
   scopes: z.array(z.string().regex(/^(federal|US|[A-Z]{2})$/)).min(1), // money: money scopes; records: record scopes
@@ -54,7 +54,7 @@ export const KindManifestSchema = z.strictObject({
     .string()
     .regex(/^r\d+$/)
     .nullable(), // records: L-claim-rule's version; money: null
-  rubric_version: RubricVersionSchema.nullable(), // the greatest family version in DATA-rubric; money: null at r5
+  rubric_version: RubricVersionSchema.nullable(), // the greatest family version in DATA-rubric; money: null at r6
   files: z
     .array(
       z.strictObject({

@@ -254,9 +254,9 @@ describe('bundle row schemas', () => {
     expect(passes('results', rowWith('results', ['candidates'], null))).toBe(true);
   });
 
-  it('the schema revision is 2 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(2);
-    expect(LOADER_SCHEMA_REVISION).toBe(2);
+  it('the schema revision is 6 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(6);
+    expect(LOADER_SCHEMA_REVISION).toBe(6);
   });
 
   it('filesOfRevision(1) adds results, power_phrases and search_synonyms to revision 0', () => {

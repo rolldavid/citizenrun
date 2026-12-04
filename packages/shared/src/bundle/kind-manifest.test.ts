@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { KindBundleStatsSchema, KindManifestSchema, KindPointerSchema } from './kind-manifest.ts';
-import { MONEY_FILES_R5 } from './money-schemas.ts';
+import { MONEY_FILES_R6 } from './money-schemas.ts';
 
 const SHA = 'a'.repeat(64);
 const AT = '2026-11-16T12:00:00.000Z';
@@ -11,14 +11,14 @@ const MANIFEST = {
   kind: 'money',
   version: VERSION,
   schema_version: 1,
-  schema_revision: 5,
+  schema_revision: 6,
   created_at: AT,
   git_sha: 'b'.repeat(40),
   scopes: ['federal'],
   bodies: [],
   rule_version: null,
   rubric_version: null,
-  files: MONEY_FILES_R5.map((name) => ({
+  files: MONEY_FILES_R6.map((name) => ({
     name,
     part: '',
     path: `${name}.ndjson.gz`,
@@ -91,8 +91,8 @@ describe('KindManifestSchema', () => {
     ).toBe(false);
   });
 
-  it('revision floor: schema_revision 4 fails', () => {
-    expect(KindManifestSchema.safeParse({ ...MANIFEST, schema_revision: 4 }).success).toBe(false);
+  it('revision floor: schema_revision 5 fails', () => {
+    expect(KindManifestSchema.safeParse({ ...MANIFEST, schema_revision: 5 }).success).toBe(false);
   });
 
   it('a file outside the kinds fails', () => {

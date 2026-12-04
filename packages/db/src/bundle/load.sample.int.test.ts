@@ -109,11 +109,14 @@ describe('the loader on the sample bundle', () => {
     expect([...queued].sort()).toEqual(withPowers);
   });
 
-  it('the sample loads at the bundle revision', { timeout: LOAD_TIMEOUT_MS }, async () => {
+  it('the sample loads at its committed revision', { timeout: LOAD_TIMEOUT_MS }, async () => {
     const db = getTestDb();
     const reader = diskReader(SAMPLE_MANIFEST_PATH);
     const manifest = await reader.readManifest('manifest.json');
-    expect(manifest.schema_revision).toBe(BUNDLE_SCHEMA_REVISION);
+    // The sample's full folder stays at revision 2 until it is rebuilt from a bundle that carries
+    // filings; the loader accepts any revision up to its own (D-958).
+    expect(manifest.schema_revision).toBe(2);
+    expect(manifest.schema_revision).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
     const bundleId = await db.transaction((tx) =>
       insertLoadingBundle(tx, { version: manifest.version, kind: 'full' }),
     );
