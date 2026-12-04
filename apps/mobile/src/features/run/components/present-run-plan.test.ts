@@ -294,7 +294,8 @@ describe('the run plan presenters', () => {
         check({ kind: 'a_new_kind' as EligibilityCheck['kind'], value: 'Lives in the county' }),
         t,
       ),
-    ).toBe('Lives in the county');
+      // A kind with no name of its own is still said to be a requirement.
+    ).toBe('Also required: Lives in the county');
 
     const rows = [
       eligibilityRow(check({ quote: null, sourceUrl: null }), undefined, t),
