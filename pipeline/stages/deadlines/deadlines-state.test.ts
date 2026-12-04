@@ -12,7 +12,7 @@ import {
 } from '../../__fixtures__/s05/zz-elections.ts';
 import { ZZ_RULES_IMPLAUSIBLE } from '../../__fixtures__/s05/zz-rules-implausible.ts';
 import { ZZ_RULES } from '../../templates/__fixtures__/zz-rules.ts';
-import { deadlinesState } from './deadlines-state.ts';
+import { deadlinesState, placeholderSlugs } from './deadlines-state.ts';
 import type { DeadlinesInput } from './deadlines-state.ts';
 import { headlineFacts } from './headline.ts';
 
@@ -26,6 +26,7 @@ function input(overrides: Partial<DeadlinesInput> = {}): DeadlinesInput {
     now: ZZ_NOW,
     elections: ZZ_ELECTIONS,
     refs: ZZ_S04_REFS,
+    placeholders: new Set(),
     rules: ZZ_RULES,
     newestRetrievedOn: null,
     ...overrides,
@@ -196,7 +197,13 @@ describe('deadlinesState', () => {
       track: 'nonpartisan' as const,
       fee_cents: 7_700,
     };
-    const facts = headlineFacts(ZZ_S04_REFS, ZZ_ELECTIONS, [primary, nonpartisan], ZZ_TODAY);
+    const facts = headlineFacts(
+      ZZ_S04_REFS,
+      ZZ_ELECTIONS,
+      [primary, nonpartisan],
+      ZZ_TODAY,
+      new Set(),
+    );
     expect(facts.find((f) => f.key === COMMISSION && f.field === 'filing_fee_cents')?.value).toBe(
       7_700,
     );
@@ -208,7 +215,41 @@ describe('deadlinesState', () => {
     expect(out.facts.filter((f) => f.key === COUNCIL_1)).toEqual([]);
     expect(out.facts.filter((f) => f.key === COMMISSION)).toHaveLength(3);
     // An office whose elections are all past gets none either.
-    expect(headlineFacts(ZZ_S04_REFS, ZZ_ELECTIONS, out.tracks, '2029-11-07')).toEqual([]);
+    expect(headlineFacts(ZZ_S04_REFS, ZZ_ELECTIONS, out.tracks, '2029-11-07', new Set())).toEqual(
+      [],
+    );
+  });
+
+  it('a placeholder office keeps its tracks but gets no headline fact', () => {
+    // A placeholder office has every act-on field null (B-offices), even when a template's
+    // placeholder entry gives it a schedule, elections and tracks.
+    const out = deadlinesState(input({ placeholders: new Set([COMMISSION]) }));
+    expect(out.facts.filter((f) => f.key === COMMISSION)).toEqual([]);
+    expect(out.tracks.filter((t) => t.election_key.startsWith(`${COMMISSION}|`))).toHaveLength(6);
+    expect(out.tracks).toHaveLength(17);
+    expect(out.facts.filter((f) => f.key === SHERIFF)).toHaveLength(3);
+    expect(out.counts.facts).toBe(6);
+  });
+
+  it('headlineFacts gives a placeholder office none of fee, signatures or where-to-file', () => {
+    const tracks = deadlinesState(input()).tracks;
+    const all = headlineFacts(ZZ_S04_REFS, ZZ_ELECTIONS, tracks, ZZ_TODAY, new Set());
+    expect(all.filter((f) => f.key === COMMISSION).map((f) => f.field)).toEqual([
+      'filing_fee_cents',
+      'signatures_required',
+      'where_to_file',
+    ]);
+    const kept = headlineFacts(ZZ_S04_REFS, ZZ_ELECTIONS, tracks, ZZ_TODAY, new Set([COMMISSION]));
+    expect(kept).toEqual(all.filter((f) => f.key !== COMMISSION));
+  });
+
+  it('placeholderSlugs names the offices marked placeholder', () => {
+    expect([
+      ...placeholderSlugs([
+        { slug: COMMISSION, placeholder: true },
+        { slug: SHERIFF, placeholder: false },
+      ]),
+    ]).toEqual([COMMISSION]);
   });
 
   it('certification dates are ten days after each election', () => {

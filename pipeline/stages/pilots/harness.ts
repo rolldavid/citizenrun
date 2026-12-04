@@ -44,7 +44,7 @@ import { TemplateOutputSchema } from '../../templates/output.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { deadlinesState } from '../deadlines/deadlines-state.ts';
+import { deadlinesState, placeholderSlugs } from '../deadlines/deadlines-state.ts';
 import type { DeadlinesOutput } from '../deadlines/deadlines-state.ts';
 import { expandState } from '../expand/expand-state.ts';
 import type { ExpandOutput } from '../expand/expand-state.ts';
@@ -561,6 +561,7 @@ export async function runPilotExpansion(input: {
     now,
     elections: expand.elections,
     refs: [...expand.officeRefs, ...units.knownRefs],
+    placeholders: placeholderSlugs(expand.offices),
     rules,
     newestRetrievedOn: fixtures.newestRetrievedOn,
   });

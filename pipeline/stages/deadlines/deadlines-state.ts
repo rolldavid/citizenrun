@@ -17,6 +17,9 @@ export type DeadlinesInput = {
   readonly elections: readonly BElection[];
   /** Stage 4's refs, then stage 2's; the first ref of a slug is used. */
   readonly refs: readonly OfficeRefRow[];
+  /** The slugs of the placeholder offices among the refs: their elections keep their tracks, but
+   * they get no headline facts. */
+  readonly placeholders: ReadonlySet<string>;
   readonly rules: StateRules | null;
   readonly newestRetrievedOn: string | null;
 };
@@ -34,6 +37,13 @@ export type DeadlinesOutput = {
   readonly checks: readonly DeadlinesCheck[];
   readonly counts: Readonly<Record<string, number>>;
 };
+
+/** The slugs of the placeholder offices among offices rows (B-offices `placeholder`). */
+export function placeholderSlugs(
+  offices: readonly { readonly slug: string; readonly placeholder: boolean }[],
+): ReadonlySet<string> {
+  return new Set(offices.filter((office) => office.placeholder).map((office) => office.slug));
+}
 
 /** The blocking check: no track of the state's rules module is implausible. */
 export const RULES_PLAUSIBLE = 'rules_plausible';
@@ -124,7 +134,13 @@ export function deadlinesState(input: DeadlinesInput): DeadlinesOutput {
   tracks.sort((a, b) => byteOrder(a.source_key, b.source_key));
   certification.sort((a, b) => byteOrder(a.election_key, b.election_key));
   dropped.sort(byteOrder);
-  const facts = headlineFacts([...refs.values()], input.elections, tracks, input.today);
+  const facts = headlineFacts(
+    [...refs.values()],
+    input.elections,
+    tracks,
+    input.today,
+    input.placeholders,
+  );
   counts.tracks = tracks.length;
   counts.rule_implausible = dropped.length;
   counts.facts = facts.length;
