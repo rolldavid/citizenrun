@@ -705,11 +705,17 @@ async function readShared(
   const cached = await cachedHeaderNumbers(ctx);
   const wanted: { committeeId: string; fileNumber: number; filedOn: string | null }[] = [];
   const seen = new Set<number>();
+  // A report keyed to an election or a termination has no calendar end; nor has a calendar report
+  // whose rows carry no transaction date, because the calendar end needs the rows' year.
+  const calendarKnown = (row: CommitteeTxnRow): boolean =>
+    row.reportType !== null &&
+    !HEADER_REPORT_TYPES.has(row.reportType.toUpperCase()) &&
+    row.date !== null &&
+    calendarCoverageEnd(row.reportType, Number(row.date.slice(0, 4))) !== null;
   const want = (rows: readonly CommitteeTxnRow[]): void => {
     for (const row of [...rows].sort((a, b) => b.fileNumber - a.fileNumber)) {
       if (
-        row.reportType === null ||
-        !HEADER_REPORT_TYPES.has(row.reportType.toUpperCase()) ||
+        calendarKnown(row) ||
         seen.has(row.fileNumber) ||
         cached.has(row.fileNumber) ||
         (logByNumber.get(row.fileNumber)?.coverageThrough ?? null) !== null
