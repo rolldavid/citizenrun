@@ -7,24 +7,28 @@ import { ID_CHUNK, chunk } from './chunk.ts';
 import {
   KEY_COLUMNS,
   RETIRING_TABLES,
+  isAfterUpsertColumn,
   isLoaderTable,
+  isRevertTable,
   loaderColumnNames,
   nameLiteral,
+  revertColumnNames,
   rowKeyMatch,
 } from './columns.ts';
-import type { LoaderTable } from './columns.ts';
+import type { LoaderTable, RevertTable } from './columns.ts';
 import { refreshPowerSearch } from './power-search.ts';
 import { officesKept, peopleKept } from './upsert.ts';
 
 // revertBundle of PIPE-loader-hold-revert and J-bundle.revert: one transaction that
 // undoes a load from its bundle_changes, newest first. Geometry and district_fallbacks are not
-// reverted (T-bundle_changes).
+// reverted (T-bundle_changes). The load's two writes after the upsert (offices.completeness and the
+// field reports it fixed) are `update` rows like any other: their `before` holds only those keys.
 
 const PAGE_ROWS = 1000; // bundle_changes read per page
 
 type Op = 'insert' | 'update' | 'retire' | 'delete';
-type Change = { id: string; table_name: string; op: Op };
-type Run = { table: LoaderTable; op: Op; ids: string[] };
+type Change = { id: string; table_name: string; op: Op; row_key: string };
+type Run<T extends RevertTable = RevertTable> = { table: T; op: Op; ids: string[] };
 
 const id = (name: string): SQL => sql`${sql.identifier(name)}`;
 
@@ -33,7 +37,10 @@ function changeIds(run: Run): SQL {
 }
 
 /** The condition under which the live row's `overrides` keeps a column (the loader's own rule); null: never. */
-function overrideKeeps(table: LoaderTable, name: string): SQL | null {
+function overrideKeeps(table: RevertTable, name: string): SQL | null {
+  if (isAfterUpsertColumn(table, name)) {
+    return null; // never named in overrides: the loader alone writes it
+  }
   if (table === 'offices') {
     return officesKept(name);
   }
@@ -49,7 +56,7 @@ function overrideKeeps(table: LoaderTable, name: string): SQL | null {
  * load survives the revert (T-bundle_changes).
  */
 function undoUpdate(run: Run, now: SQL): SQL {
-  const names = run.op === 'retire' ? ['retired_at'] : loaderColumnNames(run.table);
+  const names = run.op === 'retire' ? ['retired_at'] : revertColumnNames(run.table);
   const items = names.map((name) => {
     const keeps = overrideKeeps(run.table, name);
     const restore =
@@ -69,7 +76,7 @@ function undoUpdate(run: Run, now: SQL): SQL {
 }
 
 /** An inserted row: retired on the five retiring tables (A4), deleted on the others. */
-function undoInsert(run: Run, now: SQL): SQL {
+function undoInsert(run: Run<LoaderTable>, now: SQL): SQL {
   if (RETIRING_TABLES.includes(run.table)) {
     const alsoSet = run.table === 'offices' ? sql`, updated_at = ${now}` : sql``;
     return sql`update ${id(run.table)} t set retired_at = ${now}${alsoSet}
@@ -81,7 +88,7 @@ function undoInsert(run: Run, now: SQL): SQL {
 }
 
 /** A deleted row is inserted again from `before || row_key`. */
-function undoDelete(run: Run): SQL {
+function undoDelete(run: Run<LoaderTable>): SQL {
   const keys = KEY_COLUMNS[run.table];
   const names = [...keys, ...loaderColumnNames(run.table).filter((name) => !keys.includes(name))];
   const columns = sql.join(
@@ -143,28 +150,50 @@ async function undo(tx: Tx, run: Run, now: SQL): Promise<void> {
   await noteTouched(tx, run);
   if (run.op === 'update' || run.op === 'retire') {
     await tx.execute(undoUpdate(run, now));
-  } else if (run.op === 'insert') {
-    await tx.execute(undoInsert(run, now));
+    return;
+  }
+  const { table } = run;
+  if (!isLoaderTable(table)) {
+    // A load only ever updates field_reports (PIPE-loader-field-reports).
+    throw new Error('A bundle change inserts or deletes a row the loader only updates.');
+  }
+  if (run.op === 'insert') {
+    await tx.execute(undoInsert({ ...run, table }, now));
   } else {
-    await tx.execute(undoDelete(run));
+    await tx.execute(undoDelete({ ...run, table }));
   }
 }
 
-/** Consecutive changes of one (table, op), in the order given. A table not in LOADER_COLUMNS is refused. */
+/**
+ * Consecutive changes of one (table, op), in the order given. A run never holds two changes of one
+ * row (an office's upsert row and its completeness row), because one update statement applies at
+ * most one joined change to a row. A table a revert may not restore is refused.
+ */
 function runsOf(changes: readonly Change[]): Run[] {
-  const runs: Run[] = [];
+  const runs: (Run & { keys: Set<string> })[] = [];
   for (const change of changes) {
-    if (!isLoaderTable(change.table_name)) {
+    if (!isRevertTable(change.table_name)) {
       throw new Error('A bundle change names a table the loader does not write.');
     }
     const last = runs.at(-1);
-    if (last !== undefined && last.table === change.table_name && last.op === change.op) {
+    if (
+      last !== undefined &&
+      last.table === change.table_name &&
+      last.op === change.op &&
+      !last.keys.has(change.row_key)
+    ) {
       last.ids.push(change.id);
+      last.keys.add(change.row_key);
     } else {
-      runs.push({ table: change.table_name, op: change.op, ids: [change.id] });
+      runs.push({
+        table: change.table_name,
+        op: change.op,
+        ids: [change.id],
+        keys: new Set([change.row_key]),
+      });
     }
   }
-  return runs;
+  return runs.map(({ table, op, ids }) => ({ table, op, ids }));
 }
 
 async function readIds(tx: Tx, table: 'revert_elections' | 'revert_offices'): Promise<string[]> {
@@ -202,7 +231,7 @@ export async function revertBundle(db: Db, bundleId: string, now: Date): Promise
       const before: SQL = below === null ? sql`` : sql`and c.id < ${below}::bigint`;
       // index: bundle_changes_bundle
       const page: Change[] = await tx.execute<Change>(
-        sql`select c.id::text as id, c.table_name, c.op from bundle_changes c
+        sql`select c.id::text as id, c.table_name, c.op, c.row_key::text as row_key from bundle_changes c
             where c.bundle_id = ${b} ${before}
             order by c.id desc
             limit ${PAGE_ROWS}`,

@@ -16,10 +16,10 @@ import {
 import type { AssetRef } from './gates.ts';
 import type { BundleReader } from './reader.ts';
 import { clearStaging, stageFullFiles, stageGeometry } from './stage.ts';
-import type { StageReport } from './stage.ts';
+import type { StageReport, StagedFile } from './stage.ts';
 import { BundleStatsSchema, emptyStats, initialStats } from './stats.ts';
 import type { BundleStats, GateResult } from './stats.ts';
-import type { FullFile } from './tables.ts';
+import { countKey } from './tables.ts';
 
 // The first half of PIPE-loader: read the manifest, stage, and evaluate every gate before any live
 // table, media object or user row is written (CTL-30, D-504).
@@ -28,7 +28,7 @@ export type PreparedLoad = {
   readonly bundleId: string;
   readonly manifest: BundleManifest;
   readonly geometry: { readonly staged: boolean; readonly states: readonly string[] };
-  readonly rows: Readonly<Partial<Record<FullFile | 'zip_centroids', number>>>;
+  readonly rows: Readonly<Partial<Record<StagedFile, number>>>;
   readonly gates: readonly GateResult[]; // every gate evaluated, all passed
   readonly assets: readonly AssetRef[];
   readonly stats: BundleStats; // initialStats with counts.rows and gates filled
@@ -53,7 +53,7 @@ function withCounts(
 ): BundleStats {
   const counts: BundleStats['counts'] = {};
   for (const [file, rows] of Object.entries(report.rows)) {
-    counts[file] = { rows, inserted: 0, updated: 0, retired: 0 };
+    counts[countKey(file)] = { rows, inserted: 0, updated: 0, retired: 0 };
   }
   return { ...stats, counts, gates: [...gates] };
 }

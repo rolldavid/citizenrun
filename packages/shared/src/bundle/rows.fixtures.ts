@@ -20,6 +20,7 @@ import type {
   BDistrict,
   BDistrictFallback,
   BElection,
+  BFieldReportResolution,
   BFilingTrack,
   BGeometry,
   BGivenNameAlias,
@@ -298,7 +299,16 @@ const searchSynonyms: BSearchSynonym = {
   expands_to: ['fixture word', 'fixture other'],
 };
 
-/** One valid row per file kind of bundle schema revisions 0 and 1. */
+const FIXTURE_REPORT_ID = '01890000-0000-7000-8000-000000000001';
+
+const fieldReportResolutions: BFieldReportResolution = {
+  source_key: FIXTURE_REPORT_ID,
+  report_id: FIXTURE_REPORT_ID,
+  office_key: offices.slug,
+  field: 'filing_fee_cents',
+};
+
+/** One valid row per file kind of bundle schema revisions 0 and 1, and the resolutions row of revision 5. */
 export const ROW_FIXTURES = {
   jurisdictions,
   districts,
@@ -316,6 +326,7 @@ export const ROW_FIXTURES = {
   results,
   power_phrases: powerPhrases,
   search_synonyms: searchSynonyms,
+  field_report_resolutions: fieldReportResolutions,
 };
 
 const file = (

@@ -5,6 +5,7 @@ import {
   BDistrictFallbackSchema,
   BDistrictSchema,
   BElectionSchema,
+  BFieldReportResolutionSchema,
   BFilingSchema,
   BFilingTrackSchema,
   BFormSchema,
@@ -1671,5 +1672,81 @@ describe('the bundle writer at revision 3', () => {
     });
     await expectNothingPublished(bucket);
     expect(await bucket.getBytes(bucketKeys.filingsPublished())).toBeNull();
+  });
+});
+
+// Revision 5: the field_report_resolutions file (B-field_report_resolutions), empty until the
+// correction loop's evidence fills it.
+
+const LOADER_R5 = { ...LOADER, schema_revision: 5 };
+const R5 = '20261126T160000Z-full';
+const R5_SECOND = '20261126T160001Z-full';
+
+async function setupR5(): Promise<{ bucket: DataBucket; deps: BundleDeps }> {
+  const { bucket } = await getTestBucket('data');
+  await writeZzStageOutputs(bucket);
+  await writeLoader(bucket, LOADER_R5);
+  return { bucket, deps: zzBundleDeps(await zzTemplatesDir(), { writerRevision: 5 }) };
+}
+
+describe('the bundle writer at revision 5', () => {
+  it('writes the resolutions file at revision 5', async () => {
+    const { bucket, deps } = await setupR5();
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R5);
+    expect(manifest.schema_revision).toBe(5);
+    expect(manifest.files.map((file) => file.name)).toEqual([
+      ...FULL_FILES,
+      'filings',
+      'field_report_resolutions',
+    ]);
+    const entry = manifest.files.find((file) => file.name === 'field_report_resolutions');
+    expect(entry).toMatchObject({
+      state: null,
+      path: 'field_report_resolutions.ndjson.gz',
+      rows: 0,
+    });
+    const bytes = await bucket.getBytes(`bundles/${R5}/field_report_resolutions.ndjson.gz`);
+    expect(bytes).not.toBeNull();
+    expect(bytes?.byteLength).toBe(entry?.bytes);
+    expect(
+      createHash('sha256')
+        .update(bytes ?? new Uint8Array())
+        .digest('hex'),
+    ).toBe(entry?.sha256);
+    expect(
+      await bundleRows(bucket, R5, 'field_report_resolutions', BFieldReportResolutionSchema),
+    ).toEqual([]);
+    expect(manifest.checks.every((check) => check.passed)).toBe(true);
+  });
+
+  it('same inputs, same bytes', async () => {
+    const { bucket, deps } = await setupR5();
+    await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    await runBundle(await context(bucket, T2), NO_RERUN, deps);
+    const a = await bucket.getBytes(`bundles/${R5}/field_report_resolutions.ndjson.gz`);
+    const b = await bucket.getBytes(`bundles/${R5_SECOND}/field_report_resolutions.ndjson.gz`);
+    expect(a).not.toBeNull();
+    expect(Buffer.from(a ?? []).equals(Buffer.from(b ?? []))).toBe(true);
+  });
+
+  it('a writer below revision 5 writes no resolutions file', async () => {
+    const { bucket } = await setupR5();
+    const deps = zzBundleDeps(await zzTemplatesDir(), { writerRevision: 4 });
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R5);
+    expect(manifest.files.some((file) => file.name === 'field_report_resolutions')).toBe(false);
+    expect(await bucket.getBytes(`bundles/${R5}/field_report_resolutions.ndjson.gz`)).toBeNull();
+  });
+
+  it('a loader at revision 4 refuses with loader_too_old', async () => {
+    const { bucket, deps } = await setupR5();
+    await writeLoader(bucket, { ...LOADER, schema_revision: 4 });
+    expect(await runBundle(await context(bucket, T1), FULL, deps)).toEqual({
+      status: 'stopped',
+      reason: 'loader_too_old',
+      failed: [],
+    });
+    await expectNothingPublished(bucket);
   });
 });

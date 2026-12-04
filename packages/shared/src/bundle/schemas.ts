@@ -430,3 +430,16 @@ export const BFormSchema = z
   .refine((f) => f.status === 'link_only' || f.field_map !== null);
 /** One row of the forms file. */
 export type BForm = z.infer<typeof BFormSchema>;
+
+/** One report a full bundle resolves (B-field_report_resolutions): the loader marks it `fixed` while it is open on the office named (PIPE-loader-field-reports). */
+export const BFieldReportResolutionSchema = z.strictObject({
+  source_key: z.uuid(), // the report id
+  report_id: z.uuid(),
+  office_key: SlugSchema,
+  field: z
+    .string()
+    .regex(/^[a-z][a-z0-9_]*$/)
+    .nullable(),
+});
+/** One row of the field_report_resolutions file. */
+export type BFieldReportResolution = z.infer<typeof BFieldReportResolutionSchema>;

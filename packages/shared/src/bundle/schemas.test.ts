@@ -6,6 +6,7 @@ import {
   BDistrictFallbackSchema,
   BDistrictSchema,
   BElectionSchema,
+  BFieldReportResolutionSchema,
   BFilingTrackSchema,
   BGeometrySchema,
   BGivenNameAliasSchema,
@@ -21,7 +22,7 @@ import {
   BZipCentroidSchema,
 } from './schemas.ts';
 import { BUNDLE_SCHEMA_REVISION, LOADER_SCHEMA_REVISION } from './common.ts';
-import { filesOfRevision } from './manifest.ts';
+import { FILE_FIRST_REVISION, filesOfRevision } from './manifest.ts';
 
 type FileKind = keyof typeof ROW_FIXTURES;
 
@@ -42,6 +43,7 @@ const SCHEMAS: Record<FileKind, z.ZodType> = {
   results: BResultSchema,
   power_phrases: BPowerPhrasesSchema,
   search_synonyms: BSearchSynonymSchema,
+  field_report_resolutions: BFieldReportResolutionSchema,
 };
 
 const KINDS = Object.keys(SCHEMAS) as FileKind[]; // Object.keys widens to string[]
@@ -101,11 +103,48 @@ const URL_FIELDS: readonly [FileKind, readonly (string | number)[]][] = [
 
 describe('bundle row schemas', () => {
   it('accepts a valid row of every file kind', () => {
-    expect(KINDS).toHaveLength(16);
+    expect(KINDS).toHaveLength(17);
     for (const kind of KINDS) {
       const result = SCHEMAS[kind].safeParse(ROW_FIXTURES[kind]);
       expect(result.success, kind).toBe(true);
     }
+    // A resolution names the corrected field, or none.
+    expect(
+      passes('field_report_resolutions', rowWith('field_report_resolutions', ['field'], null)),
+    ).toBe(true);
+  });
+
+  it('a resolution names a report by uuid and a field in snake case', () => {
+    expect(
+      passes(
+        'field_report_resolutions',
+        rowWith('field_report_resolutions', ['report_id'], 'report-1'),
+      ),
+    ).toBe(false);
+    expect(
+      passes(
+        'field_report_resolutions',
+        rowWith('field_report_resolutions', ['source_key'], 'report-1'),
+      ),
+    ).toBe(false);
+    expect(
+      passes(
+        'field_report_resolutions',
+        rowWith('field_report_resolutions', ['field'], 'Filing Fee'),
+      ),
+    ).toBe(false);
+    expect(
+      passes(
+        'field_report_resolutions',
+        rowWith('field_report_resolutions', ['office_key'], 'Not A Slug'),
+      ),
+    ).toBe(false);
+  });
+
+  it('the resolutions file first appears in revision 5', () => {
+    expect(FILE_FIRST_REVISION.field_report_resolutions).toBe(5);
+    expect(filesOfRevision(5)).toContain('field_report_resolutions');
+    expect(filesOfRevision(4)).not.toContain('field_report_resolutions');
   });
 
   it('links are https only', () => {
@@ -140,6 +179,12 @@ describe('bundle row schemas', () => {
       const row = { ...ROW_FIXTURES[kind], unknown_key: 'x' };
       expect(passes(kind, row), kind).toBe(false);
     }
+    // A resolution never carries the reporter.
+    const resolution = {
+      ...ROW_FIXTURES.field_report_resolutions,
+      user_id: '01890000-0000-7000-8000-000000000002',
+    };
+    expect(passes('field_report_resolutions', resolution)).toBe(false);
   });
 
   it('an office holds up to 1,000 seats and a body of up to 1,000', () => {
