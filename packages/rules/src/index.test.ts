@@ -2,6 +2,13 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import * as entry from './index.ts';
 import { STATE_MODULES } from './states/index.ts';
+import { mnCountiesPart } from './states/mn/counties.ts';
+import { mnCourtsPart } from './states/mn/courts.ts';
+import { mnMunicipalPart } from './states/mn/municipal.ts';
+import { mnPartyPart } from './states/mn/party.ts';
+import { mnSchoolsPart } from './states/mn/schools.ts';
+import { mnSpecialDistrictsPart } from './states/mn/special-districts.ts';
+import { mnStatewidePart } from './states/mn/statewide.ts';
 import { neCountiesPart } from './states/ne/counties.ts';
 import { neCourtsPart } from './states/ne/courts.ts';
 import { neMunicipalPart } from './states/ne/municipal.ts';
@@ -20,7 +27,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(9);
+      expect(STATE_MODULES.size).toBe(10);
     });
   });
 
@@ -38,6 +45,7 @@ describe('@citizenrun/rules', () => {
         'CA',
         'IL',
         'LA',
+        'MN',
         'NC',
         'NE',
         'OH',
@@ -75,6 +83,36 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ne_legislature');
       expect(rules?.trackSets).toContain('ne_county_partisan');
+    });
+  });
+
+  it('rulesFor returns MN', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('MN');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('MN');
+      expect(STATE_MODULES.get('MN')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...mnStatewidePart.schedules,
+        ...mnCountiesPart.schedules,
+        ...mnMunicipalPart.schedules,
+        ...mnSchoolsPart.schedules,
+        ...mnSpecialDistrictsPart.schedules,
+        ...mnCourtsPart.schedules,
+        ...mnPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...mnStatewidePart.trackSets,
+        ...mnCountiesPart.trackSets,
+        ...mnMunicipalPart.trackSets,
+        ...mnSchoolsPart.trackSets,
+        ...mnSpecialDistrictsPart.trackSets,
+        ...mnCourtsPart.trackSets,
+        ...mnPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('mn_senate');
+      expect(rules?.trackSets).toContain('mn_partisan');
     });
   });
 
