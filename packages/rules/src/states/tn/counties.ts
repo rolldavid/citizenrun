@@ -7,7 +7,8 @@
 // party may nominate by a method other than a primary, and its county primary may fall in March of
 // a presidential year or in May: the part gives the state default of 2-13-203(e)(3), March in a
 // presidential year as the published calendars show it, and a county's own call arrives as a notice
-// (D-330). The salary table of 8-24-102 has not been read, so `countyPay` gives no amount yet.
+// (D-330). Tenn. Code Ann. 8-24-102 sets only a minimum salary, which the county legislative body
+// may exceed, so the template's `county_pay` is local and this part gives no `countyPay` (D-317).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import { THURSDAY, TUESDAY, addDays, nthWeekdayOfMonth, roll } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -337,7 +338,4 @@ export const tnCountiesPart: StateRulesPart = {
   // No canvass or certification section has been read, so no date is computed (D-322).
   certificationDate: () => null,
   runPlan,
-  // The county officials' salaries of 8-24-102 by population class are not read yet (no free copy
-  // of the section was reachable); the offices on `county_pay` read "not known yet" until it is.
-  countyPay: () => null,
 };

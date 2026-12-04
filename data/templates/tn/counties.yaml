@@ -1,6 +1,6 @@
 schema_version: 1
 state: 'TN'
-county_pay: 'mixed'
+county_pay: 'local'
 calendar_pages:
   - url: 'https://elect.hamiltontn.gov/keydates.aspx'
     scope: 'county'
@@ -57,7 +57,7 @@ government_types:
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
         powers: []
         pay:
-          rule: county_pay
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -265,7 +265,7 @@ government_types:
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
         powers: []
         pay:
-          rule: county_pay
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -326,7 +326,7 @@ government_types:
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
         powers: []
         pay:
-          rule: county_pay
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -377,7 +377,7 @@ government_types:
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
         powers: []
         pay:
-          rule: county_pay
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -428,7 +428,7 @@ government_types:
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
         powers: []
         pay:
-          rule: county_pay
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -479,7 +479,7 @@ government_types:
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
         powers: []
         pay:
-          rule: county_pay
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -530,7 +530,7 @@ government_types:
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
         powers: []
         pay:
-          rule: county_pay
+          local: true
         pay_range: null
         benefits: null
         eligibility:

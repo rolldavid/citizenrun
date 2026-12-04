@@ -285,7 +285,9 @@ describe('Tennessee counties family rules', () => {
     ]);
   });
 
-  it('gives no county pay until the salary table is read', () => {
+  it('leaves county pay to each county: the part gives no countyPay', () => {
+    // 8-24-102 sets a minimum the county legislative body may exceed, so no amount is the pay.
+    expect(tnCountiesPart.countyPay).toBeUndefined();
     expect(rules.countyPay({ office: office(GREENE_MAYOR, 'pay'), year: 2026 })).toBeNull();
   });
 

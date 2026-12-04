@@ -198,8 +198,20 @@ describe('Tennessee counties fragment', () => {
       TN_COUNTY_PARTISAN,
     ]);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([TN_COUNTY_PARTISAN]);
-    expect(whole.template.county_pay).toBe('mixed');
-    expect(typeof tnCountiesPart.countyPay).toBe('function');
+    expect(whole.template.county_pay).toBe('local');
+    expect(tnCountiesPart.countyPay).toBeUndefined();
+    // The constitutional officers' pay is each county's (8-24-102 sets only a minimum).
+    const officers = offices.filter((o) => o.pay !== null);
+    expect(officers.map((o) => o.key)).toEqual([
+      'county-mayor',
+      'sheriff',
+      'trustee',
+      'register-of-deeds',
+      'county-clerk',
+      'assessor-of-property',
+      'circuit-court-clerk',
+    ]);
+    expect(officers.every((o) => o.pay !== null && 'local' in o.pay)).toBe(true);
   });
 
   it('the placeholder commission entry carries no count', async () => {
